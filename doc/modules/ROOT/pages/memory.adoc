@@ -2389,8 +2389,11 @@ member whose pointee is itself a structure with owning members adds their blocks
 too, to any depth. A _list node_, a structure whose one owning member points to
 the structure itself (`+struct node { struct node *next CERASTES_OWNING; int
 value; }+`), adds instead the whole list that member owns, as one piece, empty or
-not; only an unguarded `cerastes_owns_block` of a parameter or of the result may
-cover such a member, and any other owning cycle is rejected (<<owning-lists>>). A structure that owns
+not, and a _tree node_, whose owning members all point to the structure itself
+(`+struct tree { CERASTES_OWNING struct tree *left; CERASTES_OWNING struct tree
+*right; int value; }+`), adds the tree each of them owns; only an unguarded
+`cerastes_owns_block` of a parameter or of the result may cover such a member, and
+any other owning cycle is rejected (<<owning-lists>>). A structure that owns
 its buffer:
 
 [source,c]
@@ -2593,15 +2596,17 @@ The tutorial builds a whole stack this way
 
 *Not supported yet*, each rejected with a message that names when it is planned:
 
-* a tree (a node with two owning members of its own type), a node with another owning
-  member (an owned payload), structures that own each other, a list over the result
-  (`r == NULL || cerastes_owns_block(r)`) and a function whose measure is a list (a
-  recursion over it): planned, M4.5f5;
+* a node with another owning member (an owned payload), structures that own each
+  other, a list or a tree over the result (`r == NULL || cerastes_owns_block(r)`) and a
+  function whose measure is a list or a tree (a recursion over it): planned, M4.5f5;
+  until then a tree can be built, handed over and folded, but not walked by a
+  recursive function;
 * a structure that holds a list beside another owning member (`+struct s2 {
   CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
   `cerastes_owns_block` that covers it, and a clause written over that other member
   beside such a block: planned, M4.8;
-* a local, global, `static` local, compound literal, parameter or result of a structure
+* (each item of this one names a tree too, where it names a list) a local, global,
+  `static` local, compound literal, parameter or result of a structure
   type that holds a list, and a copy of one; `cerastes::owning` on a variable, a
   parameter or a function whose pointee holds a list (so `--strict-owner`, which wants
   every allocation in an owner, refuses a node kept in a plain local first, as the
@@ -2638,9 +2643,9 @@ The tutorial builds a whole stack this way
   = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
   `free`): copy the pointer into a local, split the statement, or write the `unfold`;
 * two nodes open at a hand-over, until a written `fold` closes the deeper one;
-* two empty lists handed over at one call or one `return`, and a list beside a
-  predicate's instance in one loop invariant (`permission`: cerastes cannot tell the
-  two apart);
+* a list or a tree beside an instance of a predicate of your own in one loop invariant
+  (`permission`: cerastes cannot tell the two apart, as it can two lists or trees of
+  its own, empty or not);
 * a contract or a loop invariant that reads inside a list it holds: a node of the list
   `n == NULL || cerastes_owns_block(n)` holds (`+n->value+`), or a node below the first
   one of `cerastes_owns_block(n)` (`+n->next->value+`): `permission` at the read, and, for
@@ -2988,10 +2993,10 @@ These are rejected with a diagnostic, never approximated
 * `owns`, `reads` and `live` in a `do … while (0)` invariant or a measure, and of
   a global itself in an invariant (`cerastes_owns(g)`: the loop holds it
   already);
-* a structure that owns itself in another way than a list node: a node with two
-  owning members of its own type (a tree), a node with another owning member (an
-  owned payload), two structures that own each other (planned, M4.5f5; a list
-  over a predicate of your own works too, <<predicates>>); the uses of a list owned
+* a structure that owns itself in another way than a list node or a tree node: a
+  node with another owning member (an owned payload), two structures that own each
+  other (planned, M4.5f5; a list over a predicate of your own works too,
+  <<predicates>>); the uses of a list owned
   through its members that <<owning-lists>> lists as not supported yet; an owning
   member that is not a pointer to an object, and a function without a
   body in the file that hands over a new structure whose owning members hold

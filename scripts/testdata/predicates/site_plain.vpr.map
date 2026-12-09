@@ -1,0 +1,94 @@
+31	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	13	17	internal check: well-formedness of the contract of `create_account`
+31	postcondition.violated	internal	tests/memory/negative/account_dispose_leak.c	13	17	internal check: Silicon's own check of the postcondition of `create_account`
+32	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	14	5	internal check: well-formedness of the contract of `create_account`
+32	postcondition.violated	internal	tests/memory/negative/account_dispose_leak.c	14	5	internal check: Silicon's own check of the postcondition of `create_account`
+38	call.precondition	internal	tests/memory/negative/account_dispose_leak.c	16	57	internal check: Silicon's own check of the precondition of `malloc`
+39	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	16	57	uses the pointer after the object it points to may have ended
+41	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	17	9	uses `myAccount` after the object it points to may have ended
+43	call.precondition	internal	tests/memory/negative/account_dispose_leak.c	17	35	internal check: Silicon's own check of the precondition of `abort`
+45	assert.failed	null-dereference	tests/memory/negative/account_dispose_leak.c	18	24	dereferences `myAccount`, which may be null
+47	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	18	24	writes `myAccount->balance` without owning it: the object it points to may have ended, or `myAccount` may be one past the end of its object
+50	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	19	12	uses `myAccount` after the object it points to may have ended
+52	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns `myAccount`, which may point outside the structures this function holds
+53	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+54	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+55	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+56	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+57	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	19	5	the liveness cell of a block is at slot -2	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+58	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+59	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	19	5	the lengths of a block	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+60	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	19	5	returns without owning the whole allocation `r` points to, which its contract promises	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+61	assert.failed	uninitialized	tests/memory/negative/account_dispose_leak.c	19	5	returns `r->balance` without a value, but its contract promises the whole allocation with its contents	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+62	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	19	5	the range of the value under its flag	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+63	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	19	5	internal check: the pointer a function returns is well-formed
+64	assert.failed	postcondition	tests/memory/negative/account_dispose_leak.c	19	5	the postcondition of `create_account` may not hold	tests/memory/negative/account_dispose_leak.c:14:this is the postcondition
+66	assert.failed	missing-return	tests/memory/negative/account_dispose_leak.c	20	1	control may reach the end of `create_account` without returning a value
+68	assert.failed	leak	tests/memory/negative/account_dispose_leak.c	20	1	`create_account` may return while it still owns an allocation that its `ensures` does not hand back
+73	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance`
+74	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance`
+75	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance`
+76	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	23	5	internal check: well-formedness of the contract of `account_set_balance`
+77	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	24	5	internal check: well-formedness of the contract of `account_set_balance`
+77	postcondition.violated	internal	tests/memory/negative/account_dispose_leak.c	24	5	internal check: Silicon's own check of the postcondition of `account_set_balance`
+85	assert.failed	null-dereference	tests/memory/negative/account_dispose_leak.c	26	24	dereferences `myAccount`, which may be null
+87	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	26	24	writes `myAccount->balance` without owning it: the object it points to may have ended, or `myAccount` may be one past the end of its object
+90	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+91	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	27	1	internal check: WF of a pointer parameter
+92	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	27	1	internal check: a pointer parameter points into its block
+93	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+94	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+95	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+96	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+97	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	27	1	returns without owning `myAccount->balance`, which its contract promises	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+98	assert.failed	postcondition	tests/memory/negative/account_dispose_leak.c	27	1	the postcondition of `account_set_balance` may not hold	tests/memory/negative/account_dispose_leak.c:24:this is the postcondition
+100	assert.failed	leak	tests/memory/negative/account_dispose_leak.c	27	1	`account_set_balance` may return while it still owns an allocation that its `ensures` does not hand back
+105	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	29	6	internal check: well-formedness of the contract of `account_dispose`
+106	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	30	5	internal check: well-formedness of the contract of `account_dispose`
+112	assert.failed	leak	tests/memory/negative/account_dispose_leak.c	32	1	`account_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+117	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	34	5	internal check: well-formedness of the contract of `main`
+117	postcondition.violated	internal	tests/memory/negative/account_dispose_leak.c	34	5	internal check: Silicon's own check of the postcondition of `main`
+122	call.precondition	internal	tests/memory/negative/account_dispose_leak.c	36	47	internal check: Silicon's own check of the precondition of `create_account`
+123	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	36	47	uses the pointer after the object it points to may have ended
+125	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	passes `myAccount`, which may point outside the structures this function holds
+126	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+127	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+128	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+129	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+130	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+131	assert.failed	uninitialized	tests/memory/negative/account_dispose_leak.c	37	24	passes `myAccount` to `account_set_balance`, whose parameter `myAccount` needs `myAccount->balance` to have a value; it may not have one here
+132	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+133	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+134	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+135	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+136	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	37	24	calls `account_set_balance`, which needs to own `myAccount->balance`, without owning it
+137	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	37	25	uses `myAccount` after the object it points to may have ended
+138	call.precondition	internal	tests/memory/negative/account_dispose_leak.c	37	24	internal check: Silicon's own check of the precondition of `account_set_balance`
+139	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	passes `myAccount`, which may point outside the structures this function holds
+140	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+141	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+142	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+143	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+144	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	38	20	the liveness cell of a block is at slot -2
+145	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+146	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	38	20	the lengths of a block
+147	assert.failed	permission	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs to own the whole allocation `myAccount` points to, without owning it
+148	assert.failed	uninitialized	tests/memory/negative/account_dispose_leak.c	38	20	calls `account_dispose`, which needs `myAccount->balance` to have a value; it may not have one here
+149	assert.failed	internal	tests/memory/negative/account_dispose_leak.c	38	20	the range of the value under its flag
+150	assert.failed	lifetime	tests/memory/negative/account_dispose_leak.c	38	21	uses `myAccount` after the object it points to may have ended
+151	call.precondition	internal	tests/memory/negative/account_dispose_leak.c	38	20	internal check: Silicon's own check of the precondition of `account_dispose`
+154	assert.failed	missing-return	tests/memory/negative/account_dispose_leak.c	40	1	control may reach the end of `main` without returning a value
+156	assert.failed	leak	tests/memory/negative/account_dispose_leak.c	40	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+162	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+162	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+163	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+163	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+169	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+169	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+174	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	13	17	internal check: well-formedness of the contract of `create_account (well-formedness)`
+175	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	13	17	internal check: well-formedness of the contract of `create_account (well-formedness)`
+183	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance (well-formedness)`
+184	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance (well-formedness)`
+185	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance (well-formedness)`
+186	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	22	6	internal check: well-formedness of the contract of `account_set_balance (well-formedness)`
+194	not.wellformed	internal	tests/memory/negative/account_dispose_leak.c	29	6	internal check: well-formedness of the contract of `account_dispose (well-formedness)`
+202	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

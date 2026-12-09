@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.97s:
+  [0] The precondition of method f_account_dispose__2 might not hold. There might be insufficient permission to access lvloc(block_of(v_myAccount__0)).lv (RL_live_guarded.vpr@151.3--151.39)
+

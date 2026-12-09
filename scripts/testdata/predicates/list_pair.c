@@ -1,5 +1,5 @@
 // Source of list_pair.vpr(+.map) in this directory, as the lint fixture of ListPredicateTests (record 0071 item 14).
-// Produced by: cd <a directory with this file> && build/cerastes verify list_pair.c --std=c++20 --keep-vpr   (the worktree build of M4.5f4 session 2 Part B, 2026-12-08 00:41Z); the .vpr and .map are copied unedited.
+// Produced by: cd <a directory with this file> && build/cerastes verify list_pair.c --std=c++20 --keep-vpr   (the worktree build of M4.5f5 session 1 Part A2, 2026-12-08 ~20:00Z: the pair row is the guarded `a == null || a != b` and the second instance's null fold stands before its fold on demand, record 0073 item 6); the .vpr and .map are copied unedited.
 // (The .map names the source lines of the file WITHOUT these three header lines, under its original name; the .vpr was produced from that original.)
 // expect: verified
 // expect: native-ok

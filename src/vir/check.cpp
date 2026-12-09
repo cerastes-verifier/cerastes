@@ -539,10 +539,10 @@ private:
                          ((is_node_link(st, m) && !list_node(st)) ||
                           (!is_node_link(st, m) && owning_reaches(*m.type.pointee->struct_type, &st, seen))))
                 {
-                    // record 0071 item 1: a structure whose only owning member points to itself is a list node (accepted); a second owning member, another kind of member or a cycle through another structure is M4.5f5/M8
+                    // record 0071 item 1, record 0073 item 1: a structure whose owning members all point to itself is a node (a list node: one; a tree: several; accepted); an owning member of another kind (a payload: Part P) or a cycle through another structure (Part C) is M4.5f5/M8
                     err(m.loc,
                         "the owning member '" + m.name + "' of " + name +
-                            " makes the struct own itself (decision 0055 item 2; beyond a list node, record 0071 item 1: M4.5f5)");
+                            " makes the struct own itself (decision 0055 item 2; beyond a node whose owning members all point to itself, record 0073 item 1: a payload is Part P, a cycle through another structure Part C)");
                 }
             }
             if (m.ref_to_uninit && (!m.type.is_ptr() || m.type.pointee == nullptr || m.type.pointee->is_void()))
@@ -1280,8 +1280,9 @@ private:
         return !pointee.struct_type->members.empty();
     }
 
-    // Record 0071 item 1 (step A3): a structure is a LIST NODE when its one owning member points to the structure itself and every other member is one a read predicate's pointee may hold (a
-    // scalar or a non-owning link to a structure of the program).  A second owning member (a tree, a payload), a pointer to anything else, an array and a structure by value make it none
+    // Record 0071 item 1, record 0073 item 1 (step A2): a structure is a node whose links all point to its own type (a LIST NODE: one link; a TREE node: several) when every owning member points to the
+    // structure itself (at least one does) and every other member is one a read predicate's pointee may hold (a scalar or a non-owning link to a structure of the program).  An owning member that is no
+    // link of its own type (a payload: Part P; a link to another node: Part C), a pointer to anything else, an array and a structure by value make it none
     bool list_node(const StructType& st) const
     {
         int owning {0};
@@ -1304,11 +1305,11 @@ private:
                 return false;
             }
         }
-        return owning == 1;
+        return owning >= 1;
     }
 
-    // Record 0071 item 2: the LIST predicate: its data are the reader's (one parameter `p` of type `S *` over a list node `S`, the block atom as its one `requires`, nullable, one nested instance of itself
-    // over the owning member, no value clause); a `list_predicate` on a function that is no predicate is a defect of the builder; and it is added before every routine (trap 11: function ids are deque
+    // Record 0071 item 2, record 0073 item 2: the NODE predicate (a list's or a tree's): its data are the reader's (one parameter `p` of type `S *` over a node `S`, the block atom as its one `requires`, nullable, one nested instance of itself
+    // over each owning member, in member order, no value clause, no payload); a `list_predicate` on a function that is no predicate is a defect of the builder; and it is added before every routine (trap 11: function ids are deque
     // positions, so one added later would shift the Viper names of the routines before it)
     void list_predicate_rules(const Function& f)
     {
@@ -1316,7 +1317,7 @@ private:
         {
             return;
         }
-        const std::string who {"the list predicate '" + f.c_name + "'"};
+        const std::string who {"the node predicate '" + f.c_name + "'"};
         const StructType* node {f.params.size() == 1U && f.params[0U].type.is_ptr() &&
                                         f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct()
                                     ? f.params[0U].type.pointee->struct_type
@@ -1327,26 +1328,30 @@ private:
         {
             err(f.loc,
                 who +
-                    " is not over a list node (record 0071 item 1: one owning member that points to the structure itself, every other member a scalar or a link)");
+                    " is not over a list node or a tree node (record 0073 item 1: every owning member points to the structure itself, every other member a scalar or a link)");
         }
-        else if (f.pbody.links.size() > 1U || !f.pbody.payloads.empty())
+        else if (!f.pbody.payloads.empty())
         {
-            // record 0073 items 2 and 8 (step A1): the rows and the texts of a node with several links or a payload are steps A2 and P's; never a fall-through to the first link
-            err(f.loc,
-                who + " has " + std::to_string(f.pbody.links.size()) + " links and " +
-                    std::to_string(f.pbody.payloads.size()) +
-                    " payloads (record 0073 items 2 and 8: several links are built in step A2, a payload in Part P)");
+            // record 0073 items 2 and 8: the rows and the texts of a payload are Part P's; never a fall-through to the links alone
+            err(f.loc, who + " has " + std::to_string(f.pbody.payloads.size()) +
+                           " payloads (record 0073 items 2 and 8: a payload is built in Part P)");
         }
         else
         {
-            const PredicateBody::Link* nl {f.pbody.only_link()};
-            if (!f.pbody.nullable || nl == nullptr || nl->callee != &f || !f.pbody.clauses.empty() || nl->member < 0 ||
-                static_cast<size_t>(nl->member) >= node->members.size() ||
-                &node->members[static_cast<size_t>(nl->member)] != node_link_members.front())
+            // record 0073 item 2: one nested unit per link of the node, in member order, each over the predicate itself
+            bool shaped {f.pbody.nullable && f.pbody.clauses.empty() &&
+                         f.pbody.links.size() == node_link_members.size()};
+            for (size_t k {0U}; shaped && k < node_link_members.size(); ++k)
+            {
+                const PredicateBody::Link& l {f.pbody.links[k]};
+                shaped = l.callee == &f && l.member >= 0 && static_cast<size_t>(l.member) < node->members.size() &&
+                         &node->members[static_cast<size_t>(l.member)] == node_link_members[k];
+            }
+            if (!shaped)
             {
                 err(f.loc,
                     who +
-                        " is not nullable, or does not nest itself over the owning member, or has a value clause (record 0071 item 2)");
+                        " is not nullable, or does not nest itself over each owning member, or has a value clause (record 0071 item 2, record 0073 item 2)");
             }
         }
         for (const Function& g : prog_.functions())
@@ -1403,7 +1408,7 @@ private:
             p.type.pointee->struct_type != nullptr)
         {
             // record 0071 trap 9 (step A1): the checker's backstop of the encoder's refusal (`encode.cpp` `predicate_signature`): a read predicate holds no `owning` or `ref_to_uninit` member
-            // (a list predicate over a list node is the one exception, built by step A3)
+            // (a node predicate over a node is the one exception)
             for (const StructMember& m : p.type.pointee->struct_type->members)
             {
                 if ((m.owning || m.ref_to_uninit) && !f.list_predicate)
@@ -1600,37 +1605,39 @@ private:
         }
     }
 
-    // Record 0073 item 3 (step A1): the reader and the VIR agree on what a node is.  A structure that is a list node (`is_node` and `list_node`: its one owning member points to itself) has its node predicate, a
-    // read predicate with `list_predicate` over a pointer to it; the converse (a node predicate is over a node) is `list_predicate_rules`.  A structure the reader refuses at a member (a tree, a payload,
-    // a cycle through another structure) is no `list_node`, so it never reaches this rule: it has its one error from `struct_type`
+    // Record 0073 item 3: the reader and the VIR agree on what a node is.  Every structure that is a node (`is_node`: an owning member points to itself; a list node, a tree, and a structure the reader
+    // refuses at a member, which is then also refused by `struct_type`) has EXACTLY ONE node predicate: a read predicate with `list_predicate` over a pointer to it (lowering's `list_predicate_of` takes the
+    // first, so a second would be silently ignored).  The converse (a node predicate is over a node) is `list_predicate_rules`
     void node_predicate_rule()
     {
         for (const StructType& st : prog_.structs())
         {
-            if (!is_node(st) || !list_node(st))
+            if (!is_node(st))
             {
                 continue;
             }
-            bool found {false};
+            size_t predicates {0U};
             for (const Function& f : prog_.functions())
             {
-                found =
-                    found || (f.predicate && f.list_predicate && f.params.size() == 1U && f.params[0U].type.is_ptr() &&
-                              f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct() &&
-                              f.params[0U].type.pointee->struct_type == &st);
+                if (f.predicate && f.list_predicate && f.params.size() == 1U && f.params[0U].type.is_ptr() &&
+                    f.params[0U].type.pointee != nullptr && f.params[0U].type.pointee->is_struct() &&
+                    f.params[0U].type.pointee->struct_type == &st)
+                {
+                    ++predicates;
+                }
             }
-            if (!found)
+            if (predicates != 1U)
             {
-                err(st.loc,
-                    "the struct '" + st.c_name +
-                        "' is a node (its one owning member points to itself) and has no node predicate (record 0073 item 3: the reader gives every node its predicate)");
+                err(st.loc, "the struct '" + st.c_name + "' is a node (an owning member points to itself) and has " +
+                                std::to_string(predicates) +
+                                " node predicates (record 0073 item 3: the reader gives every node exactly one)");
             }
         }
     }
 
     // Record 0070 item 1 (M4.5f2): the predicate graph has an edge per nested instance and no cycle but a self-loop.  Each predicate on another cycle is refused at its own definition, once, and so
-    // is a predicate whose nested instance is a refused predicate (the encoder's reader states the same rule: mutual recursion among predicates is M8).  Stated in step A1, where no nested instance
-    // is accepted yet (every nested instance is refused by `predicate_body_rules`); it applies from step A2.
+    // is a predicate whose nested instance is a refused predicate (the encoder's reader states the same rule: mutual recursion among predicates is M8; a cycle among node predicates is Part C's).
+    // A node predicate's self-loops, a tree's several included, are no cycle of the rule.
     void predicate_cycle_rule()
     {
         std::set<const Function*> refused;

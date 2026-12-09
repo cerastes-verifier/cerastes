@@ -244,11 +244,11 @@ status 1) on:
   C++): once one exists, an absent or empty `build/vpr` is a failure.
 
 The list predicate (record 0071 item 14, M4.5f4 Part A; the rules by positive identification, the net is the predicate-name default deny): `PL_<struct>__<id>` is the predicate cerastes writes for a list
-node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule above reads it as it reads `P_` except: its declaration is nullable, nested over ITSELF and has no value clause; a
+node (a user's is `P_<name>__<id>`, which no `PL_` name equals); every G rule above reads it as it reads `P_` except: its declaration is nullable, nested over ITSELF and has no value clause: one unit per link of a TREE node, each of the predicate itself, in member order, one right after the other, last in the body (record 0073 item 2); a
 contract's unit over a loaded leaf is a SEGMENT of the one clause that the encoder writes for the block site of the formal or result `F`: the site's conjuncts from `F != null` on (`_is_block_site_of`),
 then `acc(PL(loc(member(F, k), 0).v_ptr_struct_T), write)` and its guarded liveness permission, with the user's own conjuncts around the segments (they hold no permission; a clause may hold several
 segments; `T` the predicate's own link; the member `k` of the owning leaf is NOT checkable from the Viper text: a listed limit); the fold on demand `if (perm(PL(a)) < write) { rows; [if (...) { fold
-acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`); the guarded inserted `unfold` of item 6, `if (((v != null) && (perm(<v's owning cell>) == none)) && (perm(PL(v)) >= write)) { unfold acc(PL(v), write) }` in one spelling, no row; the
+acc(PL(null), write) }]; the nested held row; fold acc(PL(a), write) }` with the fold of the null instance below the node (question 563) in one spelling (`lint_list_blocks`); a node of several links (record 0073 item 8) has per link, in member order, the fold of its null instance (all of them), then its held row, exactly those held rows; the later instance's null fold of a pair of instances (item 6), `if (a == null) { fold acc(PL(null), write) }`, stands right before the fold on demand over the same `a` (`guarded_null_fold`), and a fold on demand may be over the constant `null` (two empty trees at a call); the guarded inserted `unfold` of item 6, `if (((v != null) && (perm(<v's owning cell>) == none)) && (perm(PL(v)) >= write)) { unfold acc(PL(v), write) }` in one spelling, no row; the
 written list `unfold` (item 9) right after its row `assert perm(PL(v)) >= write`, and the written list `fold` (items 8 and 9) ending a run of rows that holds the null instance's fold (three lines, one spelling) right before
 the nested instance's held row, once, and no other row that names a predicate (`lint_list_blocks`); the value rule `if (!((x != null) ==> ((offset_of(x) == 0 && tok == write) || perm(PL(x)) >= write))) { assert false }`; the held row `assert perm(PL(F->m)) >= write`; the leak row
 `forperm x [PL(x)] :: x == null`, or `(x == null) || (x == e0)`, `((x == null) || (x == e0)) || (x == e1)`, ... (the terms fold to the left: `list_exemption_terms`; a user's row never exempts null) and no
@@ -5324,11 +5324,8 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     units: list[tuple[str, str, int, int]] = []
     named = [i for i, c in enumerate(leaves) if PRED_WORD_RE.search(c)]
     for first in named:
-        if units:
-            # record 0073 item 2: a node holds one unit per link; Part A2 reads the next unit here (its callee, its own leaf and range line, its member `k` above the last one's).  Until then a second
-            # named conjunct is refused, never read as the first unit's neighbour
-            if me is not None and is_list_pred(me):
-                return "a second nested instance (a tree) is not built before M4.5f5 Part A2 (record 0073 item 2)"
+        if units and not (me is not None and is_list_pred(me)):
+            # a user's predicate (question 565): one nested unit; only a node predicate holds one unit per link (record 0073 item 2)
             return "a second nested instance (a tree) is not built (record 0070: M8)"
         am = _PRED_NESTED_ACC_RE.match(leaves[first])
         if am is None:
@@ -5352,15 +5349,32 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
             return (f"the nested unit of `{q}` is " + (f"`acc({q}(a), write)` and `a != null ==> acc(lvloc(block_of(a)).lv, write)`" if qs.nullable else
                     f"`a != null`, `acc({q}(a), write)` and `acc(lvloc(block_of(a)).lv, write)`") + f" over the link `{_clip_text(arg)}`, never an unguarded liveness permission under a nullable predicate "
                     "(two null instances would hold one cell twice) (record 0070 item 3)")
+        if units:
+            # record 0073 item 2 (a node predicate: `PL_`): one unit per link, each of the predicate ITSELF (a tree: every link points to the node's own type; a link to another node is Part C's), each unit
+            # as a nullable instance's (`acc(PL(a), write)` then `a != null ==> acc(lvloc(block_of(a)).lv, write)`), the units one right after the other, last in the body, in member order (each member `k`
+            # above the one before: a link leaf twice would hold `acc(PL(a), write)` twice, an infeasible state that an unfold assumes)
+            if q != me or not qs.nullable:
+                return f"the units of a node predicate are each of the predicate itself, a nullable one: `{q}` is not (record 0073 item 2: a link to another node is Part C's)"
+            if start != units[-1][3]:
+                return "the nested units of a node predicate stand one right after the other, last in its body (record 0073 item 2)"
+            if nm.group("t") != _PRED_NESTED_ARG_RE.match(units[-1][1]).group("t"):
+                return "the units of a node predicate are over leaves of one field type (a tree's links all point to its own type: record 0073 item 2)"
+            if int(nm.group("k")) <= int(_PRED_NESTED_ARG_RE.match(units[-1][1]).group("k")):
+                return "the nested units of a node predicate are over its links in member order, each member once (record 0073 item 2)"
         units.append((q, arg, start, start + len(want)))
     if units:
-        # the one unit (the loop above refuses a second named conjunct, so no other conjunct names a predicate): the conjuncts before it are the block atom's, the conjuncts after it are the value
-        # clauses of record 0070 item 1 (each `e1 op e2` over constants and getters of the nested instance), the last lines of the body
         q, arg, start, end = units[0]
-        for c in leaves[end:]:
-            why = _pred_value_clause_problem(c, q, arg, getters)
-            if why is not None:
-                return why
+        if len(units) > 1:
+            # a node predicate has no value clause: the units are the last lines of the body
+            if units[-1][3] != len(leaves):
+                return f"the body holds `{_clip_text(leaves[units[-1][3]])}` after the nested units of a node predicate: the units are the last lines of its body (record 0073 item 2)"
+        else:
+            # the one unit (the loop above refuses a second named conjunct of a user's predicate): the conjuncts before it are the block atom's, the conjuncts after it are the value clauses of
+            # record 0070 item 1 (each `e1 op e2` over constants and getters of the nested instance), the last lines of the body
+            for c in leaves[end:]:
+                why = _pred_value_clause_problem(c, q, arg, getters)
+                if why is not None:
+                    return why
         leaves = leaves[:start]
     for c in _PRED_CORE:
         if leaves.count(c) != 1:
@@ -5481,6 +5495,26 @@ def getter_table(src: Source, decls: list[Decl]) -> dict[str, tuple[tuple[str, .
     return {d.name: (tuple(p for p, _x in getter_instances(src, d)), pf_signature(src, d)[1]) for d in decls if d.kind == "function" and PG_NAME_RE.match(d.name) is not None}
 
 
+def acc_duplicate(chains: list[list[str] | None]) -> str | None:
+    """The first `acc(...)` conjunct whose location stands twice (normalized text, `acc(x.f)` is `acc(x.f, write)`) in one clause list, else None.  This is a DENY-LIST on one spelling, not a closure of the
+    hole: only a top-level conjunct that is a bare `acc(L)` or `acc(L, write)` is counted, by the text of `L`.  The same location spelled another way (an alias, arithmetic in the offset, a `let`, a
+    conditional), a fraction that sums to a whole, a repeat under `==>` or a quantifier, and a repeat across two statements are NOT seen; the Silicon-side check is `viper_mutate.py` on the must-fail tests and
+    the admission is S9's (Audit AL-3 issue 2).  A conjunct with another amount (`1/2`, `wildcard`, `none`) is not counted."""
+    seen: set[str] = set()
+    for ls in chains:
+        for c in ls or []:
+            n = norm_viper(c)
+            if not n.startswith("acc(") or not n.endswith(")"):
+                continue
+            parts = _split_top(n[4:-1], ",")
+            if len(parts) > 2 or (len(parts) == 2 and parts[1] != "write"):
+                continue
+            if parts[0] in seen:
+                return c
+            seen.add(parts[0])  # the location: `acc(x.f)` and `acc(x.f, write)` are the same permission
+    return None
+
+
 def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
     """Whether the conjuncts `leaves` (a clause's, from `root != null` on, up to the unit) are the plain block site of `root` that a list unit over `leaf` (`loc(member(root, k), 0).v_ptr_struct_T`) follows (record 0071 item 4):
     `root != null` first; the block atom's core lines each ONCE (as `pred_body_problem` reads a predicate body: audit AL SF3), the leaf's value cell, its flag cell and its flag among them; and every
@@ -5497,6 +5531,8 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
         return False
     cell = rf"acc\(loc\(member\({re.escape(root)},[0-9]+\),0\)\.[vd]_[A-Za-z0-9_]+\)"
     allowed = {norm_viper(c) for c in core}
+    if len(normed) != len(set(normed)) and any(n.startswith("acc(") for n in normed if normed.count(n) > 1):
+        return False  # one permission conjunct of the site twice would hold its cell twice (an infeasible clause)
     for c, n in zip(leaves, normed):
         if not ACC_OR_PERM_RE.search(c) and not re.search(r"\.d_[A-Za-z0-9_]+(?![\w$'])", c):
             continue
@@ -5509,6 +5545,23 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
 LIST_WORD_RE = re.compile(r"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
 _LIST_IF_FOLD_RE = re.compile(rf"^\s*if \(perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|{_LINK1})\)\) < write\) \{{\s*$", re.A)
 _LIST_IF_RE = re.compile(r"^\s*if \((?P<cond>.+)\) \{\s*$")
+
+
+_NULL_GUARD_IF_RE = re.compile(rf"^\s*if \((?P<a>{_IDENT}|{_LINK1}) == null\) \{{\s*$", re.A)
+
+
+def guarded_null_fold(src: Source, n: int) -> tuple[str, str] | None:
+    """(`a`, the predicate) when the lines `n` to `n + 2` are the later instance's null fold of record 0073 item 6, `if (a == null) {`, `fold acc(PL(null), write)`, `}`, and the line `n + 3` is the fold on demand
+    `if (perm(PL(a)) < write) {` of the SAME `a` and the same predicate (the null fold stands right before the fold on demand of the second instance of its predicate in a clause list); else None."""
+    if n + 3 > len(src.code):
+        return None
+    gm = _NULL_GUARD_IF_RE.match(src.code[n - 1])
+    fm = _LIST_IF_FOLD_RE.match(src.code[n + 2])
+    if gm is None or fm is None or fm.group("a") != gm.group("a"):
+        return None
+    if src.code[n].strip() != f"fold acc({fm.group('pred')}(null), write)" or src.code[n + 1].strip() != "}":
+        return None
+    return gm.group("a"), fm.group("pred")
 
 
 def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl], tuple[set[str], set[str]]],
@@ -5543,20 +5596,17 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                 if pred not in shapes or not is_list_pred(pred) or not shapes[pred].nested:
                     add(n, f"a fold on demand is over a list predicate declared in the file (record 0071 item 8): `{pred}` is not one")
                     continue
-                if len(shapes[pred].nested) > 1:
-                    # record 0073 item 8: per link, the empty instance, the held row and the liveness row (Part A2); until then the fold of a node with two links is refused, never read through its first link
-                    add(n, f"a fold on demand over `{pred}`: {SEVERAL_LINKS}")
+                # (record 0073 item 6: a call's argument may be the constant `null`, two empty trees at one call: the same rows, over `null`, each under `(null != null) ==>`)
+                if a != "null" and (root is None or root not in formals_locals or (root != a and not own_link_field(shapes[pred], _LINK1_RE.match(a).group("f")))):
+                    add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is the list predicate's own, or `null` (record 0071 item 8): `{_clip_text(a)}`")
                     continue
-                if root is None or root not in formals_locals or (root != a and not own_link_field(shapes[pred], _LINK1_RE.match(a).group("f"))):
-                    add(n, f"a fold on demand is over a formal, result or local `a` of the method, or a depth-1 link of one whose field type is the list predicate's own (record 0071 item 8): `{_clip_text(a)}`")
-                    continue
-                # record 0071 item 8 (question 563): before the nested held row, the fold of the null instance below the node, three lines of exactly one spelling
-                _q0, k0, t0 = shapes[pred].nested[0]
-                lk0 = f"loc(member({a}, {k0}), 0).v_{t0}"
-                null_if = f"if ((({a} != null) && (perm({lk0}) > none)) && ({lk0} == null)) {{"
+                # record 0071 item 8 (question 563), record 0073 item 8: per link in member order, before its held row, the fold of the null instance below the node, three lines of exactly one spelling
+                links = shapes[pred].nested
+                lks = [f"loc(member({a}, {e.k}), 0).v_{e.t}" for e in links]
+                null_ifs = [f"if ((({a} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
                 null_fold = f"fold acc({pred}(null), write)"
                 body = []
-                null_block: list[int] = []
+                null_blocks: dict[int, list[int]] = {}
                 end = None
                 k = n + 1
                 while k <= len(src.code):
@@ -5564,30 +5614,35 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     if text_k == "}":
                         end = k + 1
                         break
-                    if text_k == null_if and not null_block and k + 2 <= len(src.code) and src.code[k].strip() == null_fold and src.code[k + 1].strip() == "}":
-                        null_block = [k, k + 1, k + 2]
+                    i_null = null_ifs.index(text_k) if text_k in null_ifs else None
+                    if i_null is not None and i_null not in null_blocks and k + 2 <= len(src.code) and src.code[k].strip() == null_fold and src.code[k + 1].strip() == "}":
+                        null_blocks[i_null] = [k, k + 1, k + 2]
                         k += 3
                         continue
                     body.append(k)
                     k += 1
                 if end is None or not body or src.code[body[-1] - 1].strip() != f"fold acc({pred}({a}), write)" or any("{" in src.code[k - 1] or "}" in src.code[k - 1] for k in body):
-                    add(n, f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instance's fold (record 0071 item 8)")
+                    add(n, f"the block of a fold on demand ends with `fold acc({pred}({_clip_text(a)}), write)` of the same instance as its guard, then `}}`, and holds no brace besides the null instances' folds (record 0071 item 8)")
                     continue
-                done.update(null_block)
-                _q, k_, t_ = shapes[pred].nested[0]
-                nested_row = norm_viper(f"assert ({a} != null) ==> (perm({pred}(loc(member({a}, {k_}), 0).v_{t_})) >= write)")
+                for blk in null_blocks.values():
+                    done.update(blk)
+                held_rows = [norm_viper(f"assert ({a} != null) ==> (perm({pred}({lk})) >= write)") for lk in lks]
                 named = [k for k in body[:-1] if PRED_WORD_RE.search(src.code[k - 1])]
                 bad = [k for k in body[:-1] if not src.code[k - 1].lstrip().startswith("assert ")]
-                held = [k for k in named if norm_viper(src.code[k - 1].strip()) == nested_row]
                 if bad:
                     add(bad[0], "a fold on demand holds only `assert` rows before its `fold` (no statement, call, `exhale` or block: record 0071 item 8)")
-                elif len(held) != 1 or len(named) != 1:
-                    add(named[0] if named else n, f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
-                                                   "(record 0071 item 8, record 0070 item 6)")
-                elif null_block and held[0] != null_block[-1] + 1:
-                    add(null_block[0], "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563)")
+                elif [norm_viper(src.code[k - 1].strip()) for k in named] != held_rows:
+                    add(named[0] if named else n, (f"a fold on demand's one row that names a predicate is the nested instance's held row `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, once "
+                                                   "(record 0071 item 8, record 0070 item 6)") if len(links) == 1 else
+                                                  (f"a fold on demand's rows that name a predicate are the held rows `assert ({_clip_text(a)} != null) ==> (perm({pred}(<its own link>)) >= write)`, one per link in member order, "
+                                                   "and no other (record 0073 item 8)"))
+                elif len(links) > 1 and len(null_blocks) != len(links):
+                    add(n, f"a fold on demand of a node with several links folds the null instance of EACH link before its held row, `{null_ifs[0]}`, `{null_fold}`, `}}` (record 0073 item 8)")
+                elif any(blk[-1] + 1 != named[i_blk] for i_blk, blk in null_blocks.items()):
+                    first_blk = min(null_blocks.values())
+                    add(first_blk[0], "the fold of the null instance stands right before the nested instance's held row, after the rows of the block (record 0071 item 8, question 563; record 0073 item 8: of each link, before its own held row)")
                 else:
-                    done.update([n, held[0]])
+                    done.update([n] + named)
                     last = body[-1]
                     done.add(last)
                     if entries is not None and LIST_FOLD_LINK_RE.match(src.code[last - 1]) is not None:
@@ -5636,6 +5691,10 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                 done.add(n)
                 continue
             wm = PRED_FOLD_RE.match(code)
+            if wm is not None and wm.group("a") == "null" and wm.group("kw") == "fold" and n not in done and (gn := guarded_null_fold(src, n - 1)) is not None and gn[1] == wm.group("pred"):
+                # record 0073 item 6: the later instance's null fold, `if (a == null) {`, this `fold`, `}`, right before the fold on demand of the same `a` (the block validates the argument)
+                done.add(n)
+                continue
             if wm is not None and wm.group("a") != "null" and n not in done:
                 pred, v = wm.group("pred"), wm.group("a")
                 sh = shapes.get(pred)
@@ -5651,33 +5710,37 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     continue
                 # item 9 with item 8: a written `fold` of the list `v` owns: the rows (`assert` lines), the fold of the null instance below the node (three lines, one spelling), the nested instance's held row, once,
                 # right after it, the rows that follow it (`assert` lines naming no predicate), then the `fold`; the rows' presence is `viper_mutate.py`'s
-                if len(sh.nested) > 1:
-                    # record 0073 item 8: the null fold, held row and liveness row per link (Part A2); until then refused
-                    add(n, f"a written `{wm.group('kw')}` of `{pred}`: {SEVERAL_LINKS}")
-                    done.add(n)
-                    continue
-                _q, k_, t_ = sh.nested[0]
-                lk = f"loc(member({v}, {k_}), 0).v_{t_}"
-                null_if = f"if ((({v} != null) && (perm({lk}) > none)) && ({lk} == null)) {{"
+                links = sh.nested
+                lks = [f"loc(member({v}, {e.k}), 0).v_{e.t}" for e in links]
+                null_ifs = [f"if ((({v} != null) && (perm({lk}) > none)) && ({lk} == null)) {{" for lk in lks]
                 null_fold = f"fold acc({pred}(null), write)"
-                held_row = norm_viper(f"assert ({v} != null) ==> (perm({pred}({lk})) >= write)")
+                held_rows = [norm_viper(f"assert ({v} != null) ==> (perm({pred}({lk})) >= write)") for lk in lks]
+                # the region right before the fold: `assert` lines and, per link, the three lines of its null fold (record 0073 item 8: one per link, in member order, each right before its held row)
                 k = n - 1
-                while k >= 1 and src.code[k - 1].lstrip().startswith("assert "):
-                    k -= 1
-                run = list(range(k + 1, n))  # the `assert` lines right before the fold
-                held = [r for r in run if norm_viper(src.code[r - 1].strip()) == held_row]
-                named = [r for r in run if PRED_WORD_RE.search(src.code[r - 1])]
+                nulls: dict[int, int] = {}
+                while k >= 1:
+                    if src.code[k - 1].lstrip().startswith("assert "):
+                        k -= 1
+                    elif k >= 3 and src.code[k - 1].strip() == "}" and src.code[k - 2].strip() == null_fold and src.code[k - 3].strip() in null_ifs and null_ifs.index(src.code[k - 3].strip()) not in nulls:
+                        nulls[null_ifs.index(src.code[k - 3].strip())] = k - 2
+                        k -= 3
+                    else:
+                        break
+                run = list(range(k + 1, n))  # the rows and null folds right before the fold
+                named = [r for r in run if src.code[r - 1].lstrip().startswith("assert ") and PRED_WORD_RE.search(src.code[r - 1])]
                 done.add(n)
-                if len(held) != 1 or len(named) != 1 or held[0] != named[0]:
-                    add(n, f"a written `fold` of a list instance has one row that names a predicate in the run of rows right before it: the nested instance's held row "
-                           f"`assert ({_clip_text(v)} != null) ==> (perm({pred}(<its own link>)) >= write)` (record 0071 items 8 and 9, record 0070 item 6)")
+                if [norm_viper(src.code[r - 1].strip()) for r in named] != held_rows:
+                    add(n, (f"a written `fold` of a list instance has one row that names a predicate in the run of rows right before it: the nested instance's held row "
+                            f"`assert ({_clip_text(v)} != null) ==> (perm({pred}(<its own link>)) >= write)` (record 0071 items 8 and 9, record 0070 item 6)") if len(links) == 1 else
+                           (f"a written `fold` of a node instance has, in the run of rows right before it, the rows that name a predicate: the held rows "
+                            f"`assert ({_clip_text(v)} != null) ==> (perm({pred}(<its own link>)) >= write)`, one per link in member order, and no other (record 0073 item 8)"))
                     continue
-                h = held[0]
-                if (h < 4 or src.code[h - 2].strip() != "}" or src.code[h - 3].strip() != null_fold or src.code[h - 4].strip() != null_if):
-                    add(n, f"the fold of the null instance stands right before the nested held row of a written `fold` of a list instance, three lines: `{null_if}`, `{null_fold}`, `}}` "
-                           "(record 0071 item 8, question 563)")
+                if any(nulls.get(i) != h - 3 for i, h in enumerate(named)):
+                    add(n, f"the fold of the null instance stands right before the nested held row of a written `fold` of a list instance, three lines: `{null_ifs[0]}`, `{null_fold}`, `}}` "
+                           "(record 0071 item 8, question 563; record 0073 item 8: one per link, before its held row)")
                     continue
-                done.update([h - 3, h - 2, h - 1, h])
+                for h in named:
+                    done.update([h - 3, h - 2, h - 1, h])
     return done
 
 
@@ -5704,7 +5767,12 @@ def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl],
         for run in runs:
             followers: set[str] = set()
             j = run[-1] + 1
-            while j <= d.end_line and (fm := _LIST_IF_FOLD_RE.match(src.code[j - 1])) is not None:
+            while j <= d.end_line:
+                if guarded_null_fold(src, j) is not None:
+                    j += 3  # the later instance's null fold (record 0073 item 6) stands right before its block
+                    continue
+                if (fm := _LIST_IF_FOLD_RE.match(src.code[j - 1])) is None:
+                    break
                 followers.add(fm.group("a"))
                 indent = len(src.code[j - 1]) - len(src.code[j - 1].lstrip())
                 k = j + 1
@@ -5716,6 +5784,35 @@ def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl],
                 if m.group("a") not in followers or m.group("q") not in names(d)[1]:
                     add(n, "a separation row of a list instance stands in the run of such rows right before the fold on demand blocks of its hand-over (`if (perm(PL(a)) < write) {` over the same `a`), "
                            "and over a name of the method (record 0071 item 4)")
+
+
+def lint_null_fold_runs(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0073 item 6: in a RUN of consecutive fold-on-demand blocks (each block starts on the line right after the previous one's closing brace; the later instance's null fold counts with the block it
+    stands before), the null fold `if (a == null) { fold acc(PL(null), write) }` stands right before the block of every instance whose predicate has an earlier block in the run, and before no other: the
+    first instance of a predicate keeps 0071's Viper (`second_of_its_predicate` in the lowering), the guarded pair row `a == null || a != b` is what needs the empty instance of the later one.  A line that
+    is no block starts a new run."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        seen: set[str] = set()
+        k = d.body_line + 1
+        while k < d.end_line:
+            guard = guarded_null_fold(src, k)
+            at = k + 3 if guard is not None else k
+            fm = _LIST_IF_FOLD_RE.match(src.code[at - 1])
+            if fm is None or not is_list_pred(fm.group("pred")):
+                if src.code[k - 1].strip():
+                    seen = set()
+                k += 1
+                continue
+            pred = fm.group("pred")
+            if pred in seen and guard is None:
+                add(at, f"the fold on demand of a later instance of `{pred}` in a run of blocks stands right after `if (a == null) {{ fold acc({pred}(null), write) }}` over its own `a` "
+                        "(the guarded pair row needs the empty instance: record 0073 item 6)")
+            elif pred not in seen and guard is not None:
+                add(k, f"the null fold of a later instance stands only right before the fold on demand of an instance whose predicate `{pred}` has an earlier block in the same run of blocks (record 0073 item 6)")
+            seen.add(pred)
+            k = skip_block(src, at)
 
 
 LIST_ARG_RE = re.compile(rf"(?<![\w$'])PL_[A-Za-z0-9_]*__[0-9]+\((?P<a>{_IDENT}|{_LINK1})\)")
@@ -5796,6 +5893,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     classified |= block_lines
     classified |= lint_list_loops(src, decls, shapes, by_line, entries, add)
     lint_list_separation(src, decls, names, add)
+    lint_null_fold_runs(src, decls, add)
     contract_instances: dict[tuple[int, str], list[tuple[str, str]]] = {}
 
     # the predicate declarations
@@ -5836,10 +5934,9 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 why = "it is on a cycle of nested instances through other predicates: mutual recursion among predicates is not built (record 0070: M8)"
         if why is None and is_list_pred(d.name):
             sh = shapes[d.name]
-            if len(sh.nested) > 1:
-                why = f"a list predicate (`PL_`, record 0071 item 2) is nested over ITSELF through one link leaf: {SEVERAL_LINKS}"
-            elif not sh.nullable or len(sh.nested) != 1 or sh.nested[0].callee != d.name or sh.clauses:
-                why = ("a list predicate (`PL_`, record 0071 item 2) is nullable, nested over ITSELF through one link leaf and has no value clause: the rest of a list is one instance of it")
+            if not sh.nullable or not sh.nested or any(e.callee != d.name for e in sh.nested) or sh.clauses:
+                why = ("a node predicate (`PL_`, records 0071 item 2 and 0073 item 2) is nullable, nested over ITSELF through one link leaf per link and has no value clause: the rest of a list is one instance of it, "
+                       "the rest of a tree one instance per link")
         elif why is None and any(is_list_pred(e.callee) for e in shapes[d.name].nested):
             why = "a user's predicate does not nest a list predicate (record 0071: M8)"
         if why is not None:
@@ -6049,6 +6146,33 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             if not es or any(e.error_id != "assert.failed" or e.category != "fold" for e in es):
                 add(lineno, "the map entry of the value-clause row of a `fold` is `assert.failed` with the category `fold` (record 0070 item 14)")
 
+    # one `acc(...)` conjunct once in a contract list (every method with a contract, bodiless ones too): see `acc_duplicate`
+    for d in decls:
+        if d.kind != "method" or d.name == PROGRAM_START or d.name.startswith((ALLOC_PREFIX, "zero_", ARR_COPY_PREFIX)):
+            continue  # (the trusted allocations and `program_start` have exact shapes of their own, judged by their own rules)
+        for kw in ("requires", "ensures"):
+            parsed = [(line, and_chain(text)) for k, line, text in clause_texts(src, d) if k == kw]
+            dup = acc_duplicate([ls for _l, ls in parsed])
+            if dup is not None:
+                add(next((ln for ln, ls in parsed if ls is not None and dup in ls), d.line),
+                    f"the `{kw}` list of the method holds the permission conjunct `{_clip_text(dup)}` twice (a clause list holds each `acc(...)` once: the second would hold its location twice and make the list infeasible; "
+                    "record 0073 item 4)")
+
+    # the same for the `invariant` lines of one loop and for one `exhale`/`inhale` statement of a body
+    for d in decls:
+        if d.kind != "method" or d.name.endswith("__wf") or not d.has_body:
+            continue
+        for lp in viper_loops(src, d):
+            dup = acc_duplicate([and_chain(rest) for _n, rest in lp.invariants])
+            if dup is not None:
+                add(next((n for n, rest in lp.invariants if dup in (and_chain(rest) or [])), lp.head),
+                    f"the `invariant` list of the loop holds the permission conjunct `{_clip_text(dup)}` twice (one list holds each `acc(...)` once: record 0073 item 4)")
+        for n in range(d.body_line + 1, d.end_line):
+            em = re.match(r"\s*(?:exhale|inhale)\s+(?P<c>.+)$", src.code[n - 1])
+            dup = acc_duplicate([and_chain(em.group("c"))]) if em is not None else None
+            if dup is not None:
+                add(n, f"the statement holds the permission conjunct `{_clip_text(dup)}` twice (one `exhale`/`inhale` holds each `acc(...)` once: record 0073 item 4)")
+
     # the liveness permissions of a contract list (record 0070 item 3, audit AL): in a `requires` list or an `ensures` list that holds an instance, every conjunct that holds a `.lv` permission is
     # the unit's own liveness conjunct of exactly one instance of the list, exactly once in the list; every conjunct that holds an `acc` is an instance's `acc(P(x), write)` or such a liveness
     # conjunct (an atom of the instance's block beside it would hold a cell twice: an inconsistent contract that Silicon verifies vacuously)
@@ -6061,6 +6185,15 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             insts = [(am.group("pred"), am.group("x")) for _l, _t, ls in parsed for c in (ls or []) if (am := PRED_ACC_RE.match(c)) is not None and am.group("pred") in declared]
             if not insts:
                 continue
+            # record 0073 item 4 (Audit AL-3 issue 1): a root with a block site in the list (its token or its unguarded liveness cell) is no bare-name argument of an instance of the same list, and the
+            # reverse: the instance holds the block's token and liveness cell itself, the site holds them too, so the pair holds each twice (an infeasible list that Silicon verifies vacuously)
+            site_re = re.compile(r"acc\(loc\(block_of\(([A-Za-z0-9_$']+)\),-1\)\.tok\)|acc\(lvloc\(block_of\(([A-Za-z0-9_$']+)\)\)\.lv\)")
+            site_roots = {r for _l, _t, ls in parsed for c in (ls or []) if (m := site_re.fullmatch(norm_viper(c))) is not None for r in m.groups() if r is not None}
+            for pred, x in sorted(set(insts)):
+                if pred_arg_root(pred, x) == x and x in site_roots:
+                    add(next((ln for ln, _t, ls in parsed if ls is not None and f"acc({pred}({x}), write)" in ls), d.line),
+                        f"the instance `{pred}({x})` stands beside the block site of `{x}` in the `{kw}` of the method (its token or liveness cell): an instance holds the whole block itself, so the list would hold it twice "
+                        "(record 0073 item 4)")
             want: dict[str, int] = {}
             for pred, x in insts:
                 live = f"acc(lvloc(block_of({x})).lv, write)"
@@ -6070,6 +6203,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             # `acc(P(L), write)` and its guarded liveness permission (the encoder writes them in ONE clause, with the user's own conjuncts around: those hold no permission); a clause may hold several segments, which
             # cannot overlap: a site's prefix that holds an `acc` that is no cell of its own block (an earlier unit) is refused by `_is_block_site_of`
             segments: dict[int, list[tuple[int, int, str]]] = {}  # clause line -> (first conjunct, last conjunct, the unit's liveness key)
+            site_starts: dict[str, set[tuple[int, int]]] = {}  # root -> the (clause line, first conjunct) of the site each of its units follows
             for pred, x in sorted(insts):
                 if pred_arg_root(pred, x) == x:
                     continue
@@ -6078,14 +6212,34 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 unit_at = next(((line, ls) for line, _t, ls in parsed if ls is not None and f"acc({pred}({x}), write)" in ls), None)
                 at_i = unit_at[1].index(f"acc({pred}({x}), write)") if unit_at is not None else -1
                 start = max((n for n in range(at_i) if norm_viper(unit_at[1][n]) == norm_viper(f"{root_x} != null")), default=-1) if unit_at is not None else -1
-                if (unit_at is None or at_i + 1 >= len(unit_at[1]) or norm_viper(unit_at[1][at_i + 1]) != live_x or start < 0
-                        or not _is_block_site_of(unit_at[1][start:at_i], root_x, x)):
+                # record 0073 item 4: a node of several links holds ONE unit per link, each pair `acc(P(L_j), write)` and its guarded liveness permission, right after the site's conjuncts: the units of one
+                # root stand consecutively, in member order (each member once), each over a link leaf of that root; the site's own conjuncts end where the first unit of the root begins
+                # (a holder of several node types, record 0073 item 4 / Part C's holder: the units are of any list predicate, each over a leaf whose field type is that predicate's own link type)
+                unit_re = re.compile(rf"acc\((PL_[A-Za-z0-9_]+__[0-9]+)\((loc\(member\({re.escape(root_x)},([0-9]+)\),0\)\.v_([A-Za-z0-9_]+))\),write\)")
+                site_end = at_i
+                if unit_at is not None and start >= 0:
+                    site_end = next((n_c for n_c in range(start, at_i) if unit_re.fullmatch(norm_viper(unit_at[1][n_c])) is not None), at_i)
+                chain_ok = unit_at is not None and start >= 0 and at_i + 1 < len(unit_at[1]) and (at_i - site_end) % 2 == 0
+                last_k = -1
+                for j in range(site_end, at_i + 1, 2) if chain_ok else ():
+                    mj = unit_re.fullmatch(norm_viper(unit_at[1][j]))
+                    if (mj is None or int(mj.group(3)) <= last_k or mj.group(1) not in shapes or not own_link_field(shapes[mj.group(1)], "v_" + mj.group(4))
+                            or norm_viper(unit_at[1][j + 1]) != norm_viper(f"({mj.group(2)} != null) ==> acc(lvloc(block_of({mj.group(2)})).lv, write)")):
+                        chain_ok = False
+                        break
+                    last_k = int(mj.group(3))
+                if (not chain_ok or norm_viper(unit_at[1][at_i + 1]) != live_x or not _is_block_site_of(unit_at[1][start:site_end], root_x, x)):
                     add(unit_at[0] if unit_at is not None else d.line,
                         f"the unit `{pred}({_clip_text(x)})` over a loaded leaf is `acc(P(L), write)` and its guarded liveness permission right after the conjuncts of the block site of its root `{root_x}` "
                         "(`F != null` first, then the token, the liveness cell and the cells of `F`'s members, among them the leaf's own cell, and nothing else), in one clause; the user's own "
                         "conjuncts stand around the segments and hold no permission (record 0071 item 4)")
                 else:
                     segments.setdefault(unit_at[0], []).append((start, at_i + 1, live_x))
+                    site_starts.setdefault(root_x, set()).add((unit_at[0], start))
+            for root_s, where in sorted(site_starts.items()):
+                if len(where) > 1:
+                    # record 0073 item 4: ONE site per root in the list: every unit of the root follows the same `R != null` (a second site written between the units holds every cell twice)
+                    add(min(ln for ln, _st in where), f"the units over the leaves of `{root_s}` in the `{kw}` of the method follow different block sites of `{root_s}`: a list holds one site per root, the units one right after it (record 0073 item 4)")
             have: dict[str, list[int]] = {}
             for line, text, ls in parsed:
                 for _a, _b, key_seg in segments.get(line, []):

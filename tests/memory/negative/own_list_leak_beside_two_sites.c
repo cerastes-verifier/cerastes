@@ -1,5 +1,5 @@
 // expect: error leak @ L36
-// expect: error permission @ L36
+// (F1, record 0073 item 6: the `expect: error permission @ L36` line that stood here was record 0071's pair-row false alarm for two empty lists; removed, its line replaced by this comment so that no line moves)
 // mode: c23, c++20
 // twin: tests/memory/own_list_push.c
 // Pins: 0071 items 4 and 12 (Audit A's SF1 shapes): a function whose `ensures` holds a stack and a node as block sites hands both back but also keeps a stack it made (`make_one`'s result): the leak rows of the unit with two sites (the tokens of both sites exempt, the list instances exempt by the leaves' values) report the extra stack and its list: `leak` at the closing brace

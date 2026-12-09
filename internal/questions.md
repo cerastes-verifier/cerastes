@@ -1902,3 +1902,28 @@ the meeting list's, not this log's question numbers.
 **Not answered (no decision waiting):** the list's lines on M4.7 (whether the check that a pointer satisfies a
 function type is built as M6's per-instantiation obligation's forerunner) and on S10 (what evidence of soundness to
 seek), and its thesis-level questions, which items 8 and 11 answer in kind.
+
+## M4.5f5 session 1 (2026-12-08): settled by the orchestrator (with the advisor) for the owner's review
+
+Each is fail closed (an ordinary error, a refusal or an internal error, never a wrong "verified"), unless it says so.
+- **S59 (r)'s unheld-argument twin was outside its table** (three errors where the table said the `permission` row
+  alone). The advisor read the fixture as mis-designed (nothing excluded `q == t` or `q == NULL`); the rerun with
+  `requires(q != NULL && q != t)` gave the row alone: (r) took its Expected branch with a corrected twin; no owner
+  question. Record 0073 item 10 gained one sentence: a second call on a subtree a first call consumed reports the fold
+  on demand's row and `termination` at the one call (one cause, two errors at one line, as 0071 item 4's precedent).
+- **No lint text rule for the pair, sibling, liveness and payload rows** (record 0073 items 6 and 16 amended after
+  Audit AL): they are `assert` rows, which record 0067 item 3 keeps out of the lint's text rules; their presence is
+  `viper_mutate.py`'s on the twins (Part A: each row killed in its twin but the per-link liveness row, which no C
+  program can fail alone), and Viper's own fold and exhale stand behind each (Audit AL reproduced: the report becomes
+  Viper's own fold or precondition failure, `internal`). The plan's §2 item 6 had "the lint's pair rule" in the same
+  commit; it is not built. The later instance's null fold IS a lint rule (positive identification).
+- **Part A's mutation lane was sampled** (`--max-per-class 2`; 216 + 406 + 374 targeted mutants of 2216): the full
+  lane is about 6 hours on this workstation (about 60 s per tree mutant under `--exhaleMode=2`). The 11 unkilled new
+  groups each have a reason (`internal/pending/m4.5f5/s1/mutation/`).
+- **An `owning` pointer to an integer beside a link names Part P** (Audit A note 4; the record's "Inside the row"
+  rule), not M8.
+- **Test-strength fixes after re-read A-2 got no further auditor round** (a self-test case's text check, two twins
+  isolated, header comments): verified by their runs and the final proofs.
+- **Session 1 closed on Commit 1** with hours left (the advisor: Commit 2 waits on the owner's answer to the Flips
+  question, the box's uncapped window ends 05:00 UTC, and the orchestrator's context showed strain). The plan's
+  "a part not started by hour 10 opens the next session" was not needed.

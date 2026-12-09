@@ -1,0 +1,73 @@
+41	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc`
+41	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `malloc`
+42	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `abort`
+48	postcondition.violated	internal	t.c	20	3	internal check: Silicon's own check of the postcondition of `abort`
+53	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share`
+54	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share`
+55	not.wellformed	internal	t.c	32	3	internal check: well-formedness of the contract of `share`
+56	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `share`
+57	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `share`
+58	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `share`
+58	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `share`
+72	call.precondition	internal	t.c	50	3	internal check: Silicon's own check of the precondition of `malloc`
+73	assert.failed	lifetime	t.c	50	3	uses the pointer after the object it points to may have ended
+75	assert.failed	lifetime	t.c	52	3	uses `n` after the object it points to may have ended
+77	call.precondition	internal	t.c	55	3	internal check: Silicon's own check of the precondition of `abort`
+79	assert.failed	null-dereference	t.c	62	3	dereferences `n`, which may be null
+80	assert.failed	lifetime	t.c	60	3	uses `a` after the object it points to may have ended
+82	assert.failed	permission	t.c	62	3	writes `n->left` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+84	assert.failed	permission	t.c	62	3	owning field `n->left` receives a pointer that is neither the start of a block the function holds nor a tree it holds
+88	assert.failed	null-dereference	t.c	66	3	dereferences `n`, which may be null
+89	assert.failed	lifetime	t.c	64	3	uses `a` after the object it points to may have ended
+91	assert.failed	permission	t.c	66	3	writes `n->right` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+93	assert.failed	permission	t.c	66	3	owning field `n->right` receives a pointer that is neither the start of a block the function holds nor a tree it holds
+97	assert.failed	null-dereference	t.c	70	3	dereferences `n`, which may be null
+99	assert.failed	permission	t.c	70	3	writes `n->x` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+102	assert.failed	null-dereference	t.c	74	3	dereferences `s`, which may be null
+103	assert.failed	lifetime	t.c	72	3	uses `n` after the object it points to may have ended
+105	assert.failed	permission	t.c	74	3	writes `s->root` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+107	assert.failed	permission	t.c	74	3	owning field `s->root` receives a pointer that is neither the start of a block the function holds nor a tree it holds
+111	assert.failed	permission	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+112	assert.failed	internal	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+113	assert.failed	permission	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+114	assert.failed	permission	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+115	assert.failed	internal	t.c	76	3	the liveness cell of a block is at slot -2	t.c:48:this is the postcondition
+116	assert.failed	permission	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+117	assert.failed	internal	t.c	76	3	the lengths of a block	t.c:48:this is the postcondition
+118	assert.failed	permission	t.c	76	3	returns without owning the whole allocation the pointer points to, which its contract promises	t.c:48:this is the postcondition
+119	assert.failed	uninitialized	t.c	76	3	returns `root` without a value, but its contract promises the whole allocation with its contents	t.c:48:this is the postcondition
+120	assert.failed	internal	t.c	76	3	the range of the value under its flag	t.c:48:this is the postcondition
+121	assert.failed	permission	t.c	76	3	promises the tree `s->root` owns on return, but it may share a block with a block site of the `ensures`	t.c:48:this is the postcondition
+123	assert.failed	internal	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+124	assert.failed	permission	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+125	assert.failed	permission	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+126	assert.failed	internal	t.c	76	3	the liveness cell of a block is at slot -2
+127	assert.failed	internal	t.c	76	3	the lengths of a block
+128	assert.failed	permission	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+129	assert.failed	uninitialized	t.c	76	3	returns `s->root->x` without a value, but its contract promises the whole allocation with its contents
+130	assert.failed	internal	t.c	76	3	the range of the value under its flag
+131	assert.failed	permission	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+132	assert.failed	uninitialized	t.c	76	3	returns `s->root->left` without a value, but its contract promises the whole allocation with its contents
+133	assert.failed	internal	t.c	76	3	the range of the value under its flag
+134	assert.failed	permission	t.c	76	3	returns without owning the whole allocation `s->root` points to, which its contract promises
+135	assert.failed	uninitialized	t.c	76	3	returns `s->root->right` without a value, but its contract promises the whole allocation with its contents
+136	assert.failed	internal	t.c	76	3	the range of the value under its flag
+138	fold.failed	internal	t.c	76	3	internal check: Viper's own fold of the empty tree that ends the tree `s->root` owns
+140	assert.failed	permission	t.c	76	3	`share` returns without holding the tree `s->root->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+141	assert.failed	permission	t.c	76	3	`share` returns, but this function does not hold the whole liveness cell of the allocation the tree `s->root->left` owns points to
+143	fold.failed	internal	t.c	76	3	internal check: Viper's own fold of the empty tree that ends the tree `s->root` owns
+145	assert.failed	permission	t.c	76	3	`share` returns without holding the tree `s->root->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+146	assert.failed	permission	t.c	76	3	`share` returns, but this function does not hold the whole liveness cell of the allocation the tree `s->root->right` owns points to
+147	assert.failed	permission	t.c	76	3	`share` returns while `s->root->left` and `s->root->right` point to the same node
+148	fold.failed	internal	t.c	76	3	internal check: Viper's own fold of the tree `s->root` owns
+150	assert.failed	permission	t.c	76	3	promises the tree `s->root` owns on return, but this function does not hold it	t.c:48:this is the postcondition
+151	assert.failed	permission	t.c	76	3	promises the tree `s->root` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:48:this is the postcondition
+154	assert.failed	leak	t.c	76	3	`share` may return while it still owns an allocation that its `ensures` does not hand back
+155	assert.failed	leak	t.c	76	3	`share` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+160	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+168	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share (well-formedness)`
+169	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share (well-formedness)`
+170	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share (well-formedness)`
+171	not.wellformed	internal	t.c	23	3	internal check: well-formedness of the contract of `share (well-formedness)`

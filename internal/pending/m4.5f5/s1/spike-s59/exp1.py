@@ -1,0 +1,26 @@
+from lib import *
+import gen_t, gen_r, gen_c
+def build(name, with_rows, with_sep, pre_asserts):
+    f = Fixture(name, ["experiment"], [("X","assert:assertion.false")])
+    f.add(trusted())
+    f.add(gen_t.make_leaf().render(decl=True)+[""])
+    f.add(gen_t.site_use().render(decl=True)+[""])
+    f.add(gen_t.leaf_site().render(decl=True)+[""])
+    m = M("f_exp__40", [], [], structs="")
+    m.var("v_r")
+    tt = m.tmp()
+    m.add(f"{tt} := {gen_t.LEAF_SITE}(3)", f"assert ({tt} != null) ==> (perm({LV(tt)}) > none)", f"v_r := {tt}")
+    if pre_asserts: m.add(f"assert {wfs('v_r')}")
+    if with_rows: m.add(site_rows("v_r"))
+    if with_sep: m.add(sep_row(cv("v_r",0),"v_r")+sep_row(cv("v_r",1),"v_r"))
+    if with_rows == 2:
+        m.add(two_units(cv("v_r",0), cv("v_r",1), "call"))
+    m.add(f"{gen_t.SITE_USE}(v_r)")
+    m.add("assert false //@X")
+    m.add("goto l_end","assert false","label l_end")
+    f.add(m.render()+[""])
+    f.write()
+build("exp_a.vpr", 0, 0, 0)
+build("exp_b.vpr", 1, 0, 1)
+build("exp_c.vpr", 1, 1, 1)
+build("exp_d.vpr", 2, 1, 1)

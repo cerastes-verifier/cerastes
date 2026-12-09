@@ -3032,6 +3032,8 @@ bool is_nested_link_read(const Expr& x, const Expr& inst)
     if (inst.kind != Expr::Kind::Instance || inst.callee == nullptr || inst.a == nullptr ||
         inst.a->kind != Expr::Kind::Formal || inst.callee->pbody.only_link() == nullptr)
     {
+        // `only_link()` is null for no link and for several: "no" is right for a predicate with none; a predicate with SEVERAL links (a user's: check.cpp `predicate_body_rules` refuses it; lowering's
+        // `node_predicate_gate` raises an internal error for it before any getter is lowered) never gets an answer from here that lowering acts on
         return false;
     }
     return x.kind == Expr::Kind::Deref && x.a != nullptr && x.a->kind == Expr::Kind::MemberAddr &&
@@ -3051,6 +3053,7 @@ bool is_nested_application(const Expr& app, const Expr& inst)
     if (app.kind != Expr::Kind::Apply || app.callee == nullptr || !is_single_instance_getter(*app.callee) ||
         inst.kind != Expr::Kind::Instance || inst.callee == nullptr || inst.callee->pbody.only_link() == nullptr)
     {
+        // false for no link and, upstream-refused as in `is_nested_link_read`, for several links (see there)
         return false;
     }
     const std::vector<InstanceSite> sites {contract_instances(*app.callee)};

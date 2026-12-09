@@ -25789,29 +25789,28 @@ class NestedShapeTests(unittest.TestCase):
         # the value clauses are read as before (the unit exists)
         self.assertEqual(shapes[self.NODE].clauses, ())
 
-    def test_the_strict_reader_still_refuses_a_second_unit(self):
+    def test_the_strict_reader_reads_a_second_unit_of_a_node_predicate_only_as_a_unit(self):
         lst, _ = self.load("list_stack.vpr")
         _src, _decls, shapes = self.shapes(lst)
         body = self.body_line(lst, self.NODE).strip()
         self.assertIsNone(lv.pred_body_problem(body, shapes, self.NODE))
         two = self.body_line(self.two_units(lst, self.NODE), self.NODE).strip()
-        # a list predicate: the message names record 0073 and Part A2; a user's predicate (question 565): record 0070's M8
-        self.assertIn("a second nested instance (a tree) is not built before M4.5f5 Part A2 (record 0073 item 2)", lv.pred_body_problem(two, shapes, self.NODE))
+        # a node predicate's second unit is read as a unit now (record 0073 item 2, Part A2): this one lacks its guarded liveness permission and is over a leaf that comes before the first
+        self.assertIn("the nested unit of `PL_node__0`", lv.pred_body_problem(two, shapes, self.NODE))
+        # a user's predicate (question 565): one unit; a second is a tree, not built
         self.assertIn("a second nested instance (a tree) is not built (record 0070: M8)", lv.pred_body_problem(two, shapes, "P_user__9"))
         self.assertIn("a second nested instance (a tree) is not built (record 0070: M8)", lv.pred_body_problem(two, shapes, None))
-        # the fixture's own file says so at the declaration, and nothing else of it changes verdict
         problems = self.lint(self.two_units(lst, self.NODE), self.load("list_stack.vpr")[1])
-        self.assertTrue(any("`predicate PL_node__0`" in p and "a second nested instance (a tree)" in p for p in problems), problems[:4])
+        self.assertTrue(any("`predicate PL_node__0`" in p and "the nested unit of `PL_node__0`" in p for p in problems), problems[:4])
 
-    def test_the_list_declaration_rule_refuses_several_links_by_name(self):
-        # the strict reader refuses a second unit first (`test_the_strict_reader_still_refuses_a_second_unit`); with it out of the way the declaration rule's own branch holds: a list predicate of
-        # two units is refused by name, never read through its first unit (which alone would pass the rule: nested over ITSELF)
+    def test_the_declaration_rule_of_a_node_predicate_reads_every_unit(self):
+        # the strict reader is out of the way (patched): a node predicate is nested over ITSELF through every link; a unit of another predicate is refused by the declaration rule, never read through the first
         lst, map_text = self.load("list_stack.vpr")
-        two = self.two_units(lst, self.NODE)
+        other = self.two_units(lst, self.NODE, "acc(PL_other__9(loc(member(p, 0), 0).v_ptr_struct_0_node), write)")
         with mock.patch.object(lv, "pred_body_problem", return_value=None):
-            problems = self.lint(two, map_text)
-        self.assertTrue(any("`predicate PL_node__0`: a list predicate" in p and "through one link leaf: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
-        with mock.patch.object(lv, "pred_body_problem", return_value=None):
+            problems = self.lint(other, map_text)
+            self.assertTrue(any("`predicate PL_node__0`: a node predicate" in p and "through one link leaf per link" in p for p in problems), problems[:6])
+            self.assertFalse(any("`predicate PL_node__0`" in p for p in self.lint(self.two_units(lst, self.NODE), map_text)))
             self.assertFalse(any("`predicate PL_node__0`" in p for p in self.lint(lst, map_text)))
 
     def test_own_link_types_and_sole_nested(self):
@@ -25832,19 +25831,6 @@ class NestedShapeTests(unittest.TestCase):
         self.assertFalse(lv.own_link_field(one, self.LINK_T))
         self.assertFalse(lv.own_link_field(none, "v_" + self.LINK_T))
         self.assertTrue(lv.own_link_field(three, "v_ptr_struct_1_b"))
-
-    def test_a_fold_on_demand_over_a_node_with_two_links_is_refused_by_name(self):
-        lst, map_text = self.load("list_stack.vpr")
-        self.assertEqual(self.lint(lst, map_text), [])
-        problems = self.lint(self.two_units(lst, self.NODE), map_text)
-        self.assertTrue(any("a fold on demand over `PL_node__0`: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
-
-    def test_a_written_fold_over_a_node_with_two_links_is_refused_by_name(self):
-        text, map_text = self.load("list_written.vpr")
-        self.assertEqual(self.lint(text, map_text), [])
-        problems = self.lint(self.two_units(text, self.NODE), map_text)
-        self.assertTrue(any("a written `fold` of `PL_node__0`: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
-        self.assertTrue(any("a written `unfold`" not in p for p in problems))
 
     def test_the_cycle_walk_reads_every_unit(self):
         # `a` nests itself (its first unit) and `b` (its second); `b` nests `a`: a cycle through ANOTHER predicate that only the second unit of `a` shows (a walk that read the first unit alone finds none).
@@ -25871,7 +25857,7 @@ class NestedShapeTests(unittest.TestCase):
 
     def test_a_held_row_may_stand_over_the_link_of_any_unit(self):
         # `nested_edges` is every unit of every predicate: the held row of a written fold over the member 0, which is no link of the one-unit body (member 1), is refused as "no nested instance of a
-        # declared predicate"; once the body has a unit over the member 0 the same row is a row over a link of the predicate (the written fold is refused by name, which is another line)
+        # declared predicate"; once the body has a unit over the member 0 the same row is a row over a link of the predicate
         text, map_text = self.load("list_written.vpr")
         lines = text.split("\n")
         self.assertIn("perm(PL_node__0(loc(member(v_n__0, 1), 0).v_ptr_struct_0_node)) >= write", lines[96])
@@ -25898,6 +25884,432 @@ class NestedShapeTests(unittest.TestCase):
         with mock.patch.object(lv, "pred_body_problem", return_value=None):
             problems = self.lint(two, map_text)
         self.assertTrue(any("has several nested instances: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+
+
+class TreeNodeTests(unittest.TestCase):
+    """Record 0073 items 2, 6, 8 and 16 (M4.5f5 Part A2/A3): the lint's shapes for a TREE node, a `PL_` predicate with one unit per link, the fold on demand and the written fold with, per link in member order,
+    the fold of the empty instance, the held row and the liveness row (then the sibling row), and the guarded pair row's later instance: `if (b == null) {`, `fold acc(PL(null), write)`, `}` right before the
+    fold on demand of `b`.  The fixtures are the VIR self-test's own output (`build/cerastes-vir-selftest <dir>`; no C source): `tree_unit.vpr` is `treea2_predicate_and_unit` (the predicate of
+    `struct tree { int x; struct tree *left; struct tree *right; }` with both links owning), `tree_sibling.vpr` is `treea2_shared_subtree` of the final A2 (a holder of two trees: a store into a link, a fold on demand over a list leaf),
+    `tree_fold.vpr` is `treea2_inserted_unfold_guard_is_the_first_link` (the inserted unfold, the fold on demand over a tree parameter: per link the empty instance and the held row), `tree_site.vpr` is the
+    encoder's own Viper of `tests/memory/own_tree_call_two_leaves.c` (c23: contracts that hold a block site of a tree node with one unit per link, two sites in one `requires`), `tree_two_empty.vpr` is `treea2_two_empty` (the guarded pair row, the later instance's null fold, a call with `null` arguments).  Each mutant is one change of a clean fixture (its map follows the
+    lines) and must be refused for its one reason; a rule is positive identification, and the rows that name no predicate (the liveness row, the sibling row: `assert` lines) are `viper_mutate.py`'s."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+
+    @classmethod
+    def base(cls, name):
+        text, map_text = (cls.DATA / name).read_text(), (cls.DATA / (name + ".map")).read_text()
+        return text.split("\n"), map_text
+
+    @staticmethod
+    def problems(old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def with_(lines, *edits):
+        """Edits `(1-based line, replacement lines or one line)` applied from the last to the first."""
+        out = list(lines)
+        for n, rep in sorted(edits, key=lambda e: -e[0]):
+            out[n - 1:n] = [rep] if isinstance(rep, str) else list(rep)
+        return out
+
+    def refused(self, old, new, map_text, fragment):
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (fragment, [p[:200] for p in problems[:4]]))
+
+    def line(self, lines, needle, nth=1):
+        return [i for i, l in enumerate(lines, start=1) if needle in l][nth - 1]
+
+    def test_the_fixtures_are_clean(self):
+        for name in ("tree_unit.vpr", "tree_sibling.vpr", "tree_fold.vpr", "tree_site.vpr", "tree_holder_mixed.vpr", "site_plain.vpr", "tree_two_empty.vpr"):
+            with self.subTest(name):
+                lines, map_text = self.base(name)
+                self.assertEqual(self.problems(lines, lines, map_text), [])
+
+    def test_a_tree_predicate_has_one_unit_per_link_in_member_order(self):
+        lines, map_text = self.base("tree_unit.vpr")
+        src = lv.split_source("\n".join(lines))
+        sh = lv.predicate_shapes(src, lv.declarations(src))["PL_tree__0"]
+        self.assertEqual(sh.nested, (lv.Nested("PL_tree__0", "1", "ptr_struct_0_tree"), lv.Nested("PL_tree__0", "2", "ptr_struct_0_tree")))
+        self.assertEqual(lv.own_link_types(sh), {"ptr_struct_0_tree"})
+        self.assertIsNone(lv.sole_nested(sh))
+
+    def predicate_mutants(self):
+        lines, map_text = self.base("tree_unit.vpr")
+        n = self.line(lines, "predicate PL_tree__0(p: Ref) {") + 1
+        body = lines[n - 1]
+        u1 = "(acc(PL_tree__0(loc(member(p, 1), 0).v_ptr_struct_0_tree), write) && ((loc(member(p, 1), 0).v_ptr_struct_0_tree != null) ==> acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_struct_0_tree)).lv, write)))"
+        u2 = u1.replace("member(p, 1)", "member(p, 2)")
+        self.assertTrue(body.endswith(f" && {u1}) && {u2})"), body[-400:])
+        head = body[:-len(f" && {u1}) && {u2})")]
+        return lines, map_text, n, head, u1, u2
+
+    def test_each_predicate_mutant_is_refused_with_its_reason(self):
+        lines, map_text, n, head, u1, u2 = self.predicate_mutants()
+        unguarded = u2.replace("((loc(member(p, 2), 0).v_ptr_struct_0_tree != null) ==> acc(lvloc(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree)).lv, write))", "acc(lvloc(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree)).lv, write)")
+        self.assertNotEqual(unguarded, u2)
+        cases = (
+            ("the second unit's liveness permission unguarded (two null links would hold one cell twice)", f"{head} && {u1}) && {unguarded})", "the nested unit of `PL_tree__0`"),
+            ("the units swapped (members 2 then 1)", f"{head} && {u2}) && {u1})", "in member order, each member once"),
+            ("the first unit twice (a link leaf twice)", f"{head} && {u1}) && {u1})", "in member order, each member once"),
+            ("a block atom line between the units", f"{head} && {u1}) && (loc(member(p, 0), 0).d_int) && {u2})", "one right after the other"),
+            ("a conjunct after the units", f"{head} && {u1}) && {u2}) && (loc(member(p, 0), 0).d_int)", "the units are the last lines of its body"),
+            ("the second unit of another predicate", f"{head} && {u1}) && {u2.replace('PL_tree__0', 'PL_other__9')})", "no predicate of this file"),
+        )
+        for what, body, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, self.with_(lines, (n, body)), map_text, fragment)
+
+    def test_a_unit_of_another_node_predicate_is_refused_here(self):
+        # a tree's links all point to its own type (a link to another node is Part C's): with a second, readable nullable predicate declared, a unit of it is no unit of this one
+        lines, map_text, n, head, u1, u2 = self.predicate_mutants()
+        src = lv.split_source("\n".join(lines))
+        shapes = dict(lv.predicate_shapes(src, lv.declarations(src)))
+        shapes["PL_other__9"] = shapes["PL_tree__0"]
+        body = f"{head} && {u1}) && {u2.replace('PL_tree__0', 'PL_other__9')})".strip()
+        self.assertIsNone(lv.pred_body_problem(f"{head} && {u1}) && {u2})".strip(), shapes, "PL_tree__0"))
+        self.assertIn("each of the predicate itself", lv.pred_body_problem(body, shapes, "PL_tree__0"))
+
+    def test_the_guarded_null_fold_is_read_by_its_whole_text(self):
+        def at(*code):
+            return lv.guarded_null_fold(lv.split_source("\n".join(code)), 1)
+        pf = "if (perm(PL_tree__0(b)) < write) {"
+        self.assertEqual(at("  if (b == null) {", "    fold acc(PL_tree__0(null), write)", "  }", f"  {pf}"), ("b", "PL_tree__0"))
+        self.assertEqual(at("  if (loc(member(b, 1), 0).v_ptr_struct_0_tree == null) {", "    fold acc(PL_tree__0(null), write)", "  }", "  if (perm(PL_tree__0(loc(member(b, 1), 0).v_ptr_struct_0_tree)) < write) {"),
+                         ("loc(member(b, 1), 0).v_ptr_struct_0_tree", "PL_tree__0"))
+        self.assertIsNone(at("  if (c == null) {", "    fold acc(PL_tree__0(null), write)", "  }", f"  {pf}"))  # another argument
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_other__9(null), write)", "  }", f"  {pf}"))  # another predicate
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_tree__0(b), write)", "  }", f"  {pf}"))  # no null instance
+        self.assertIsNone(at("  if (b != null) {", "    fold acc(PL_tree__0(null), write)", "  }", f"  {pf}"))
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_tree__0(null), write)", "    assert true", "  }", f"  {pf}"))
+        # the fold on demand NESTED in the guard (it would run only for a null `a`): no `}` right after the fold
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_tree__0(null), write)", f"  {pf}", "    assert true", "  }", "  }"))
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_tree__0(null), write)", "    assert true", f"  {pf}", "    assert true", "  }", "  }"))
+        self.assertIsNone(at("  if (b == null) {", "    fold acc(PL_tree__0(null), write)", "  }"))  # no block behind it
+
+    def test_a_node_predicate_with_one_unit_per_owning_member_is_read_as_before(self):
+        # the units are read by value: one unit alone (a list) is the list's body, as it was
+        lines, map_text, n, head, u1, u2 = self.predicate_mutants()
+        one = f"{head} && {u1}))"
+        src = lv.split_source("\n".join(self.with_(lines, (n, one))))
+        shapes = lv.predicate_shapes(src, lv.declarations(src))
+        self.assertEqual(len(shapes["PL_tree__0"].nested), 1)
+        self.assertIsNone(lv.pred_body_problem(self.with_(lines, (n, one))[n - 1].strip(), shapes, "PL_tree__0"))
+
+    def fod(self, lines):
+        """(the line of `if (perm(PL(p_a)) < write) {`, the first and second null block's first lines, the two held rows, the sibling row, the fold) of `treea2_shared_subtree`'s fold on demand."""
+        top = self.line(lines, "if (perm(PL_tree__0(p_a__0)) < write) {")
+        nb1 = self.line(lines, "if (((p_a__0 != null) && (perm(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree) > none))")
+        nb2 = self.line(lines, "if (((p_a__0 != null) && (perm(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree) > none))")
+        h1 = self.line(lines, "assert (p_a__0 != null) ==> (perm(PL_tree__0(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree)) >= write)")
+        h2 = self.line(lines, "assert (p_a__0 != null) ==> (perm(PL_tree__0(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree)) >= write)")
+        fold = self.line(lines, "fold acc(PL_tree__0(p_a__0), write)")
+        self.assertEqual((h1, h2), (nb1 + 3, nb2 + 3))
+        return top, nb1, nb2, h1, h2, fold
+
+    def test_each_fold_on_demand_mutant_is_refused_with_its_reason(self):
+        lines, map_text = self.base("tree_fold.vpr")
+        top, nb1, nb2, h1, h2, fold = self.fod(lines)
+        blk1, blk2 = lines[nb1 - 1:nb1 + 2], lines[nb2 - 1:nb2 + 2]
+        held = "the held rows `assert (p_a__0 != null) ==> (perm(PL_tree__0(<its own link>)) >= write)`, one per link in member order"
+        cases = (
+            ("the two held rows swapped", self.with_(lines, (h1, lines[h2 - 1]), (h2, lines[h1 - 1])), held),
+            ("the second held row missing", self.with_(lines, (h2, [])), held),
+            ("the first held row missing", self.with_(lines, (h1, [])), held),
+            ("the first held row twice", self.with_(lines, (h2, [lines[h2 - 1], lines[h1 - 1]])), held),
+            ("the two null blocks swapped", self.with_(lines, *[(nb1 + i, blk2[i]) for i in range(3)], *[(nb2 + i, blk1[i]) for i in range(3)]), "right before the nested instance's held row"),
+            ("the first null block twice (the second link's missing)", self.with_(lines, *[(nb2 + i, blk1[i]) for i in range(3)]), "holds no brace besides the null instances' folds"),
+            ("the second null block after its held row", self.with_(lines, (nb2, []), (nb2 + 1, []), (nb2 + 2, []), (h2, [lines[h2 - 1]] + blk2)), "right before the nested instance's held row"),
+            ("the second null block missing", self.with_(lines, (nb2, []), (nb2 + 1, []), (nb2 + 2, [])), "folds the null instance of EACH link"),
+            ("a statement between the rows", self.with_(lines, (h2, [lines[h2 - 1], "    assert true || (p_a__0 == null)"][:1] + ["    p_a__0 := p_a__0"])), "holds only `assert` rows before its `fold`"),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+
+    def test_a_written_fold_of_a_tree_has_each_links_null_fold_and_held_row(self):
+        # the fold on demand without its guard and its closing brace is the rows of a written `fold` of `p_a` (record 0073 item 8: the same rows)
+        lines, map_text = self.base("tree_fold.vpr")
+        top, nb1, nb2, h1, h2, fold = self.fod(lines)
+        close = fold + 1
+        self.assertEqual(lines[close - 1].strip(), "}")
+        written = self.with_(lines, (top, []), (close, []))
+        self.assertEqual(self.problems(lines, written, map_text), [])
+        held = "a written `fold` of a node instance has, in the run of rows right before it"
+        # (`written` is `lines` without the guard line: every number after `top` is one less)
+        nb1, nb2, h1, h2 = nb1 - 1, nb2 - 1, h1 - 1, h2 - 1
+        cases = (
+            ("the two held rows swapped", self.with_(written, (h1, written[h2 - 1]), (h2, written[h1 - 1])), held),
+            ("the second held row missing", self.with_(written, (h2, [])), held),
+            ("the first held row twice", self.with_(written, (h2, [written[h2 - 1], written[h1 - 1]])), held),
+            ("the second null block missing", self.with_(written, (nb2, []), (nb2 + 1, []), (nb2 + 2, [])), "the fold of the null instance stands right before the nested held row of a written `fold`"),
+            ("the two null blocks swapped", self.with_(written, *[(nb1 + i, written[nb2 - 1 + i]) for i in range(3)], *[(nb2 + i, written[nb1 - 1 + i]) for i in range(3)]), "the fold of the null instance stands right before the nested held row of a written `fold`"),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(written, new, ListPredicateTests.aligned_map(lines, written, map_text), fragment)
+
+    def test_the_units_of_a_tree_over_a_block_site_stand_in_member_order_each_over_its_own_link(self):
+        # record 0073 item 4: after ONE site's conjuncts, one unit per link (`acc(P(L), write)` and its guarded liveness permission), consecutive, in member order, each over a distinct link leaf of that site
+        lines, map_text = self.base("tree_site.vpr")
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("requires") and l.count("PL_tree__0(loc(member(p_a__0") == 2 and l.count("PL_tree__0(") == 4)
+        kw, body = lines[n - 1].strip().split(" ", 1)
+        cs = lv.and_chain(body)
+        iu = [i for i, c in enumerate(cs) if c.startswith("acc(PL_tree__0(")]
+        self.assertEqual(len(iu), 4)
+        a1, a2, b1, b2 = iu  # the pairs `cs[i], cs[i + 1]` of p_a's two units and p_b's two units
+
+        def put(new):
+            return self.with_(lines, (n, "  " + kw + " " + " && ".join(f"({c})" for c in new)))
+
+        pa1, pa2, pb1 = cs[a1:a1 + 2], cs[a2:a2 + 2], cs[b1:b1 + 2]
+        site_a = cs[:a1]
+        self.assertEqual(self.problems(lines, put(cs), map_text), [])
+        frag = "right after the conjuncts of the block site of its root"
+        twice = "the same instance twice in one contract"
+        cases = (
+            ("the second link's unit over the first's leaf again", put(cs[:a2] + [pa1[0], pa2[1]] + cs[a2 + 2:]), twice),
+            ("the first link's unit twice", put(cs[:a2] + pa1 + cs[a2:]), twice),
+            ("the units out of member order", put(cs[:a1] + pa2 + pa1 + cs[a2 + 2:]), frag),
+            ("a unit of another root between the units", put(cs[:a2] + pb1 + cs[a2:b1] + cs[b1 + 2:]), frag),
+            ("the second unit's liveness permission missing", put(cs[:a2 + 1] + cs[a2 + 2:]), frag),
+            ("the first unit's liveness permission missing", put(cs[:a1 + 1] + cs[a1 + 2:]), frag),
+            ("the second unit's liveness permission unguarded", put(cs[:a2 + 1] + [cs[a2 + 1].split(" ==> ", 1)[1]] + cs[a2 + 2:]), "unit's own `acc(lvloc(block_of(x)).lv, write)`"),
+            ("an extra liveness permission after the units", put(cs[:a2 + 2] + [cs[a2 + 1]] + cs[a2 + 2:]), "stands 2 times"),
+            ("a user's conjunct between the units", put(cs[:a2] + [cs[0]] + cs[a2:]), frag),
+            ("a block atom cell of the site after the first unit", put(cs[:a2] + [cs[a1 - 4]] + cs[a2:]), frag),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+
+    def clause(self, name, test):
+        """(lines, map, the 1-based line of the first `requires`/`ensures` that `test` accepts, its keyword, its conjuncts, a function that puts a new conjunct list there)."""
+        lines, map_text = self.base(name)
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith(("requires", "ensures")) and test(l))
+        kw, body = lines[n - 1].strip().split(" ", 1)
+        cs = lv.and_chain(body)
+
+        def put(new):
+            return self.with_(lines, (n, "  " + kw + " " + " && ".join(f"({c})" for c in new)))
+        return lines, map_text, kw, cs, put
+
+    def test_a_clause_list_holds_each_permission_conjunct_once(self):
+        # the audit's S1, S2, S3 and O0 (Audit AL-2): a cell, a token or a whole site written twice in one list holds its location twice (an infeasible list that Silicon verifies vacuously)
+        lines, map_text, kw, cs, put = self.clause("tree_site.vpr", lambda l: l.count("PL_tree__0(") == 4 and l.count("PL_tree__0(loc(member(p_a__0") == 2)
+        iu = [i for i, c in enumerate(cs) if c.startswith("acc(PL_tree__0(")]
+        a1, a2 = iu[0], iu[1]
+        int_cell = next(i for i, c in enumerate(cs) if c.startswith("acc(loc(member(p_a__0, 2), 0).v_int)"))
+        site_a = cs[:a1]
+        twice = "holds the permission conjunct"
+        cases = (
+            ("an int cell of the site twice (S1)", put(cs[:int_cell + 1] + [cs[int_cell]] + cs[int_cell + 1:]), twice),
+            ("the site written twice, once in each unit's segment (S2)", put(cs[:a2] + site_a + cs[a2:]), twice),
+            ("the site written twice: the units follow different sites", put(cs[:a2] + site_a + cs[a2:]), "follow different block sites"),
+            ("a cell of a member the structure does not have, twice (S3)", put(cs[:int_cell + 1] + ["acc(loc(member(p_a__0, 7), 0).v_int)"] * 2 + cs[int_cell + 1:]), twice),
+            ("the token twice", put(cs[:4] + [cs[3]] + cs[4:]), twice),
+            ("the liveness cell of the site twice", put(cs[:7] + [cs[6]] + cs[7:]), twice),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+        # an `acc` of another amount may stand twice (a fractional permission twice is a sum, not a repeat), and the same location spelled with and without `write` is a repeat
+        self.assertIsNone(lv.acc_duplicate([["acc(x.f, 1/2)", "acc(x.f, 1/2)", "x.f == 1", "x.f == 1"]]))
+        self.assertEqual(lv.acc_duplicate([["acc(x.f)", "acc(x.g, write)"], ["acc(x.f, write)"]]), "acc(x.f, write)")
+        self.assertEqual(lv.acc_duplicate([["acc(x.f, write)", "acc(y.f)"], ["acc(x.f)"]]), "acc(x.f)")
+
+    def test_a_loop_invariant_and_an_exhale_hold_each_permission_conjunct_once(self):
+        # the same rule for the `invariant` lines of one loop and for one `exhale` statement
+        lines, map_text = self.base("list_loop.vpr")
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("invariant") and "acc(PL_" in l)
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        self.refused(lines, self.with_(lines, (n, [lines[n - 1], lines[n - 1]])), map_text, "the `invariant` list of the loop holds the permission conjunct")
+        lines, map_text = self.base("pure_wf.vpr")
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("exhale (acc(v_x__0.v_int)"))
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        self.refused(lines, self.with_(lines, (n, lines[n - 1].replace("acc(v_x__0.v_int)", "acc(v_x__0.v_int) && acc(v_x__0.v_int)", 1))), map_text, "the statement holds the permission conjunct")
+
+    def test_a_plain_block_site_holds_each_cell_once(self):
+        # the audit's O0: no predicate in the contract; a cell of the site repeated in an `ensures` makes the list infeasible
+        lines, map_text, kw, cs, put = self.clause("site_plain.vpr", lambda l: "acc(loc(member(res, 0), 0).v_int)" in l)
+        cell = next(i for i, c in enumerate(cs) if c.startswith("acc(loc(member(res, 0), 0).v_int)"))
+        self.assertEqual(self.problems(lines, put(cs), map_text), [])
+        self.refused(lines, put(cs[:cell + 1] + [cs[cell]] + cs[cell + 1:]), map_text, "holds the permission conjunct")
+        self.refused(lines, put(cs + [cs[cell]]), map_text, "holds the permission conjunct")
+
+    def test_a_holder_of_two_node_types_has_each_unit_over_its_own_predicate(self):
+        # `struct both { owning struct node *items; owning struct tree *root; }`: after ONE site, the unit of `PL_node` over member 0 and the unit of `PL_tree` over member 1, each over its leaf's field type
+        lines, map_text, kw, cs, put = self.clause("tree_holder_mixed.vpr", lambda l: "PL_node__0(loc(member(p_b__0" in l and "PL_tree__1(" in l)
+        iu = [i for i, c in enumerate(cs) if c.startswith("acc(PL_")]
+        self.assertEqual(len(iu), 2)
+        u1, u2 = iu
+        self.assertEqual(self.problems(lines, put(cs), map_text), [])
+        frag = "right after the conjuncts of the block site of its root"
+        swapped_pred = [cs[u2].replace("PL_tree__1", "PL_node__0") if i == u2 else c for i, c in enumerate(cs)]
+        cases = (
+            ("the units out of member order", put(cs[:u1] + cs[u2:u2 + 2] + cs[u1:u1 + 2] + cs[u2 + 2:]), frag),
+            ("the second unit of the first's predicate over the other field type", put(swapped_pred), "own link"),
+            ("the second unit's liveness permission missing", put(cs[:u2 + 1] + cs[u2 + 2:]), frag),
+            ("the first unit twice", put(cs[:u2] + cs[u1:u1 + 2] + cs[u2:]), "holds the permission conjunct"),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+
+    def test_two_conjuncts_between_the_units_one_an_acc_of_the_site_are_refused(self):
+        # a chain element that is no unit ends the chain: a skipped extra `acc` would be read as part of the segment
+        lines, map_text, kw, cs, put = self.clause("tree_site.vpr", lambda l: l.count("PL_tree__0(") == 4 and l.count("PL_tree__0(loc(member(p_a__0") == 2)
+        iu = [i for i, c in enumerate(cs) if c.startswith("acc(PL_tree__0(")]
+        a1, a2 = iu[0], iu[1]
+        extra = ["acc(loc(member(p_a__0, 7), 0).v_int)", "p_a__0 == p_a__0"]
+        self.refused(lines, put(cs[:a2] + extra + cs[a2:]), map_text, "right after the conjuncts of the block site of its root")
+        self.refused(lines, put(cs[:a1 + 2] + extra[:1] + cs[a1 + 2:]), map_text, "right after the conjuncts of the block site of its root")
+
+    def test_a_root_with_a_site_is_no_bare_instance_in_the_same_list(self):
+        # Audit AL-3 issue 1: the instance holds the block's token and liveness cell, the site holds them too: the list would hold each twice
+        frag = "stands beside the block site of"
+        lines, map_text, kw, cs, put = self.clause("tree_site.vpr", lambda l: l.count("PL_tree__0(") == 4 and l.count("PL_tree__0(loc(member(p_a__0") == 2)
+        inst = ["acc(PL_tree__0(p_a__0), write)", "(p_a__0 != null) ==> acc(lvloc(block_of(p_a__0)).lv, write)"]
+        u = next(i for i, c in enumerate(cs) if c.startswith("acc(PL_tree__0("))
+        cases = (
+            ("the instance of the root after the site and its units (T4)", put(cs + inst)),
+            ("the instance of the root before the site (T4b)", put(inst + cs)),
+            ("the instance of the root between the site and the units", put(cs[:u] + inst + cs[u:])),
+            ("the instance beside the site's token only (its liveness cell left out)", put([c for c in cs if c != "acc(lvloc(block_of(p_a__0)).lv)"] + inst)),
+            ("the instance beside the site's liveness cell only (its token left out)", put([c for c in cs if c != "acc(loc(block_of(p_a__0), (-1)).tok)"] + inst)),
+        )
+        for what, new in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, frag)
+        # the same over a list node (the list fixture of M4.5f4): the site with its one unit, and the site alone, each beside a bare instance of its root
+        lines, map_text, kw, cs, put = self.clause("list_stack.vpr", lambda l: "PL_node__0(loc(member(p_s__0, 0)" in l)
+        inst = ["acc(PL_node__0(p_s__0), write)", "(p_s__0 != null) ==> acc(lvloc(block_of(p_s__0)).lv, write)"]
+        u = next(i for i, c in enumerate(cs) if c.startswith("acc(PL_node__0("))
+        for what, new in (("a list: the instance after", put(cs + inst)), ("a list: the instance before", put(inst + cs)), ("a list: the site alone beside the instance", put(cs[:u] + inst))):
+            with self.subTest(what):
+                self.refused(lines, new, map_text, frag)
+
+    def test_a_root_instance_on_another_clause_line_than_its_site_is_refused(self):
+        # Audit AL-4 V3: the rule is over the whole list (one method's `requires`, or `ensures`), not per clause line: the instance and its guarded liveness joined onto a pointer `requires` line, the site on
+        # another.  Each is a one-change mutant with exactly one problem, the new rule's.
+        frag = "stands beside the block site of"
+        lines, map_text = self.base("tree_site.vpr")
+        w = self.line(lines, "method f_trees_release_two__2(")
+        for root, n in (("p_a__0", w + 1), ("p_b__1", w + 2)):  # the first site root of the list and the SECOND one
+            with self.subTest(root):
+                new = self.with_(lines, (n, lines[n - 1] + f" && (acc(PL_tree__0({root}), write)) && (({root} != null) ==> acc(lvloc(block_of({root})).lv, write))"))
+                problems = self.problems(lines, new, map_text)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(frag, problems[0])
+        # an `ensures` list: the unguarded liveness cell of the root (a site's) joined onto the line of its instance
+        lines, map_text = self.base("tree_fold.vpr")
+        e = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("ensures acc(PL_tree__0(p_a__0)"))
+        self.refused(lines, self.with_(lines, (e, lines[e - 1] + " && acc(lvloc(block_of(p_a__0)).lv)")), map_text, "the instance `PL_tree__0(p_a__0)` stands beside the block site of `p_a__0` in the `ensures`")
+        # a user's predicate over the root of a site (the site's unguarded liveness cell joined onto the instance's line)
+        lines, map_text = self.base("pred_rec_stack.vpr")
+        r = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("requires (p_s__0 != null) && acc(P_stack__1(p_s__0), write)"))
+        self.refused(lines, self.with_(lines, (r, lines[r - 1] + " && acc(lvloc(block_of(p_s__0)).lv)")), map_text, "the instance `P_stack__1(p_s__0)` stands beside the block site of `p_s__0`")
+
+    def test_one_change_twins_of_the_duplicate_rule(self):
+        # TW8: a cell of the site's `requires` line joined onto the pointer `requires` line before it: the same conjunct on two lines of one list, one problem
+        lines, map_text = self.base("site_plain.vpr")
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("requires") and "p_myAccount__0 != null" in l and "acc(" in l) - 1
+        cell = "acc(loc(member(p_myAccount__0, 0), 0).v_int)"
+        self.assertIn(cell, lines[n])
+        problems = self.problems(lines, self.with_(lines, (n, lines[n - 1] + " && " + cell)), map_text)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("the `requires` list of the method holds the permission conjunct", problems[0])
+        # TW5: an `inhale` with its `// cerastes:inhale-ok` tag and a permission conjunct twice, one problem
+        lines, map_text = self.base("pure_wf.vpr")
+        n = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("exhale (acc(v_x__0.v_int)"))
+        new = lines[n - 1].replace("exhale (acc(v_x__0.v_int)", "inhale (acc(v_x__0.v_int) && acc(v_x__0.v_int)", 1) + " // cerastes:inhale-ok a repeated permission"
+        problems = self.problems(lines, self.with_(lines, (n, new)), map_text)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("the statement holds the permission conjunct", problems[0])
+
+    def test_the_duplicate_rule_reads_bodiless_methods_two_lines_inhale_and_wf_methods(self):
+        # Audit AL-3 issue 3 (TW6, TW8, TW5, TW9)
+        twice = "holds the permission conjunct"
+        lines, map_text = self.base("tree_site.vpr")
+        # TW6: a bodiless method's contract (`f_malloc__4` has no body); also refused by another rule (the trusted typed view), so it is not a one-change twin of the duplicate rule
+        m = self.line(lines, "method f_malloc__4() returns (res: Ref)")
+        self.assertNotIn("{", lines[m + 2])
+        self.refused(lines, self.with_(lines, (m + 1, ["  ensures acc(res.v_int) && acc(res.v_int)", lines[m]])), map_text, twice)
+        # TW8: the same conjunct on two `requires` lines of one method with a body
+        w = self.line(lines, "method f_trees_release_two__2(")
+        new = self.with_(lines, (w + 1, ["  requires acc(p_a__0.v_int)", "  requires acc(p_a__0.v_int)", lines[w]]))
+        self.refused(lines, new, map_text, twice)
+        # TW9: a `__wf` method's contract; also refused by another rule (no map entry for the added line), so not a one-change twin either
+        f = self.line(lines, "method f_malloc__4__wf(")
+        self.refused(lines, self.with_(lines, (f + 1, ["  requires acc(res.v_int) && acc(res.v_int)", lines[f]])), map_text, twice)
+        # TW5: an `inhale` statement (and an `exhale`, as before)
+        plines, pmap = self.base("pure_wf.vpr")
+        n = next(i for i, l in enumerate(plines, start=1) if l.strip().startswith("exhale (acc(v_x__0.v_int)"))
+        self.refused(plines, self.with_(plines, (n, plines[n - 1].replace("exhale (acc(v_x__0.v_int)", "inhale (acc(v_x__0.v_int) && acc(v_x__0.v_int)", 1))), pmap, "the statement holds the permission conjunct")
+
+    def test_every_unit_of_a_node_predicate_is_over_one_field_type(self):
+        # record 0073 item 2: a tree's links all point to its own type; Part C keys the type on the callee
+        lines, map_text, n, head, u1, u2 = self.predicate_mutants()
+        src = lv.split_source("\n".join(lines))
+        shapes = lv.predicate_shapes(src, lv.declarations(src))
+        other = u2.replace("v_ptr_struct_0_tree", "v_ptr_struct_1_other")
+        self.assertNotEqual(other, u2)
+        why = lv.pred_body_problem(f"{head} && {u1}) && {other})", shapes, "PL_tree__0")
+        self.assertIn("over leaves of one field type", why or "")
+        self.assertIsNone(lv.pred_body_problem(f"{head} && {u1}) && {u2})", shapes, "PL_tree__0"))
+
+    def test_the_inserted_unfold_of_a_tree_is_guarded_by_its_first_link(self):
+        # record 0073 item 9: the guard's cell is the node's FIRST link (member 1 of `struct tree`); the second link's cell is no guard
+        lines, map_text = self.base("tree_fold.vpr")
+        g = self.line(lines, "if (((v_a__0 != null) && (perm(loc(member(v_a__0, 1), 0).v_ptr_struct_0_tree) == none))")
+        self.refused(lines, self.with_(lines, (g, lines[g - 1].replace("member(v_a__0, 1)", "member(v_a__0, 2)"))), map_text, "an `if` that names a list predicate is the guarded inserted `unfold`")
+
+    def test_the_later_instances_null_fold_stands_right_before_its_fold_on_demand(self):
+        lines, map_text = self.base("tree_two_empty.vpr")
+        g = self.line(lines, "  if (p_b__1 == null) {")
+        self.assertEqual(lines[g].strip(), "fold acc(PL_tree__0(null), write)")
+        self.assertIn("if (perm(PL_tree__0(p_b__1)) < write) {", lines[g + 2])
+        frag = "`fold` of a list predicate stands only as"
+        cases = (
+            ("the guard over another pointer than the fold on demand's", self.with_(lines, (g, lines[g - 1].replace("p_b__1", "p_a__0"))), frag),
+            ("the guard `!= null`", self.with_(lines, (g, lines[g - 1].replace("== null", "!= null"))), frag),
+            ("a statement between the guard block and the fold on demand", self.with_(lines, (g + 2, ["  assert true", lines[g + 1]])), frag),
+            ("the null fold with no guard", self.with_(lines, (g, []), (g + 2, [])), frag),
+            ("the null fold of another predicate in the guard", self.with_(lines, (g + 1, lines[g].replace("PL_tree__0", "PL_other__9"))), "`fold acc(PL_other__9(null), write)`: a declared predicate"),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+
+    def test_the_null_fold_is_required_at_a_later_instance_of_a_run_and_nowhere_else(self):
+        # record 0073 item 6: in a run of consecutive blocks the later instance of a predicate has the null fold before its block; the first instance has none
+        lines, map_text = self.base("tree_two_empty.vpr")
+        g = self.line(lines, "  if (p_b__1 == null) {")
+        first = self.line(lines, "if (perm(PL_tree__0(p_a__0)) < write) {")
+        guard = lines[g - 1:g + 2]
+        later = "the fold on demand of a later instance of `PL_tree__0` in a run of blocks stands right after"
+        only = "the null fold of a later instance stands only right before the fold on demand of an instance whose predicate"
+        a_guard = [l.replace("p_b__1", "p_a__0") for l in guard]
+        cases = (
+            ("the null fold of the later instance missing", self.with_(lines, (g, []), (g + 1, []), (g + 2, [])), later),
+            ("a null fold before the first instance", self.with_(lines, (first, a_guard + [lines[first - 1]])), only),
+            ("the null fold moved from the later instance to the first", self.with_(lines, (g, []), (g + 1, []), (g + 2, []), (first, a_guard + [lines[first - 1]])), later),
+        )
+        for what, new, fragment in cases:
+            with self.subTest(what):
+                self.refused(lines, new, map_text, fragment)
+        # a statement between the blocks ends the run: the later block is a first instance of its run, no null fold is asked of it
+        broken = self.with_(lines, (g, ["  assert true"]), (g + 1, []), (g + 2, []))
+        problems = self.problems(lines, broken, map_text)
+        self.assertFalse(any("a later instance" in p for p in problems), problems[:3])
+
+    def test_a_fold_on_demand_over_null_has_the_rows_of_the_empty_instance(self):
+        # two empty trees at a call (`f_caller`): the fold on demand over the constant `null`, every row under `(null != null) ==>`
+        lines, map_text = self.base("tree_two_empty.vpr")
+        top = self.line(lines, "if (perm(PL_tree__0(null)) < write) {")
+        row = next(n for n in range(top, top + 40) if lines[n - 1].lstrip().startswith("assert (null != null) ==> (perm(PL_tree__0("))
+        self.refused(lines, self.with_(lines, (row, lines[row - 1].replace("(null != null) ==>", "(null == null) ==>"))), map_text, "a fold on demand's rows that name a predicate are the held rows")
 
 
 if __name__ == "__main__":

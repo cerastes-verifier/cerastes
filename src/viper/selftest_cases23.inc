@@ -190,13 +190,15 @@ void define_owning_fields()
            StructType* S {k.strukt("S", {{"n", k.i32}})};
            S->members[0U].owning = true;
        });
-    // record 0071 item 1 (M4.5f4): a structure whose ONE owning member points to itself is a list node (accepted); a second owning member of its own type (a tree) still makes it own itself
+    // record 0071 item 1 (M4.5f4), record 0073 item 1 (M4.5f5 step A2): a structure whose owning members ALL point to itself is a node (accepted: a list node, a tree: tests nodepl_ and treea2_); an owning
+    // member that points to another structure beside the self link (a payload: Part P) still makes it own itself.  Rewritten at A2 from the tree it was (the shape that is accepted now)
     rc("owning_field_cycle_self", "makes the struct own itself",
        [=](Kit& k)
        {
+           StructType* P {k.strukt("payload", {{"v", k.i32}})};
            StructType* N {k.prog.add_struct("node", "struct node", k.at())};
            k.prog.add_member(N, "left", k.ptr(k.st(N)), k.at());
-           k.prog.add_member(N, "right", k.ptr(k.st(N)), k.at());
+           k.prog.add_member(N, "data", k.ptr(k.st(P)), k.at());
            N->members[0U].owning = true;
            N->members[1U].owning = true;
        });

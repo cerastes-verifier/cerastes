@@ -1,0 +1,118 @@
+// the inserted `unfold` of a tree node tests the cell of the node's FIRST link (`left`), never `right`'s (item 9)
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_ptr_struct_0_tree: Ref
+field d_ptr_struct_0_tree: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ predicate `tree`
+predicate PL_tree__0(p: Ref) {
+  (p != null) ==> (((((((((((((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && (((len(member(p, 0)) == 1) && (len(member(p, 1)) == 1)) && (len(member(p, 2)) == 1)))) && acc(loc(member(p, 0), 0).v_int)) && acc(loc(member(p, 0), 0).d_int)) && (loc(member(p, 0), 0).d_int ==> (((-2147483648) <= loc(member(p, 0), 0).v_int) && (loc(member(p, 0), 0).v_int <= 2147483647)))) && acc(loc(member(p, 1), 0).v_ptr_struct_0_tree)) && acc(loc(member(p, 1), 0).d_ptr_struct_0_tree)) && (loc(member(p, 1), 0).d_ptr_struct_0_tree ==> (((loc(member(p, 1), 0).v_ptr_struct_0_tree == null) || (((loc(member(p, 1), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(p, 1), 0).v_ptr_struct_0_tree), offset_of(loc(member(p, 1), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(p, 1), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(p, 1), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(p, 1), 0).v_ptr_struct_0_tree))))) && (((loc(member(p, 1), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(p, 1), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(p, 1), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(p, 1), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(p, 1), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(p, 1), 0).v_ptr_struct_0_tree, 2)) == 1)))))) && acc(loc(member(p, 2), 0).v_ptr_struct_0_tree)) && acc(loc(member(p, 2), 0).d_ptr_struct_0_tree)) && (loc(member(p, 2), 0).d_ptr_struct_0_tree ==> (((loc(member(p, 2), 0).v_ptr_struct_0_tree == null) || (((loc(member(p, 2), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree), offset_of(loc(member(p, 2), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(p, 2), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(p, 2), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree))))) && (((loc(member(p, 2), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(p, 2), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(p, 2), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(p, 2), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(p, 2), 0).v_ptr_struct_0_tree, 2)) == 1)))))) && loc(member(p, 0), 0).d_int) && loc(member(p, 1), 0).d_ptr_struct_0_tree) && loc(member(p, 2), 0).d_ptr_struct_0_tree) && (acc(PL_tree__0(loc(member(p, 1), 0).v_ptr_struct_0_tree), write) && ((loc(member(p, 1), 0).v_ptr_struct_0_tree != null) ==> acc(lvloc(block_of(loc(member(p, 1), 0).v_ptr_struct_0_tree)).lv, write)))) && (acc(PL_tree__0(loc(member(p, 2), 0).v_ptr_struct_0_tree), write) && ((loc(member(p, 2), 0).v_ptr_struct_0_tree != null) ==> acc(lvloc(block_of(loc(member(p, 2), 0).v_ptr_struct_0_tree)).lv, write))))
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or one new block; typed view: one struct tree, decision 0047
+method f_malloc__1() returns (res: Ref) // cerastes:struct-types res=struct_0_tree
+  ensures ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)) && (len(member(res, 2)) == 1)))
+  ensures (!(res == null)) ==> (((((((((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && ((len(block_of(res)) == 1) && (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)) && (len(member(res, 2)) == 1)))) && acc(loc(member(res, 0), 0).v_int)) && acc(loc(member(res, 0), 0).d_int)) && (loc(member(res, 0), 0).d_int ==> (((-2147483648) <= loc(member(res, 0), 0).v_int) && (loc(member(res, 0), 0).v_int <= 2147483647)))) && acc(loc(member(res, 1), 0).v_ptr_struct_0_tree)) && acc(loc(member(res, 1), 0).d_ptr_struct_0_tree)) && (loc(member(res, 1), 0).d_ptr_struct_0_tree ==> (((loc(member(res, 1), 0).v_ptr_struct_0_tree == null) || (((loc(member(res, 1), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(res, 1), 0).v_ptr_struct_0_tree), offset_of(loc(member(res, 1), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(res, 1), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(res, 1), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(res, 1), 0).v_ptr_struct_0_tree))))) && (((loc(member(res, 1), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(res, 1), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(res, 1), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(res, 1), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(res, 1), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(res, 1), 0).v_ptr_struct_0_tree, 2)) == 1)))))) && acc(loc(member(res, 2), 0).v_ptr_struct_0_tree)) && acc(loc(member(res, 2), 0).d_ptr_struct_0_tree)) && (loc(member(res, 2), 0).d_ptr_struct_0_tree ==> (((loc(member(res, 2), 0).v_ptr_struct_0_tree == null) || (((loc(member(res, 2), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(res, 2), 0).v_ptr_struct_0_tree), offset_of(loc(member(res, 2), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(res, 2), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(res, 2), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(res, 2), 0).v_ptr_struct_0_tree))))) && (((loc(member(res, 2), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(res, 2), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(res, 2), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(res, 2), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(res, 2), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(res, 2), 0).v_ptr_struct_0_tree, 2)) == 1))))))
+  decreases _
+
+// C/C++ function `abort`
+// cerastes:trusted-contract libc: abort never returns
+method f_abort__2()
+  ensures false
+  decreases _
+
+// C/C++ function `peek`
+method f_peek__3(p_a__0: Ref) // cerastes:struct-types p_a__0=struct_0_tree
+  requires ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))) && (((p_a__0 != null) && (offset_of(p_a__0) < len(block_of(p_a__0)))) ==> (((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)) && (len(member(p_a__0, 2)) == 1)))
+  requires acc(PL_tree__0(p_a__0), write) && ((p_a__0 != null) ==> acc(lvloc(block_of(p_a__0)).lv, write))
+  requires p_a__0 != null
+  ensures acc(PL_tree__0(p_a__0), write) && ((p_a__0 != null) ==> acc(lvloc(block_of(p_a__0)).lv, write))
+  decreases
+{
+  var v_a__0: Ref
+  var v_x__1: Int
+  v_a__0 := p_a__0
+  if (((v_a__0 != null) && (perm(loc(member(v_a__0, 1), 0).v_ptr_struct_0_tree) == none)) && (perm(PL_tree__0(v_a__0)) >= write)) {
+    unfold acc(PL_tree__0(v_a__0), write)
+  }
+  assert v_a__0 != null
+  assert perm(loc(member(v_a__0, 0), 0).v_int) > none
+  assert loc(member(v_a__0, 0), 0).d_int
+  v_x__1 := loc(member(v_a__0, 0), 0).v_int
+  if (perm(PL_tree__0(p_a__0)) < write) {
+    assert (p_a__0 != null) ==> ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
+    assert (p_a__0 != null) ==> (!((perm(loc(block_of(p_a__0), (-1)).tok) != write) || (!loc(block_of(p_a__0), (-1)).tok)))
+    assert (p_a__0 != null) ==> (offset_of(p_a__0) == 0)
+    assert (p_a__0 != null) ==> (lvloc(block_of(p_a__0)) == loc(block_of(p_a__0), (-2)))
+    assert (p_a__0 != null) ==> ((len(block_of(p_a__0)) == 1) && (((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)) && (len(member(p_a__0, 2)) == 1)))
+    assert (p_a__0 != null) ==> (!((perm(loc(member(p_a__0, 0), 0).v_int) != write) || (perm(loc(member(p_a__0, 0), 0).d_int) != write)))
+    assert (p_a__0 != null) ==> loc(member(p_a__0, 0), 0).d_int
+    assert (p_a__0 != null) ==> (loc(member(p_a__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_a__0, 0), 0).v_int) && (loc(member(p_a__0, 0), 0).v_int <= 2147483647)))
+    assert (p_a__0 != null) ==> (!((perm(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree) != write) || (perm(loc(member(p_a__0, 1), 0).d_ptr_struct_0_tree) != write)))
+    assert (p_a__0 != null) ==> loc(member(p_a__0, 1), 0).d_ptr_struct_0_tree
+    assert (p_a__0 != null) ==> (loc(member(p_a__0, 1), 0).d_ptr_struct_0_tree ==> (((loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree == null) || (((loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree), offset_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree))))) && (((loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree, 2)) == 1)))))
+    assert (p_a__0 != null) ==> (!((perm(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree) != write) || (perm(loc(member(p_a__0, 2), 0).d_ptr_struct_0_tree) != write)))
+    assert (p_a__0 != null) ==> loc(member(p_a__0, 2), 0).d_ptr_struct_0_tree
+    assert (p_a__0 != null) ==> (loc(member(p_a__0, 2), 0).d_ptr_struct_0_tree ==> (((loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree == null) || (((loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree == loc(block_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree), offset_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree))) && (0 <= offset_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree))) && (offset_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree) <= len(block_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree))))) && (((loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree != null) && (offset_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree) < len(block_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree)))) ==> (((len(member(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree, 0)) == 1) && (len(member(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree, 1)) == 1)) && (len(member(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree, 2)) == 1)))))
+    if (((p_a__0 != null) && (perm(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree) > none)) && (loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree == null)) {
+      fold acc(PL_tree__0(null), write)
+    }
+    assert (p_a__0 != null) ==> (perm(PL_tree__0(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree)) >= write)
+    assert (p_a__0 != null) ==> ((loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree != null) ==> (perm(lvloc(block_of(loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree)).lv) == write))
+    if (((p_a__0 != null) && (perm(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree) > none)) && (loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree == null)) {
+      fold acc(PL_tree__0(null), write)
+    }
+    assert (p_a__0 != null) ==> (perm(PL_tree__0(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree)) >= write)
+    assert (p_a__0 != null) ==> ((loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree != null) ==> (perm(lvloc(block_of(loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree)).lv) == write))
+    assert (p_a__0 != null) ==> ((loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree == null) || (loc(member(p_a__0, 1), 0).v_ptr_struct_0_tree != loc(member(p_a__0, 2), 0).v_ptr_struct_0_tree))
+    fold acc(PL_tree__0(p_a__0), write)
+  }
+  assert perm(PL_tree__0(p_a__0)) >= write
+  assert (p_a__0 != null) ==> (perm(lvloc(block_of(p_a__0)).lv) == write)
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+  assert forperm x: Ref [PL_tree__0(x)] :: (x == null) || (x == p_a__0)
+}
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__1__wf(res: Ref) // cerastes:struct-types res=struct_0_tree
+  requires ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))) && (((res != null) && (offset_of(res) < len(block_of(res)))) ==> (((len(member(res, 0)) == 1) && (len(member(res, 1)) == 1)) && (len(member(res, 2)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `peek`
+method f_peek__3__wf(p_a__0: Ref) // cerastes:struct-types p_a__0=struct_0_tree
+  requires ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))) && (((p_a__0 != null) && (offset_of(p_a__0) < len(block_of(p_a__0)))) ==> (((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)) && (len(member(p_a__0, 2)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

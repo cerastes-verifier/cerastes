@@ -1,0 +1,43 @@
+41	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc`
+41	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `malloc`
+42	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `abort`
+48	postcondition.violated	internal	t.c	20	3	internal check: Silicon's own check of the postcondition of `abort`
+53	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `peek`
+54	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `peek`
+55	not.wellformed	internal	t.c	32	3	internal check: well-formedness of the contract of `peek`
+56	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `peek`
+56	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `peek`
+63	unfold.failed	internal	t.c	36	3	internal check: Viper's own unfold of the tree `a` owns
+65	assert.failed	null-dereference	t.c	39	3	dereferences `a`, which may be null
+66	assert.failed	permission	t.c	39	3	reads `a->x` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+67	assert.failed	uninitialized	t.c	39	3	`a->x` may be read here before it is given a value
+70	assert.failed	internal	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+71	assert.failed	permission	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+72	assert.failed	permission	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+73	assert.failed	internal	t.c	42	3	the liveness cell of a block is at slot -2
+74	assert.failed	internal	t.c	42	3	the lengths of a block
+75	assert.failed	permission	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+76	assert.failed	uninitialized	t.c	42	3	returns `a->x` without a value, but its contract promises the whole allocation with its contents
+77	assert.failed	internal	t.c	42	3	the range of the value under its flag
+78	assert.failed	permission	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+79	assert.failed	uninitialized	t.c	42	3	returns `a->left` without a value, but its contract promises the whole allocation with its contents
+80	assert.failed	internal	t.c	42	3	the range of the value under its flag
+81	assert.failed	permission	t.c	42	3	returns without owning the whole allocation `a` points to, which its contract promises
+82	assert.failed	uninitialized	t.c	42	3	returns `a->right` without a value, but its contract promises the whole allocation with its contents
+83	assert.failed	internal	t.c	42	3	the range of the value under its flag
+85	fold.failed	internal	t.c	42	3	internal check: Viper's own fold of the empty tree that ends the tree `a` owns
+87	assert.failed	permission	t.c	42	3	`peek` returns without holding the tree `a->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+88	assert.failed	permission	t.c	42	3	`peek` returns, but this function does not hold the whole liveness cell of the allocation the tree `a->left` owns points to
+90	fold.failed	internal	t.c	42	3	internal check: Viper's own fold of the empty tree that ends the tree `a` owns
+92	assert.failed	permission	t.c	42	3	`peek` returns without holding the tree `a->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+93	assert.failed	permission	t.c	42	3	`peek` returns, but this function does not hold the whole liveness cell of the allocation the tree `a->right` owns points to
+94	assert.failed	permission	t.c	42	3	`peek` returns while `a->left` and `a->right` point to the same node
+95	fold.failed	internal	t.c	42	3	internal check: Viper's own fold of the tree `a` owns
+97	assert.failed	permission	t.c	42	3	promises the tree `a` owns on return, but this function does not hold it	t.c:28:this is the postcondition
+98	assert.failed	permission	t.c	42	3	promises the tree `a` owns on return, but this function does not hold the whole liveness cell of its allocation	t.c:28:this is the postcondition
+100	assert.failed	leak	t.c	42	3	`peek` may return while it still owns an allocation that its `ensures` does not hand back
+101	assert.failed	leak	t.c	42	3	`peek` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+106	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+114	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `peek (well-formedness)`

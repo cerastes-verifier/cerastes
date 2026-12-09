@@ -1,0 +1,2 @@
+## O1_mut.vpr: Silicon found 1 error in 8.38s: 
+  [0] Assert might fail. Assertion (v_b__1 == 16 ? 1 : 0) != 0 might not hold. (O1_mut.vpr@246.10--246.39)

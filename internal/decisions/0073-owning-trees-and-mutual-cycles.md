@@ -88,7 +88,8 @@ each outcome to the branch taken.
    acc(P(null), write) }`, no row, before its fold on demand, so Viper's exhale finds one unit each. The first
    instance of a predicate, and so every hand-over of one instance, keeps 0071's Viper byte for byte. Between a node
    instance and a user's instance the row stays strict. **Order:** the row's new form, the null fold and the lint's
-   pair rule land in one commit. Why it is sound: a fold of `P(null)` holds nothing, and `a == b != null` fails the
+   rule for the null fold land in one commit (the pair row itself is an `assert` row, kept out of the lint's text rules
+   by item 16 as amended after Audit AL: its presence is `viper_mutate.py`'s, with Viper's own exhale behind it). Why it is sound: a fold of `P(null)` holds nothing, and `a == b != null` fails the
    row, with Viper's exhale behind it.
 7. **Stores** (amends 0071 item 7). A store into a link: `x != null ==> ((offset_of(x) == 0 && <the token of x's
    block>) || perm(Q(x)) >= write)`, `Q` the link's pointee predicate. A store into a payload member: 0055 item 4,
@@ -149,13 +150,20 @@ each outcome to the branch taken.
     back on demand" (item 2's text for a tree or other nodes), in place of 0071's "calls `f`, which needs the list `x`
     owns, and folding one node back needs this function to own the whole allocation `x` points to, without owning
     it".
-16. **The lint** (0067; G rules, default deny). A `PL_` body with several nested units and payload clauses; a cycle
-    among `PL_` predicates; the folds with one empty-instance block, one held row and one liveness row per link, the
-    sibling rows and the payload rows; the guarded pair row with the second instance's null fold; the result's unit;
-    `decreases PL(p)` on a method whose `requires` holds that unit; item 13's place; item 14's fold over a loaded leaf
-    in a loop; and `is_predicate_loop`'s **call trigger** (a call whose callee's contract holds a node instance makes
-    its loop a predicate loop). A rule the lint cannot state from the Viper text goes to `internal/notes/s9.md` as an
-    admission, with `viper_mutate.py` as its check.
+16. **The lint** (0067; G rules, default deny). A `PL_` body with several nested units (one per link, in member
+    order, over one field type for a node whose links all point to its own type) and payload clauses; a cycle among
+    `PL_` predicates; the folds with one empty-instance block and one held row per link; several units right after
+    one block site (one per link leaf of that site, consecutive, in member order, each with its guarded liveness
+    conjunct); the later instance's null fold; the result's unit; `decreases PL(p)` on a method whose `requires` holds
+    that unit; item 13's place; item 14's fold over a loaded leaf in a loop; and `is_predicate_loop`'s **call
+    trigger** (a call whose callee's contract holds a node instance makes its loop a predicate loop). **The rows**
+    (the liveness rows, the sibling rows, the payload rows and the guarded pair row) are `assert` rows, which record
+    0067 item 3 keeps out of the lint's text rules, as 0071 item 14 kept the entry and back-edge held rows: their
+    presence is checked by `viper_mutate.py` on the must-fail twins that expect each, and Viper's own `fold` and exhale
+    stand behind each (Audit AL: with the sibling row or the pair row removed, the report becomes Viper's own fold or
+    precondition failure, `internal`, never a verification); the per-link liveness row has no C twin (no program can
+    fail it alone; Viper's own fold stands behind it). A rule the lint cannot state from the Viper text goes to
+    `internal/notes/s9.md` as an admission, with its check named.
 
 **Not built** (each rejected at its C line, pinned, with this home):
 - **M4.6:** a string payload (a counted `char` block).

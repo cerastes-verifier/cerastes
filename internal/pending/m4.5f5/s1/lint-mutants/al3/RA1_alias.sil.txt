@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.77s:
+  [0] The precondition of method f_account_dispose__2 might not hold. There might be insufficient permission to access loc(member(loc(block_of(v_myAccount__0), offset_of(v_myAccount__0)), 0), 0).v_int (RA1_alias.vpr@151.3--151.39)
+

@@ -992,7 +992,7 @@ struct PredicateBody
     // the guard `p == NULL || (...)` (item 1): the predicate is NULLABLE; its body holds nothing for `p == NULL`
     bool nullable {false};
     // One nested unit `Q(p->m)` per LINK of the body, in ascending member order (record 0070 item 1; record 0073 items 1 and 2).  A user's predicate has at most one (check_program refuses more:
-    // question 565); a list predicate has exactly one in step A1, its callee the predicate itself (check_program refuses any other count until step A2).
+    // question 565); a node predicate has one per owning member of its node (record 0073 item 2): one for a list node, several for a tree, each callee the predicate itself (a link to another node is Part C's).
     struct Link
     {
         const Function* callee {
@@ -1347,9 +1347,9 @@ std::vector<InstanceSite> contract_instances(const Function& f);
 // Whether an Instance node occurs anywhere in `e` / in a clause of `f`'s contract (a position check, not an enumeration of sites).
 bool contains_instance(const Expr* e);
 bool holds_instance(const Function& f);
-// Record 0071 (M4.5f4, step A1): the list predicate of item 2 (`predicate` and `list_predicate`); whether some instance of `f`'s contract is over one; whether some `Fold` or `Unfold` in `s`
+// Record 0071 item 2, record 0073 item 2: the node predicate cerastes writes (a list's or a tree's: `predicate` and `list_predicate`); whether some instance of `f`'s contract is over one; whether some `Fold` or `Unfold` in `s`
 // is `inserted`.  `is_list_predicate`, `holds_list_instance`, `loop_holds_list_instance` and `list_leaf_root` ask for the predicate's FLAG (a predicate cerastes wrote for a node), per predicate, never the shape of a
-// structure (record 0073 item 3; the names stay until step A2).
+// structure (record 0073 item 3; the names keep the flag's old spelling).
 bool is_list_predicate(const Function& f);
 bool holds_list_instance(const Function& f);
 // Record 0071 item 8 (Part C): whether a loop's invariants hold a list instance (the trigger of `stmt_holds_fold` for a loop inside another)
@@ -1360,10 +1360,10 @@ bool loop_holds_list_instance(const Stmt& loop);
 bool requires_site_stays_in_frame(const Function& f, const AtomSite& site);
 bool requires_sites_loop_ok(const Function& f);
 bool stmt_holds_inserted_fold(const Stmt* s);
-// Record 0073 item 3 (step A1): THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members; a node lies on a
-// cycle of it, and a LINK is an owning member whose pointee is a node of its cycle.  Step A1: the only edge is a self-loop, so `is_node_link(st, m)` is "the owning pointer member `m` of `st` points to `st`
-// itself", `node_links(st)` lists them in declaration order, and `is_node(st)` is "there is one".  A tree (two links) is a node here (every traversal guard fires for it); check_program refuses it as a structure
-// until step A2.  Part C widens `is_node_link` to any cycle.
+// Record 0073 item 3: THE definition of a node and of what holds one.  The owning graph has an edge from a structure to the pointee structure of each of its owning pointer members; a node lies on a
+// cycle of it, and a LINK is an owning member whose pointee is a node of its cycle.  Until Part C the only edge is a self-loop, so `is_node_link(st, m)` is "the owning pointer member `m` of `st` points to `st`
+// itself", `node_links(st)` lists them in declaration order, and `is_node(st)` is "there is one".  A list node has one link, a tree several (every traversal guard fires for both; check_program accepts the
+// structure when every owning member is a link, `list_node`).  Part C widens `is_node_link` to any cycle.
 bool is_node_link(const StructType& st, const StructMember& m);
 std::vector<const StructMember*> node_links(const StructType& st);
 bool is_node(const StructType& st);

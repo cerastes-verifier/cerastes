@@ -1,0 +1,17 @@
+## RA2_arith.vpr: Silicon found 1 error in 6.60s:
+## RA4_arith2.vpr: Silicon found 1 error in 6.62s:
+## RA1_alias.vpr: Silicon found 1 error in 6.77s:
+## R0_base.vpr: Silicon found 1 error in 6.92s:
+## RF1_half.vpr: Silicon found 1 error in 6.61s:
+## RA6_cond.vpr: Silicon found 1 error in 6.68s:
+## RF3_bare_plus_1_1.vpr: Silicon found 1 error in 6.57s:
+## RF2_one_over_one_twice.vpr: Silicon found 1 error in 6.76s:
+## RG2_guarded_true.vpr: Silicon found 1 error in 6.68s:
+## RF4_two_thirds_twice.vpr: Silicon found 1 error in 6.75s:
+## RG_guarded.vpr: Silicon found 1 error in 6.89s:
+## RL_live_guarded.vpr: Silicon found 1 error in 6.88s:
+## RN_weakmix.vpr: Silicon found 1 error in 6.44s:
+## RT_token_guarded.vpr: Silicon found 1 error in 6.44s:
+## T4_root_instance_after.vpr: Silicon finished verification successfully in 9.20s.
+## T4b_root_instance_before.vpr: Silicon finished verification successfully in 4.14s.
+## S0_base.vpr: Silicon found 1 error in 17.43s:

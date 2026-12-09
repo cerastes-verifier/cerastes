@@ -1,0 +1,2 @@
+## O0_base.vpr: Silicon found 1 error in 7.75s: 
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (O0_base.vpr@112.10--112.41)

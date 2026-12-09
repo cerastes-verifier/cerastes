@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 6.73s:
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: false) might not hold. (R0_base.vpr@112.10--112.41)
+

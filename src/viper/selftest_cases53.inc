@@ -48,8 +48,10 @@ void define_list_plumbing_cases()
     rc("listpl_predicate_not_over_a_list_node", "is not over a list node",
        [=](Kit& k)
        {
+           // record 0073 step A2: a second owning member of its own type (a tree) is accepted now; an owning member that points to another structure (a payload: Part P) still makes it no node
            StructType* S {list_node(k)};
-           k.prog.add_member(S, "prev", k.ptr(k.st(S)), k.at());
+           StructType* other {k.strukt("other", {{"v", k.i32}})};
+           k.prog.add_member(S, "prev", k.ptr(k.st(other)), k.at());
            S->members[2U].owning = true;
            list_pred(k, S);
        });

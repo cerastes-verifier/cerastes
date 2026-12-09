@@ -162,252 +162,256 @@
 262	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
 263	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
 264	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the list `a->head` owns
-267	assert.failed	internal	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-268	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-269	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-270	assert.failed	internal	own_list_pair.c	37	1	the liveness cell of a block is at slot -2
-271	assert.failed	internal	own_list_pair.c	37	1	the lengths of a block
+267	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
+270	assert.failed	internal	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+271	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
 272	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-273	assert.failed	uninitialized	own_list_pair.c	37	1	returns `b->head->next` without a value, but its contract promises the whole allocation with its contents
-274	assert.failed	internal	own_list_pair.c	37	1	the range of the value under its flag
+273	assert.failed	internal	own_list_pair.c	37	1	the liveness cell of a block is at slot -2
+274	assert.failed	internal	own_list_pair.c	37	1	the lengths of a block
 275	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-276	assert.failed	uninitialized	own_list_pair.c	37	1	returns `b->head->value` without a value, but its contract promises the whole allocation with its contents
+276	assert.failed	uninitialized	own_list_pair.c	37	1	returns `b->head->next` without a value, but its contract promises the whole allocation with its contents
 277	assert.failed	internal	own_list_pair.c	37	1	the range of the value under its flag
-279	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
-281	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-282	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
-283	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the list `b->head` owns
-285	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns on return, but this function does not hold it	own_list_pair.c:33:this is the postcondition
-286	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:33:this is the postcondition
-287	assert.failed	permission	own_list_pair.c	37	1	promises the list `b->head` owns on return, but this function does not hold it	own_list_pair.c:33:this is the postcondition
-288	assert.failed	permission	own_list_pair.c	37	1	promises the list `b->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:33:this is the postcondition
-289	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns and the list `b->head` owns on return, but they may be for the same object	own_list_pair.c:33:this is the postcondition
-292	assert.failed	postcondition	own_list_pair.c	37	1	the postcondition of `stack_push_both` may not hold	own_list_pair.c:33:this is the postcondition
-294	assert.failed	leak	own_list_pair.c	37	1	`stack_push_both` may return while it still owns an allocation that its `ensures` does not hand back
-295	assert.failed	leak	own_list_pair.c	37	1	`stack_push_both` may return while it still owns a list of `node`, which its `ensures` does not hand back
-300	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice`
-301	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice`
-302	not.wellformed	internal	own_list_pair.c	40	5	internal check: well-formedness of the contract of `stack_push_both_twice`
-303	not.wellformed	internal	own_list_pair.c	41	5	internal check: well-formedness of the contract of `stack_push_both_twice`
-303	postcondition.violated	internal	own_list_pair.c	41	5	internal check: Silicon's own check of the postcondition of `stack_push_both_twice`
-312	assert.failed	internal	own_list_pair.c	39	6	internal check: two blocks the contract of `stack_push_both_twice` owns are different
-313	assert.failed	permission	own_list_pair.c	43	18	passes `a`, which may point outside the structures this function holds
-314	assert.failed	permission	own_list_pair.c	43	18	passes `b`, which may point outside the structures this function holds
-315	assert.failed	permission	own_list_pair.c	43	18	passes `a` and `b` to `stack_push_both`, which needs to own the whole allocation of both, but they may be the same object
-316	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-317	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-318	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+278	assert.failed	permission	own_list_pair.c	37	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+279	assert.failed	uninitialized	own_list_pair.c	37	1	returns `b->head->value` without a value, but its contract promises the whole allocation with its contents
+280	assert.failed	internal	own_list_pair.c	37	1	the range of the value under its flag
+282	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
+284	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+285	assert.failed	permission	own_list_pair.c	37	1	`stack_push_both` returns, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
+286	fold.failed	internal	own_list_pair.c	37	1	internal check: Viper's own fold of the list `b->head` owns
+288	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns on return, but this function does not hold it	own_list_pair.c:33:this is the postcondition
+289	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:33:this is the postcondition
+290	assert.failed	permission	own_list_pair.c	37	1	promises the list `b->head` owns on return, but this function does not hold it	own_list_pair.c:33:this is the postcondition
+291	assert.failed	permission	own_list_pair.c	37	1	promises the list `b->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:33:this is the postcondition
+292	assert.failed	permission	own_list_pair.c	37	1	promises the list `a->head` owns and the list `b->head` owns on return, but they may be for the same object	own_list_pair.c:33:this is the postcondition
+295	assert.failed	postcondition	own_list_pair.c	37	1	the postcondition of `stack_push_both` may not hold	own_list_pair.c:33:this is the postcondition
+297	assert.failed	leak	own_list_pair.c	37	1	`stack_push_both` may return while it still owns an allocation that its `ensures` does not hand back
+298	assert.failed	leak	own_list_pair.c	37	1	`stack_push_both` may return while it still owns a list of `node`, which its `ensures` does not hand back
+303	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice`
+304	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice`
+305	not.wellformed	internal	own_list_pair.c	40	5	internal check: well-formedness of the contract of `stack_push_both_twice`
+306	not.wellformed	internal	own_list_pair.c	41	5	internal check: well-formedness of the contract of `stack_push_both_twice`
+306	postcondition.violated	internal	own_list_pair.c	41	5	internal check: Silicon's own check of the postcondition of `stack_push_both_twice`
+315	assert.failed	internal	own_list_pair.c	39	6	internal check: two blocks the contract of `stack_push_both_twice` owns are different
+316	assert.failed	permission	own_list_pair.c	43	18	passes `a`, which may point outside the structures this function holds
+317	assert.failed	permission	own_list_pair.c	43	18	passes `b`, which may point outside the structures this function holds
+318	assert.failed	permission	own_list_pair.c	43	18	passes `a` and `b` to `stack_push_both`, which needs to own the whole allocation of both, but they may be the same object
 319	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-320	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+320	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
 321	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-322	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
-323	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-324	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs `a->head` to have a value; it may not have one here
-325	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-326	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-327	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-328	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+322	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+323	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+324	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+325	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
+326	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+327	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs `a->head` to have a value; it may not have one here
+328	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
 329	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-330	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+330	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
 331	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-332	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
-333	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-334	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs `b->head` to have a value; it may not have one here
-335	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-336	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
-337	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
-338	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-339	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-341	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-342	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-343	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-344	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
-345	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
+332	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+333	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+334	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+335	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
+336	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+337	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs `b->head` to have a value; it may not have one here
+338	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+339	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
+340	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
+341	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
+342	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
+344	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+345	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
 346	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-347	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
-348	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+347	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+348	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
 349	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-350	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
+350	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
 351	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-353	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
-355	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-356	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
-357	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the list `a->head` owns
-360	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-361	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-362	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-363	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
-364	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
-365	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-366	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
-367	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+352	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+353	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
+354	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+356	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
+358	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+359	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
+360	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the list `a->head` owns
+363	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
+366	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+367	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
 368	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-369	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
-370	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-372	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
-374	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-375	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
-376	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the list `b->head` owns
-378	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, which this function does not hold
-379	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, but this function does not hold the whole liveness cell of its allocation
-380	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, which this function does not hold
-381	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, but this function does not hold the whole liveness cell of its allocation
-382	assert.failed	permission	own_list_pair.c	43	18	passes the same pointer for the list `a->head` owns and the list `b->head` owns to `stack_push_both`, which needs both, but they may be the same object
-383	assert.failed	lifetime	own_list_pair.c	43	19	uses `a` after the object it points to may have ended
-384	assert.failed	lifetime	own_list_pair.c	43	22	uses `b` after the object it points to may have ended
-385	call.precondition	internal	own_list_pair.c	43	18	internal check: Silicon's own check of the precondition of `stack_push_both`
-386	assert.failed	permission	own_list_pair.c	44	18	passes `a`, which may point outside the structures this function holds
-387	assert.failed	permission	own_list_pair.c	44	18	passes `b`, which may point outside the structures this function holds
-388	assert.failed	permission	own_list_pair.c	44	18	passes `a` and `b` to `stack_push_both`, which needs to own the whole allocation of both, but they may be the same object
-389	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-390	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-391	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-392	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-393	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
-394	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-395	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-396	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
-397	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs `a->head` to have a value; it may not have one here
-398	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-399	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-400	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-401	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-402	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-403	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
-404	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-405	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-406	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
-407	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs `b->head` to have a value; it may not have one here
-408	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-409	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
-410	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
-411	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-412	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-414	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-415	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-416	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-417	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
-418	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-419	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-420	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
-421	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+369	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
+370	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
+371	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+372	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
+373	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+374	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+375	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
+376	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
+378	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
+380	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+381	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
+382	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the list `b->head` owns
+384	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, which this function does not hold
+385	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, but this function does not hold the whole liveness cell of its allocation
+386	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, which this function does not hold
+387	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, but this function does not hold the whole liveness cell of its allocation
+388	assert.failed	permission	own_list_pair.c	43	18	passes the same pointer for the list `a->head` owns and the list `b->head` owns to `stack_push_both`, which needs both, but they may be the same object
+389	assert.failed	lifetime	own_list_pair.c	43	19	uses `a` after the object it points to may have ended
+390	assert.failed	lifetime	own_list_pair.c	43	22	uses `b` after the object it points to may have ended
+391	call.precondition	internal	own_list_pair.c	43	18	internal check: Silicon's own check of the precondition of `stack_push_both`
+392	assert.failed	permission	own_list_pair.c	44	18	passes `a`, which may point outside the structures this function holds
+393	assert.failed	permission	own_list_pair.c	44	18	passes `b`, which may point outside the structures this function holds
+394	assert.failed	permission	own_list_pair.c	44	18	passes `a` and `b` to `stack_push_both`, which needs to own the whole allocation of both, but they may be the same object
+395	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+396	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+397	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+398	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+399	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
+400	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+401	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
+402	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `a` points to, without owning it
+403	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs `a->head` to have a value; it may not have one here
+404	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+405	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+406	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+407	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+408	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+409	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
+410	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+411	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
+412	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs to own the whole allocation `b` points to, without owning it
+413	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs `b->head` to have a value; it may not have one here
+414	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+415	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
+416	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
+417	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
+418	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
+420	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+421	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
 422	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-423	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
-424	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-426	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
-428	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-429	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
-430	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the list `a->head` owns
-433	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-434	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-435	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-436	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
-437	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-438	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-439	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
-440	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-441	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-442	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
-443	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-445	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
-447	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-448	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
-449	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the list `b->head` owns
-451	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, which this function does not hold
-452	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, but this function does not hold the whole liveness cell of its allocation
-453	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, which this function does not hold
-454	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, but this function does not hold the whole liveness cell of its allocation
-455	assert.failed	permission	own_list_pair.c	44	18	passes the same pointer for the list `a->head` owns and the list `b->head` owns to `stack_push_both`, which needs both, but they may be the same object
-456	assert.failed	lifetime	own_list_pair.c	44	19	uses `a` after the object it points to may have ended
-457	assert.failed	lifetime	own_list_pair.c	44	22	uses `b` after the object it points to may have ended
-458	call.precondition	internal	own_list_pair.c	44	18	internal check: Silicon's own check of the precondition of `stack_push_both`
-459	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-460	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-461	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-462	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-463	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2	own_list_pair.c:41:this is the postcondition
-464	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-465	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block	own_list_pair.c:41:this is the postcondition
-466	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-467	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head` without a value, but its contract promises the whole allocation with its contents	own_list_pair.c:41:this is the postcondition
-468	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag	own_list_pair.c:41:this is the postcondition
-469	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-470	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-471	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-472	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-473	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2	own_list_pair.c:41:this is the postcondition
-474	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-475	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block	own_list_pair.c:41:this is the postcondition
-476	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
-477	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head` without a value, but its contract promises the whole allocation with its contents	own_list_pair.c:41:this is the postcondition
-478	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag	own_list_pair.c:41:this is the postcondition
-479	assert.failed	permission	own_list_pair.c	45	1	returns `a` and `b` as owned allocations, but they may be the same object	own_list_pair.c:41:this is the postcondition
-480	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
-481	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
-482	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
-483	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
-485	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
-486	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
-487	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
-488	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2
-489	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block
-490	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
-491	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head->next` without a value, but its contract promises the whole allocation with its contents
-492	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
-493	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
-494	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head->value` without a value, but its contract promises the whole allocation with its contents
-495	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
-497	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
-499	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-500	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
-501	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the list `a->head` owns
-504	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-505	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-506	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-507	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2
-508	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block
-509	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-510	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head->next` without a value, but its contract promises the whole allocation with its contents
-511	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
-512	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
-513	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head->value` without a value, but its contract promises the whole allocation with its contents
-514	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
-516	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
-518	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
-519	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
-520	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the list `b->head` owns
-522	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but this function does not hold it	own_list_pair.c:41:this is the postcondition
-523	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:41:this is the postcondition
-524	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but this function does not hold it	own_list_pair.c:41:this is the postcondition
-525	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:41:this is the postcondition
-526	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns and the list `b->head` owns on return, but they may be for the same object	own_list_pair.c:41:this is the postcondition
-530	assert.failed	leak	own_list_pair.c	45	1	`stack_push_both_twice` may return while it still owns an allocation that its `ensures` does not hand back
-531	assert.failed	leak	own_list_pair.c	45	1	`stack_push_both_twice` may return while it still owns a list of `node`, which its `ensures` does not hand back
-537	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
-537	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
-538	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
-538	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
-544	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
-544	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
-549	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
-550	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
-551	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
-552	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
-560	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-561	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-562	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-563	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-564	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-565	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-566	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-567	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-568	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
-576	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-577	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-578	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-579	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-580	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-581	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-582	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-583	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
-591	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f4/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+423	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
+424	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
+425	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+426	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
+427	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+428	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+429	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
+430	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+432	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
+434	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+435	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
+436	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the list `a->head` owns
+439	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
+442	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+443	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+444	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+445	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
+446	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
+447	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+448	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
+449	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+450	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+451	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
+452	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
+454	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
+456	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+457	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
+458	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the list `b->head` owns
+460	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, which this function does not hold
+461	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, but this function does not hold the whole liveness cell of its allocation
+462	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, which this function does not hold
+463	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, but this function does not hold the whole liveness cell of its allocation
+464	assert.failed	permission	own_list_pair.c	44	18	passes the same pointer for the list `a->head` owns and the list `b->head` owns to `stack_push_both`, which needs both, but they may be the same object
+465	assert.failed	lifetime	own_list_pair.c	44	19	uses `a` after the object it points to may have ended
+466	assert.failed	lifetime	own_list_pair.c	44	22	uses `b` after the object it points to may have ended
+467	call.precondition	internal	own_list_pair.c	44	18	internal check: Silicon's own check of the precondition of `stack_push_both`
+468	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+469	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+470	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+471	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+472	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2	own_list_pair.c:41:this is the postcondition
+473	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+474	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block	own_list_pair.c:41:this is the postcondition
+475	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+476	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head` without a value, but its contract promises the whole allocation with its contents	own_list_pair.c:41:this is the postcondition
+477	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag	own_list_pair.c:41:this is the postcondition
+478	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+479	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+480	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+481	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+482	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2	own_list_pair.c:41:this is the postcondition
+483	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+484	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block	own_list_pair.c:41:this is the postcondition
+485	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b` points to, which its contract promises	own_list_pair.c:41:this is the postcondition
+486	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head` without a value, but its contract promises the whole allocation with its contents	own_list_pair.c:41:this is the postcondition
+487	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag	own_list_pair.c:41:this is the postcondition
+488	assert.failed	permission	own_list_pair.c	45	1	returns `a` and `b` as owned allocations, but they may be the same object	own_list_pair.c:41:this is the postcondition
+489	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
+490	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
+491	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
+492	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but it may share a block with a block site of the `ensures`	own_list_pair.c:41:this is the postcondition
+494	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
+495	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
+496	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
+497	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2
+498	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block
+499	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
+500	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head->next` without a value, but its contract promises the whole allocation with its contents
+501	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
+502	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `a->head` points to, which its contract promises
+503	assert.failed	uninitialized	own_list_pair.c	45	1	returns `a->head->value` without a value, but its contract promises the whole allocation with its contents
+504	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
+506	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
+508	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns without holding the list `a->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+509	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
+510	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the list `a->head` owns
+513	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
+516	assert.failed	internal	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+517	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+518	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+519	assert.failed	internal	own_list_pair.c	45	1	the liveness cell of a block is at slot -2
+520	assert.failed	internal	own_list_pair.c	45	1	the lengths of a block
+521	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+522	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head->next` without a value, but its contract promises the whole allocation with its contents
+523	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
+524	assert.failed	permission	own_list_pair.c	45	1	returns without owning the whole allocation `b->head` points to, which its contract promises
+525	assert.failed	uninitialized	own_list_pair.c	45	1	returns `b->head->value` without a value, but its contract promises the whole allocation with its contents
+526	assert.failed	internal	own_list_pair.c	45	1	the range of the value under its flag
+528	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
+530	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns without holding the list `b->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+531	assert.failed	permission	own_list_pair.c	45	1	`stack_push_both_twice` returns, but this function does not hold the whole liveness cell of the allocation the list `b->head->next` owns points to
+532	fold.failed	internal	own_list_pair.c	45	1	internal check: Viper's own fold of the list `b->head` owns
+534	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but this function does not hold it	own_list_pair.c:41:this is the postcondition
+535	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:41:this is the postcondition
+536	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but this function does not hold it	own_list_pair.c:41:this is the postcondition
+537	assert.failed	permission	own_list_pair.c	45	1	promises the list `b->head` owns on return, but this function does not hold the whole liveness cell of its allocation	own_list_pair.c:41:this is the postcondition
+538	assert.failed	permission	own_list_pair.c	45	1	promises the list `a->head` owns and the list `b->head` owns on return, but they may be for the same object	own_list_pair.c:41:this is the postcondition
+542	assert.failed	leak	own_list_pair.c	45	1	`stack_push_both_twice` may return while it still owns an allocation that its `ensures` does not hand back
+543	assert.failed	leak	own_list_pair.c	45	1	`stack_push_both_twice` may return while it still owns a list of `node`, which its `ensures` does not hand back
+549	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+549	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+550	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+550	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+556	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+556	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+561	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+562	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+563	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+564	not.wellformed	internal	own_list_pair.c	18	6	internal check: well-formedness of the contract of `stack_push (well-formedness)`
+572	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+573	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+574	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+575	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+576	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+577	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+578	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+579	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+580	not.wellformed	internal	own_list_pair.c	31	6	internal check: well-formedness of the contract of `stack_push_both (well-formedness)`
+588	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+589	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+590	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+591	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+592	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+593	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+594	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+595	not.wellformed	internal	own_list_pair.c	39	6	internal check: well-formedness of the contract of `stack_push_both_twice (well-formedness)`
+603	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

@@ -1,0 +1,2 @@
+## S0_base.vpr: Silicon found 1 error in 17.65s: 
+  [0] Assert might fail. Assertion (forperm t: Ref [t.tok] :: offset_of(p_t__0) == 0 && t == loc(block_of(p_t__0), -1)) might not hold. (S0_base.vpr@138.10--138.98)

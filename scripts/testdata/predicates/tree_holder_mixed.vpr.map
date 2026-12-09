@@ -1,0 +1,23 @@
+45	not.wellformed	internal	pmixed.c	20	6	internal check: well-formedness of the contract of `both_release_empty`
+46	not.wellformed	internal	pmixed.c	21	5	internal check: well-formedness of the contract of `both_release_empty`
+51	assert.failed	permission	pmixed.c	23	7	passes `b`, which may point outside the structures this function holds
+52	assert.failed	internal	pmixed.c	23	7	frees `b`, which may not point to an allocation
+53	assert.failed	invalid-free	pmixed.c	23	7	frees `b`, which may already be freed or may not be an allocation (a local, a global or a member)
+54	assert.failed	invalid-free	pmixed.c	23	7	frees `b`, which may not be the start of an allocation
+55	assert.failed	internal	pmixed.c	23	7	the liveness cell of a block is at slot -2
+56	assert.failed	invalid-free	pmixed.c	23	7	frees `b` while a pointer to it may still be in use elsewhere
+57	assert.failed	internal	pmixed.c	23	7	the lengths of a block
+58	assert.failed	invalid-free	pmixed.c	23	7	frees `b` without owning all of it: `b->items` is not owned here
+59	assert.failed	internal	pmixed.c	23	7	the range of the value under its flag
+60	assert.failed	invalid-free	pmixed.c	23	7	frees `b` without owning all of it: `b->root` is not owned here
+61	assert.failed	internal	pmixed.c	23	7	the range of the value under its flag
+62	call.precondition	internal	pmixed.c	23	7	internal check: Silicon's own check of the precondition of `free`
+64	assert.failed	leak	pmixed.c	24	1	`both_release_empty` may return while it still owns an allocation that its `ensures` does not hand back
+65	assert.failed	leak	pmixed.c	24	1	`both_release_empty` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+66	assert.failed	leak	pmixed.c	24	1	`both_release_empty` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+72	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+73	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+78	not.wellformed	internal	pmixed.c	20	6	internal check: well-formedness of the contract of `both_release_empty (well-formedness)`
+79	not.wellformed	internal	pmixed.c	20	6	internal check: well-formedness of the contract of `both_release_empty (well-formedness)`
+80	not.wellformed	internal	pmixed.c	20	6	internal check: well-formedness of the contract of `both_release_empty (well-formedness)`
+88	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -298,8 +298,9 @@ lists_owning_second_no_fold_error.c:65: error: permission: `stack_second` return
 A predicate has one parameter and at most one instance of the rest; a list segment (two
 pointer parameters) and a tree (two nested instances) are not supported yet, nor is a loop over instances
 that also uses another object it owns (xref:annotations.adoc#predicates-not-yet[What predicates
-do not do yet]). A structure that owns more of its own kind is a list node only: a tree of
-owning members, and structures that own each other, are planned
+do not do yet]). A structure that owns more of its own kind is a list node or a tree node
+(two or more owning members of its own type); a function that walks a tree by recursion,
+and structures that own each other, are planned
 (xref:memory.adoc#owning-lists[the list of what is not supported yet]). The ports of VeriFast's
 `stack.c`, `sum.c` and `popn.c` among the tests (`tests/memory/verifast/`) put the pieces of
 this chapter together with predicates of their own.
