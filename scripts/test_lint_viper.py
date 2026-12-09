@@ -27334,5 +27334,145 @@ class NodeCycleTests(unittest.TestCase):
         self.refused(lines, new, map_text, self.DENY, at=mi - 1)
 
 
+class NestedLeafPlaceTests(unittest.TestCase):
+    """Record 0073 item 13 as widened by the owner in M4.5f5 session 3 (item 3) and decision 0045 item 14 as amended: the liveness-only place of a link leaf in an ordinary loop NESTED in other loops.  Its snapshot
+    `G := null; if (perm(L) > none) { G := L }` and amount `K := perm(lvloc(block_of(G)).lv)` stand in the enclosing loop's body right before the inner `while` (`lint_leaf_places`, `leaf_place_snapshots`,
+    and the exemption in `lint_ghost_refs`), and only when every enclosing loop is an ordinary loop that carries a place of the same leaf.  The fixtures are the encoder's REAL output (the item-3 build
+    `build/m4.5f5/s3/i3/bin/cerastes`, `regen_vpr.py`, c23, copied unedited; the map names the test): `leaf_place_nested.vpr` is `tests/memory/own_list_loop_nested_loads_head.c` (two loops, both load
+    `s->head`: `lb_3__0` of the outer, `lb_3__1` of the inner), `leaf_place_nested_triple.vpr` is `own_list_loop_nested_triple.c` (three loops), `leaf_place_nested_in_if.vpr` is `own_list_loop_nested_in_if.c` (the inner
+    loop in an `if` of the outer body).  Each twin is ONE change of a clean fixture and is refused for its one reason."""
+
+    LB0, LB1 = "lb_3__0", "lb_3__1"
+    KL1 = "kl_lb_3__1__1"
+    LEAF = LeafPlaceTests.LEAF
+    NESTED = "is assigned inside a loop: the entry snapshot of the place is assigned right before its loop"
+
+    def place(self, name="leaf_place_nested.vpr", lb=None):
+        lines, map_text = TreeNodeTests.base(name)
+        self.assertEqual(TreeNodeTests.problems(lines, lines, map_text), [])
+        lb = lb or self.LB1
+        at = lambda text, nth=1: [i for i, l in enumerate(lines, start=1) if l.strip() == text][nth - 1]
+        leaf = self.LEAF
+        pos = {"null": at(f"{lb} := null"), "guard": at(f"if (perm({leaf}) > none) {{"), "read": at(f"{lb} := {leaf}")}
+        pos["guard"] = pos["read"] - 1
+        pos["close"] = pos["read"] + 1
+        pos["kl"] = next(i for i, l in enumerate(lines, start=1) if i > pos["close"] and l.strip().startswith(f"kl_{lb}__") and ":= perm(lvloc(block_of(" in l)
+        pos["while"] = next(i for i, l in enumerate(lines, start=1) if i > pos["kl"] and l.strip().startswith("while ("))
+        pos["open"] = next(i for i, l in enumerate(lines, start=1) if i > pos["while"] and l.strip() == "{")
+        pos["loop_close"] = next(i for i, l in enumerate(lines, start=1) if i > pos["open"] and l == lines[pos["while"] - 1].replace(lines[pos["while"] - 1].lstrip(), "}"))
+        return lines, map_text, pos
+
+    def refused(self, lines, map_text, edits, needle, fragment, nth=1):
+        """The lint's refusal with `fragment` at the `nth` line of the EDITED file whose text (stripped) is `needle`."""
+        new, probs = self.lint(lines, map_text, edits)
+        line = [i for i, l in enumerate(new, start=1) if l.strip() == needle][nth - 1]
+        here = [p for p in probs if p.startswith(f"t.vpr:{line}:")]
+        self.assertTrue(any(fragment in p for p in here), (fragment, line, [p[:240] for p in probs[:6]]))
+        return new
+
+    def lint(self, lines, map_text, edits):
+        new, mt = LeafPlaceTests.edit(lines, map_text, *edits)
+        return new, lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map")
+
+    def test_the_real_fixtures_are_clean_and_their_nested_places_are_the_ones_the_rule_admits(self):
+        for name, nested_ghosts in (("leaf_place_nested.vpr", {self.LB1}), ("leaf_place_nested_triple.vpr", {"lb_3__1", "lb_3__2"}), ("leaf_place_nested_in_if.vpr", {self.LB1})):
+            with self.subTest(name):
+                lines, map_text = TreeNodeTests.base(name)
+                self.assertEqual(TreeNodeTests.problems(lines, lines, map_text), [])
+                src = lv.split_source("\n".join(lines))
+                decls = lv.declarations(src)
+                d = next(d for d in decls if d.kind == "method" and d.has_body and "lb_3__1" in "\n".join(src.code[d.line - 1:d.end_line]))
+                _leaves, loops, _ghosts, nest, admitted = lv.leaf_place_snapshots(src, d, lv.predicate_shapes(src, decls))
+                self.assertEqual({g for g in admitted if lv._enclosing_heads(loops, lv._plain_assignments_at(src, d, g)[-1][0])}, nested_ghosts)
+                self.assertEqual({g: w for g, w in nest.items() if w is not None}, {})
+
+    def test_the_older_in_loop_snapshot_through_a_heap_read_stays_refused(self):
+        # the place of a nested loop through a heap read (over `cerastes_owns(*b)`, M4.5c2b) is no read of a leaf the `requires` holds as an instance: its `lb_` assigned inside a loop body is refused as before
+        lines, map_text, pos = self.place()
+        other = "loc(member(v_s__0, 1), 0).v_ptr_struct_0_node"
+        edits = [(pos["guard"], f"    if (perm({other}) > none) {{"), (pos["read"], f"      {self.LB1} := {other}")]
+        _new, probs = self.lint(lines, map_text, edits)
+        self.assertTrue(any(p.startswith(f"t.vpr:{pos['null']}:") and "is assigned inside a loop: the loop-entry snapshot is assigned only before its loop" in p for p in probs), [p[:200] for p in probs[:4]])
+        self.assertTrue(any(p.startswith(f"t.vpr:{pos['read']}:") and "is assigned inside a loop: the loop-entry snapshot is assigned only before its loop" in p for p in probs), [p[:200] for p in probs[:4]])
+
+    def test_the_snapshot_moved_after_the_while_is_refused(self):
+        lines, map_text, pos = self.place()
+        moved = [(lines[i - 1], i) for i in range(pos["null"], pos["close"] + 1)]
+        edits = [(i, []) for i in range(pos["null"], pos["close"] + 1)] + [(pos["loop_close"], [lines[pos["loop_close"] - 1], *moved])]
+        self.refused(lines, map_text, edits, f"{self.LB1} := {self.LEAF}", "no loop of the same body follows the snapshot")
+
+    def test_the_amount_taken_before_the_snapshot_is_refused(self):
+        lines, map_text, pos = self.place()
+        kline = lines[pos["kl"] - 1]
+        edits = [(pos["kl"], []), (pos["null"], [(kline, pos["kl"]), lines[pos["null"] - 1]])]
+        self.refused(lines, map_text, edits, lines[pos["kl"] - 1].strip(), "is `K := perm(lvloc(block_of(")
+
+    def test_the_amount_taken_after_the_while_is_refused(self):
+        lines, map_text, pos = self.place()
+        kline = lines[pos["kl"] - 1]
+        edits = [(pos["kl"], []), (pos["loop_close"], [lines[pos["loop_close"] - 1], (kline, pos["kl"])])]
+        self.refused(lines, map_text, edits, lines[pos["kl"] - 1].strip(), "is `K := perm(lvloc(block_of(")
+
+    def test_the_null_outside_the_enclosing_loop_and_the_read_inside_is_refused(self):
+        # `G := null` before the outer loop, the guarded read inside its body: on a later iteration whose guard is false `G` would keep the block of an earlier iteration
+        lines, map_text, pos = self.place()
+        outer_while = next(i for i, l in enumerate(lines, start=1) if l.startswith("  while ("))
+        edits = [(pos["null"], []), (outer_while, [(lines[pos["null"] - 1].strip().rjust(len(lines[pos["null"] - 1].strip()) + 2), pos["null"]), lines[outer_while - 1]])]
+        self.refused(lines, map_text, edits, f"{self.LB1} := {self.LEAF}", "its two assignments stand in different loop bodies")
+
+    def test_a_nested_place_whose_enclosing_loop_has_no_place_is_refused(self):
+        lines, map_text, pos = self.place()
+        outer_null = next(i for i, l in enumerate(lines, start=1) if l.strip() == f"{self.LB0} := null")
+        self.refused(lines, map_text, [(outer_null, [])], f"{self.LB1} := {self.LEAF}", f"the enclosing loop at line {next(i for i, l in enumerate(lines, start=1) if l.startswith('  while (')) - 1} carries no place of the leaf")
+
+    def test_a_nested_place_whose_enclosing_loop_has_a_place_of_another_leaf_is_refused(self):
+        # a second held instance over the leaf of member 1 (the contract's text gets one more conjunct) and the outer loop's snapshot reads THAT leaf: the enclosing loop carries a place, of another leaf
+        lines, map_text, pos = self.place()
+        outer_guard = next(i for i, l in enumerate(lines, start=1) if l.strip() == f"{self.LB0} := {self.LEAF}") - 1
+        other = "loc(member(p_s__0, 1), 0).v_ptr_struct_0_node"
+        req = next(i for i, l in enumerate(lines, start=1) if l.startswith("  requires") and f"acc(PL_node__0({self.LEAF}), write)" in l)
+        edits = [(req, lines[req - 1] + f" && acc(PL_node__0({other}), write)"), (outer_guard, f"  if (perm({other}) > none) {{"), (outer_guard + 1, f"    {self.LB0} := {other}")]
+        self.refused(lines, map_text, edits, f"{self.LB1} := {self.LEAF}", "carries no place of the leaf")
+
+    def test_a_nested_place_in_a_predicate_loop_is_refused(self):
+        lines, map_text, pos = self.place()
+        outer_open = next(i for i, l in enumerate(lines, start=1) if l == "  {" and i > next(j for j, m in enumerate(lines, start=1) if m.startswith("  while (")))
+        text = "    fold acc(PL_node__0(null), write)"
+        edits = [(outer_open, ["  {", (text, outer_open)])]
+        self.refused(lines, map_text, edits, f"{self.LB1} := {self.LEAF}", "carries no place of the leaf")
+        self.refused(lines, map_text, edits, lines[next(i for i, l in enumerate(lines, start=1) if l.startswith("  while (")) - 1].strip(), "is a predicate loop")
+
+    def test_the_middle_loop_of_three_carries_a_place_too(self):
+        # `some` enclosing loop is not enough: delete the middle loop's `null` and the innermost place's enclosing loop at that line carries none, though the outermost does
+        lines, map_text = TreeNodeTests.base("leaf_place_nested_triple.vpr")
+        mid_null = next(i for i, l in enumerate(lines, start=1) if l.strip() == "lb_3__1 := null")
+        inner_read = next(i for i, l in enumerate(lines, start=1) if l.strip() == f"lb_3__2 := {self.LEAF}")
+        mid_while = next(i for i, l in enumerate(lines, start=1) if i > mid_null and l.strip().startswith("while ("))
+        self.refused(lines, map_text, [(mid_null, [])], f"lb_3__2 := {self.LEAF}", f"the enclosing loop at line {mid_while - 1} carries no place of the leaf")
+
+    def test_the_leaf_is_the_same_however_the_body_spells_it(self):
+        # the inner snapshot reads the leaf through the parameter's copy `v_s__0` (the outer one through the formal): one leaf, so one place
+        lines, map_text, pos = self.place()
+        copy = self.LEAF.replace("p_s__0", "v_s__0")
+        _new, probs = self.lint(lines, map_text, [(pos["guard"], f"    if (perm({copy}) > none) {{"), (pos["read"], f"      {self.LB1} := {copy}")])
+        self.assertEqual([p for p in probs if "liveness-only" in p or "inside a loop" in p], [])
+        # and the other way round: the outer snapshot through the copy, the inner through the formal
+        outer_read = next(i for i, l in enumerate(lines, start=1) if l.strip() == f"{self.LB0} := {self.LEAF}")
+        _new, probs = self.lint(lines, map_text, [(outer_read - 1, f"  if (perm({copy}) > none) {{"), (outer_read, f"    {self.LB0} := {copy}")])
+        self.assertEqual([p for p in probs if "liveness-only" in p or "inside a loop" in p], [])
+
+    def test_a_nested_place_whose_enclosing_snapshot_is_not_guarded_is_refused(self):
+        # an enclosing loop whose snapshot is no `if (perm(L) > none) { G := L }` carries no place: the nested one has none to stand on
+        lines, map_text, pos = self.place()
+        outer_read = next(i for i, l in enumerate(lines, start=1) if l.strip() == f"{self.LB0} := {self.LEAF}")
+        self.refused(lines, map_text, [(outer_read - 1, "  if (true) {")], f"{self.LB1} := {self.LEAF}", "carries no place of the leaf")
+
+    def test_no_invariant_of_an_enclosing_loop_mentions_a_nested_place(self):
+        lines, map_text, pos = self.place()
+        outer_inv = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("invariant") and f"acc(lvloc(block_of({self.LB0})).lv" in l)
+        extra = f"    invariant ({self.LB1} != null) ==> (v_s__0 != null)"
+        self.refused(lines, map_text, [(outer_inv, [lines[outer_inv - 1], (extra, outer_inv)])], extra.strip(), "no `invariant` of an enclosing loop mentions it")
+
+
 if __name__ == "__main__":
     unittest.main()

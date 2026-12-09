@@ -23747,19 +23747,31 @@ private:
     // `collect_derived`, so no existing function's numbering moves.
     int leaf_place_key(const Stmt* loop)
     {
+        const int key {leaf_place_candidate(loop)};
+        if (key < 0)
+        {
+            return -1;
+        }
+        // record 0073 item 13 as widened (session 3, the owner's item 3): a loop nested in other loops gets the place when EVERY enclosing loop of the function carries the same place (it is then an ordinary loop that
+        // reads the leaf, itself or through its inner loop, and no predicate loop): the nested loop's snapshot `lb := L` and amount `kl := perm(...)` are assigned right before its own loop, inside the enclosing
+        // body, once per entry, and the amount is what the enclosing loop's invariant frames.  An enclosing loop with no such place (a predicate loop, a loop of another shape) gives the nested loop none: its load
+        // reports `lifetime` as it did
+        for (const Stmt* outer : loop_stack_)
+        {
+            if (outer != loop && leaf_place_candidate(outer) != key)
+            {
+                return -1;
+            }
+        }
+        return key;
+    }
+    // The loop's own conditions of `leaf_place_key` (everything but the nesting)
+    int leaf_place_candidate(const Stmt* loop)
+    {
         if (loop == nullptr || loop->kind != Stmt::Kind::While || loop->form == LoopForm::DoOnce ||
             is_predicate_loop(*loop) || fn_.f->body == nullptr)
         {
             return -1;
-        }
-        // a loop inside another loop of the function gets none: its entry snapshot would stand inside the enclosing loop's body (a ghost assigned in a loop, decision 0045 item 14), a form with no audit,
-        // no test and no lint rule; the nested loop's load then reports `lifetime` as it did (Audit LL, issue 1: fail closed)
-        for (const Stmt* outer : loop_stack_)
-        {
-            if (outer != loop)
-            {
-                return -1;
-            }
         }
         const Function& f {*fn_.f};
         const Expr* found {nullptr};

@@ -261,3 +261,15 @@ rejected every such place, naming this session (11 pins). Without them a `T**` c
   invariant shapes keep their chains, and every new row is emitted only for load-rooted places.
 
 *2026-11-26, amended by 0064 (M4.5e1e2, Part D): items 1 and 12 — a place reached through a heap read may be a structure with an array member of scalars: the atom takes the array leaf's quantified lines with the loaded pointer as their receiver, and a contract may read `p->q->a[e]` (0064 item 15; question 306). A written `owns(*p)` or `owns(p->a)` in a loop invariant on such a structure has one entry per array leaf at `write`; a written `reads` form and a pointer read through memory stay rejected. A structure whose array member holds structures or arrays stays rejected at these places (question 348).*
+
+*2026-12-09, amended by 0073 (M4.5f5 session 3, item 13 as widened by the owner, before the code): item 14 — the place of
+record 0073 item 13 of a loop nested in another loop assigns its ghost `lb_` (`lb := null; if (<guard>) { lb := <the
+leaf> }`) and its amount `kl_lb_` (`kl_lb_ := perm(<the liveness cell of lb's block>)`, after the alias guards' splits)
+inside the enclosing loop's body, before its own loop, once per entry of that loop; the lint identifies that shape
+positively (the `lb_`/`kl_lb_` pair of one place, the amount after the snapshot, both in one body before the `while`
+that follows, which carries `lb_ != null ==> acc(<that cell>, kl_lb_)`, every enclosing loop carrying a place of the
+same leaf); as for a top-level place, the not-lost row and the alias splits are not read by the lint (`assert` rows,
+`viper_mutate.py`'s, Viper's invariant preservation behind the amount; Audit I3). No other `lb_` ghost is assigned
+inside a loop's body: a nested loop's place through a heap read (over `cerastes_owns(*b)`, emitted since M4.5c2b and
+refused by the lint since) stays refused, with a twin. (The value snapshots `vs_` of a nested loop were already assigned
+inside the enclosing body and are not this item's.)*

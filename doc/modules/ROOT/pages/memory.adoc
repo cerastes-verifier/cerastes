@@ -2689,10 +2689,10 @@ member of a structure that holds a list or a tree under its `cerastes_owns_block
 * an ordinary loop, one whose invariant holds no list, that reads the first node of a
   structure (`+s->head+`) that the function holds otherwise than by a
   `cerastes_owns_block` of its `requires` (a structure it allocated itself), or of a
-  structure with two or more lists or trees, or that reads it in a loop nested in another
-  loop: `lifetime` (M8); reading it from a structure of the `requires` with one list or
-  tree, in a loop not nested in another, verifies, and in a tree node's own link
-  (`+t->left+`) the loop is refused, as a loop over the tree;
+  structure with two or more lists or trees: `lifetime` (M8); reading it from a structure
+  of the `requires` with one list or tree verifies, in a loop nested in other ordinary
+  loops too, and in a tree node's own link (`+t->left+`) the loop is refused, as a loop
+  over the tree;
 * a recursive call on a subtree that the function wrote and folded back, or that a call
   borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
   `termination` at the call (the verifier keeps the fact that a subtree is smaller only

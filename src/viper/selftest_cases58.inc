@@ -79,6 +79,8 @@ Function* partl_holder_fn(Kit& k, const PlKit& pk, const std::string& name, bool
 // 7 `h = s->head` over a TREE holder
 // 9 NESTED: an outer loop whose body loads `h = s->head` and holds an inner loop that loads it too (the outer loop's place only; the inner one gets none and its load fails `lifetime`)
 // 10 NESTED: an outer loop that loads `h = s->head` around an inner loop that does not read the leaf (the outer loop keeps its place; the inner one has none)
+// 11 NESTED (item 3): ONLY the inner loop loads `h2 = s->head` (the outer loop's body holds nothing but the inner loop)
+// 12 NESTED, three levels (item 3): every level loads `s->head` (the outer `h`, the middle `h2`, the innermost `h3`)
 // 8 `h = s->head; if (h != NULL) { x = h->x; }` with no inserted unfold (the reader would insert one and make the loop a predicate loop; here the loop reads the node's content: the place holds the liveness cell only)
 SrcLoc partl13_program(Kit& k, int mode)
 {
@@ -96,7 +98,7 @@ SrcLoc partl13_program(Kit& k, int mode)
     {
         before.push_back(k.decl(n, k.leaf(k.pn(s), 0)));
     }
-    if (mode == 0 || mode == 4 || mode == 7 || mode == 8 || mode == 9 || mode == 10)
+    if (mode == 0 || mode == 4 || mode == 7 || mode == 8 || mode == 9 || mode == 10 || mode == 12)
     {
         body.push_back(k.decl(h, k.leaf(k.pn(s), 0)));
     }
@@ -122,15 +124,28 @@ SrcLoc partl13_program(Kit& k, int mode)
     {
         body.push_back(k.iff(k.eq(k.pn(h), k.pn(n)), k.blk({})));
     }
-    if (mode == 9 || mode == 10)
+    if (mode == 9 || mode == 10 || mode == 11 || mode == 12)
     {
         Var* j {k.local(f, "j", k.i32)};
         Var* h2 {k.local(f, "h2", pk.SP)};
         std::vector<const Stmt*> inner_body;
-        if (mode == 9)
+        if (mode == 9 || mode == 11 || mode == 12)
         {
             const Expr* read {k.leaf(k.pn(s), 0)};
             inner_body.push_back(k.decl(h2, read));
+            where = read->loc;
+        }
+        if (mode == 12)
+        {
+            // a third level: the innermost loop (id 2) loads the leaf too
+            Var* l {k.local(f, "l", k.i32)};
+            Var* h3 {k.local(f, "h3", pk.SP)};
+            const Expr* read {k.leaf(k.pn(s), 0)};
+            const Stmt* innermost {whl_id(k, 2, k.lt(k.v(l), k.num(k.i32, "3")), {k.cl(partl_range(k, l))},
+                                          {k.cl(k.sub(k.num(k.i32, "3"), k.v(l)))},
+                                          k.blk({k.decl(h3, read), k.asg(l, k.add(k.v(l), k.num(k.i32, "1")))}))};
+            inner_body.push_back(k.decl(l, k.num(k.i32, "0")));
+            inner_body.push_back(innermost);
             where = read->loc;
         }
         inner_body.push_back(k.asg(j, k.add(k.v(j), k.num(k.i32, "1"))));
@@ -149,7 +164,7 @@ SrcLoc partl13_program(Kit& k, int mode)
 }
 
 // `stack_dispose` (a predicate loop over `n = s->head`, as `listpc_stack_dispose`) whose body also loads `s->head` (item 13 never gives a predicate loop a place; the pointer variable `s` is no holder of the loop)
-void partl13_predicate_loop_program(Kit& k)
+void partl13_predicate_loop_program(Kit& k, bool nested = false)
 {
     const PlKit pk {partl_kit(k, false, 1U)};
     Function* f {partl_holder_fn(k, pk, "stack_dispose", false)};
@@ -157,11 +172,24 @@ void partl13_predicate_loop_program(Kit& k)
     Var* n {k.local(f, "n", pk.SP)};
     Var* next {k.local(f, "next", pk.SP)};
     Var* h {k.local(f, "h", pk.SP)};
-    const Stmt* loop {
-        k.whl(k.ne(k.pn(n), k.nul(pk.SP)), {k.cl(pred_inst(k, pk.P, k.pn(n)))}, {k.cl(pred_inst(k, pk.P, k.pn(n)))},
-              k.blk({k.b.unfold_stmt(pred_inst(k, pk.P, k.pn(n)), k.at(), true), k.decl(next, k.leaf(k.pn(n), 1)),
-                     k.decl(h, k.leaf(k.pn(s), 0)), k.b.unfold_stmt(pred_inst(k, pk.P, k.pn(n)), k.at(), true),
-                     k.es(k.call(pk.frn, {k.pn(n)})), k.asg(n, k.pn(next))}))};
+    // `nested`: the load of `s->head` stands in an ordinary loop inside the predicate loop's body (item 3: an enclosing predicate loop gives no place; check_program refuses `s` in a predicate loop at any depth)
+    std::vector<const Stmt*> load {k.decl(h, k.leaf(k.pn(s), 0))};
+    if (nested)
+    {
+        Var* j {k.local(f, "j", k.i32)};
+        load = {k.decl(j, k.num(k.i32, "0")),
+                whl_id(k, 1, k.lt(k.v(j), k.num(k.i32, "3")), {k.cl(partl_range(k, j))},
+                       {k.cl(k.sub(k.num(k.i32, "3"), k.v(j)))},
+                       k.blk({k.decl(h, k.leaf(k.pn(s), 0)), k.asg(j, k.add(k.v(j), k.num(k.i32, "1")))}))};
+    }
+    std::vector<const Stmt*> pbody {k.b.unfold_stmt(pred_inst(k, pk.P, k.pn(n)), k.at(), true),
+                                    k.decl(next, k.leaf(k.pn(n), 1))};
+    pbody.insert(pbody.end(), load.begin(), load.end());
+    pbody.push_back(k.b.unfold_stmt(pred_inst(k, pk.P, k.pn(n)), k.at(), true));
+    pbody.push_back(k.es(k.call(pk.frn, {k.pn(n)})));
+    pbody.push_back(k.asg(n, k.pn(next)));
+    const Stmt* loop {k.whl(k.ne(k.pn(n), k.nul(pk.SP)), {k.cl(pred_inst(k, pk.P, k.pn(n)))},
+                            {k.cl(pred_inst(k, pk.P, k.pn(n)))}, k.blk(pbody))};
     f->body = k.blk({k.decl(n, k.leaf(k.pn(s), 0)), loop});
     k.done(f);
 }
@@ -333,15 +361,35 @@ void define_part_l_cases()
        {
            partl13_predicate_loop_program(k);
        });
-    lc("partl13_nested_inner_loop_gets_no_place",
-       "item 13 (Audit LL, issue 1): a loop nested in another loop of the function gets no place: the outer loop's own place only, and the inner load fails `lifetime` as it did",
+    rc("partl13_nested_in_a_predicate_loop_is_refused", "is used in a loop whose invariant holds an instance",
        [=](Kit& k)
        {
-           const SrcLoc at {partl13_program(k, 9)};
-           k.fail_only("lifetime", at, 1U, 0U);
-           pb_has(k, "lb_", 1U, 100U);
+           partl13_predicate_loop_program(k, true);
+       });
+    lc("partl13_nested_inner_loop_gets_a_place",
+       "item 13 as widened (session 3, the owner's item 3): an ordinary loop nested in an ordinary loop that carries the same place carries one too: its snapshot and amount are assigned right before its own loop, inside the enclosing body; both loads verify",
+       [=](Kit& k)
+       {
+           partl13_program(k, 9);
            pb_has(k, "kl_lb_2__0__0 :=", 1U, 1U);
-           pb_has(k, "kl_lb_2__1__0", 0U, 0U);
+           pb_has(k, "kl_lb_2__1__1 :=", 1U, 1U);
+       });
+    lc("partl13_nested_only_the_inner_loop_loads",
+       "item 3: only the inner loop loads the leaf: the outer loop reads it through its inner loop, so it carries the place and the inner loop's amount is what the outer invariant frames; the load verifies",
+       [=](Kit& k)
+       {
+           partl13_program(k, 11);
+           pb_has(k, "kl_lb_2__0__0 :=", 1U, 1U);
+           pb_has(k, "kl_lb_2__1__1 :=", 1U, 1U);
+       });
+    lc("partl13_nested_three_levels",
+       "item 3: three nested ordinary loops that all load the leaf: one place each, the snapshot of each right before its own loop",
+       [=](Kit& k)
+       {
+           partl13_program(k, 12);
+           pb_has(k, "kl_lb_2__0__0 :=", 1U, 1U);
+           pb_has(k, "kl_lb_2__1__1 :=", 1U, 1U);
+           pb_has(k, "kl_lb_2__2__2 :=", 1U, 1U);
        });
     lc("partl13_nested_loop_that_does_not_load_keeps_the_outer_place",
        "item 13: the outer loop loads the leaf and holds an inner loop that does not read it: the outer loop keeps its one place, the inner loop has none",
@@ -349,7 +397,7 @@ void define_part_l_cases()
        {
            partl13_program(k, 10);
            pb_has(k, "kl_lb_2__0__0 :=", 1U, 1U);
-           pb_has(k, "kl_lb_2__1__0", 0U, 0U);
+           pb_has(k, "kl_lb_2__1__1", 0U, 0U);
        });
     lc("partl13_read_through_head_fails",
        "item 13: the loop reads the head's content: the place holds the liveness cell only, so the read of `h->x` has no permission",

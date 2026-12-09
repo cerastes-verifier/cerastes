@@ -1,0 +1,118 @@
+38	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+39	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+40	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	19	5	internal check: well-formedness of the contract of `stack_count_nested`
+41	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+41	postcondition.violated	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: Silicon's own check of the postcondition of `stack_count_nested`
+42	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	20	5	internal check: well-formedness of the contract of `stack_count_nested`
+42	postcondition.violated	internal	tests/memory/own_list_loop_nested_in_if.c	20	5	internal check: Silicon's own check of the postcondition of `stack_count_nested`
+95	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: automatic range invariant of `i`
+95	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: automatic range invariant of `i`
+96	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: automatic range invariant of `total`
+96	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: automatic range invariant of `total`
+97	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	invariant-entry	tests/memory/own_list_loop_nested_in_if.c	24	3	this loop invariant may not hold on entry
+105	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_nested_in_if.c	24	3	this loop invariant may not be preserved by an iteration
+106	invariant.not.established	overflow	tests/memory/own_list_loop_nested_in_if.c	25	24	signed `int` subtraction may overflow
+106	invariant.not.preserved	overflow	tests/memory/own_list_loop_nested_in_if.c	25	24	signed `int` subtraction may overflow
+107	termination.failed	termination	tests/memory/own_list_loop_nested_in_if.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+133	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: automatic range invariant of `j`
+133	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: automatic range invariant of `j`
+134	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_in_if.c	31	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	invariant-entry	tests/memory/own_list_loop_nested_in_if.c	29	7	this loop invariant may not hold on entry
+142	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_nested_in_if.c	29	7	this loop invariant may not be preserved by an iteration
+143	invariant.not.established	overflow	tests/memory/own_list_loop_nested_in_if.c	30	28	signed `int` subtraction may overflow
+143	invariant.not.preserved	overflow	tests/memory/own_list_loop_nested_in_if.c	30	28	signed `int` subtraction may overflow
+144	termination.failed	termination	tests/memory/own_list_loop_nested_in_if.c	30	7	the measure of this loop may not decrease, or may not be bounded below by zero
+146	assert.failed	null-dereference	tests/memory/own_list_loop_nested_in_if.c	32	14	dereferences `s`, which may be null
+147	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	32	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+148	assert.failed	uninitialized	tests/memory/own_list_loop_nested_in_if.c	32	14	`s->head` may be read here before it is given a value
+150	assert.failed	lifetime	tests/memory/own_list_loop_nested_in_if.c	32	14	uses `s->head` after the object it points to may have ended
+152	assert.failed	overflow	tests/memory/own_list_loop_nested_in_if.c	33	12	signed `int` addition may overflow
+155	assert.failed	overflow	tests/memory/own_list_loop_nested_in_if.c	35	12	signed `int` addition may overflow
+158	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends without the permission to `*s->head` that it began with
+160	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends without the permission to `s->head` that it began with
+163	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends without the permission to `s->head` that it began with
+166	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends without the allocation `s->head` that it began with
+168	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+169	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+170	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	37	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+173	assert.failed	null-dereference	tests/memory/own_list_loop_nested_in_if.c	39	10	dereferences `s`, which may be null
+174	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	39	10	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+175	assert.failed	uninitialized	tests/memory/own_list_loop_nested_in_if.c	39	10	`s->head` may be read here before it is given a value
+177	assert.failed	lifetime	tests/memory/own_list_loop_nested_in_if.c	39	10	uses `s->head` after the object it points to may have ended
+179	assert.failed	overflow	tests/memory/own_list_loop_nested_in_if.c	40	12	signed `int` addition may overflow
+182	assert.failed	overflow	tests/memory/own_list_loop_nested_in_if.c	42	6	signed `int` addition may overflow
+184	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends without the permission to `*s->head` that it began with
+186	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends without the permission to `s->head` that it began with
+189	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends without the permission to `s->head` that it began with
+192	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends without the allocation `s->head` that it began with
+194	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+195	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+196	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	43	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+199	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+200	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+201	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+202	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+203	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the liveness cell of a block is at slot -2	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+204	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+205	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the lengths of a block	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+206	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+207	assert.failed	uninitialized	tests/memory/own_list_loop_nested_in_if.c	44	3	returns `s->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+208	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the range of the value under its flag	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+209	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+211	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+212	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+213	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+214	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the liveness cell of a block is at slot -2
+215	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the lengths of a block
+216	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+217	assert.failed	uninitialized	tests/memory/own_list_loop_nested_in_if.c	44	3	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+218	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the range of the value under its flag
+219	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+220	assert.failed	uninitialized	tests/memory/own_list_loop_nested_in_if.c	44	3	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+221	assert.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	the range of the value under its flag
+223	fold.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+225	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	`stack_count_nested` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+226	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	`stack_count_nested` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+227	fold.failed	internal	tests/memory/own_list_loop_nested_in_if.c	44	3	internal check: Viper's own fold of the list `s->head` owns
+229	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	promises the list `s->head` owns on return, but this function does not hold it	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+230	assert.failed	permission	tests/memory/own_list_loop_nested_in_if.c	44	3	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+232	assert.failed	postcondition	tests/memory/own_list_loop_nested_in_if.c	44	3	the postcondition of `stack_count_nested` may not hold	tests/memory/own_list_loop_nested_in_if.c:20:this is the postcondition
+234	assert.failed	missing-return	tests/memory/own_list_loop_nested_in_if.c	45	1	control may reach the end of `stack_count_nested` without returning a value
+236	assert.failed	leak	tests/memory/own_list_loop_nested_in_if.c	45	1	`stack_count_nested` may return while it still owns an allocation that its `ensures` does not hand back
+237	assert.failed	leak	tests/memory/own_list_loop_nested_in_if.c	45	1	`stack_count_nested` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+242	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+243	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+244	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+245	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+246	not.wellformed	internal	tests/memory/own_list_loop_nested_in_if.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`

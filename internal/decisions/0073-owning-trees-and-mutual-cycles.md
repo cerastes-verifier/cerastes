@@ -155,14 +155,21 @@ each outcome to the branch taken.
     node's member, and a call from a macro expansion stay refused (M8).
 12. **Leaks** (amends 0071 item 12): per node predicate, item 2's texts. A payload's token inside an instance is
     accounted for by that instance's row alone; an open node's payload is a top-level token.
-13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop,
-    not nested in another loop of the function (amended at Audit LL, session 2: a nested loop's place, its snapshot
-    taken inside the enclosing loop's body, was a form no audit, test or lint rule covered; a nested loop keeps
-    Commit 2's `lifetime`, M8), that loads the link leaf `L` of a `requires` block site whose structure has exactly one link leaf carries a
-    liveness-only place for it: at the entry `eb := L`, the read guarded as item 12's snapshot is, and `kl :=
-    perm(<the liveness cell of eb's block>)`; the invariant `eb != null ==> acc(<that cell>, kl)` under the alias
+13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop
+    (at Commit 3: not nested in another loop of the function, Audit LL's narrowing; widened in session 3 by the
+    owner's answer at session 2's close, question 4, "Build it in session 3", against the recommendation, before the
+    code: an ordinary loop nested in other loops carries the place too when every enclosing loop carries the same
+    place, that is, every enclosing loop is an ordinary loop that reads the leaf, directly or through the loops it
+    holds; the snapshot `eb := L` with its guard and the amount `kl := perm(...)` then stand inside the enclosing
+    loop's body, right before its own loop, after the alias guards' splits, once at each entry; decision 0045 item 14
+    amended for them), that loads the link leaf `L` of a `requires` block site whose structure has exactly one link
+    leaf carries a liveness-only place for it: at the entry `eb := L`, the read guarded as item 12's snapshot is, and
+    `kl := perm(<the liveness cell of eb's block>)`; the invariant `eb != null ==> acc(<that cell>, kl)` under the alias
     guards the derived places have; the not-lost row at the back edge. No token, no cell, no instance: the instance
-    stays in the frame. Never in a predicate loop.
+    stays in the frame. Never in a predicate loop. A nested loop's amount is read with `perm` at its entry: it is what
+    the enclosing loop's place holds (the whole liveness, as the enclosing loop carries the same place), and none only
+    where the state holds nothing, when the load reports `lifetime` (fail closed). A loop nested in a predicate loop is
+    refused (the holder rule of a predicate loop, at any depth).
 14. **D7: a hand-over by block site inside a loop** (amends 0071 item 8 "Loops"; question Q-2). The refusal
     `list_site_handover_in_loop` is lifted for an argument that is a variable the innermost loop holds or its body
     declares: the fold on demand stands over the loaded leaf, and the loop is a predicate loop by item 8's trigger.
@@ -210,7 +217,7 @@ each outcome to the branch taken.
   tells users to write the result as an instance); an argument or assignment target beyond item 11's two forms, and
   item 11's store whose call comes from a macro expansion and its argument spelled through a macro body; D7's
   hand-over of a variable the loop neither holds nor declares; D6 for a structure with two or more link leaves, and
-  for a holder the function holds otherwise than by a `requires` site, and for a loop nested in another loop (all stay
+  for a holder the function holds otherwise than by a `requires` site (both stay
   `lifetime` when the leaf is not null at
   the load; Audit L, session 2: a holder whose leaf is null verifies, the load's row being trivially true).
 

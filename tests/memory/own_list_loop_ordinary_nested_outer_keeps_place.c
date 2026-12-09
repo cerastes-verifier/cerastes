@@ -1,8 +1,8 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0073 item 13 (D6) and Audit LL's nested gate: the OUTER loop loads `s->head` of a `requires` block site and keeps its liveness-only place; the INNER loop is nested and only counts (it loads nothing): the gate (the place is made for a loop not nested in another loop) leaves the outer loop's place alone, so the program verifies
-// Written from the re-read L-2's probe n11_inner_no_load.c (auditor-report-9, note 7; verified on b4L); its twin is own_list_loop_ordinary_nested_loads_head.c (the inner loop loads `s->head` too: `lifetime` at the inner load)
+// Pins: 0073 item 13 (D6) and Audit LL's nested gate: the OUTER loop loads `s->head` of a `requires` block site and keeps its liveness-only place; the INNER loop is nested and only counts (it loads nothing): the program verifies. Since item 3 (record 0073 item 13 as amended in M4.5f5 session 3) an inner loop that loads `s->head` gets a place too (own_list_loop_nested_loads_head.c); this program stays as the shape whose inner loop carries no place
+// Written from the re-read L-2's probe n11_inner_no_load.c (auditor-report-9, note 7; verified on b4L); its twin is own_list_loop_ordinary_nested_outer_keeps_place_post.c (the weakened postcondition `r < k`: one `postcondition` at the `return`)
 #include <cerastes.h>
 #include <stdlib.h>
 

@@ -282,7 +282,9 @@ check: a call on a subtree that is not nested in the measure, a literal `null` o
 The loop items of a node (record 0073 items 13 to 16, M4.5f5 Part L).  Item 13, `lint_leaf_places`: a method whose `requires` holds an instance over a loaded leaf `L` (`acc(PL(loc(member(v, k), 0).v_ptr_T), write)`)
 and whose ordinary loop loads `L` carries a LIVENESS-ONLY place for the leaf's block: the snapshot `G := null; if (perm(L) > none) { G := L }` before the loop (`G` a ghost `Ref` assigned exactly these, `L` as the
 contract spells it or through the parameter's copy), `K := perm(lvloc(block_of(G)).lv)` once, the loop's one `invariant G != null && (Y != null ==> alias guard) ... ==> acc(lvloc(block_of(G)).lv, K)`, and no other
-mention of `G` but its liveness cell and its nullness (no token, no cell, no instance, no `block_of(G)` outside `lvloc`); the loop is never a predicate loop.  Item 14, `lint_list_loops` and `lint_null_fold_runs`: in
+mention of `G` but its liveness cell and its nullness (no token, no cell, no instance, no `block_of(G)` outside `lvloc`); the loop is never a predicate loop.  A loop NESTED in other loops (M4.5f5 session 3, the owner's item 3) has the
+same snapshot and amount inside the enclosing loop's body right before it (`leaf_place_snapshots`: every enclosing loop an ordinary loop carrying a place of the same leaf; `lint_ghost_refs` exempts exactly these assignments, the
+older in-loop `lb_` of a place through a heap read stays refused).  Item 14, `lint_list_loops` and `lint_null_fold_runs`: in
 a loop, the fold on demand over the LOADED LEAF of a variable the loop holds or declares (the hand-over by block site of a node) stands only with its own empty instance right before it, `if (L == null) { fold
 acc(PL(null), write) }`, and the null fold stands there even as the first block of its predicate (a block over a loaded leaf outside a loop, or in a `return`'s tail, keeps 0071's text: no null fold); any other
 operand stays refused.  The alias guards' direction, the not-lost row's presence and the rows' texts are not read (the rows are `assert` rows: `viper_mutate.py`'s; either direction of a guard is sound).
@@ -3152,7 +3154,9 @@ def lint_ghost_refs(src: Source, decls: list[Decl], add: Callable[[int, str], No
     or a plain read of a pointer cell, outside every loop body (the loop never assigns it, so the loop's automatic place keeps
     one object); `aw_q<j>__<L>` (a written atom's object at the top of an iteration) is assigned once, from such a read or a
     conditional of them, and only in the leading statements of a loop body, before anything else of the iteration.
-    `ab_q<j>__<L>` (decision 0054 item 4: a written `owns_block` site's pointer at the top of an iteration) is the same ghost."""
+    `ab_q<j>__<L>` (decision 0054 item 4: a written `owns_block` site's pointer at the top of an iteration) is the same ghost.  One exception to "outside every loop body" (decision 0045 item 14 as amended for
+    record 0073 item 13, M4.5f5 session 3): the snapshot of a liveness-only place of a link leaf nested in other loops, which `leaf_place_snapshots` admits (inside the enclosing loop's body right before the loop,
+    every enclosing loop carrying a place of the same leaf); every other `lb_` assigned inside a loop, the older place of a nested loop through a heap read included, stays refused."""
     for d in decls:
         if d.kind != "method" or not d.has_body:
             continue
@@ -3165,6 +3169,13 @@ def lint_ghost_refs(src: Source, decls: list[Decl], add: Callable[[int, str], No
             continue
         loops = while_loops(src, d)
         bodies = [(b[0][1], b[-1][1], b) for _ln, _inv, b in loops if b]   # (line of `{`, line of `}`, tokens)
+        # the snapshot of a NESTED liveness-only place (record 0073 item 13 as widened in M4.5f5 session 3; `leaf_place_snapshots`) is assigned inside the enclosing loop's body, right before its loop: exactly
+        # the assignments of the places that walk admits are exempt here; every other `lb_` assigned inside a loop (the older place through a heap read) stays refused
+        exempt: set[int] = set()
+        if any(LB_NAME_RE.fullmatch(g) for g in ghosts):
+            _lv, _lp, _gs, _nest, admitted = leaf_place_snapshots(src, d, predicate_shapes(src, decls))
+            for g in admitted:
+                exempt.update(n for n, _r in _plain_assignments_at(src, d, g))
         assigns: dict[str, list[tuple[int, str]]] = {g: [] for g in ghosts}
         for n in range(d.body_line, d.end_line + 1):
             code = src.code[n - 1]
@@ -3193,7 +3204,7 @@ def lint_ghost_refs(src: Source, decls: list[Decl], add: Callable[[int, str], No
                     add(d.line, f"ghost `Ref` local `{g}` is assigned {len(lst)} times: `:= null`, then at most one guarded read, "
                                 "right before its loop (decision 0045 item 14)")
                 for k, (n, rhs) in enumerate(lst):
-                    if in_loop(n):
+                    if in_loop(n) and n not in exempt:
                         add(n, f"ghost `Ref` local `{g}` is assigned inside a loop: the loop-entry snapshot is assigned only before "
                                "its loop (decision 0045 item 14)")
                     elif (k == 0 and rhs != "null") or (k > 0 and not ref_read_ok(rhs, False)):
@@ -7333,12 +7344,93 @@ _LEAF_PLACE_SPLIT_RE = re.compile(rf"^\s*if \(lvloc\(block_of\((?P<a>{_IDENT})\)
 _LEAF_PLACE_ROW_IF_RE = re.compile(r"^\s*if \(!\((?P<b>.+)\)\) \{\s*$")
 
 
+def _enclosing_heads(loops: list[ViperLoop], n: int) -> tuple[int, ...]:
+    """The lines of the `while` heads of the loops whose body holds line `n` (outermost first)."""
+    return tuple(sorted(lp.head for lp in loops if lp.open < n < lp.close))
+
+
+def leaf_place_snapshots(src: Source, d: Decl, shapes: dict[str, PredShape]) -> tuple[dict[str, str], list[ViperLoop], dict[str, str], dict[str, str | None], set[str]]:
+    """Record 0073 item 13 (Part L, and item 3 of M4.5f5 session 3: a loop nested in other loops), the snapshots of liveness-only places in the method `d`: `(leaves, loops, ghosts, nest, admitted)`.  `leaves`
+    is the loaded leaves of the instances the `requires` holds ({squashed text: the text}, read through the formal and through the parameter's copy); `ghosts` is {the ghost `Ref` local `G`: its leaf's
+    text}: `G` is assigned `null` and the leaf somewhere in the method (a value snapshot and a load's temporary have no `null` assignment).  `nest` is {`G`: None when the snapshot stands where the rule
+    admits it, else the reason}: outside every loop, before the loop that follows (the place of 0073 item 13), OR inside the body of an enclosing loop, right before the loop of the same body that follows it
+    (both assignments in the same body), and then only when EVERY enclosing loop is an ordinary loop that carries a place of the same leaf (a place whose snapshot and loop are admitted by this same walk:
+    the snapshots are walked in the order of their lines, the enclosing loop's before the nested loop's; a predicate loop carries none: `is_predicate_loop`).  `admitted` is the set of `G` whose two
+    assignments are `null` and the guarded read of the leaf (`if (perm(L) > none) {`, `G := L`, `}`) and whose `nest` is None: `lint_ghost_refs` lets exactly those be assigned inside a loop body (the older
+    in-loop `lb_` of a place through a heap read, over `cerastes_owns(*b)`, is none of them and stays refused)."""
+    leaves: dict[str, str] = {}
+    canon: dict[str, str] = {}    # the spelling over the formal, one leaf however the body reads it
+    locals_assigned = {m.group("lhs"): m.group("rhs") for n in range(d.body_line + 1, d.end_line)
+                       if (m := re.match(rf"^\s*(?P<lhs>{IDENT})\s*:=\s*(?P<rhs>{IDENT})\s*$", src.code[n - 1])) is not None and len(_plain_assignments_at(src, d, m.group("lhs"))) == 1}
+    for kw, _ln, text in clause_texts(src, d):
+        if kw != "requires":
+            continue
+        for m in LEAF_PLACE_INSTANCE_RE.finditer(text):
+            if not is_list_pred(m.group("pred")) or m.group("pred") not in shapes:
+                continue
+            lm = _LINK1_RE.match(m.group("a"))
+            # the leaf as the contract spells it (a formal `p`), and as the body reads it through the parameter's copy (a local assigned `v := p` once, at the start)
+            for root in [lm.group("root")] + [v for v, p in locals_assigned.items() if p == lm.group("root")]:
+                text_l = f"loc(member({root}, {lm.group('k')}), 0).{lm.group('f')}"
+                leaves[norm_viper(text_l)] = text_l
+                canon[norm_viper(text_l)] = norm_viper(f"loc(member({lm.group('root')}, {lm.group('k')}), 0).{lm.group('f')}")
+    if not leaves:
+        return {}, [], {}, {}, set()
+    loops = viper_loops(src, d)
+    # the place's snapshot is the ghost that starts `G := null` and reads the leaf under a guard (a value snapshot `vs_...` and a load's temporary have no `null` assignment)
+    ghosts: dict[str, str] = {}
+    nulled: set[str] = set()
+    for n in range(d.body_line + 1, d.end_line):
+        for m in ASSIGNMENT_RE.finditer(src.code[n - 1]):
+            rhs = norm_viper(_statement_rhs(src.code[n - 1], m.end()))
+            if rhs == "null":
+                nulled.add(m.group("n"))
+            elif rhs in leaves:
+                ghosts[m.group("n")] = leaves[rhs]
+    ghosts = {g: leaf for g, leaf in ghosts.items() if g in nulled}
+    nest: dict[str, str | None] = {}
+    admitted: set[str] = set()
+    carried: set[tuple[int, str]] = set()    # (the head of a loop, the leaf) of the places admitted so far
+    order = sorted(ghosts, key=lambda g: (_plain_assignments_at(src, d, g) or [(0, "")])[-1][0])
+    for g in order:
+        leaf = ghosts[g]
+        assigns = _plain_assignments_at(src, d, g)
+        if [r for _n, r in assigns] != ["null", norm_viper(leaf)]:
+            nest[g] = None    # (`lint_leaf_places` refuses the shape of the assignments)
+            continue
+        (n1, _r1), (n2, _r2) = assigns
+        ifm = _LEAF_PLACE_IF_RE.match(src.code[n2 - 2]) if n2 >= 2 else None
+        guard_ok = ifm is not None and src.code[n2].strip() == "}" and norm_viper(ifm.group("c")) == f"perm({norm_viper(leaf)})>none"
+        e1, e2 = _enclosing_heads(loops, n1), _enclosing_heads(loops, n2)
+        loop = next((lp for lp in loops if lp.head > n2), None)
+        why: str | None = None
+        if e1 != e2:
+            why = "its two assignments stand in different loop bodies"
+        elif e2:
+            key = canon[norm_viper(leaf)]
+            if loop is None or _enclosing_heads(loops, loop.head) != e2:
+                why = "no loop of the same body follows the snapshot"
+            else:
+                lost = [h for h in e2 if (h, key) not in carried]
+                if lost:
+                    why = f"the enclosing loop at line {lost[0]} carries no place of the leaf `{_clip_text(leaf)}` (every enclosing loop of a nested place does)"
+        nest[g] = why
+        if why is None and guard_ok:
+            admitted.add(g)
+            if loop is not None and not is_predicate_loop(src, d, loop, shapes):
+                carried.add((loop.head, canon[norm_viper(leaf)]))
+    return leaves, loops, ghosts, nest, admitted
+
+
 def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Record 0073 items 13 and 16 (M4.5f5 Part L): the LIVENESS-ONLY place of a link leaf in an ordinary loop.  A method whose `requires` holds an instance over a loaded leaf `L`
     (`acc(PL(loc(member(v, k), 0).v_ptr_T), write)`) keeps the head node's block in that instance; a loop that loads `L` carries only the block's liveness, so that the read is allowed (the instance stays in
     the frame, not exhaled).  The place is identified by its snapshot: a ghost `Ref` local `G` that the method assigns `L` (the read of the leaf cell).  Positive identification: `G` is assigned exactly
-    `G := null` and then `if (C) {`, `G := L`, `}` (C: `perm(L) > none`), both outside every loop and before the loop that follows; that loop is an ORDINARY loop
-    (never a predicate loop: `is_predicate_loop`); the amount `KL := perm(lvloc(block_of(G)).lv)` is assigned once, outside every loop; the loop's invariant holds the place exactly once,
+    `G := null` and then `if (C) {`, `G := L`, `}` (C: `perm(L) > none`), both outside every loop and before the loop that follows, OR (a loop nested in other loops, M4.5f5 session 3, the owner's item 3, record 0073
+    item 13 widened, decision 0045 item 14 amended) both in the SAME body of an enclosing loop, before the first loop of that body after them, every enclosing loop carrying a place of the same leaf (`leaf_place_snapshots`:
+    the walk in the order of the snapshots, a predicate loop carries none, the leaf is one however the body spells it) and no `invariant` of an enclosing loop mentioning `G`; the amount stands after the snapshot and before that loop;
+    that loop is an ORDINARY loop
+    (never a predicate loop: `is_predicate_loop`); the amount `KL := perm(lvloc(block_of(G)).lv)` is assigned once, between the snapshot and the loop; the loop's invariant holds the place exactly once,
     `G != null && (Y != null ==> lvloc(block_of(G)) != lvloc(block_of(Y))) ... ==> acc(lvloc(block_of(G)).lv, KL)` (the alias guards, either direction, over distinct identifiers `Y`), and a not-lost row of the same
     antecedent, `assert ANT ==> (!(perm(lvloc(block_of(G)).lv) < KL))` (or its `if (!(...)) { assert false }` form), is the only other line that reads the amount; the case splits `if (lvloc(block_of(G)) == lvloc(block_of(Y))) { }`
     and the entry row `assert G != null ==> lvloc(block_of(G)) != lvloc(block_of(Y))` stand before the loop.  Every other mention of `G` reads nothing but its liveness cell or its nullness: no token, no value or flag
@@ -7348,38 +7440,9 @@ def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], N
     for d in decls:
         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
             continue
-        leaves: dict[str, str] = {}
-        locals_assigned = {m.group("lhs"): m.group("rhs") for n in range(d.body_line + 1, d.end_line)
-                           if (m := re.match(rf"^\s*(?P<lhs>{IDENT})\s*:=\s*(?P<rhs>{IDENT})\s*$", src.code[n - 1])) is not None and len(_plain_assignments_at(src, d, m.group("lhs"))) == 1}
-        for kw, _ln, text in clause_texts(src, d):
-            if kw != "requires":
-                continue
-            for m in LEAF_PLACE_INSTANCE_RE.finditer(text):
-                if not is_list_pred(m.group("pred")) or m.group("pred") not in shapes:
-                    continue
-                lm = _LINK1_RE.match(m.group("a"))
-                # the leaf as the contract spells it (a formal `p`), and as the body reads it through the parameter's copy (a local assigned `v := p` once, at the start)
-                for root in [lm.group("root")] + [v for v, p in locals_assigned.items() if p == lm.group("root")]:
-                    text_l = f"loc(member({root}, {lm.group('k')}), 0).{lm.group('f')}"
-                    leaves[norm_viper(text_l)] = text_l
+        leaves, loops, ghosts, nest, _admitted = leaf_place_snapshots(src, d, shapes)
         if not leaves:
             continue
-        loops = viper_loops(src, d)
-
-        def in_loop(n: int) -> bool:
-            return any(lp.open < n < lp.close for lp in loops)
-
-        # the place's snapshot is the ghost that starts `G := null` and reads the leaf under a guard (a value snapshot `vs_...` and a load's temporary have no `null` assignment)
-        ghosts: dict[str, str] = {}
-        nulled: set[str] = set()
-        for n in range(d.body_line + 1, d.end_line):
-            for m in ASSIGNMENT_RE.finditer(src.code[n - 1]):
-                rhs = norm_viper(_statement_rhs(src.code[n - 1], m.end()))
-                if rhs == "null":
-                    nulled.add(m.group("n"))
-                elif rhs in leaves:
-                    ghosts[m.group("n")] = leaves[rhs]
-        ghosts = {g: leaf for g, leaf in ghosts.items() if g in nulled}
         for g, leaf in sorted(ghosts.items()):
             word = re.compile(rf"(?<![\w$'.]){re.escape(g)}(?![\w$'])")
             live = f"lvloc(block_of({g}))"
@@ -7396,9 +7459,12 @@ def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 guard_ok = c == f"perm({norm_viper(leaf)})>none"
             if not guard_ok:
                 add(n2, f"`{g} := {_clip_text(leaf)}` stands in `if (perm({_clip_text(leaf)}) > none) {{`, the line right before it, and `}}` right after: the read is guarded as a value snapshot is ({why})")
-            if in_loop(n1) or in_loop(n2):
-                add(n2, f"`{g}` is assigned inside a loop: the entry snapshot of the place is assigned right before its loop, outside every loop ({why})")
-                continue
+            enclosing = _enclosing_heads(loops, n2)
+            if _enclosing_heads(loops, n1) or enclosing:
+                if nest[g] is not None:
+                    add(n2, f"`{g}` is assigned inside a loop: the entry snapshot of the place is assigned right before its loop, outside every loop, or inside the body of an enclosing loop right before the loop "
+                            f"of that body that follows it, when every enclosing loop carries a place of the same leaf ({nest[g]}; {why}; decision 0045 item 14 as amended for record 0073 item 13)")
+                    continue
             loop = next((lp for lp in loops if lp.head > n2), None)
             if loop is None:
                 add(n2, f"no loop follows the snapshot `{g}` of a loaded leaf ({why})")
@@ -7407,14 +7473,19 @@ def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 add(loop.head, f"the loop of `{g}`'s liveness-only place is a predicate loop: a predicate loop never carries the place of a link leaf, its instance is its own (record 0073 item 13)")
             kls = [(n, m.group("kl")) for n in range(d.body_line + 1, d.end_line)
                    if (m := re.match(rf"^\s*(?P<kl>{IDENT})\s*:=\s*perm\(lvloc\(block_of\({re.escape(g)}\)\)\.lv\)\s*$", src.code[n - 1])) is not None]
-            if len(kls) != 1 or kls[0][0] > loop.head or len(_plain_assignments_at(src, d, kls[0][1])) != 1:
-                add(kls[0][0] if kls else n2, f"`{g}`'s amount is `K := perm(lvloc(block_of({g})).lv)`, assigned once, before the loop and outside every loop ({why})")
+            if (len(kls) != 1 or kls[0][0] > loop.head or kls[0][0] <= n2 or len(_plain_assignments_at(src, d, kls[0][1])) != 1):
+                add(kls[0][0] if kls else n2, f"`{g}`'s amount is `K := perm(lvloc(block_of({g})).lv)`, assigned once, after the snapshot and before the loop "
+                                              f"(so in the body the snapshot stands in: no loop opens or closes between the snapshot and the loop that follows it) ({why})")
                 continue
             kl = kls[0][1]
             own = [(n, rest) for n, rest in loop.invariants if re.search(rf"acc\(lvloc\(block_of\({re.escape(g)}\)\)\.lv", rest)]
             others = [n for n in range(d.line, d.end_line + 1) if (not own or n != own[0][0]) and re.search(rf"acc\(\s*lvloc\(block_of\({re.escape(g)}\)\)\.lv", src.code[n - 1])]
             if not own or others:
                 add(own[1][0] if len(own) > 1 else (others[0] if others else loop.head), f"the loop holds `acc(lvloc(block_of({g})).lv, {kl})` exactly once, in its own `invariant`, and nothing else holds the liveness of `{g}`'s block ({why})")
+                continue
+            outer = [(n, rest) for lp in loops if lp.head in enclosing for n, rest in lp.invariants if word.search(rest)]
+            if outer:
+                add(outer[0][0], f"`{g}`, the snapshot of a place nested in the loop at line {enclosing[-1]}, is assigned in that loop's body: no `invariant` of an enclosing loop mentions it ({why})")
                 continue
             ant = None
             parts = _split_top(_strip_wrap(own[0][1]), "==>")

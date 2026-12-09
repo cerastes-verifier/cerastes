@@ -1,0 +1,149 @@
+38	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+39	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+40	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	19	5	internal check: well-formedness of the contract of `stack_count_nested`
+41	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested`
+41	postcondition.violated	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: Silicon's own check of the postcondition of `stack_count_nested`
+42	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	20	5	internal check: well-formedness of the contract of `stack_count_nested`
+42	postcondition.violated	internal	tests/memory/own_list_loop_nested_triple.c	20	5	internal check: Silicon's own check of the postcondition of `stack_count_nested`
+104	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: automatic range invariant of `i`
+104	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: automatic range invariant of `i`
+105	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: automatic range invariant of `total`
+105	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: automatic range invariant of `total`
+106	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	invariant-entry	tests/memory/own_list_loop_nested_triple.c	24	3	this loop invariant may not hold on entry
+114	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_nested_triple.c	24	3	this loop invariant may not be preserved by an iteration
+115	invariant.not.established	overflow	tests/memory/own_list_loop_nested_triple.c	25	24	signed `int` subtraction may overflow
+115	invariant.not.preserved	overflow	tests/memory/own_list_loop_nested_triple.c	25	24	signed `int` subtraction may overflow
+116	termination.failed	termination	tests/memory/own_list_loop_nested_triple.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+141	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: automatic range invariant of `j`
+141	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: automatic range invariant of `j`
+142	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	30	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	invariant-entry	tests/memory/own_list_loop_nested_triple.c	28	5	this loop invariant may not hold on entry
+150	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_nested_triple.c	28	5	this loop invariant may not be preserved by an iteration
+151	invariant.not.established	overflow	tests/memory/own_list_loop_nested_triple.c	29	26	signed `int` subtraction may overflow
+151	invariant.not.preserved	overflow	tests/memory/own_list_loop_nested_triple.c	29	26	signed `int` subtraction may overflow
+152	termination.failed	termination	tests/memory/own_list_loop_nested_triple.c	29	5	the measure of this loop may not decrease, or may not be bounded below by zero
+177	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: automatic range invariant of `m`
+177	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: automatic range invariant of `m`
+178	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+185	invariant.not.established	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+185	invariant.not.preserved	internal	tests/memory/own_list_loop_nested_triple.c	34	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+186	invariant.not.established	invariant-entry	tests/memory/own_list_loop_nested_triple.c	32	7	this loop invariant may not hold on entry
+186	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_nested_triple.c	32	7	this loop invariant may not be preserved by an iteration
+187	invariant.not.established	overflow	tests/memory/own_list_loop_nested_triple.c	33	28	signed `int` subtraction may overflow
+187	invariant.not.preserved	overflow	tests/memory/own_list_loop_nested_triple.c	33	28	signed `int` subtraction may overflow
+188	termination.failed	termination	tests/memory/own_list_loop_nested_triple.c	33	7	the measure of this loop may not decrease, or may not be bounded below by zero
+190	assert.failed	null-dereference	tests/memory/own_list_loop_nested_triple.c	35	14	dereferences `s`, which may be null
+191	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	35	14	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+192	assert.failed	uninitialized	tests/memory/own_list_loop_nested_triple.c	35	14	`s->head` may be read here before it is given a value
+194	assert.failed	lifetime	tests/memory/own_list_loop_nested_triple.c	35	14	uses `s->head` after the object it points to may have ended
+196	assert.failed	overflow	tests/memory/own_list_loop_nested_triple.c	36	12	signed `int` addition may overflow
+199	assert.failed	overflow	tests/memory/own_list_loop_nested_triple.c	38	12	signed `int` addition may overflow
+202	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends without the permission to `*s->head` that it began with
+204	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends without the permission to `s->head` that it began with
+207	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends without the permission to `s->head` that it began with
+210	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends without the allocation `s->head` that it began with
+212	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+213	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+214	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	40	7	an iteration of this loop ends with `s->head` holding something other than what it began with
+216	assert.failed	overflow	tests/memory/own_list_loop_nested_triple.c	41	8	signed `int` addition may overflow
+218	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends without the permission to `*s->head` that it began with
+220	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends without the permission to `s->head` that it began with
+223	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends without the permission to `s->head` that it began with
+226	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends without the allocation `s->head` that it began with
+228	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends with `s->head` holding something other than what it began with
+229	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends with `s->head` holding something other than what it began with
+230	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	42	5	an iteration of this loop ends with `s->head` holding something other than what it began with
+232	assert.failed	null-dereference	tests/memory/own_list_loop_nested_triple.c	43	10	dereferences `s`, which may be null
+233	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	43	10	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+234	assert.failed	uninitialized	tests/memory/own_list_loop_nested_triple.c	43	10	`s->head` may be read here before it is given a value
+236	assert.failed	lifetime	tests/memory/own_list_loop_nested_triple.c	43	10	uses `s->head` after the object it points to may have ended
+238	assert.failed	overflow	tests/memory/own_list_loop_nested_triple.c	44	12	signed `int` addition may overflow
+241	assert.failed	overflow	tests/memory/own_list_loop_nested_triple.c	46	6	signed `int` addition may overflow
+243	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends without the permission to `*s->head` that it began with
+245	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends without the permission to `s->head` that it began with
+248	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends without the permission to `s->head` that it began with
+251	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends without the allocation `s->head` that it began with
+253	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+254	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+255	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	47	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+258	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+259	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+260	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+261	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+262	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the liveness cell of a block is at slot -2	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+263	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+264	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the lengths of a block	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+265	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+266	assert.failed	uninitialized	tests/memory/own_list_loop_nested_triple.c	48	3	returns `s->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+267	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the range of the value under its flag	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+268	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+270	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+271	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+272	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+273	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the liveness cell of a block is at slot -2
+274	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the lengths of a block
+275	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+276	assert.failed	uninitialized	tests/memory/own_list_loop_nested_triple.c	48	3	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+277	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the range of the value under its flag
+278	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+279	assert.failed	uninitialized	tests/memory/own_list_loop_nested_triple.c	48	3	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+280	assert.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	the range of the value under its flag
+282	fold.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+284	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	`stack_count_nested` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+285	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	`stack_count_nested` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+286	fold.failed	internal	tests/memory/own_list_loop_nested_triple.c	48	3	internal check: Viper's own fold of the list `s->head` owns
+288	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	promises the list `s->head` owns on return, but this function does not hold it	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+289	assert.failed	permission	tests/memory/own_list_loop_nested_triple.c	48	3	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+291	assert.failed	postcondition	tests/memory/own_list_loop_nested_triple.c	48	3	the postcondition of `stack_count_nested` may not hold	tests/memory/own_list_loop_nested_triple.c:20:this is the postcondition
+293	assert.failed	missing-return	tests/memory/own_list_loop_nested_triple.c	49	1	control may reach the end of `stack_count_nested` without returning a value
+295	assert.failed	leak	tests/memory/own_list_loop_nested_triple.c	49	1	`stack_count_nested` may return while it still owns an allocation that its `ensures` does not hand back
+296	assert.failed	leak	tests/memory/own_list_loop_nested_triple.c	49	1	`stack_count_nested` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+301	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+302	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+303	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+304	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
+305	not.wellformed	internal	tests/memory/own_list_loop_nested_triple.c	18	5	internal check: well-formedness of the contract of `stack_count_nested (well-formedness)`
