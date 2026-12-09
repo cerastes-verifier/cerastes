@@ -71,15 +71,15 @@
 142	invariant.not.preserved	overflow	c1_consume_null.c	25	24	signed `int` subtraction may overflow
 143	termination.failed	termination	c1_consume_null.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
 146	assert.failed	permission	c1_consume_null.c	28	12	passes `m`, which may point outside the structures this function holds
-148	assert.failed	internal	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-149	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-150	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+148	assert.failed	internal	c1_consume_null.c	28	12	calls `consume` without owning the whole allocation `m` points to: `consume` needs the list `m` owns, and cerastes folds one node back on demand
+149	assert.failed	permission	c1_consume_null.c	28	12	calls `consume` without owning the whole allocation `m` points to: `consume` needs the list `m` owns, and cerastes folds one node back on demand
+150	assert.failed	permission	c1_consume_null.c	28	12	calls `consume` without owning the whole allocation `m` points to: `consume` needs the list `m` owns, and cerastes folds one node back on demand
 151	assert.failed	internal	c1_consume_null.c	28	12	the liveness cell of a block is at slot -2
 152	assert.failed	internal	c1_consume_null.c	28	12	the lengths of a block
-153	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+153	assert.failed	permission	c1_consume_null.c	28	12	calls `consume` without owning the whole allocation `m` points to: `consume` needs the list `m` owns, and cerastes folds one node back on demand
 154	assert.failed	uninitialized	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, while `m->next` has no value
 155	assert.failed	internal	c1_consume_null.c	28	12	the range of the value under its flag
-156	assert.failed	permission	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+156	assert.failed	permission	c1_consume_null.c	28	12	calls `consume` without owning the whole allocation `m` points to: `consume` needs the list `m` owns, and cerastes folds one node back on demand
 157	assert.failed	uninitialized	c1_consume_null.c	28	12	calls `consume`, which needs the list `m` owns, while `m->value` has no value
 158	assert.failed	internal	c1_consume_null.c	28	12	the range of the value under its flag
 160	fold.failed	internal	c1_consume_null.c	28	12	internal check: Viper's own fold of the empty list that ends the list `m` owns

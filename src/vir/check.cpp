@@ -2110,10 +2110,11 @@ private:
         }
     }
 
-    // Record 0071 item 8 (Audit CL re-read, e6): a call inside a loop (any depth: its condition, body or step, `loop_depth_`) whose callee's `requires` holds a list instance over a loaded owning leaf of a
-    // parameter (`list_leaf_root`: a block site over the parameter whose closure covers a list leaf, such as `cerastes_owns_block(s)` for `struct stack { owning struct node* head; }`) is refused.  The fold
-    // on demand of that hand-over would stand over the LOADED leaf (`s->head`) inside the loop, and the lint admits a fold on demand in a loop only over a bare variable or in a `return`'s tail; no consumer of
-    // the record needs this form.  Positive identification: the instance's argument is the leaf of a `Formal`; a callee whose list instances are over bare parameters (`consume(n)`) is not refused
+    // Record 0071 item 8 (Audit CL re-read, e6), amended by record 0073 item 14: a call inside a loop (any depth: its condition, body or step, `loop_depth_`) whose callee's `requires` holds a list instance over a
+    // loaded owning leaf of a parameter (`list_leaf_root`: a block site over the parameter whose closure covers a list leaf, such as `cerastes_owns_block(s)` for `struct stack { owning struct node* head; }`)
+    // is accepted when the argument of that parameter is a pointer variable that the INNERMOST loop holds (the argument of an instance of its invariants) or that its body or step declares: the fold on demand
+    // stands over the loaded leaf, and the loop is a predicate loop by record 0071 item 8's trigger.  Every other argument (a constant, an outer variable the loop neither holds nor declares, a parameter) is
+    // refused (M8).  Positive identification: the instance's argument is the leaf of a `Formal`; a callee whose list instances are over bare parameters (`consume(n)`) is not looked at
     void list_site_handover_in_loop(const Expr& e)
     {
         if (loop_depth_ == 0 || e.callee == nullptr)
@@ -2127,11 +2128,33 @@ private:
                 continue;
             }
             const Expr* root {list_leaf_root(*site.instance)};
-            if (root != nullptr && root->kind == Expr::Kind::Formal)
+            if (root == nullptr || root->kind != Expr::Kind::Formal)
+            {
+                continue;
+            }
+            const Expr* arg {root->index >= 0 && static_cast<size_t>(root->index) < e.args.size()
+                                 ? e.args[static_cast<size_t>(root->index)]
+                                 : nullptr};
+            while (arg != nullptr && (arg->kind == Expr::Kind::Convert || arg->kind == Expr::Kind::ReportAt))
+            {
+                arg = arg->a;
+            }
+            bool ok {false};
+            if (arg != nullptr && arg->kind == Expr::Kind::Local && arg->var != nullptr &&
+                pointer_var_unmarked(*arg->var) && !loops_.empty() && loops_.back() != nullptr)
+            {
+                const Stmt& loop {*loops_.back()};
+                for (const Var* h : loop_holders(loop))
+                {
+                    ok = ok || h == arg->var;
+                }
+                ok = ok || loop_declares(loop, arg->var);
+            }
+            if (!ok)
             {
                 err(e.loc,
                     "a call of '" + e.callee->c_name +
-                        "' inside a loop, whose `requires` holds a block site whose closure covers a list leaf of a parameter: the fold on demand of that hand-over would stand over a loaded leaf in the loop (record 0071 item 8: M8; a hand-over over a bare variable is built)");
+                        "' inside a loop, whose `requires` holds a block site whose closure covers a list leaf of a parameter, with an argument that is not a pointer variable the innermost loop holds or declares: the fold on demand of that hand-over would stand over a loaded leaf in the loop (record 0073 item 14: M8; the loop neither holds nor declares the variable)");
                 return;
             }
         }
@@ -2361,6 +2384,7 @@ private:
         no_ptr_ = false;
         old_depth_ = 0;
         loop_depth_ = 0;
+        loops_.clear();
         ok_globals_.clear();
         instance_ok_.clear();
         call_alone_ok_.clear();
@@ -4863,6 +4887,7 @@ private:
                 if (s.form != LoopForm::DoOnce)
                 {
                     ++loop_depth_; // the condition, the body and the step of a loop run at each iteration (`list_site_handover_in_loop`)
+                    loops_.push_back(&s);
                 }
                 expr(*s.expr, s.form == LoopForm::DoOnce ? Ctx::Annot : Ctx::LoopCond, false);
                 if (has_effect(*s.expr) && s.form == LoopForm::While && s.jump_id <= 0)
@@ -4967,6 +4992,7 @@ private:
                 if (s.form != LoopForm::DoOnce)
                 {
                     --loop_depth_;
+                    loops_.pop_back();
                 }
                 break;
             }
@@ -8596,6 +8622,8 @@ private:
     bool in_loop_measure_ {false};
     // the `while`, `for` and `do` loops (not a `do ... while (0)`) around the statement being checked (`list_site_handover_in_loop`)
     int loop_depth_ {0};
+    // the loops themselves, the innermost last (`list_site_handover_in_loop`, record 0073 item 14)
+    std::vector<const Stmt*> loops_;
     // Record 0065 items 7 and 8 (M4.5e2, Part C0): a function's `decreases` or a loop's measure is being checked (`measure`): the new pointer forms are Part D's there
     bool in_measure_ {false};
     // Record 0065 items 7 and 8 (Part C0): the count, the offset, the index of an element read or a trailing quantifier argument of a CONTRACT is being checked: the new pointer forms are refused there

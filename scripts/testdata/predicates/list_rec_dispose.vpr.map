@@ -21,15 +21,15 @@
 72	assert.failed	internal	tests/memory/own_list_rec_dispose.c	21	7	the range of the value under its flag
 73	call.precondition	internal	tests/memory/own_list_rec_dispose.c	21	7	internal check: Silicon's own check of the precondition of `free`
 74	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	passes `next`, which may point outside the structures this function holds
-76	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
-77	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
-78	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+76	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without owning the whole allocation `next` points to: `nodes_dispose_rec` needs the list `next` owns, and cerastes folds one node back on demand
+77	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without owning the whole allocation `next` points to: `nodes_dispose_rec` needs the list `next` owns, and cerastes folds one node back on demand
+78	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without owning the whole allocation `next` points to: `nodes_dispose_rec` needs the list `next` owns, and cerastes folds one node back on demand
 79	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the liveness cell of a block is at slot -2
 80	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the lengths of a block
-81	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+81	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without owning the whole allocation `next` points to: `nodes_dispose_rec` needs the list `next` owns, and cerastes folds one node back on demand
 82	assert.failed	uninitialized	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, while `next->next` has no value
 83	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the range of the value under its flag
-84	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, and folding one node back needs this function to own the whole allocation `next` points to, without owning it
+84	assert.failed	permission	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec` without owning the whole allocation `next` points to: `nodes_dispose_rec` needs the list `next` owns, and cerastes folds one node back on demand
 85	assert.failed	uninitialized	tests/memory/own_list_rec_dispose.c	22	20	calls `nodes_dispose_rec`, which needs the list `next` owns, while `next->value` has no value
 86	assert.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	the range of the value under its flag
 88	fold.failed	internal	tests/memory/own_list_rec_dispose.c	22	20	internal check: Viper's own fold of the empty list that ends the list `next` owns

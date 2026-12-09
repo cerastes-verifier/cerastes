@@ -1,0 +1,82 @@
+38	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty`
+39	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty`
+40	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	19	5	internal check: well-formedness of the contract of `stack_count_empty`
+41	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty`
+41	postcondition.violated	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: Silicon's own check of the postcondition of `stack_count_empty`
+42	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	20	5	internal check: well-formedness of the contract of `stack_count_empty`
+42	postcondition.violated	internal	tests/memory/own_list_loop_ordinary_loads_head.c	20	5	internal check: Silicon's own check of the postcondition of `stack_count_empty`
+85	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: automatic range invariant of `i`
+85	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: automatic range invariant of `i`
+86	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: automatic range invariant of `total`
+86	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: automatic range invariant of `total`
+87	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	tests/memory/own_list_loop_ordinary_loads_head.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	invariant-entry	tests/memory/own_list_loop_ordinary_loads_head.c	24	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	tests/memory/own_list_loop_ordinary_loads_head.c	24	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	overflow	tests/memory/own_list_loop_ordinary_loads_head.c	25	24	signed `int` subtraction may overflow
+96	invariant.not.preserved	overflow	tests/memory/own_list_loop_ordinary_loads_head.c	25	24	signed `int` subtraction may overflow
+97	termination.failed	termination	tests/memory/own_list_loop_ordinary_loads_head.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+99	assert.failed	null-dereference	tests/memory/own_list_loop_ordinary_loads_head.c	27	10	dereferences `s`, which may be null
+100	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	27	10	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+101	assert.failed	uninitialized	tests/memory/own_list_loop_ordinary_loads_head.c	27	10	`s->head` may be read here before it is given a value
+103	assert.failed	lifetime	tests/memory/own_list_loop_ordinary_loads_head.c	27	10	uses `s->head` after the object it points to may have ended
+105	assert.failed	overflow	tests/memory/own_list_loop_ordinary_loads_head.c	28	12	signed `int` addition may overflow
+108	assert.failed	overflow	tests/memory/own_list_loop_ordinary_loads_head.c	30	6	signed `int` addition may overflow
+110	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends without the permission to `*s->head` that it began with
+112	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends without the permission to `s->head` that it began with
+115	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends without the permission to `s->head` that it began with
+118	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends without the allocation `s->head` that it began with
+120	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+121	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+122	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	31	3	an iteration of this loop ends with `s->head` holding something other than what it began with
+125	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+126	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+127	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+128	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+129	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the liveness cell of a block is at slot -2	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+130	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+131	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the lengths of a block	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+132	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s` points to, which its contract promises	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+133	assert.failed	uninitialized	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns `s->head` without a value, but its contract promises the whole allocation with its contents	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+134	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the range of the value under its flag	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+135	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	promises the list `s->head` owns on return, but it may share a block with a block site of the `ensures`	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+137	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+138	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+139	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+140	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the liveness cell of a block is at slot -2
+141	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the lengths of a block
+142	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+143	assert.failed	uninitialized	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns `s->head->next` without a value, but its contract promises the whole allocation with its contents
+144	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the range of the value under its flag
+145	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns without owning the whole allocation `s->head` points to, which its contract promises
+146	assert.failed	uninitialized	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	returns `s->head->value` without a value, but its contract promises the whole allocation with its contents
+147	assert.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the range of the value under its flag
+149	fold.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
+151	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	`stack_count_empty` returns without holding the list `s->head->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+152	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	`stack_count_empty` returns, but this function does not hold the whole liveness cell of the allocation the list `s->head->next` owns points to
+153	fold.failed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	internal check: Viper's own fold of the list `s->head` owns
+155	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	promises the list `s->head` owns on return, but this function does not hold it	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+156	assert.failed	permission	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	promises the list `s->head` owns on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+158	assert.failed	postcondition	tests/memory/own_list_loop_ordinary_loads_head.c	32	3	the postcondition of `stack_count_empty` may not hold	tests/memory/own_list_loop_ordinary_loads_head.c:20:this is the postcondition
+160	assert.failed	missing-return	tests/memory/own_list_loop_ordinary_loads_head.c	33	1	control may reach the end of `stack_count_empty` without returning a value
+162	assert.failed	leak	tests/memory/own_list_loop_ordinary_loads_head.c	33	1	`stack_count_empty` may return while it still owns an allocation that its `ensures` does not hand back
+163	assert.failed	leak	tests/memory/own_list_loop_ordinary_loads_head.c	33	1	`stack_count_empty` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+168	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty (well-formedness)`
+169	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty (well-formedness)`
+170	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty (well-formedness)`
+171	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty (well-formedness)`
+172	not.wellformed	internal	tests/memory/own_list_loop_ordinary_loads_head.c	18	5	internal check: well-formedness of the contract of `stack_count_empty (well-formedness)`

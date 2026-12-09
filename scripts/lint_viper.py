@@ -279,6 +279,14 @@ method holds, with the map entries `termination.failed`/`termination`; every oth
 read: that the method is in a recursion cycle (a measure outside one checks nothing more and costs nothing), and the calls' own `termination.failed` entries (Silicon's check at the call is the cycle's
 check: a call on a subtree that is not nested in the measure, a literal `null` or the node itself, is Silicon's `termination` error, not the lint's).  (3) The call trigger of the loops above.
 
+The loop items of a node (record 0073 items 13 to 16, M4.5f5 Part L).  Item 13, `lint_leaf_places`: a method whose `requires` holds an instance over a loaded leaf `L` (`acc(PL(loc(member(v, k), 0).v_ptr_T), write)`)
+and whose ordinary loop loads `L` carries a LIVENESS-ONLY place for the leaf's block: the snapshot `G := null; if (perm(L) > none) { G := L }` before the loop (`G` a ghost `Ref` assigned exactly these, `L` as the
+contract spells it or through the parameter's copy), `K := perm(lvloc(block_of(G)).lv)` once, the loop's one `invariant G != null && (Y != null ==> alias guard) ... ==> acc(lvloc(block_of(G)).lv, K)`, and no other
+mention of `G` but its liveness cell and its nullness (no token, no cell, no instance, no `block_of(G)` outside `lvloc`); the loop is never a predicate loop.  Item 14, `lint_list_loops` and `lint_null_fold_runs`: in
+a loop, the fold on demand over the LOADED LEAF of a variable the loop holds or declares (the hand-over by block site of a node) stands only with its own empty instance right before it, `if (L == null) { fold
+acc(PL(null), write) }`, and the null fold stands there even as the first block of its predicate (a block over a loaded leaf outside a loop, or in a `return`'s tail, keeps 0071's text: no null fold); any other
+operand stays refused.  The alias guards' direction, the not-lost row's presence and the rows' texts are not read (the rows are `assert` rows: `viper_mutate.py`'s; either direction of a guard is sound).
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
 """
@@ -5815,10 +5823,17 @@ def lint_null_fold_runs(src: Source, decls: list[Decl], add: Callable[[int, str]
                 k += 1
                 continue
             pred = fm.group("pred")
-            if pred in seen and guard is None:
+            # record 0073 item 14: a fold on demand over a loaded leaf `loc(member(v, k), 0).v_ptr_T` inside a loop that is no `return`'s tail (a call's hand-over of a node the loop holds or declares: `lint_list_loops` judges
+            # whose) makes its own empty instance first, as the first instance of its predicate too
+            lm = _LINK1_RE.match(fm.group("a"))
+            in_loop_leaf = lm is not None and any(lp.open < at < lp.close for lp in viper_loops(src, d)) and not return_tail_reaches_end(src, d, skip_block(src, at))
+            if in_loop_leaf and guard is None:
+                add(at, f"the fold on demand over the loaded leaf `{_clip_text(fm.group('a'))}` of a variable a loop holds makes its own empty instance first: `if ({_clip_text(fm.group('a'))} == null) {{ fold acc({pred}(null), write) }}` "
+                        "right before it, even as the only instance of its predicate (record 0073 item 14)")
+            elif pred in seen and guard is None:
                 add(at, f"the fold on demand of a later instance of `{pred}` in a run of blocks stands right after `if (a == null) {{ fold acc({pred}(null), write) }}` over its own `a` "
                         "(the guarded pair row needs the empty instance: record 0073 item 6)")
-            elif pred not in seen and guard is not None:
+            elif pred not in seen and guard is not None and not in_loop_leaf:
                 add(k, f"the null fold of a later instance stands only right before the fold on demand of an instance whose predicate `{pred}` has an earlier block in the same run of blocks (record 0073 item 6)")
             seen.add(pred)
             k = skip_block(src, at)
@@ -7200,9 +7215,16 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                 after = skip_block(src, n)
                 # the literal `null` (a call's argument `f(NULL)` in a loop: the empty instance, which holds nothing; the same block stands outside a loop, `lint_list_blocks`) is admitted by its whole text: `a == "null"`
                 ok = a == "null" or (re.fullmatch(_IDENT, a) is not None and mine(inner, pred, a))
+                # record 0073 items 14 and 16: a hand-over by block site of a node variable the loop holds or declares: the fold on demand stands over the LOADED LEAF of that variable, `loc(member(v, k), 0).v_ptr_T`, and
+                # makes its own empty instance first, `if (a == null) { fold acc(PL(null), write) }` over the same leaf right before it, even as the clause list's only instance of its predicate; the root is a C local (`v_<name>__<n>`),
+                # never an encoder temporary (`t__N`: a load's, a cell address) or a ghost: the encoder's gate is a C pointer variable the loop holds or declares (Audit LL issue 2)
+                lm = _LINK1_RE.match(a)
+                if not ok and lm is not None and re.fullmatch(r"v_[\w$']*__[0-9]+", lm.group("root")) is not None and mine(inner, pred, lm.group("root")) and guarded_null_fold(src, n - 3) is not None:
+                    ok = True
                 if not ok and not return_tail_reaches_end(src, d, after):
                     add(n, f"a fold on demand inside a loop stands over a bare variable that the loop's invariant holds (the unit of `{pred}({_clip_text(a)})`) or that its own body declares, or in the tail of a "
-                           "`return` (up to its `goto l_end`): this one is none of the three (record 0071 item 8, \"Loops\")")
+                           "`return` (up to its `goto l_end`), or over the literal `null`, or over the loaded leaf of such a variable with the fold of its own empty instance right before it (record 0073 item 14): "
+                           "this one is none of the four (record 0071 item 8, \"Loops\")")
             elif sm is not None and n not in fod_lines and inner is not None and is_list_pred(sm.group("pred")) and sm.group("a") != "null":
                 pred, v = sm.group("pred"), sm.group("a")
                 if not mine(inner, pred, v):
@@ -7227,6 +7249,116 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                     if not es or any(e.error_id != "termination.failed" or e.category != "termination" for e in es):
                         add(n, "the map entry of a loop's list measure is `termination.failed` with the category `termination` (record 0071 item 10)")
     return done
+
+
+LEAF_PLACE_INSTANCE_RE = re.compile(rf"acc\((?P<pred>{PRED_ID})\((?P<a>{_LINK1})\), write\)", re.A)
+_LEAF_PLACE_IF_RE = re.compile(r"^\s*if \((?P<c>.+)\) \{\s*$")
+_LEAF_PLACE_SPLIT_RE = re.compile(rf"^\s*if \(lvloc\(block_of\((?P<a>{_IDENT})\)\) == lvloc\(block_of\((?P<b>{_IDENT})\)\)\) \{{ \}}\s*$", re.A)
+_LEAF_PLACE_ROW_IF_RE = re.compile(r"^\s*if \(!\((?P<b>.+)\)\) \{\s*$")
+
+
+def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0073 items 13 and 16 (M4.5f5 Part L): the LIVENESS-ONLY place of a link leaf in an ordinary loop.  A method whose `requires` holds an instance over a loaded leaf `L`
+    (`acc(PL(loc(member(v, k), 0).v_ptr_T), write)`) keeps the head node's block in that instance; a loop that loads `L` carries only the block's liveness, so that the read is allowed (the instance stays in
+    the frame, not exhaled).  The place is identified by its snapshot: a ghost `Ref` local `G` that the method assigns `L` (the read of the leaf cell).  Positive identification: `G` is assigned exactly
+    `G := null` and then `if (C) {`, `G := L`, `}` (C: `perm(L) > none`), both outside every loop and before the loop that follows; that loop is an ORDINARY loop
+    (never a predicate loop: `is_predicate_loop`); the amount `KL := perm(lvloc(block_of(G)).lv)` is assigned once, outside every loop; the loop's invariant holds the place exactly once,
+    `G != null && (Y != null ==> lvloc(block_of(G)) != lvloc(block_of(Y))) ... ==> acc(lvloc(block_of(G)).lv, KL)` (the alias guards, either direction, over distinct identifiers `Y`), and a not-lost row of the same
+    antecedent, `assert ANT ==> (!(perm(lvloc(block_of(G)).lv) < KL))` (or its `if (!(...)) { assert false }` form), is the only other line that reads the amount; the case splits `if (lvloc(block_of(G)) == lvloc(block_of(Y))) { }`
+    and the entry row `assert G != null ==> lvloc(block_of(G)) != lvloc(block_of(Y))` stand before the loop.  Every other mention of `G` reads nothing but its liveness cell or its nullness: no token, no value or flag
+    cell, no instance (`PL(G)`), no `block_of(G)` outside `lvloc(...)` (record 0073 item 13: \"no token, no cell, no instance: the instance stays in the frame\").  Not read here: the not-lost row's presence (an `assert`
+    row: record 0067 item 3, `viper_mutate.py`'s), that the structure has exactly one link leaf (the encoder's gate, Silicon's `lifetime` otherwise), the guard's direction (either direction is sound: one of the two places carries it)."""
+    shapes = predicate_shapes(src, decls)
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        leaves: dict[str, str] = {}
+        locals_assigned = {m.group("lhs"): m.group("rhs") for n in range(d.body_line + 1, d.end_line)
+                           if (m := re.match(rf"^\s*(?P<lhs>{IDENT})\s*:=\s*(?P<rhs>{IDENT})\s*$", src.code[n - 1])) is not None and len(_plain_assignments_at(src, d, m.group("lhs"))) == 1}
+        for kw, _ln, text in clause_texts(src, d):
+            if kw != "requires":
+                continue
+            for m in LEAF_PLACE_INSTANCE_RE.finditer(text):
+                if not is_list_pred(m.group("pred")) or m.group("pred") not in shapes:
+                    continue
+                lm = _LINK1_RE.match(m.group("a"))
+                # the leaf as the contract spells it (a formal `p`), and as the body reads it through the parameter's copy (a local assigned `v := p` once, at the start)
+                for root in [lm.group("root")] + [v for v, p in locals_assigned.items() if p == lm.group("root")]:
+                    text_l = f"loc(member({root}, {lm.group('k')}), 0).{lm.group('f')}"
+                    leaves[norm_viper(text_l)] = text_l
+        if not leaves:
+            continue
+        loops = viper_loops(src, d)
+
+        def in_loop(n: int) -> bool:
+            return any(lp.open < n < lp.close for lp in loops)
+
+        # the place's snapshot is the ghost that starts `G := null` and reads the leaf under a guard (a value snapshot `vs_...` and a load's temporary have no `null` assignment)
+        ghosts: dict[str, str] = {}
+        nulled: set[str] = set()
+        for n in range(d.body_line + 1, d.end_line):
+            for m in ASSIGNMENT_RE.finditer(src.code[n - 1]):
+                rhs = norm_viper(_statement_rhs(src.code[n - 1], m.end()))
+                if rhs == "null":
+                    nulled.add(m.group("n"))
+                elif rhs in leaves:
+                    ghosts[m.group("n")] = leaves[rhs]
+        ghosts = {g: leaf for g, leaf in ghosts.items() if g in nulled}
+        for g, leaf in sorted(ghosts.items()):
+            word = re.compile(rf"(?<![\w$'.]){re.escape(g)}(?![\w$'])")
+            live = f"lvloc(block_of({g}))"
+            assigns = _plain_assignments_at(src, d, g)
+            why = "a liveness-only place (record 0073 items 13 and 16)"
+            if [r for _n, r in assigns] != ["null", norm_viper(leaf)]:
+                add(assigns[0][0] if assigns else d.line, f"`{g}`, the snapshot of a loaded leaf `{_clip_text(leaf)}` of an instance the `requires` holds, is assigned `null` and then the leaf once: {why}")
+                continue
+            (n1, _r1), (n2, _r2) = assigns
+            ifm = _LEAF_PLACE_IF_RE.match(src.code[n2 - 2]) if n2 >= 2 else None
+            guard_ok = False
+            if ifm is not None and src.code[n2].strip() == "}":
+                c = norm_viper(ifm.group("c"))
+                guard_ok = c == f"perm({norm_viper(leaf)})>none"
+            if not guard_ok:
+                add(n2, f"`{g} := {_clip_text(leaf)}` stands in `if (perm({_clip_text(leaf)}) > none) {{`, the line right before it, and `}}` right after: the read is guarded as a value snapshot is ({why})")
+            if in_loop(n1) or in_loop(n2):
+                add(n2, f"`{g}` is assigned inside a loop: the entry snapshot of the place is assigned right before its loop, outside every loop ({why})")
+                continue
+            loop = next((lp for lp in loops if lp.head > n2), None)
+            if loop is None:
+                add(n2, f"no loop follows the snapshot `{g}` of a loaded leaf ({why})")
+                continue
+            if is_predicate_loop(src, d, loop, shapes):
+                add(loop.head, f"the loop of `{g}`'s liveness-only place is a predicate loop: a predicate loop never carries the place of a link leaf, its instance is its own (record 0073 item 13)")
+            kls = [(n, m.group("kl")) for n in range(d.body_line + 1, d.end_line)
+                   if (m := re.match(rf"^\s*(?P<kl>{IDENT})\s*:=\s*perm\(lvloc\(block_of\({re.escape(g)}\)\)\.lv\)\s*$", src.code[n - 1])) is not None]
+            if len(kls) != 1 or kls[0][0] > loop.head or len(_plain_assignments_at(src, d, kls[0][1])) != 1:
+                add(kls[0][0] if kls else n2, f"`{g}`'s amount is `K := perm(lvloc(block_of({g})).lv)`, assigned once, before the loop and outside every loop ({why})")
+                continue
+            kl = kls[0][1]
+            own = [(n, rest) for n, rest in loop.invariants if re.search(rf"acc\(lvloc\(block_of\({re.escape(g)}\)\)\.lv", rest)]
+            others = [n for n in range(d.line, d.end_line + 1) if (not own or n != own[0][0]) and re.search(rf"acc\(\s*lvloc\(block_of\({re.escape(g)}\)\)\.lv", src.code[n - 1])]
+            if not own or others:
+                add(own[1][0] if len(own) > 1 else (others[0] if others else loop.head), f"the loop holds `acc(lvloc(block_of({g})).lv, {kl})` exactly once, in its own `invariant`, and nothing else holds the liveness of `{g}`'s block ({why})")
+                continue
+            ant = None
+            parts = _split_top(_strip_wrap(own[0][1]), "==>")
+            if len(parts) == 2 and norm_viper(parts[1]) == f"acc({live}.lv,{kl})":
+                leafs = and_chain(parts[0])
+                if leafs is not None and norm_viper(leafs[0]) == f"{g}!=null":
+                    ys = [re.fullmatch(rf"(?P<y>{IDENT})!=null==>(?:{re.escape(live)}!=lvloc\(block_of\((?P=y)\)\)|lvloc\(block_of\((?P=y)\)\)!={re.escape(live)})", norm_viper(c)) for c in leafs[1:]]
+                    if all(ys) and len({y.group("y") for y in ys}) == len(ys) and g not in {y.group("y") for y in ys}:
+                        ant = norm_viper(parts[0])
+            if ant is None:
+                add(own[0][0], f"the place's invariant is `{g} != null && (Y != null ==> lvloc(block_of({g})) != lvloc(block_of(Y))) ... ==> acc(lvloc(block_of({g})).lv, {kl})`, the alias guards over distinct variables ({why})")
+                continue
+            for n in range(d.body_line + 1, d.end_line):
+                code = src.code[n - 1]
+                if not word.search(code) or n in (n1, n2 - 1, n2, n2 + 1) or n == own[0][0] or n == kls[0][0] or GHOST_REF_LOCAL_RE.search(code):
+                    continue
+                rest = re.sub(rf"(?<![\w$'.]){re.escape(g)}\s*[!=]=\s*null", "", code.replace(live, ""))
+                if word.search(rest):
+                    add(n, f"`{g}`, the liveness-only place of a link leaf, is read here beyond its liveness cell and its nullness: its place holds no token, no cell and no instance, the instance stays in the frame "
+                           "(record 0073 items 13 and 16)")
 
 
 def predicate_shapes(src: Source, decls: list[Decl]) -> dict[str, PredShape]:
@@ -16252,6 +16384,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_carrier_clauses(src, decls, add)
     lint_owning_global_tags(src, decls, add)
     lint_ghost_refs(src, decls, add)
+    lint_leaf_places(src, decls, add)
     loop_rows = frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else [])
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None

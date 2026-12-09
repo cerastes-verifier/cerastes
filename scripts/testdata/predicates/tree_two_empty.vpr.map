@@ -66,18 +66,18 @@
 131	assert.failed	leak	t.c	37	3	`two` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
 138	assert.failed	permission	t.c	41	3	passes a pointer, which may point outside the structures this function holds
 139	assert.failed	permission	t.c	41	3	passes a pointer, which may point outside the structures this function holds
-141	assert.failed	internal	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-142	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-143	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+141	assert.failed	internal	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+142	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+143	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 144	assert.failed	internal	t.c	41	3	the liveness cell of a block is at slot -2
 145	assert.failed	internal	t.c	41	3	the lengths of a block
-146	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+146	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 147	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->x` has no value
 148	assert.failed	internal	t.c	41	3	the range of the value under its flag
-149	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+149	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 150	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->left` has no value
 151	assert.failed	internal	t.c	41	3	the range of the value under its flag
-152	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+152	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 153	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->right` has no value
 154	assert.failed	internal	t.c	41	3	the range of the value under its flag
 156	fold.failed	internal	t.c	41	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
@@ -89,18 +89,18 @@
 165	assert.failed	permission	t.c	41	3	calls `two` while `NULL->left` and `NULL->right` point to the same node
 166	fold.failed	internal	t.c	41	3	internal check: Viper's own fold of the tree `NULL` owns
 169	fold.failed	internal	t.c	41	3	internal check: Viper's own fold of the empty tree that stands for the tree `NULL` owns
-172	assert.failed	internal	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-173	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-174	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+172	assert.failed	internal	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+173	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+174	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 175	assert.failed	internal	t.c	41	3	the liveness cell of a block is at slot -2
 176	assert.failed	internal	t.c	41	3	the lengths of a block
-177	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+177	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 178	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->x` has no value
 179	assert.failed	internal	t.c	41	3	the range of the value under its flag
-180	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+180	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 181	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->left` has no value
 182	assert.failed	internal	t.c	41	3	the range of the value under its flag
-183	assert.failed	permission	t.c	41	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+183	assert.failed	permission	t.c	41	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 184	assert.failed	uninitialized	t.c	41	3	calls `two`, which needs the tree `NULL` owns, while `NULL->right` has no value
 185	assert.failed	internal	t.c	41	3	the range of the value under its flag
 187	fold.failed	internal	t.c	41	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
@@ -119,18 +119,18 @@
 204	call.precondition	internal	t.c	41	3	internal check: Silicon's own check of the precondition of `two`
 205	assert.failed	permission	t.c	45	3	passes a pointer, which may point outside the structures this function holds
 206	assert.failed	permission	t.c	45	3	passes a pointer, which may point outside the structures this function holds
-208	assert.failed	internal	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-209	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-210	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+208	assert.failed	internal	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+209	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+210	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 211	assert.failed	internal	t.c	45	3	the liveness cell of a block is at slot -2
 212	assert.failed	internal	t.c	45	3	the lengths of a block
-213	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+213	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 214	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->x` has no value
 215	assert.failed	internal	t.c	45	3	the range of the value under its flag
-216	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+216	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 217	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->left` has no value
 218	assert.failed	internal	t.c	45	3	the range of the value under its flag
-219	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+219	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 220	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->right` has no value
 221	assert.failed	internal	t.c	45	3	the range of the value under its flag
 223	fold.failed	internal	t.c	45	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
@@ -142,18 +142,18 @@
 232	assert.failed	permission	t.c	45	3	calls `two` while `NULL->left` and `NULL->right` point to the same node
 233	fold.failed	internal	t.c	45	3	internal check: Viper's own fold of the tree `NULL` owns
 236	fold.failed	internal	t.c	45	3	internal check: Viper's own fold of the empty tree that stands for the tree `NULL` owns
-239	assert.failed	internal	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-240	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-241	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+239	assert.failed	internal	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+240	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
+241	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 242	assert.failed	internal	t.c	45	3	the liveness cell of a block is at slot -2
 243	assert.failed	internal	t.c	45	3	the lengths of a block
-244	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+244	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 245	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->x` has no value
 246	assert.failed	internal	t.c	45	3	the range of the value under its flag
-247	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+247	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 248	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->left` has no value
 249	assert.failed	internal	t.c	45	3	the range of the value under its flag
-250	assert.failed	permission	t.c	45	3	calls `two`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+250	assert.failed	permission	t.c	45	3	calls `two` without owning the whole allocation `NULL` points to: `two` needs the tree `NULL` owns, and cerastes folds one node back on demand
 251	assert.failed	uninitialized	t.c	45	3	calls `two`, which needs the tree `NULL` owns, while `NULL->right` has no value
 252	assert.failed	internal	t.c	45	3	the range of the value under its flag
 254	fold.failed	internal	t.c	45	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns

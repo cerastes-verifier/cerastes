@@ -1,0 +1,205 @@
+38	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	13	6	internal check: well-formedness of the contract of `nodes_dispose`
+39	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	14	5	internal check: well-formedness of the contract of `nodes_dispose`
+47	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+48	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+49	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+50	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	the liveness cell of a block is at slot -2
+51	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	the lengths of a block
+52	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+53	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	16	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+54	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	the range of the value under its flag
+55	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+56	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	16	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+57	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	the range of the value under its flag
+59	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+61	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+62	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+63	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: Viper's own fold of the list `n` owns
+65	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+66	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	16	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+68	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	17	3	internal check: the loop keeps `n` well-formed
+68	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	17	3	internal check: the loop keeps `n` well-formed
+69	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: the unit of `the list `n` owns` in this loop invariant
+69	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: the unit of `the list `n` owns` in this loop invariant
+70	termination.failed	termination	tests/memory/own_list_loop_detach_all.c	17	3	the list `n` owns may not get shorter in this loop
+72	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	17	10	uses `n` after the object it points to may have ended
+77	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	18	23	internal check: Viper's own unfold of the list `n` owns
+79	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	18	26	dereferences `n`, which may be null
+80	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	18	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+81	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	18	26	`n->next` may be read here before it is given a value
+83	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	18	26	uses `n->next` after the object it points to may have ended
+86	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	19	5	internal check: Viper's own unfold of the list `n` owns
+88	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	19	9	passes `n`, which may point outside the structures this function holds
+89	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	19	9	frees `n`, which may not point to an allocation
+90	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	19	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+91	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	19	9	frees `n`, which may not be the start of an allocation
+92	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	19	9	the liveness cell of a block is at slot -2
+93	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	19	9	frees `n` while a pointer to it may still be in use elsewhere
+94	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	19	9	the lengths of a block
+95	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	19	9	frees `n` without owning all of it: `n->next` is not owned here
+96	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	19	9	the range of the value under its flag
+97	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	19	9	frees `n` without owning all of it: `n->value` is not owned here
+98	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	19	9	the range of the value under its flag
+99	call.precondition	internal	tests/memory/own_list_loop_detach_all.c	19	9	internal check: Silicon's own check of the precondition of `free`
+100	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	20	9	uses `next` after the object it points to may have ended
+103	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+104	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+105	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+106	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	the liveness cell of a block is at slot -2	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+107	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	the lengths of a block	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+108	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+109	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	21	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+110	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	the range of the value under its flag	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+111	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+112	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	21	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+113	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	the range of the value under its flag	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+115	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+117	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+118	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+119	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	21	3	internal check: Viper's own fold of the list `n` owns
+121	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+122	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	21	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_list_loop_detach_all.c:16:this is the loop invariant
+123	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+124	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	21	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+128	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	22	1	`nodes_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+129	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	22	1	`nodes_dispose` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+134	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	24	6	internal check: well-formedness of the contract of `node_free`
+135	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	25	5	internal check: well-formedness of the contract of `node_free`
+143	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	27	21	internal check: Viper's own unfold of the list `n` owns
+145	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	27	24	dereferences `n`, which may be null
+146	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	27	24	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+147	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	27	24	`n->next` may be read here before it is given a value
+149	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	27	24	uses `n->next` after the object it points to may have ended
+151	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	passes `next`, which may point outside the structures this function holds
+153	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without owning the whole allocation `next` points to: `nodes_dispose` needs the list `next` owns, and cerastes folds one node back on demand
+154	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without owning the whole allocation `next` points to: `nodes_dispose` needs the list `next` owns, and cerastes folds one node back on demand
+155	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without owning the whole allocation `next` points to: `nodes_dispose` needs the list `next` owns, and cerastes folds one node back on demand
+156	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	the liveness cell of a block is at slot -2
+157	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	the lengths of a block
+158	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without owning the whole allocation `next` points to: `nodes_dispose` needs the list `next` owns, and cerastes folds one node back on demand
+159	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose`, which needs the list `next` owns, while `next->next` has no value
+160	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	the range of the value under its flag
+161	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without owning the whole allocation `next` points to: `nodes_dispose` needs the list `next` owns, and cerastes folds one node back on demand
+162	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose`, which needs the list `next` owns, while `next->value` has no value
+163	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	the range of the value under its flag
+165	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	internal check: Viper's own fold of the empty list that ends the list `next` owns
+167	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose` without holding the list `next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+168	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose`, but this function does not hold the whole liveness cell of the allocation the list `next->next` owns points to
+169	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	28	16	internal check: Viper's own fold of the list `next` owns
+171	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose`, which needs the list `next` owns, which this function does not hold
+172	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	28	16	calls `nodes_dispose`, which needs the list `next` owns, but this function does not hold the whole liveness cell of its allocation
+173	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	28	17	uses `next` after the object it points to may have ended
+174	call.precondition	internal	tests/memory/own_list_loop_detach_all.c	28	16	internal check: Silicon's own check of the precondition of `nodes_dispose`
+176	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	29	3	internal check: Viper's own unfold of the list `n` owns
+178	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	29	7	passes `n`, which may point outside the structures this function holds
+179	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	29	7	frees `n`, which may not point to an allocation
+180	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	29	7	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+181	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	29	7	frees `n`, which may not be the start of an allocation
+182	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	29	7	the liveness cell of a block is at slot -2
+183	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	29	7	frees `n` while a pointer to it may still be in use elsewhere
+184	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	29	7	the lengths of a block
+185	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	29	7	frees `n` without owning all of it: `n->next` is not owned here
+186	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	29	7	the range of the value under its flag
+187	assert.failed	invalid-free	tests/memory/own_list_loop_detach_all.c	29	7	frees `n` without owning all of it: `n->value` is not owned here
+188	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	29	7	the range of the value under its flag
+189	call.precondition	internal	tests/memory/own_list_loop_detach_all.c	29	7	internal check: Silicon's own check of the precondition of `free`
+191	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	30	1	`node_free` may return while it still owns an allocation that its `ensures` does not hand back
+192	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	30	1	`node_free` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+197	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	32	6	internal check: well-formedness of the contract of `detach_all`
+198	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	33	5	internal check: well-formedness of the contract of `detach_all`
+207	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+208	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+209	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+210	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	the liveness cell of a block is at slot -2
+211	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	the lengths of a block
+212	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+213	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	35	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->next` has no value
+214	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	the range of the value under its flag
+215	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand
+216	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	35	32	this loop's invariant needs the list `n` owns when the loop begins, while `n->value` has no value
+217	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	the range of the value under its flag
+219	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: Viper's own fold of the empty list that ends the list `n` owns
+221	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+222	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+223	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: Viper's own fold of the list `n` owns
+225	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop's invariant needs the list `n` owns, which the function does not hold when the loop begins
+226	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	35	32	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when the loop begins
+228	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	36	3	internal check: the loop keeps `n` well-formed
+228	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	36	3	internal check: the loop keeps `n` well-formed
+229	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: the unit of `the list `n` owns` in this loop invariant
+229	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: the unit of `the list `n` owns` in this loop invariant
+230	termination.failed	termination	tests/memory/own_list_loop_detach_all.c	36	3	the list `n` owns may not get shorter in this loop
+232	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	36	10	uses `n` after the object it points to may have ended
+237	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	37	23	internal check: Viper's own unfold of the list `n` owns
+239	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	37	26	dereferences `n`, which may be null
+240	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	37	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+241	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	37	26	`n->next` may be read here before it is given a value
+243	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	37	26	uses `n->next` after the object it points to may have ended
+246	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	38	5	internal check: Viper's own unfold of the list `n` owns
+248	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	38	13	dereferences `n`, which may be null
+250	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	38	13	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+254	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	39	5	internal check: Viper's own unfold of the list `n` owns
+256	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	passes `n`, which may point outside the structures this function holds
+257	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+258	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+259	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+260	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+261	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the liveness cell of a block is at slot -2
+262	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+263	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the lengths of a block
+264	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+265	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs `n->next` to have a value; it may not have one here
+266	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the range of the value under its flag
+267	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs to own the whole allocation `n` points to, without owning it
+268	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs `n->value` to have a value; it may not have one here
+269	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the range of the value under its flag
+270	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` with the list `n->next` owns, but it may share a block with a block site of its `requires`
+272	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	internal check: Viper's own fold of the empty list that stands for the list `n->next` owns
+275	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without owning the whole allocation `n->next` points to: `node_free` needs the list `n->next` owns, and cerastes folds one node back on demand
+276	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without owning the whole allocation `n->next` points to: `node_free` needs the list `n->next` owns, and cerastes folds one node back on demand
+277	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without owning the whole allocation `n->next` points to: `node_free` needs the list `n->next` owns, and cerastes folds one node back on demand
+278	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the liveness cell of a block is at slot -2
+279	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the lengths of a block
+280	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without owning the whole allocation `n->next` points to: `node_free` needs the list `n->next` owns, and cerastes folds one node back on demand
+281	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs the list `n->next` owns, while `n->next->next` has no value
+282	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the range of the value under its flag
+283	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without owning the whole allocation `n->next` points to: `node_free` needs the list `n->next` owns, and cerastes folds one node back on demand
+284	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs the list `n->next` owns, while `n->next->value` has no value
+285	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	the range of the value under its flag
+287	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+289	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free` without holding the list `n->next->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+290	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+291	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	39	14	internal check: Viper's own fold of the list `n->next` owns
+293	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs the list `n->next` owns, which this function does not hold
+294	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	39	14	calls `node_free`, which needs the list `n->next` owns, but this function does not hold the whole liveness cell of its allocation
+295	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	39	15	uses `n` after the object it points to may have ended
+296	call.precondition	internal	tests/memory/own_list_loop_detach_all.c	39	14	internal check: Silicon's own check of the precondition of `node_free`
+297	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	40	9	uses `next` after the object it points to may have ended
+300	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+301	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+302	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+303	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	the liveness cell of a block is at slot -2	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+304	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	the lengths of a block	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+305	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+306	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->next` has no value	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+307	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	the range of the value under its flag	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+308	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without owning the whole allocation `n` points to: the loop's invariant needs the list `n` owns, and cerastes folds one node back on demand	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+309	assert.failed	uninitialized	tests/memory/own_list_loop_detach_all.c	41	3	this loop's invariant needs the list `n` owns when an iteration ends, while `n->value` has no value	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+310	assert.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	the range of the value under its flag	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+312	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+314	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends without holding the list `n->next` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+315	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+316	fold.failed	internal	tests/memory/own_list_loop_detach_all.c	41	3	internal check: Viper's own fold of the list `n` owns
+318	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	this loop's invariant needs the list `n` owns, which the function does not hold when an iteration ends	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+319	assert.failed	permission	tests/memory/own_list_loop_detach_all.c	41	3	this loop's invariant needs the list `n` owns, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/own_list_loop_detach_all.c:35:this is the loop invariant
+320	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+321	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	41	3	an iteration of this loop may end while it still holds a list of `struct node` that the loop does not carry to the next iteration
+325	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	42	1	`detach_all` may return while it still owns an allocation that its `ensures` does not hand back
+326	assert.failed	leak	tests/memory/own_list_loop_detach_all.c	42	1	`detach_all` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+332	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+333	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+338	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	13	6	internal check: well-formedness of the contract of `nodes_dispose (well-formedness)`
+346	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	24	6	internal check: well-formedness of the contract of `node_free (well-formedness)`
+347	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	24	6	internal check: well-formedness of the contract of `node_free (well-formedness)`
+355	not.wellformed	internal	tests/memory/own_list_loop_detach_all.c	32	6	internal check: well-formedness of the contract of `detach_all (well-formedness)`
+363	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f5/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

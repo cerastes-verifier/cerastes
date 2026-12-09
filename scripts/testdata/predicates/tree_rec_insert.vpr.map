@@ -58,18 +58,18 @@
 146	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	28	`t->left` may be read here before it is given a value
 148	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	31	28	uses `t->left` after the object it points to may have ended
 150	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	passes `t->left`, which may point outside the structures this function holds
-152	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
-153	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
-154	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+152	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
+153	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
+154	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
 155	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the liveness cell of a block is at slot -2
 156	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the lengths of a block
-157	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+157	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
 158	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->left` has no value
 159	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
-160	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+160	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
 161	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->right` has no value
 162	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
-163	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+163	assert.failed	permission	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert` without owning the whole allocation `t->left` points to: `tree_insert` needs the tree `t->left` owns, and cerastes folds one node back on demand
 164	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	31	26	calls `tree_insert`, which needs the tree `t->left` owns, while `t->left->value` has no value
 165	assert.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	the range of the value under its flag
 167	fold.failed	internal	tests/memory/own_tree_rec_insert.c	31	26	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
@@ -100,18 +100,18 @@
 208	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	29	`t->right` may be read here before it is given a value
 210	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	33	29	uses `t->right` after the object it points to may have ended
 212	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	passes `t->right`, which may point outside the structures this function holds
-214	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-215	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-216	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+214	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
+215	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
+216	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
 217	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the liveness cell of a block is at slot -2
 218	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the lengths of a block
-219	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+219	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
 220	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->left` has no value
 221	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
-222	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+222	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
 223	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->right` has no value
 224	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
-225	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+225	assert.failed	permission	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert` without owning the whole allocation `t->right` points to: `tree_insert` needs the tree `t->right` owns, and cerastes folds one node back on demand
 226	assert.failed	uninitialized	tests/memory/own_tree_rec_insert.c	33	27	calls `tree_insert`, which needs the tree `t->right` owns, while `t->right->value` has no value
 227	assert.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	the range of the value under its flag
 229	fold.failed	internal	tests/memory/own_tree_rec_insert.c	33	27	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns

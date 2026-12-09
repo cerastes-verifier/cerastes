@@ -2637,8 +2637,9 @@ own before the call, and stores the result after it.
   a length, <<predicates>>); a list measure beside another expression; a loop over a list
   in a function whose `requires` holds anything but blocks of its parameters whose
   structures own nothing but lists; and a call inside a loop that hands over a structure
-  whose list cerastes would have to close (a `struct stack *` passed to `stack_dispose`
-  in a loop).
+  whose list cerastes would have to close when the structure is neither held by the loop's
+  invariant nor declared in its body (a `struct stack *` made before the loop and passed to
+  `stack_dispose` in it; one the loop holds or declares is accepted).
 
 *Reported although correct* (false alarms):
 
@@ -2662,8 +2663,13 @@ own before the call, and stores the result after it.
 * a loop whose body writes into the node it keeps for the next iteration
   (`termination`: the verifier's termination check does not keep the list's length
   across that write; a body that only reads it verifies; planned with M4.5f3);
-* an ordinary loop, one whose invariant holds no list, that reads a structure's first
-  node (`+s->head+`): `lifetime` (planned, M4.5f5);
+* an ordinary loop, one whose invariant holds no list, that reads the first node of a
+  structure (`+s->head+`) that the function holds otherwise than by a
+  `cerastes_owns_block` of its `requires` (a structure it allocated itself), or of a
+  structure with two or more lists or trees, or that reads it in a loop nested in another
+  loop: `lifetime` (M8); reading it from a structure of the `requires` with one list or
+  tree, in a loop not nested in another, verifies, and in a tree node's own link
+  (`+t->left+`) the loop is refused, as a loop over the tree;
 * a recursive call on a subtree that the function wrote and folded back, or that a call
   borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
   `termination` at the call (the verifier keeps the fact that a subtree is smaller only

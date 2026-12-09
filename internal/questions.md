@@ -1963,3 +1963,22 @@ Each is fail closed (an ordinary error, a refusal or an internal error, never a 
 - **The lint admits a fold on demand over the literal `null` inside a loop**: the encoder writes it for `f(NULL)` in a
   loop (a Part B twin met it); the base lint refused it for a list too (an old fail-closed gap); a fold of `P(null)`
   holds nothing; Audit BL's third pass read it (`internal/notes/s9.md`, the block "Added by M4.5f5 session 2").
+- **Part L's two mis-predicted pins** (Audit L, the advisor; neither file was ever committed, so no approved
+  expectation changed): `negative/own_list_loop_ordinary_local_holder.c` claimed the listed `lifetime` of a holder the
+  function holds otherwise than by a `requires` site; true, but its NULL head made the load's row trivially true and
+  it verified (on Commit 2's binary too): its program now loads a non-null head (the auditor's `lh_nonnull_load.c`),
+  `error lifetime` kept. `own_list_loop_ordinary_local_copy.c` claimed that a local copy of the head used in a loop
+  stays `lifetime` (spike S59 (l)'s fixture); the tool frames the copy as an ordinary heap place and verifies it,
+  soundly (Audit L: every variant that frees, stores, hands over or reads a freed node through it fails, on both
+  binaries): the file is withdrawn, not re-expected; `own_list_loop_ordinary_loads_head_alias.c` gets a twin from the
+  auditor's `p13_copy_read_freed.c`. Filing a `verified` version of the local copy is left for the owner's review
+  (default: leave it unfiled). Record 0073 amended ("Not built" for D6, the S59 (l) facts row, item 16).
+- **Part L's first-run corrections beyond question 160** (new tests; one cause each; fail closed, reproduced by Audit
+  L): `negative/own_list_loop_ordinary_frees_head.c` and `own_tree_loop_ordinary_frees_root.c` register six rows (three
+  `invalid-free` at the free, two `permission` at the return, a `leak`) where one was pre-registered;
+  `own_list_loop_ordinary_stores_head.c` registers two `permission` at the return and a `leak` (no row at the store);
+  `own_tree_loop_ordinary_two_link_leaves.c` went from `error lifetime` to `rejected cerastes-unsupported_statement` at
+  the loop (a tree node's own link makes the loop a predicate loop; the reader refuses it), and the listed `lifetime`
+  of two link leaves is pinned by the new `own_list_loop_ordinary_two_link_leaves_pair.c`.
+- **Item 15 rewords the call row only**: the two stale probes `scripts/testdata/predicates/probes/audit_cl_r08` and
+  `_r10`, which the plan's F3 named, hold only record 0071's old LOOP row text and stay byte-identical.

@@ -140,8 +140,10 @@ each outcome to the branch taken.
     today (M8).
 12. **Leaks** (amends 0071 item 12): per node predicate, item 2's texts. A payload's token inside an instance is
     accounted for by that instance's row alone; an open node's payload is a top-level token.
-13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop
-    that loads the link leaf `L` of a `requires` block site whose structure has exactly one link leaf carries a
+13. **D6: the loop place of a link leaf** (amends 0071 item 11's corrected sub-item; question Q-1). An ordinary loop,
+    not nested in another loop of the function (amended at Audit LL, session 2: a nested loop's place, its snapshot
+    taken inside the enclosing loop's body, was a form no audit, test or lint rule covered; a nested loop keeps
+    Commit 2's `lifetime`, M8), that loads the link leaf `L` of a `requires` block site whose structure has exactly one link leaf carries a
     liveness-only place for it: at the entry `eb := L`, the read guarded as item 12's snapshot is, and `kl :=
     perm(<the liveness cell of eb's block>)`; the invariant `eb != null ==> acc(<that cell>, kl)` under the alias
     guards the derived places have; the not-lost row at the back edge. No token, no cell, no instance: the instance
@@ -171,7 +173,10 @@ each outcome to the branch taken.
     presence is checked by `viper_mutate.py` on the must-fail twins that expect each, and Viper's own `fold` and exhale
     stand behind each (Audit AL: with the sibling row or the pair row removed, the report becomes Viper's own fold or
     precondition failure, `internal`, never a verification); the per-link liveness row has no C twin (no program can
-    fail it alone; Viper's own fold stands behind it). A rule the lint cannot state from the Viper text goes to
+    fail it alone; Viper's own fold stands behind it). Item 13's not-lost row and item 14's own empty instance have no C twin either
+    (Audit L, session 2: an ordinary loop loses the head's liveness only by a free or a hand-over, which fail earlier or
+    make the loop a predicate loop; without the empty instance only a false `termination` follows): Viper's own
+    invariant preservation stands behind the first. A rule the lint cannot state from the Viper text goes to
     `internal/notes/s9.md` as an admission, with its check named.
 
 **Not built** (each rejected at its C line, pinned, with this home):
@@ -190,7 +195,9 @@ each outcome to the branch taken.
   tells users to write the result as an instance); an argument or assignment target beyond item 11's two forms, and
   item 11's store whose call comes from a macro expansion and its argument spelled through a macro body; D7's
   hand-over of a variable the loop neither holds nor declares; D6 for a structure with two or more link leaves, and
-  for a holder the function holds otherwise than by a `requires` site (both stay `lifetime`).
+  for a holder the function holds otherwise than by a `requires` site, and for a loop nested in another loop (all stay
+  `lifetime` when the leaf is not null at
+  the load; Audit L, session 2: a holder whose leaf is null verifies, the load's row being trivially true).
 
 **Listed limits** (not rejected; each pinned as it behaves; fail closed): 0071's, now for every node (Q-3's
 dereferences; more than one node open at a hand-over; reads inside an instance; a walk that keeps its list; D5); a
@@ -222,7 +229,7 @@ Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and ame
 | S59 (m) (F): mutual predicates, mutually recursive disposers | `PL_folder` and `PL_item` nest each other; the two disposers with implied instance measures, `folder_add` by its site and `folder_wrap` with its written fold verify with no `import`; a recursive call on the same instance and a call into the cycle on a fresh folder each one `termination.failed` alone; a missing `items_dispose(i->next)` fails at the leak row; `folder_wrap` without its written fold at the held row | Expected | none (a site states every cell's flag, as 0055: the first copy of (t)'s tree site, with the links' flags only, failed; `s59_t_site.vpr`'s verdicts are pair rows and unaffected) |
 | S59 (n) a link into another cycle | `shelf` over a plain `entry` list: two instances of two predicates in one `requires`, the loop that hands each shelf's entries to their disposer, verify; a shelf freed with its entries owned fails at the back edge's leak row; `main` dropping an entry list at its end leak row | Expected | none |
 | S59 (p) (E): payloads | the payload clause, `entry_push`, `entry_pop` and the dispose loop (`decreases PL(e)`) verify; each twin one error at its row: the record not freed (the back edge's and the end's token rows), never written (the cell's value row), shared by two entries (the second hand-over's payload token row), two payloads of one node sharing a block (the payload sibling row; without it Viper's own `fold` fails) | Expected (the loop, not recursion) | none |
-| S59 (l) items 13 and 14 | item 13: the loop that tests `s->head` verifies with the liveness-only place, alias guard and not-lost row; freeing the head fails at the token row; a local copy of the leaf in a loop that does not load it stays `lifetime`; item 14: a holder created, filled and disposed per iteration verifies, not disposed fails at the back edge's token row; a node the loop holds handed to `node_free` by its site (after `n->next = NULL`) verifies only when the call's fold over the null leaf makes its own empty instance first (without: `termination.failed` at the loop); without the detach, the liveness row at `n = next` | Expected, with item 14's fold amended | 14 |
+| S59 (l) items 13 and 14 | item 13: the loop that tests `s->head` verifies with the liveness-only place, alias guard and not-lost row; freeing the head fails at the token row; a local copy of the leaf in a loop that does not load it stays `lifetime` (in the hand-written fixture; the tool, at Commit 2 already, frames such a copy as an ordinary heap place and verifies it, soundly: Audit L, session 2; the tool also reports a loop that frees or stores into the head with several rows, the first at the head's load); item 14: a holder created, filled and disposed per iteration verifies, not disposed fails at the back edge's token row; a node the loop holds handed to `node_free` by its site (after `n->next = NULL`) verifies only when the call's fold over the null leaf makes its own empty instance first (without: `termination.failed` at the loop); without the detach, the liveness row at `n = next` | Expected, with item 14's fold amended | 14 |
 | S59 (c) feasibility of (m), (n), (p), (l) | every marker fails: 29, 31, 23, 4 and 19; the only silent ones are controls a contract or a guard excludes | Expected | none |
 
 ## Consequences

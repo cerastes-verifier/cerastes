@@ -72,15 +72,15 @@
 161	assert.failed	uninitialized	own_list_pair.c	35	13	calls `stack_push`, which needs `a->head` to have a value; it may not have one here
 162	assert.failed	internal	own_list_pair.c	35	13	the range of the value under its flag
 163	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push` with the list `s->head` owns, but it may share a block with a block site of its `requires`
-165	assert.failed	internal	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-166	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-167	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+165	assert.failed	internal	own_list_pair.c	35	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
+166	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
+167	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 168	assert.failed	internal	own_list_pair.c	35	13	the liveness cell of a block is at slot -2
 169	assert.failed	internal	own_list_pair.c	35	13	the lengths of a block
-170	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+170	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 171	assert.failed	uninitialized	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, while `s->head->next` has no value
 172	assert.failed	internal	own_list_pair.c	35	13	the range of the value under its flag
-173	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+173	assert.failed	permission	own_list_pair.c	35	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 174	assert.failed	uninitialized	own_list_pair.c	35	13	calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value
 175	assert.failed	internal	own_list_pair.c	35	13	the range of the value under its flag
 177	fold.failed	internal	own_list_pair.c	35	13	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
@@ -103,15 +103,15 @@
 196	assert.failed	uninitialized	own_list_pair.c	36	13	calls `stack_push`, which needs `b->head` to have a value; it may not have one here
 197	assert.failed	internal	own_list_pair.c	36	13	the range of the value under its flag
 198	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push` with the list `s->head` owns, but it may share a block with a block site of its `requires`
-200	assert.failed	internal	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-201	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
-202	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+200	assert.failed	internal	own_list_pair.c	36	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
+201	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
+202	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 203	assert.failed	internal	own_list_pair.c	36	13	the liveness cell of a block is at slot -2
 204	assert.failed	internal	own_list_pair.c	36	13	the lengths of a block
-205	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+205	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 206	assert.failed	uninitialized	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, while `s->head->next` has no value
 207	assert.failed	internal	own_list_pair.c	36	13	the range of the value under its flag
-208	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, and folding one node back needs this function to own the whole allocation `s->head` points to, without owning it
+208	assert.failed	permission	own_list_pair.c	36	13	calls `stack_push` without owning the whole allocation `s->head` points to: `stack_push` needs the list `s->head` owns, and cerastes folds one node back on demand
 209	assert.failed	uninitialized	own_list_pair.c	36	13	calls `stack_push`, which needs the list `s->head` owns, while `s->head->value` has no value
 210	assert.failed	internal	own_list_pair.c	36	13	the range of the value under its flag
 212	fold.failed	internal	own_list_pair.c	36	13	internal check: Viper's own fold of the empty list that ends the list `s->head` owns
@@ -219,15 +219,15 @@
 340	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
 341	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
 342	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-344	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-345	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-346	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+344	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
+345	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
+346	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 347	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
 348	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
-349	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+349	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 350	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
 351	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-352	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+352	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 353	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
 354	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
 356	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
@@ -235,15 +235,15 @@
 359	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
 360	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the list `a->head` owns
 363	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
-366	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-367	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-368	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+366	assert.failed	internal	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
+367	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
+368	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 369	assert.failed	internal	own_list_pair.c	43	18	the liveness cell of a block is at slot -2
 370	assert.failed	internal	own_list_pair.c	43	18	the lengths of a block
-371	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+371	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 372	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
 373	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
-374	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+374	assert.failed	permission	own_list_pair.c	43	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 375	assert.failed	uninitialized	own_list_pair.c	43	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
 376	assert.failed	internal	own_list_pair.c	43	18	the range of the value under its flag
 378	fold.failed	internal	own_list_pair.c	43	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns
@@ -285,15 +285,15 @@
 416	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `a->head` owns, but it may share a block with a block site of its `requires`
 417	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
 418	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` with the list `b->head` owns, but it may share a block with a block site of its `requires`
-420	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-421	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
-422	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+420	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
+421	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
+422	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 423	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
 424	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-425	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+425	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 426	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->next` has no value
 427	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-428	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, and folding one node back needs this function to own the whole allocation `a->head` points to, without owning it
+428	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `a->head` points to: `stack_push_both` needs the list `a->head` owns, and cerastes folds one node back on demand
 429	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `a->head` owns, while `a->head->value` has no value
 430	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
 432	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `a->head` owns
@@ -301,15 +301,15 @@
 435	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, but this function does not hold the whole liveness cell of the allocation the list `a->head->next` owns points to
 436	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the list `a->head` owns
 439	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that stands for the list `b->head` owns
-442	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-443	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
-444	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+442	assert.failed	internal	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
+443	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
+444	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 445	assert.failed	internal	own_list_pair.c	44	18	the liveness cell of a block is at slot -2
 446	assert.failed	internal	own_list_pair.c	44	18	the lengths of a block
-447	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+447	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 448	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->next` has no value
 449	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
-450	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, and folding one node back needs this function to own the whole allocation `b->head` points to, without owning it
+450	assert.failed	permission	own_list_pair.c	44	18	calls `stack_push_both` without owning the whole allocation `b->head` points to: `stack_push_both` needs the list `b->head` owns, and cerastes folds one node back on demand
 451	assert.failed	uninitialized	own_list_pair.c	44	18	calls `stack_push_both`, which needs the list `b->head` owns, while `b->head->value` has no value
 452	assert.failed	internal	own_list_pair.c	44	18	the range of the value under its flag
 454	fold.failed	internal	own_list_pair.c	44	18	internal check: Viper's own fold of the empty list that ends the list `b->head` owns

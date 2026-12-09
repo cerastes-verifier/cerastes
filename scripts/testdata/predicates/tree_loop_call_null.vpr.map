@@ -11,18 +11,18 @@
 50	invariant.not.preserved	overflow	tests/memory/negative/own_tree_rec_loop_call.c	22	24	signed `int` subtraction may overflow
 51	termination.failed	termination	tests/memory/negative/own_tree_rec_loop_call.c	22	3	the measure of this loop may not decrease, or may not be bounded below by zero
 53	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	passes a pointer, which may point outside the structures this function holds
-55	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-56	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-57	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+55	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
+56	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
+57	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
 58	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the liveness cell of a block is at slot -2
 59	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the lengths of a block
-60	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+60	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
 61	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->left` has no value
 62	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
-63	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+63	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
 64	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->right` has no value
 65	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
-66	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+66	assert.failed	permission	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin` without owning the whole allocation `NULL` points to: `tree_loop_spin` needs the tree `NULL` owns, and cerastes folds one node back on demand
 67	assert.failed	uninitialized	tests/memory/negative/own_tree_rec_loop_call.c	24	19	calls `tree_loop_spin`, which needs the tree `NULL` owns, while `NULL->value` has no value
 68	assert.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	the range of the value under its flag
 70	fold.failed	internal	tests/memory/negative/own_tree_rec_loop_call.c	24	19	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns

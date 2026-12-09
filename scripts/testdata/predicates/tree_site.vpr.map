@@ -178,18 +178,18 @@
 291	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` with the tree `b->left` owns, but it may share a block with a block site of its `requires`
 292	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` with the tree `b->right` owns, but it may share a block with a block site of its `requires`
 293	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` with the tree `b->right` owns, but it may share a block with a block site of its `requires`
-295	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
-296	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
-297	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
+295	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
+296	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
+297	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
 298	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the liveness cell of a block is at slot -2
 299	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the lengths of a block
-300	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
+300	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
 301	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, while `a->left->left` has no value
 302	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-303	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
+303	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
 304	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, while `a->left->right` has no value
 305	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-306	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, and folding one node back needs this function to own the whole allocation `a->left` points to, without owning it
+306	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->left` points to: `trees_release_two` needs the tree `a->left` owns, and cerastes folds one node back on demand
 307	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->left` owns, while `a->left->value` has no value
 308	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
 310	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that ends the tree `a->left` owns
@@ -201,18 +201,18 @@
 319	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` while `a->left->left` and `a->left->right` point to the same node
 320	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the tree `a->left` owns
 323	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that stands for the tree `a->right` owns
-326	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
-327	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
-328	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
+326	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
+327	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
+328	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
 329	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the liveness cell of a block is at slot -2
 330	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the lengths of a block
-331	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
+331	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
 332	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, while `a->right->left` has no value
 333	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-334	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
+334	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
 335	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, while `a->right->right` has no value
 336	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-337	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, and folding one node back needs this function to own the whole allocation `a->right` points to, without owning it
+337	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `a->right` points to: `trees_release_two` needs the tree `a->right` owns, and cerastes folds one node back on demand
 338	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `a->right` owns, while `a->right->value` has no value
 339	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
 341	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that ends the tree `a->right` owns
@@ -224,18 +224,18 @@
 350	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` while `a->right->left` and `a->right->right` point to the same node
 351	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the tree `a->right` owns
 354	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that stands for the tree `b->left` owns
-357	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
-358	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
-359	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
+357	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
+358	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
+359	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
 360	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the liveness cell of a block is at slot -2
 361	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the lengths of a block
-362	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
+362	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
 363	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, while `b->left->left` has no value
 364	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-365	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
+365	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
 366	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, while `b->left->right` has no value
 367	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-368	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, and folding one node back needs this function to own the whole allocation `b->left` points to, without owning it
+368	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->left` points to: `trees_release_two` needs the tree `b->left` owns, and cerastes folds one node back on demand
 369	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->left` owns, while `b->left->value` has no value
 370	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
 372	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that ends the tree `b->left` owns
@@ -247,18 +247,18 @@
 381	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` while `b->left->left` and `b->left->right` point to the same node
 382	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the tree `b->left` owns
 385	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that stands for the tree `b->right` owns
-388	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
-389	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
-390	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
+388	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
+389	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
+390	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
 391	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the liveness cell of a block is at slot -2
 392	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the lengths of a block
-393	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
+393	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
 394	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, while `b->right->left` has no value
 395	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-396	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
+396	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
 397	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, while `b->right->right` has no value
 398	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
-399	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, and folding one node back needs this function to own the whole allocation `b->right` points to, without owning it
+399	assert.failed	permission	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two` without owning the whole allocation `b->right` points to: `trees_release_two` needs the tree `b->right` owns, and cerastes folds one node back on demand
 400	assert.failed	uninitialized	tests/memory/own_tree_call_two_leaves.c	39	20	calls `trees_release_two`, which needs the tree `b->right` owns, while `b->right->value` has no value
 401	assert.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	the range of the value under its flag
 403	fold.failed	internal	tests/memory/own_tree_call_two_leaves.c	39	20	internal check: Viper's own fold of the empty tree that ends the tree `b->right` owns

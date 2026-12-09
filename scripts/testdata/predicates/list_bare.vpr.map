@@ -24,15 +24,15 @@
 73	not.wellformed	internal	bare.c	15	6	internal check: well-formedness of the contract of `sink`
 74	not.wellformed	internal	bare.c	16	5	internal check: well-formedness of the contract of `sink`
 79	assert.failed	permission	bare.c	18	8	passes `m`, which may point outside the structures this function holds
-81	assert.failed	internal	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-82	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
-83	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+81	assert.failed	internal	bare.c	18	8	calls `touch` without owning the whole allocation `m` points to: `touch` needs the list `m` owns, and cerastes folds one node back on demand
+82	assert.failed	permission	bare.c	18	8	calls `touch` without owning the whole allocation `m` points to: `touch` needs the list `m` owns, and cerastes folds one node back on demand
+83	assert.failed	permission	bare.c	18	8	calls `touch` without owning the whole allocation `m` points to: `touch` needs the list `m` owns, and cerastes folds one node back on demand
 84	assert.failed	internal	bare.c	18	8	the liveness cell of a block is at slot -2
 85	assert.failed	internal	bare.c	18	8	the lengths of a block
-86	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+86	assert.failed	permission	bare.c	18	8	calls `touch` without owning the whole allocation `m` points to: `touch` needs the list `m` owns, and cerastes folds one node back on demand
 87	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, while `m->next` has no value
 88	assert.failed	internal	bare.c	18	8	the range of the value under its flag
-89	assert.failed	permission	bare.c	18	8	calls `touch`, which needs the list `m` owns, and folding one node back needs this function to own the whole allocation `m` points to, without owning it
+89	assert.failed	permission	bare.c	18	8	calls `touch` without owning the whole allocation `m` points to: `touch` needs the list `m` owns, and cerastes folds one node back on demand
 90	assert.failed	uninitialized	bare.c	18	8	calls `touch`, which needs the list `m` owns, while `m->value` has no value
 91	assert.failed	internal	bare.c	18	8	the range of the value under its flag
 93	fold.failed	internal	bare.c	18	8	internal check: Viper's own fold of the empty list that ends the list `m` owns

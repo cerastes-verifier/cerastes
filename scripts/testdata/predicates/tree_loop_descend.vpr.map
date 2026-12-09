@@ -8,18 +8,18 @@
 55	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	20	19	`t->left` may be read here before it is given a value
 57	assert.failed	lifetime	tests/memory/own_tree_loop_descend_dispose.c	20	19	uses `t->left` after the object it points to may have ended
 59	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	passes `t->left`, which may point outside the structures this function holds
-61	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
-62	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
-63	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+61	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
+62	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
+63	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
 64	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	the liveness cell of a block is at slot -2
 65	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	the lengths of a block
-66	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+66	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
 67	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, while `t->left->left` has no value
 68	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	the range of the value under its flag
-69	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+69	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
 70	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, while `t->left->right` has no value
 71	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	the range of the value under its flag
-72	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, and folding one node back needs this function to own the whole allocation `t->left` points to, without owning it
+72	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose` without owning the whole allocation `t->left` points to: `tree_dispose` needs the tree `t->left` owns, and cerastes folds one node back on demand
 73	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	20	17	calls `tree_dispose`, which needs the tree `t->left` owns, while `t->left->value` has no value
 74	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	the range of the value under its flag
 76	fold.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	17	internal check: Viper's own fold of the empty tree that ends the tree `t->left` owns
@@ -41,18 +41,18 @@
 97	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	21	19	`t->right` may be read here before it is given a value
 99	assert.failed	lifetime	tests/memory/own_tree_loop_descend_dispose.c	21	19	uses `t->right` after the object it points to may have ended
 101	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	passes `t->right`, which may point outside the structures this function holds
-103	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-104	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-105	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+103	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
+104	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
+105	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 106	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	the liveness cell of a block is at slot -2
 107	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	the lengths of a block
-108	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+108	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 109	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->left` has no value
 110	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	the range of the value under its flag
-111	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+111	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 112	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->right` has no value
 113	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	the range of the value under its flag
-114	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+114	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 115	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	21	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->value` has no value
 116	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	the range of the value under its flag
 118	fold.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	21	17	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns
@@ -123,18 +123,18 @@
 213	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	31	19	`t->right` may be read here before it is given a value
 215	assert.failed	lifetime	tests/memory/own_tree_loop_descend_dispose.c	31	19	uses `t->right` after the object it points to may have ended
 217	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	passes `t->right`, which may point outside the structures this function holds
-219	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-220	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
-221	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+219	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
+220	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
+221	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 222	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	the liveness cell of a block is at slot -2
 223	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	the lengths of a block
-224	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+224	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 225	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->left` has no value
 226	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	the range of the value under its flag
-227	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+227	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 228	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->right` has no value
 229	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	the range of the value under its flag
-230	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, and folding one node back needs this function to own the whole allocation `t->right` points to, without owning it
+230	assert.failed	permission	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose` without owning the whole allocation `t->right` points to: `tree_dispose` needs the tree `t->right` owns, and cerastes folds one node back on demand
 231	assert.failed	uninitialized	tests/memory/own_tree_loop_descend_dispose.c	31	17	calls `tree_dispose`, which needs the tree `t->right` owns, while `t->right->value` has no value
 232	assert.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	the range of the value under its flag
 234	fold.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	17	internal check: Viper's own fold of the empty tree that ends the tree `t->right` owns

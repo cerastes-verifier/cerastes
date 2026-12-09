@@ -16,11 +16,14 @@ SrcLoc loop_program_c(Kit& k, int mode)
 {
     const LPbKit lk {lpb_kit(k)};
     SrcLoc where;
-    // 9 and 10 (record 0071 item 8, Audit CL re-read): mode 0 (9) or mode 1 (10), and a function `g()` that loops three times and hands a value to that consumer in the loop.  9: `nodes_dispose(v)` with `v ==
-    // NULL` (the instance over the bare variable `v`: the fold on demand over a variable is built); 10: `stack_dispose(v)` of a malloc'ed stack whose `head` holds NULL (the block site whose closure covers the
-    // list leaf `v->head`: the fold on demand would stand over the loaded leaf in the loop, refused at the call)
+    // 9, 10 and 11 (record 0071 item 8, Audit CL re-read; record 0073 item 14): mode 0 (9) or mode 1 (10, 11), and a function `g()` that loops three times and hands a value to that consumer in the loop.  9:
+    // `nodes_dispose(v)` with `v == NULL` (the instance over the bare variable `v`: the fold on demand over a variable is built); 10: `stack_dispose(v)` of a malloc'ed stack whose `head` holds NULL, `v` declared
+    // in the loop's body (the block site whose closure covers the list leaf `v->head`: the fold on demand stands over the loaded leaf in the loop, and the loop is a predicate loop; record 0073 item 14 lifts the
+    // refusal of record 0071); 11: the same with `v` declared before the loop (the loop neither holds nor declares it: refused, M8)
     const bool handover_loop {mode >= 9};
-    const bool site {mode == 10};
+    const bool site {mode == 10 || mode == 11};
+    const bool outer_variable {
+        mode == 11}; // record 0073 item 14: `v` is declared BEFORE the loop (the loop neither holds nor declares it)
     if (handover_loop)
     {
         mode = site ? 1 : 0;
@@ -184,7 +187,14 @@ SrcLoc loop_program_c(Kit& k, int mode)
         Var* v {k.local(g, "v", site ? lk.l.TP : lk.l.SP)};
         const Expr* range {k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3")))};
         std::vector<const Stmt*> body;
-        if (site)
+        std::vector<const Stmt*> before; // mode 11 only
+        if (outer_variable)
+        {
+            before.push_back(k.decl(v, k.call(lk.l.ms, {})));
+            before.push_back(not_null(k, lk.l, v, lk.l.TP));
+            before.push_back(k.lstore(k.pn(v), 0, k.nul(lk.l.SP)));
+        }
+        else if (site)
         {
             body = {k.decl(v, k.call(lk.l.ms, {})), not_null(k, lk.l, v, lk.l.TP),
                     k.lstore(k.pn(v), 0, k.nul(lk.l.SP))};
@@ -197,7 +207,9 @@ SrcLoc loop_program_c(Kit& k, int mode)
         body.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
         const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(range)},
                                 {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk(body))};
-        g->body = k.blk({k.decl(i, k.num(k.i32, "0")), loop});
+        before.push_back(k.decl(i, k.num(k.i32, "0")));
+        before.push_back(loop);
+        g->body = k.blk(before);
         k.done(g);
     }
     return where;
@@ -378,11 +390,18 @@ void define_list_part_c_cases()
        {
            loop_program_c(k, 9);
        });
-    rc("listpc_loop_handover_of_a_block_site_whose_closure_holds_a_list_leaf_refused",
-       "inside a loop, whose `requires` holds a block site whose closure covers a list leaf of a parameter",
+    // record 0073 item 14 (the owner's rule): the case that refused a hand-over by a block site inside a loop is retired; its program (mode 10) now verifies, and the twin that stays refused hands over an outer variable
+    lc("listpc_loop_handover_of_a_block_site_in_a_loop",
+       "record 0073 item 14: a loop hands `stack_dispose` a stack it declares in its body: the fold on demand stands over the loaded leaf, the loop is a predicate loop, the call makes the null leaf's own empty instance first",
        [=](Kit& k)
        {
            loop_program_c(k, 10);
+           pb_has(k, "fold acc(PL_node__0(null), write)", 1U, 100U);
+       });
+    rc("listpc_loop_handover_of_an_outer_variable_refused", "neither holds nor declares",
+       [=](Kit& k)
+       {
+           loop_program_c(k, 11);
        });
     lc("listpc_user_loop_beside_a_site",
        "item 11: a user's predicate loop that allocates, folds and frees beside the `requires` site of an `int *q` parameter it does not use",

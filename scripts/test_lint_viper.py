@@ -25477,6 +25477,8 @@ class ListLoopTests(unittest.TestCase):
         add("L4", "a written fold of a formal the loop neither holds nor declares", [(nrow, [lines[nrow]] + wfold)], cls.UNIT)
         blk = [(lines[k].replace("v_n__0", "p_n__0"), k) for k in range(b0, b1)]
         add("L5", "a fold on demand over a formal the loop neither holds nor declares, not before a `return`", [(nrow, [lines[nrow]] + blk)], cls.FOLDIN)
+        # L6 stays (record 0073 item 14, M4.5f5 Part L; the owner's rule for the row): item 14 lifts the refusal only for the leaf of a variable the loop holds or declares WITH its own empty instance right before the
+        # block (S59 (l)'s form), and this mutant has none, so it is still refused for the same fragment; the positive (a hand-over of a held node) and its twins are `LeafPlaceTests`
         add("L6", "a fold on demand over a loaded leaf, not before a `return`", [(nrow, [lines[nrow]] + [(lines[k].replace("v_n__0", "loc(member(v_n__0, 1), 0).v_ptr_struct_0_node"), k) for k in range(b0, b1)])], cls.FOLDIN)
         wh = next(i for i, l in enumerate(lines) if l == "  while (true)")
         gn = [lines[guard].replace("v_n__0", "v_next__1"), lines[guard + 1].replace("v_n__0", "v_next__1"), lines[guard + 2]]
@@ -26655,6 +26657,311 @@ class TreeRecursionRealTests(unittest.TestCase):
             with self.subTest(what):
                 probs = [p for p in TreeNodeTests.problems(lines, lines, mt) if p.startswith(f"t.vpr:{m}:")]
                 self.assertTrue(any(TreeRecursionTests.DENY in p for p in probs), probs)
+
+
+
+class LeafPlaceTests(unittest.TestCase):
+    """Record 0073 items 13, 14 and 16 (M4.5f5 Part L), the lint's rules for the loop items.  Item 13: the LIVENESS-ONLY place of a link leaf in an ORDINARY loop (`lint_leaf_places`); item 14: a node variable the loop
+    holds or declares, handed over by its block site inside a predicate loop: the fold on demand over its loaded leaf with its own empty instance right before it (`lint_list_loops`, `lint_null_fold_runs`).  The fixtures are
+    the encoder's REAL Part L output (build b3L, `regen_vpr.py`, c23, copied unedited; the map names the test): `leaf_place_loop.vpr` is `tests/memory/own_list_loop_ordinary_loads_head.c` (a `stack` holder over a list,
+    `while (i < k) { if (s->head == NULL) total++; i++; }`: the place `lb_3__0` of the leaf `s->head`, read through the formal, its invariant unguarded, the holder's own liveness invariant guarded against it),
+    `list_loop_node_site.vpr` is `tests/memory/own_list_loop_detach_all.c` (`detach_all`: a loop that holds `n`, detaches `n->next` and hands `n` to `node_free` by its site) and `list_call_leaf.vpr` is the same call
+    OUTSIDE a loop (a `.c` beside it).  Each twin is ONE change of a clean fixture and must be refused for its one reason (its fragment is looked up in the refusals at the line).  The guarded form of the place's own
+    invariant (S59 (l)'s text: `G != null && (Y != null ==> alias guard) ==> acc(...)`; the encoder puts the guard on the later place, the holder's) is built by one edit of the real line and is the base of the guard twins:
+    no real output has it, and it is what the encoder writes when the leaf's place is the later one."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    LB = "lb_3__0"
+    KL = "kl_lb_3__0__0"
+    LEAF = "loc(member(p_s__0, 0), 0).v_ptr_struct_0_node"
+    WHY = "a liveness-only place (record 0073 items 13 and 16)"
+    BEYOND = "is read here beyond its liveness cell and its nullness"
+    INVARIANT_SHAPE = "the place's invariant is"
+    ONCE = "exactly once, in its own `invariant`"
+
+    @staticmethod
+    def edit(lines, map_text, *edits):
+        """(new lines, aligned map): `edits` are `(1-based line, replacement)`, the replacement one line or a list of lines, a line a text or `(text, original 1-based line)` for a copy of that line's map entries."""
+        conv = []
+        for n, rep in edits:
+            rep = [rep] if isinstance(rep, (str, tuple)) else list(rep)
+            conv.append((n - 1, [(x[0], x[1] - 1) if isinstance(x, tuple) else x for x in rep]))
+        return ListLoopTests.mutate(lines, map_text, conv)
+
+    @classmethod
+    def refused(cls, lines, map_text, edits, line, fragment):
+        new, mt = cls.edit(lines, map_text, *edits)
+        probs = [p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map") if p.startswith(f"t.vpr:{line}:")]
+        assert any(fragment in p for p in probs), (fragment, [p[:240] for p in probs])
+        return new
+
+    def clean(self, name):
+        lines, map_text = TreeNodeTests.base(name)
+        self.assertEqual(TreeNodeTests.problems(lines, lines, map_text), [])
+        return lines, map_text
+
+    def at(self, lines, text, nth=1):
+        return [i for i, l in enumerate(lines, start=1) if l == text][nth - 1]
+
+    # ---- item 13
+
+    def place(self):
+        lines, map_text = self.clean("leaf_place_loop.vpr")
+        a = self.at
+        lb, kl, leaf = self.LB, self.KL, self.LEAF
+        pos = {
+            "null": a(lines, f"  {lb} := null"), "guard": a(lines, f"  if (perm({leaf}) > none) {{"), "read": a(lines, f"    {lb} := {leaf}"),
+            "split": a(lines, f"  if (lvloc(block_of({lb})) == lvloc(block_of(v_s__0))) {{ }}"),
+            "kl": a(lines, f"  {kl} := perm(lvloc(block_of({lb})).lv)"),
+            "inv": next(i for i, l in enumerate(lines, start=1) if f"acc(lvloc(block_of({lb})).lv, {kl})" in l and l.lstrip().startswith("invariant")),
+            "row": next(i for i, l in enumerate(lines, start=1) if f"(!(perm(lvloc(block_of({lb})).lv) < {kl}))" in l),
+            "while": next(i for i, l in enumerate(lines, start=1) if l.startswith("  while (")),
+        }
+        pos["open"] = next(i for i, l in enumerate(lines, start=1) if i > pos["while"] and l == "  {")
+        return lines, map_text, pos
+
+    def guarded(self, lines, pos):
+        """The place's own invariant in S59 (l)'s guarded form, built from the real line by one edit."""
+        lb = self.LB
+        inv = lines[pos["inv"] - 1]
+        atom = f"((v_s__0 != null) ==> (lvloc(block_of({lb})) != lvloc(block_of(v_s__0))))"
+        g = inv.replace(f"invariant ({lb} != null) ==>", f"invariant (({lb} != null) && {atom}) ==>")
+        self.assertNotEqual(g, inv)
+        return g, atom
+
+    def test_the_fixtures_are_clean_and_the_place_is_the_one_leaf_place_the_rule_reads(self):
+        lines, map_text, pos = self.place()
+        src = lv.split_source("\n".join(lines))
+        d = next(d for d in lv.declarations(src) if d.kind == "method" and d.line < pos["null"] < d.end_line)
+        loops = lv.viper_loops(src, d)
+        self.assertEqual(len(loops), 1)
+        self.assertFalse(lv.is_predicate_loop(src, d, loops[0], lv.predicate_shapes(src, lv.declarations(src))))  # an ordinary loop: it holds no instance
+        self.assertEqual(sum(1 for _n, rest in loops[0].invariants if f"acc(lvloc(block_of({self.LB})).lv" in rest), 1)
+        for name in ("list_loop_node_site.vpr", "list_call_leaf.vpr"):
+            self.clean(name)
+
+    def test_the_leaf_rule_alone_refuses_a_token_conjunct_the_older_rules_accept(self):
+        # the generic loop-place rules (decision 0045 item 14, 0038 item 9, the token rules of 0054) read the snapshot, the amount and the invariants of any place; a token conjunct for the leaf's block is clean for them:
+        # `lint_leaf_places` is what says a LEAF's place holds liveness only
+        lines, map_text, pos = self.place()
+        new, mt = self.edit(lines, map_text, (pos["inv"], [lines[pos["inv"] - 1], (f"    invariant ({self.LB} != null) ==> acc(loc(block_of({self.LB}), (-1)).tok, {self.KL})", pos["inv"])]))
+        saved = lv.lint_leaf_places
+        try:
+            lv.lint_leaf_places = lambda *a, **k: None
+            without = lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map")
+        finally:
+            lv.lint_leaf_places = saved
+        self.assertEqual(without, [])
+        self.assertTrue(any(self.BEYOND in p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map")))
+
+    def test_each_twin_of_the_place_is_refused_for_its_one_reason(self):
+        lines, map_text, pos = self.place()
+        lb, kl, leaf = self.LB, self.KL, self.LEAF
+        inv, kline, row = lines[pos["inv"] - 1], lines[pos["kl"] - 1], lines[pos["row"] - 1]
+        ginv, atom = self.guarded(lines, pos)
+        copy_leaf = leaf.replace("p_s__0", "v_s__0")
+        extra = lambda text: (pos["inv"], [inv, (text, pos["inv"])])
+        cases = (
+            ("the snapshot assigned `null` twice", [(pos["null"], [lines[pos["null"] - 1], f"  {lb} := null"])], pos["null"], "is assigned `null` and then the leaf once"),
+            ("the snapshot assigned `null` again after the read", [(pos["read"] + 1, ["  }", f"  {lb} := null"])], pos["null"], "is assigned `null` and then the leaf once"),
+            ("the leaf read before the `null` (the order of the two assignments swapped)", [(pos["null"], []), (pos["read"] + 1, ["  }", f"  {lb} := null"])], pos["read"] - 1, "is assigned `null` and then the leaf once"),
+            ("the read not guarded", [(pos["guard"], "  if (true) {")], pos["read"], "stands in `if (perm("),
+            ("the read guarded by another cell's permission", [(pos["guard"], f"  if (perm({leaf.replace('v_ptr', 'd_ptr')}) > none) {{")], pos["read"], "stands in `if (perm("),
+            ("a statement between the read and its closing brace", [(pos["read"] + 1, ["  assert true", "  }"])], pos["read"], "stands in `if (perm("),
+            ("the amount of another block", [(pos["kl"], kline.replace(f"block_of({lb})", "block_of(v_s__0)"))], pos["read"], "is `K := perm(lvloc(block_of("),
+            ("the amount assigned twice", [(pos["kl"], [kline, kline])], pos["kl"], "is `K := perm(lvloc(block_of("),
+            ("a second amount of the same block under another name", [(pos["kl"], [kline, kline.replace(kl, "kl_other")])], pos["kl"], "is `K := perm(lvloc(block_of("),
+            ("the amount assigned again elsewhere", [(pos["kl"], [kline, f"  {kl} := perm(lvloc(block_of(v_s__0)).lv)"])], pos["kl"], "is `K := perm(lvloc(block_of("),
+            ("the amount assigned inside the loop", [(pos["kl"], []), (pos["open"], ["  {", (kline, pos["kl"])])], pos["open"], "is `K := perm(lvloc(block_of("),
+            ("no invariant", [(pos["inv"], [])], pos["while"], self.ONCE),
+            ("the invariant twice", [(pos["inv"], [inv, (inv, pos["inv"])])], pos["inv"] + 1, self.ONCE),
+            ("the liveness held by a second invariant (a full amount)", [extra(f"    invariant ({lb} != null) ==> acc(lvloc(block_of({lb})).lv, write)")], pos["inv"] + 1, self.ONCE),
+            ("the liveness held by an `exhale`", [(pos["split"], [lines[pos["split"] - 1], f"  exhale acc(lvloc(block_of({lb})).lv, {kl})"])], pos["split"] + 1, self.ONCE),
+            ("the amount `write`", [(pos["inv"], inv.replace(f".lv, {kl})", ".lv, write)"))], pos["inv"], self.INVARIANT_SHAPE),
+            ("no `!= null` conjunct", [(pos["inv"], inv.replace(f"({lb} != null) ==>", "(v_s__0 != null) ==>"))], pos["inv"], self.INVARIANT_SHAPE),
+            ("a guard over the place itself", [(pos["inv"], ginv.replace(atom, f"(({lb} != null) ==> (lvloc(block_of({lb})) != lvloc(block_of({lb}))))"))], pos["inv"], self.INVARIANT_SHAPE),
+            ("a guard that is no alias guard", [(pos["inv"], ginv.replace(f"lvloc(block_of({lb})) != lvloc(block_of(v_s__0))", f"lvloc(block_of({lb})) == lvloc(block_of(v_s__0))"))], pos["inv"], self.INVARIANT_SHAPE),
+            ("an alias guard over a non-variable", [(pos["inv"], ginv.replace("block_of(v_s__0)))", "block_of(v_s__0, 0)))"))], pos["inv"], self.INVARIANT_SHAPE),
+            ("the same guard twice", [(pos["inv"], ginv.replace(f"{atom})", f"{atom} && {atom})", 1))], pos["inv"], self.INVARIANT_SHAPE),
+            ("a token conjunct", [extra(f"    invariant ({lb} != null) ==> acc(loc(block_of({lb}), (-1)).tok, {kl})")], pos["inv"] + 1, self.BEYOND),
+            ("a cell conjunct", [extra(f"    invariant ({lb} != null) ==> acc(loc(member({lb}, 1), 0).v_int, {kl})")], pos["inv"] + 1, self.BEYOND),
+            ("a flag conjunct", [extra(f"    invariant ({lb} != null) ==> acc(loc(member({lb}, 1), 0).d_int, {kl})")], pos["inv"] + 1, self.BEYOND),
+            ("an instance conjunct", [extra(f"    invariant acc(PL_node__0({lb}), write)")], pos["inv"] + 1, self.BEYOND),
+            ("the block's own token in the loop's rows", [(pos["row"], [row, (f"    assert perm(loc(block_of({lb}), (-1)).tok) > none", pos["row"])])], pos["row"] + 1, self.BEYOND),
+            ("a value snapshot of the place", [(pos["kl"], [kline, f"  kv_lb_3__0__0 := perm(loc(member({lb}, 0), 0).v_ptr_struct_0_node)"])], pos["kl"] + 1, self.BEYOND),
+            ("an unfold of the place's block", [(pos["split"], [lines[pos["split"] - 1], f"  unfold acc(PL_node__0({lb}), write)"])], pos["split"] + 1, self.BEYOND),
+            ("the place's pointer passed to a call", [(pos["split"], [lines[pos["split"] - 1], f"  f_free__2({lb})"])], pos["split"] + 1, self.BEYOND),
+            ("`block_of` of the place outside the liveness cell", [(pos["split"], [lines[pos["split"] - 1], f"  assert block_of({lb}) != block_of(v_s__0)"])], pos["split"] + 1, self.BEYOND),
+            ("a store through the place", [(pos["open"], ["  {", f"    {lb}.v_int := 0"])], pos["open"] + 1, self.BEYOND),
+            ("the snapshot read through the parameter's copy, with a token conjunct", [(pos["guard"], f"  if (perm({copy_leaf}) > none) {{"), (pos["read"], f"    {lb} := {copy_leaf}"),
+                                                                                        extra(f"    invariant ({lb} != null) ==> acc(loc(block_of({lb}), (-1)).tok, {kl})")], pos["inv"] + 1, self.BEYOND),
+        )
+        for what, edits, line, frag in cases:
+            with self.subTest(what):
+                self.refused(lines, map_text, edits, line, frag)
+
+    def test_the_snapshot_and_the_amount_stand_before_the_loop(self):
+        lines, map_text, pos = self.place()
+        close = next(i for i, l in enumerate(lines, start=1) if i > pos["open"] and l == "  }")
+        moved = [lines[i - 1] for i in range(pos["null"], pos["read"] + 2)]
+        edits = [(i, []) for i in range(pos["null"], pos["read"] + 2)] + [(close, ["  }"] + [(m, pos["null"] + k) for k, m in enumerate(moved)])]
+        self.refused(lines, map_text, edits, close - 1, "no loop follows the snapshot")  # the four lines now follow the loop's closing brace: the read is the third of them
+        kline = lines[pos["kl"] - 1]
+        self.refused(lines, map_text, [(pos["kl"], []), (close, ["  }", (kline, pos["kl"])])], close, "is `K := perm(lvloc(block_of(")
+
+    def test_the_loop_of_the_place_is_an_ordinary_loop(self):
+        lines, map_text, pos = self.place()
+        for what, text in (("a fold in the body", "    fold acc(PL_node__0(null), write)"), ("an unfold in the body", "    unfold acc(PL_node__0(v_s__0), write)")):
+            with self.subTest(what):
+                self.refused(lines, map_text, [(pos["open"], ["  {", (text, pos["open"])])], pos["while"], "is a predicate loop: a predicate loop never carries")
+
+    def test_a_snapshot_assigned_inside_the_loop_is_refused(self):
+        # the four lines of the snapshot (`lb := null`, the guard, the read, `}`) moved to the top of the loop's body: the loop head would havoc the place's entry value
+        lines, map_text, pos = self.place()
+        moved = lines[pos["null"] - 1:pos["read"] + 1]
+        self.assertEqual([m.strip() for m in moved], [f"{self.LB} := null", f"if (perm({self.LEAF}) > none) {{", f"{self.LB} := {self.LEAF}", "}"])
+        edits = [(i, []) for i in range(pos["null"], pos["read"] + 2)] + [(pos["open"], ["  {"] + [(m, pos["null"] + k) for k, m in enumerate(moved)])]
+        self.refused(lines, map_text, edits, pos["open"] - 4 + 3, "the entry snapshot of the place is assigned right before its loop")
+
+    def test_the_variants_the_encoder_may_write_are_clean(self):
+        # (1) the place's own invariant guarded (S59 (l)'s form, and the not-lost row with it), in either direction (one of the two places carries the guard), (2) S59's entry row, (3) the `if`-form not-lost row
+        # (the holder's form), (4) the leaf read through the parameter's copy
+        lines, map_text, pos = self.place()
+        lb, kl = self.LB, self.KL
+        ginv, atom = self.guarded(lines, pos)
+        reversed_atom = f"((v_s__0 != null) ==> (lvloc(block_of(v_s__0)) != lvloc(block_of({lb}))))"
+        row = lines[pos["row"] - 1]
+        grow = row.replace(f"assert ({lb} != null) ==>", f"assert (({lb} != null) && {atom}) ==>")
+        self.assertNotEqual(grow, row)
+        copy_leaf = self.LEAF.replace("p_s__0", "v_s__0")
+        variants = (
+            ("the guarded form", [(pos["inv"], ginv), (pos["row"], grow)]),
+            ("the guard in the other direction", [(pos["inv"], ginv.replace(atom, reversed_atom)), (pos["row"], grow.replace(atom, reversed_atom))]),
+            ("S59's entry row", [(pos["split"], [lines[pos["split"] - 1], (f"  assert ({lb} != null) ==> (lvloc(block_of({lb})) != lvloc(block_of(v_s__0)))", pos["split"])])]),
+            ("the `if`-form not-lost row", [(pos["row"], [(f"    if (!(({lb} != null) ==> (!(perm(lvloc(block_of({lb})).lv) < {kl})))) {{", pos["row"]), ("      assert false", pos["row"]), ("    }", pos["row"])])]),
+            ("the read through the parameter's copy", [(pos["guard"], f"  if (perm({copy_leaf}) > none) {{"), (pos["read"], f"    {lb} := {copy_leaf}")]),
+        )
+        for what, edits in variants:
+            with self.subTest(what):
+                new, mt = self.edit(lines, map_text, *edits)
+                probs = [p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map") if "liveness-only" in p or self.BEYOND in p or self.INVARIANT_SHAPE in p]
+                self.assertEqual(probs, [])
+
+    def test_a_snapshot_that_is_no_leaf_of_a_held_instance_is_no_leaf_place(self):
+        # positive identification: the rule reads a snapshot whose leaf the `requires` holds as an instance (`acc(PL(L), write)`), read through the formal or through its copy; with that instance gone from the contract the
+        # snapshot is a plain place's (decision 0045), which the older rules judge: the leaf rule is silent even for a token conjunct
+        lines, map_text, pos = self.place()
+        unit = f"acc(PL_node__0({self.LEAF}), write)"
+        text = "\n".join(lines)
+        no_instance = "\n".join(l.replace(unit, "(true)") if l.startswith("  requires") else l for l in lines)
+        self.assertNotEqual(no_instance, text)
+        token = f"\n    invariant ({self.LB} != null) ==> acc(loc(block_of({self.LB}), (-1)).tok, {self.KL})"
+        for what, t in (("the instance held", text), ("the instance not held", no_instance)):
+            with self.subTest(what):
+                t = t.replace(lines[pos["inv"] - 1], lines[pos["inv"] - 1] + token)
+                src = lv.split_source(t)
+                problems = []
+                lv.lint_leaf_places(src, lv.declarations(src), lambda n, why: problems.append(n))
+                self.assertEqual(bool(problems), what == "the instance held")
+        # a local that the body assigns twice is no copy of the parameter: a snapshot read through it is no read of the held leaf (the encoder's gate: the parameter is never assigned)
+        copy_leaf = self.LEAF.replace("p_s__0", "v_s__0")
+        through_copy = text.replace(f"if (perm({self.LEAF}) > none)", f"if (perm({copy_leaf}) > none)").replace(f"{self.LB} := {self.LEAF}", f"{self.LB} := {copy_leaf}")
+        twice = through_copy.replace("  v_s__0 := p_s__0\n", "  v_s__0 := p_s__0\n  v_s__0 := p_s__0\n", 1)
+        self.assertNotEqual(twice, through_copy)
+        for what, t in (("through the copy", through_copy), ("through a local assigned twice", twice)):
+            with self.subTest(what):
+                t = t.replace(lines[pos["inv"] - 1], lines[pos["inv"] - 1] + token)
+                src = lv.split_source(t)
+                problems = []
+                lv.lint_leaf_places(src, lv.declarations(src), lambda n, why: problems.append(n))
+                self.assertEqual(bool(problems), what == "through the copy")
+
+    # ---- item 14
+
+    NONE_OF_FOUR = "this one is none of the four"
+    OWN_EMPTY = "makes its own empty instance first"
+
+    def site(self):
+        lines, map_text = self.clean("list_loop_node_site.vpr")
+        leaf = "loc(member(v_n__0, 0), 0).v_ptr_struct_0_node"
+        blk = self.at(lines, f"    if (perm(PL_node__0({leaf})) < write) {{")
+        self.assertEqual(lines[blk - 4:blk - 1], [f"    if ({leaf} == null) {{", "      fold acc(PL_node__0(null), write)", "    }"])
+        end = next(i for i in range(blk, len(lines)) if lines[i - 1] == "    }")
+        return lines, map_text, leaf, blk, end
+
+    def test_a_hand_over_by_block_site_of_a_node_the_loop_holds_is_clean_in_the_loop(self):
+        # the base lint refused both lines (the fold on demand over a loaded leaf in a loop, and the null fold before the first block of its predicate): lines 234 and 237 of the fixture
+        lines, map_text, leaf, blk, end = self.site()
+        src = lv.split_source("\n".join(lines))
+        d = next(d for d in lv.declarations(src) if d.kind == "method" and d.line < blk < d.end_line)
+        loop = next(lp for lp in lv.viper_loops(src, d) if lp.open < blk < lp.close)
+        self.assertTrue(lv.is_predicate_loop(src, d, loop, lv.predicate_shapes(src, lv.declarations(src))))  # item 8's trigger: the loop holds `n`'s unit
+        self.assertIn(("PL_node__0", "v_n__0"), [(p, x) for p, x, _n in lv.loop_units(src, d, loop, lv.predicate_shapes(src, lv.declarations(src)))])
+
+    def test_each_twin_of_the_hand_over_is_refused_for_its_one_reason(self):
+        lines, map_text, leaf, blk, end = self.site()
+        formal_leaf = leaf.replace("v_n__0", "p_n__0")
+        sep = blk - 4
+        self.assertTrue(lines[sep - 1].lstrip().startswith("assert (loc(member(v_n__0, 0), 0).v_ptr_struct_0_node != null) ==> (block_of("))  # the separation row of the hand-over (record 0071 item 4)
+        block = list(range(sep, end + 1))
+        at_while = max(i for i, l in enumerate(lines, start=1) if l == "  while (true)" and i < blk)  # the loop of `detach_all`
+        # (what, edits, the lines whose problems the twin is about, fragments each of which some problem at the block's line holds)
+        cases = (
+            ("the empty instance's fold missing", [(blk - 3, []), (blk - 2, []), (blk - 1, [])], (blk - 3,), (self.OWN_EMPTY, self.NONE_OF_FOUR)),
+            ("the empty instance of another leaf", [(blk - 3, "    if (v_next__1 == null) {")], (blk, blk - 1, blk - 2), (self.OWN_EMPTY,)),
+            ("the null fold's test inverted", [(blk - 3, f"    if ({leaf} != null) {{")], (blk, blk - 1, blk - 2), (self.OWN_EMPTY,)),
+            ("the null fold's predicate another's", [(blk - 2, "      fold acc(PL_other__9(null), write)")], (blk, blk - 1, blk - 2), (self.OWN_EMPTY,)),
+            ("the leaf of a formal the loop does not hold", [(i, lines[i - 1].replace("member(v_n__0, 0)", "member(p_n__0, 0)")) for i in block], (blk,), (self.NONE_OF_FOUR,)),
+            ("the leaf of a variable of the body (it declares it: clean)", [(i, lines[i - 1].replace("member(v_n__0, 0)", "member(v_next__1, 0)")) for i in block], (), ()),
+            ("the leaf of the load's temporary `t__0` (declared in the body; the encoder never writes it: Audit LL issue 2)", [(i, lines[i - 1].replace("member(v_n__0, 0)", "member(t__0, 0)")) for i in block], (blk,), (self.NONE_OF_FOUR,)),
+            ("the leaf of the cell-address temporary `t__1`", [(i, lines[i - 1].replace("member(v_n__0, 0)", "member(t__1, 0)")) for i in block], (blk,), (self.NONE_OF_FOUR,)),
+            ("the leaf of the variable that the loop neither holds nor declares (it is mentioned before the loop)", [(i, lines[i - 1].replace("member(v_n__0, 0)", "member(v_next__1, 0)")) for i in block]
+             + [(at_while, ["  v_next__1 := null", lines[at_while - 1]])], (blk + 1,), (self.NONE_OF_FOUR,)),
+        )
+        for what, edits, at, frags in cases:
+            with self.subTest(what):
+                new, mt = self.edit(lines, map_text, *edits)
+                probs = lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map")
+                if not at:
+                    self.assertEqual(probs, [])  # a variable the body declares is the loop's own: the form is clean
+                    continue
+                here = [p for p in probs if p.startswith(f"t.vpr:{blk if blk in at else at[0]}:")]
+                for frag in frags:
+                    self.assertTrue(any(frag in p for p in here), (frag, [p[:220] for p in probs]))
+
+    def test_the_hand_over_of_a_node_the_body_declares_is_the_same_form(self):
+        # `list_loop_handover.vpr` (a loop that declares `m` and calls `consume(m)`): the fold on demand over the loaded leaf of the body's own variable (L6's replacement of the bare variable; L6 stays refused, it has no
+        # empty instance of its own), with the null fold right before it; the same without that fold is refused
+        lines, map_text = ListLoopTests.clean("list_loop_handover.vpr")
+        b0 = self.at(lines, "    if (perm(PL_node__0(v_m__1)) < write) {")
+        b1 = next(i for i in range(b0, len(lines)) if lines[i - 1] == "    }")
+        fold = next(i for i in range(b0, b1) if lines[i - 1].strip() == "fold acc(PL_node__0(null), write)")
+        leaf = "loc(member(v_m__1, 0), 0).v_ptr_struct_0_node"
+        block = [(lines[i - 1].replace("v_m__1", leaf), i) for i in range(b0, b1 + 1)]
+        null = [(f"    if ({leaf} == null) {{", None), (lines[fold - 1], fold), ("    }", None)]
+        drop = [(i, []) for i in range(b0 + 1, b1 + 1)]
+        for what, rep in (("with the empty instance's fold", null + block), ("without it", block)):
+            with self.subTest(what):
+                new, mt = self.edit(lines, map_text, (b0, [(t, i) if i else t for t, i in rep]), *drop)
+                probs = lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map")
+                if what == "without it":
+                    here = [p for p in probs if p.startswith(f"t.vpr:{b0}:")]
+                    self.assertTrue(any(self.OWN_EMPTY in p for p in here) and any(self.NONE_OF_FOUR in p for p in here), [p[:200] for p in probs])
+                else:
+                    self.assertEqual(probs, [])
+
+
+    def test_the_call_over_a_loaded_leaf_outside_a_loop_makes_no_empty_instance_of_its_own(self):
+        # `list_call_leaf.vpr` (the Part B tool's own output, unedited: `take(n)` after `n->next = NULL`, no loop around the call): the fold on demand over `n->next` is the first instance of its predicate, 0071's Viper, no
+        # null fold before it; the null fold item 14 puts before the in-loop block is refused here, outside a loop
+        lines, map_text = self.clean("list_call_leaf.vpr")
+        leaf = "loc(member(v_n__0, 0), 0).v_ptr_struct_0_node"
+        blk = self.at(lines, f"    if (perm(PL_node__0({leaf})) < write) {{")
+        null = [(f"    if ({leaf} == null) {{", None), ("      fold acc(PL_node__0(null), write)", None), ("    }", None)]
+        fold_entry = next(i for i, l in enumerate(lines, start=1) if i > blk and l.strip() == "fold acc(PL_node__0(null), write)")
+        new, mt = self.edit(lines, map_text, (blk, [(t, fold_entry) if t.strip().startswith("fold") else t for t, _i in null] + [lines[blk - 1]]))
+        probs = [p for p in lv.lint_vpr("\n".join(new), mt, "t.vpr", "t.vpr.map") if p.startswith(f"t.vpr:{blk}:")]
+        self.assertTrue(any("the null fold of a later instance stands only right before" in p for p in probs), [p[:200] for p in probs])
 
 
 if __name__ == "__main__":

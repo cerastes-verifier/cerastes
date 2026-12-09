@@ -1390,6 +1390,12 @@ bool is_predicate_loop(const Stmt& loop);
 // The pointer variables that are the argument of an instance conjunct of `loop` (a `Local`; the HOLDERS of a predicate loop), in `loop_instances` order.  An argument that is no `Local` is skipped
 // (check_program refuses it).
 std::vector<const Var*> loop_holders(const Stmt& loop);
+// Record 0073 item 13: the number of owning members of `st` that are links of a node (its LINK LEAVES when a function holds `st` by a `requires` block site), and whether `loop` (its condition, body, step or an inner
+// loop) loads the member `member` of the pointer variable `copy` (a `Deref` of a `MemberAddr` of a `Local` that is `copy`; a store through it is no load, a read of it by address is)
+int link_leaf_count(const StructType& st);
+bool loop_reads_member(const Stmt& loop, const Var* copy, int member);
+// Record 0073 item 14: whether the variable `v` is declared in the body or the step of `loop` (an inner loop's too): the loop's own, born and dead inside one iteration
+bool loop_declares(const Stmt& loop, const Var* v);
 // Whether `inst` is evaluated before `app` in `loop`'s invariants: an earlier clause, or an earlier node of the same clause in the left-to-right walk Viper inhales a conjunction in.
 // False when either is not in the invariants.
 bool instance_before(const Stmt& loop, const Expr* inst, const Expr* app);

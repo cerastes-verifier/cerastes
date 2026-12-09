@@ -2785,6 +2785,115 @@ std::vector<const Var*> loop_holders(const Stmt& loop)
     return out;
 }
 
+int link_leaf_count(const StructType& st)
+{
+    int n {0};
+    for (const StructMember& m : st.members)
+    {
+        if (m.owning && m.type.is_ptr() && m.type.pointee != nullptr && m.type.pointee->is_struct() &&
+            m.type.pointee->struct_type != nullptr && is_node(*m.type.pointee->struct_type))
+        {
+            ++n;
+        }
+    }
+    return n;
+}
+
+namespace {
+bool expr_reads_member(const Expr* e, const Var* copy, int member)
+{
+    if (e == nullptr)
+    {
+        return false;
+    }
+    if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::MemberAddr &&
+        e->a->index == member && e->a->a != nullptr && e->a->a->kind == Expr::Kind::Local && e->a->a->var == copy)
+    {
+        return true;
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        if (expr_reads_member(x, copy, member))
+        {
+            return true;
+        }
+    }
+    for (const Expr* x : e->args)
+    {
+        if (expr_reads_member(x, copy, member))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool stmt_reads_member(const Stmt* s, const Var* copy, int member)
+{
+    if (s == nullptr)
+    {
+        return false;
+    }
+    if (expr_reads_member(s->expr, copy, member) || expr_reads_member(s->addr, copy, member))
+    {
+        return true;
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        if (stmt_reads_member(c, copy, member))
+        {
+            return true;
+        }
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        if (stmt_reads_member(c, copy, member))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool stmt_declares(const Stmt* s, const Var* v)
+{
+    if (s == nullptr)
+    {
+        return false;
+    }
+    if (s->kind == Stmt::Kind::Decl && s->var == v)
+    {
+        return true;
+    }
+    for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+    {
+        if (stmt_declares(c, v))
+        {
+            return true;
+        }
+    }
+    for (const Stmt* c : s->stmts)
+    {
+        if (stmt_declares(c, v))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+bool loop_reads_member(const Stmt& loop, const Var* copy, int member)
+{
+    return expr_reads_member(loop.expr, copy, member) || stmt_reads_member(loop.body, copy, member) ||
+           stmt_reads_member(loop.step, copy, member);
+}
+
+bool loop_declares(const Stmt& loop, const Var* v)
+{
+    return stmt_declares(loop.body, v) || stmt_declares(loop.step, v);
+}
+
 bool met_before(const Expr* root, const Expr* x, const Expr* y)
 {
     int ix {-1};

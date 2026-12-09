@@ -71,15 +71,15 @@
 141	invariant.not.preserved	overflow	p.c	26	24	signed `int` subtraction may overflow
 142	termination.failed	termination	p.c	26	3	the measure of this loop may not decrease, or may not be bounded below by zero
 144	assert.failed	permission	p.c	28	18	passes a pointer, which may point outside the structures this function holds
-146	assert.failed	internal	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-147	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
-148	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+146	assert.failed	internal	p.c	28	18	calls `nodes_dispose` without owning the whole allocation `NULL` points to: `nodes_dispose` needs the list `NULL` owns, and cerastes folds one node back on demand
+147	assert.failed	permission	p.c	28	18	calls `nodes_dispose` without owning the whole allocation `NULL` points to: `nodes_dispose` needs the list `NULL` owns, and cerastes folds one node back on demand
+148	assert.failed	permission	p.c	28	18	calls `nodes_dispose` without owning the whole allocation `NULL` points to: `nodes_dispose` needs the list `NULL` owns, and cerastes folds one node back on demand
 149	assert.failed	internal	p.c	28	18	the liveness cell of a block is at slot -2
 150	assert.failed	internal	p.c	28	18	the lengths of a block
-151	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+151	assert.failed	permission	p.c	28	18	calls `nodes_dispose` without owning the whole allocation `NULL` points to: `nodes_dispose` needs the list `NULL` owns, and cerastes folds one node back on demand
 152	assert.failed	uninitialized	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, while `NULL->next` has no value
 153	assert.failed	internal	p.c	28	18	the range of the value under its flag
-154	assert.failed	permission	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, and folding one node back needs this function to own the whole allocation `NULL` points to, without owning it
+154	assert.failed	permission	p.c	28	18	calls `nodes_dispose` without owning the whole allocation `NULL` points to: `nodes_dispose` needs the list `NULL` owns, and cerastes folds one node back on demand
 155	assert.failed	uninitialized	p.c	28	18	calls `nodes_dispose`, which needs the list `NULL` owns, while `NULL->value` has no value
 156	assert.failed	internal	p.c	28	18	the range of the value under its flag
 158	fold.failed	internal	p.c	28	18	internal check: Viper's own fold of the empty list that ends the list `NULL` owns

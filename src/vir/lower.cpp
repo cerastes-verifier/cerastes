@@ -10201,6 +10201,7 @@ private:
                             const Deps& pre, Full& full)
     {
         std::vector<InstRow> is;
+        std::vector<bool> over_leaf; // record 0073 item 14: the instance is over a loaded leaf (parallel to `is`)
         for (const InstanceSite& site : contract_instances(callee))
         {
             if (site.in_ensures || site.instance->a == nullptr)
@@ -10209,6 +10210,33 @@ private:
             }
             const Expr* root {list_leaf_root(*site.instance)};
             const Expr& arg_node {root != nullptr ? *root : *site.instance->a};
+            if (root != nullptr && !loop_stack_.empty())
+            {
+                // record 0073 item 14: a hand-over by a block site inside a loop is lowered only for a pointer variable the innermost loop holds or declares (check_program refuses the rest)
+                const Expr* arg {static_cast<size_t>(root->index) < e.args.size()
+                                     ? e.args[static_cast<size_t>(root->index)]
+                                     : nullptr};
+                while (arg != nullptr && (arg->kind == Expr::Kind::Convert || arg->kind == Expr::Kind::ReportAt))
+                {
+                    arg = arg->a;
+                }
+                bool ok {false};
+                if (arg != nullptr && arg->kind == Expr::Kind::Local && arg->var != nullptr)
+                {
+                    for (const Var* h : loop_holders(*loop_stack_.back()))
+                    {
+                        ok = ok || h == arg->var;
+                    }
+                    ok = ok || loop_declares(*loop_stack_.back(), arg->var);
+                }
+                if (!ok)
+                {
+                    internal_error(
+                        e.loc,
+                        "a hand-over by a block site over a loaded leaf inside a loop whose argument the loop neither holds nor declares reached lowering (record 0073 item 14: check_program refuses it, M8)");
+                    return;
+                }
+            }
             if (arg_node.kind != Expr::Kind::Formal)
             {
                 // record 0071 item 4 (trap 2): an instance over anything but a parameter or a list leaf of one got no row here
@@ -10246,10 +10274,12 @@ private:
                     return;
                 }
                 is.push_back(InstRow {site.instance->callee, ptr, instance_text(*site.instance, leaf_text), leaf_text});
+                over_leaf.push_back(true);
                 continue;
             }
             is.push_back(
                 InstRow {site.instance->callee, cenv.formals[k], instance_text(*site.instance, arg_text), arg_text});
+            over_leaf.push_back(false);
         }
         if (is.empty())
         {
@@ -10287,12 +10317,16 @@ private:
             {
                 obl(full, nullptr, adep, low::bool_lit(true), {},
                     meta("permission", e.loc, "folds " + owns_text(*i.pred, i.arg) + " on demand"), &pre.ex);
-                full.obls.back().stmts =
-                    fold_on_demand(i, e.loc,
-                                   "calls `" + callee.c_name + "`, which needs " + owns_text(*i.pred, i.arg) +
-                                       ", and folding one node back needs this function",
-                                   "calls `" + callee.c_name + "`", false, std::string(), SrcLoc {}, std::string(),
-                                   std::string(), second_of_its_predicate(is, k));
+                full.obls.back().stmts = fold_on_demand(
+                    i, e.loc,
+                    "calls `" + callee.c_name + "`, which needs " + owns_text(*i.pred, i.arg) +
+                        ", and folding one node back needs this function",
+                    "calls `" + callee.c_name + "`", false, std::string(), SrcLoc {}, std::string(),
+                    // record 0073 item 15: the block row in the loop rows' form, "calls `f` without owning the whole allocation `x` points to: `f` needs the list `x` owns, and cerastes folds one node back on demand"
+                    "`" + callee.c_name + "` needs " + owns_text(*i.pred, i.arg) +
+                        ", and cerastes folds one node back on demand",
+                    // record 0073 item 14: the fold over a loaded leaf inside a loop makes its own empty instance first, even as the clause list's only instance of its predicate
+                    second_of_its_predicate(is, k) || (over_leaf[k] && !loop_stack_.empty()));
             }
         }
         instance_rows(is, InstMode::Call, callee.c_name,
@@ -23682,9 +23716,98 @@ private:
         return formal_name(*fn_.f, k);
     }
 
+    // Record 0073 item 13 (D6): the loop-entry key of the liveness-only place of a link leaf, or -1.  An ORDINARY loop (no predicate loop, and not nested in any loop of the function) of a function whose `requires` holds
+    // exactly one node instance over the loaded leaf `p->m` of a pointer parameter `p` that the function never assigns, `p` held by its plain `requires` block site (`requires_site_stays_in_frame`),
+    // whose structure has exactly ONE link leaf and whose `requires` holds no block site through a load of the leaf, and that LOADS `p->m` (the parameter's copy `p`, member `m`).  Positive
+    // identification: anything else (two link leaves, a holder the function holds otherwise, a predicate loop) gets no place and behaves as it did.  The key is made lazily here, never in
+    // `collect_derived`, so no existing function's numbering moves.
+    int leaf_place_key(const Stmt* loop)
+    {
+        if (loop == nullptr || loop->kind != Stmt::Kind::While || loop->form == LoopForm::DoOnce ||
+            is_predicate_loop(*loop) || fn_.f->body == nullptr)
+        {
+            return -1;
+        }
+        // a loop inside another loop of the function gets none: its entry snapshot would stand inside the enclosing loop's body (a ghost assigned in a loop, decision 0045 item 14), a form with no audit,
+        // no test and no lint rule; the nested loop's load then reports `lifetime` as it did (Audit LL, issue 1: fail closed)
+        for (const Stmt* outer : loop_stack_)
+        {
+            if (outer != loop)
+            {
+                return -1;
+            }
+        }
+        const Function& f {*fn_.f};
+        const Expr* found {nullptr};
+        int count {0};
+        for (const InstanceSite& site : contract_instances(f))
+        {
+            if (!site.in_ensures && site.instance != nullptr && list_leaf_root(*site.instance) != nullptr)
+            {
+                found = site.instance;
+                ++count;
+            }
+        }
+        if (count != 1)
+        {
+            return -1;
+        }
+        const Expr& inst {*found};
+        const Expr* root {list_leaf_root(inst)};
+        if (root->kind != Expr::Kind::Formal || root->index < 0 ||
+            static_cast<size_t>(root->index) >= f.params.size() || fn_.assigned_params.count(root->index) != 0U)
+        {
+            return -1;
+        }
+        const int k {root->index};
+        const FnBlocks& fb {blocks_of(f)};
+        bool plain {false};
+        for (int i {0}; i < fb.nreq; ++i)
+        {
+            const AtomSite& bs {fb.sites[static_cast<size_t>(i)]};
+            plain = plain || (bs.atom->a != nullptr && bs.atom->a->kind == Expr::Kind::Formal &&
+                              bs.atom->a->index == k && requires_site_stays_in_frame(f, bs));
+        }
+        if (!plain || root->type.pointee == nullptr || !root->type.pointee->is_struct() ||
+            root->type.pointee->struct_type == nullptr || link_leaf_count(*root->type.pointee->struct_type) != 1)
+        {
+            return -1;
+        }
+        const int member {inst.a->a->index};
+        const Var* copy {nullptr};
+        for (const auto& vp : f.locals())
+        {
+            if (vp->is_param_copy && vp->param_index == k)
+            {
+                copy = vp.get();
+            }
+        }
+        if (copy == nullptr || !loop_reads_member(*loop, copy, member))
+        {
+            return -1;
+        }
+        std::vector<int> via;
+        place_root(inst.a, &via);
+        const int dk {derived_key(f, k, via, inst.a)};
+        if (wsite_keys_.count(dk) != 0U)
+        {
+            return -1;
+        }
+        for (int i {0}; i < fb.nreq; ++i)
+        {
+            if (!fb.sites[static_cast<size_t>(i)].via.empty() && site_key(fb.sites[static_cast<size_t>(i)]) == dk)
+            {
+                return -1;
+            }
+        }
+        const int lk {lb_key_of(dk)};
+        leaf_label_[lk] = "*" + inst.a->c_text;
+        return lk;
+    }
+
     // The places the function holds on entry that a loop frames: the parameters (and globals) with an atom in the `requires`, and in the entry function
     // every global and `static` local of the unit (it holds them from program_start, decision 0041 item 10); `value_keys`: those whose value cells are held.
-    void held_keys(std::set<int>& atom_keys, std::set<int>& value_keys)
+    void held_keys(std::set<int>& atom_keys, std::set<int>& value_keys, const Stmt* loop = nullptr)
     {
         const FnAtoms& fa {atoms_of(*fn_.f)};
         for (int i {0}; i < fa.nreq; ++i)
@@ -23725,6 +23848,11 @@ private:
                 value_keys.insert(lk);
             }
         }
+        // record 0073 item 13: the liveness-only place of the loaded link leaf (an atom key with no value cells)
+        if (const int leaf {leaf_place_key(loop)}; leaf >= 0)
+        {
+            atom_keys.insert(leaf);
+        }
         if (fn_.f == prog_.entry())
         {
             for (const Global& g : prog_.globals())
@@ -23755,7 +23883,7 @@ private:
         const std::string suffix_of_loop {"__" + std::to_string(loop_number)};
         std::set<int> atom_params;
         std::set<int> value_params;
-        held_keys(atom_params, value_params);
+        held_keys(atom_params, value_params, loop);
         (void)fa;
         if (with_atoms != nullptr)
         {
@@ -23826,6 +23954,12 @@ private:
                             break;
                         }
                     }
+                }
+                if (label.empty())
+                {
+                    // record 0073 item 13: the liveness-only place of a link leaf has no site of its own
+                    const auto ll {leaf_label_.find(k)};
+                    label = ll != leaf_label_.end() ? ll->second : std::string();
                 }
             }
             else
@@ -25469,6 +25603,7 @@ private:
         const int loop_number {fn_.nloop++};
         const int saved_loop {cur_loop_};
         cur_loop_ = loop_number;
+        loop_stack_.push_back(&s);
         LoopWrites writes;
         writes_in(&s, writes);
         // record 0070 items 10 and 11: a predicate loop carries the units of its invariant's instances, each a Viper `invariant` line of its own, and nothing else of the heap
@@ -25483,6 +25618,7 @@ private:
                     s.loc,
                     "an instance in a loop invariant over something that is no pointer variable reached lowering (record 0071 item 5: check_program refuses it, M8)");
                 cur_loop_ = saved_loop;
+                loop_stack_.pop_back();
                 return;
             }
         }
@@ -26379,7 +26515,7 @@ private:
             };
             std::set<int> held_atoms;
             std::set<int> value_params;
-            held_keys(held_atoms, value_params);
+            held_keys(held_atoms, value_params, &s);
             // The value cells of the key `k`'s atoms (assigned parameters included), each with its member path: what a parameter place may be one of (decision 0043 item 11).
             auto key_cells = [&](int k)
             {
@@ -27642,6 +27778,7 @@ private:
         active_w_.resize(active_before);
         active_lbs_.resize(lbs_before);
         cur_loop_ = saved_loop;
+        loop_stack_.pop_back();
     }
 
     static void field_reads(const E& e, std::vector<E>& out)
@@ -34277,8 +34414,11 @@ private:
     std::deque<Derived> derived_; // decision 0045: the derived keys (a deque: references to entries stay valid)
     std::map<std::tuple<const Function*, int, std::vector<int>>, int> derived_index_;
     std::map<const Function*, int> derived_count_;
-    std::map<int, int> lb_keys_;                     // a derived key -> its loop-entry snapshot key
-    int cur_loop_ {0};                               // the number of the loop being lowered (the lb snapshots' names)
+    std::map<int, int> lb_keys_;          // a derived key -> its loop-entry snapshot key
+    int cur_loop_ {0};                    // the number of the loop being lowered (the lb snapshots' names)
+    std::vector<const Stmt*> loop_stack_; // record 0073 items 13 and 14: the loops being lowered, the innermost last
+    std::map<int, std::string>
+        leaf_label_; // record 0073 item 13: a leaf place's loop-entry key -> the spelling of its leaf (`s->head`)
     std::map<const Expr*, int> derived_of_atom_;     // an Atom node whose place has steps -> its derived key
     std::map<const Expr*, const Function*> site_fn_; // an Atom node -> the function whose contract holds it
     // the ghost value formals of the `__wf` method being built: (root, member path, post-state) -> the place's type
