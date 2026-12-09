@@ -5225,7 +5225,7 @@ def pointee_link_field(shapes: dict[str, PredShape], pred: str, field: str) -> b
     return field.startswith("v_") and any(is_list_pred(n) and any(e.callee == pred and e.t == field[2:] for e in sh.nested) for n, sh in shapes.items())
 
 
-SEVERAL_LINKS = "a node with several links is not built before M4.5f5 Part A2 (record 0073 item 2)"
+SEVERAL_LINKS = "a getter over a node is not built (record 0073 'Not built': M8)"
 
 
 def sole_nested(sh: PredShape) -> Nested | None:

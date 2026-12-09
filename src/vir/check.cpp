@@ -1353,14 +1353,17 @@ private:
             }
             for (const StructMember& pm : pt.struct_type->members)
             {
-                // record 0073 item 1 as amended in session 3 (the owner: "Refuse both, M8"): a payload structure's members are integers, enumerations, `bool` and non-owning pointers: an array member and a
-                // structure held by value are refused
-                if (pm.type.is_array() || pm.type.is_struct())
+                // record 0073 item 1 as amended in session 3 (the owner: "Refuse both, M8"): a payload structure's members are integers, enumerations, `bool` and non-owning pointers (the kinds `Type` has: an
+                // integer, `bool` and a pointer are admitted; an array member and a structure held by value keep their texts; every other kind is refused)
+                if (pm.type.is_int() || pm.type.is_bool() || pm.type.is_ptr())
                 {
-                    return std::string("a payload whose structure has ") +
-                           (pm.type.is_array() ? "an array member" : "a structure member held by value") + " '" +
-                           pm.name + "' is M8, record 0073 item 1";
+                    continue;
                 }
+                return std::string("a payload whose structure has ") +
+                       (pm.type.is_array()    ? "an array member"
+                        : pm.type.is_struct() ? "a structure member held by value"
+                                              : "a member that is no integer, `bool` or pointer") +
+                       " '" + pm.name + "' is M8, record 0073 item 1";
             }
             return {};
         }

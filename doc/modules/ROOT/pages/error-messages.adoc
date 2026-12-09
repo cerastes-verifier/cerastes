@@ -396,6 +396,35 @@ termination_list_error.c:17: error: termination: the list `n` owns may not get s
 include::example$error-messages/termination_list_fixed.c[tag=source]
 ----
 
+A function in a recursion over a list, a tree or other nodes owned through members takes them as
+its measure when none is written (xref:annotations.adoc#lists-fold-unfold[fold, unfold and
+decreases over a list]), and a call into the recursion that may not be on fewer nodes is reported
+at the call, with a note at the function (at its `CERASTES_DECREASES` when the measure is written):
+"the recursion through this call to `f` may not terminate: the tree `t` owns may not get smaller"
+("the list `t` owns may not get shorter" for a list, "the nodes `t` owns may not get fewer" for
+structures that own each other). A recursive call on a subtree that the function changed, or that
+an earlier call borrowed and gave back, is reported too, though it ends
+(xref:memory.adoc#owning-lists[a listed false alarm]). Here the search calls itself on `t` instead
+of its left subtree:
+
+[source,c]
+----
+include::example$error-messages/termination_tree_error.c[tag=source]
+----
+
+[source,console]
+----
+termination_tree_error.c:27: error: termination: the recursion through this call to `tree_contains` may not terminate: the tree `t` owns may not get smaller
+termination_tree_error.c:16: note: this is the measure of `tree_contains`
+----
+
+*How to fix it.* Call it on the subtree, which cerastes reads once it has opened `t`:
+
+[source,c]
+----
+include::example$error-messages/termination_tree_fixed.c[tag=source]
+----
+
 == noreturn
 
 A function declared not to return (with the attribute `noreturn`, or with `_Noreturn` in C) may return. It is reported at the `return` that may be reached, or at the closing brace.
@@ -728,6 +757,18 @@ right is missing:
   a block the function holds whole or a list it holds ("owning field `+n->next+`
   receives a pointer that is neither the start of a block the function holds nor a
   list it holds").
+* at the hand-over of a tree, or of the nodes of structures that own each other
+  (xref:tutorial/trees.adoc[A tree that owns its subtrees]): the same messages, naming "the
+  tree `t` owns" or "the nodes `f` owns"; where cerastes closes a node whose two links point
+  to the same node, which a tree cannot hold (`tree_two` "returns while `+r->left+` and
+  `+r->right+` point to the same node", and the same at a call, "calls `f` while ...", where a
+  loop begins, where an iteration ends, and at a written `fold`, "folds the tree `n` owns while
+  ..."); and for a node's payload, a record it owns: where cerastes closes the node without the
+  whole record ("calls `f` without owning the whole allocation `+e->rec+` points to: `f` needs
+  the list `e` owns, and cerastes folds one node back on demand", and the same at a `return`
+  and at a loop), or with two payloads of one node that point to the same record ("... while
+  `+e->a+` and `+e->b+` point to the same object"). A payload's cell without a value is
+  `uninitialized` (xref:memory.adoc#owning-lists[A structure that owns more of its own kind]).
 
 A pure function's body may read only what its `requires` reads (`cerastes_reads`, `cerastes_reads_range`): another read is reported at the read, in the function. A call of a pure function needs the place of the call to own what the callee reads: a contract must own or read the callee's range, a loop must hold it, and a `check` must have it; otherwise the call is a `permission` error at the call.
 
@@ -771,6 +812,22 @@ permission_list_error.c:32: error: permission: owning field `n->next` receives a
 ----
 include::example$error-messages/permission_list_fixed.c[tag=source]
 ----
+
+A record that two entries share is owned twice: the first `entries_dispose` takes it with its
+entry, and the second finds it gone. Here `main` moves the record of `a` into `b`:
+
+[source,c]
+----
+include::example$error-messages/permission_payload_shared_error.c[tag=source]
+----
+
+[source,console]
+----
+permission_payload_shared_error.c:62: error: permission: calls `entries_dispose` without owning the whole allocation `b->rec` points to: `entries_dispose` needs the list `b` owns, and cerastes folds one node back on demand
+----
+
+*How to fix it.* Give each entry a record of its own, or set the moved member to a null pointer
+(`+a->rec = NULL;+`) before the record is stored into the other entry.
 
 A local variable exists only until its block ends; a pointer to it is then
 *dangling*, and reading or writing through it is undefined behaviour in C and
@@ -1224,6 +1281,25 @@ leak_list_error.c:26: error: leak: `stack_pop` may return while it still owns a 
 ----
 include::example$error-messages/leak_list_fixed.c[tag=source]
 ----
+
+A tree, or the nodes of structures that own each other, is named the same way: "may return while
+it still owns a tree of `struct tree`{empty}", "... still owns nodes of `struct item`{empty}". A node's
+payload (xref:memory.adoc#owning-lists[a record a node owns]) is part of the node: it is not
+reported apart from it while the node is closed, and once the node is open it is an allocation
+like any other. Here `folder_dispose` frees the folder and forgets its items:
+
+[source,c]
+----
+include::example$error-messages/leak_nodes_error.c[tag=source]
+----
+
+[source,console]
+----
+leak_nodes_error.c:41: error: leak: `folder_dispose` may return while it still owns nodes of `struct item`, which its `ensures` does not hand back
+----
+
+*How to fix it.* Hand the items to their disposer before the folder is freed, as
+`folder_dispose` does in xref:tutorial/trees.adoc[A tree that owns its subtrees].
 
 *An owning local.* A local marked `cerastes::owning` (xref:memory.adoc#owning-locals[Owning locals])
 reports the same mistake where it happens: "owning `p` still holds its block" at

@@ -25906,7 +25906,7 @@ class NestedShapeTests(unittest.TestCase):
         # (the strict reader refuses the body first, so the getter rule never reads its leaves: with it out of the way the getter rule's own branch holds)
         with mock.patch.object(lv, "pred_body_problem", return_value=None):
             problems = self.lint(two, map_text)
-        self.assertTrue(any("has several nested instances: a node with several links is not built before M4.5f5 Part A2" in p for p in problems), problems[:6])
+        self.assertTrue(any("has several nested instances: a getter over a node is not built (record 0073 'Not built': M8)" in p for p in problems), problems[:6])
 
 
 class TreeNodeTests(unittest.TestCase):
@@ -27607,10 +27607,10 @@ class PayloadTests(unittest.TestCase):
                 return [c for i, c in enumerate(cl) if i != hits[-1]]
             return edit
         for what, edit, frag in (
-                ("no value permission of a cell", drop("acc(loc(member(R, 1), 0).v_int)"), "payload clause"),
-                ("no flag permission of a cell", drop("acc(loc(member(R, 0), 0).d_int)"), "payload clause"),
-                ("no flag of a cell", drop("loc(member(R, 1), 0).d_int"), "payload clause"),
-                ("no length fact of a member", drop("len(member(R, 1)) == 1"), "payload clause")):
+                ("no value permission of a cell", drop("acc(loc(member(R, 1), 0).v_int)"), "the leaves with their `d` line are not the leaves with their `v` permission"),
+                ("no flag permission of a cell", drop("acc(loc(member(R, 0), 0).d_int)"), "the leaves with their `d` line are not the leaves with their `v` permission"),
+                ("no flag of a cell", drop("loc(member(R, 1), 0).d_int"), "the leaves with their `flag` line are not the leaves with their `v` permission"),
+                ("no length fact of a member", drop("len(member(R, 1)) == 1"), "the `len(member(p, k)) == 1` facts are for the members ['0'], the leaves are of the members ['0', '1']")):
             with self.subTest(what):
                 self.refused("payload_entry.vpr", edit, frag)
 
@@ -27632,7 +27632,7 @@ class PayloadTests(unittest.TestCase):
 
         def one(cl, r):
             return [c for c in cl if f"member({r}, 1)" not in c]
-        for what, edit, frag in (("three members in the clause", three, "payload clause"), ("one member fewer", one, "states the lengths of 2 members of its pointee")):
+        for what, edit, frag in (("three members in the clause", three, "the `len(member(p, k)) == 1` facts are for the members ['0', '1', '2'], the leaves are of the members ['0', '1']"), ("one member fewer", one, "states the lengths of 2 members of its pointee")):
             with self.subTest(what):
                 self.refused("payload_entry.vpr", edit, frag)
 
@@ -27762,7 +27762,14 @@ class PayloadTests(unittest.TestCase):
         got = self.at_line(probs, folder)
         self.assertEqual(len(got), 1, got)
         self.assertIn(self.LINK_AS_PAYLOAD, got[0])
-        self.assertEqual(len(self.at_line(probs, item)), 1, self.at_line(probs, item))
+        self.assertIn("the field type `ptr_struct_1_item` of the link to `PL_item__1`", got[0])
+        # the item's own line: its unit over the same field type is read first (the unit side of the table), so the message is the link-as-payload one and names the item's own link; the payload-side message
+        # (`PAYLOAD_AS_LINK`) is reached only where the entry's predicate has no unit over a payload type, which the synthetic table twin below pins
+        here = self.at_line(probs, item)
+        self.assertEqual(len(here), 1, here)
+        self.assertIn(self.LINK_AS_PAYLOAD, here[0])
+        self.assertIn("the field type `ptr_struct_1_item` of the link to `PL_item__1`", here[0])
+        self.assertNotIn(self.PAYLOAD_AS_LINK, here[0])
 
     def test_the_table_of_link_types_and_payload_types_is_read_file_wide(self):
         # the shapes of two node predicates: `PL_b` links to itself over `ptr_struct_1_b`; `PL_a` links to itself over `ptr_struct_0_a` and holds a payload over the type of `PL_b`'s link (and the reverse)

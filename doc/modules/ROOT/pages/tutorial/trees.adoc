@@ -1,0 +1,233 @@
+= A tree that owns its subtrees
+
+The stack of the previous chapter had one owning member per node. A binary search tree has
+two: each node owns its left subtree and its right subtree. cerastes reads it the same way.
+`CERASTES_OWNING` goes on both members, the contracts name the tree a pointer owns, and
+nothing else is written: cerastes opens a node where the program dereferences it and closes it
+back where the tree is handed over. A tree is walked by recursion, and the recursion's measure
+is the tree itself, so that is not written either. This chapter writes a whole binary search
+tree, shows what three mistakes report, and ends with structures that own each other and a
+node that owns a record. xref:memory.adoc#owning-lists[A structure that owns more of its own
+kind] has the rules in full.
+
+== The tree
+
+[source,c]
+----
+include::example$tutorial/trees_bst.c[tag=struct]
+----
+
+A structure whose owning members lead back to the structure itself is a _node_: a list node
+has one such member, a tree node two or more. In a contract or a loop invariant, `t == NULL ||
+cerastes_owns_block(t)`, written exactly so, names _the tree `t` owns_: nothing when `t` is
+null, and otherwise the node `t` points to, whole, with the trees its `left` and its `right`
+own. Each subtree is owned by exactly one node, so the tree has no shared parts and no cycles.
+
+== Inserting
+
+[source,c]
+----
+include::example$tutorial/trees_bst.c[tag=insert]
+----
+
+`tree_insert` takes the tree `t` owns and gives back the tree its result owns, which is never
+null (the `r != NULL` beside it). An empty tree becomes one new node, and cerastes closes that
+node at `return n;`: it needs the whole node, a value in each member, and a tree for each link,
+here two empty ones. Otherwise the `if` that reads `+t->value+` makes cerastes open `t`, and
+the function holds the node's members and its two subtrees.
+
+`+t->left = tree_insert(t->left, v);+` hands the left subtree to the recursive call and stores
+the tree it gets back: cerastes reads `+t->left+` into a local of its own before the call and
+stores the result after it. At `return t;` cerastes closes `t` again. Both subtrees are held, and
+they are two different trees: a node whose two members point to the same subtree is not a tree,
+and closing it is an error (below).
+
+The recursion needs a measure, and `tree_insert` has one without writing it: a function in a
+recursion whose `requires` holds exactly one tree, written over a parameter as above, takes that
+tree as its measure. Every recursive call must then be on a smaller tree. `+t->left+` is one,
+once cerastes has opened `t`.
+
+== Searching and disposing
+
+[source,c]
+----
+include::example$tutorial/trees_bst.c[tag=contains]
+----
+
+`tree_contains` borrows the tree: its `ensures` gives the caller the same tree back. Each
+recursive call lends a subtree and gets it back, and each `return` closes `t` again. The calls
+are written with locals here; `+tree_contains(t->left, v)+` works as well.
+
+[source,c]
+----
+include::example$tutorial/trees_bst.c[tag=dispose]
+----
+
+`tree_dispose` has a `requires` and no `ensures`: it takes the tree and keeps it. It hands each
+subtree to itself and frees the node.
+
+[source,c]
+----
+include::example$tutorial/trees_bst.c[tag=main]
+----
+
+`main` starts from an empty tree, and every call hands the tree on: the result of each
+`tree_insert` is the tree the next call needs. Nothing is left when `main` returns.
+
+[source,console]
+----
+trees_bst.c: verified (4 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+== Three mistakes
+
+A disposer that forgets the right subtree still owns it when it ends. The leak is reported at
+the function's closing brace:
+
+[source,c]
+----
+include::example$tutorial/trees_dispose_leak_error.c[tag=source]
+----
+
+[source,console]
+----
+trees_dispose_leak_error.c:23: error: leak: `tree_dispose` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+----
+
+A recursive call on `t` itself, instead of on a subtree, is a recursion whose tree does not
+get smaller. `tree_spin` clears the value of the node and calls itself on the same tree; the
+call is reported, with a note at the function, whose measure is implied:
+
+[source,c]
+----
+include::example$tutorial/trees_dispose_no_descend_error.c[tag=source]
+----
+
+[source,console]
+----
+trees_dispose_no_descend_error.c:21: error: termination: the recursion through this call to `tree_spin` may not terminate: the tree `t` owns may not get smaller
+trees_dispose_no_descend_error.c:16: note: this is the measure of `tree_spin`
+----
+
+A node whose two members point to the same subtree is not a tree. `tree_two` hangs the tree
+`a` under both members of a new node, and cerastes cannot close that node at the `return`, where
+the message names it by the result `r` of the `ensures`:
+
+[source,c]
+----
+include::example$tutorial/trees_shared_error.c[tag=source]
+----
+
+[source,console]
+----
+trees_shared_error.c:27: error: permission: `tree_two` returns while `r->left` and `r->right` point to the same node
+----
+
+== Structures that own each other
+
+A node need not point to its own type. A folder owns a list of items, and an item may own a
+folder in turn:
+
+[source,c]
+----
+include::example$tutorial/trees_folders.c[tag=struct]
+----
+
+The owning members lead from `folder` to `item` and back, so both structures are nodes.
+`f == NULL || cerastes_owns_block(f)` names _the nodes `f` owns_, and everything above holds
+for them. `cerastes_owns_block(f)`, written alone over a parameter, gives the folder, whole,
+and the nodes its `items` owns:
+
+[source,c]
+----
+include::example$tutorial/trees_folders.c[tag=add]
+----
+
+cerastes closes one node back where nodes are handed over, not two. `folder_wrap` makes a
+folder and an item and returns with both open, so it closes the item itself, with
+`CERASTES_FOLD(cerastes_owns_block(i))`, and cerastes closes `f`:
+
+[source,c]
+----
+include::example$tutorial/trees_folders.c[tag=wrap]
+----
+
+The two disposers call each other. They form one recursion, and each takes the nodes its
+`requires` holds as its measure: a folder's items are fewer nodes than the folder, and an
+item's folder and the items after it are fewer than the item.
+
+[source,c]
+----
+include::example$tutorial/trees_folders.c[tag=dispose]
+----
+
+[source,console]
+----
+trees_folders.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+== A node that owns a record
+
+A node may also own one object that is not a node: its _payload_. Here each entry of a list
+owns a record, and a shelf owns a list of entries:
+
+[source,c]
+----
+include::example$tutorial/trees_records.c[tag=struct]
+----
+
+The record comes with its entry: whoever holds the entry holds the record too, the whole
+allocation. `entry_push` closes the new entry at its `return`, and closing it needs a value in
+each member of the record:
+
+[source,c]
+----
+include::example$tutorial/trees_records.c[tag=push]
+----
+
+A loop over the entries frees the record with its entry, and the invariant that holds the
+list is the loop's measure:
+
+[source,c]
+----
+include::example$tutorial/trees_records.c[tag=dispose]
+----
+
+A shelf's `entries` owns a list of another structure, and the shelves' loop hands each list to
+its disposer:
+
+[source,c]
+----
+include::example$tutorial/trees_records.c[tag=shelf]
+----
+
+[source,console]
+----
+trees_records.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+A loop that frees each entry but not its record still owns the record when the iteration
+ends:
+
+[source,c]
+----
+include::example$tutorial/trees_records_leak_error.c[tag=source]
+----
+
+[source,console]
+----
+trees_records_leak_error.c:28: error: leak: an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+----
+
+== What is next
+
+A walk that keeps its tree or its list in a loop (a count, a search that does not hand the
+nodes on) needs a list segment, which a later version adds; a recursion keeps its tree, as
+`tree_contains` does. A node with a payload is handed over closed, not under
+`cerastes_owns_block` of the node itself, and a payload is one integer or one structure of
+integers, enumerations, `bool` and pointers that own nothing: a string (a counted block of
+characters) comes with the strings of a later version. A structure variable or a named object
+that holds nodes, and a getter over them, are not supported yet. xref:memory.adoc#owning-lists[A structure that owns more of
+its own kind] lists each of these with its rule, and
+xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a list] the written
+forms of `fold`, `unfold` and the measure.

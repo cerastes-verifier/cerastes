@@ -373,6 +373,32 @@ void define_part_p_cases()
            k.require_map("permission", "calls `h` without owning the whole allocation `e->rec` points to: ");
            k.require_map("permission", "calls `h` without owning the whole allocation `e` points to: ");
        });
+    // Audit P note 6 (session 4): the rows of a payload at a predicate loop's ENTRY and BACK EDGE are pinned as text, the whole allocation they name being the payload `d->rec` (tests/memory/negative/own_payload_loop_*_record_freed.c
+    // pin the tag and the line only).  A counting loop whose invariant holds the instance over `d` (a copy of the parameter), as `listpb_list_instance_in_a_loop_invariant` does for a node with no payload
+    lc("partp_loop_rows_name_the_payload",
+       "a counting loop whose invariant holds the instance over `d`: the entry rows and the back-edge rows for the payload read \"... without owning the whole allocation `d->rec` points to: the loop's invariant needs the list `d` owns, and cerastes folds one node back on demand\"",
+       [=](Kit& k)
+       {
+           const PayNode n {pay_node(k, {{"rec", k.st(pay_record(k))}})};
+           Function* f {k.fn("f", k.vd, {{"e", n.SP}})};
+           k.req(f, pay_inst(k, n, k.F(f, 0), "e"));
+           k.req(f, k.ne(k.F(f, 0), k.nul(n.SP)));
+           k.ens(f, pay_inst(k, n, k.F(f, 0), "e"));
+           Var* i {k.local(f, "i", k.i32)};
+           Var* d {k.local(f, "d", n.SP)};
+           f->body = k.blk(
+               {k.decl(i, k.num(k.i32, "0")), k.decl(d, k.pn(f->param_var(0))),
+                k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
+                      {k.cl(k.land(pay_inst(k, n, k.pn(d), "d"), k.le(k.v(i), k.num(k.i32, "3"))))},
+                      {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
+           k.done(f);
+           k.require_map(
+               "permission",
+               "this loop begins without owning the whole allocation `d->rec` points to: the loop's invariant needs the list `d` owns, and cerastes folds one node back on demand");
+           k.require_map(
+               "permission",
+               "an iteration of this loop ends without owning the whole allocation `d->rec` points to: the loop's invariant needs the list `d` owns, and cerastes folds one node back on demand");
+       });
     // item 12: a payload adds no leak row; the rows of a function that returns an entry are the two of any node
     lc("partp_leak_rows_with_a_payload",
        "the end of entry_new: exactly the token row `forperm t [t.tok] :: false` and the node's `forperm x [PL_entry(x)] :: x == null || x == res`; no row of its own for the payload",
@@ -463,7 +489,7 @@ void define_part_p_cases()
            k.prog.add_member(R, "in", k.st(I), k.at());
            pay_node(k, {{"rec", k.st(R)}});
        });
-    // the payload of a node under a written permission atom (`owns(e->rec)`): M4.8 backstop (the reader refuses it first)
+    // the payload of a node under a written permission atom (`owns(e->rec)`): M8 backstop (check_program's refusal; the reader refuses it first)
     rc("partp_owns_atom_over_a_payload_refused", "a permission atom over the payload 'rec' of a node",
        [=](Kit& k)
        {

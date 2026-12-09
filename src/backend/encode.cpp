@@ -622,7 +622,7 @@ private:
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
             r.name +=
-                " (a structure by value that holds a list or a tree, a structure owned through its own `owning` members: M8, record 0071 item 3)";
+                " (a structure by value that holds a list, a tree or other nodes, a structure owned through its own `owning` members: M8, record 0071 item 3)";
         }
         else if (r.ok && value_depth_closed(r.t))
         {
@@ -748,7 +748,7 @@ private:
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
             r.name +=
-                " (a global or `static` local that holds a list or a tree, a structure owned through its own `owning` members: M8, record 0071 item 3)";
+                " (a global or `static` local that holds a list, a tree or other nodes, a structure owned through its own `owning` members: M8, record 0071 item 3)";
         }
         if (!r.ok && r.diag == Diag::unsupported_type)
         {
@@ -1842,8 +1842,6 @@ private:
         return contract_element_finish(e, index, b, name, false, form, pointer_first, as_value);
     }
 
-    // Whether a place of a contract passes through the address of an element (`p[e].x`, `p[e].q->x`): the nodes from the place down to its root are members, loads and
-    // fields, and an `ElemAddr` among them is such an element (decision 0064 item 7: an atom's place is never one; only a read is).
     // The payload member of a node that the place `x` is, or is reached through (record 0073 item 1): a `MemberAddr` of a pointer to a node whose member is an owning member that is
     // no link, anywhere along the chain of the place.  Null for every other place (a holder's owning member, a link, a scalar).
     static const vir::StructMember* place_through_payload(const Expr* x)
@@ -1867,6 +1865,8 @@ private:
         }
         return nullptr;
     }
+    // Whether a place of a contract passes through the address of an element (`p[e].x`, `p[e].q->x`): the nodes from the place down to its root are members, loads and
+    // fields, and an `ElemAddr` among them is such an element (decision 0064 item 7: an atom's place is never one; only a read is).
     static bool place_through_element(const Expr* x)
     {
         for (int guard {0}; x != nullptr && guard < 64; ++guard)
@@ -5790,7 +5790,7 @@ private:
                         reject(
                             Diag::unsupported_annotation, ns[0U]->position,
                             "\"" + an + "\" on parameter " + pname +
-                                " (a pointer to a structure that holds a list or a tree, a structure owned through its own `owning` members: M8, record 0071 item 3)");
+                                " (a pointer to a structure that holds a list, a tree or other nodes, a structure owned through its own `owning` members: M8, record 0071 item 3)");
                         reported_types->insert(k);
                         bad = true;
                     }
@@ -6604,7 +6604,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, a->position,
                     marker(a) +
-                        " on a function that returns a pointer to a structure that holds a list or a tree, a structure owned through its own `owning` members (M8, record 0071 item 3)");
+                        " on a function that returns a pointer to a structure that holds a list, a tree or other nodes, a structure owned through its own `owning` members (M8, record 0071 item 3)");
                 return;
             }
             if (pointer_to_aggregate_array_struct(return_type(r)))
@@ -7746,7 +7746,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, pos_of(src->atom),
-                    "a marked `cerastes_owns_block` site (`ref_to_uninit` or `must_init`) over a structure that holds a list or a tree (M8, record 0071 item 4: a list or a tree is covered only by an unguarded plain site, and a marker or `restrict` on a pointer of such a contract is refused)");
+                    "a marked `cerastes_owns_block` site (`ref_to_uninit` or `must_init`) over a structure that holds a list, a tree or other nodes (M8, record 0071 item 4: a list, a tree or other nodes are covered only by an unguarded plain site, and a marker or `restrict` on a pointer of such a contract is refused)");
             }
             return;
         }
@@ -7808,7 +7808,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, pos,
                     "the block of `" + cv.member +
-                        "` is a `ref_to_uninit` owning member that points to a structure that holds a list or a tree (M8, record 0071 item 4)");
+                        "` is a `ref_to_uninit` owning member that points to a structure that holds a list, a tree or other nodes (M8, record 0071 item 4)");
                 return;
             }
             cv.list = cv.marked ? nullptr : list_node_of(cv.ptype);
@@ -7820,7 +7820,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, pos,
                     "the block of `" + cv.member +
-                        "` is closed over a structure that holds a list or a tree (a list or a tree below the first owning member: M8, record 0071 item 4)");
+                        "` is closed over a structure that holds a list, a tree or other nodes (a list, a tree or other nodes below the first owning member: M8, record 0071 item 4)");
                 return;
             }
         }
@@ -7838,7 +7838,7 @@ private:
             else if (src->atom->vlibc_block)
             {
                 why =
-                    "the atom is `cerastes_owns_vlibc_block`, not a plain `cerastes_owns_block` site (a list or a tree is held only through the plain spelling)";
+                    "the atom is `cerastes_owns_vlibc_block`, not a plain `cerastes_owns_block` site (a list, a tree or other nodes are held only through the plain spelling)";
             }
             else if (!src->guards.empty())
             {
@@ -7864,7 +7864,7 @@ private:
                 {
                     if (cv.list != nullptr && cv.depth != 1U)
                     {
-                        why = "the list or tree is in a by-value member (`" + cv.member + "`)";
+                        why = "the nodes are in a by-value member (`" + cv.member + "`)";
                     }
                 }
             }
@@ -7872,15 +7872,15 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, pos,
-                    "a block site over a structure that holds a list or a tree in a loop invariant: a written site of an invariant is not built; write `v == NULL || cerastes_owns_block(v)` over the pointer variable to the list or tree node (M8, record 0071 items 4 and 5)");
+                    "a block site over a structure that holds a list, a tree or other nodes in a loop invariant: a written site of an invariant is not built; write `v == NULL || cerastes_owns_block(v)` over the pointer variable to the node (M8, record 0071 items 4 and 5)");
                 return;
             }
             if (!why.empty())
             {
                 reject(
                     Diag::unsupported_annotation, pos,
-                    "an atom over a structure that holds a list or a tree is refused: " + why +
-                        " (M8, record 0071 item 4: a list or a tree is covered only by an unguarded plain `cerastes_owns_block` site over a parameter or the result, in the contract of a function with a body)");
+                    "an atom over a structure that holds a list, a tree or other nodes is refused: " + why +
+                        " (M8, record 0071 item 4: a list, a tree or other nodes are covered only by an unguarded plain `cerastes_owns_block` site over a parameter or the result, in the contract of a function with a body)");
                 return;
             }
         }
@@ -7929,7 +7929,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_annotation, pos,
-                        "a `cerastes_owns_block` site over a structure that holds a list or a tree whose leaf has no place a permission can be given on (M8, record 0071 item 4)");
+                        "a `cerastes_owns_block` site over a structure that holds a list, a tree or other nodes whose leaf has no place a permission can be given on (M8, record 0071 item 4)");
                 }
                 return;
             }
@@ -7945,10 +7945,11 @@ private:
             }
             if (written != nullptr && cv.list != nullptr)
             {
-                reject(Diag::unsupported_annotation, pos_of(written->atom),
-                       "a block site on the owning field `" + field + "` beside `" + source +
-                           "`, which already includes the list or tree `" + field +
-                           "` owns (a block site written on a list or a tree is not built: M8, record 0071 item 4)");
+                reject(
+                    Diag::unsupported_annotation, pos_of(written->atom),
+                    "a block site on the owning field `" + field + "` beside `" + source +
+                        "`, which already includes the nodes `" + field +
+                        "` owns (a block site written on a list, a tree or other nodes is not built: M8, record 0071 item 4)");
                 return;
             }
             if (written != nullptr && lists)
@@ -7957,7 +7958,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, pos_of(written->atom),
                     "a block site on the owning field `" + field + "` beside `" + source +
-                        "`, which also covers a list or a tree: merging a written clause with the closure of a structure that holds a list or a tree is not built (M4.8, record 0071 item 4)");
+                        "`, which also covers a list, a tree or other nodes: merging a written clause with the closure of a structure that holds a list, a tree or other nodes is not built (M4.8, record 0071 item 4)");
                 return;
             }
             if (lists && cv.list == nullptr)
@@ -7977,7 +7978,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, pos,
                     "`" + source + "` covers the owning field `" + field +
-                        "`, which is not a list or a tree, beside a list or a tree: the closure would hold a block atom beside the instance of the node (merging them is not built: M4.8, record 0071 item 4)");
+                        "`, which points to no node, beside a link to a node: the closure would hold a block atom beside the instance of the node (merging them is not built: M4.8, record 0071 item 4)");
                 return;
             }
             if (written != nullptr)
@@ -8125,7 +8126,7 @@ private:
             {
                 reject_loc(
                     Diag::unsupported_annotation, st.atom->loc,
-                    "a permission atom (`owns`, `reads`, `live` or a range) beside a list or a tree that a `cerastes_owns_block` site owns in one contract (the unit of the node holds the liveness cell: M8, record 0071 item 4)");
+                    "a permission atom (`owns`, `reads`, `live` or a range) beside a list, a tree or other nodes that a `cerastes_owns_block` site owns in one contract (the unit of the node holds the liveness cell: M8, record 0071 item 4)");
             }
             for (const vir::InstanceSite& st : vir::contract_instances(*f))
             {
@@ -8134,7 +8135,7 @@ private:
                 {
                     reject_loc(
                         Diag::unsupported_annotation, st.instance->loc,
-                        "an instance of a predicate beside a list or a tree that a `cerastes_owns_block` site owns in one contract (M8, record 0071 item 4: a user's instance stays beside no other atom)");
+                        "an instance of a predicate beside a list, a tree or other nodes that a `cerastes_owns_block` site owns in one contract (M8, record 0071 item 4: a user's instance stays beside no other atom)");
                 }
             }
         }
@@ -8534,7 +8535,7 @@ private:
     // `e`, a clause of `r`'s contract (`k`: `requires` or `ensures`), with each top-level `&&` conjunct that is such a site over a list node replaced by the list instance
     // over the parameter; null after a report.  Positive identification: the conjunct is the whole spelling; it is admitted only in the contract of a function with a body
     // (a `pure` function keeps the atom rules, which refuse it), with no marker, never under `old` (an `old(...)` node is no conjunct of this shape, and the clause is read
-    // with `old_depth` zero), over a parameter that no other instance of the list names; over the result it is M4.5f5.
+    // with `old_depth` zero), over a parameter or, in an `ensures`, the result (record 0073 item 5) that no other instance of the list names.
     const Expr* convert_list_sites(const Expr* e, Annot k, a_routine_ptr r, vir::Function* f,
                                    const a_source_position& at)
     {
@@ -8568,7 +8569,7 @@ private:
                 Diag::unsupported_annotation, at,
                 "`" + (v->c_text.empty() ? std::string("p") : v->c_text) + " == NULL || cerastes_owns_vlibc_block(" +
                     (v->c_text.empty() ? std::string("p") : v->c_text) + ")` over a " + node_phrase_of(v->type) +
-                    " is refused: a list or a tree is held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
+                    " is refused: a list, a tree or other nodes are held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
             return nullptr;
         }
         // record 0073 item 5: the result in an `ensures`, keyed apart from every parameter (-1: `Builder::result` leaves `index` at 0)
@@ -8579,7 +8580,7 @@ private:
         if (verified_body(r) == nullptr || f->pure)
         {
             return refuse(
-                "the function has no body in a verified file of this unit, or is `pure` (a getter over a list or a tree: M8)");
+                "the function has no body in a verified file of this unit, or is `pure` (a getter over a list, a tree or other nodes: M8)");
         }
         if (contract_has_marker(r, *f))
         {
@@ -8593,7 +8594,7 @@ private:
         if (!cx_.instance_args[cx_.instance_list].insert(v->kind == Expr::Kind::Result ? -1 : v->index).second)
         {
             return refuse(
-                "another instance of the same list or tree names this pointer (the liveness cell would be held twice: M8, a fraction of an instance)");
+                "another instance over the same nodes names this pointer (the liveness cell would be held twice: M8, a fraction of an instance)");
         }
         if (!cx_.instance_seen)
         {
@@ -8677,7 +8678,7 @@ private:
             reject(
                 Diag::unsupported_annotation, at,
                 "`" + name + " == NULL || cerastes_owns_vlibc_block(" + name + ")` over a " + node_phrase_of(v->type) +
-                    " in a loop invariant is refused: a list or a tree is held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
+                    " in a loop invariant is refused: a list, a tree or other nodes are held only through the plain `cerastes_owns_block` spelling, not vlibc's block (M8, record 0071 item 5)");
             return nullptr;
         }
         if (const std::string why {list_loop_site_problem(v)}; !why.empty())
@@ -9091,7 +9092,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, at,
-                "a block site in a loop's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer variable to a list or tree node (a measure holds no permission atom, record 0054 item 4, decision 0038 item 10; record 0071 item 10)");
+                "a block site in a loop's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer variable to a node (a measure holds no permission atom, record 0054 item 4, decision 0038 item 10; record 0071 item 10)");
             return nullptr;
         }
         const std::string name {v->c_text.empty() ? std::string("p") : v->c_text};
@@ -9107,7 +9108,7 @@ private:
     }
 
     // Record 0073 item 10 (Part B): the instance that a function's written measure `x` (read with its atom allowed) is: `v == NULL || cerastes_owns_block(v)`, the clause as a whole, `v` a parameter
-    // (a `Formal`: never the result) of a pointer type to a list or tree node, in a function with a body that is not `pure`, with no marked pointer, not under `old`.  The unit `P(v)` is the clause
+    // (a `Formal`: never the result) of a pointer type to a node, in a function with a body that is not `pure`, with no marked pointer, not under `old`.  The unit `P(v)` is the clause
     // `check.cpp` and the lowering read (the API note's shape: a bare `Formal`, its spelling as `c_text`).  Whether the `requires` holds that instance, and whether the function is in a recursion
     // cycle, are judged once every clause and every body is read (`settle_instance_measures`).  Null after a report (`unsupported_annotation` at the clause, home M8).
     const Expr* function_measure_instance(const Expr* x, const a_source_position& at, const SrcLoc& where)
@@ -9127,7 +9128,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, at,
-                "a block site in a function's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a list or tree node (the plain `cerastes_owns_block` spelling, not vlibc's; a measure holds no permission atom, decision 0038 item 10; M8, record 0073 item 10)");
+                "a block site in a function's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a node (the plain `cerastes_owns_block` spelling, not vlibc's; a measure holds no permission atom, decision 0038 item 10; M8, record 0073 item 10)");
             return nullptr;
         }
         if (cx_.routine == nullptr || verified_body(cx_.routine) == nullptr || cx_.fn == nullptr || cx_.fn->pure)
@@ -10460,7 +10461,7 @@ private:
         if (!cx_.instance_args[cx_.instance_list].insert(key).second)
         {
             return refuse(
-                "over a pointer that another instance of the same list or tree names (the liveness cell would be held twice: M8, a fraction of an instance)");
+                "over a pointer that another instance over the same nodes names (the liveness cell would be held twice: M8, a fraction of an instance)");
         }
         if (!cx_.instance_seen)
         {
@@ -18551,11 +18552,11 @@ private:
             if (const vir::StructMember* pm {place_through_payload(addr)}; pm != nullptr)
             {
                 // record 0073 "Not built" (Audit P, issue 5): decision 0055 item 3's closure reaches the cell of a node's payload member and the block it points to, and no program needs
-                // an atom there; a holder's non-node owning member (`owns(s->spare)`) is not this
+                // an `owns` or `reads` there (`owns_block` and `live` of the member stay accepted); a holder's non-node owning member (`owns(s->spare)`) is not this
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "\"" + name + "\" of the payload `" + pm->name +
-                        "` of a node, or of a place reached through it (M8, record 0073 item 1: a payload is held by its node's predicate and the node is handed over folded; no atom names it)");
+                        "` of a node, or of a place reached through it (M8, record 0073 item 1: a payload is held by its node's predicate and the node is handed over folded; `cerastes_owns` and `cerastes_reads` do not name it)");
                 return nullptr;
             }
             if (place_through_element(addr))
@@ -19084,7 +19085,7 @@ private:
             reject(
                 Diag::unsupported_annotation, e->position,
                 "\"" + name + "\" of the payload `" + pm->name +
-                    "` of a node, or of a place reached through it (M8, record 0073 item 1: a payload is held by its node's predicate and the node is handed over folded; no atom names it)");
+                    "` of a node, or of a place reached through it (M8, record 0073 item 1: a payload is held by its node's predicate and the node is handed over folded; `cerastes_owns` and `cerastes_reads` do not name it)");
             return nullptr;
         }
         std::vector<int> steps;
@@ -22317,7 +22318,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, at,
                     "\"" + an + "\" on `" + name +
-                        "` (a pointer to a structure that holds a list or a tree, a structure owned through its own `owning` members: M8, record 0071 item 3)");
+                        "` (a pointer to a structure that holds a list, a tree or other nodes, a structure owned through its own `owning` members: M8, record 0071 item 3)");
                 r.skip = r.bad = true;
                 continue;
             }
@@ -22883,7 +22884,7 @@ private:
             reject(
                 Diag::unsupported_expression, n->position,
                 "a copy of an object of the type " + vt.name +
-                    ", which holds a list or a tree (a struct value, a compound literal or a temporary of a structure owned through its own `owning` members: M8, record 0071 item 3)");
+                    ", which holds a list, a tree or other nodes (a struct value, a compound literal or a temporary of a structure owned through its own `owning` members: M8, record 0071 item 3)");
             return false;
         }
         *out = vt.t;
@@ -26797,7 +26798,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_annotation, e->position,
-                        "a block site over a node in a function's `decreases` other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a list or tree node (a function's measure over a node: M8, record 0073 item 10)");
+                        "a block site over a node in a function's `decreases` other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a node (a function's measure over a node: M8, record 0073 item 10)");
                     return nullptr;
                 }
             }
@@ -27773,7 +27774,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, cx_.list_measures.front().at,
-                "a measure over a list or a tree beside another component of a loop's `decreases` (such a measure is alone: M8, record 0071 item 10)");
+                "a measure over a list, a tree or other nodes beside another component of a loop's `decreases` (such a measure is alone: M8, record 0071 item 10)");
             ok = false;
         }
         if (!has_decreases && require_measure)
@@ -27875,7 +27876,7 @@ private:
         {
             reject_at(
                 Diag::unsupported_statement, at,
-                "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold` (one cerastes inserted before a dereference of a list or tree node, or a call whose contract holds a list or tree instance, included), " +
+                "a loop whose invariant holds an instance of a predicate, or that holds a `fold` or an `unfold` (one cerastes inserted before a dereference of a node, or a call whose contract holds a node instance, included), " +
                     why + " (record 0070 item 11: M8)");
             return false;
         };
@@ -27888,7 +27889,7 @@ private:
         if (!requires_atoms_stay_in_frame(*cx_.fn))
         {
             return refuse(
-                "in a function whose `requires` holds a permission atom or a block atom other than the plain site of a pointer parameter whose closure holds nothing but list or tree instances (the loop would carry a parameter's place or range beside the instances: M8, record 0071 item 11)");
+                "in a function whose `requires` holds a permission atom or a block atom other than the plain site of a pointer parameter whose closure holds nothing but node instances (the loop would carry a parameter's place or range beside the instances: M8, record 0071 item 11)");
         }
         for (const vir::Clause& c : loop->invariants)
         {
@@ -28118,7 +28119,7 @@ private:
                 reject(
                     Diag::unsupported_declaration, at,
                     "a local of the type " + vt.name +
-                        ", which holds a list or a tree (a structure owned through its own `owning` members): a named object that holds a list or a tree is M8 (record 0071 item 3)");
+                        ", which holds a list, a tree or other nodes (a structure owned through its own `owning` members): a named object that holds a list, a tree or other nodes is M8 (record 0071 item 3)");
                 cx_.rejected_vars.insert(v);
                 continue;
             }
@@ -29395,7 +29396,7 @@ private:
             reject(
                 Diag::unsupported_expression, at,
                 "a copy of an object of the type " + dest->type.pointee->str() +
-                    ", which holds a list or a tree (a structure owned through its own `owning` members): M8, record 0071 item 3");
+                    ", which holds a list, a tree or other nodes (a structure owned through its own `owning` members): M8, record 0071 item 3");
             return;
         }
         if (value_depth_closed(*src->type.pointee))
@@ -36281,7 +36282,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 const a_source_position at {own[0U]->position};
                 std::string why;
-                const char* home {"M4.5f5"};
+                const char* home {"M8"};
                 const bool link {edg_node(pu)};
                 if (!link && owning_reaches(pu, t, f, seen))
                 {
@@ -36355,7 +36356,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 refuse_ref(
                     ref[0U]->position,
-                    "an `owning` member that points to a structure that holds a list or a tree: a marked leaf is covered by its own clause, which closes nothing below it, so it would leave the list or tree without its instance; M8, record 0071 item 4");
+                    "an `owning` member that points to a structure that holds a list, a tree or other nodes: a marked leaf is covered by its own clause, which closes nothing below it, so it would leave the nodes without their instance; M8, record 0071 item 4");
                 continue;
             }
         }
@@ -36653,7 +36654,7 @@ void Encoder::finish_struct_chain()
                                                  "` is a node (record 0073 item 3)");
         }
         // record 0073 item 2 (Part P): the payloads of a node's predicate are exactly its owning members that are not links, in member order (a payload the reader dropped would be a block
-        // nothing owns), each of an integer type or a structure that is not a node and has no owning or marked member
+        // nothing owns), each of an integer type or a structure that is not a node, has no owning or marked member, and whose every member is an integer, a `bool` or a pointer
         if (const auto pred {list_preds_.find(st)}; pred != list_preds_.end())
         {
             std::vector<int> expected;
@@ -36679,7 +36680,7 @@ void Encoder::finish_struct_chain()
                                       m.type.pointee->struct_type->members.end(),
                                       [](const vir::StructMember& x)
                                       {
-                                          return !x.type.is_array() && !x.type.is_struct();
+                                          return x.type.is_int() || x.type.is_bool() || x.type.is_ptr();
                                       })));
             }
             if (!agree)

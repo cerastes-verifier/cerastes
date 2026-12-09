@@ -292,8 +292,11 @@ not be negative, and the later ones may be anything. A function that is not in
 a recursion cycle needs no measure. A loop whose invariant holds one list or tree owned
 through a member (or the nodes of structures that own each other) takes it as its
 measure, and so does a function in a recursion cycle whose `requires` holds exactly one,
-over a parameter
-(xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a list]). Any
+written `p == NULL || cerastes_owns_block(p)` over a parameter `p`: a recursion over a tree
+needs no measure written, since every recursive call must be on a smaller tree, a subtree of the
+one the function was given, and one that is not is reported as `termination` at the call
+(xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a list],
+xref:tutorial/trees.adoc[A tree that owns its subtrees]). Any
 other loop, or a function in a cycle (direct
 recursion, or mutual recursion through other functions of the file), without
 one is rejected, because a program whose termination is not shown cannot be

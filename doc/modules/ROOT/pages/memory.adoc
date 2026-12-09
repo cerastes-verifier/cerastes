@@ -2621,19 +2621,43 @@ with a value in each of its cells, or a null payload, and two payloads of one no
 point to the same object. Freeing the node without its payload is a
 xref:error-messages.adoc#_leak[`leak`], as dropping a list is. A node with a payload is
 handed over closed, as a list: `cerastes_owns_block` of the node itself is not supported
-yet (M4.8, below).
+yet (M4.8, below). A loop invariant may name the payload of a node the function holds open,
+`+cerastes_owns_block(c->rec)+` or `+cerastes_live(c->rec)+`, as it names any other block.
 
-A function may hand back a list or a tree, `+CERASTES_ENSURES(r, r == NULL ||
+An entry handed over with a record whose `score` was never written:
+
+[source,c]
+----
+include::example$memory/owning_payload_unwritten_error.c[tag=source]
+----
+
+[source,console]
+----
+owning_payload_unwritten_error.c:36: error: uninitialized: returns `r->rec->score` without a value, but its contract promises the whole allocation with its contents
+----
+
+A function may hand back a list, a tree or other nodes, `+CERASTES_ENSURES(r, r == NULL ||
 cerastes_owns_block(r))+`, with a comparison such as `r != NULL` beside it, and a
-function that calls itself over the list or tree its `requires` holds takes it as its
+function that calls itself over the nodes its `requires` holds takes them as its
 measure (xref:annotations.adoc#lists-fold-unfold[fold, unfold and decreases over a
-list]). A call whose contract holds a list or a tree may take a link as its argument,
+list]). A call whose contract holds nodes may take a link as its argument,
 `+tree_dispose(t->left);+`, and its result may be stored back into the link,
 `+t->left = tree_insert(t->left, v);+`: cerastes reads the link into a local of its
 own before the call, and stores the result after it. It does the same with the owning
-member of a structure that holds a list or a tree under its `cerastes_owns_block`,
+member of a structure that holds nodes under its `cerastes_owns_block`,
 `+tree_dispose(s->root);+` and `+s->root = tree_insert(s->root, v);+` for a `+struct set
 { CERASTES_OWNING struct tree *root; }+`.
+
+[source,c]
+----
+include::example$memory/owning_tree.c[tag=set]
+----
+
+`set_add` and `set_dispose` hold the set by its block site, `cerastes_owns_block(s)`, which
+covers the set and the tree its `root` owns. `set_add` hands that tree to `tree_insert` and
+stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees the set.
+`tree_insert` and `tree_dispose` are the tutorial's
+(xref:tutorial/trees.adoc[A tree that owns its subtrees]).
 
 *Not supported yet*, each rejected with a message that names when it is planned:
 
@@ -2641,14 +2665,16 @@ member of a structure that holds a list or a tree under its `cerastes_owns_block
   CERASTES_OWNING struct node *list; CERASTES_OWNING int *x; }+`) under any
   `cerastes_owns_block` that covers it, and a clause written over that other member
   beside such a block, and so a node with a payload under `cerastes_owns_block` of the
-  node itself (write the list or tree it starts, `n == NULL || cerastes_owns_block(n)`,
+  node itself (write the nodes it starts, `n == NULL || cerastes_owns_block(n)`,
   instead): planned, M4.8;
 * a payload that is not one integer or one such structure: a counted block of characters
   (a string: M4.6), a structure with an owning or marked member, an array member or a
   structure member held by value (a record with `char name[16]`), a pointer to a pointer,
   and a marked payload (M8); and `cerastes_owns` or `cerastes_reads` of a node's payload
-  member (`cerastes_owns(e->rec)`: M8);
-* (each item of this one names a tree too, where it names a list) a local, global,
+  member (`+cerastes_owns(e->rec)+`: M8; written over the object it points to,
+  `+cerastes_owns(*e->val)+`, it is not rejected but reported as `permission` at the
+  contract);
+* (each item of this one names a tree and other nodes too, where it names a list) a local, global,
   `static` local, compound literal, parameter or result of a structure
   type that holds a list, and a copy of one; `cerastes::owning` on a variable, a
   parameter or a function whose pointee holds a list (so `--strict-owner`, which wants
@@ -2664,7 +2690,7 @@ member of a structure that holds a list or a tree under its `cerastes_owns_block
   invariant's `cerastes_owns_block(s)`, a function without a body), and
   `cerastes_owns_block` of the owning member itself; `cerastes_owns_vlibc_block` over a
   list; a link read as a call's argument, or a call's result stored into a link, through
-  anything but a pointer variable to a node or to a structure that holds a list or a tree
+  anything but a pointer variable to a node or to a structure that holds nodes
   (`+tree_dispose(a->s->root);+`), or spelled through a macro; a contract that holds
   the list `n` owns, written `n == NULL ||
   cerastes_owns_block(n)`, beside any other ownership annotation (a function that takes a

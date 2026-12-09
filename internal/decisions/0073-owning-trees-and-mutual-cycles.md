@@ -1,6 +1,6 @@
 # 0073 — Owning trees and mutual cycles (M4.5f5)
 
-- **Status:** **proposed** (filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6;
+- **Status:** **accepted** (2026-12-10, M4.5f5 session 4, with its As built section below; filed 2026-12-08, M4.5f5 session 1, after P90 and S59's first group, before code: invariant 6;
   amended by S59's second group and Audits A and AL in session 1, by Audit B in session 2, and in session 3 by the owner's
   answers at session 2's close and on 2026-12-09 (item 11 through a holder; item 1's payload structures, Q-s3-2), by
   Audit C (the listed limits), Audit I3 (item 13 for nested loops, as the owner asked at session 2's close), Audits P,
@@ -218,8 +218,8 @@ each outcome to the branch taken.
   member held by value, or that is anything but one integer or one plain structure; `cerastes_owns` or
   `cerastes_reads` of a node's payload member or of a place reached through it (`cerastes_owns(e->rec)`: decision 0055
   item 3's closure reaches it, no consumer; Audit P, session 3; still ACCEPTED, sound in re-read P's probes and pinned:
-  `cerastes_owns_block` and `cerastes_live` of an open node's payload member in a loop invariant, a question to the owner
-  at session 3's close); a marked owning member of a node; every form 0071 sends to M8 for a list, now for
+  `cerastes_owns_block` and `cerastes_live` of an open node's payload member in a loop invariant, which the owner kept
+  accepted in session 4, Q-s4-1); a marked owning member of a node; every form 0071 sends to M8 for a list, now for
   any node (named objects, `owning` variables, parameters and results, getters and `pure` functions, a measure beside
   another component, markers and `restrict`, the vlibc spelling, `--strict-owner`); a function's instance measure
   whose instance its `requires` does not hold, or on a function in no recursion cycle, or beside another `decreases`
@@ -270,6 +270,48 @@ Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and ame
 | S59 (p) (E): payloads | the payload clause, `entry_push`, `entry_pop` and the dispose loop (`decreases PL(e)`) verify; each twin one error at its row: the record not freed (the back edge's and the end's token rows), never written (the cell's value row), shared by two entries (the second hand-over's payload token row), two payloads of one node sharing a block (the payload sibling row; without it Viper's own `fold` fails) | Expected (the loop, not recursion) | none |
 | S59 (l) items 13 and 14 | item 13: the loop that tests `s->head` verifies with the liveness-only place, alias guard and not-lost row; freeing the head fails at the token row; a local copy of the leaf in a loop that does not load it stays `lifetime` (in the hand-written fixture; the tool, at Commit 2 already, frames such a copy as an ordinary heap place and verifies it, soundly: Audit L, session 2; the tool also reports a loop that frees or stores into the head with several rows, the first at the head's load); item 14: a holder created, filled and disposed per iteration verifies, not disposed fails at the back edge's token row; a node the loop holds handed to `node_free` by its site (after `n->next = NULL`) verifies only when the call's fold over the null leaf makes its own empty instance first (without: `termination.failed` at the loop); without the detach, the liveness row at `n = next` | Expected, with item 14's fold amended | 14 |
 | S59 (c) feasibility of (m), (n), (p), (l) | every marker fails: 29, 31, 23, 4 and 19; the only silent ones are controls a contract or a guard excludes | Expected | none |
+
+## As built (sessions 1 to 4: Step 0, Parts A, B, L, C, P and D, the owner's three items; the row's close)
+
+- **Status line.** Items 1 to 16 are built as stated above, with each amendment the status header lists; every form
+  of "Not built" is refused at its C line and pinned with its home; every "Listed limit" is pinned as it behaves. No
+  wrong program that verifies is known after the audits of the four sessions (session 1: A1, A, AL and their re-reads;
+  session 2: B, BL, L, LL and their re-reads; session 3: re-reads I1 and I1b, Audits C, CL, I3, P, PL and the re-reads
+  C, P, PL; session 4: Audit D), each gap they found closed fail closed. Reports: `internal/pending/m4.5f5/s1/audits/`,
+  `s2/audits/`, `s3/audits/`, `s4/`.
+- **Commits** (branch `m4.5f5`): Step 0 `6ed079d2` (this record filed), `1372eb6f` and `00cc1cc8` (spike S59's fixtures,
+  `tests/viper-smoke/memory/s59_*.vpr`), `6be069cb` (S59's second group into this record); `3c399b55` Commit 1a (the
+  plumbing, behaviour-neutral); `bc02be0c` Commit 1 (Part A: trees as data); `b84b0f66` Commit 2 (Part B: recursion,
+  the result instance, item 11); `d593b490` Commit 3 (Part L: items 13 to 15); `dbe90d62` the owner's item 1 (a void
+  call through a function-like macro, decision 0069's reader, outside this record); `517e4d77` Commit 4 (Part C: mutual
+  cycles, links into another cycle, item 11 through a holder); `e3ce20d3` the owner's item 3 (item 13 for nested
+  loops); `ec9ae6dc` Commit 5 (Part P: payloads); Commit 6 (Part D), the commit that accepts this record.
+- **Part D** (Commit 6, session 4): the consumers of the plan's §1 as tests: (T) `tests/memory/own_tree_bst.c` (port.md
+  verbatim), (F) `own_nodes_folders.c` and (E) `own_payload_records.c` (filed in session 3 under these names, not the
+  plan's `own_tree_folders.c` and `own_list_records.c`; each body is port.md's verbatim), each with its twins of the
+  plan's five kinds (nine new in session 4, the rest from Parts B, C and P); 14 doc examples; the pages: Memory's "A
+  structure that owns more of its own kind" (`#owning-lists`: nodes, links, payloads, the call forms through a holder,
+  two examples), Annotations' function measure over nodes (`#lists-fold-unfold`, the written measure's example), the
+  termination, permission and leak entries of Error messages, Verifying's implied recursive measure, and the tutorial
+  chapter "A tree that owns its subtrees" (`tutorial/trees.adoc`). In `src/`: no new semantics; 36 refusal texts that
+  said "a list or a tree" name any node (Audit C note 4); the two refusals of `cerastes_owns`/`cerastes_reads` of a
+  payload member no longer say "no atom names it" (the owner kept `cerastes_owns_block` and `cerastes_live` of a
+  payload member in a loop invariant accepted, session 4); the reader's payload agreement net and `check.cpp`'s
+  payload backstop rewritten into a positive form (an integer, `bool` or pointer member; they differ from the old
+  negative form only on a `void` member, which the front end and the reader refuse first); a VIR self-test case pins
+  the payload's loop texts. Proofs: every existing Viper file and map byte-identical (9,922), the rejection corpus
+  unchanged in tag and line, its texts changed only as listed (`build/m4.5f5/s4/d1-text-diff.txt` until the worktree
+  goes).
+- **Audit D** (session 4) found no blocking item; its should-fix 1 added the pair that pins `cerastes_live` of a
+  payload member in a loop invariant (`tests/memory/own_payload_loop_invariant_live.c` and its twin). Its should-fix 2,
+  pre-existing and fail closed, is not fixed here: a recursive call that passes, in the measured position, an instance
+  not nested in the measured one while the measured node is open (`tree_both(u, t->left)`) reports the right
+  `termination` at the call and also an unmapped Silicon error at the method's `decreases` clause (the plugin's read of
+  the caller's measure; exit status 3, never "verified"). Mapping it adds a row to every instance measure's map; it is
+  left to M4.5f3 (`internal/notes/m4.5f.md`).
+- **The row in numbers:** 429 test and example files added and 13 retired (the Flips F1 to F5 and the owner's rule for
+  the row, each replaced by a positive and a twin), 53 of them Viper smoke fixtures; four sessions, the plan's "four,
+  likely five".
 
 ## Consequences
 

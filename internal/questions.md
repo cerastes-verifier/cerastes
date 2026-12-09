@@ -2047,3 +2047,14 @@ questions as asked are its handoff §8). Every option of every question was fail
     5); `cerastes_owns(*e->val)` in a contract pinned as a listed limit (fails closed with `permission`), not fixed;
     `cerastes_owns_block`/`cerastes_live` of a payload member in a loop invariant left accepted and pinned (sound;
     handoff §8); the lint admits the exact `__int128`/`unsigned __int128` ranges.
+
+## M4.5f5 session 4 (2026-12-09/10)
+
+- **Q-s4-1. `cerastes_owns_block` and `cerastes_live` of a node's payload member in a loop invariant** (handoff §8 of
+  session 3, asked again in the question dialog at 22:50 UTC, 5:50 PM ET, with a push notification first). Not a
+  soundness question: the form is accepted through older rules (decision 0055's block site, record 0045's places);
+  session 3's re-read found it sound in four probes and pinned it (`tests/memory/own_payload_loop_invariant_block_site.c`
+  and its twin); `cerastes_owns` and `cerastes_reads` of the same member are refused (M8), with a text that said "no
+  atom names it". *Options:* (a) keep it accepted (recommended; the refusal text reworded to name `cerastes_owns` and
+  `cerastes_reads` only); (b) refuse it too (M8), about 30 minutes. **The owner: "(a) Keep it accepted".** The two
+  refusal texts now end "`cerastes_owns` and `cerastes_reads` do not name it"; the Memory page names the accepted form.
