@@ -1763,6 +1763,15 @@ expansion (the programmer's line), not the `#define`; inside a `requires`, `ensu
 the original position of the argument token of the `CERASTES_*` macro is used (0006 item 10). The rejection of a loop
 that has attributes in C++ (whose statement position starts at them) is reported at the loop's keyword, found in the
 source text.
+A void call that is the whole of an expression statement and that a macro expansion made on another line than its use
+(`#define NOP(x) nop(x)`, `NOP(1);`; an object-like macro too; a call written as a macro argument on a later line than the
+invocation's first) is the one node `expr` would wrap in `macro_site` (a `ReportAt` of
+void type, which the checker refuses as "not a call", beside the call itself at the `#define`): `expression_statement` names it
+(`Ctx::macro_void_call`, by `macro_site_applies`, the test `macro_site` shares) and `expr` builds it at its own position, the
+invocation's, without the wrapper. It is never put in `item11_calls`: a call from a macro expansion keeps its arguments as written
+(record 0073 item 11's macro forms stay M8, `DISPOSE(t->left);` is refused at the invocation). Every other macro call is read
+as before: a call on the invocation's line (`ID(f(x))`), a command-line macro (`orig_seq == 0`), a comma operand, a call under
+`(void)` or in a `for` step (M4.5f5 session 3, item 1).
 
 **Constants** (0010 item 12). An `enk_constant` of kind integer is encoded by its original expression
 (`expr_node_from_constant`) when it has one: operations and conversions as written, a reference to a local `const`

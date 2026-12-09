@@ -300,6 +300,9 @@ private:
         std::vector<const vir::Stmt*> pending_decls;
         // the expression statement about to be encoded is a whole statement of its own (no comma, no `?:` arm, no `(void)` cast around it)
         bool stmt_top {false};
+        // M4.5f5 session 3, item 1: the void call that is the whole of an expression statement and comes from a macro expansion (`#define NOP(x) nop(x)`, `NOP(1);`): it is read
+        // as the call it is, at the invocation (no `macro_site` wrapper, which a void expression cannot carry)
+        an_expr_node_ptr macro_void_call {nullptr};
         std::set<an_expr_node_ptr> admitted_instances;
         std::set<int> instance_args[2];
         int instance_list {0};
@@ -16836,18 +16839,30 @@ private:
     // An expression written in a user macro's body is reported where the macro is used, with a note at the token in the
     // `#define` (invariant 7).  Tokens that are macro arguments have the user's own text as their original position; on
     // one line with the use there is nothing to add.
+    // Whether `expr` wraps the node `e` in `macro_site`'s `ReportAt`: a node that a macro expansion made (a token of a user macro's body, or of a macro argument written on a later line than
+    // the invocation's; `orig_seq != 0` in code) whose use and whose own position are known and on different lines.  A node on the line of its use (`ID(f(x))`) and a command-line macro
+    // (`orig_seq == 0`) are not wrapped.  The one test of `macro_site` and of item 1's peel.
+    bool macro_site_applies(an_expr_node_ptr e)
+    {
+        if (cx_.contract || cx_.annotation || e->kind != enk_operation || e->position.orig_seq == 0U)
+        {
+            return false;
+        }
+        const DiagPos use {position_for(e->position)};
+        const DiagPos own {diag_position(pos_or(e->position))};
+        return use.known && own.known && !(use.file == own.file && use.line == own.line);
+    }
     const Expr* macro_site(an_expr_node_ptr e, const Expr* x)
     {
         if (x == nullptr)
         {
             return nullptr;
         }
-        const DiagPos use {position_for(e->position)};
-        const DiagPos own {diag_position(pos_or(e->position))};
-        if (!use.known || !own.known || (use.file == own.file && use.line == own.line))
+        if (!macro_site_applies(e))
         {
             return x;
         }
+        const DiagPos use {position_for(e->position)};
         SrcLoc at;
         at.file = use.file;
         at.line = static_cast<int>(use.line);
@@ -16879,7 +16894,7 @@ private:
             return nullptr;
         }
         const bool macro_node {!cx_.contract && !cx_.annotation && e->kind == enk_operation &&
-                               e->position.orig_seq != 0U};
+                               e->position.orig_seq != 0U && e != cx_.macro_void_call};
         const bool saved {cx_.use_own};
         cx_.use_own = macro_node;
         struct Nesting
@@ -31243,13 +31258,23 @@ private:
             cx_.struct_call_ok.insert(e); // `f();`, `(void)f();` of a struct-returning function (decision 0044 item 5)
             // record 0069 item 4: a statement of its own, or a written form beyond its letter (refused with the home M8)
             (top ? cx_.standalone_calls : cx_.extra_form_calls).insert(e);
-            if (top)
+            // M4.5f5 session 3, item 1: a void call that is a whole expression statement and that `expr` would wrap in `macro_site` (the base refused it with one or two errors: the node
+            // a macro expansion made lies on another line than its use) is read as the call at the invocation; its arguments are never item 11's (a call from a macro expansion stays refused, M8).  Any
+            // other call (`ID(f(x))` on one line, a command-line macro) is read as before.
+            const a_type_ptr call_type {e->type != nullptr ? skip_typerefs(e->type) : nullptr};
+            const bool macro_void {top && call_type != nullptr && call_type->kind == tk_void && macro_site_applies(e)};
+            if (macro_void)
+            {
+                cx_.macro_void_call = e;
+            }
+            else if (top)
             {
                 cx_.item11_calls.insert(
                     e); // record 0073 item 11: its arguments `v->m` become locals declared before it
             }
         }
         const Expr* x {expr(e)};
+        cx_.macro_void_call = nullptr;
         if (x != nullptr)
         {
             flush_pending_decls(out);
