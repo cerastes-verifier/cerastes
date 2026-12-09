@@ -1,0 +1,7 @@
+| class | mutants | survivors | killed | invalid | CPU s (mean) |
+|---|---|---|---|---|---|
+| assert-dropped | 72 | 63 | 9 | 0 | 16.13 |
+| conjunct-dropped | 50 | 49 | 1 | 0 | 17.70 |
+| bound-widened | 50 | 45 | 5 | 0 | 18.21 |
+| guard-true | 56 | 49 | 7 | 0 | 15.77 |
+| measure-dropped | 15 | 0 | 15 | 0 | 10.05 |

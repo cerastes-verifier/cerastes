@@ -1,0 +1,5 @@
+| class | mutants | survivors | killed | invalid | CPU s (mean) |
+|---|---|---|---|---|---|
+| assert-dropped | 787 | 768 | 19 | 0 | 9.94 |
+| clause-dropped | 30 | 28 | 2 | 0 | 9.21 |
+| guard-true | 487 | 373 | 114 | 0 | 10.03 |

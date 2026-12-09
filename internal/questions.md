@@ -1982,3 +1982,9 @@ Each is fail closed (an ordinary error, a refusal or an internal error, never a 
   of two link leaves is pinned by the new `own_list_loop_ordinary_two_link_leaves_pair.c`.
 - **Item 15 rewords the call row only**: the two stale probes `scripts/testdata/predicates/probes/audit_cl_r08` and
   `_r10`, which the plan's F3 named, hold only record 0071's old LOOP row text and stay byte-identical.
+- **Record 0073 item 13 narrowed to an ordinary loop not nested in another loop** (Audit LL; this narrows the owner's
+  answer Q-1, so it is also an owner question in the handoff): Part L gave an inner loop its own leaf place with its
+  snapshot inside the enclosing loop's body, a form no audit, test or lint rule covered (the lint refuses it: decision
+  0045 item 14); gated off, a nested loop keeps Commit 2's `lifetime` (pinned:
+  `negative/own_list_loop_ordinary_nested_loads_head.c`; the outer loop keeps its place:
+  `own_list_loop_ordinary_nested_outer_keeps_place.c`). Widening is about two hours (a lint rule, tests, an audit).

@@ -1,0 +1,5 @@
+# Part L mutation lane: PREPARED, NOT STARTED (waits for the orchestrator after the re-read L-2's probes)
+Viper regenerated with b4L/bin (regen.log: 28 written, 0 missing, 1 s at -j 2); files.txt = the 14 new negative tests that expect an `error` (the 4 `rejected` ones have no Viper).
+`--count-only` [R]: all classes 222 mutants; sampled (`--max-per-class 2 --seed 1`) 55; `measure-dropped,conjunct-dropped,bound-widened` in full 30.
+lane.sh runs: (a) the sampled lane, (b) the three classes in full, both with `--new-vs build/m4.5f5/s2/bB/vpr`. Then, for NEW unkilled groups: assert-dropped,guard-true in full on the tests that hold them (item 13: own_list_loop_ordinary_frees_head, _stores_head, _local_holder, _nested_loads_head, own_tree_loop_ordinary_frees_root; item 14: own_list_loop_holder_not_disposed, _holder_disposed_twice, _node_not_handed, _detach_all_no_detach, _handover_*_leak, own_tree_loop_holder_not_disposed); combine with `--from-results`.
+The whole set (222 mutants) is about 40 min at ~10 s per mutant: could be run in full instead of the sample; your call.

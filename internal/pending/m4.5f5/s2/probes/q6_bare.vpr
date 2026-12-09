@@ -1,0 +1,6 @@
+method f(n: Int)
+  requires n >= 0
+  decreases
+{
+  if (n > 0) { f(n - 1) }
+}

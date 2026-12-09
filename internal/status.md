@@ -21,6 +21,69 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f5, session 2 (2026-12-09): Part B (recursion) and Part L (the loop items) committed (Commits 2 and 3); 2 of 4 (likely 5) sessions used, on plan; the full check GREEN (on the box, long tier)
+
+**Outcome.** Commits on `m4.5f5` (nothing pushed): `b84b0f66` **Commit 2, Part B** (record 0073 items 5's result, 10,
+11): a function in a recursion cycle takes a list or tree as its measure, implied or written, lowered as `decreases
+PL(p)` on the method (Silicon's termination check at each call; no explicit row); an `ensures` may hold the instance
+over the result; `f(t->left)` and `t->left = f(...)` are read through a local the reader makes. `d593b490` **Commit 3,
+Part L** (items 13 to 15): an ordinary loop, not nested in another, that reads `s->head` of a `requires` block site with
+one link leaf carries a liveness-only place; a call inside a loop hands over a structure the loop holds or declares by
+its block site; the fold on demand's call row is reworded. 111 new tests (36 positives); the Memory, Annotations and
+Verifying pages and the lists tutorial say what is built. Not done: Parts C, P, D (sessions 3 and 4, or 5).
+
+**Audits** (reports `internal/pending/m4.5f5/s2/audits/`): B, BL, L, LL and five re-reads: **no wrong program that
+verifies**. Fixed, fail closed: the reader read only a function's first `decreases` clause; the lint refused the
+encoder's fold over literal `null` inside a loop (an old gap; the base lint too); the lint admitted a temporary as an
+in-loop hand-over's root. Not fail closed, caught before any commit: Part L also gave a NESTED loop a place, an
+accepting form no audit, test or lint rule covered (no wrong verification was found in it); it is gated off, and a
+nested loop keeps Commit 2's `lifetime` (pinned).
+
+**Deviations** (the state log `internal/pending/m4.5f5/s2/orchestrator-state.md`, D-1 to D-8): an instance measure on
+a function in no recursion cycle refused (M8);
+item 11 built at every position a call may stand alone (the record's first sentence; amended); item 11's store from a
+macro and an argument through an accessor macro (older) refused, pinned (owner question); `viper_mutate.py` gained
+`measure-dropped` (the `decreases` clause is no `assert` row); the lint admits a null fold in a loop; item 13 narrowed
+to loops not nested in another (owner question); the Part B agents replaced by fresh ones for Part L; the first
+mutation lane kept two audits from probing (re-run after); the Commit 3 advisor checkpoint came before Audit LL's
+fixes, not right before the commit. Process slips: the lint-owner's lint over the base's 612 node-predicate files was
+denied by the permission check (not run in its place; the planned whole-regeneration lint covers it); a test run
+launched with an empty file list ran the whole suite for about three minutes before it was killed (nothing recorded);
+an auditor ran one JVM for seconds beside the mutation lane.
+
+**Expectation corrections (new tests only; each header says why):** Part B: EDG #550 bodies, EDG #3607 (`decreases` on
+the definition only) in three files, two lines moved, one test replaced (one cause), eight lines moved with the edited
+program; added rows (question 498's precedent): `own_tree_callarg_clear_unowned`, `_store_loop_unowned`,
+`own_tree_result_nonnull_right_unset`. Part L: `frees_head`, `frees_root` (one row became six), `stores_head` (three
+rows, none at the store), `own_tree_loop_ordinary_two_link_leaves` (to the reader's loop refusal). Two mis-predicted
+pins (never committed): the holder pin's program given a non-null head (`lifetime` kept); the local-copy pin withdrawn
+(it verifies, soundly, on Commit 2's binary too). Lists: `internal/questions.md`, "M4.5f5 session 2".
+
+**Settled without the owner** (`internal/questions.md`, "M4.5f5 session 2"): the above; item 15 is the call row only.
+**Open for the owner** (handoff §8): the macro and holder spellings of item 11 and a void call through a macro; nested
+loops reading `s->head`; whether to file the verifying local-copy program as a test.
+
+**Surprises.** A method's instance measure needed almost no new lowering (the getter's clause shape and the result's
+rows existed); Silicon refuses a file whose recursive method has a bare `decreases` (a consistency error); a loop that
+frees or stores into the head reports several rows, not one; a local copy of the head used in a loop verifies (the
+baseline frames it as a heap place, soundly); a void function called through a function-like macro as a statement
+(`NOP(1);`) is refused with two errors, older and outside this row; the old call-row text sat in 286 regenerated maps.
+The start-up reading was about 110 KB (the plan, the handoff, record 0073, Audit A, session 1's Part B briefing).
+
+**Full check** (long tier, once, after Commit 3, on the box at `d593b490`, 24 jobs, 3:35 to 5:36 AM ET): green: 22,715
+tests passed, 0 failed, 12 skipped (session 1: 22,363); the lint 9,638 files clean (9,458); the VIR self-test 4,299
+passed, its lint clean (4,272); the harness self-test, the token table, the walker oracle and the docs green.
+
+**Cleanup.** *This workstation:* no container created or removed; stopped the four Part L agents and the box waiter;
+zombies 1 before and 1 after (a speech daemon's, not the session's); disk 283 GB used before, 274 GB after; the audit
+worktrees, the eight snapshot refs and the `/tmp` scratchpad (1.3 GB) deleted; kept `build/m4.5f5/s2/` (880 KB:
+reports, briefings). *The box:* container `m4.5f5-s2-check` (`--init` true) removed, no one else's touched; no
+session process left; zombies 0 before and 0 after; disk 387 GB used before and after; the bundle and
+`refs/tmp/m4.5f5-s2` deleted; kept the lane `~/cerastes-e1e2/base` at `d593b490` (12 GB, with the check's log).
+
+**Next session's first step:** M4.5f5 session 3 from Part C: a new baseline at the branch tip (`regen_vpr.py`, the VIR
+self-test, `rejections.py`) into `build/m4.5f5/s3/base`, then Part C as the plan's §5 says.
+
 ## M4.5f5, session 1 (2026-12-08/09): record 0073 filed; Step 0 (P90, spike S59 both groups) and Part A (trees) committed (Commits 1a and 1); 1 of 4 (likely 5) sessions used, on plan; the full check GREEN (on the box, long tier)
 
 **Outcome.** Record 0073 (Owning trees and mutual cycles) is filed and amended by its spikes and audits. A structure
