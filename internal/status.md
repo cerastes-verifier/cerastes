@@ -71,11 +71,12 @@ passed, 0 failed; the lint clean over 9922 and 4331 files; the walker oracle, th
 (`internal/pending/m4.5f5/s3/full-check.md`).
 
 **Cleanup.** The box: container `m4.5f5-s3-check` removed (none kept); no session process left; zombies 0 before, 0
-after; disk 443 G used at the start, 456 G at the close (the lane's build at `ec9ae6dc`, kept for session 4); the
-bundle and `refs/tmp/m4.5f5-s3` deleted. The workstation: the audit worktrees `m4.5f5-audit` and `m4.5f5-auditc`, the
+after; disk 443 G used at the start, 456 G at the close (not attributed: a shared box; the lane is 12 G in all, its
+build at `ec9ae6dc` kept for session 4); the check's logs, the bundle and `refs/tmp/m4.5f5-s3` deleted. The workstation: the audit worktrees `m4.5f5-audit` and `m4.5f5-auditc`, the
 13 refs `refs/tmp/f5-s3-*`, the bundle, the snapshot builds and the scratchpad (1.6 G) deleted; no session process
 left; zombies 1 before, 1 after (a speech daemon, `sd_espeak-ng`, not the session's); disk 286 G used at the start, 274 G
-at the close; `build/m4.5f5/s3/` (1.3 M, the agents' reports) stays until the owner removes the worktree.
+at the close; `build/m4.5f5/s3/` (1.3 M, the agents' reports) stays until the owner removes the worktree. One `rm` with
+a shell-variable path was refused by the safety check; it was re-run with literal paths, as the check suggested.
 
 **Next session's first step:** M4.5f5 session 4 from Part D: a new baseline at the branch tip into
 `build/m4.5f5/s4/base`, then the plan's §6 with handoff §3's carried items.

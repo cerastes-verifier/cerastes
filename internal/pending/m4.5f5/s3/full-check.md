@@ -15,4 +15,8 @@ Result: `check.sh: all green`, `check.sh: long tier: ran (CERASTES_LONG=1)`.
 - docs: antora built; check_doc_examples: 28 html files, 490 code blocks, 0 problems;
 - EDG tree fork `f0ed5525` (gitlink, clean); vlibc `1636715f` (gitlink, clean).
 
-Excerpt of the log: `full-check-excerpt.log` beside this file (the full log was not kept; the lane was cleaned).
+Excerpt of the log: `full-check-excerpt.log` beside this file. The full log (1.8 MB), `s3-boot.log` and `s3-check.exit`
+were deleted from the lane at the close; the lane's build at `ec9ae6dc` was kept.
+
+Not reconciled: the lint's 9922 files here against 9914 in the local regeneration of Part P's proofs. The box wrote 28
+Viper files from `tests/long/`; whether the local regeneration included that tier was not checked.
