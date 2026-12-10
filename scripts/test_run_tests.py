@@ -18773,5 +18773,110 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn(str(directory), text)
 
 
+# Record 0074 item 1 and P91 (b): the sequence surface of <cerastes.h> must be silent to every ordinary compiler under
+# -Wpedantic as well (the harness's own native-ok command has no -Wpedantic).  Until the header declares it (Part A's
+# A2) the probe has nothing to compile: SEQUENCE_SURFACE_LANDED is False and the two probe tests skip; the stale-flag
+# test fails the moment the header has the surface and the flag still says it does not, so the skip cannot outlive
+# the header.
+SEQUENCE_SURFACE_LANDED = True
+
+
+class SequenceHeaderPedanticTests(unittest.TestCase):
+    """<cerastes.h>'s ghost-sequence macros compile with no diagnostic under -Wall -Wextra -Wpedantic -Werror in C23
+    and C++20 with every ordinary compiler the harness uses; a pedantic canary and a deliberately unclean probe show
+    that the flags can fail, so the check cannot pass vacuously."""
+
+    PROBE = """#include <cerastes.h>
+CERASTES_PURE cerastes_seq(long) ops(cerastes_seq(long) s, cerastes_seq(long) t, long i, int c)
+    CERASTES_REQUIRES(cerastes_seq_len(s) > 0 && (s == t || s != t))
+    CERASTES_ENSURES(r, cerastes_seq_len(r) >= 0)
+    CERASTES_DECREASES(cerastes_seq_len(s))
+{
+  cerastes_seq(char) e = cerastes_seq_empty(char);
+  cerastes_seq(unsigned char) u = cerastes_seq_of(unsigned char, 1, 2, 3);
+  (void)e;
+  (void)u;
+  long x = cerastes_seq_at(s, i);
+  (void)x;
+  return c ? cerastes_seq_concat(cerastes_seq_take(s, 1), cerastes_seq_drop(t, 1)) : cerastes_seq_empty(long);
+}
+"""
+    # a construct that -Wpedantic rejects in C (a stray `;` at file scope) and in C++ (a variable-length array)
+    CANARY = """#ifdef __cplusplus
+int vla(int n) { int a[n]; a[0] = 0; return a[0]; }
+#else
+int stray(void) { return 0; };
+#endif
+"""
+    MACROS = ("cerastes_seq(", "cerastes_seq_empty(", "cerastes_seq_of(", "cerastes_seq_len(", "cerastes_seq_at(",
+              "cerastes_seq_concat(", "cerastes_seq_take(", "cerastes_seq_drop(")
+
+    @staticmethod
+    def header_has_surface():
+        return "cerastes_seq_len" in (REAL_ROOT / "include" / "cerastes.h").read_text()
+
+    def compilers(self):
+        found = []
+        env = rt.load_env()
+        for family, cc, cxx in (("clang", "CERASTES_CLANG_CC", "CERASTES_CLANG_CXX"), ("GCC", "CERASTES_GCC_CC", "CERASTES_GCC_CXX")):
+            if env.get(cc) and env.get(cxx):
+                found.append((family, env[cc], env[cxx]))
+        if not found:
+            if os.environ.get("CERASTES_REQUIRE_E2E") == "1":
+                self.fail("no ordinary compiler in the environment (CERASTES_CLANG_CC and friends): . build/env.sh")
+            self.skipTest("no ordinary compiler in the environment (. build/env.sh)")
+        return found
+
+    def compile(self, exe, lang, std, text, pedantic=True):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / ("probe.cpp" if lang == "c++" else "probe.c")
+            src.write_text(text)
+            cmd = [exe, "-x", lang, f"-std={std}", "-Wall", "-Wextra"] + (["-Wpedantic"] if pedantic else []) + [
+                "-Werror", "-U__CERASTES__", "-I", str(REAL_ROOT / "include"), "-c", "-o", "/dev/null", str(src)]
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+
+    def modes(self):
+        return (("c", "c23"), ("c++", "c++20"))
+
+    def test_the_probe_names_every_macro_of_the_surface(self):
+        for name in self.MACROS:
+            with self.subTest(name):
+                self.assertIn(name, self.PROBE)
+
+    def test_the_canary_is_rejected_under_pedantic(self):
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                with self.subTest(family=family, lang=lang):
+                    exe = cxx if lang == "c++" else cc
+                    run = self.compile(exe, lang, std, self.CANARY)
+                    self.assertNotEqual(run.returncode, 0, "-Wpedantic -Werror accepted the canary: the check below would be vacuous")
+
+    def test_the_surface_is_silent_under_pedantic(self):
+        if not SEQUENCE_SURFACE_LANDED:
+            self.skipTest("the sequence surface is not in <cerastes.h> yet (SEQUENCE_SURFACE_LANDED)")
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                with self.subTest(family=family, lang=lang):
+                    exe = cxx if lang == "c++" else cc
+                    run = self.compile(exe, lang, std, self.PROBE)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(run.stderr, "")
+
+    def test_a_probe_with_a_stray_semicolon_is_rejected_by_the_same_command(self):
+        # the twin of the test above: the same command on the probe plus one pedantic-unclean construct must fail
+        if not SEQUENCE_SURFACE_LANDED:
+            self.skipTest("the sequence surface is not in <cerastes.h> yet (SEQUENCE_SURFACE_LANDED)")
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                with self.subTest(family=family, lang=lang):
+                    exe = cxx if lang == "c++" else cc
+                    run = self.compile(exe, lang, std, self.PROBE + "\n" + self.CANARY)
+                    self.assertNotEqual(run.returncode, 0)
+
+    def test_the_flag_follows_the_header(self):
+        self.assertEqual(self.header_has_surface(), SEQUENCE_SURFACE_LANDED,
+                         "set SEQUENCE_SURFACE_LANDED to match <cerastes.h> (True once the sequence surface is declared)")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -185,4 +185,41 @@ bool reads_range(const T* first, decltype(sizeof 0) count) noexcept;
 } // namespace cerastes
 #endif
 
+// Ghost sequences (decision 0074 items 1 and 2): `cerastes_seq(T)` is the type of finite sequences of values of the integer type `T` (not `bool`, not an
+// enumeration), a pointer to a function type that returns `T` and takes a pointer to the incomplete structure `cerastes_seq_tag_`: a distinct, complete,
+// scalar type to every compiler, never called.  The operations are macros over functions declared here and never defined; the front end reads each by its
+// routine and its constant first operand and types every operand itself (the arguments pass through `...`).  No sequence is ever evaluated by a compiled
+// program: it stands in annotations and in `pure` functions, which nothing compiled calls.  Written outside the attribute branch so that a `pure`
+// function's body compiles natively under `-Wpedantic` in C23 and C++20.  `_at` is of type `T` and never an lvalue to the front end.
+struct cerastes_seq_tag_;
+typedef void (*cerastes_seq_any_)(void);
+#define cerastes_seq(T) __typeof__(T (*)(struct cerastes_seq_tag_*))
+#ifdef __cplusplus
+extern "C" {
+#endif
+cerastes_seq_any_ cerastes_seq_new_(int, ...);
+cerastes_seq_any_ cerastes_seq_op_(int, ...);
+const void* cerastes_seq_at_(cerastes_seq_any_, ...);
+__typeof__(sizeof 0) cerastes_seq_len_(cerastes_seq_any_);
+#ifdef __cplusplus
+}
+#endif
+#define cerastes_seq_empty(T) ((cerastes_seq(T))cerastes_seq_new_(0))
+#define cerastes_seq_of(T, ...) ((cerastes_seq(T))cerastes_seq_new_(1, __VA_ARGS__))
+#define cerastes_seq_len(s) (cerastes_seq_len_((cerastes_seq_any_)(s)))
+#define cerastes_seq_at(s, i) (*(__typeof__((s)(0)) const*)cerastes_seq_at_((cerastes_seq_any_)(s), (i)))
+#define cerastes_seq_concat(a, b) ((__typeof__(1 ? (a) : (b)))cerastes_seq_op_(0, (a), (b)))
+#define cerastes_seq_take(a, n) ((__typeof__(a))cerastes_seq_op_(1, (a), (n)))
+#define cerastes_seq_drop(a, n) ((__typeof__(a))cerastes_seq_op_(2, (a), (n)))
+
+#ifdef CERASTES_ATTRIBUTES_
+// Ghost code (decision 0074 items 13 to 18): `CERASTES_LEMMA(G)` carries its own `;`.  The front end reads neither until the fork series that
+// registers the attribute is pinned (Part E): until then a use is an unknown attribute.
+#  define CERASTES_GHOST(...) [[cerastes::ghost(__VA_ARGS__)]]
+#  define CERASTES_LEMMA(...) [[cerastes::ghost(__VA_ARGS__)]];
+#else
+#  define CERASTES_GHOST(...)
+#  define CERASTES_LEMMA(...)
+#endif
+
 #endif // CERASTES_H

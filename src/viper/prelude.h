@@ -36,6 +36,10 @@ namespace cerastes::viper {
 //   function with a measure applies it); no other program's text changes.
 std::string prelude_text(const std::set<std::string>& used, bool empty_decreases = false);
 
+// The sequence functions of record 0074 item 11 (`sq_empty`, `sq_one`, `sq_len`, `sq_at`, `sq_cat`, `sq_take`, `sq_drop`, `sq_in`), all total, each with its empty `decreases` line: one fixed text, printed by
+// `prelude_text` when `used` holds the name `sq_` and never otherwise (a program with no sequence prints none: its Viper is as it was).  The lint compares the block with this text (record 0067 item 17).
+std::string sequence_prelude_text();
+
 // The memory model's prelude (decision 0032 item 5, decision 0028 item 2), for a program that has a cell or a pointer: a pair of fields
 // `v_<t>`, `d_<t>` for each cell type `<t>` (the key; the value is the Viper type of `v_<t>`: "Int", "Bool" or "Ref"), `field lv: Bool`
 // (the liveness cell), and `domain Block` with its eight functions and its four axioms (records 0033 to 0036), each tagged for the lint

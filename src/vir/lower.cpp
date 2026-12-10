@@ -6303,11 +6303,8 @@ private:
     {
         if (t.is_seq())
         {
-            // record 0074 item 11 (T3): the default arm of a guarded application of a sequence-valued function is `sq_empty()`, built in Part A3; a `0` would be ill-typed
-            internal_error(
-                SrcLoc {},
-                "a sequence reached the default value of a guarded read before Part A3 (record 0074 item 11, T3)");
-            return low::int_lit("0");
+            // record 0074 item 11 (T3): the default arm of a guarded application of a sequence-valued function is the empty sequence (it holds every element range); a `0` would be ill-typed
+            return sq("sq_empty", {});
         }
         return t.is_ptr() ? low::null_() : (t.is_bool() ? low::bool_lit(false) : low::int_lit("0"));
     }
@@ -14760,8 +14757,11 @@ private:
         }
         if (t.is_seq())
         {
-            // record 0074 item 11 (T4): the key of a sequence type is its element's (the keys of `hva_`/`hvq_` functions of a sequence-valued application, Part A3)
-            return "seq(" + fkey(*t.element) + ")";
+            // record 0074 item 1 (T4): a sequence is never in memory, so no cell field is named for one; the `hva_` ghost functions of a sequence-valued application are keyed by name
+            internal_error(
+                SrcLoc {},
+                "a sequence reached a site that names one cell field for it (record 0074 item 1: a sequence is never in memory)");
+            return "seq";
         }
         if (t.is_bool())
         {
@@ -15952,6 +15952,114 @@ private:
         return e.yields_old ? old_value : stored;
     }
 
+    // ---- sequences (record 0074; M4.5f3 Part A3) ----
+
+    // A call of one of the eight prelude functions of record 0074 item 11 (`sq_empty` .. `sq_in`); the program then prints the prelude block (always the whole text).
+    E sq(const char* name, std::vector<E> args)
+    {
+        use("sq_");
+        return low::fn(name, std::move(args));
+    }
+    // `sq_in(s, lo, hi)`: every element of `s` is a value of the element type of the sequence type `seq` (item 4); null (and an internal error) for a type that is no sequence of integers
+    E sq_in_range(const E& s, const Type& seq, const SrcLoc& loc)
+    {
+        if (!seq.is_seq() || seq.element == nullptr || !seq.element->is_int() || seq.element->int_type == nullptr ||
+            seq.element->int_type->is_enum)
+        {
+            internal_error(loc, "the element range of a type that is no sequence of integers (record 0074 item 4)");
+            return E();
+        }
+        const dec::Range r {dec::range_of(*seq.element->int_type)};
+        return sq("sq_in", {s, low::int_lit(r.lo), low::int_lit(r.hi)});
+    }
+    // The eight operations (items 2, 5, 6): the value is a call of the prelude function (total: Silicon's own checks never fire); each partial operation first has its explicit row, at the
+    // operation, under the guard of the enclosing `?:`, `&&`, `||` (`obl` takes it).  The length gets its `conversion` row unless the reader placed it in an exact position
+    // (`len_exact`, which check_program verifies positively).
+    LV seq_node(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        using low::BinOp;
+        const std::string site {e.c_text.empty() ? std::string() : "`" + e.c_text + "`"};
+        const auto where = [&](const char* what)
+        {
+            return site.empty() ? std::string(what) : std::string("in ") + site + ": " + what;
+        };
+        if (e.kind == Expr::Kind::SeqEmpty)
+        {
+            return {sq("sq_empty", {}), {}};
+        }
+        if (e.a == nullptr)
+        {
+            internal_error(e.loc, "a sequence operation without its operand reached lowering");
+            return {low::int_lit("0"), {}};
+        }
+        const LV a {lower(*e.a, env, guard, gdep, full)};
+        if (e.kind == Expr::Kind::SeqOne)
+        {
+            return {sq("sq_one", {a.e}), a.dep};
+        }
+        if (e.kind == Expr::Kind::SeqLen)
+        {
+            const E len {sq("sq_len", {a.e})};
+            if (!e.len_exact && e.type.is_int() && e.type.int_type != nullptr)
+            {
+                // item 6: the length is the mathematical length; where it is used as an integer of its C type (arithmetic, a `return`, an argument, a conversion) it must fit that type
+                obl(full, guard, gdep, range_obligation(len, *e.type.int_type), a.dep,
+                    meta("conversion", e.loc,
+                         where(("the length of the sequence may not fit in `" + spell(e) + "`").c_str())));
+            }
+            else if (!e.len_exact)
+            {
+                internal_error(e.loc, "the length of a sequence of a type that is no integer reached lowering");
+            }
+            return {len, a.dep};
+        }
+        if (e.b == nullptr)
+        {
+            internal_error(e.loc, "a binary sequence operation without its second operand reached lowering");
+            return {low::int_lit("0"), {}};
+        }
+        const LV b {lower(*e.b, env, guard, gdep, full)};
+        const Deps dep {join(a.dep, b.dep)};
+        switch (e.kind)
+        {
+            case Expr::Kind::SeqCat:
+                return {sq("sq_cat", {a.e, b.e}), dep};
+            case Expr::Kind::SeqEq:
+                return {low::bin(BinOp::Eq, a.e, b.e), dep};
+            case Expr::Kind::SeqAt:
+            {
+                // item 5: `0 <= i && i < len(s)`, one row at the operation
+                // written as one atomic assertion, `!(i < 0 || len <= i)`: Silicon reports each conjunct of an asserted `&&` as its own error (S19)
+                const E in {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, b.e, low::int_lit("0")),
+                                               low::bin(BinOp::Le, sq("sq_len", {a.e}), b.e)))};
+                obl(full, guard, gdep, in, dep,
+                    meta("out-of-bounds", e.loc,
+                         where("the index may be outside the sequence (0 to its length minus one)")));
+                return {sq("sq_at", {a.e, b.e}), dep};
+            }
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            {
+                // item 5: `0 <= n && n <= len(s)`, one row at the operation
+                const E in {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, b.e, low::int_lit("0")),
+                                               low::bin(BinOp::Lt, sq("sq_len", {a.e}), b.e)))};
+                const bool take {e.kind == Expr::Kind::SeqTake};
+                obl(full, guard, gdep, in, dep,
+                    meta(
+                        "out-of-bounds", e.loc,
+                        where(
+                            take
+                                ? "the count may be negative or larger than the length of the sequence (the first n elements)"
+                                : "the count may be negative or larger than the length of the sequence (all but the first n elements)")));
+                return {sq(take ? "sq_take" : "sq_drop", {a.e, b.e}), dep};
+            }
+            default:
+                break;
+        }
+        internal_error(e.loc, "a node that is no sequence operation reached the lowering of one");
+        return {low::int_lit("0"), {}};
+    }
+
     // ---- expressions ----
 
     // `lower` records the node's place in the tree (decision 0039 item 4) and lowers it.
@@ -16194,7 +16302,7 @@ private:
                 return unfolding_node(e, env, guard, gdep, full);
             case Expr::Kind::OldValue:
                 return old_value_node(e, env, guard, gdep, full);
-            // record 0074 item 11 (M4.5f3 Part A1): a sequence expression has no meaning until Part A3 gives it one; any path that lowers one before is an internal error
+            // record 0074 items 2 to 6 and 11 (M4.5f3 Part A3): the eight sequence operations
             case Expr::Kind::SeqEmpty:
             case Expr::Kind::SeqOne:
             case Expr::Kind::SeqLen:
@@ -16203,8 +16311,7 @@ private:
             case Expr::Kind::SeqTake:
             case Expr::Kind::SeqDrop:
             case Expr::Kind::SeqEq:
-                internal_error(e.loc, "a sequence expression reached lowering before Part A3 (record 0074 item 11)");
-                return {e.type.is_bool() ? low::bool_lit(true) : low::int_lit("0"), {}};
+                return seq_node(e, env, guard, gdep, full);
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -26584,6 +26691,15 @@ private:
                 continue;
             }
             const Var& v {*fn_.f->locals()[static_cast<size_t>(id)]};
+            if (v.type.is_seq())
+            {
+                // record 0074 item 4: a ghost local that a loop assigns needs its element range as an automatic invariant (`sq_in`); the ghost local is Part G's, and no sequence local reaches a loop before
+                internal_error(
+                    s.loc,
+                    "a loop assigns the local `" + v.name +
+                        "` of a sequence type (record 0074 item 4: its automatic range invariant is built with ghost locals, Part G)");
+                continue;
+            }
             if (!v.type.is_int() || v.address_taken)
             {
                 continue; // a cell is a Ref: its range is the place's conjunct (decision 0038 item 3)
@@ -31578,6 +31694,14 @@ private:
         {
             for (const LeafVar& lv : param_vars(f, static_cast<int>(k)))
             { // a by-value struct: the range of each integer leaf (decision 0044 item 3)
+                if (lv.type.is_seq())
+                {
+                    // record 0074 item 1: only a `pure` function takes a sequence (check_program), and a lemma's parameter is Part E's: no method of A3 has one
+                    internal_error(
+                        f.loc,
+                        "a method with a sequence parameter reached lowering (record 0074 item 1: lemmas are Part E)");
+                    continue;
+                }
                 if (!lv.type.is_int())
                 {
                     continue;
@@ -31618,6 +31742,11 @@ private:
         // item 4)
         for (const LeafVar& lv : result_vars(f))
         {
+            if (lv.type.is_seq())
+            {
+                internal_error(f.loc, "a method with a sequence result reached lowering (record 0074 item 1)");
+                continue;
+            }
             if (lv.type.is_int())
             {
                 m.ensures_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, true, f.c_name));
@@ -31957,7 +32086,8 @@ private:
             AtomQuant, // the permission and the element range of an atom (they depend on the heap: not part of `G` or `V`)
             Value,     // a value clause of the `requires`
             Quant, // a `cerastes_forall` clause (cut 2): lowered afresh at each application, with the arguments in place of the parameters
-            Inst // a getter's instance (record 0069 item 8): `acc(P(p), wildcard)`; the permission an application needs, never part of `G` or `V`
+            Inst, // a getter's instance (record 0069 item 8): `acc(P(p), wildcard)`; the permission an application needs, never part of `G` or `V`
+            SeqRange // a sequence parameter's element range, `sq_in(s, lo, hi)` (record 0074 item 4): an implied `requires`; `text` is its row's message
         };
         Kind kind {Kind::Value};
         E cond;
@@ -31994,6 +32124,7 @@ private:
             Shape,
             AtomLine,
             Value,
+            SeqRange, // a sequence argument's element range (record 0074 item 4): `sq_in(arg, lo, hi)`; a `precondition` row at the application, and a conjunct of G and V
             InstFrame, // a getter's instance (record 0069 item 8): the contract holds an instance of the same predicate on the same pointer, in view of the application
             NestedFrame // an application on the nested instance of the unfolded predicate (record 0070 item 8): its guard is the body's guard (`p != null` for a nullable predicate)
         };
@@ -32110,6 +32241,17 @@ private:
             {
                 out.push_back(PfLine {PfLine::Kind::Range, range_check(env.formals[k], *t.int_type), nullptr,
                                       g.params[k].loc, ""});
+            }
+            else if (t.is_seq())
+            {
+                // record 0074 item 4: every sequence of type `cerastes_seq(T)` holds only values of `T`; a parameter carries it as an implied `requires`
+                const E in {sq_in_range(env.formals[k], t, g.params[k].loc)};
+                if (in)
+                {
+                    out.push_back(PfLine {PfLine::Kind::SeqRange, in, nullptr, g.params[k].loc,
+                                          "the sequence passed to `" + g.c_name + "` as `" + g.params[k].name +
+                                              "` may hold a value outside the range of `" + t.element->str() + "`"});
+                }
             }
         }
         for (size_t k {0U}; k < g.params.size(); ++k)
@@ -32525,6 +32667,9 @@ private:
                 case PfLine::Kind::Shape:
                     c.kind = ApplyConj::Kind::Shape;
                     break;
+                case PfLine::Kind::SeqRange:
+                    c.kind = ApplyConj::Kind::SeqRange;
+                    break;
                 case PfLine::Kind::AtomLine:
                     c.kind = ApplyConj::Kind::AtomLine;
                     c.site = &ga.sites[ga.index.at(l.atom)];
@@ -32621,6 +32766,16 @@ private:
                             c.arg < app.args.size() && app.args[c.arg] != nullptr
                                 ? unfolded_null_text(*app.args[c.arg])
                                 : std::string("reads the link of an instance that may be null"));
+            case ApplyConj::Kind::SeqRange:
+            {
+                // record 0074 item 4: no C program can violate it (every sequence is built by operations that keep the range), so a failure is a prover's miss; it is a row so that
+                // Silicon's own check of the callee's precondition never fires first
+                low::Meta m {meta("precondition", app.loc, who + ": " + c.text)};
+                m.has_note = true;
+                m.note_loc = c.loc;
+                m.note_text = "this is the parameter of `" + g.c_name + "`";
+                return m;
+            }
             case ApplyConj::Kind::Range:
             case ApplyConj::Kind::Shape:
                 return meta("internal", app.loc,
@@ -32898,7 +33053,7 @@ private:
                     inv_inst_rows_.push_back(Framing {cond, apply_row_meta(c, e, g)});
                 }
             }
-            else if (c.kind == ApplyConj::Kind::Value)
+            else if (c.kind == ApplyConj::Kind::Value || c.kind == ApplyConj::Kind::SeqRange)
             {
                 obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
             }
@@ -33045,6 +33200,14 @@ private:
         }
         for (const ApplyConj& c : conj)
         {
+            if (c.kind == ApplyConj::Kind::SeqRange)
+            {
+                obl(full, guard, gdep, c.cond, adep,
+                    apply_row_meta(c, e, g)); // record 0074 item 4: before the value clauses
+            }
+        }
+        for (const ApplyConj& c : conj)
+        {
             if (c.kind == ApplyConj::Kind::Value)
             {
                 obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
@@ -33073,7 +33236,8 @@ private:
         const std::vector<ApplyConj> conj {apply_conjuncts(g, args, Env {}, false)};
         for (const ApplyConj& c : conj)
         {
-            if (c.kind == ApplyConj::Kind::Range || c.kind == ApplyConj::Kind::Shape)
+            if (c.kind == ApplyConj::Kind::Range || c.kind == ApplyConj::Kind::Shape ||
+                c.kind == ApplyConj::Kind::SeqRange)
             {
                 obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
             }
@@ -33276,6 +33440,22 @@ private:
         for (const PfLine& l : pf_lines(f))
         {
             lf.requires_.push_back(clause_checks(l.cond, f.loc, false, f.c_name));
+        }
+        if (f.ret.is_seq())
+        {
+            // record 0074 item 4: a sequence result holds only values of its element type: an implied `ensures`, first, proved by Silicon with the body (a getter's from its predicate's cell
+            // facts); its native row is a `postcondition` at the `return`.  No `// cerastes:result` tag: the tag is an integer result's
+            if (const E in {sq_in_range(env.result, f.ret, f.loc)})
+            {
+                low::LClause lc;
+                lc.expr = in;
+                low::Meta pm {meta("postcondition", ret_loc,
+                                   "the sequence `" + f.c_name + "` returns may hold a value outside the range of `" +
+                                       f.ret.element->str() + "`")};
+                lc.checks.push_back(low::Check {"postcondition.violated", std::move(pm)});
+                lc.checks.push_back(clause_checks(in, f.loc, false, f.c_name).checks.front());
+                lf.ensures_.push_back(std::move(lc));
+            }
         }
         for (size_t ci {0U}; ci < f.ensures_.size(); ++ci)
         {
@@ -33583,6 +33763,14 @@ private:
             if (g.ret.is_int() && g.ret.int_type != nullptr && !g.ret.int_type->is_enum)
             {
                 facts.push_back(range_check(app, *g.ret.int_type));
+            }
+            else if (g.ret.is_seq())
+            {
+                // record 0074 item 4: fact (i) of a sequence-valued application is its element range, on 0062 item 8's argument (the implied `ensures` of the callee is proved by Silicon's own check of its function)
+                if (const E in {sq_in_range(app, g.ret, g.loc)})
+                {
+                    facts.push_back(in);
+                }
             }
             bool applies {false};
             for (const Clause& c : g.requires_)
@@ -34526,6 +34714,15 @@ private:
                 {
                     m.requires_.push_back(clause_checks(wf_expr(lv.var, &lv.type), f.loc, false, what));
                 }
+                if (lv.type.is_seq())
+                {
+                    // record 0074 item 4: the implied `requires` of a sequence parameter is assumed here as the integer's range is
+                    if (const E in {sq_in_range(lv.var, lv.type, f.loc)})
+                    {
+                        m.requires_.push_back(clause_checks(in, f.loc, false, what));
+                    }
+                    continue;
+                }
                 if (!lv.type.is_int())
                 {
                     continue;
@@ -34535,6 +34732,15 @@ private:
         }
         for (const LeafVar& lv : result_vars(f))
         {
+            if (lv.type.is_seq())
+            {
+                // the implied `ensures` of a sequence result, as the integer result's range
+                if (const E in {sq_in_range(lv.var, lv.type, f.loc)})
+                {
+                    m.requires_.push_back(clause_checks(in, f.loc, false, what));
+                }
+                continue;
+            }
             if (lv.type.is_int())
             {
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
@@ -34568,6 +34774,11 @@ private:
             if (t.is_ptr())
             {
                 fact = wf_expr(low::var(ghost_name(key)), &t);
+            }
+            else if (t.is_seq())
+            {
+                internal_error(f.loc,
+                               "a ghost value of a sequence type (record 0074 item 1: a sequence is never in memory)");
             }
             else if (!t.is_bool())
             {

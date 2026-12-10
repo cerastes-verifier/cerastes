@@ -1,6 +1,6 @@
 # The keywords and symbols of Viper that the encoder writes (record 0067, item 17 (e)).
 # Taken from the leaves of Silicon's own parse of the regeneration (build/vpr, run_tests.py) and of the VIR
-# self-test (build/vir-selftest) at M4.5f1 session 1: 12,484 files, 59,238,002 leaves, 37 keywords, 29 symbols; and since record 0069 item 12 (Part A) `fold`, `unfold`, `predicate`; since Part B (record 0069 item 12) `unfolding`.
+# self-test (build/vir-selftest) at M4.5f1 session 1: 12,484 files, 59,238,002 leaves, 37 keywords, 29 symbols; and since record 0069 item 12 (Part A) `fold`, `unfold`, `predicate`; since Part B (record 0069 item 12) `unfolding`. Since record 0074 item 19 (M4.5f3 Part A) `Seq`, `|`, `++` and `..` (the ghost sequences and the prelude block of the eight `sq_` functions; the lint's rules say where they may stand).
 # One entry per line: `kw <text>` or `sym <text>`, sorted.  A token that is not here is refused by the lint:
 # a new entry is a decision (scripts/test_viper_tokens.py pins the shape, the counts and the entries
 # that must never appear: `inhale`, `assume`, `define`, `import`, `@`, `"`).
@@ -8,6 +8,7 @@ kw Bool
 kw Int
 kw Perm
 kw Ref
+kw Seq
 kw acc
 kw assert
 kw axiom
@@ -53,9 +54,11 @@ sym (
 sym )
 sym *
 sym +
+sym ++
 sym ,
 sym -
 sym .
+sym ..
 sym /
 sym :
 sym ::
@@ -72,5 +75,6 @@ sym \
 sym ]
 sym _
 sym {
+sym |
 sym ||
 sym }

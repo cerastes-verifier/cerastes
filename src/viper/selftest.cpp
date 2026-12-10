@@ -28,10 +28,12 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "check.h"
 #include "emit.h"
+#include "prelude.h"
 #include "lower.h"
 #include "vir.h"
 
@@ -2013,6 +2015,7 @@ int main(int argc, char** argv)
     define_part_c_cases();
     define_part_p_cases();
     define_seq_plumbing_cases();
+    define_seq_a3_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

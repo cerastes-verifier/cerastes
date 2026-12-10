@@ -548,14 +548,14 @@ class AllowListTests(unittest.TestCase):
 
     def test_the_shape_and_the_counts(self) -> None:
         allowed = tc.load_allowed()
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (41, 29))
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (42, 32))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))
 
     def test_what_must_never_be_allowed(self) -> None:
         allowed = tc.load_allowed()
-        for kw in ("inhale", "assume", "define", "import", "interpretation", "package", "apply", "quasihavoc", "refute"):
+        for kw in ("inhale", "assume", "define", "import", "interpretation", "package", "apply", "quasihavoc", "refute", "Set", "Multiset"):
             self.assertNotIn(kw, allowed["kw"])
         for sym in ('"', "@", "<==>", "==>>", "/*", "*/", "//", "`", "'"):
             self.assertNotIn(sym, allowed["sym"])
@@ -589,6 +589,81 @@ class AllowListTests(unittest.TestCase):
         table = {(k, t) for k in allowed for t in allowed[k]}
         self.assertEqual(sorted(seen - table), [], "a token the table lacks")
         self.assertEqual(sorted(table - seen), [], "a table entry the corpus never uses")
+
+
+SEQ_FILE = """function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+"""
+
+
+class SequenceTokenTests(Case):
+    """Record 0074 item 19 (M4.5f3 Part A, SQ1): `Seq`, `|`, `++` and `..` are in the table, each is needed by the sequence prelude, and the
+    sets and multisets (M8) are not: each entry's removal refuses the file that uses it, so a table that lost one fails here."""
+
+    def refused_without(self, kind: str, text: str, entry: str) -> list[str]:
+        allowed = tc.load_allowed()
+        cut = {k: (v - {entry} if k == kind else v) for k, v in allowed.items()}
+        path = self.write(SEQ_FILE)
+        out = tc.check_files([path], lv.code_view, allowed=cut)[str(path)]
+        self.assertTrue(any(f"`{entry}` is not in the allow-list" in p for p in out), out)
+        return out
+
+    def test_the_prelude_shapes_pass_with_the_real_table(self) -> None:
+        self.assertClean(SEQ_FILE)
+
+    def test_without_seq_the_file_is_refused(self) -> None:
+        self.refused_without("kw", SEQ_FILE, "Seq")
+
+    def test_without_the_bar_the_file_is_refused(self) -> None:
+        self.refused_without("sym", SEQ_FILE, "|")
+
+    def test_without_the_concatenation_the_file_is_refused(self) -> None:
+        self.refused_without("sym", SEQ_FILE, "++")
+
+    def test_without_the_range_dots_the_file_is_refused(self) -> None:
+        self.refused_without("sym", SEQ_FILE, "..")
+
+    def test_each_table_entry_matters_to_the_others_not(self) -> None:
+        # removing one entry reports that one only (the others stay allowed)
+        allowed = tc.load_allowed()
+        cut = {"kw": allowed["kw"], "sym": allowed["sym"] - {"++"}}
+        path = self.write(SEQ_FILE)
+        out = tc.check_files([path], lv.code_view, allowed=cut)[str(path)]
+        self.assertFalse(any("`|` is not" in p or "`..` is not" in p or "`Seq` is not" in p for p in out), out)
+
+    def test_sets_and_multisets_stay_refused(self) -> None:
+        for word in ("Set", "Multiset"):
+            text = GOOD.replace("r := x", f"var s: {word}[Int]\n  r := x")
+            self.assertRefused(text, f"`{word}` is not in the allow-list")
+
+    def test_the_glue_of_the_new_symbols_is_refused(self) -> None:
+        # `|||` and `+ +` are not `||` and `++` to Silicon in every cut: the lint's patterns must not read a different cut than Silicon's
+        two = ["L\t1\t1\t1\t3\tsym\t||", "L\t1\t3\t1\t4\tsym\t|", "Z\t2"]
+        self.assertEqual([p for p in tc.check_records("f", ["|||"], two, tc.load_allowed()) if "are not Silicon's" in p], [])
+        one = ["L\t1\t1\t1\t2\tsym\t|", "L\t1\t2\t1\t4\tsym\t||", "Z\t2"]
+        problems = tc.check_records("f", ["|||"], one, tc.load_allowed())
+        self.assertTrue(any("are not Silicon's" in p for p in problems), problems)
+        plus = ["L\t1\t1\t1\t2\tsym\t+", "L\t1\t2\t1\t3\tsym\t+", "Z\t2"]
+        problems = tc.check_records("f", ["++"], plus, tc.load_allowed())
+        self.assertTrue(any("are not Silicon's" in p for p in problems), problems)
 
 
 class ToolTests(Case):

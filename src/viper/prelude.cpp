@@ -233,6 +233,53 @@ domain Block {
     return t;
 }
 
+std::string sequence_prelude_text()
+{
+    // exactly the text of record 0074 item 11 (S60 (a): `sq_in` quantifies over membership, not over an index: the index form made a matching loop with Silicon's sequence axioms); every
+    // function total, each with its empty `decreases` line whether or not the program holds a `pf_` function
+    return R"(function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+)";
+}
+
 std::string prelude_text(const std::set<std::string>& used, bool empty_decreases)
 {
     const std::set<std::string> all {prelude_closure(used)};
@@ -338,6 +385,11 @@ std::string prelude_text(const std::set<std::string>& used, bool empty_decreases
         fn(n + "(a: Int): Int\n  ensures (" + lo + " <= a && a <= " + r.hi + ") ==> (" + lo +
                " <= result && result <= " + r.hi + ")",
            body);
+    }
+    // The sequence functions (record 0074 item 11), the whole block or nothing: the name `sq_` stands for it in `used`
+    if (all.count("sq_") != 0U)
+    {
+        t += sequence_prelude_text();
     }
     return t;
 }

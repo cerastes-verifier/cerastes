@@ -67,7 +67,9 @@ bool is_spec_function_name(const std::string& n)
            // decision 0061 item 2
            n == "cerastes_forall" ||
            // decision 0069 item 11
-           n == "cerastes_unfolding_" || n == "cerastes_old_value_";
+           n == "cerastes_unfolding_" || n == "cerastes_old_value_" ||
+           // decision 0074 item 2 (record 0074, M4.5f3 Part A2): the four routines the sequence macros expand to
+           n == "cerastes_seq_new_" || n == "cerastes_seq_op_" || n == "cerastes_seq_at_" || n == "cerastes_seq_len_";
 }
 
 bool marked(a_routine_ptr r, Annot k)

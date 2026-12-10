@@ -1,0 +1,57 @@
+// expect: verified
+// S60 (a): the eight prelude functions are total: an out-of-range sq_at is 0, sq_take and sq_drop clamp as Viper's slices do (so the explicit rows of item 5 are the only check), sq_in of the empty sequence holds for any bounds, of a concatenation follows from its parts, an element of a sq_in sequence is in range.
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+method total(s: Seq[Int], n: Int)
+  decreases
+{
+  assert sq_at(s, -1) == 0
+  assert sq_at(s, sq_len(s)) == 0
+  assert (n < 0) ==> (sq_take(s, n) == sq_empty())
+  assert (n < 0) ==> (sq_drop(s, n) == s)
+  assert (n > sq_len(s)) ==> (sq_take(s, n) == s)
+  assert (n > sq_len(s)) ==> (sq_drop(s, n) == sq_empty())
+  assert sq_len(sq_cat(s, sq_one(n))) == (sq_len(s) + 1)
+  assert sq_in(sq_empty(), 1, 0)
+  assert (sq_in(s, 0, 9) && sq_in(sq_one(n), 0, 9)) ==> sq_in(sq_cat(s, sq_one(n)), 0, 9)
+  assert (sq_len(s) > 0 && sq_in(s, 0, 9)) ==> ((0 <= sq_at(s, 0)) && (sq_at(s, 0) <= 9))
+  assert sq_in(sq_take(s, n), 0, 9) ==> true
+}

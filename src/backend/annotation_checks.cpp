@@ -1664,7 +1664,11 @@ bool is_protected_macro_name(const std::string& n, const std::set<std::string>& 
         "cerastes_old_", "cerastes_old", "owns_block", "cerastes_owns_block", "cerastes_owns_vlibc_block",
         "cerastes_zeroed", "cerastes_owns_range", "cerastes_reads_range", "cerastes_forall",
         // decision 0069 item 11
-        "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_"};
+        "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
+        // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)
+        "cerastes_seq", "cerastes_seq_empty", "cerastes_seq_of", "cerastes_seq_len", "cerastes_seq_at",
+        "cerastes_seq_concat", "cerastes_seq_take", "cerastes_seq_drop", "cerastes_seq_tag_", "cerastes_seq_any_",
+        "cerastes_seq_new_", "cerastes_seq_op_", "cerastes_seq_at_", "cerastes_seq_len_"};
     for (const char* f : fixed)
     {
         if (n == f)
@@ -2425,39 +2429,244 @@ bool is_old_value_dereference(an_expr_node_ptr e, an_expr_node_ptr* argument)
     return true;
 }
 
-void mark_typeof_copies()
+// Decision 0074 item 2, "The `typeof` copies" (the experiment build/m4.5f3/s1/edg-backend-report-4.md).  The sequence macros keep a copy of their
+// operand as the expression of a `typeof` type: `cerastes_seq_take(a, n)` and `cerastes_seq_drop(a, n)` cast to `__typeof__(a)`, `cerastes_seq_concat(a, b)` to
+// `__typeof__(1 ? (a) : (b))` and `cerastes_seq_at(s, i)` dereferences a pointer to `__typeof__((s)(0))`.  Where the operand applies a `pure` function or a getter
+// R4a would report the copy.  Exactly as for `cerastes_old_value` the copy is identified by its position (the macro writes the operand twice from the same
+// tokens, so the two share one) and only as the cast type of the macro's own expansion under a registered attribute's arguments, in one of three shapes:
+// an `eok_cast` over a call of the header's `cerastes_seq_op_` with the constant 1 or 2 as its first operand (the whole copy is excused, when its root has the
+// position of the call's second operand); the same with the constant 0 (the copy is a conditional of three operands: its second and third operands are excused,
+// each when it has the position of the call's second and third operands); an `eok_indirect` over an `eok_cast` over a call of the header's `cerastes_seq_at_`
+// (the copy is a call whose callee operand is excused when it has the position of the call's sequence operand, its conversion to `cerastes_seq_any_` peeled).
+// The excused sub-expressions are marked by the same traversal as the arguments' own and join g_attribute_nodes, so an operand that is itself such a macro or a
+// `cerastes_old_value` has its own copy excused in turn (the scan repeats until nothing is added), within the number of traversals one budget allows.
+// The walk through the type is note_typeof_types's: a typedef the program names, a `decltype` and every other kind of typeref excuse nothing.
+an_expr_node_ptr typeof_copy_in(a_type_ptr t)
 {
-    std::vector<a_type_ptr> found;
-    for (an_expr_node_ptr e : g_attribute_nodes)
+    for (int guard {0}; t != nullptr && guard < 64; ++guard)
     {
-        // Only the macro's own expansion `*(T *)cerastes_old_value_(e)`, and in its type only the copy of `e` (audit B S1, Br-1, Br2-1, Br2-2)
-        an_expr_node_ptr arg {nullptr};
-        if (!is_old_value_dereference(e, &arg))
+        if (t->kind == tk_typeref)
         {
-            continue;
+            if (is_typeref_kind(t, trk_is_typeof_with_expression))
+            {
+                return decltype_arg(t);
+            }
+            if (t->source_corresp.name != nullptr || !is_typeref_kind(t, trk_none))
+            {
+                return nullptr;
+            }
+            t = t->variant.typeref.type;
         }
-        // T is the target of the conversion: `T *`, whose pointee is the macro's `__typeof__(e)` (the dereference's own type loses it when `e` is const-qualified in C++)
-        note_typeof_types(e->variant.operation.operands->type, arg->position, found);
+        else if (t->kind == tk_pointer)
+        {
+            t = t->variant.pointer.type;
+        }
+        else
+        {
+            return nullptr;
+        }
     }
-    std::set<a_type_ptr> done;
-    for (a_type_ptr t : found)
+    return nullptr;
+}
+
+// The call `call` is of the function `name` that the real <cerastes.h> declares.
+bool is_header_call_of(an_expr_node_ptr call, const char* name)
+{
+    a_routine_ptr callee {direct_callee(call)};
+    if (callee == nullptr || callee->source_corresp.name == nullptr ||
+        std::strcmp(callee->source_corresp.name, name) != 0)
     {
-        if (!done.insert(t).second)
+        return false;
+    }
+    a_routine_ptr root {root_routine(callee)};
+    return physical_path((root != nullptr ? root : callee)->source_corresp.decl_position) == real_cerastes_header();
+}
+
+// The operands of a call, the callee's node left out.
+std::vector<an_expr_node_ptr> call_arguments(an_expr_node_ptr call)
+{
+    std::vector<an_expr_node_ptr> out;
+    an_expr_node_ptr callee_node {call->variant.operation.operands};
+    for (an_expr_node_ptr a {callee_node != nullptr ? callee_node->next : nullptr}; a != nullptr; a = a->next)
+    {
+        out.push_back(a);
+    }
+    return out;
+}
+
+// The value of an integer constant node as written (the constants 0, 1, 2 that name an operation), or -1.
+int small_constant_value(an_expr_node_ptr n)
+{
+    if (n == nullptr || n->kind != enk_constant)
+    {
+        return -1;
+    }
+    a_constant_ptr c {n->variant.constant.ptr};
+    if (c == nullptr || c->kind != ck_integer)
+    {
+        return -1;
+    }
+    a_number_buffer buf {decimal_str_for_integer_constant(c)};
+    const std::string text {buf.as_temp_characters()};
+    return text == "0" ? 0 : text == "1" ? 1 : text == "2" ? 2 : -1;
+}
+
+// The single operand of an operation node of kind `k`, or null.
+an_expr_node_ptr only_operand_of(an_expr_node_ptr e, an_expr_operator_kind k)
+{
+    if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != k)
+    {
+        return nullptr;
+    }
+    an_expr_node_ptr o {e->variant.operation.operands};
+    return o != nullptr && o->next == nullptr ? o : nullptr;
+}
+
+// A cast to the header's `cerastes_seq_any_` (the macros' own `(cerastes_seq_any_)(s)`): its operand, else null.
+an_expr_node_ptr seq_any_operand(an_expr_node_ptr arg)
+{
+    an_expr_node_ptr o {only_operand_of(arg, eok_cast)};
+    if (o == nullptr || arg->type == nullptr || arg->type->kind != tk_typeref ||
+        arg->type->source_corresp.name == nullptr ||
+        std::strcmp(arg->type->source_corresp.name, "cerastes_seq_any_") != 0)
+    {
+        return nullptr;
+    }
+    return o;
+}
+
+// Appends to `out` the sub-expressions of the `typeof` copies that the macro expansion `e` (a node under an attribute's argument, or inside an excused copy) excuses.
+void excused_copies_of(an_expr_node_ptr e, std::vector<an_expr_node_ptr>& out)
+{
+    if (e == nullptr || e->kind != enk_operation)
+    {
+        return;
+    }
+    // record 0069 item 11: `*(T *)cerastes_old_value_(arg)`
+    an_expr_node_ptr arg {nullptr};
+    if (is_old_value_dereference(e, &arg))
+    {
+        std::vector<a_type_ptr> found;
+        note_typeof_types(e->variant.operation.operands->type, arg->position, found);
+        for (a_type_ptr t : found)
         {
-            continue;
+            out.push_back(decltype_arg(t));
         }
-        an_expr_node_ptr copy {decltype_arg(t)};
+        return;
+    }
+    // record 0074 item 2 (a), (b): `(__typeof__(a))cerastes_seq_op_(k, a, n)` and `(__typeof__(1 ? (a) : (b)))cerastes_seq_op_(0, a, b)`
+    if (e->variant.operation.kind == eok_cast)
+    {
+        an_expr_node_ptr call {only_operand_of(e, eok_cast)};
+        if (call == nullptr || call->kind != enk_operation || call->variant.operation.kind != eok_call ||
+            !is_header_call_of(call, "cerastes_seq_op_"))
+        {
+            return;
+        }
+        const std::vector<an_expr_node_ptr> args {call_arguments(call)};
+        if (args.size() != 3U)
+        {
+            return;
+        }
+        const int op {small_constant_value(args[0U])};
+        an_expr_node_ptr copy {typeof_copy_in(e->type)};
         if (copy == nullptr)
         {
-            continue;
+            return;
         }
-        an_expr_or_stmt_traversal_block tb;
-        init_mark_traversal(&tb);
-        traverse_expr(copy, &tb);
-        if (tb.terminate && tb.shared_expr_budget == 0U)
+        const an_expr_node_ptr first {peel_old_value_argument(args[1U])};
+        if (op == 1 || op == 2)
         {
-            report(Diag::analysis_limit_reached, copy->position,
-                   {"the budget of shared expressions in the type of an annotation's expression"});
+            if (same_source_position(copy->position, first->position))
+            {
+                out.push_back(copy);
+            }
+        }
+        else if (op == 0 && copy->kind == enk_operation && copy->variant.operation.kind == eok_question)
+        {
+            an_expr_node_ptr c0 {copy->variant.operation.operands};
+            an_expr_node_ptr x {c0 != nullptr ? c0->next : nullptr};
+            an_expr_node_ptr y {x != nullptr ? x->next : nullptr};
+            if (c0 == nullptr || x == nullptr || y == nullptr || y->next != nullptr)
+            {
+                return;
+            }
+            const an_expr_node_ptr second {peel_old_value_argument(args[2U])};
+            if (same_source_position(peel_old_value_argument(x)->position, first->position))
+            {
+                out.push_back(x);
+            }
+            if (same_source_position(peel_old_value_argument(y)->position, second->position))
+            {
+                out.push_back(y);
+            }
+        }
+        return;
+    }
+    // record 0074 item 2 (c): `*(__typeof__((s)(0)) const *)cerastes_seq_at_((cerastes_seq_any_)(s), i)`
+    if (e->variant.operation.kind == eok_indirect)
+    {
+        an_expr_node_ptr cast {only_operand_of(e, eok_indirect)};
+        an_expr_node_ptr call {only_operand_of(cast, eok_cast)};
+        if (call == nullptr || call->kind != enk_operation || call->variant.operation.kind != eok_call ||
+            !is_header_call_of(call, "cerastes_seq_at_"))
+        {
+            return;
+        }
+        const std::vector<an_expr_node_ptr> args {call_arguments(call)};
+        if (args.size() != 2U)
+        {
+            return;
+        }
+        an_expr_node_ptr s {seq_any_operand(args[0U])};
+        an_expr_node_ptr copy {s != nullptr ? typeof_copy_in(cast->type) : nullptr};
+        if (copy == nullptr || copy->kind != enk_operation || copy->variant.operation.kind != eok_call)
+        {
+            return;
+        }
+        an_expr_node_ptr callee {copy->variant.operation.operands};
+        if (callee == nullptr || callee->next == nullptr || callee->next->next != nullptr)
+        {
+            return;
+        }
+        if (same_source_position(peel_old_value_argument(callee)->position, peel_old_value_argument(s)->position))
+        {
+            out.push_back(callee);
+        }
+    }
+}
+
+void mark_typeof_copies()
+{
+    std::set<an_expr_node_ptr> done;
+    unsigned long traversals {0U};
+    // g_attribute_nodes grows while it is walked (the marking of an excused sub-expression appends its nodes): each is looked at in its turn
+    for (size_t i {0U}; i < g_attribute_nodes.size(); ++i)
+    {
+        std::vector<an_expr_node_ptr> excused;
+        excused_copies_of(g_attribute_nodes[i], excused);
+        for (an_expr_node_ptr x : excused)
+        {
+            if (x == nullptr || !done.insert(x).second)
+            {
+                continue;
+            }
+            if (++traversals > budget())
+            {
+                report(Diag::analysis_limit_reached, x->position,
+                       {"the budget of types' expressions in an annotation"});
+                return;
+            }
+            an_expr_or_stmt_traversal_block tb;
+            init_mark_traversal(&tb);
+            g_marking_attribute_arguments = true;
+            traverse_expr(x, &tb);
+            g_marking_attribute_arguments = false;
+            if (tb.terminate && tb.shared_expr_budget == 0U)
+            {
+                report(Diag::analysis_limit_reached, x->position,
+                       {"the budget of shared expressions in the type of an annotation's expression"});
+            }
         }
     }
 }
@@ -2493,7 +2702,11 @@ void mark_spec_body(a_routine_ptr r)
         }
         if (sp->assoc_block != nullptr)
         {
+            // record 0074 item 2: the body of a specification function is exempt as an attribute's arguments are, so its nodes are scanned for the `typeof`
+            // copies of the sequence macros (and of `cerastes_old_value`) too, by the same rule
+            g_marking_attribute_arguments = true;
             traverse_statement(sp->assoc_block, &tb);
+            g_marking_attribute_arguments = false;
         }
     }
     if (tb.terminate && tb.shared_expr_budget == 0U)
@@ -2552,6 +2765,18 @@ a_type_ptr class_behind(a_type_ptr t)
     return nullptr;
 }
 
+// One of the four routines the sequence macros of <cerastes.h> expand to (record 0074 item 2), decided by name alone as the body walk does
+// (il_query.cpp is_spec_function_name): a program that predeclares, redeclares or defines one of them does not escape the rule, and a routine of the program's
+// own with one of these reserved names is refused in a type in code too (fail closed).  A sequence expression of the header's macros in a type in code
+// (`__typeof__(cerastes_seq_len(s))`, a typedef, an array bound, `noexcept(...)`, an enumerator) is a use of a specification function like any other.  Only these
+// four: `cerastes_forall` and `cerastes_old_value_` stay as they were.
+bool is_sequence_header_routine(a_routine_ptr r)
+{
+    const char* n {r->source_corresp.name};
+    return n != nullptr && (std::strcmp(n, "cerastes_seq_new_") == 0 || std::strcmp(n, "cerastes_seq_op_") == 0 ||
+                            std::strcmp(n, "cerastes_seq_at_") == 0 || std::strcmp(n, "cerastes_seq_len_") == 0);
+}
+
 // is_spec_routine for a routine named by many nodes: decided once, and the (costly) qualified name is
 // rendered only for a routine that has the name of a specification function.
 bool is_spec_routine_cached(a_routine_ptr r)
@@ -2563,7 +2788,7 @@ bool is_spec_routine_cached(a_routine_ptr r)
         return it->second;
     }
     bool result {marked(r, Annot::predicate) || marked(r, Annot::pure) ||
-                 (is_spec_name(r->source_corresp.name) && is_spec_routine(r))};
+                 (is_spec_name(r->source_corresp.name) && is_spec_routine(r)) || is_sequence_header_routine(r)};
     cache[r] = result;
     return result;
 }

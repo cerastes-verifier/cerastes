@@ -309,6 +309,15 @@ lint keeps refusing the quantifiers of an array member and a clause that names a
 pointee structure).  Not read: the payload structure's identity beyond its member count and cell types (its typed view is not compared with the clause: Silicon's fold stands behind it).
 The map message of a loop's back-edge row for a node predicate starts `... still holds a list of` / `a tree of` / `nodes of` (`LOOP_PRED_LEAK_ROW_MESSAGES`: item 2's nouns; found on the real output of Part C).
 
+Sequences (record 0074 item 19, M4.5f3 Part A; `seq_block`, `seq_declaration_lines`, `seq_surface_problem`, `lint_wf_sequence_ranges`, `hva_seq_fact_problem`).  The token table holds `Seq`, `|`, `++`, `..`; the rules say where.  The eight
+`sq_` functions are declared only by the prelude block, whose raw lines must equal `SQ_PRELUDE_TEXT` (record 0074 item 11: no comment, no blank line, once, in this order); once equal, its lines are blank to every other rule (its `forall`, its
+empty `decreases`, its brackets, bars, `++` and `..`), a block that differs is refused whole at its first difference, a `sq_` declaration of any kind outside it and a `sq_` identifier that is not an application of one of the eight are
+refused, and so is any use with no block.  `[`, `]`, `|` (not `||`), `++`, `..` and the word `Seq` stand nowhere else but the type `Seq[Int]` of a declaration of two shapes: the one-line head of a `pf_`/`pg_` function and of its `__wf` method (every
+formal and the result `Int`, `Bool`, `Ref`, `Perm` or `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost local (`var g: Seq[Int] := e`) is Part G's and stays refused.  `pf_signature`, `lint_wf_formals`
+and the ghost-domain rules read `Seq[Int]`; a `__wf` method's `requires sq_in(<formal or res>, lo, hi)` is the function's own range line (standard range); fact (i) of a `Seq[Int]`-valued `pf_` application is exactly `sq_in(app, lo, hi)`, unguarded,
+the callee's `ensures sq_in(result, lo, hi)` range (standard); an application inside another's arguments (a sequence) is read as the outer one's.  Not Part A (refused, listed): a sequence getter's value, guard, `ensures` and facts, entry values
+of sequences, the pair row of record 0074 item 10.
+
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
 """
@@ -8093,7 +8102,7 @@ def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], No
                 if m is not None:
                     known.add((m.group(1), m.group(2)))
             for part in method_formals(src, d):
-                m = re.match(rf"^\s*({IDENT})\s*:\s*([A-Za-z]+)\s*$", part)
+                m = re.match(rf"^\s*({IDENT})\s*:\s*(Seq\[Int\]|[A-Za-z]+)\s*$", part)
                 if m is None or ((m.group(1), m.group(2)) not in known and (WF_METHOD_GHOST_RE.match(m.group(1)) is None or m.group(2) not in ("Int", "Bool", "Ref"))):
                     add(d.line, f"`method {d.name}`: the formal `{part.strip()}` is no formal or result of `{base.name}` and no ghost `hv_...` (an added formal is a name a `requires` could contradict: audit BL)")
             continue
@@ -8103,7 +8112,7 @@ def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], No
         params, ret = pf_signature(src, f)
         formals = []
         for part in method_formals(src, d):
-            m = re.match(rf"^\s*({IDENT})\s*:\s*([A-Za-z]+)\s*$", part)
+            m = re.match(rf"^\s*({IDENT})\s*:\s*(Seq\[Int\]|[A-Za-z]+)\s*$", part)
             formals.append((m.group(1), m.group(2)) if m is not None else (part.strip(), ""))
         what = f"`method {d.name}`"
         known = set(params) | {("res", ret)}
@@ -12553,9 +12562,9 @@ QUANT_FORBIDDEN_RE = re.compile(r"(?<![\w$'])(?:forall|acc|perm|forperm|inhale|a
 BINDERS_RE = re.compile(r"^forall\s+(?P<binders>" + r"[A-Za-z_$][\w$']*\s*:\s*[A-Za-z_$][\w$']*"
                         r"(?:\s*,\s*[A-Za-z_$][\w$']*\s*:\s*[A-Za-z_$][\w$']*)*)\s*::\s*", re.S)
 GHOST_DOMAIN_RE = re.compile(rf"^\s*domain\s+{IDENT}\s*\{{\s*$")
-GHOST_FUNCTION_RE = re.compile(rf"^\s*function\s+(?P<name>{IDENT})\s*\((?P<params>[^()]*)\)\s*:\s*(?P<ret>Int|Bool|Ref)\s*$")
+GHOST_FUNCTION_RE = re.compile(rf"^\s*function\s+(?P<name>{IDENT})\s*\((?P<params>[^()]*)\)\s*:\s*(?P<ret>Int|Bool|Ref|Seq\[Int\])\s*$")
 GHOST_PARAM_RE = re.compile(rf"^\s*{IDENT}\s*:\s*(?:Int|Block)\s*$")
-HVA_PARAM_RE = re.compile(rf"^\s*{IDENT}\s*:\s*(?:Int|Bool|Ref)\s*$")  # decision 0062 item 8: one parameter per C parameter
+HVA_PARAM_RE = re.compile(rf"^\s*{IDENT}\s*:\s*(?:Int|Bool|Ref|Seq\[Int\])\s*$")  # decision 0062 item 8: one parameter per C parameter
 HVQ_TAIL_RE = re.compile(r"^(?P<p>.+)_(?P<state>pre|post)$")
 HV_NAME_RE = re.compile(r"^hv_.+_(?P<state>pre|post)$")
 GHOST_DOMAIN_RECORD = "0061"
@@ -13382,10 +13391,11 @@ def lint_ghost_domain(src: Source, d: Decl, add: Callable[[int, str], None]) -> 
             # without parameters); its result is its callee's (`Int` or `Bool`: a `pure` function returns an integer, an enumeration or `bool`),
             # which `lint_ghost_domain_use` compares with the callee's signature
             if not all(HVA_PARAM_RE.match(p) for p in m.group("params").split(",") if p.strip()):
-                add(lineno, f"{what}: the ghost function `{m.group('name')}` of an application (decision 0062 item 8) has `Int`, `Bool` or `Ref` "
-                            "parameters")
+                add(lineno, f"{what}: the ghost function `{m.group('name')}` of an application (decision 0062 item 8) has `Int`, `Bool` or `Ref` parameters, or "
+                            "`Seq[Int]`")
             count += 1
-        elif m and all(GHOST_PARAM_RE.match(p) for p in m.group("params").split(",") if p.strip()) and m.group("params").strip():
+        elif m and m.group("ret") != "Seq[Int]" and all(GHOST_PARAM_RE.match(p) for p in m.group("params").split(",") if p.strip()) and m.group("params").strip():
+            # record 0074 item 19: only an `hva_` application ghost may take or return a sequence
             count += 1
         else:
             add(lineno, f"{what}: a ghost domain holds bodiless `function <name>(<arg>: Int|Block, ...): Int` declarations and nothing "
@@ -15001,7 +15011,7 @@ def pf_signature(src: Source, d: Decl) -> tuple[tuple[tuple[str, str], ...], str
         return (), ""
     params: list[tuple[str, str]] = []
     for part in parenthesized_list(text, start):
-        m = re.match(rf"^\s*({IDENT})\s*:\s*([A-Za-z]+)\s*$", part)
+        m = re.match(rf"^\s*({IDENT})\s*:\s*(Seq\[Int\]|[A-Za-z]+)\s*$", part)  # record 0074 item 19: `Seq[Int]` is a type here
         if m is None:
             return (), ""
         params.append((m.group(1), m.group(2)))
@@ -15012,7 +15022,7 @@ def pf_signature(src: Source, d: Decl) -> tuple[tuple[tuple[str, str], ...], str
         if depth == 0:
             end = i
             break
-    rm = re.match(r"\s*:\s*([A-Za-z]+)", after[end + 1:]) if end >= 0 else None
+    rm = re.match(r"\s*:\s*(Seq\[Int\]|[A-Za-z]+)", after[end + 1:]) if end >= 0 else None
     return tuple(params), rm.group(1) if rm else ""
 
 
@@ -15492,6 +15502,29 @@ def _hva_applications(text: str) -> list[tuple[str, list[str], str]]:
     return out
 
 
+def _hva_outermost(text: str) -> tuple[list[tuple[str, list[str], str]], list[tuple[str, list[str], str]]]:
+    """(the applications of `hva_` ghost functions of `text` that stand in no other application's text, the ones that stand in one's arguments), each in source order (record 0074 item 4: a
+    sequence-valued application is an argument of another)."""
+    outer: list[tuple[str, list[str], str]] = []
+    inner: list[tuple[str, list[str], str]] = []
+    end_of_outer = -1
+    for m in HVA_APP_START_RE.finditer(text):
+        end = _group_end(text, m.end() - 1)
+        name = m.group().rstrip("( \t")
+        app = (name, [], text[m.start():]) if end < 0 else (name, _split_args(text[m.end():end]), text[m.start():end + 1])
+        if m.start() < end_of_outer:
+            inner.append(app)
+        else:
+            outer.append(app)
+            end_of_outer = end + 1 if end >= 0 else len(text)
+    # an application that stands apart but is also an argument of another (`sq_len(g(p))` beside `f(g(p))`) is the argument's echo, not a second application of the fact
+    keep: list[tuple[str, list[str], str]] = []
+    for k, a in enumerate(outer):
+        echo = any(j != k and norm_viper(a[2]) in norm_viper(",".join(b[1])) for j, b in enumerate(outer))
+        (inner if echo else keep).append(a)
+    return keep, inner
+
+
 def _substitute(text: str, mapping: dict[str, str]) -> str:
     if not mapping:
         return text
@@ -15614,11 +15647,12 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
         return "a quantified fact over application ghosts (decision 0062 item 7, cut 2) is not one of the facts (i) to (iii)"
     if re.search(r"(?<![\w$'])hvq_", body):
         return "a line applies both an `hvq_` and an `hva_` ghost function (only fact (ii)'s guard V holds `hvq_` ghosts, inside the callee's quantified clauses)"
-    apps = _hva_applications(body)
+    apps, nested = _hva_outermost(body)
     if not apps or not _heap_free(body) or QUANT_FORBIDDEN_RE.search(body):
         return "the body of a fact reads no heap and holds no permission or quantifier"
     keys = set()
-    for name, args, full in apps:
+    for app in [*apps, *nested]:
+        name, args, full = app
         found = hva_callee(name, ctx.method, ctx.pfs)
         if found is None or name not in ctx.ghosts:
             return f"`{name}` is not an application ghost `hva_{ctx.method}__<callee>_<pre|post>` of this method's domain with a `pf_` callee of this file"
@@ -15627,6 +15661,10 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
             return f"`{name}` takes {len(info.params)} arguments, found {len(args)}"
         if not all(_heap_free(a) and not QUANT_FORBIDDEN_RE.search(a) for a in args):
             return "the arguments of an application in a fact read no heap"
+        if any(a is app for a in nested):
+            if info.ret != "Seq[Int]":
+                return "a fact is about one application (one callee, one list of arguments)"  # an application inside another's arguments stands only where it is a sequence (record 0074 item 4)
+            continue
         keys.add((found[0], tuple(norm_viper(a) for a in args)))
     if len(keys) != 1:
         return "a fact is about one application (one callee, one list of arguments)"
@@ -15636,6 +15674,10 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
     flat = norm_viper(body)
     if callee.startswith("pg_"):
         return hva_getter_fact_problem(body, guard, apps, callee, info)
+    if info.ret == "Seq[Int]" and guard is None:
+        why = hva_seq_fact_problem(body, apps[0][2], callee, info)
+        if why != "":
+            return why  # None: fact (i) of a sequence; a message: a refusal; "" is not the shape of fact (i): fact (ii) below reads it
     # (iii) the keep fact
     keep = re.fullmatch(rf"({IDENT})\((.*)\)==({IDENT})\((.*)\)", flat)
     if keep and len(apps) == 2 and keep.group(1) in ctx.ghosts and keep.group(3) in ctx.ghosts:
@@ -15744,6 +15786,27 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
         return (f"the guard of fact (ii) is exactly `{callee}`'s `requires` that read no memory (its parameters' ranges, its pure lines and value clauses) "
                 "and its quantified clauses over the method's `hvq` ghosts, at the arguments (decision 0062 item 8: a V without the quantified clause "
                 "proves what the callee never promised)")
+    return None
+
+
+def hva_seq_fact_problem(body: str, app: str, callee: str, info: PfInfo) -> str | None:
+    """Record 0074 item 4 (SQ6), fact (i) of an application of a `pf_` function that returns `Seq[Int]`: exactly `sq_in(<the application>, lo, hi)`, unguarded, `(lo, hi)` a standard C integer range
+    and the range of the callee's own `ensures sq_in(result, lo, hi)` (the implied `ensures`, which Silicon proves with the body: the sequence has the range wherever the application is defined).
+    None: it is that fact; a message: it is meant to be that fact and is not; "": it is not of that shape (fact (ii) reads it)."""
+    b = _strip_wrap(body)
+    if not b.startswith("sq_in(") or _group_end(b, len("sq_in")) != len(b) - 1:
+        return ""
+    args = _split_args(b[len("sq_in("):-1])
+    if len(args) != 3 or norm_viper(args[0]) != norm_viper(app):
+        return ""
+    lo, hi = norm_viper(args[1]), norm_viper(args[2])
+    if re.fullmatch(r"-?[0-9]+", lo) is None or re.fullmatch(r"-?[0-9]+", hi) is None:
+        return "the bounds of a sequence's element range are integer literals"
+    if (int(lo), int(hi)) not in VIEW_STANDARD_RANGES:
+        return f"fact (i)'s element range [{lo}, {hi}] of `{callee}` is no standard C integer range (record 0074 item 4)"
+    if norm_viper(f"sq_in(result, {lo}, {hi})") not in {norm_viper(c) for c in info.ensures}:
+        return (f"fact (i) is about `{callee}`, whose `ensures` has no `sq_in(result, {lo}, {hi})` line: the element range is the callee's own implied `ensures`, which its definition check "
+                "proves (record 0074 item 4)")
     return None
 
 
@@ -16391,13 +16454,234 @@ def _receiver_of_line(code: str) -> str:
     return term
 
 
+# ---------------------------------------------------------------------------
+# Sequences (record 0074 item 19; M4.5f3 Part A)
+# ---------------------------------------------------------------------------
+
+# The prelude block of the eight `sq_` functions, byte for byte the text of record 0074 item 11 (the layout of src/viper/prelude.cpp's `fn()`: the head, an empty `decreases`, `{`, the body on a
+# line of its own, `}`; no blank line, no comment).  `SequenceTests.test_the_constant_is_what_the_hand_written_fixtures_and_a_regeneration_print` compares it with the block of the two S60 fixtures (required) and of every `seq_*.vpr` in `build/vpr` (when a
+# regeneration exists); on every regenerated file the lint itself refuses a block that differs from it (`seq_block`), so the full check (`scripts/check.sh` lints `build/vpr`) is the standing comparison with the emitter's own output.  The block is verified by Silicon once and is exempt from every other
+# rule once its lines equal this text (its `forall`, its `|`, `++`, `..` and `[`); a block that differs by one character is refused whole.
+SQ_PRELUDE_TEXT = """function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+"""
+SQ_PRELUDE_LINES = tuple(SQ_PRELUDE_TEXT.rstrip("\n").split("\n"))
+SQ_NAMES = ("sq_empty", "sq_one", "sq_len", "sq_at", "sq_cat", "sq_take", "sq_drop", "sq_in")
+SQ_IDENT_RE = re.compile(r"(?<![\w$'])sq_[\w$']*")
+SEQ_WORD_RE = re.compile(r"(?<![\w$'])Seq(?![\w$'])")
+SEQ_TYPE_RE = re.compile(r"(?<![\w$'])Seq\[Int\](?![\w$'])")
+SQ_DECL_KEYWORDS = frozenset({"function", "method", "predicate", "field", "domain", "var", "label", "goto", "axiom", "unique", "returns"})
+_SEQ_T = r"(?:Int|Bool|Ref|Perm|Seq\[Int\])"
+SEQ_FORMALS = rf"(?:{IDENT}\s*:\s*{_SEQ_T}(?:\s*,\s*{IDENT}\s*:\s*{_SEQ_T})*)?"
+# D1: the header line of a `pf_`/`pg_` function, and of the definition-check method `<pf_ or pg_ name>__wf`, one line, every formal and the result of a type of the list
+SEQ_FUNCTION_HEAD_RE = re.compile(rf"^function\s+(?:{PF_NAME}|{PG_NAME})\({SEQ_FORMALS}\)\s*:\s*{_SEQ_T}\s*$")
+SEQ_WF_HEAD_RE = re.compile(rf"^method\s+(?:{PF_NAME}|{PG_NAME})__wf\({SEQ_FORMALS}\)\s*$")
+# D3: the line of an `hva_` ghost function in a ghost domain (the domain is `domain-ok 0061`: `ghost_domains`)
+SEQ_GHOST_HEAD_RE = re.compile(rf"^\s*function\s+hva_[\w$']*\({SEQ_FORMALS}\)\s*:\s*{_SEQ_T}\s*$")
+
+
+def seq_block(text: str, src: Source, decls: list[Decl]) -> tuple[list[tuple[int, str]], tuple[int, int] | None, bool]:
+    """(problems, the lines of the prelude block to blank, whether a block that equals its fixed text stands) of a file (SQ3 and SQ4's names; record 0074 items 11 and 19).
+
+    The eight `sq_` functions are declared only by the block: the declarations from the first `sq_` one on are exactly `SQ_PRELUDE_LINES` (raw lines: no comment, no blank line, no trailing
+    space); a `sq_` declaration of any kind outside it, a second copy, a block that differs, and every use of a `sq_` identifier that is not an application of one of the eight (or any
+    application at all, in a file with no block) are refused.  The range is blanked for every other rule even when the block is refused (the file is refused anyway: a refusal never depends on
+    what the other rules say about a block they were not meant to read)."""
+    problems: list[tuple[int, str]] = []
+    raw = text.split("\n")
+    sq_decls = [d for d in decls if d.name.startswith("sq_")]
+    mask: tuple[int, int] | None = None
+    ok = False
+    n = len(SQ_PRELUDE_LINES)
+    if sq_decls:
+        first = sq_decls[0].line
+        window = raw[first - 1:first - 1 + n]
+        ok = tuple(window) == SQ_PRELUDE_LINES
+        if ok:
+            mask = (first, first + n - 1)
+            for d in sq_decls:
+                if d.line > mask[1]:
+                    problems.append((d.line, f"`{d.kind} {d.name}`: the names `sq_*` are the prelude block's alone, declared once, in its fixed text (record 0074 item 19)"))
+        else:
+            mask = (first, max(d.end_line or d.line for d in sq_decls))
+            at = next((first + k for k, (a, b) in enumerate(zip(window, SQ_PRELUDE_LINES)) if a != b), first + min(len(window), n))
+            problems.append((at, "the prelude block of the `sq_` functions is not its fixed text (record 0074 items 11 and 19): the eight functions `sq_empty`, `sq_one`, `sq_len`, `sq_at`, `sq_cat`, "
+                                 "`sq_take`, `sq_drop`, `sq_in` in this order, each as the lint's `SQ_PRELUDE_TEXT` prints it, with no other line between them; the first difference is here "
+                                 "(the block is refused whole: a verified text that differs by a character is a different function)"))
+    lo, hi = mask if mask is not None else (0, -1)
+    for lineno, code in enumerate(src.code, start=1):
+        if lo <= lineno <= hi:
+            continue
+        for m in SQ_IDENT_RE.finditer(code):
+            word = re.search(r"([\w$']+)\s*$", code[:m.start()])
+            applied = re.match(r"\s*\(", code[m.end():]) is not None
+            if m.group() not in SQ_NAMES or not applied or code[:m.start()].endswith(".") or (word is not None and word.group(1) in SQ_DECL_KEYWORDS):
+                problems.append((lineno, f"`{m.group()}`: a name `sq_*` is one of the eight prelude functions, applied, and declared only by the prelude block (record 0074 item 19)"))
+            elif not sq_decls:
+                problems.append((lineno, f"an application of `{m.group()}` in a file with no prelude block of the `sq_` functions (record 0074 item 19)"))
+    return problems, mask, ok
+
+
+def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]], bool]:
+    """(source, declarations, the block's problems, whether the file has a block): the file's lines with the prelude block blanked (`seq_block`), the declarations of what is left."""
+    src = split_source(text)
+    decls = declarations(src)
+    problems, mask, _ok = seq_block(text, src, decls)
+    if mask is not None:
+        for k in range(mask[0] - 1, min(mask[1], len(src.code))):
+            src.code[k] = ""
+        decls = declarations(src)
+    return src, decls, problems, mask is not None
+
+
+def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]:
+    """The lines where the type `Seq[Int]` is a declared type (SQ2: the shapes D1 and D3, nothing else): the header of a `pf_`/`pg_` function and of its `__wf` method (every formal and the result
+    of the types `Int`, `Bool`, `Ref`, `Perm`, `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost local's `var x: Seq[Int] := e` is ghost code (Part G),
+    not here."""
+    out: set[int] = set()
+    for d in decls:
+        code = src.code[d.line - 1]
+        if SEQ_TYPE_RE.search(code) and ((d.kind == "function" and SEQ_FUNCTION_HEAD_RE.match(code)) or (d.kind == "method" and SEQ_WF_HEAD_RE.match(code))):
+            out.add(d.line)
+    for dom in ghost_domains(src, decls).values():
+        for lineno, name in ghost_domain_functions(src, dom):
+            if SEQ_TYPE_RE.search(src.code[lineno - 1]) and SEQ_GHOST_HEAD_RE.match(src.code[lineno - 1]):
+                out.add(lineno)
+    return out
+
+
+def lint_hva_formal_names(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """No formal and no result of a function, method or predicate is named `hva_*` (audit A2r, should-fix 1): the encoder names every formal `p_<name>__<k>` and the ghost functions of a definition
+    check `hva_*`, so a formal that starts with `hva_` is no emitted name; read as a word, it would make a clause that holds only the name look like a fact about an application."""
+    for d in decls:
+        if d.kind not in ("function", "method", "predicate"):
+            continue
+        names = [m.group(1) for part in method_formals(src, d) if (m := re.match(rf"^\s*({IDENT})\s*:", part))]
+        if d.kind == "method":
+            names += [name for name, _type in method_results(src, d)]
+        for name in names:
+            if name.startswith("hva_"):
+                add(d.line, f"`{d.kind} {d.name}`: the formal or result `{name}` is named `hva_*`: the encoder names a formal `p_<name>__<k>`, and `hva_*` is a ghost function of a definition check "
+                            "(audit A2r; record 0062 item 8)")
+
+
+def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0074 item 4 (SQ6): what a `requires` of a `__wf` method may say about a sequence when it applies no `hva_` ghost (the facts about applications, `sq_in` of an `hva_` ghost included, are
+    `hva_fact_problem`'s: a clause that applies a ghost function declared in the file, as the dispatcher reads it).  Every such `requires` that mentions a `Seq[Int]` formal of the method (`res` included) or a `sq_` identifier is exactly one line: the whole clause `requires sq_in(<formal>,
+    lo, hi)` about a `Seq[Int]` formal, a standard C integer range, equal to the range of the function's own line (its `requires sq_in(<formal>, lo, hi)`, its `ensures sq_in(result, lo, hi)`: a `pf_`
+    or `pg_` function's definition check); any other (a conjunct beside it, a range of what is no formal, a `sq_` application, a `Seq[Int]` formal in any other term) is refused.  The wider class of
+    an arbitrary integer `requires` of a `__wf` method that no rule compares with the function's contract (`requires false`) is the known, unpinned S9 admission (`internal/notes/s9.md:142`,
+    "Unpinned `__wf` lines"): it is older than the sequences and is not narrowed here."""
+    pfs = pf_infos(src, decls)
+    hva_names = sorted(g for g in ghost_function_types(src, decls) if g.startswith("hva_"))
+    # the dispatcher's own test (`classify_quantified_lines`, `hva_re`): a clause is an application fact's only when it APPLIES an `hva_` ghost function declared in the file; a name that only
+    # starts with `hva_` is no application (`lint_hva_formal_names` refuses it as a formal)
+    hva_applied = re.compile(r"(?<![\w$'])(?:" + "|".join(map(re.escape, hva_names)) + r")\s*\(") if hva_names else None
+    for d in decls:
+        if d.kind != "method" or not d.name.endswith("__wf"):
+            continue
+        seqs = {}
+        for part in method_formals(src, d):
+            m = re.match(rf"^\s*({IDENT})\s*:\s*Seq\[Int\]\s*$", part)
+            if m is not None:
+                seqs[m.group(1)] = True
+        info = pfs.get(d.name[:-len("__wf")])
+        for kw, line, text in clause_texts(src, d):
+            if kw != "requires" or (hva_applied is not None and hva_applied.search(text) is not None):
+                continue
+            m = re.fullmatch(rf"sq_in\(({IDENT}),(-?[0-9]+),(-?[0-9]+)\)", norm_viper(text))
+            if m is None:
+                if SQ_IDENT_RE.search(text) is not None or any(re.search(rf"(?<![\w$']){re.escape(name)}(?![\w$'])", text) for name in seqs):
+                    add(line, f"`method {d.name}`: a `requires` that mentions a `Seq[Int]` formal or a `sq_` function and applies no `hva_` ghost function of the file is exactly `requires sq_in(<formal>, lo, hi)`, "
+                              "the range of the function's own line (record 0074 items 4 and 11)")
+                continue
+            name, lo, hi = m.group(1), m.group(2), m.group(3)
+            if name not in seqs:
+                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` assumes the range of `{name}`, which is no `Seq[Int]` formal of the method (record 0074 item 4)")
+            elif (int(lo), int(hi)) not in VIEW_STANDARD_RANGES:
+                add(line, f"`method {d.name}`: the element range [{lo}, {hi}] of `{name}` is no standard C integer range (record 0074 item 4)")
+            elif info is None:
+                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` states the range of a sequence of a `pf_` or `pg_` function's definition check alone (record 0074 item 4)")
+            else:
+                want = norm_viper(f"sq_in(result, {lo}, {hi})") if name == "res" else norm_viper(f"sq_in({name}, {lo}, {hi})")
+                have = {norm_viper(c) for c in (info.ensures if name == "res" else info.requires)}
+                if want not in have:
+                    add(line, f"`method {d.name}`: `{name}`'s range [{lo}, {hi}] is not the one `{info.name}` states in its own " +
+                              ("`ensures sq_in(result, ...)`" if name == "res" else f"`requires sq_in({name}, ...)`") + " (record 0074 item 4)")
+
+
+def seq_surface_problem(rest: str) -> str | None:
+    """Why the code `rest` (a line after the bracket gate's exemptions and the admitted `Seq[Int]` declaration) holds a sequence token where none may stand, else None (SQ2 and SQ4): a `Seq`
+    word, a `++`, a `..`, or a `|` that is not one of a `||`."""
+    if SEQ_WORD_RE.search(rest):
+        return ("`Seq`: the type `Seq[Int]` stands only in the header of a `pf_`/`pg_` function or its `__wf` method and in an `hva_` ghost function of a ghost domain, written exactly so "
+                "(record 0074 item 19)")
+    flat = rest.replace("||", "")
+    for token, what in (("++", "`++` (a sequence concatenation)"), ("..", "`..` (a sequence range)"), ("|", "`|` (a sequence length)")):
+        if token in flat:
+            return (f"{what} stands only in the prelude block, whose text the lint compares with its fixed text: the encoder writes a `sq_` function instead "
+                    "(record 0074 item 19)")
+    return None
+
+
+SEQ_IN_WORD_RE = re.compile(r"(?<![\w$'])in(?![\w$'])")
+SEQ_BINDER_WORD_RE = re.compile(r"(?<![\w$'])(?:let|unfolding)(?![\w$'])")
+
+
+def seq_membership_problem(code: str) -> str | None:
+    """Why the code `code` of a line (outside the prelude block, which is blanked) holds the sequence membership `x in s` (record 0074 items 11 and 19), else None.  The word `in` is already a token
+    (it closes a `let` and an `unfolding`); outside the block a sequence is only the type in a declaration and the eight applications, so every `in` word must close a `let` or an `unfolding`
+    of its own line: the count of `in` words equals the count of `let` and `unfolding` words (true of every emitted line of the regeneration and the self-test)."""
+    if len(SEQ_IN_WORD_RE.findall(code)) != len(SEQ_BINDER_WORD_RE.findall(code)):
+        return ("`in`: the word closes a `let` or an `unfolding` of its line (the count of `in` words equals that of `let` and `unfolding` words); a sequence membership `x in s` stands only in the "
+                "prelude block, whose text the lint compares with its fixed text: the encoder writes `sq_in` instead (record 0074 items 11 and 19)")
+    return None
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
     `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type's table has its entry)."""
     problems = _lint_vpr_variants(text, map_text, name, map_name)
-    src = split_source(text)
-    decls = declarations(src)
+    src, decls, _seq_problems, _has_block = masked_source(text)
     extra: list[str] = []
 
     def add_witness(lineno: int, why: str) -> None:
@@ -16425,8 +16709,7 @@ def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
     receivers of one method (p: T*, q: T9*) are two groups, each cleared by its own table; one receiver whose requires state T's count and whose ensures state T9's is one group that no
     table clears.  A group whose root the type witness names (record 0064 item 17) is explained only by the run that holds the type its entry names (`authoritative`).  A unit with no collision is one run and the problems are that run's, as before."""
     global _ONLY_ALLOC
-    src = split_source(text)
-    decls = declarations(src)
+    src, decls, _seq_problems, _has_block = masked_source(text)
     variants = _allocation_variants(src, decls)
     if len(variants) < 2:
         return _lint_vpr_once(text, map_text, name, map_name)
@@ -16510,9 +16793,9 @@ def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
 def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                    map_name: str | None = None) -> list[str]:
     """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
-    src = split_source(text)
+    src, decls, seq_problems, has_block = masked_source(text)
     problems: list[str] = []
-    decls = declarations(src)
+    seq_lines = seq_declaration_lines(src, decls)
     _TYPE_TABLE_CACHE.clear()
     _load_tables(src, decls)
     global _GB_TABLE_TYPES, _DEFAULT_TABLES
@@ -16522,6 +16805,11 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     def add(lineno: int, why: str) -> None:
         problems.append(f"{name}:{lineno}: {why}")
 
+    for lineno, why in seq_problems:
+        add(lineno, why)
+    for lineno in sorted(seq_lines):
+        if not has_block:
+            add(lineno, "a sequence type `Seq[Int]` in a file with no prelude block of the `sq_` functions (record 0074 items 11 and 19)")
     for lineno, (code, comment) in enumerate(zip(src.code, src.comments), start=1):
         if m := INHALE_WORD_RE.search(code):
             tag = INHALE_TAG_RE.search(comment) if comment else None
@@ -16546,9 +16834,15 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         rest = BRACKET_ALLOWED_RE.sub("", code)
         if PRED_FORPERM_ROW_RE.match(code):
             rest = PRED_FORPERM_BRACKET_RE.sub("", rest)
-        if "[" in rest:
+        if lineno in seq_lines:
+            rest = SEQ_TYPE_RE.sub("", rest)  # record 0074 item 19: the type `Seq[Int]` of a declaration (SQ2), on a line that equals one of its shapes
+        if "[" in rest or "]" in rest:
             add(lineno, "`[`: an inhale-exhale assertion `[A, B]` assumes `A` where its clause is assumed (invariant 4; record 0067 item 15); "
-                        "only `old[<label>](e)` and a `forperm`'s `[r.f]` may bracket")
+                        "only `old[<label>](e)`, a `forperm`'s `[r.f]` and (record 0074 item 19) the type `Seq[Int]` of a sequence declaration may bracket")
+        elif (why := seq_surface_problem(rest)) is not None:
+            add(lineno, why)
+        if (why := seq_membership_problem(code)) is not None:
+            add(lineno, why)
     for lineno, code in enumerate(src.code, start=1):
         # record 0067 item 15 (i) and (j), audit A5r3: two G rules on the code (comments taken out), never marked
         if DIGIT_GLUED_RE.search(code):
@@ -16626,6 +16920,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_pg_applications(src, decls, add)
     lint_getters(src, decls, add)
     lint_wf_formals(src, decls, add)
+    lint_wf_sequence_ranges(src, decls, add)
+    lint_hva_formal_names(src, decls, add)
     lint_keyword_spacing(src, add)
     lint_inert_functions(src, decls, add)
     lint_prelude_decreases(src, decls, add)

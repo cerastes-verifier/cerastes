@@ -2613,6 +2613,16 @@ private:
                         " array elements passed by value (decision 0063 item 13, question 309: array values: M8)");
             }
         }
+        else if (f.ret.is_seq())
+        {
+            // record 0074 items 1 and 7: a sequence is the result of a `pure` function (a getter's too), of no other function
+            if (!f.pure || !seq_type_ok(f.ret))
+            {
+                err(f.loc,
+                    "the return type of '" + f.c_name + "' is " + f.ret.str() +
+                        ", which only a `pure` function may return, over an integer type that is no enumeration (record 0074 item 1)");
+            }
+        }
         else if (!(f.ret.is_void() || value_type(f.ret)))
         {
             err(f.loc, "the return type of '" + f.c_name + "' is not void, bool, an integer type or a pointer to one");
@@ -2657,6 +2667,16 @@ private:
                     err(f.params[k].loc, "internal: the copy of the struct parameter " + std::to_string(k + 1U) +
                                              " of '" + f.c_name +
                                              "' is not marked address-taken (decision 0044 item 3)");
+                }
+            }
+            else if (f.params[k].type.is_seq())
+            {
+                // record 0074 items 1 and 7: a sequence is the parameter of a `pure` function that is no getter (a getter's parameter is its instance: Part B), of no other function
+                if (!f.pure || is_getter(f) || !seq_type_ok(f.params[k].type))
+                {
+                    err(f.params[k].loc,
+                        "parameter " + std::to_string(k + 1U) + " of '" + f.c_name + "' is " + f.params[k].type.str() +
+                            ", which only a `pure` function that is no getter may take, over an integer type that is no enumeration (record 0074 item 1)");
                 }
             }
             else if (!value_type(f.params[k].type))
@@ -2725,10 +2745,11 @@ private:
                                               f.pure_body->type.str() + ", not its result type " + f.ret.str());
                 }
             }
-            if (!f.ret.is_int() && !f.ret.is_bool())
+            if (!f.ret.is_int() && !f.ret.is_bool() && !f.ret.is_seq())
             {
                 err(f.loc,
-                    "the `pure` function '" + f.c_name + "' does not return an integer or a bool (record 0062 item 2)");
+                    "the `pure` function '" + f.c_name +
+                        "' does not return an integer, a bool or a sequence (record 0062 item 2, record 0074 item 7)");
             }
         }
         else if (f.predicate)
@@ -5497,8 +5518,24 @@ private:
     // Decision 0021 item 6: no rule about the number or the placement of calls is checked here (a call in a guarded operand, a loop
     // condition or next to another call); lowering decides the order of calls exactly and reports what it cannot place.
     // `void_ok`: a Call of a void function is allowed here (an expression statement).
+    struct PathGuard
+    {
+        std::vector<const Expr*>& path;
+        PathGuard(std::vector<const Expr*>& p, const Expr& e) : path {p}
+        {
+            path.push_back(&e);
+        }
+        ~PathGuard()
+        {
+            path.pop_back();
+        }
+        PathGuard(const PathGuard&) = delete;
+        PathGuard& operator=(const PathGuard&) = delete;
+    };
+
     void expr(const Expr& e, Ctx ctx, bool void_ok)
     {
+        const PathGuard path_guard {expr_path_, e};
         if (!e.loc.known())
         {
             err(e.loc, "expression without a source position");
@@ -5558,6 +5595,10 @@ private:
         {
             err(e.loc,
                 "an expression of the array type " + e.type.str() + " (decision 0059 item 2: an array has no value)");
+        }
+        else if (e.type.is_seq())
+        {
+            seq_type_gate(e, ctx);
         }
         else if (!value_type(e.type))
         {
@@ -6433,7 +6474,7 @@ private:
             case Expr::Kind::OldValue:
                 old_value_node(e, ctx);
                 break;
-            // record 0074 item 11 (M4.5f3 Part A1): a sequence expression is refused until Part A3 builds its rules (the encoder builds none yet); this arm is the loud backstop
+            // record 0074 items 2, 3, 6 and 11 (M4.5f3 Part A3)
             case Expr::Kind::SeqEmpty:
             case Expr::Kind::SeqOne:
             case Expr::Kind::SeqLen:
@@ -6442,7 +6483,7 @@ private:
             case Expr::Kind::SeqTake:
             case Expr::Kind::SeqDrop:
             case Expr::Kind::SeqEq:
-                err(e.loc, "a sequence expression, whose rules are not built yet (record 0074 item 11: Part A3)");
+                seq_node_rules(e, ctx);
                 break;
             case Expr::Kind::AssignE:
                 assign_value(e, ctx);
@@ -7973,6 +8014,184 @@ private:
         }
     }
 
+    // ---- sequences (record 0074 items 1 to 3, 6 and 11; M4.5f3 Part A3) ----
+
+    // A sequence type this checker accepts: the element is an integer type that is not an enumeration (bool is no integer type here)
+    static bool seq_type_ok(const Type& t)
+    {
+        return t.is_seq() && t.element != nullptr && t.element->is_int() && t.element->int_type != nullptr &&
+               !t.element->int_type->is_enum && t.element->int_type->bits >= 1 && t.element->int_type->bits <= 128;
+    }
+
+    // Where a sequence expression may stand (item 3): the `requires`, `ensures`, measure and value of a `pure` function (`Ctx::Requires` and `Ctx::Ensures`), a loop's invariant and measure, a `check`.
+    // Never code, a loop's condition, C's `assert`, a named constant, a case value or a global's initializer (the other uses of `Ctx::Annot` set none of these flags).
+    bool seq_position_ok(Ctx ctx) const
+    {
+        return ctx == Ctx::Requires || ctx == Ctx::Ensures ||
+               (ctx == Ctx::Annot && (in_check_ || in_invariant_ || in_once_invariant_ || in_loop_measure_));
+    }
+
+    // Every node of a sequence type (the check of `expr`): a kind that may produce one, in a position that may hold one, over a sequence of integers
+    void seq_type_gate(const Expr& e, Ctx ctx)
+    {
+        if (!seq_type_ok(e.type))
+        {
+            err(e.loc, "an expression of the type " + e.type.str() +
+                           ", which is not a sequence of an integer type that is no enumeration (record 0074 item 1)");
+            return;
+        }
+        switch (e.kind)
+        {
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::Apply:
+                break;
+            default:
+                err(e.loc,
+                    "a sequence value from a node that is none of the operations, a conditional, a parameter, the result or an application of a `pure` function (record 0074 items 1 and 2)");
+                return;
+        }
+        if (!seq_position_ok(ctx))
+        {
+            err(e.loc,
+                "a sequence expression in code, a loop condition, a constant or a case value (record 0074 item 3: it stands in a contract, a `pure` function, a loop invariant or measure and a `check`)");
+        }
+        else if (old_depth_ > 0)
+        {
+            err(e.loc, "a sequence under `old` (record 0074 item 3: M8)");
+        }
+    }
+
+    // A sequence operation node (item 2): its operands are checked by `expr` (so each is itself in a position that may hold one), their types against the node's, and no operand but `a` and `b`
+    void seq_node_rules(const Expr& e, Ctx ctx)
+    {
+        if (e.c != nullptr || !e.args.empty())
+        {
+            err(e.loc, "a sequence operation with an operand other than its first two (record 0074 item 11)");
+            return;
+        }
+        const bool unary_op {e.kind == Expr::Kind::SeqOne || e.kind == Expr::Kind::SeqLen};
+        const bool nullary {e.kind == Expr::Kind::SeqEmpty};
+        if ((nullary && (e.a != nullptr || e.b != nullptr)) || (unary_op && (e.a == nullptr || e.b != nullptr)) ||
+            (!nullary && !unary_op && (e.a == nullptr || e.b == nullptr)))
+        {
+            err(e.loc, "a sequence operation with the wrong number of operands (record 0074 item 11)");
+            return;
+        }
+        if (e.a != nullptr)
+        {
+            expr(*e.a, ctx, false);
+        }
+        if (e.b != nullptr)
+        {
+            expr(*e.b, ctx, false);
+        }
+        const auto is_seq_of = [](const Expr& x)
+        {
+            return seq_type_ok(x.type);
+        };
+        const auto integer = [](const Expr& x)
+        {
+            return x.type.is_int() && x.type.int_type != nullptr && !x.type.int_type->is_enum;
+        };
+        switch (e.kind)
+        {
+            case Expr::Kind::SeqEmpty:
+                if (!seq_type_ok(e.type))
+                {
+                    err(e.loc, "an empty sequence whose type is not a sequence of integers");
+                }
+                break;
+            case Expr::Kind::SeqOne:
+                if (!seq_type_ok(e.type) || !integer(*e.a) || e.a->type != *e.type.element)
+                {
+                    err(e.loc,
+                        "a sequence of one element whose element is not exactly of the element type of the sequence (" +
+                            e.type.str() + "; the element is converted first, with its row)");
+                }
+                break;
+            case Expr::Kind::SeqLen:
+                if (!is_seq_of(*e.a))
+                {
+                    err(e.loc, "the length of something that is not a sequence of integers");
+                }
+                if (!e.type.is_int() || e.type.int_type == nullptr || e.type.int_type->is_enum ||
+                    e.type.int_type->is_signed)
+                {
+                    err(e.loc, "the length of a sequence has type " + e.type.str() +
+                                   ", not an unsigned integer type (`size_t`)");
+                }
+                if (e.len_exact)
+                {
+                    // item 6: exact only as a direct operand of a comparison or as the whole of a measure; everywhere else the lowering writes the `conversion` row, and an exact length
+                    // there would reach a place that assumes the range of `size_t`
+                    const Expr* parent {expr_path_.size() >= 2U ? expr_path_[expr_path_.size() - 2U] : nullptr};
+                    bool ok {false};
+                    if (parent != nullptr)
+                    {
+                        // a comparison's operand, or the index or the count of `at`, `take`, `drop` (`take(s, len(s))`): their values go only into the row `0 <= n <= len(s)` (record 0074 item 5) and the
+                        // total prelude function, and no place assumes the range of the operand's type
+                        ok = (parent->kind == Expr::Kind::Binary &&
+                              (parent->bop == BinaryOp::Lt || parent->bop == BinaryOp::Le ||
+                               parent->bop == BinaryOp::Gt || parent->bop == BinaryOp::Ge ||
+                               parent->bop == BinaryOp::Eq || parent->bop == BinaryOp::Ne) &&
+                              (parent->a == &e || parent->b == &e)) ||
+                             ((parent->kind == Expr::Kind::SeqAt || parent->kind == Expr::Kind::SeqTake ||
+                               parent->kind == Expr::Kind::SeqDrop) &&
+                              parent->b == &e);
+                    }
+                    else
+                    {
+                        ok = in_measure_ && expr_path_.size() == 1U;
+                    }
+                    if (!ok)
+                    {
+                        err(e.loc,
+                            "the length of a sequence marked exact outside an operand of a comparison, the index or count of `at`, `take`, `drop`, and a measure (record 0074 item 6: anywhere else it gets a `conversion` row)");
+                    }
+                }
+                break;
+            case Expr::Kind::SeqAt:
+                if (!is_seq_of(*e.a) || !integer(*e.b) || e.type != *e.a->type.element)
+                {
+                    err(e.loc,
+                        "an element of a sequence whose operands are not a sequence of integers and an integer, or whose type is not the element type");
+                }
+                break;
+            case Expr::Kind::SeqCat:
+                if (!is_seq_of(*e.a) || e.a->type != e.b->type || e.type != e.a->type)
+                {
+                    err(e.loc, "a concatenation of operands that are not two sequences of one type " + e.a->type.str() +
+                                   " and " + e.b->type.str());
+                }
+                break;
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+                if (!is_seq_of(*e.a) || !integer(*e.b) || e.type != e.a->type)
+                {
+                    err(e.loc,
+                        "a take or a drop whose operands are not a sequence of integers and an integer count, or whose type is not the sequence's");
+                }
+                break;
+            case Expr::Kind::SeqEq:
+                if (!is_seq_of(*e.a) || e.a->type != e.b->type || !e.type.is_bool())
+                {
+                    err(e.loc, "an equality of sequences whose operands are not two sequences of one type " +
+                                   e.a->type.str() + " and " + e.b->type.str() + ", or that is no bool");
+                }
+                break;
+            default:
+                err(e.loc, "a node that is no sequence operation reached the rules of one");
+                break;
+        }
+    }
+
     // ---- applications of `pure` functions (record 0062 items 4 and 5; M4.5e1d part B) ----
 
     // An application `g(args)`: in a `check`, in a loop's invariant (a `do ... while (0)` one in the check form), in the `requires` and `ensures` of any function and in the body of a `pure` function, never under a quantifier's
@@ -8804,6 +9023,9 @@ private:
     std::vector<const Stmt*> loops_;
     // Record 0065 items 7 and 8 (M4.5e2, Part C0): a function's `decreases` or a loop's measure is being checked (`measure`): the new pointer forms are Part D's there
     bool in_measure_ {false};
+    // record 0074 item 6: the chain of `expr` calls being made, root first (each node pushed on entry, popped on exit): the immediate parent of the node being checked is the one before the
+    // last.  A structural test of a position, never a walk that an intervening node could fool
+    std::vector<const Expr*> expr_path_;
     // Record 0065 items 7 and 8 (Part C0): the count, the offset, the index of an element read or a trailing quantifier argument of a CONTRACT is being checked: the new pointer forms are refused there
     bool in_count_ {false};
     // the invariant of a `do ... while (0)` loop is asserted once like a `check`: an application there takes the check form (owner, question 284)

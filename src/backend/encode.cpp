@@ -4581,10 +4581,143 @@ private:
         return d;
     }
 
+    // ---- ghost sequences (record 0074 items 1 to 3; M4.5f3 Part A2) ------------------------------------------------------------------------------
+    // `cerastes_seq(T)` is `__typeof__(T (*)(struct cerastes_seq_tag_ *))`: a pointer to a prototyped function of exactly one parameter, a pointer to the INCOMPLETE
+    // structure `cerastes_seq_tag_` that the real <cerastes.h> declares (a user's own structure of that name is another type), returning `element`.  Any other
+    // pointer to a function stays what it was.  `shaped` says the shape is the header's; whether `T` is one a sequence may hold is seq_vtype's.
+    struct SeqShape
+    {
+        bool shaped {false};
+        a_type_ptr element {nullptr};
+    };
+    static SeqShape seq_shape(a_type_ptr type)
+    {
+        SeqShape r;
+        a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
+        if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.is_reference ||
+            t->variant.pointer.type == nullptr)
+        {
+            return r;
+        }
+        a_type_ptr f {skip_typerefs(t->variant.pointer.type)};
+        if (f == nullptr || f->kind != tk_routine)
+        {
+            return r;
+        }
+        a_routine_type_supplement_ptr x {f->variant.routine.extra_info};
+        if (x == nullptr || !x->prototyped || x->has_ellipsis || x->param_type_list == nullptr ||
+            x->param_type_list->next != nullptr)
+        {
+            return r;
+        }
+        // Everything else that makes a function type another type (the routine types EDG tells apart, types.c f_identical_types: an exception specification, a
+        // calling convention, a does-not-return flag, a type alignment other than a function type's 1) or carries an attribute the header's type has none of is refused, so that `int (*)(struct
+        // cerastes_seq_tag_ *) noexcept`, a `__attribute__((ms_abi))` or `((noreturn))` spelling and the like are other function pointers.  A member function's type is none.
+        if (x->exception_specification != nullptr || x->does_not_return || x->has_this_param ||
+            x->this_class != nullptr || x->qualifiers != 0U || x->this_qualifiers != 0U || x->ref_qualifiers != 0 ||
+            x->has_enable_if_attribute ||
+#if GNU_EXTENSIONS_ALLOWED
+            x->result_should_be_used || x->is_const || x->sentinel_pos != 0 ||
+#endif
+#if MICROSOFT_EXTENSIONS_ALLOWED || GNU_X86_ATTRIBUTES_ALLOWED
+            !routine_has_default_calling_convention(x) ||
+#endif
+            x->arg_pragma != pk_none || f->alignment != 1U)
+        {
+            return r;
+        }
+        a_type_ptr pp {x->param_type_list->type != nullptr ? skip_typerefs(x->param_type_list->type) : nullptr};
+        if (pp == nullptr || pp->kind != tk_pointer || pp->variant.pointer.is_reference ||
+            pp->variant.pointer.type == nullptr)
+        {
+            return r;
+        }
+        // The parameter and its pointee are unqualified (typedefs read through): `int (*)(const struct cerastes_seq_tag_ *)` is another type.
+        if (f_get_type_qualifiers(x->param_type_list->type, TRUE) != 0U ||
+            f_get_type_qualifiers(pp->variant.pointer.type, TRUE) != 0U)
+        {
+            return r;
+        }
+        a_type_ptr tag {skip_typerefs(pp->variant.pointer.type)};
+        if (tag == nullptr || tag->kind != tk_struct || !tag->incomplete || tag->source_corresp.name == nullptr ||
+            std::strcmp(tag->source_corresp.name, "cerastes_seq_tag_") != 0)
+        {
+            return r;
+        }
+        const a_source_position p {tag->source_corresp.decl_position};
+        const std::string& h {verify_config().cerastes_header};
+        if (p.seq == 0U || h.empty() || physical_path(p) != h)
+        {
+            return r;
+        }
+        r.shaped = true;
+        r.element = f->variant.routine.return_type;
+        return r;
+    }
+    static bool is_seq_typed(a_type_ptr type)
+    {
+        return type != nullptr && seq_shape(type).shaped;
+    }
+    // The VIR type of a sequence type, or why it has none (tag `sequence`).  The element is an integer type that is no `bool` and no enumeration (item 1).
+    VType seq_vtype(a_type_ptr type, a_type_qualifier_set extra_quals = 0U)
+    {
+        VType r;
+        r.diag = Diag::sequence;
+        const SeqShape sh {seq_shape(type)};
+        if (!sh.shaped)
+        {
+            r.name = "<not a sequence>";
+            return r;
+        }
+        r.name = "cerastes_seq(" + (sh.element != nullptr ? render_type(sh.element) : std::string("?")) + ")";
+        const a_type_qualifier_set q {f_get_type_qualifiers(type, TRUE) | extra_quals};
+        if ((q & (TQ_VOLATILE | TQ_C11_ATOMIC | TQ_RESTRICT)) != 0U)
+        {
+            r.name += " (a `volatile`, `_Atomic` or `restrict` sequence: M8, record 0074 item 1)";
+            return r;
+        }
+        a_type_ptr e {sh.element != nullptr ? skip_typerefs(sh.element) : nullptr};
+        const VType ev {e != nullptr && e->kind == tk_integer ? vtype(sh.element) : VType()};
+        if (!ev.ok || !ev.t.is_int() || is_enum_type(ev.t))
+        {
+            r.name +=
+                " (the element type of a sequence is an integer type that is no `bool` and no enumeration: M8, record 0074 item 1)";
+            return r;
+        }
+        r.ok = true;
+        r.t = prog_.seq_of(ev.t);
+        return r;
+    }
+    // The text of a refusal of a sequence type met where the record does not build one (a member, a global, a local, an ordinary function's parameter or result, a pointee).
+    static std::string sequence_place_text(const SeqShape& sh)
+    {
+        return "a ghost sequence \"cerastes_seq(" +
+               (sh.element != nullptr ? render_type(sh.element) : std::string("?")) +
+               ")\" where only a `pure` function's parameter or result stands one (a member, a global, an ordinary local, an ordinary function's parameter or result, a "
+               "pointee: M8, record 0074 item 3; a lemma's parameter and a ghost local: Parts G and L)";
+    }
+    // The `pure` functions being read: their signatures may hold sequences (routine_vtype).
+    std::set<a_routine_ptr> pure_sig_;
+    // As signature_vtype, for the parameter or the result of the routine `r`: a `pure` function being read may hold a sequence (item 3), every other routine may not.
+    VType routine_vtype(a_routine_ptr r, a_type_ptr type, bool allow_restrict = false,
+                        a_type_qualifier_set extra_quals = 0U, bool is_param = false)
+    {
+        if (pure_sig_.count(r) != 0U && is_seq_typed(type))
+        {
+            return seq_vtype(type, extra_quals);
+        }
+        return signature_vtype(type, allow_restrict, extra_quals, is_param);
+    }
+
     void reject_type(const VType& t, const a_source_position& p)
     {
         if (t.silent)
         {
+            return;
+        }
+        if (t.diag == Diag::sequence)
+        {
+            reject(Diag::sequence, p, t.name);
             return;
         }
         // A type computed from a constant (decision 0024 item 6) is reported where it is first met in a function, not again at each
@@ -4731,6 +4864,13 @@ private:
                 {
                     return r;
                 }
+                if (const SeqShape sh {seq_shape(type)}; sh.shaped)
+                {
+                    // record 0074 item 3: a sequence is read through routine_vtype (a `pure` function's signature) and the sequence reader, nowhere else
+                    r.diag = Diag::sequence;
+                    r.name = sequence_place_text(sh);
+                    return r;
+                }
                 if (!allow_ptr)
                 {
                     r.name += " (a pointer as a parameter or a result)";
@@ -4754,6 +4894,13 @@ private:
                 }
                 // Decision 0040 item 2: the pointee may be a pointer, at any depth; the innermost pointee is a bool, an integer or an enumeration.
                 VType e {vtype_object(pointee)};
+                if (!e.ok && e.diag == Diag::sequence)
+                {
+                    r.diag = Diag::sequence;
+                    r.name = e.name;
+                    r.silent = e.silent;
+                    return r;
+                }
                 if (!e.ok || e.t.is_void())
                 {
                     r.name +=
@@ -5268,8 +5415,8 @@ private:
             reject(Diag::unsupported_declaration, at, "a \"main\" declared not to return");
             ok = false;
         }
-        // decision 0037 item 3: a pointer result; decision 0044 item 4: a struct result
-        VType ret {signature_vtype(return_type(r))};
+        // decision 0037 item 3: a pointer result; decision 0044 item 4: a struct result; record 0074 item 3: a `pure` function's sequence
+        VType ret {routine_vtype(r, return_type(r))};
         if (!ret.ok)
         {
             reject_type(ret, at);
@@ -5323,7 +5470,7 @@ private:
         {
             // decision 0037 item 2: a pointer parameter; 0044 item 3: a struct
             VType pt {
-                signature_vtype(p->type, true, p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
+                routine_vtype(r, p->type, true, p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
             if (pt.ok && (p->qualifiers & TQ_VOLATILE) != 0U)
             {
                 pt.ok = false;
@@ -8223,7 +8370,7 @@ private:
             fns_[r] = nullptr;
             return nullptr;
         }
-        VType ret {signature_vtype(return_type(r))};
+        VType ret {routine_vtype(r, return_type(r))};
         a_routine_type_supplement_ptr x {routine_supplement(r)};
         const a_source_position decl {lib != nullptr ? lib->decl : r->source_corresp.decl_position};
         SrcLoc end {loc_of(decl)};
@@ -8257,7 +8404,7 @@ private:
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
             VType pt {
-                signature_vtype(p->type, true, p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
+                routine_vtype(r, p->type, true, p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
             const int k {f->add_param(p->name ? p->name : "", pt.t, loc_of(decl))};
             f->params[static_cast<size_t>(k)].c_type_name = pt.name;
             const_cast<vir::Var*>(f->param_var(k))->c_type_name = pt.name;
@@ -8457,6 +8604,11 @@ private:
             {
                 return t;
             }
+        }
+        if (x->type.is_seq())
+        {
+            reject(Diag::sequence, p, "a sequence used as a condition (M8, record 0074 item 2)");
+            return nullptr;
         }
         if (x->type.is_int() || x->type.is_ptr())
         {
@@ -9189,6 +9341,8 @@ private:
                 ok = false;
                 continue;
             }
+            // record 0074 item 6: a component of a measure that is exactly `cerastes_seq_len(E)` is the mathematical length (check_program reads len_exact)
+            mark_exact_length(x);
             if (list_candidate)
             {
                 const Expr* inst {list_measure_instance(x, g.expr->position, a->position, where)};
@@ -10764,11 +10918,15 @@ private:
             return fail("it is variadic or declared without a prototype");
         }
         a_type_ptr rt {return_type(r) != nullptr ? skip_typerefs(return_type(r)) : nullptr};
-        if (rt == nullptr || rt->kind != tk_integer)
+        // record 0074 item 7: a `pure` function may return a sequence (check_signature judges the element type)
+        const bool seq_result {is_seq_typed(return_type(r))};
+        if (!seq_result && (rt == nullptr || rt->kind != tk_integer))
         {
             // `bool`, the integer types and the enumerations are all `tk_integer` entries
-            return fail("it does not return `bool`, an integer or an enumeration (a pointer or a structure: M8)");
+            return fail(
+                "it does not return `bool`, an integer, an enumeration or a sequence (a pointer or a structure: M8)");
         }
+        bool seq_signature {seq_result};
         std::vector<a_variable_ptr> pvars;
         if (a_scope_ptr bs {body_scope(r)})
         {
@@ -10788,7 +10946,12 @@ private:
             }
             const a_type_qualifier_set quals {
                 p->qualifiers | (pvars[pk]->type != nullptr ? f_get_type_qualifiers(pvars[pk]->type, TRUE) : 0U)};
-            const VType pt {signature_vtype(p->type, true, quals)};
+            const VType pt {routine_vtype(r, p->type, true, quals)};
+            if (!pt.ok && pt.diag == Diag::sequence)
+            {
+                reject_type(pt, at);
+                return false;
+            }
             if (!pt.ok)
             {
                 return fail("a parameter has a type a contract cannot hold");
@@ -10800,6 +10963,11 @@ private:
                     "\"" + name +
                         "\" has a `restrict` parameter (decision 0064 item 19: cerastes does not model `restrict`; drop the keyword)");
                 return false;
+            }
+            if (pt.t.is_seq())
+            {
+                seq_signature = true;
+                continue;
             }
             const vir::Type* leaf {&pt.t};
             while (leaf->is_ptr() && leaf->pointee != nullptr)
@@ -10817,6 +10985,15 @@ private:
         if (pvars.size() != pk)
         {
             return fail("its parameters cannot be read");
+        }
+        if (seq_signature && !instance_params.empty())
+        {
+            // record 0074 items 3 and 8: a getter's value over a sequence is Part B's
+            reject(
+                Diag::sequence, at,
+                "the getter \"" + name +
+                    "\" has a sequence for its value or a parameter (a sequence-valued getter and `cerastes_old_value` of one are built with Part B of record 0074 items 8 and 9)");
+            return false;
         }
         return check_signature(r, at);
     }
@@ -11038,6 +11215,7 @@ private:
         cx_.stmt_pos = r->source_corresp.decl_position;
         vir::Function* f {nullptr};
         const a_source_position decl {r->source_corresp.decl_position};
+        pure_sig_.insert(r); // record 0074 item 3: the signature of a `pure` function being read may hold sequences
         if (spec_routine_clean(r) && pure_function_rules(r, at))
         {
             pure_reading_.insert(r);
@@ -17048,6 +17226,13 @@ private:
         switch (e->kind)
         {
             case enk_constant:
+                if (is_seq_typed(e->type))
+                {
+                    reject_seq(
+                        e->position,
+                        "a constant of a sequence type (a null pointer converted to one: M8, record 0074 item 2)");
+                    return nullptr;
+                }
                 return constant(e);
             case enk_variable:
                 return variable(e);
@@ -17247,6 +17432,9 @@ private:
         {
             return nullptr;
         }
+        // record 0074 item 6: a length that is a direct operand of a comparison is the mathematical length
+        mark_exact_length(a);
+        mark_exact_length(c);
         if (is_enum_type(a->type) || is_enum_type(c->type))
         {
             // Raw enumeration operands (decision 0018 items 6-7): the same enumeration on both sides; an order only for a scoped one.
@@ -21716,6 +21904,11 @@ private:
     {
         a_routine_ptr callee {direct_callee(e)};
         auto ops {operands_of(e)};
+        if (callee == nullptr && !ops.empty() && is_seq_typed(ops[0U]->type))
+        {
+            reject_seq(e->position, "a call of a sequence (a sequence is never called: M8, record 0074 item 2)");
+            return nullptr;
+        }
         if (callee == nullptr || ops.empty())
         {
             reject(Diag::unsupported_expression, e->position,
@@ -21727,6 +21920,24 @@ private:
         {
             reject(Diag::unsupported_expression, e->position,
                    "a call of \"" + name + "\" that the compiler evaluated at compile time");
+            return nullptr;
+        }
+        if (const SeqRoutine sr {seq_routine_of(callee)};
+            sr != SeqRoutine::none && (cx_.contract || cx_.loop_clause || cx_.annotation))
+        {
+            // record 0074 item 2: `cerastes_seq_len_` is read where its macro stands; the other three only under their own cast or indirection (operation() reads those)
+            if (!seq_may_stand(e->position))
+            {
+                return nullptr;
+            }
+            if (sr == SeqRoutine::len_)
+            {
+                return seq_length(e, ops);
+            }
+            reject_seq(
+                e->position,
+                "a call of \"" + name +
+                    "\" that is not the expansion of its macro in <cerastes.h> (record 0074 item 2; a sequence element is never a place: `&`, `cerastes_old` and an assignment of it are refused)");
             return nullptr;
         }
         if (cx_.contract || cx_.loop_clause || cx_.annotation)
@@ -24324,10 +24535,470 @@ private:
         return finish(e, b_.deref(a, loc_of(e->position)));
     }
 
+    // ---- reading a sequence expression (record 0074 items 2, 3 and 6; M4.5f3 Part A2) -----------------------------------------------------------------
+    // Every form is identified positively, by the IL the header's macros expand to (P91 (a)): the routines `cerastes_seq_new_` and `cerastes_seq_op_` under a cast to a
+    // sequence type, with the constant 0, 1 or 2 as their first operand; `cerastes_seq_at_` under a cast and an indirection; `cerastes_seq_len_`; `==`, `!=` and `?:`
+    // over sequences.  EDG checks none of the operands that pass through `...`, so the reader types each one itself (item 2).  Anything else that has a sequence for an
+    // operand or a result is refused with the tag `sequence`.
+    enum class SeqRoutine
+    {
+        none,
+        new_,
+        op_,
+        at_,
+        len_
+    };
+    // The routine is one of the four the real <cerastes.h> declares (never a user's function of the same name).
+    static SeqRoutine seq_routine_of(a_routine_ptr r)
+    {
+        const char* n {r != nullptr ? r->source_corresp.name : nullptr};
+        if (n == nullptr)
+        {
+            return SeqRoutine::none;
+        }
+        SeqRoutine k {SeqRoutine::none};
+        if (std::strcmp(n, "cerastes_seq_new_") == 0)
+        {
+            k = SeqRoutine::new_;
+        }
+        else if (std::strcmp(n, "cerastes_seq_op_") == 0)
+        {
+            k = SeqRoutine::op_;
+        }
+        else if (std::strcmp(n, "cerastes_seq_at_") == 0)
+        {
+            k = SeqRoutine::at_;
+        }
+        else if (std::strcmp(n, "cerastes_seq_len_") == 0)
+        {
+            k = SeqRoutine::len_;
+        }
+        return k != SeqRoutine::none && declared_in_cerastes_header(r) ? k : SeqRoutine::none;
+    }
+    // The routine a call node calls, as a sequence routine.
+    static SeqRoutine seq_call_kind(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_call)
+        {
+            return SeqRoutine::none;
+        }
+        return seq_routine_of(direct_callee(n));
+    }
+    // The constant 0, 1 or 2 that names an operation of `cerastes_seq_new_` and `cerastes_seq_op_`, or -1.
+    static int seq_opcode(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_constant || n->variant.constant.ptr == nullptr ||
+            n->variant.constant.ptr->kind != ck_integer)
+        {
+            return -1;
+        }
+        a_number_buffer buf {decimal_str_for_integer_constant(n->variant.constant.ptr)};
+        const std::string text {buf.as_temp_characters()};
+        return text == "0" ? 0 : text == "1" ? 1 : text == "2" ? 2 : -1;
+    }
+    // `(cerastes_seq_any_)(s)`, the macros' own conversion of a sequence to the header's `cerastes_seq_any_`: `s`, else null.
+    static an_expr_node_ptr seq_any_operand(an_expr_node_ptr arg)
+    {
+        if (arg == nullptr || arg->kind != enk_operation || arg->variant.operation.kind != eok_cast ||
+            arg->variant.operation.operands == nullptr || arg->variant.operation.operands->next != nullptr ||
+            arg->type == nullptr || arg->type->kind != tk_typeref || arg->type->source_corresp.name == nullptr ||
+            std::strcmp(arg->type->source_corresp.name, "cerastes_seq_any_") != 0)
+        {
+            return nullptr;
+        }
+        const a_source_position p {arg->type->source_corresp.decl_position};
+        const std::string& h {verify_config().cerastes_header};
+        return p.seq != 0U && !h.empty() && physical_path(p) == h ? arg->variant.operation.operands : nullptr;
+    }
+    // `*(T const *)cerastes_seq_at_(...)`: the call of `cerastes_seq_at_` an indirection's operand is, else null.
+    static an_expr_node_ptr seq_at_call(const std::vector<an_expr_node_ptr>& ops)
+    {
+        if (ops.size() != 1U || ops[0U]->kind != enk_operation || ops[0U]->variant.operation.kind != eok_cast ||
+            ops[0U]->variant.operation.operands == nullptr || ops[0U]->variant.operation.operands->next != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr call {ops[0U]->variant.operation.operands};
+        return seq_call_kind(call) == SeqRoutine::at_ ? call : nullptr;
+    }
+    void reject_seq(const a_source_position& at, const std::string& what)
+    {
+        reject(Diag::sequence, at, what);
+    }
+    // Where a sequence expression may stand (item 3): an annotation, a `pure` function's body and contract.  A predicate's value clause, a getter and the function of
+    // a quantifier are refused (Part B builds the first two: items 3 and 8; a quantifier's body is M8).
+    bool seq_may_stand(const a_source_position& at)
+    {
+        if (!(cx_.contract || cx_.loop_clause || cx_.annotation))
+        {
+            reject_seq(
+                at,
+                "a sequence in ordinary code (a sequence stands in an annotation, a `pure` function's body and contract and ghost code: record 0074 item 3)");
+            return false;
+        }
+        if (cx_.forall != nullptr)
+        {
+            reject_seq(at, "a sequence in the function of a quantifier (M8, record 0074 item 3)");
+            return false;
+        }
+        if (cx_.clause_mode)
+        {
+            reject_seq(at, "a sequence in the value clause of a predicate (Part B of record 0074: items 3 and 8)");
+            return false;
+        }
+        if (cx_.pure_fn != nullptr && !getter_instance_params(cx_.pure_fn).empty())
+        {
+            reject_seq(at, "a sequence in a getter (Part B of record 0074: items 3 and 8)");
+            return false;
+        }
+        return true;
+    }
+    // Item 6 (the il-analyst's fixed form): a `SeqLen` that is a direct operand of a comparison, the whole of a measure, or the index or count of `_at`, `_take`, `_drop` is exact; nothing else marks one.
+    static void mark_exact_length(const Expr* x)
+    {
+        if (x != nullptr && x->kind == Expr::Kind::SeqLen)
+        {
+            const_cast<Expr*>(x)->len_exact = true;
+        }
+    }
+    static std::string seq_text(const Expr* x)
+    {
+        return x != nullptr && !x->c_text.empty() ? x->c_text : std::string("...");
+    }
+    // An operand that must be a sequence: its IL type is the header's shape, and what is built from it is a sequence (a parameter, an application, an operation).
+    const Expr* seq_operand(an_expr_node_ptr n, const char* what)
+    {
+        if (!is_seq_typed(n->type))
+        {
+            reject_seq(n->position, std::string("an operand of ") + what +
+                                        " that is not a sequence (item 2: `cerastes_seq(T)` for one `T`)");
+            return nullptr;
+        }
+        const Expr* x {expr(n)};
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (!x->type.is_seq())
+        {
+            reject_seq(n->position, std::string("an operand of ") + what + " that is not a sequence");
+            return nullptr;
+        }
+        return x;
+    }
+    // An integer operand that passed through `...`: an index, a count or an element (an enumeration, a pointer, a floating-point value and a sequence are refused).
+    const Expr* seq_integer_operand(an_expr_node_ptr n, const char* what)
+    {
+        a_type_ptr t {n->type != nullptr ? skip_typerefs(n->type) : nullptr};
+        if (t == nullptr || t->kind != tk_integer || t->variant.integer.enum_type)
+        {
+            reject_seq(
+                n->position,
+                std::string("the ") + what +
+                    ", which is not an integer (item 2: an integer; a pointer, a floating-point value, a sequence or an enumeration is refused)");
+            return nullptr;
+        }
+        const Expr* x {expr(n)};
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (!x->type.is_int() || is_enum_type(x->type))
+        {
+            reject_seq(n->position, std::string("the ") + what + ", which is not an integer");
+            return nullptr;
+        }
+        return x;
+    }
+
+    // `cerastes_seq_len(s)` (the call of `cerastes_seq_len_`, whose one operand is the conversion of `s` to `cerastes_seq_any_`).  Its type is the call's, `size_t`; where
+    // it stands is check_program's rule (item 6: an exact position or under the length's conversion row).
+    const Expr* seq_length(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+    {
+        an_expr_node_ptr s {ops.size() == 2U ? seq_any_operand(ops[1U]) : nullptr};
+        if (s == nullptr)
+        {
+            reject_seq(
+                e->position,
+                "a call of `cerastes_seq_len_` that is not the expansion of `cerastes_seq_len(s)` (record 0074 item 2)");
+            return nullptr;
+        }
+        VType size;
+        if (!value_type(e->type, e->position, &size) || !size.t.is_int() || size.t.int_type->is_signed ||
+            is_enum_type(size.t))
+        {
+            reject_seq(e->position, "a sequence length whose type is not an unsigned integer type (item 6)");
+            return nullptr;
+        }
+        const Expr* a {seq_operand(s, "`cerastes_seq_len`")};
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        return b_.seq_len(a, size.t, "cerastes_seq_len(" + seq_text(a) + ")", loc_of(e->position));
+    }
+
+    // `(cerastes_seq(T))cerastes_seq_new_(0)` (empty), `...new_(1, e_1, ..., e_n)` (of), `(__typeof__(a))cerastes_seq_op_(k, ...)` (concat 0, take 1, drop 2).
+    const Expr* seq_producer(an_expr_node_ptr e, an_expr_node_ptr call)
+    {
+        const SeqRoutine sr {seq_call_kind(call)};
+        if (sr != SeqRoutine::new_ && sr != SeqRoutine::op_)
+        {
+            reject_seq(
+                e->position,
+                "a conversion to a sequence type (only the macros of <cerastes.h> make a sequence: M8, record 0074 item 2)");
+            return nullptr;
+        }
+        const VType rt {seq_vtype(e->type)};
+        if (!rt.ok)
+        {
+            reject_type(rt, e->position);
+            return nullptr;
+        }
+        const std::vector<an_expr_node_ptr> cops {operands_of(call)}; // the callee's node first
+        const int code {cops.size() >= 2U ? seq_opcode(cops[1U]) : -1};
+        const SrcLoc l {loc_of(e->position)};
+        const vir::Type& element {*rt.t.element};
+        if (sr == SeqRoutine::new_)
+        {
+            if (code == 0 && cops.size() == 2U)
+            {
+                return b_.seq_empty(rt.t, "cerastes_seq_empty(" + element.str() + ")", l);
+            }
+            if (code != 1 || cops.size() < 3U)
+            {
+                reject_seq(
+                    e->position,
+                    "a call of `cerastes_seq_new_` that is not the expansion of `cerastes_seq_empty(T)` or of `cerastes_seq_of(T, e, ...)` with at least one element (record 0074 item 2)");
+                return nullptr;
+            }
+            const Expr* acc {nullptr};
+            for (size_t k {2U}; k < cops.size(); ++k)
+            {
+                const Expr* x {seq_integer_operand(cops[k], "element of `cerastes_seq_of`")};
+                if (x == nullptr)
+                {
+                    return nullptr;
+                }
+                // the element is converted to `T` as an initializer is: a `conversion` row where the value may not fit (item 2)
+                const Expr* ek {x->type == element ? x : b_.convert(element, x, false, loc_of(cops[k]->position))};
+                const Expr* one {b_.seq_one(ek, "cerastes_seq_of(" + element.str() + ", " + seq_text(x) + ")", l)};
+                acc = acc == nullptr ? one : b_.seq_concat(acc, one, "cerastes_seq_of(" + element.str() + ", ...)", l);
+            }
+            return acc;
+        }
+        if (cops.size() != 4U || (code != 0 && code != 1 && code != 2))
+        {
+            reject_seq(
+                e->position,
+                "a call of `cerastes_seq_op_` that is not the expansion of `cerastes_seq_concat`, `cerastes_seq_take` or `cerastes_seq_drop` (record 0074 item 2)");
+            return nullptr;
+        }
+        const char* name {code == 0 ? "cerastes_seq_concat" : code == 1 ? "cerastes_seq_take" : "cerastes_seq_drop"};
+        const Expr* a {seq_operand(cops[2U], name)};
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        if (code == 0)
+        {
+            const Expr* b {seq_operand(cops[3U], name)};
+            if (b == nullptr)
+            {
+                return nullptr;
+            }
+            if (a->type != b->type || a->type != rt.t)
+            {
+                reject_seq(
+                    e->position,
+                    "`cerastes_seq_concat` of two sequences that are not of one `cerastes_seq(T)` (item 2: both operands and the result are one type)");
+                return nullptr;
+            }
+            return b_.seq_concat(a, b, "cerastes_seq_concat(" + seq_text(a) + ", " + seq_text(b) + ")", l);
+        }
+        const Expr* n {
+            seq_integer_operand(cops[3U], code == 1 ? "count of `cerastes_seq_take`" : "count of `cerastes_seq_drop`")};
+        if (n == nullptr)
+        {
+            return nullptr;
+        }
+        if (a->type != rt.t)
+        {
+            reject_seq(e->position, std::string("`") + name + "` whose result type is not its operand's (item 2)");
+            return nullptr;
+        }
+        // Record 0074 item 6: a length that is the count of `_take` or `_drop` is exact (only those rows and the total prelude read it).
+        mark_exact_length(n);
+        const std::string text {std::string(name) + "(" + seq_text(a) + ", " + seq_text(n) + ")"};
+        return code == 1 ? b_.seq_take(a, n, text, l) : b_.seq_drop(a, n, text, l);
+    }
+
+    // `*(__typeof__((s)(0)) const *)cerastes_seq_at_((cerastes_seq_any_)(s), i)`: the element `i` of `s`, a value of the element type and never a place (item 2).
+    const Expr* seq_at(an_expr_node_ptr e, an_expr_node_ptr call)
+    {
+        const std::vector<an_expr_node_ptr> cops {operands_of(call)};
+        an_expr_node_ptr s {cops.size() == 3U ? seq_any_operand(cops[1U]) : nullptr};
+        if (s == nullptr)
+        {
+            reject_seq(
+                e->position,
+                "a call of `cerastes_seq_at_` that is not the expansion of `cerastes_seq_at(s, i)` (record 0074 item 2)");
+            return nullptr;
+        }
+        const Expr* a {seq_operand(s, "`cerastes_seq_at`")};
+        const Expr* i {a != nullptr ? seq_integer_operand(cops[2U], "index of `cerastes_seq_at`") : nullptr};
+        if (a == nullptr || i == nullptr)
+        {
+            return nullptr;
+        }
+        VType et;
+        if (!value_type(e->type, e->position, &et) || et.t != *a->type.element)
+        {
+            reject_seq(e->position, "`cerastes_seq_at` whose type is not the element type of its sequence (item 2)");
+            return nullptr;
+        }
+        // Record 0074 item 6: a length that is the index of `_at` is exact.
+        mark_exact_length(i);
+        return b_.seq_at(a, i, "cerastes_seq_at(" + seq_text(a) + ", " + seq_text(i) + ")", loc_of(e->position));
+    }
+
+    // `s == t`, `s != t`: two sequences of one type.
+    const Expr* seq_equality(an_expr_node_ptr e, bool equal, const std::vector<an_expr_node_ptr>& ops)
+    {
+        if (ops.size() != 2U)
+        {
+            reject_seq(e->position, "a comparison of sequences with an unexpected number of operands");
+            return nullptr;
+        }
+        const Expr* a {seq_operand(ops[0U], equal ? "`==`" : "`!=`")};
+        const Expr* b {a != nullptr ? seq_operand(ops[1U], equal ? "`==`" : "`!=`") : nullptr};
+        if (a == nullptr || b == nullptr)
+        {
+            return nullptr;
+        }
+        if (a->type != b->type)
+        {
+            reject_seq(e->position, "a comparison of two sequences that are not of one `cerastes_seq(T)` (item 2)");
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        const Expr* eq {b_.seq_eq(a, b, seq_text(a) + (equal ? " == " : " != ") + seq_text(b), l)};
+        return logical_result(e, equal ? eq : b_.unary(vir::UnaryOp::Not, eq, l));
+    }
+
+    // `c ? s : t` over sequences: the condition is an ordinary condition, the arms are sequences of the type of the whole.
+    const Expr* seq_conditional(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+    {
+        if (ops.size() != 3U)
+        {
+            reject_seq(e->position, "a conditional expression with an unexpected number of operands");
+            return nullptr;
+        }
+        if (is_seq_typed(ops[0U]->type))
+        {
+            reject_seq(ops[0U]->position, "a sequence as the condition of `?:` (M8, record 0074 item 2)");
+            return nullptr;
+        }
+        const VType rt {seq_vtype(e->type)};
+        if (!rt.ok)
+        {
+            reject_type(rt, e->position);
+            return nullptr;
+        }
+        if (detect_bitwise_condition(ops[0U]))
+        {
+            return nullptr;
+        }
+        truth_context(ops[0U]);
+        const Expr* c {as_bool(expr(ops[0U]), ops[0U]->position)};
+        const Expr* a {seq_operand(ops[1U], "`?:`")};
+        const Expr* d {seq_operand(ops[2U], "`?:`")};
+        if (c == nullptr || a == nullptr || d == nullptr)
+        {
+            return nullptr;
+        }
+        if (a->type != d->type || a->type != rt.t)
+        {
+            reject_seq(e->position, "a conditional expression whose arms are not of one `cerastes_seq(T)` (item 2)");
+            return nullptr;
+        }
+        return b_.cond(c, a, d, loc_of(e->position));
+    }
+
+    // Whether the operation `e` has a sequence for an operand or a result (a call of the header's routines, of a `pure` function with sequences and the read of a
+    // parameter are not operations of this kind: call() and param_reference() read them), or is the dereference of `cerastes_seq_at`'s result.
+    bool seq_involved(an_expr_node_ptr e, an_expr_operator_kind k, const std::vector<an_expr_node_ptr>& ops) const
+    {
+        if (k == eok_call)
+        {
+            return false;
+        }
+        if (k == eok_indirect && seq_at_call(ops) != nullptr)
+        {
+            return true;
+        }
+        if (is_seq_typed(e->type))
+        {
+            return true;
+        }
+        for (an_expr_node_ptr o : ops)
+        {
+            if (is_seq_typed(o->type))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    const Expr* seq_operation(an_expr_node_ptr e, an_expr_operator_kind k, const std::vector<an_expr_node_ptr>& ops)
+    {
+        if (!seq_may_stand(e->position))
+        {
+            return nullptr;
+        }
+        switch (k)
+        {
+            case eok_cast:
+                if (ops.size() == 1U && is_seq_typed(e->type))
+                {
+                    return seq_producer(e, ops[0U]);
+                }
+                reject_seq(
+                    e->position,
+                    "a conversion of a sequence (to a pointer, an integer, another sequence type or `void`: M8, record 0074 item 2)");
+                return nullptr;
+            case eok_indirect:
+                if (an_expr_node_ptr call {seq_at_call(ops)})
+                {
+                    return seq_at(e, call);
+                }
+                break;
+            case eok_eq:
+            case eok_ne:
+                return seq_equality(e, k == eok_eq, ops);
+            case eok_question:
+                if (is_seq_typed(e->type))
+                {
+                    return seq_conditional(e, ops);
+                }
+                break;
+            default:
+                break;
+        }
+        reject_seq(
+            e->position,
+            "an operator applied to a sequence (a sequence is built, measured, indexed, sliced, joined, compared with `==` and `!=` and chosen with `?:`, and nothing else: M8, record 0074 item 2)");
+        return nullptr;
+    }
+
     const Expr* operation(an_expr_node_ptr e)
     {
         const an_expr_operator_kind k {e->variant.operation.kind};
         auto ops {operands_of(e)};
+        if (seq_involved(e, k, ops))
+        {
+            return seq_operation(e, k, ops); // record 0074 item 2
+        }
         switch (k)
         {
             case eok_add:
@@ -36002,6 +36673,13 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 packed_layout = true;
             }
+        }
+        if (const SeqShape sh {seq_shape(f->type)}; sh.shaped)
+        {
+            // record 0074 item 3: a sequence is never a member (a pointer to a function of the header's shape is a sequence, not a function pointer)
+            reject(Diag::sequence, fp, who + " is " + sequence_place_text(sh));
+            ok = false;
+            continue;
         }
         if ((fq & TQ_CONST) != 0U)
         {

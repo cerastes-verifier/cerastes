@@ -143,6 +143,10 @@ CERASTES_DIAG(call_in_annotation, error,
 // A `pure` function that cannot be read as a Viper function (decision 0062 item 3): the first argument is the function, the second the rule it breaks.
 CERASTES_DIAG(pure_function, error,
               "\"%s\" cannot be read as a pure function: %s (decision 0062)")
+// A ghost sequence (`cerastes_seq(T)`, decision 0074) where the record does not build it: a form of its operations that the reader does not accept, an operand of the
+// wrong type, or a sequence outside the places item 3 names.  The message names the rule and its home.
+CERASTES_DIAG(sequence, error,
+              "%s (decision 0074)")
 // A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument
 // is the predicate, the second the rule it breaks (with the home of the form it uses and the record that makes it a rule).
 CERASTES_DIAG(predicate, error,

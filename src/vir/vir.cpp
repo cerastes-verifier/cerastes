@@ -1501,7 +1501,7 @@ const Expr* Builder::seq_one(const Expr* v, std::string text, SrcLoc loc)
     return e;
 }
 
-const Expr* Builder::seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc)
+const Expr* Builder::seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc, bool exact)
 {
     seq_operand_seq(s, "seq_len");
     if (!size_type.is_int())
@@ -1511,6 +1511,7 @@ const Expr* Builder::seq_len(const Expr* s, Type size_type, std::string text, Sr
     Expr* e {fresh(p_, Expr::Kind::SeqLen, size_type, std::move(loc))};
     e->a = s;
     e->c_text = std::move(text);
+    e->len_exact = exact;
     return e;
 }
 

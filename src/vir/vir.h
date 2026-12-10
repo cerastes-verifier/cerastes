@@ -701,6 +701,10 @@ struct Expr
     int arg_index {-1};
     // ElemAddr only (record 0065 item 2): how the offset `b` is applied to the base `a` (see ElemForm); `Subscript` for every other node
     ElemForm elem_form {ElemForm::Subscript};
+    // SeqLen only (record 0074 item 6): the reader says that the length stands in an EXACT position, an operand of a comparison or a measure; the lowering then writes no `conversion` row
+    // ("the length fits `size_t`") for it, and check_program verifies the position positively (an exact length anywhere else is an error).  False (every other node, and every
+    // length the reader does not place): the lowering writes the row, so a wrong `false` is a false alarm, never an unsound verification.
+    bool len_exact {false};
 };
 
 // ---- statements ------------------------------------------------------------------------------------------------
@@ -1788,7 +1792,8 @@ public:
     // `seq_one`'s type is the sequence of `e->type`; `seq_len`'s `size_type` is `size_t`'s integer type; `seq_at`'s type is the element type.
     const Expr* seq_empty(Type seq_type, std::string text, SrcLoc loc);
     const Expr* seq_one(const Expr* e, std::string text, SrcLoc loc);
-    const Expr* seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc);
+    // `exact` (record 0074 item 6): see Expr::len_exact; the default is the length that gets its `conversion` row.
+    const Expr* seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc, bool exact = false);
     const Expr* seq_at(const Expr* s, const Expr* i, std::string text, SrcLoc loc);
     const Expr* seq_concat(const Expr* s, const Expr* t, std::string text, SrcLoc loc);
     const Expr* seq_take(const Expr* s, const Expr* n, std::string text, SrcLoc loc);

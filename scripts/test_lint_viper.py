@@ -27871,5 +27871,883 @@ class PayloadTests(unittest.TestCase):
         self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and "nothing of the block atom" in p for p in probs), [p[:240] for p in probs[:4]])
 
 
+
+# The text of record 0074 item 11 (and build/m4.5f3/s1/s60/prelude.vpr), copied here so that a change of the lint's constant alone fails
+RECORD_0074_PRELUDE = """function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+"""
+
+
+REPO_DIR = Path(__file__).resolve().parent.parent
+
+
+class SequenceTests(unittest.TestCase):
+    """Record 0074 item 19 (M4.5f3 Part A, SQ1 to SQ7): the prelude block of the eight `sq_` functions is compared with its fixed text and then exempt from every other rule; the type
+    `Seq[Int]` stands only in a declaration of the shapes D1 (a `pf_`/`pg_` function's head and its `__wf` method's) and D3 (an `hva_` ghost function of a ghost domain); `|`, `++`, `..`,
+    `[`, `Seq` stand nowhere else; the eight names are declared only by the block; the `pf_`, `__wf` and ghost-domain rules read `Seq[Int]`; fact (i) of a sequence application is
+    `sq_in(app, lo, hi)` with the callee's own range.  Every twin changes one thing of the clean program and names the line it must be refused at."""
+
+    BLOCK = RECORD_0074_PRELUDE.rstrip("\n").split("\n")
+    RANGE = "-2147483648, 2147483647"
+    FUNCTION = [
+        "function pf_rev__1(s: Seq[Int]): Seq[Int]",
+        Check("  requires sq_in(s, -2147483648, 2147483647)", WF, "internal"),
+        Row("  ensures sq_in(result, -2147483648, 2147483647)", *POSTCONDITION_ROW),
+        Check("  decreases sq_len(s)", *TERM[:1], category="termination"),
+        "{",
+        "  (sq_len(s) == 0) ? s : sq_cat(",
+        Check("  pf_rev__1(sq_drop(s, 1)), sq_one(sq_at(s, 0)))", *TERM[:1], category="termination"),
+        "}",
+        "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int])",
+        "  decreases",
+        "{",
+        "}",
+    ]
+    METHOD = [
+        "method m__1(n: Int) returns (res: Int)",
+        Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal"),
+        Check("  ensures sq_len(sq_cat(sq_empty(), sq_one(n))) == 1", P, "postcondition"),
+        "  decreases",
+        "{",
+        "  res := n",
+        Check("  assert sq_at(pf_rev__1(sq_one(n)), 0) == n", A, "check"),
+        "}",
+    ]
+    GHOST = "hva_m__1__pf_rev__1_post"
+    DOMAIN = ["// cerastes:domain-ok 0061", "domain Hvq_m__1 {", f"  function {GHOST}(x0: Seq[Int]): Seq[Int]", "}"]
+    WFM = [
+        "method m__1__wf(n: Int, res: Int)",
+        Check(f"  requires sq_in({GHOST}(sq_one(n)), -2147483648, 2147483647)", WF, "internal"),
+        "  decreases",
+        "{",
+        Check(f"  assert sq_len({GHOST}(sq_one(n))) >= 0", A, "check"),
+        "}",
+    ]
+
+    @classmethod
+    def program(cls):
+        return [*cls.BLOCK, *cls.FUNCTION, *cls.METHOD, *cls.DOMAIN, *cls.WFM]
+
+    @staticmethod
+    def problems(lines):
+        return lv.lint_vpr(*build_rows(lines, wf_stubs=False), "t.vpr", "t.vpr.map")
+
+    def refused(self, lines, fragment, at_line=None, label=""):
+        probs = self.problems(lines)
+        hit = [p for p in probs if fragment in p and (at_line is None or p.startswith(f"t.vpr:{at_line}:"))]
+        self.assertTrue(hit, (label, fragment, at_line, [p[:200] for p in probs]))
+        return probs
+
+    def line_of(self, lines, fragment):
+        """The 1-based line of the one line of `lines` that holds `fragment`."""
+        hits = [i for i, l in enumerate(lines) if fragment in (l if isinstance(l, str) else l.text)]
+        self.assertEqual(len(hits), 1, (fragment, hits))
+        return hits[0] + 1
+
+    # --- the clean program and the constant
+    def test_the_clean_program_is_clean_under_every_rule(self):
+        self.assertEqual(self.problems(self.program()), [])
+
+    def test_the_constant_is_the_records_text(self):
+        self.assertEqual(lv.SQ_PRELUDE_TEXT, RECORD_0074_PRELUDE)
+        self.assertEqual(len(lv.SQ_PRELUDE_LINES), 40)
+        self.assertEqual(lv.SQ_NAMES, tuple(re.findall(r"^function (sq_\w+)", RECORD_0074_PRELUDE, re.M)))
+
+    def test_the_constant_is_what_the_hand_written_fixtures_and_a_regeneration_print(self):
+        # the fixtures of S60 are the emitter's layout by hand; a regeneration (build/vpr) is the emitter's own output once Commit 1 prints the block
+        required = [REPO_DIR / "tests/viper-smoke/memory/s60_a_prelude_fns.vpr", REPO_DIR / "tests/viper-smoke/memory/s60_a_wf.vpr"]
+        regenerated = sorted((REPO_DIR / "build/vpr").rglob("seq_*.vpr"))  # the emitter's own output, once the sequence tests have run: optional (the lint itself compares every regenerated file's block)
+        for p in required:
+            self.assertTrue(p.is_file(), f"the S60 fixture {p} is required: the test compares nothing without it")
+        for p in [*required, *regenerated]:
+            lines = p.read_text(encoding="utf-8").split("\n")
+            first = next((i for i, l in enumerate(lines) if l.startswith("function sq_empty")), None)
+            self.assertIsNotNone(first, f"{p} holds no prelude block")
+            self.assertEqual(tuple(lines[first:first + 40]), lv.SQ_PRELUDE_LINES, str(p))
+
+    # --- SQ3: the prelude block is its fixed text, once, contiguous
+    BLOCK_FRAGMENT = "is not its fixed text"
+
+    def with_block(self, block):
+        return [*block, *self.FUNCTION, *self.METHOD, *self.DOMAIN, *self.WFM]
+
+    def test_each_edit_of_the_block_is_refused_at_its_first_difference(self):
+        base = list(self.BLOCK)
+        cases = {}
+        for k in range(len(base)):
+            cases[f"delete line {k + 1}"] = base[:k] + base[k + 1:]
+            cases[f"duplicate line {k + 1}"] = base[:k + 1] + base[k:]
+            if k + 1 < len(base):
+                cases[f"swap lines {k + 1} and {k + 2}"] = base[:k] + [base[k + 1], base[k]] + base[k + 2:]
+            cases[f"a comment on line {k + 1}"] = base[:k] + [base[k] + " // x"] + base[k + 1:]
+            cases[f"a trailing space on line {k + 1}"] = base[:k] + [base[k] + " "] + base[k + 1:]
+        for label, block in cases.items():
+            if tuple(block[:len(base)]) == lv.SQ_PRELUDE_LINES:
+                continue  # the 40 lines are the text (a line repeated at the end is a line after the block, not an edit of it)
+            with self.subTest(edit=label):
+                first = next((i for i, (a, b) in enumerate(zip(block, base)) if a != b), min(len(block), len(base)))
+                probs = self.problems(self.with_block(block))
+                # an edit of the head line moves the block's start (the first `sq_` declaration), so the difference is reported there: at the first difference otherwise
+                where = f"t.vpr:{first + 1}:" if first >= 1 else "t.vpr:"
+                self.assertTrue([p for p in probs if self.BLOCK_FRAGMENT in p and p.startswith(where)], (first + 1, [p[:160] for p in probs]))
+
+    def test_each_token_edit_of_the_block_is_refused(self):
+        edits = [
+            ("(((0 <= i) && (i < |s|)) ? s[i] : 0)", "(((0 <= i) && (i < |s|)) ? s[i] : 1)"),
+            ("(((0 <= i) && (i < |s|)) ? s[i] : 0)", "(((0 < i) && (i < |s|)) ? s[i] : 0)"),
+            ("(((0 <= i) && (i < |s|)) ? s[i] : 0)", "(((0 <= i) && (i <= |s|)) ? s[i] : 0)"),
+            ("(((0 <= i) && (i < |s|)) ? s[i] : 0)", "(((0 <= i) || (i < |s|)) ? s[i] : 0)"),
+            ("forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))", "forall x: Int :: { x in s } (x in s) ==> ((lo < x) && (x <= hi))"),
+            ("forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))", "forall x: Int :: { x in s } (x in s) ==> ((lo <= x) || (x <= hi))"),
+            ("forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))", "forall x: Int :: { x in s } (x in s) && ((lo <= x) && (x <= hi))"),
+            ("forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))", "forall x: Int :: (x in s) ==> ((lo <= x) && (x <= hi))"),
+            ("forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))", "true"),
+            ("function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool", "function sq_in(s: Seq[Int], lo: Int, hi: Int): Int"),
+            ("  s[..n]", "  s[..(n + 1)]"),
+            ("  s[n..]", "  s[(n + 1)..]"),
+            ("  |s|", "  |s| + 1"),
+            ("  (s ++ t)", "  (t ++ s)"),
+            ("  Seq(x)", "  Seq(x, x)"),
+            ("  Seq[Int]()", "  Seq(0)"),
+            ("function sq_len(s: Seq[Int]): Int", "function sq_len(s: Seq[Int]): Bool"),
+            ("  s[..n]", "{ s[..n] }"),
+        ]
+        base = list(self.BLOCK)
+        for old, new in edits:
+            with self.subTest(old=old, new=new):
+                hits = [i for i, l in enumerate(base) if old in l]
+                self.assertEqual(len(hits), 1, old)
+                block = base[:hits[0]] + [base[hits[0]].replace(old, new)] + base[hits[0] + 1:]
+                self.refused(self.with_block(block), self.BLOCK_FRAGMENT, hits[0] + 1)
+
+    def test_added_clauses_and_bodies_of_the_block_are_refused(self):
+        base = list(self.BLOCK)
+        i = base.index("function sq_len(s: Seq[Int]): Int")
+        for label, extra in (("requires false", "  requires false"), ("ensures false", "  ensures false"), ("a measure", "  decreases s"), ("an axiom", "  axiom a { true }"),
+                             ("an inhale", "  inhale false"), ("a tagged inhale", "  inhale false // cerastes:inhale-ok trusted"), ("a trusted tag", "  // cerastes:trusted-contract x")):
+            with self.subTest(extra=label):
+                block = base[:i + 1] + [extra] + base[i + 1:]
+                self.refused(self.with_block(block), self.BLOCK_FRAGMENT, i + 2)
+        names = "the names `sq_*` are the prelude block's alone"
+        for label, block, fragment, at_line in (("seven of eight", base[:35], self.BLOCK_FRAGMENT, 36),
+                                                 ("a ninth function", base + ["function sq_evil(): Int", "  decreases", "{", "  0", "}"], names, 41),
+                                                 ("two copies", base + base, names, 41),
+                                                 ("a missing decreases", base[:1] + base[2:], self.BLOCK_FRAGMENT, 2),
+                                                 ("the block split by another function", base[:20] + ["function g_other__1(): Int", "  decreases", "{", "  0", "}"] + base[20:],
+                                                  self.BLOCK_FRAGMENT, 21),
+                                                 ("a pf_-shaped sq_len", [l.replace("sq_len(s: Seq[Int]): Int", "pf_sq_len__1(s: Seq[Int]): Int") for l in base], self.BLOCK_FRAGMENT, 11),
+                                                 ("a block of other functions", [l.replace("sq_", "sg_") for l in base], "in a file with no prelude block of the `sq_` functions", 42)):
+            with self.subTest(case=label):
+                self.refused(self.with_block(block), fragment, at_line, label)
+
+    def test_the_block_is_exempt_from_the_other_rules_once_it_is_its_text(self):
+        # its forall (decision 0059), its empty decreases (decision 0062 item 12), its brackets, bars, `++` and `..` raise nothing; the same text one character off raises the refusal alone
+        self.assertEqual(self.problems(self.program()), [])
+        probs = self.problems(self.with_block([l.replace("lo <= x", "lo < x") for l in self.BLOCK]))
+        self.assertEqual([p[:60] for p in probs if self.BLOCK_FRAGMENT not in p], [], probs)
+
+    def test_a_map_entry_on_the_block_is_refused(self):
+        # the block has no row: its lines are blank to the map rule
+        text, map_text = build_rows(self.program(), wf_stubs=False)
+        entry = "\t".join(["3", "assert.failed", "check", "t.c", "1", "1", "m"])
+        probs = lv.lint_vpr(text, map_text + entry + "\n", "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr.map:") or "t.vpr:3:" in p], probs)
+
+    def test_the_blocks_position_does_not_matter(self):
+        for lines in ([*self.FUNCTION, *self.BLOCK, *self.METHOD, *self.DOMAIN, *self.WFM], [*self.FUNCTION, *self.METHOD, *self.DOMAIN, *self.BLOCK, *self.WFM],
+                      [*self.FUNCTION, *self.METHOD, *self.DOMAIN, *self.WFM, *self.BLOCK]):
+            self.assertEqual(self.problems(lines), [])
+
+    # --- the names: the eight `sq_` names are declared only by the block and only applied elsewhere
+    NAME_FRAGMENT = "a name `sq_*` is one of the eight prelude functions"
+
+    def test_a_sq_name_outside_the_block_is_refused(self):
+        cases = {
+            "a method": ("method sq_len(s: Int) returns (r: Int)", "the names `sq_*` are the prelude block's alone"),
+            "a second function": ("function sq_len(s: Int): Int", "the names `sq_*` are the prelude block's alone"),
+            "a predicate": ("predicate sq_p(p: Ref)", "the names `sq_*` are the prelude block's alone"),
+            "a field": ("field sq_f: Int", "the names `sq_*` are the prelude block's alone"),
+            "a domain": ("domain sq_d {", "the names `sq_*` are the prelude block's alone"),
+            "a ninth name": ("function sq_evil(): Int", "the names `sq_*` are the prelude block's alone"),
+        }
+        for label, (decl, why) in cases.items():
+            with self.subTest(case=label):
+                lines = [*self.program(), decl, "  decreases", "{", "}"]
+                self.refused(lines, why, len(self.program()) + 1)
+        applied = {
+            "a variable": "  var sq_len: Int := 0",
+            "a name that is not applied": "  res := sq_len",
+            "a ninth name applied": "  res := sq_evil(n)",
+            "a field of a receiver": "  res := n.sq_len(n)",
+            "a name with a suffix": "  res := sq_len2(n)",
+            "a name that is only a prefix": "  res := sq_(n)",
+            "a formal": "  var t: Int := sq_in",
+        }
+        for label, stmt in applied.items():
+            with self.subTest(case=label):
+                lines = at(self.program(), "  res := n", Check(stmt, A, "check"))
+                n = self.line_of(lines, stmt)
+                self.refused(lines, self.NAME_FRAGMENT, n)
+
+    def test_a_sq_function_declared_in_a_domain_is_refused(self):
+        base = self.program()
+        line = f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int]"
+        lines = at(base, line, "  function sq_len(x0: Int): Int")
+        self.refused(lines, self.NAME_FRAGMENT, self.line_of(lines, "  function sq_len(x0: Int): Int"))
+
+    def test_an_application_with_no_block_is_refused(self):
+        plain = ["method m__3(n: Int) returns (res: Int)", Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal"), "  decreases", "{", "  res := n"]
+        self.refused([*plain, Check("  assert sq_len(sq_one(n)) == 1", A, "check"), "}"], "an application of `sq_len` in a file with no prelude block", 6)
+        self.assertEqual(self.problems([*plain, "}"]), [])  # a file with no sequence at all is untouched
+
+    def test_a_sequence_type_with_no_block_is_refused(self):
+        lines = [l for l in self.program() if l not in self.BLOCK]
+        probs = self.problems(lines)
+        n = self.line_of(lines, "function pf_rev__1(s: Seq[Int])")
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "no prelude block" in p], [p[:150] for p in probs])
+
+    def test_the_family_is_exempt_from_the_prelude_decreases_rule_and_only_it(self):
+        # a program with the block and no `pf_` function is clean (the empty `decreases` of the eight stands: item 11 prints it always)
+        lines = [*self.BLOCK, "method m__2(n: Int) returns (res: Int)", Check("  ensures sq_len(sq_one(n)) == 1", P, "postcondition"), "  decreases", "{", "  res := n", "}"]
+        self.assertEqual(self.problems(lines), [])
+        # the older family keeps the rule: a `c_` prelude function with an empty `decreases` in a program with no `pf_` function is still refused
+        c = ["function c_udiv(a: Int, b: Int): Int", "  decreases", "{", "  ((a >= 0 && b > 0) ? (a \\ b) : 0)", "}"]
+        self.assertTrue([p for p in self.problems([*self.BLOCK, *c]) if "only stands in a program that holds a `pf_` function" in p])
+        # an inert function applies the eight and no other function of the file
+        inert = ["function g_inert__3(n: Int): Int", "  decreases", "{", "  sq_len(sq_one(n))", "}"]
+        self.assertEqual(self.problems([*self.BLOCK, *inert]), [])
+        bad = ["function g_inert__3(n: Int): Int", "  decreases", "{", "  sq_len(pf_rev__1(sq_one(n)))", "}"]
+        self.refused([*self.BLOCK, *self.FUNCTION, *bad], "is neither a prelude function nor `pf_<name>__<id>`")
+
+    # --- SQ2 and SQ4: the type `Seq[Int]` in the shapes D1 and D3 only; `[`, `]`, `|`, `++`, `..` and `Seq` nowhere else
+    GATE_STARTS = ("`[`", "`Seq`", "`++`", "`..`", "`|`")
+
+    def gate_hits(self, probs, n):
+        out = []
+        for p in probs:
+            head, _, why = p.partition(": ")
+            if head == f"t.vpr:{n}" and why.startswith(self.GATE_STARTS):
+                out.append(p)
+        return out
+
+    def assert_one_gate_hit(self, lines, n, label=""):
+        probs = self.problems(lines)
+        self.assertEqual(len(self.gate_hits(probs, n)), 1, (label, n, [p[:140] for p in probs]))
+
+    def test_a_declaration_shape_must_be_exactly_its_shape(self):
+        head = "function pf_rev__1(s: Seq[Int]): Seq[Int]"
+        n = 1 + len(self.BLOCK)
+        base = self.program()
+        for label, new in {
+            "a Bool element": "function pf_rev__1(s: Seq[Bool]): Seq[Int]",
+            "a Ref element": "function pf_rev__1(s: Seq[Ref]): Seq[Int]",
+            "a Perm element": "function pf_rev__1(s: Seq[Perm]): Seq[Int]",
+            "a sequence of sequences": "function pf_rev__1(s: Seq[Seq[Int]]): Seq[Int]",
+            "a space before the bracket": "function pf_rev__1(s: Seq [Int]): Seq[Int]",
+            "spaces inside the bracket": "function pf_rev__1(s: Seq[ Int ]): Seq[Int]",
+            "a space before the closing bracket": "function pf_rev__1(s: Seq[Int ]): Seq[Int]",
+            "a longer type name": "function pf_rev__1(s: SeqX[Int]): Seq[Int]",
+            "a glued letter": "function pf_rev__1(s: Seq[Int]x): Seq[Int]",
+            "a lower-case name": "function pf_rev__1(s: seq[Int]): Seq[Int]",
+            "a set": "function pf_rev__1(s: Set[Int]): Seq[Int]",
+            "a multiset": "function pf_rev__1(s: Multiset[Int]): Seq[Int]",
+            "a result of another element type": "function pf_rev__1(s: Seq[Int]): Seq[Bool]",
+            "a name that is no pf_ or pg_ name": "function c_rev__1(s: Seq[Int]): Seq[Int]",
+            "a name with no id": "function pf_rev(s: Seq[Int]): Seq[Int]",
+            "a bracket pair beside a clean declaration": "function pf_rev__1(s: Seq[Int]): Seq[Int] && [true, false]",
+            "a trailing word": "function pf_rev__1(s: Seq[Int]): Seq[Int] extra",
+            "an index in a default": "function pf_rev__1(s: Seq[Int], t: Int): Seq[Int] s[0]",
+        }.items():
+            with self.subTest(case=label):
+                self.assertTrue(self.gate_hits(self.problems(sub(base, head, new)), n), label)
+        # the same text on the line of its own function is fine, with each type beside a sequence formal
+        for ok in ("function pf_rev__1(s: Seq[Int], n: Int, b: Bool, r: Ref, a: Perm): Seq[Int]", "function pf_rev__1(): Seq[Int]", "function pf_rev__1(s: Seq[Int], t: Seq[Int]): Int",
+                   "function pf_rev__1(n: Int): Seq[Int]"):
+            with self.subTest(clean=ok):
+                self.assertEqual(self.gate_hits(self.problems(sub(base, head, ok)), n), [])
+
+    def test_a_definition_check_method_reads_the_type_and_no_other_method_does(self):
+        base = self.program()
+        head = "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int])"
+        n = self.line_of(base, head)
+        for label, new in {
+            "an element type": "method pf_rev__1__wf(s: Seq[Bool], res: Seq[Int])",
+            "a result clause": "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int]) returns (r: Seq[Int])",
+            "a bracket pair beside a clean formal": "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int]) [true, false]",
+            "a name that is no definition check": "method pf_rev__1__chk(s: Seq[Int], res: Seq[Int])",
+            "an ordinary method's name": "method m__9(s: Seq[Int], res: Seq[Int])",
+            "an ordinary definition check": "method m__1__wf(s: Seq[Int], res: Seq[Int])",
+        }.items():
+            with self.subTest(case=label):
+                self.assertTrue(self.gate_hits(self.problems(sub(base, head, new)), n), label)
+        for label, new in {
+            "a formal of an ordinary method": ("method m__1(n: Int) returns (res: Int)", "method m__1(n: Int, s: Seq[Int]) returns (res: Int)"),
+            "a result of an ordinary method": ("method m__1(n: Int) returns (res: Int)", "method m__1(n: Int) returns (res: Seq[Int])"),
+        }.items():
+            with self.subTest(case=label):
+                m = self.line_of(base, new[0])
+                self.assertEqual(len(self.gate_hits(self.problems(sub(base, *new)), m)), 1, label)
+
+    def test_nowhere_else_in_the_program_may_the_type_or_a_bracket_stand(self):
+        base = self.program()
+        n_at = {}
+        statements = {
+            "a field": ("field v_s: Seq[Int]", None),
+            "a predicate formal": ("predicate P_a__1(p: Ref, s: Seq[Int])", None),
+            "a ghost local without initializer": ("  var g: Seq[Int]", "stmt"),
+            "a ghost local with initializer (Part G)": ("  var g: Seq[Int] := sq_empty()", "stmt"),
+            "a local initialised from a type application": ("  var g: Int := Seq[Int]()", "stmt"),
+            "a quantifier binder": ("  assert forall s: Seq[Int] :: true", "stmt"),
+            "a let binder": ("  assert (let s == (sq_empty()) in true)", "stmt-ok"),
+            "an index": ("  assert sq_at(sq_one(n), 0) == sq_one(n)[0]", "stmt"),
+            "a slice": ("  assert sq_one(n)[0..1] == sq_one(n)", "stmt"),
+            "a prefix": ("  assert sq_one(n)[..1] == sq_one(n)", "stmt"),
+            "a suffix": ("  assert sq_one(n)[1..] == sq_empty()", "stmt"),
+            "an update": ("  assert sq_one(n)[0 := 1] == sq_one(1)", "stmt"),
+            "a length bar": ("  assert |sq_one(n)| == 1", "stmt"),
+            "a concatenation": ("  assert (sq_one(n) ++ sq_one(n)) == sq_cat(sq_one(n), sq_one(n))", "stmt"),
+            "a concatenation glued": ("  assert (sq_one(n) ++sq_one(n)) == sq_cat(sq_one(n), sq_one(n))", "stmt"),
+            "a bare range": ("  assert n == 1..2", "stmt"),
+            "a literal": ("  assert Seq(1) == sq_one(1)", "stmt"),
+            "an empty literal": ("  assert Seq[Int]() == sq_empty()", "stmt"),
+            "an inhale-exhale pair": ("  assert [true, false]", "stmt"),
+            "a bar after a bar": ("  assert (n > 0 || n < 0) |||n == 0", "stmt"),
+            "a single bar": ("  assert (n > 0) |(n < 0)", "stmt"),
+            "an old index": ("  assert old[l](sq_one(n))[0] == n", "stmt"),
+            "a lone closing bracket": ("  assert n] == 1", "stmt"),
+        }
+        for label, (stmt, kind) in statements.items():
+            if kind == "stmt-ok":
+                # a `let` binder is no bracket, no bar and no `in` of a membership: its line is clean of the gate and of the membership rule
+                with self.subTest(case=label):
+                    lines = at(base, "  res := n", Check(stmt, A, "check"))
+                    n = self.line_of(lines, stmt)
+                    probs = self.problems(lines)
+                    self.assertEqual([p for p in probs if p.startswith(f"t.vpr:{n}:")], [], (label, [p[:140] for p in probs]))
+                continue
+            with self.subTest(case=label):
+                if kind == "stmt":
+                    lines = at(base, "  res := n", Check(stmt, A, "check"))
+                    n = self.line_of(lines, stmt)
+                else:
+                    lines = [*base, stmt]
+                    n = len(lines)
+                probs = self.problems(lines)
+                self.assertEqual(len(self.gate_hits(probs, n)), 1, (label, [p[:140] for p in probs]))
+
+    def test_the_gate_reads_every_kind_of_clause_and_the_body(self):
+        base = self.program()
+        for label, anchor, new in (
+            ("a requires", "  requires -2147483648 <= n && n <= 2147483647", "  requires |sq_one(n)| == 1"),
+            ("an ensures", "  ensures sq_len(sq_cat(sq_empty(), sq_one(n))) == 1", "  ensures |sq_one(n)| == 1"),
+            ("a function's decreases", "  decreases sq_len(s)", "  decreases |s|"),
+            ("a function's body", "  (sq_len(s) == 0) ? s : sq_cat(", "  (|s| == 0) ? s : sq_cat("),
+            ("a function's ensures", "  ensures sq_in(result, -2147483648, 2147483647)", "  ensures sq_in(result, -2147483648, 2147483647) && sq_one(0)[0] == 0"),
+        ):
+            with self.subTest(clause=label):
+                n = self.line_of(base, anchor)
+                self.assertTrue(self.gate_hits(self.problems(sub(base, anchor, new)), n), label)
+        # a loop's invariant and measure
+        loop = [Check("  assert true", A, "check"), "  while (n < 0)", Check("    invariant |sq_one(n)| == 1", INV, "invariant-preserved"),
+                Check("    decreases |sq_one(n)|", *TERM[:1], category="termination"), "  {", "  }"]
+        lines = at(base, "  res := n", *loop)
+        for fragment in ("    invariant |sq_one(n)| == 1", "    decreases |sq_one(n)|"):
+            with self.subTest(loop=fragment):
+                self.assertTrue(self.gate_hits(self.problems(lines), self.line_of(lines, fragment)))
+
+    def test_what_must_stay_clean_beside_the_new_tokens(self):
+        base = self.program()
+        for stmt in ("  assert (n > 0) || (n < 0) || (n == 0)", "  assert (n > 0)||(n < 0)||(n == 0)", "  assert sq_len(sq_one(n)) == 1", "  assert n + +n == n + n",
+                     "  assert sq_in(sq_cat(sq_one(n), sq_empty()), -2147483648, 2147483647) ==> true"):
+            with self.subTest(stmt=stmt):
+                lines = at(base, "  res := n", Check(stmt, A, "check"))
+                self.assertEqual(self.gate_hits(self.problems(lines), self.line_of(lines, stmt)), [], stmt)
+
+    # --- the membership `x in s` stands only in the prelude block (audit AL, S1; probes x06, a07 to a10, a22, a23, p06)
+    MEMBERSHIP_FRAGMENT = "a sequence membership `x in s` stands only in the prelude block"
+
+    def test_a_membership_outside_the_block_is_refused_at_its_line(self):
+        base = self.program()
+        cases = {
+            "a pf_ function's body": ("  (sq_len(s) == 0) ? s : sq_cat(", "  (sq_len(s) == 0 && (5 in s)) ? s : sq_cat("),
+            "a pf_ function's requires": ("  requires sq_in(s, -2147483648, 2147483647)", "  requires sq_in(s, -2147483648, 2147483647) && (5 in s)"),
+            "a pf_ function's ensures": ("  ensures sq_in(result, -2147483648, 2147483647)", "  ensures sq_in(result, -2147483648, 2147483647) && (5 in result)"),
+            "a method's ensures": ("  ensures sq_len(sq_cat(sq_empty(), sq_one(n))) == 1", "  ensures sq_len(sq_cat(sq_empty(), sq_one(n))) == 1 && n in sq_cat(sq_empty(), sq_one(n))"),
+            "a method's requires": ("  requires -2147483648 <= n && n <= 2147483647", "  requires -2147483648 <= n && n <= 2147483647 && n in sq_one(n)"),
+            "an assert": ("  assert sq_at(pf_rev__1(sq_one(n)), 0) == n", "  assert sq_at(pf_rev__1(sq_one(n)), 0) == n && n in sq_one(n)"),
+            "a definition check's row": (f"  assert sq_len({self.GHOST}(sq_one(n))) >= 0", f"  assert sq_len({self.GHOST}(sq_one(n))) >= 0 && n in {self.GHOST}(sq_one(n))"),
+        }
+        for label, (old, new) in cases.items():
+            with self.subTest(case=label):
+                lines = sub(base, old, new)
+                n = self.line_of(lines, new)
+                self.refused(lines, self.MEMBERSHIP_FRAGMENT, n, label)
+        loop = [Check("  assert true", A, "check"), "  while (n < 0)", Check("    invariant n in sq_one(n)", INV, "invariant-preserved"), "  {", "  }"]
+        lines = at(base, "  res := n", *loop)
+        self.refused(lines, self.MEMBERSHIP_FRAGMENT, self.line_of(lines, "    invariant n in sq_one(n)"), "a loop invariant")
+        # the membership is refused beside every other refusal of its line (a bracket pair, a bar): its rule is no `elif` of the gate's
+        lines = at(base, "  res := n", Check("  assert [true, false] && n in sq_one(n)", A, "check"))
+        n = self.line_of(lines, "  assert [true, false] && n in sq_one(n)")
+        probs = self.refused(lines, self.MEMBERSHIP_FRAGMENT, n, "a membership beside a bracket pair")
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "inhale-exhale" in p], [p[:140] for p in probs])
+
+    def test_a_membership_beside_a_let_or_an_unfolding_is_refused_and_the_binders_alone_are_clean(self):
+        # the rule is the count of `in` words against the count of `let` and `unfolding` words on the line
+        f = lv.seq_membership_problem
+        for clean in ("  assert (let s == (sq_empty()) in true)", "  assert (let a == (1) in (let b == (a) in b == 1))", "  assert unfolding acc(P(x), wildcard) in true",
+                      "  assert (let a == (1) in unfolding acc(P(x), wildcard) in a == 1)", "  assert n > 0", "  assert in_range(n)", "  assert x.in_ == 1", "  assert sq_in(s, 0, 1)"):
+            with self.subTest(clean=clean):
+                self.assertIsNone(f(clean))
+        for bad in ("  assert (5 in s)", "  assert (let a == (1) in a in s)", "  assert (let a == (1) in true) && (5 in s)", "  assert (5 in s) && (let a == (1) in true)",
+                    "  assert (5 in s) && (6 in s)", "  assert unfolding acc(P(x), wildcard) in 5 in s", "  assert (let a == (1) in true) || (let b == (1) in b in s)"):
+            with self.subTest(bad=bad):
+                self.assertIsNotNone(f(bad))
+        # a `let` with its `in` on another line is not a shape the encoder writes: refused on the line that holds the unbalanced word
+        self.assertIsNotNone(f("  assert (let a == (1)"))
+        self.assertIsNotNone(f("  in true)"))
+
+    def test_a_let_binder_stays_clean_end_to_end(self):
+        lines = at(self.program(), "  res := n", Check("  assert (let t == (sq_one(n)) in sq_len(t) == 1)", A, "check"))
+        self.assertEqual(self.problems(lines), [])
+
+    # --- the ghost domain's line (D3)
+    def test_a_ghost_function_of_a_ghost_domain_reads_the_type_only_for_an_hva_function(self):
+        base = self.program()
+        line = f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int]"
+        n = self.line_of(base, line)
+        for label, new in {
+            "an hvq_ function over a sequence": "  function hvq_m__1__s_pre(x0: Seq[Int]): Int",
+            "an hva_ function of another element": f"  function {self.GHOST}(x0: Seq[Bool]): Seq[Int]",
+            "an hva_ function with a bracket pair": f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int] [true, false]",
+            "an hva_ function with a space": f"  function {self.GHOST}(x0: Seq [Int]): Seq[Int]",
+        }.items():
+            with self.subTest(case=label):
+                probs = self.problems(sub(base, line, new))
+                self.assertTrue(self.gate_hits(probs, n), (label, [p[:140] for p in probs]))
+        with self.subTest(case="a domain with no tag"):
+            lines = drop(base, "// cerastes:domain-ok 0061")
+            self.assertTrue(self.gate_hits(self.problems(lines), n - 1))
+        for label, new in (("over a sequence", "  function hvq_m__1__s_pre(x0: Seq[Int]): Int"), ("returning a sequence", "  function hvq_m__1__s_pre(x0: Int): Seq[Int]")):
+            with self.subTest(case=f"an hvq_ ghost function {label} is no ghost domain function"):
+                probs = self.problems(sub(base, line, new))
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "a ghost domain holds bodiless" in p], [p[:140] for p in probs])
+
+    # --- SQ6: signatures, the definition check's formals, the ghost function against its callee, fact (i) of a sequence
+    FACT = f"sq_in({GHOST}(sq_one(n)), -2147483648, 2147483647)"
+
+    def fact_program(self, fact=None, ensures=True):
+        lines = self.program()
+        if fact is not None:
+            lines = sub(lines, self.FACT, fact) if False else [(Check(f"  requires {fact}", WF, "internal") if (not isinstance(l, str) and l.text.startswith("  requires sq_in(hva_")) else l) for l in lines]
+        return lines
+
+    def test_the_clean_fact_and_its_twins(self):
+        a = f"{self.GHOST}(sq_one(n))"
+        self.assertEqual(self.problems(self.fact_program(f"sq_in({a}, (-2147483648), 2147483647)")), [])
+        cases = {
+            "a wider standard range": f"sq_in({a}, -9223372036854775808, 9223372036854775807)",
+            "a narrower standard range": f"sq_in({a}, -128, 127)",
+            "a range that is not standard": f"sq_in({a}, 0, 100)",
+            "the bounds swapped": f"sq_in({a}, 2147483647, -2147483648)",
+            "a bound that is no literal": f"sq_in({a}, -2147483648, n)",
+            "guarded": f"(n > 0) ==> sq_in({a}, -2147483648, 2147483647)",
+            "a second application": f"sq_in(sq_cat({a}, {a}), -2147483648, 2147483647)",
+            "the application inside a length": f"sq_len({a}) >= 0",
+            "a length bound": f"sq_len({a}) <= 2147483647",
+            "two facts": f"sq_in({a}, -2147483648, 2147483647) && sq_in({a}, -2147483648, 2147483647)",
+            "a conjunct besides": f"sq_in({a}, -2147483648, 2147483647) && n >= 0",
+            "a disjunct": f"sq_in({a}, -2147483648, 2147483647) || n >= 0",
+            "a negation": f"!sq_in({a}, -2147483648, 2147483647)",
+            "an integer range of a sequence": f"(-2147483648 <= {a}) && ({a} <= 2147483647)",
+            "an element read": f"sq_in({a}, -2147483648, 2147483647) && sq_at({a}, 0) == 0",
+        }
+        for label, fact in cases.items():
+            with self.subTest(case=label):
+                lines = self.fact_program(fact)
+                n = self.line_of(lines, "  requires " + fact)
+                self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")], label)
+
+    def test_the_fact_needs_the_callees_own_range_line(self):
+        lines = drop(self.program(), "  ensures sq_in(result, -2147483648, 2147483647)")
+        n = self.line_of(lines, "  requires " + self.FACT)
+        self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:") and "has no `sq_in(result, -2147483648, 2147483647)` line" in p])
+        # the callee's line states another standard range: the fact must be that one
+        lines = sub(self.program(), "  ensures sq_in(result, -2147483648, 2147483647)", "  ensures sq_in(result, -128, 127)")
+        n = self.line_of(lines, "  requires " + self.FACT)
+        self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:") and "has no `sq_in(result, -2147483648, 2147483647)` line" in p])
+
+    def test_a_fact_in_an_ensures_is_refused_and_in_an_assert_it_is_a_row(self):
+        # an `ensures` of the definition check is no assumption the rows rest on; an `assert` is a row (checked, never assumed): clean
+        for kw, error, category, clean in (("ensures", "not.wellformed", "internal", False), ("assert", "assert.failed", "check", True)):
+            with self.subTest(clause=kw):
+                lines = [(Check(f"  {kw} {self.FACT}", error, category) if (not isinstance(l, str) and l.text.startswith("  requires sq_in(hva_")) else l) for l in self.program()]
+                n = self.line_of(lines, f"  {kw} {self.FACT}")
+                probs = [p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")]
+                self.assertEqual(probs == [], clean, probs)
+
+    def test_the_definition_checks_formals_are_the_functions_formals(self):
+        base = self.program()
+        head = "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int])"
+        n = self.line_of(base, head)
+        for label, new in {
+            "a sequence ghost formal": "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int], hv_0_pre: Seq[Int])",
+            "an integer ghost formal that is no ghost": "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int], extra: Int)",
+            "a result of another type": "method pf_rev__1__wf(s: Seq[Int], res: Int)",
+            "a formal of another type": "method pf_rev__1__wf(s: Int, res: Seq[Int])",
+            "a formal renamed": "method pf_rev__1__wf(t: Seq[Int], res: Seq[Int])",
+            "a duplicated formal": "method pf_rev__1__wf(s: Seq[Int], s: Seq[Int], res: Seq[Int])",
+        }.items():
+            with self.subTest(case=label):
+                self.assertTrue([p for p in self.problems(sub(base, head, new)) if p.startswith(f"t.vpr:{n}:") and "pf_rev__1__wf" in p], label)
+        for ok in ("method pf_rev__1__wf(s: Seq[Int], res: Seq[Int], hv_0_pre: Int)", "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int], hv_0_pre: Bool)"):
+            with self.subTest(clean=ok):
+                self.assertEqual([p for p in self.problems(sub(base, head, ok)) if p.startswith(f"t.vpr:{n}:") and "formal" in p], [])
+
+    def test_the_ghost_function_has_its_callees_signature(self):
+        base = self.program()
+        line = f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int]"
+        n = self.line_of(base, line)
+        for label, new in {
+            "a parameter that is an integer": f"  function {self.GHOST}(x0: Int): Seq[Int]",
+            "a result that is an integer": f"  function {self.GHOST}(x0: Seq[Int]): Int",
+            "a second parameter": f"  function {self.GHOST}(x0: Seq[Int], x1: Int): Seq[Int]",
+            "no parameter": f"  function {self.GHOST}(): Seq[Int]",
+        }.items():
+            with self.subTest(case=label):
+                self.assertTrue([p for p in self.problems(sub(base, line, new)) if p.startswith(f"t.vpr:{n}:") and "signature" in p], label)
+
+    def test_a_pf_function_over_a_sequence_is_read_as_one(self):
+        # the rules that read a signature see the sequence formal: a `pf_` function with a sequence formal and one `Int` formal whose `requires` states the formal's range
+        fn = [
+            "function pf_cnt__2(s: Seq[Int], n: Int): Int // cerastes:result -9223372036854775808 9223372036854775807",
+            Check("  requires sq_in(s, -2147483648, 2147483647)", WF, "internal"),
+            Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal"),
+            "  decreases",
+            "{",
+            "  sq_len(s) + n",
+            "}",
+            "method pf_cnt__2__wf(s: Seq[Int], n: Int, res: Int)",
+            "  decreases",
+            "{",
+            "}",
+        ]
+        self.assertEqual(self.problems([*self.BLOCK, *fn]), [])
+        text = "\n".join(l if isinstance(l, str) else l.text for l in fn)
+        sig = lv.pf_signature(lv.split_source(text), lv.declarations(lv.split_source(text))[0])
+        self.assertEqual(sig, ((("s", "Seq[Int]"), ("n", "Int")), "Int"))
+        # an extra formal in the signature that is no type of the list is still refused by the older rules
+        bad = [fn[0].replace("n: Int", "n: Seq[Int]]")] + fn[1:]
+        self.assertTrue(self.problems([*self.BLOCK, *bad]))
+
+    # --- a sequence application inside the arguments of another (record 0074 item 4: `seq_sum(seq_reverse(s))`)
+    SUM = [
+        "function pf_sum__2(s: Seq[Int]): Int // cerastes:result -9223372036854775808 9223372036854775807",
+        Check("  requires sq_in(s, -2147483648, 2147483647)", WF, "internal"),
+        Row("  ensures (((-2147483648) * sq_len(s)) <= result) && (result <= (2147483647 * sq_len(s)))", *POSTCONDITION_ROW),
+        Check("  decreases sq_len(s)", *TERM[:1], category="termination"),
+        "{",
+        "  (sq_len(s) == 0) ? 0 : (sq_at(s, 0) +",
+        Check("  pf_sum__2(sq_drop(s, 1)))", *TERM[:1], category="termination"),
+        "}",
+        "method pf_sum__2__wf(s: Seq[Int], res: Int)",
+        "  decreases",
+        "{",
+        "}",
+    ]
+    SUMG = "hva_m__1__pf_sum__2_post"
+    NESTED_DOMAIN = ["// cerastes:domain-ok 0061", "domain Hvq_m__1 {", f"  function {GHOST}(x0: Seq[Int]): Seq[Int]", f"  function {SUMG}(x0: Seq[Int]): Int", "}"]
+    INNER = f"{GHOST}(sq_one(n))"
+    OUTER = f"{SUMG}({INNER})"
+    NESTED_FACTS = [
+        f"sq_in({INNER}, -2147483648, 2147483647)",
+        f"(-9223372036854775808 <= {OUTER}) && ({OUTER} <= 9223372036854775807)",
+        f"sq_in({INNER}, -2147483648, 2147483647) ==> (((-2147483648) * sq_len({INNER})) <= {OUTER}) && ({OUTER} <= (2147483647 * sq_len({INNER})))",
+    ]
+
+    def nested_program(self, facts=None):
+        facts = self.NESTED_FACTS if facts is None else facts
+        wf = ["method m__1__wf(n: Int, res: Int)", *[Check(f"  requires {f}", WF, "internal") for f in facts], "  decreases", "{", "}"]
+        return [*self.BLOCK, *self.FUNCTION, *self.SUM, *self.METHOD, *self.NESTED_DOMAIN, *wf]
+
+    def test_a_sequence_application_inside_another_is_admitted_in_its_facts(self):
+        self.assertEqual(self.problems(self.nested_program()), [])
+        for k in range(len(self.NESTED_FACTS)):
+            with self.subTest(only=k):
+                self.assertEqual(self.problems(self.nested_program([self.NESTED_FACTS[k]])), [])
+
+    def test_the_twins_of_the_nested_facts(self):
+        a, o = self.INNER, self.OUTER
+        cases = {
+            "a range of the outer application that is not the tag": f"(-100 <= {o}) && ({o} <= 100)",
+            "the outer range unguarded with another bound": f"(-9223372036854775808 <= {o}) && ({o} <= 9223372036854775806)",
+            "fact (ii) with no guard": f"(((-2147483648) * sq_len({a})) <= {o}) && ({o} <= (2147483647 * sq_len({a})))",
+            "fact (ii) with the wrong guard": f"(n > 0) ==> (((-2147483648) * sq_len({a})) <= {o}) && ({o} <= (2147483647 * sq_len({a})))",
+            "fact (ii) with a body that is not the callee's": f"sq_in({a}, -2147483648, 2147483647) ==> (0 <= {o})",
+            "two outer applications": f"(-9223372036854775808 <= {o}) && ({self.SUMG}(sq_one(n)) <= 9223372036854775807)",
+            "an outer application beside an unrelated inner one": f"sq_in({self.GHOST}(sq_one(0)), -2147483648, 2147483647) ==> (0 <= {o})",
+        }
+        for label, fact in cases.items():
+            with self.subTest(case=label):
+                lines = self.nested_program([fact])
+                n = self.line_of(lines, "  requires " + fact)
+                self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")], label)
+
+    def test_an_integer_application_inside_another_stays_refused(self):
+        # the older rule stands: a fact is about one application; only a sequence-valued application may stand in another's arguments
+        cnt = ["function pf_cnt__3(x: Int): Int // cerastes:result -2147483648 2147483647", Check("  requires -2147483648 <= x && x <= 2147483647", WF, "internal"), "  decreases", "{", "  x", "}",
+               "method pf_cnt__3__wf(x: Int, res: Int)", "  decreases", "{", "}"]
+        g = "hva_m__1__pf_cnt__3_post"
+        domain = ["// cerastes:domain-ok 0061", "domain Hvq_m__1 {", f"  function {g}(x0: Int): Int", "}"]
+        fact = f"(-2147483648 <= {g}({g}(n))) && ({g}({g}(n)) <= 2147483647)"
+        wf = ["method m__1__wf(n: Int, res: Int)", Check(f"  requires {fact}", WF, "internal"), "  decreases", "{", "}"]
+        lines = [*cnt, *self.METHOD[:7], "}", *domain, *wf]
+        lines = [l for l in lines if not (not isinstance(l, str) and "pf_rev__1(" in l.text)]
+        n = self.line_of(lines, "  requires " + fact)
+        probs = self.problems(lines)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "a fact is about one application" in p], [p[:150] for p in probs])
+
+    # --- SQ6: the assumed range of a sequence formal and of `res` in a definition check is the function's own line
+    def wf_program(self, formal_range="-2147483648, 2147483647", res_range="-2147483648, 2147483647", head=None, extra=()):
+        head = head or "method pf_rev__1__wf(s: Seq[Int], res: Seq[Int])"
+        wf = [head, Check(f"  requires sq_in(s, {formal_range})", WF, "internal"), Check(f"  requires sq_in(res, {res_range})", WF, "internal"), *extra, "  decreases", "{", "}"]
+        lines = [l for l in self.program() if not (isinstance(l, str) and l.startswith("method pf_rev__1__wf"))]
+        i = lines.index("{", lines.index("function pf_rev__1(s: Seq[Int]): Seq[Int]"))
+        j = lines.index("}", i) + 1
+        return lines[:j] + wf + lines[j + 3:] if lines[j] == "  decreases" else lines[:j] + wf + lines[j:]
+
+    def test_a_sequence_formal_and_result_in_the_definition_check_carry_the_functions_range(self):
+        lines = self.wf_program()
+        self.assertEqual(self.problems(lines), [])
+        head = self.line_of(lines, "method pf_rev__1__wf(")
+        n_formal, n_res = head + 1, head + 2
+        for label, kwargs, n in (
+            ("a formal's range that is not the function's", dict(formal_range="-128, 127"), n_formal),
+            ("a result's range that is not the function's", dict(res_range="-128, 127"), n_res),
+            ("a formal's range that is no standard range", dict(formal_range="0, 100"), n_formal),
+            ("a result's range that is no standard range", dict(res_range="0, 100"), n_res),
+            ("the bounds swapped", dict(formal_range="2147483647, -2147483648"), n_formal),
+        ):
+            with self.subTest(case=label):
+                probs = self.problems(self.wf_program(**kwargs))
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:")], (label, [p[:150] for p in probs]))
+        # a clause about a name that is no sequence formal of the method
+        for label, name in (("an integer formal", "n"), ("another name", "t"), ("a ghost", "hv_0_pre")):
+            with self.subTest(case=label):
+                lines = self.wf_program(extra=[Check(f"  requires sq_in({name}, -2147483648, 2147483647)", WF, "internal")])
+                n = self.line_of(lines, f"  requires sq_in({name}, ")
+                self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:") and "assumes the range of" in p], label)
+        # an ordinary function's definition check states no sequence range
+        lines = at(self.program(), "method m__1__wf(n: Int, res: Int)", Check("  requires sq_in(res, -2147483648, 2147483647)", WF, "internal"))
+        n = self.line_of(lines, "  requires sq_in(res, ")
+        self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")])
+
+    def test_a_requires_of_a_definition_check_that_mentions_a_sequence_is_exactly_the_functions_range(self):
+        # audit AL, S2 (probes x01, x03, d04 to d08, d12 to d14, d28): any `requires` of a `__wf` method that mentions a `Seq[Int]` formal or a `sq_` identifier and applies no `hva_` ghost
+        # is exactly the function's own range line, a whole clause
+        own = "-2147483648, 2147483647"
+        for label, clause in {
+            "a conjunct beside the range": f"sq_in(s, {own}) && true",
+            "a conjunct before the range": f"true && sq_in(s, {own})",
+            "a narrow range beside a conjunct": "sq_in(s, 0, 0) && true",
+            "the range of the result beside a conjunct": f"sq_in(res, {own}) && true",
+            "the range negated": f"!sq_in(s, {own})",
+            "the range guarded": f"(true) ==> sq_in(s, {own})",
+            "a range with an expression for a bound": "sq_in(s, 0 - 1, 1)",
+            "a length": "sq_len(s) == 0",
+            "a length of the result": "sq_len(res) == 0",
+            "a concatenation": "sq_len(sq_cat(s, res)) == 0",
+            "an element": "sq_at(s, 0) == 0",
+            "an equality of the formals": "s == res",
+            "an inequality of the formals": "s != res",
+            "a range of a constructed sequence": "sq_in(sq_one(0), 0, 5)",
+            "a range of the empty sequence": "sq_in(sq_empty(), 0, 5)",
+            "a range of a sequence of the function": "sq_in(sq_drop(s, 1), 0, 5)",
+        }.items():
+            with self.subTest(clause=clause, case=label):
+                lines = self.wf_program(extra=[Check(f"  requires {clause}", WF, "internal")])
+                n = self.line_of(lines, f"  requires {clause}")
+                self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")], label)
+        # an ordinary definition check (no sequence formal): a `sq_` application in a `requires` is refused as well
+        for label, clause in {"a range of a constructed sequence": "sq_in(sq_one(n), 0, 5)", "a length": "sq_len(sq_one(n)) == 1", "a comparison with a constructed sequence": "sq_one(n) == sq_one(n)"}.items():
+            with self.subTest(clause=clause, case=f"m__1__wf: {label}"):
+                lines = at(self.program(), "method m__1__wf(n: Int, res: Int)", Check(f"  requires {clause}", WF, "internal"))
+                n = self.line_of(lines, f"  requires {clause}")
+                self.refused(lines, self.MENTION, n, label)
+        # beside a fact about an application: the fact's own rule refuses the conjunct
+        a = f"{self.GHOST}(sq_one(n))"
+        for label, fact in {"a stray range": f"sq_in({a}, {own}) && sq_in(sq_one(n), 0, 5)", "a stray length": f"sq_in({a}, {own}) && sq_len(sq_one(n)) == 1"}.items():
+            with self.subTest(case=label):
+                lines = self.fact_program(fact)
+                n = self.line_of(lines, "  requires " + fact)
+                self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:")], label)
+
+    def test_a_definition_checks_own_range_lines_and_unrelated_requires_stay_clean(self):
+        # the lines the encoder writes: the formal's and the result's range, each a whole clause (the clean program holds both), and a `requires` that mentions no sequence at all
+        self.assertEqual(self.problems(self.wf_program()), [])
+        self.assertEqual(self.problems(self.wf_program(extra=[Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal")])), [])
+        # the same whole clause in parentheses is the same assumption (`norm_viper` strips the outer pair)
+        extra = [Check("  requires (sq_in(s, -2147483648, 2147483647))", WF, "internal")]
+        self.assertEqual(self.problems(self.wf_program(extra=extra)), [])
+
+    def test_an_ensures_of_a_definition_check_is_a_row_not_an_assumption(self):
+        # the rule reads `requires` alone: an `ensures` that mentions a sequence is checked by Silicon (a row), assumed by nothing
+        lines = self.wf_program(extra=[Check("  ensures sq_len(s) >= 0", P, "postcondition")])
+        self.assertEqual(self.problems(lines), [])
+
+    def test_listed_admission_an_integer_requires_false_of_a_definition_check(self):
+        # the known, unpinned S9 admission (internal/notes/s9.md:142, "Unpinned `__wf` lines of `pf_` and ordinary `f_` methods"): an arbitrary `requires` that mentions no sequence is not compared
+        # with the function's contract by any rule.  It is older than the sequences; this test pins that the sequence rule does not narrow it, and fails when a rule closes it (then move it)
+        lines = self.wf_program(extra=[Check("  requires false", WF, "internal")])
+        self.assertEqual(self.problems(lines), [])
+
+    # --- audit A2r, should-fix 1: a clause is an application fact's only when it APPLIES an `hva_` ghost function of the file; no formal or result is named `hva_*`
+    NAMED = "is named `hva_*`"
+    MENTION = "applies no `hva_` ghost function of the file is exactly `requires sq_in(<formal>, lo, hi)`"
+
+    @staticmethod
+    def renamed(lines, old, new):
+        """`lines` with the word `old` replaced by `new` in every line (a `Check` or a `Row` keeps its other fields)."""
+        word = re.compile(rf"(?<![\w$']){re.escape(old)}(?![\w$'])")
+        out = []
+        for l in lines:
+            if isinstance(l, str):
+                out.append(word.sub(new, l))
+            else:
+                c = type(l).__new__(type(l))
+                c.__dict__.update(l.__dict__)
+                c.text = word.sub(new, l.text)
+                out.append(c)
+        return out
+
+    def test_a_formal_named_hva_is_refused_in_a_function_and_its_definition_check(self):
+        lines = self.renamed(self.wf_program(), "s", "hva_s")
+        probs = self.problems(lines)
+        for head in ("function pf_rev__1(hva_s: Seq[Int]): Seq[Int]", "method pf_rev__1__wf(hva_s: Seq[Int], res: Seq[Int])"):
+            n = self.line_of(lines, head)
+            self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and self.NAMED in p], (head, [p[:150] for p in probs]))
+        # a result renamed (probe w05e), an ordinary method's formal and result, a predicate's formal
+        lines = self.renamed(self.wf_program(), "res", "hva_res")
+        n = self.line_of(lines, "method pf_rev__1__wf(s: Seq[Int], hva_res: Seq[Int])")
+        self.refused(lines, self.NAMED, n, "a renamed res")
+        for label, old, new in (("a formal of an ordinary method", "method m__1(n: Int) returns (res: Int)", "method m__1(hva_n: Int) returns (res: Int)"),
+                                ("a result of an ordinary method", "method m__1(n: Int) returns (res: Int)", "method m__1(n: Int) returns (hva_r: Int)"),
+                                ("a formal of an ordinary definition check", "method m__1__wf(n: Int, res: Int)", "method m__1__wf(hva_n: Int, res: Int)")):
+            with self.subTest(case=label):
+                lines = sub(self.program(), old, new)
+                self.refused(lines, self.NAMED, self.line_of(lines, new), label)
+        lines = [*self.program(), "predicate P_a__1(hva_p: Ref)"]
+        self.refused(lines, self.NAMED, len(lines), "a predicate's formal")
+        # names that only look alike are no refusal of this rule
+        for ok in ("method m__1(xhva_n: Int) returns (res: Int)", "method m__1(hvan: Int) returns (res: Int)", "method m__1(hva: Int) returns (res: Int)"):
+            with self.subTest(clean=ok):
+                lines = sub(self.program(), "method m__1(n: Int) returns (res: Int)", ok)
+                self.assertEqual([p for p in self.problems(lines) if self.NAMED in p], [])
+        # the ghost function of the domain (its own name) is no formal
+        self.assertEqual([p for p in self.problems(self.program()) if self.NAMED in p], [])
+
+    def test_an_hva_word_that_is_no_application_does_not_excuse_a_requires(self):
+        # probes w05b, w05d, x2: the formal renamed `hva_s`, its range line [0, 0] or [0, 255] against the function's own int line: refused at the range line as well as at the names
+        for label, rng in (("a range of 0 to 0", "0, 0"), ("a range of 0 to 255", "0, 255")):
+            with self.subTest(case=label):
+                lines = self.renamed(self.wf_program(formal_range=rng), "s", "hva_s")
+                n = self.line_of(lines, f"  requires sq_in(hva_s, {rng})")
+                probs = self.problems(lines)
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:")], (label, [p[:150] for p in probs]))
+        # probe w05c: a conjunct beside the range
+        lines = self.renamed(self.wf_program(extra=[Check("  requires sq_len(sq_one(s)) == 7", WF, "internal")]), "s", "hva_s")
+        n = self.line_of(lines, "  requires sq_len(sq_one(hva_s)) == 7")
+        self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:") and self.MENTION in p])
+        # probes y2 to y4: a false fact whose only `hva_` word is a formal's name, in an ordinary definition check and in a `pf_` one
+        lines = self.renamed(at(self.program(), "method m__1__wf(n: Int, res: Int)", Check("  requires sq_len(sq_one(n)) == 7", WF, "internal")), "n", "hva_n")
+        n = self.line_of(lines, "  requires sq_len(sq_one(hva_n)) == 7")
+        self.assertTrue([p for p in self.problems(lines) if p.startswith(f"t.vpr:{n}:") and self.MENTION in p])
+        # an `hva_` function that no ghost domain of the file declares is no application either
+        lines = at(self.program(), "method m__1__wf(n: Int, res: Int)", Check("  requires sq_in(hva_nowhere__1(sq_one(n)), 0, 5)", WF, "internal"))
+        self.refused(lines, self.MENTION, self.line_of(lines, "  requires sq_in(hva_nowhere__1("), "an undeclared ghost")
+        # the name of a declared ghost function without an application (no parenthesis) is no application; nor is the application of an `hvq_` ghost (the dispatcher's test is `hva_`)
+        lines = at(self.program(), "method m__1__wf(n: Int, res: Int)", Check(f"  requires sq_len(sq_one(n)) == 1 && {self.GHOST} == 1", WF, "internal"))
+        self.refused(lines, self.MENTION, self.line_of(lines, f"  requires sq_len(sq_one(n)) == 1 && {self.GHOST} == 1"), "a ghost name with no application")
+        lines = sub(self.program(), f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int]", f"  function {self.GHOST}(x0: Seq[Int]): Seq[Int]\n  function hvq_m__1__n_pre(x0: Int): Int")
+        lines = [x for l in lines for x in (l.split("\n") if isinstance(l, str) else [l])]
+        lines = at(lines, "method m__1__wf(n: Int, res: Int)", Check("  requires sq_len(sq_one(hvq_m__1__n_pre(n))) == 1", WF, "internal"))
+        self.refused(lines, self.MENTION, self.line_of(lines, "  requires sq_len(sq_one(hvq_m__1__n_pre(n))) == 1"), "an hvq_ ghost application")
+        # the control (probe x3): the encoder's plain name, the same range, is refused at the range line by the range rule
+        lines = self.wf_program(formal_range="0, 0")
+        self.refused(lines, "no standard C integer range", self.line_of(lines, "  requires sq_in(s, 0, 0)"), "plain name")
+
+    def test_a_callee_that_states_a_nonstandard_range_gets_no_fact_of_it(self):
+        # fact (i)'s range must be standard even when the callee states it: the callee's own line is what a wrong range would hide behind
+        def narrow(l):
+            if isinstance(l, str):
+                return l.replace("-2147483648, 2147483647", "0, 100")
+            c = type(l).__new__(type(l))
+            c.__dict__.update(l.__dict__)
+            c.text = l.text.replace("-2147483648, 2147483647", "0, 100")
+            return c
+        lines = [narrow(l) for l in self.program()]
+        n = self.line_of(lines, "  requires sq_in(hva_")
+        probs = self.problems(lines)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "no standard C integer range" in p], [p[:150] for p in probs])
+
+    def test_the_range_assumed_in_a_definition_check_is_standard_even_when_the_function_states_it(self):
+        def narrow(l):
+            if isinstance(l, str):
+                return l.replace("-2147483648, 2147483647", "0, 100")
+            c = type(l).__new__(type(l))
+            c.__dict__.update(l.__dict__)
+            c.text = l.text.replace("-2147483648, 2147483647", "0, 100")
+            return c
+        lines = [narrow(l) for l in self.wf_program()]
+        head = self.line_of(lines, "method pf_rev__1__wf(")
+        probs = self.problems(lines)
+        for n in (head + 1, head + 2):
+            self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "no standard C integer range" in p], [p[:150] for p in probs])
+
+    def test_an_ordinary_definition_check_states_no_sequence_range(self):
+        lines = sub(self.program(), "method m__1__wf(n: Int, res: Int)", "method m__1__wf(n: Int, res: Int, t: Seq[Int])")
+        lines = at(lines, "method m__1__wf(n: Int, res: Int, t: Seq[Int])", Check("  requires sq_in(t, -2147483648, 2147483647)", WF, "internal"))
+        n = self.line_of(lines, "  requires sq_in(t, ")
+        probs = self.problems(lines)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "definition check alone" in p], [p[:150] for p in probs])
+
+
 if __name__ == "__main__":
     unittest.main()

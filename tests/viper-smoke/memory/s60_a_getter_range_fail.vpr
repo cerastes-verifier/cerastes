@@ -1,0 +1,140 @@
+// expect: error postcondition:assertion.false @ L90
+// S60 (a) twin of s60_a_prelude_fns: the getter claims its values are non-negative; the implied ensures is checked against the predicate's cell facts and fails (postcondition of the getter).
+
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_ptr_struct_0_node: Ref
+field d_ptr_struct_0_node: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ predicate `nodes`
+predicate P_nodes__1(p: Ref) {
+  (p != null) ==> (((((((((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && ((len(member(p, 0)) == 1) && (len(member(p, 1)) == 1)))) && acc(loc(member(p, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p, 0), 0).d_ptr_struct_0_node)) && (loc(member(p, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && acc(loc(member(p, 1), 0).v_int)) && acc(loc(member(p, 1), 0).d_int)) && (loc(member(p, 1), 0).d_int ==> (((-2147483648) <= loc(member(p, 1), 0).v_int) && (loc(member(p, 1), 0).v_int <= 2147483647)))) && loc(member(p, 0), 0).d_ptr_struct_0_node) && loc(member(p, 1), 0).d_int) && (acc(P_nodes__1(loc(member(p, 0), 0).v_ptr_struct_0_node), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_node != null) ==> acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)).lv, write)))))
+}
+
+// C/C++ predicate `stack`
+predicate P_stack__3(p: Ref) {
+  (((((((((((p != null) && ((p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p)))))) && (offset_of(p) == 0)) && acc(loc(block_of(p), (-1)).tok)) && loc(block_of(p), (-1)).tok) && (lvloc(block_of(p)) == loc(block_of(p), (-2)))) && ((len(block_of(p)) == 1) && (len(member(p, 0)) == 1))) && acc(loc(member(p, 0), 0).v_ptr_struct_0_node)) && acc(loc(member(p, 0), 0).d_ptr_struct_0_node)) && (loc(member(p, 0), 0).d_ptr_struct_0_node ==> (((loc(member(p, 0), 0).v_ptr_struct_0_node == null) || (((loc(member(p, 0), 0).v_ptr_struct_0_node == loc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node), offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (0 <= offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node))) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) <= len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node))))) && (((loc(member(p, 0), 0).v_ptr_struct_0_node != null) && (offset_of(loc(member(p, 0), 0).v_ptr_struct_0_node) < len(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)))) ==> ((len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 0)) == 1) && (len(member(loc(member(p, 0), 0).v_ptr_struct_0_node, 1)) == 1)))))) && loc(member(p, 0), 0).d_ptr_struct_0_node) && (acc(P_nodes__1(loc(member(p, 0), 0).v_ptr_struct_0_node), write) && ((loc(member(p, 0), 0).v_ptr_struct_0_node != null) ==> acc(lvloc(block_of(loc(member(p, 0), 0).v_ptr_struct_0_node)).lv, write)))
+}
+
+
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+
+// C/C++ function `node_values` (a getter, record 0069 item 8; sequence-valued: record 0074 item 8)
+function pg_node_values__0(p_n__0: Ref): Seq[Int]
+  requires acc(P_nodes__1(p_n__0), wildcard)
+  ensures sq_in(result, 0, 2147483647)
+  decreases P_nodes__1(p_n__0)
+{
+  unfolding acc(P_nodes__1(p_n__0), wildcard) in (p_n__0 == null) ? sq_empty() : sq_cat(sq_one(loc(member(p_n__0, 1), 0).v_int), ((p_n__0 != null) ? 
+  pg_node_values__0(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : sq_empty()))
+}
+
+// C/C++ function `stack_values` (a getter, record 0069 item 8; sequence-valued: record 0074 item 8)
+function pg_stack_values__1(p_s__0: Ref): Seq[Int]
+  requires acc(P_stack__3(p_s__0), wildcard)
+  ensures sq_in(result, (-2147483648), 2147483647)
+  decreases
+{
+  unfolding acc(P_stack__3(p_s__0), wildcard) in pg_node_values__0(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node)
+}
+
+// C/C++ function `seq_reverse` (a `pure` function over a sequence, record 0062 and record 0074 item 7)
+function pf_seq_reverse__2(p_s__0: Seq[Int]): Seq[Int]
+  requires sq_in(p_s__0, (-2147483648), 2147483647)
+  ensures sq_in(result, (-2147483648), 2147483647)
+  decreases sq_len(p_s__0)
+{
+  (sq_len(p_s__0) == 0) ? p_s__0 : sq_cat(
+  pf_seq_reverse__2(sq_drop(p_s__0, 1)), sq_one(sq_at(p_s__0, 0)))
+}
+
+// C/C++ function `seq_sum` (a `pure` function over a sequence, total: its length guard is inside its body)
+function pf_seq_sum__3(p_s__0: Seq[Int]): Int // cerastes:result -9223372036854775808 9223372036854775807
+  requires sq_in(p_s__0, (-2147483648), 2147483647)
+  ensures (((-2147483648) * sq_len(p_s__0)) <= result) && (result <= (2147483647 * sq_len(p_s__0)))
+  decreases sq_len(p_s__0)
+{
+  ((sq_len(p_s__0) == 0) || (2147483647 < sq_len(p_s__0))) ? 0 : (sq_at(p_s__0, 0) + 
+  pf_seq_sum__3(sq_drop(p_s__0, 1)))
+}
+
+// C/C++ function `seq_of_range` (a `pure` function from a range to a sequence, the M4.6 consumer)
+function pf_seq_of_range__4(p_a__0: Ref, p_n__1: Int): Seq[Int]
+  requires ((-9223372036854775808) <= p_n__1) && (p_n__1 <= 9223372036854775807)
+  requires p_a__0 != null
+  requires ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))
+  requires 0 <= p_n__1
+  requires (offset_of(p_a__0) + p_n__1) <= len(block_of(p_a__0))
+  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> acc(loc(block_of(p_a__0), k).v_int, wildcard)
+  requires forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + p_n__1))) ==> (((-2147483648) <= loc(block_of(p_a__0), k).v_int) && (loc(block_of(p_a__0), k).v_int <= 2147483647))
+  ensures sq_in(result, (-2147483648), 2147483647)
+  decreases p_n__1
+{
+  (p_n__1 == 0) ? sq_empty() : sq_cat(
+  pf_seq_of_range__4(p_a__0, p_n__1 - 1), sq_one(loc(block_of(p_a__0), offset_of(p_a__0) + (p_n__1 - 1)).v_int))
+}

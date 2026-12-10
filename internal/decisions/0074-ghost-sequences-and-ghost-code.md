@@ -45,50 +45,64 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
 
 **Sequences (the C spelling, read in C and in C++)**
 
-1. **The type.** `cerastes_seq(T)` (`<cerastes.h>`) is the type of finite sequences of values of the integer type
-   `T` (character types included; `bool` and an enumeration are not element types: no consumer, refused with
-   `sequence`, M8). It is a pointer to a function type that returns `T` and takes a pointer to the
-   header's `struct cerastes_seq_tag_`: distinct per `T` in both languages, complete and scalar to every compiler,
-   never called. The back end reads that shape as a sequence type only when the tag is the header's own; any other
-   function-pointer type stays refused. No sequence expression is ever evaluated by a compiled program
-   (annotations are erased, `pure` functions are never called, ghost code is inside the attribute), which is why
-   `==` on it may mean equality of sequences.
-2. **The operations** (macros over functions declared and never defined, read by their shape as `cerastes_old`
-   is): `cerastes_seq_empty(T)`; `cerastes_seq_of(T, e_1, …, e_n)`, n at least 1; `cerastes_seq_len(s)`;
+1. **The type.** `cerastes_seq(T)` (`<cerastes.h>`) is the type of finite sequences of values of the integer type `T`
+   (character types included; `bool` and an enumeration are not element types: no consumer, refused with `sequence`,
+   M8). It is a pointer to a function type that returns `T` and takes a pointer to the header's `struct
+   cerastes_seq_tag_`: distinct per `T` in both languages, complete and scalar to every compiler, never called. The
+   back end reads that shape as a sequence type only when the tag is the header's own, the tag parameter and its
+   pointee are unqualified and the routine type carries no exception specification (`noexcept(false)` included) and
+   none of the routine-type properties `seq_shape` lists (a does-not-return flag, `warn_unused_result`, a calling
+   convention, …; each either stopped earlier by the attribute gate or refused there: Audits A, A2r and A4r; a
+   `const` tag, a C++ `noexcept` or a `warn_unused_result` routine type is a lookalike, refused as any other function
+   pointer, fail closed); an `extern "C"` spelling is the header's own type in the Clang emulation mode cerastes runs
+   EDG in (decision 0007; the mode options that would make C and C++ function types distinct are refused by the
+   driver), and would be a lookalike in a strict mode; any other function-pointer type stays refused. The element's
+   own qualifiers are not part of the sequence (`cerastes_seq(const int)` is read as `cerastes_seq(int)`: the same
+   values). No sequence expression is ever evaluated by a compiled program (annotations are erased, `pure` functions
+   are never called, ghost code is inside the attribute), which is why `==` on it may mean equality of sequences.
+2. **The operations** (macros over functions declared and never defined, read by their shape as `cerastes_old` is):
+   `cerastes_seq_empty(T)`; `cerastes_seq_of(T, e_1, …, e_n)`, n at least 1; `cerastes_seq_len(s)`;
    `cerastes_seq_at(s, i)`, of type `T`, never an lvalue to the reader; `cerastes_seq_concat(s, t)`,
-   `cerastes_seq_take(s, n)` (the first `n`), `cerastes_seq_drop(s, n)` (all but the first `n`); `s == t`,
-   `s != t`; `c ? s : t`. **The reader types every operand itself** (the header passes them through `...`, so
-   EDG checks none): both operands of `_concat`, both arms of `?:` and both sides of `==` are of one
-   `cerastes_seq(T)`; `i` and `n` are integers; each `e_k` is an integer converted to `T` with a `conversion`
-   row. `check.cpp` checks the element type at every sequence node. Every other operator, conversion or use of a
-   sequence is refused (tag `sequence`).
-   **The `typeof` copies** (the experiment `build/m4.5f3/s1/edg-backend-report-4.md`; record 0069 item 11's rule,
-   extended). The header gives the result type of `_take(a, n)` and `_drop(a, n)` as `__typeof__(a)`, of
-   `_concat(a, b)` as `__typeof__(1 ? (a) : (b))` and of `_at(s, i)` as a pointer to `__typeof__((s)(0))`, which keeps
-   a copy of the sequence operand as the expression of a type; `annotation_checks.cpp`'s R4a pass reports a routine
-   node in it as `spec_call_in_code` whenever that operand applies a `pure` function or a getter (measured: in every
-   annotation position, both modes, with the four routines on the specification list; `_len`, an `_of` element, an
-   index or a count, `==`, `!=` and `?:` keep no copy and are clean). **A routine node in the expression of a
-   `typeof` type is excused exactly when** that `typeof` is the cast type of the macro's own expansion, lying under
-   the arguments of a registered cerastes attribute or in the body of a specification function (a read `pure`
-   function's, whose calls are exempt already: `seq_reverse`'s body applies itself inside `_concat`; A2), in one of
-   three shapes, and the node lies in the sub-expression
-   the shape names: (a) `_take`, `_drop`: an `eok_cast` over a call of `cerastes_seq_op_` whose first operand is the
-   constant 1 or 2; the copy is the whole `typeof` expression, whose root has the position of the call's second
-   operand (implicit conversions peeled); (b) `_concat`: the same with the constant 0; the copy is a conditional of
-   three operands, and only its second and third operands are excused, each when it has the position of the call's
-   second or third operand; (c) `_at`: an `eok_indirect` over an `eok_cast` over a call of `cerastes_seq_at_`; the
-   cast's pointee, past unnamed cv-qualifier layers only, is a `typeof` of a call whose callee operand has the
-   position of the sequence operand of `cerastes_seq_at_` (its conversion to `cerastes_seq_any_` peeled), and only
-   that callee operand is excused. **The excused sub-expressions are scanned again** for these three shapes and for
-   0069 item 11's (an operand that is itself such a macro or a `cerastes_old_value` puts its own copy into a type
-   inside the outer copy), within the existing walk's budget. Nothing else is excused: a declaration's `typeof`, a
-   typedef the program names, a `decltype`, a `typeof` with a type operand or any other kind of type stops the walk
-   as in 0069 item 11. **Why it is sound:** 0069 item 11's argument, word for word: the copy is never evaluated (a
-   pointer to a function is a scalar, never variably modified), it stands only where its original stands, under an
-   annotation's argument, where the original is judged by the annotation rules as written, and the encoder never
-   reads a type's expression. Must-reject twins: an application inside a `typeof` written in code, in a type, and
-   one inside a hand-written `__typeof__` cast under an annotation whose position is not the call's operand.
+   `cerastes_seq_take(s, n)` (the first `n`), `cerastes_seq_drop(s, n)` (all but the first `n`); `s == t`, `s != t`;
+   `c ? s : t`. **The reader types every operand itself** (the header passes them through `...`, so EDG checks none):
+   both operands of `_concat`, both arms of `?:` and both sides of `==` are of one `cerastes_seq(T)`; `i` and `n` are
+   integers; each `e_k` is an integer converted to `T` with a `conversion` row. `check.cpp` checks the element type
+   at every sequence node. Every other operator, conversion or use of a sequence is refused (tag `sequence`). **The
+   `typeof` copies** (the experiment `build/m4.5f3/s1/edg-backend-report-4.md`; record 0069 item 11's rule,
+   extended). The header gives the result type of `_take(a, n)` and `_drop(a, n)` as `__typeof__(a)`, of `_concat(a,
+   b)` as `__typeof__(1 ? (a) : (b))` and of `_at(s, i)` as a pointer to `__typeof__((s)(0))`, which keeps a copy of
+   the sequence operand as the expression of a type; `annotation_checks.cpp`'s R4a pass reports a routine node in it
+   as `spec_call_in_code` whenever that operand applies a `pure` function or a getter (measured: in every annotation
+   position, both modes, with the four routines on the specification list; `_len`, an `_of` element, an index or a
+   count, `==`, `!=` and `?:` keep no copy and are clean). **A routine node in the expression of a `typeof` type is
+   excused exactly when** that `typeof` is the cast type of the macro's own expansion, lying under the arguments of a
+   registered cerastes attribute or in the body of a specification function (a read `pure` function's, whose calls
+   are exempt already: `seq_reverse`'s body applies itself inside `_concat`; A2), in one of three shapes, and the
+   node lies in the sub-expression the shape names: (a) `_take`, `_drop`: an `eok_cast` over a call of
+   `cerastes_seq_op_` whose first operand is the constant 1 or 2; the copy is the whole `typeof` expression, whose
+   root has the position of the call's second operand (implicit conversions peeled); (b) `_concat`: the same with the
+   constant 0; the copy is a conditional of three operands, and only its second and third operands are excused, each
+   when it has the position of the call's second or third operand; (c) `_at`: an `eok_indirect` over an `eok_cast`
+   over a call of `cerastes_seq_at_`; the cast's pointee, past unnamed cv-qualifier layers only, is a `typeof` of a
+   call whose callee operand has the position of the sequence operand of `cerastes_seq_at_` (its conversion to
+   `cerastes_seq_any_` peeled), and only that callee operand is excused. **The excused sub-expressions are scanned
+   again** for these three shapes and for 0069 item 11's (an operand that is itself such a macro or a
+   `cerastes_old_value` puts its own copy into a type inside the outer copy), within the existing walk's budget.
+   Nothing else is excused: a declaration's `typeof`, a typedef the program names, a `decltype`, a `typeof` with a
+   type operand or any other kind of type stops the walk as in 0069 item 11. **Why it is sound:** 0069 item 11's
+   argument, word for word: the copy is never evaluated (a pointer to a function is a scalar, never variably
+   modified), it stands only where its original stands, under an annotation's argument, where the original is judged
+   by the annotation rules as written, and the encoder never reads a type's expression. Must-reject twins: an
+   application inside a `typeof` written in code, in a type, and one inside a hand-written `__typeof__` cast under an
+   annotation whose position is not the call's operand. **Listed limit** (0069 item 11's, question 549, open for the
+   owner; no wrong verdict): a hand-written cast of one of the three shapes whose operand and copy come from two
+   command-line macros (`-DZ=…`) is excused inside one annotation even when the copy names another call (every token
+   of a `-D` macro has one position; Audit A, note 1); in code it is refused. Audit A's SF1 (session 1): the R4a pass
+   now knows the four `cerastes_seq_*_` routines by their reserved names alone (Audit A2r: a program that declares
+   them before the header or redeclares them after it must not move them out of the list), so a type in code made of
+   the header's macros alone is refused too; the same gap for `cerastes_forall` and `cerastes_old_value_` in a type
+   in code (unevaluated only, read by the encoder as its type or constant, as a native compiler reads it) is older
+   than this record and stays (M8).
 3. **Where a sequence expression may stand:** the body and contract of a `pure` function, a getter's
    `cerastes_unfolding(P, E)`, a function's `requires` and `ensures`, a loop invariant, a `check`, a `decreases`
    (as `cerastes_seq_len(E)`), ghost code. In a predicate's value clause only `cerastes_seq_len(g(p->m))` against
@@ -107,18 +121,24 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
    `precondition`, at the application, "the sequence passed to `f` as `s` may hold a value outside the range of
    `T`"; the implied `ensures` is the function's `ensures sq_in(result, lo, hi)` line with 0062 item 11's native
    row, category `postcondition`, at the function's `return`, "the sequence `f` returns may hold a value outside
-   the range of `T`". No C program can violate either (every sequence of type `cerastes_seq(T)` is built by
-   operations that keep the range, item 2 types every operand), so a failure there is a prover's miss; invariant 2's
-   must-fail tests for them are S60's twins `tests/viper-smoke/memory/s60_a_reverse_no_requires_fail.vpr`,
-   `s60_a_sum_no_requires_fail.vpr`, `s60_a_getter_range_fail.vpr`, `s60_a_range_elem_fail.vpr` and
-   `s60_a_wf_no_fact_sum_fail.vpr`, beside a must-verify C test that relies on each fact.
+   the range of `T`". No C program can violate the implied `requires` (item 2 types every operand: an argument is a
+   sequence of the parameter's own type, built by operations that keep the range). The implied `ensures` fails
+   beside an earlier error only: an `_of` element whose `conversion` row fails stays in the sequence, so the
+   function's result breaks its range too, and the twins pin both errors at the one line
+   (`tests/annotations/negative/seq_of_out_of_range.c` and its siblings; Audit A, note 6); otherwise a failure there
+   is a prover's miss. Invariant 2's must-fail tests for the two rows are S60's twins
+   `tests/viper-smoke/memory/s60_a_reverse_no_requires_fail.vpr`, `s60_a_sum_no_requires_fail.vpr`,
+   `s60_a_getter_range_fail.vpr`, `s60_a_range_elem_fail.vpr` and `s60_a_wf_no_fact_sum_fail.vpr`, those C twins, and a
+   must-verify C test that relies on each fact.
 5. **Rows.** `cerastes_seq_at(s, i)`: `0 <= i && i < len(s)`; `_take` and `_drop`: `0 <= n && n <= len(s)`; each
    an explicit row before the operation, at its C position, category `out-of-bounds`, with its own text. The
    prelude functions are **total** (`sq_at` yields 0 out of range; `sq_take` and `sq_drop` clamp as Viper does),
    so the rows are the only check and Silicon's own never fires, as for `c_div`.
 6. **The length is the mathematical length.** `cerastes_seq_len(s)` (C type `size_t`) carries no range fact. As
-   an operand of a comparison, as a measure and as the bound of item 5's rows it is exact. In any other position
-   (arithmetic, a `return`, an argument, a conversion, an initializer) it first gets a `conversion` row, "the
+   an operand of a comparison, as a measure, as the bound of item 5's rows and as the index or count of `_at`,
+   `_take` or `_drop` (an operand only those rows and the total prelude read; A3) it is exact. In any other position
+   (arithmetic, a `return`, an argument, a conversion to another type, an initializer; a cast to `size_t` itself is
+   elided by the front end and leaves the length where it stood: Audit A, note 5) it first gets a `conversion` row, "the
    length fits `size_t`", so that no place that assumes a type's range (0062 item 8's fact (i), the unsigned
    operators) ever sees a value outside it. Fail closed: a bound the program does not state is a false alarm.
 7. **Sequence-valued `pure` functions** (amends 0062 items 2, 3, 6 to 10). A read `pure` function may take and
@@ -138,26 +158,26 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     edge; **no fold is inserted** (a user predicate's null instance is held and leak-checked like any other: 0070
     item 7). At a call and in a contract the strict row stays (M8).
 11. **VIR and Viper.** `vir::Type::Kind::Seq` with its element type (`Type::operator==` compares elements);
-    `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind
-    per operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands
-    in `a` and `b` only, so every walker that recurses over the operands sees them; `_of(T, e_1, …, e_n)` is
-    `SeqCat` over `SeqOne`s; `!=` is `Not` over `SeqEq`; `c ? s : t` is `Cond`; `SeqLen` has the type `size_t` and a
-    flag `len_exact`, which the reader sets only for a direct operand of a comparison or the whole of a measure
-    component (item 6's exact positions; item 5's bounds are written by the lowering, not by a `SeqLen` node);
-    `check.cpp` identifies a set flag positively by the node's immediate parent, else an internal error; every
-    other `SeqLen` gets item 6's `conversion` row at the node in the lowering, under its guard). **The emitted
-    shapes of item 4** (A3): a sequence parameter's `requires sq_in(p, lo, hi)` among a function's parameter-range
-    lines; a sequence result's first `ensures sq_in(result, lo, hi)` (no `cerastes:result` tag: that tag stays an
-    integer's); at an application in a method's contract or a `pure` body the callee's `sq_in(arg, lo, hi)` one
-    more conjunct of its guard (and of fact (ii)'s); in `f__wf`, a loop invariant and a `check` an explicit row
-    before the callee's other value rows; in a `__wf` method each sequence formal's and result's `sq_in` and fact (i)
-    as `sq_in(<hva_ ghost>, lo, hi)`; the prelude printed with the other prelude functions, before the predicates.
-    Every site of `backend.md` section 7 (T1 to T5, E1 to E4, S1 to S3) gets an explicit branch or an internal error
-    before any sequence can reach it. **The prelude**, printed once, only in a program that uses a sequence, always
-    the same text, each function total with its empty `decreases` line: `sq_empty`, `sq_one`, `sq_len`, `sq_at`,
-    `sq_cat`, `sq_take`, `sq_drop`, `sq_in`, exactly this text (S60 (a); `sq_in` quantifies over membership, not over an
-    index: the index form made a matching loop with Silicon's sequence axioms):
-
+    `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind per
+    operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands in
+    `a` and `b` only, so every walker that recurses over the operands sees them; `_of(T, e_1, …, e_n)` is `SeqCat`
+    over `SeqOne`s; `!=` is `Not` over `SeqEq`; `c ? s : t` is `Cond`; `SeqLen` has the type `size_t` and a flag
+    `len_exact`, which the reader sets only for a direct operand of a comparison, the whole of a measure component,
+    or the index or count of `_at`, `_take`, `_drop` (item 6's exact positions; item 5's bounds are written by the
+    lowering, not by a `SeqLen` node); `check.cpp` identifies a set flag positively by the node's immediate parent,
+    else an internal error; every other `SeqLen` gets item 6's `conversion` row at the node in the lowering, under
+    its guard). **The emitted shapes of item 4** (A3): a sequence parameter's `requires sq_in(p, lo, hi)` among a
+    function's parameter-range lines; a sequence result's first `ensures sq_in(result, lo, hi)` (no
+    `cerastes:result` tag: that tag stays an integer's); at an application in a method's contract or a `pure` body
+    the callee's `sq_in(arg, lo, hi)` one more conjunct of its guard (and of fact (ii)'s); in `f__wf`, a loop
+    invariant and a `check` an explicit row before the callee's other value rows; in a `__wf` method each sequence
+    formal's and result's `sq_in` and fact (i) as `sq_in(<hva_ ghost>, lo, hi)`; the prelude printed with the other
+    prelude functions, before the predicates. Every site of `backend.md` section 7 (T1 to T5, E1 to E4, S1 to S3)
+    gets an explicit branch or an internal error before any sequence can reach it. **The prelude**, printed once,
+    only in a program that uses a sequence, always the same text, each function total with its empty `decreases`
+    line: `sq_empty`, `sq_one`, `sq_len`, `sq_at`, `sq_cat`, `sq_take`, `sq_drop`, `sq_in`, exactly this text (S60
+    (a); `sq_in` quantifies over membership, not over an index: the index form made a matching loop with Silicon's
+    sequence axioms):
     ```
     function sq_empty(): Seq[Int]
       decreases

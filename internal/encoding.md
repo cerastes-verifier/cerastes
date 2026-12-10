@@ -2265,3 +2265,27 @@ Three limits that sessions 1 and 2 pinned in tests and in the record's "Not buil
   `cerastes_owns(*e->val)` in a contract is not refused at its line and fails closed with `permission`.
 - *The rows' text.* A payload's block rows name the payload (`the whole allocation `c->val` points to`) at a call and at a loop's entry and back edge, not the node (the il-analyst's fix).
 - *Staging.* R1 built the path behind a constant `kPartPLifted` (false: every payload refused as before; regeneration byte-identical); R2 deleted it once the lowering was in.
+
+**M4.5f3 Part A2: ghost sequences, the reader's half (record 0074 items 1 to 3, 6 and 7; `encode.cpp`, `annotation_checks.cpp`, `<cerastes.h>`).**
+A program that writes no `cerastes_seq` reaches none of it: every branch below starts from a type or a callee that only the header's own declarations have.
+- *The type* (`Encoder::seq_shape`): a `tk_pointer` to a prototyped `tk_routine` with exactly one parameter, a pointer to the incomplete `tk_struct` named `cerastes_seq_tag_` whose declaration is
+  in the real header (`verify_config().cerastes_header`); the routine's return type is the element. `seq_vtype` turns it into `Type::seq_of(T)` for an integer `T` that is no `bool`,
+  no enumeration and no bit-precise integer, else the diagnostic `sequence`. Every other pointer to a function stays refused as it was.
+- *Where a sequence type is read* (positive identification): `routine_vtype` reads a sequence in the signature of a `pure` function being read (`pure_sig_`, set by `read_pure`
+  before `pure_function_rules`: parameters and result, item 7); every other use of the type (`vtype`: a local, a global, a structure member (`struct_info`), a pointee, an ordinary function's
+  parameter or result) is the diagnostic `sequence`, "M8". A getter with a sequence for its value or a parameter is refused (`pure_function_rules`: Part B).
+- *The operations* (`operation`, before any other rule: `seq_involved`): an operation whose result or whose operand has the sequence type is `seq_operation`, which accepts exactly the macros'
+  IL (P91 (a): `il-inventory.md`, M4.5f3) and refuses every other operator, conversion or use with `sequence`: `seq_producer` (the cast over a call of `cerastes_seq_new_` /
+  `cerastes_seq_op_` with the constant 0, 1 or 2 first), `seq_at` (`eok_indirect` over a cast over `cerastes_seq_at_`), `seq_equality`, `seq_conditional`; `call` reads
+  `cerastes_seq_len_` (`seq_length`) and refuses a stray call of the other three. The header's routines are told by name and by their declaration's file (`seq_routine_of`).
+  Each operand is typed by the reader: a sequence operand by its IL type (`seq_operand`), an index, a count or an element by the IL type being an integer that is no enumeration
+  (`seq_integer_operand`; a pointer, a floating-point value, a sequence: `sequence`), and the element of `_of` is converted to `T` by an implicit `Convert` (its `conversion` row).
+  `_of(T, e_1..e_n)` is `SeqCat` over `SeqOne`s, `!=` is `Not` over `SeqEq`, `c ? s : t` is `Cond`.
+- *Where it stands* (`seq_may_stand`): an annotation (`contract`, `loop_clause`, `annotation`) and a `pure` body; ordinary code, the function of a quantifier, a predicate's value clause and a getter are
+  `sequence` (the last two name Part B). A sequence as a condition (`clause_bool`) and every conversion of a sequence is `sequence`.
+- *The length* (item 6): `seq_length` builds `SeqLen` with the call's type; `mark_exact_length` sets `len_exact` on a `SeqLen` that is a direct operand of a comparison (`comparison`) or the
+  whole of a `decreases` component (`encode_measure`), nowhere else.
+- *The `typeof` copies* (item 2, `annotation_checks.cpp`): `excused_copies_of` and `mark_typeof_copies`, as `il-inventory.md` describes; the three shapes by position, the scan repeated
+  over what they excuse, the body of a specification function included.
+- *Names*: `cerastes_seq_*_` on the specification list (`il_query.cpp`), the macros' and the routines' names and `cerastes_seq_tag_`, `cerastes_seq_any_` protected
+  (`annotation_checks.cpp`, `src/driver/edg_args.cpp`; `CERASTES_GHOST` and `CERASTES_LEMMA` by the `CERASTES_` prefix).
