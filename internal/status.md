@@ -63,7 +63,7 @@ of all 3,399 rejection runs (`internal/notes/process.md`). A backtick after a do
 docs. The box's lane held an older row's `s4-check.log` under the same name. Start-up reading was about 110 KB.
 
 **Proofs** (the frozen build of Commit 6's `src/`): the regeneration wrote 9,970 files, and the 9,922 that existed
-before are byte-identical. The rejection corpus is identical in tag and line, and its 177 changed lines are all approved
+before are byte-identical (after the last three test files, 9,974; the changes are only those files). The rejection corpus is identical in tag and line, and its 177 changed lines are all approved
 substitutions. The VIR self-test passed 4,332 + 1,040 with 0 problems. The lint is clean over 9,970 + 4,332 files; the
 token table, format, check-headers, the docs, the doc examples and the lint's suites (2059, 59, 110 tests) are clean.
 
@@ -78,10 +78,12 @@ The log says "all green" and "long tier: ran" (`internal/pending/m4.5f5/s4/full-
 **Cleanup.**
 - The box (clang4): the container `m4.5f5-s4-check` (`--init`) was removed; the bundle, `refs/tmp/m4.5f5-s4` and the
   check's logs were deleted; no process of the session is left; others' containers untouched. Zombies 0 before, 0
-  after. Disk 381G before, 382G after (the lane `~/cerastes-e1e2/base`, kept at `d71dc7db` with its build).
+  after. Disk 381G before, 382G after (not attributed: the box is shared; the lane `~/cerastes-e1e2/base` stays at
+  `d71dc7db` with its build).
 - The workstation: no container created; no process or waiter left; the scratch builds, the bundle, the raw corpora and
   the scratchpad deleted (`build/m4.5f5/s4` keeps 784 KB of reports until the worktree goes). Zombies 1 before and 1
-  after (`sd_espeak-ng`, not the session's). Disk 277G before (taken at 23:56 UTC, not at the start), 274G after.
+  after (`sd_espeak-ng`, a child of `speech-dispatcher` from 2026-12-06: not the session's; only its parent can reap
+  it). Disk 277G before (taken at 23:56 UTC, not at the start), 274G after.
 
 **Sessions:** 4 of 4 (likely 5) used; the row is closed. **Next session's first step:** the planning of M4.5f3, a
 planning session (`plan.md`, "Session protocol"), after the owner merges `m4.5f5` into `main` (handoff §2 and §3).
