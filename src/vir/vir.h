@@ -93,13 +93,17 @@ struct Type
         Int,
         Ptr,
         Struct,
-        Array
+        Array,
+        // Seq (record 0074 items 1 and 11; appended, M4.5f3 Part A1): a finite sequence of values of the integer type `*element` (never an enumeration).  Built by
+        // Program::seq_of.  In Viper every sequence is `Seq[Int]`: the element type is VIR's, the range is a fact (`sq_in`).  Accepted by check_program nowhere until Part A3.
+        Seq
     };
     Kind kind {Kind::Void};
     const IntType* int_type {nullptr};       // Kind::Int only; owned by the Program
     const Type* pointee {nullptr};           // Kind::Ptr only; interned by Program::pointer_to, owned by the Program
     const StructType* struct_type {nullptr}; // Kind::Struct only; owned by the Program, compared by identity
-    const Type* element {nullptr};           // Kind::Array only; interned by Program::array_of, owned by the Program
+    const Type* element {
+        nullptr}; // Kind::Array and Kind::Seq only; interned by Program::array_of / seq_of, owned by the Program
     unsigned long long count {0U}; // Kind::Array only: the number of elements (at least 1 in an accepted type)
 
     static Type void_type()
@@ -143,6 +147,10 @@ struct Type
     {
         return kind == Kind::Array;
     }
+    bool is_seq() const
+    {
+        return kind == Kind::Seq;
+    }
     // Same VIR type (Int types: same bits and signedness; an enumeration only itself; pointers: same pointee type, so `long*` and
     // `long long*` are one type, as `long` and `long long` are; structs: the same StructType object; arrays: the same element type and count).
     bool operator==(const Type& o) const
@@ -158,6 +166,11 @@ struct Type
         if (kind == Kind::Ptr)
         {
             return pointee != nullptr && o.pointee != nullptr && *pointee == *o.pointee;
+        }
+        // record 0074 item 11 (T1): two sequences are one type iff their element types are (without this line every pair of sequences would fall to `return true` below)
+        if (kind == Kind::Seq)
+        {
+            return element != nullptr && o.element != nullptr && *element == *o.element;
         }
         if (kind == Kind::Struct)
         {
@@ -178,7 +191,7 @@ struct Type
         return !(*this == o);
     }
     // "bool", "void", the int type's name, the struct's C name ("struct S"), the pointee's followed by "*" ("int*",
-    // "bool**"), or the element's followed by "[count]" ("int[3]")
+    // "bool**"), or the element's followed by "[count]" ("int[3]"), or `cerastes_seq(` the element's `)` for a sequence
     std::string str() const;
 };
 
@@ -618,7 +631,27 @@ struct Expr
         Unfolding,
         // `cerastes_old_value(a)`: `a` is an `Apply` of a getter whose arguments are bare `Formal`s; the value of the application in the state at entry.  `ensures` and a loop invariant (item 9) only.  A node of its own so
         // that an `Apply` under `Old` stays refused (record 0062 items 4 and 5).  `type` is `a->type`; `c_text`: the site's spelling.  `reads_heap` is true for it.
-        OldValue
+        OldValue,
+        // ---- sequences (record 0074 items 2 and 11; appended, M4.5f3 Part A1: built by Builder, refused by check_program until Part A3) ----
+        // Every one keeps its operands in `a` and `b` ONLY (never `c`, never `args`), so the generic walkers (reads_heap, has_effect, escapes_in_expr, ...) see them
+        // with no branch: a sequence expression reads memory exactly when an operand does.  `cerastes_seq_of(T, e1, ..., en)` is `SeqCat(SeqCat(SeqOne(e1), SeqOne(e2)), ...)`,
+        // `c ? s : t` is `Cond`, `s != t` is `Unary Not` over `SeqEq`; `Binary Eq` of two sequences is refused (check_program).  `c_text`: the site's spelling.
+        // `cerastes_seq_empty(T)`: no operand; `type` is Seq(T).
+        SeqEmpty,
+        // `a`: an integer of exactly the type T (the reader converts first); `type` is Seq(T).
+        SeqOne,
+        // `a`: a sequence; `type` is `size_t`'s integer type.  The VALUE is the mathematical length (item 6): it carries no range fact; check_program admits it only in the positions item 6 names.
+        SeqLen,
+        // `a`: a sequence, `b`: an integer (the index, any IntType); `type` is the element type.  Row (lowering, A3): `0 <= b < len(a)`, `out-of-bounds`, at `loc`.
+        SeqAt,
+        // `a`, `b`: sequences of one type; `type` is that type.
+        SeqCat,
+        // `a`: a sequence, `b`: an integer (the count); `type` is a's type.  Row (A3): `0 <= b <= len(a)`.
+        SeqTake,
+        // as SeqTake: all but the first `b`.
+        SeqDrop,
+        // `a`, `b`: sequences of one type; a Bool: `a == b` as sequences.
+        SeqEq
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -1169,6 +1202,10 @@ public:
     // The pointer type to `pointee`, interned (two pointer types with equal pointees share one `Type` object for the pointee).  The pointee
     // is copied into the Program, so a temporary is fine.
     Type pointer_to(const Type& pointee);
+
+    // The sequence type of `element` (record 0074 item 11), interned in the same deque as pointees.  `element` must be an integer type that is no enumeration
+    // (std::logic_error otherwise: one constructor, positive identification).
+    Type seq_of(const Type& element);
 
     // The array type of `count` elements of type `element` (decision 0059 item 2), the element interned as pointer_to interns a pointee (the element is
     // copied into the Program).  An array of arrays is built as is and rejected by check_program.
@@ -1746,6 +1783,17 @@ public:
     const Expr* unfolding(const Expr* instance, const Expr* value, std::string text, SrcLoc loc);
     // `cerastes_old_value(apply)` (record 0069 item 10, record 0070 item 9): an `OldValue` of `apply`'s type; `apply` an `Apply` of a getter over bare `Formal`s.  `ensures` and a loop invariant only.  An ill-placed one is built as is.
     const Expr* old_value(const Expr* apply, std::string text, SrcLoc loc);
+    // Sequences (record 0074 items 2 and 11; M4.5f3 Part A1): see Expr::Kind::SeqEmpty..SeqEq.  Like `binary` they take the type from the operands and leave the rules to
+    // check_program; a null operand, or an operand that is not a sequence (an integer where one is named), is a std::logic_error.  `seq_empty`'s `seq_type` is a Seq type;
+    // `seq_one`'s type is the sequence of `e->type`; `seq_len`'s `size_type` is `size_t`'s integer type; `seq_at`'s type is the element type.
+    const Expr* seq_empty(Type seq_type, std::string text, SrcLoc loc);
+    const Expr* seq_one(const Expr* e, std::string text, SrcLoc loc);
+    const Expr* seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc);
+    const Expr* seq_at(const Expr* s, const Expr* i, std::string text, SrcLoc loc);
+    const Expr* seq_concat(const Expr* s, const Expr* t, std::string text, SrcLoc loc);
+    const Expr* seq_take(const Expr* s, const Expr* n, std::string text, SrcLoc loc);
+    const Expr* seq_drop(const Expr* s, const Expr* n, std::string text, SrcLoc loc);
+    const Expr* seq_eq(const Expr* s, const Expr* t, std::string text, SrcLoc loc);
     // `a.m[index]` (decision 0063 items 4 and 13): element `index` of the array member `member` of the struct value `a`; type = the array member's element type (an
     // ill-typed `a`, a member that is no array or an index out of range is built with `a`'s type and rejected by check_program).  c_text: `a`'s followed by `.m[`, the
     // index's spelling (or constant value) and `]` when they have one.

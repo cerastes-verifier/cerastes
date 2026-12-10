@@ -3,6 +3,7 @@
 #include "emit.h"
 
 #include <map>
+#include <stdexcept>
 
 #include "posmap.h"
 #include "prelude.h"
@@ -255,8 +256,11 @@ const char* type_name(low::LType t)
             return "Perm";
         case low::LType::Int:
             return "Int";
+        case low::LType::SeqInt:
+            return "Seq[Int]";
     }
-    return "Int";
+    // fail closed (record 0074 item 11, T5): never print a type the switch does not name
+    throw std::logic_error("type_name: an LType outside the switch");
 }
 
 std::string decl(const low::LVar& v)

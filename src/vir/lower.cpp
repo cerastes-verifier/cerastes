@@ -192,6 +192,11 @@ const char* kPoison {"__struct_value__"};
 // A struct has no value of its own (decision 0043 item 3); its only Viper variable is the Ref of its slot, which is what a struct local holds.
 low::LType ltype(const Type& t)
 {
+    // record 0074 item 11 (T2): a sequence is `Seq[Int]`, never an `Int` by the fall-through below
+    if (t.is_seq())
+    {
+        return low::LType::SeqInt;
+    }
     return t.is_bool() ? low::LType::Bool : ((t.is_ptr() || t.is_struct()) ? low::LType::Ref : low::LType::Int);
 }
 const char* kEndLabel {"l_end"};
@@ -3386,6 +3391,13 @@ private:
         {
             return low::null_();
         }
+        if (!v.type.is_int())
+        {
+            // record 0074 item 11 (T4): a sequence variable's value while it has none is `sq_empty()` (Part A3); every other type is no scalar
+            internal_error(v.loc, "a variable of type " + v.type.str() +
+                                      " reached the dummy value of a scalar (record 0074 item 11, T4)");
+            return low::int_lit("0");
+        }
         const dec::Range r {dec::range_of(*v.type.int_type)};
         return low::int_lit(dec::in_range("0", r) ? "0" : r.lo);
     }
@@ -3464,6 +3476,12 @@ private:
     // `long`), an enumeration by its own, numbered name.  It never ends in `__<digits>`, so `v_<t>` cannot be the name of a local.
     std::string cell_suffix(const Type& t)
     {
+        if (t.is_seq())
+        {
+            // record 0074 item 1 and item 11 (T4): a sequence is never in memory
+            internal_error(SrcLoc {}, "a sequence has no cell (record 0074 item 1: a sequence is never in memory)");
+            return "seq";
+        }
         if (t.is_array())
         {
             // an array has no cell of its own: its elements do (decision 0059 item 2), named by `element_suffix`; a consumer that asks for the array's suffix
@@ -3522,6 +3540,10 @@ private:
     // trusted `alloc_<t>` method's map rows can name: the earliest address-taken declaration of the type (a cell's type).
     std::string use_cell_type(const Type& t)
     {
+        if (t.is_seq())
+        {
+            internal_error(SrcLoc {}, "a cell of a sequence type (record 0074 item 1: a sequence is never in memory)");
+        }
         if (t.is_struct())
         {
             internal_error(SrcLoc {}, "a struct has no cell fields of its own: its leaves do (decision 0043 item 3)");
@@ -5969,6 +5991,14 @@ private:
                 "a range over structures or arrays reached the range of one element type (decision 0064 item 4: the leaf paths)");
             return E();
         }
+        if (t.is_seq())
+        {
+            // record 0074 item 11 (T4): a sequence is never an element of a range of cells
+            internal_error(
+                SrcLoc {},
+                "a sequence reached the range of one element type (record 0074 item 1: a sequence is never in memory)");
+            return E();
+        }
         return t.is_bool() ? E() : range_check(v, *t.int_type);
     }
 
@@ -6269,8 +6299,16 @@ private:
     // `fq_loop_read`)
     bool fq_old_ {false};
 
-    static E inv_dummy(const Type& t)
+    E inv_dummy(const Type& t)
     {
+        if (t.is_seq())
+        {
+            // record 0074 item 11 (T3): the default arm of a guarded application of a sequence-valued function is `sq_empty()`, built in Part A3; a `0` would be ill-typed
+            internal_error(
+                SrcLoc {},
+                "a sequence reached the default value of a guarded read before Part A3 (record 0074 item 11, T3)");
+            return low::int_lit("0");
+        }
         return t.is_ptr() ? low::null_() : (t.is_bool() ? low::bool_lit(false) : low::int_lit("0"));
     }
     E inv_amount_positive(const Place& pl)
@@ -14720,6 +14758,11 @@ private:
         {
             return "struct@" + std::to_string(t.struct_type->id);
         }
+        if (t.is_seq())
+        {
+            // record 0074 item 11 (T4): the key of a sequence type is its element's (the keys of `hva_`/`hvq_` functions of a sequence-valued application, Part A3)
+            return "seq(" + fkey(*t.element) + ")";
+        }
         if (t.is_bool())
         {
             return "bool";
@@ -16151,6 +16194,17 @@ private:
                 return unfolding_node(e, env, guard, gdep, full);
             case Expr::Kind::OldValue:
                 return old_value_node(e, env, guard, gdep, full);
+            // record 0074 item 11 (M4.5f3 Part A1): a sequence expression has no meaning until Part A3 gives it one; any path that lowers one before is an internal error
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                internal_error(e.loc, "a sequence expression reached lowering before Part A3 (record 0074 item 11)");
+                return {e.type.is_bool() ? low::bool_lit(true) : low::int_lit("0"), {}};
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -30839,8 +30893,18 @@ private:
             case Expr::Kind::Forall:
             case Expr::Kind::Bound:
             case Expr::Kind::ForallArg:
-                internal_error(e.loc, std::string("a call, variable, parameter, result, `old` or side effect in ") +
-                                          what + " reached the prologue");
+            // record 0074 items 3 and 11: a sequence stands in no prologue (a named constant, a global's initializer, a case value)
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                internal_error(e.loc,
+                               std::string("a call, variable, parameter, result, `old`, side effect or sequence in ") +
+                                   what + " reached the prologue");
                 return false;
             default:
                 break;

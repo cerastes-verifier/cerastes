@@ -1,12 +1,12 @@
 # 0074 — Ghost sequences and ghost code (M4.5f3)
 
-- **Status:** **proposed** (filed 2026-12-10, M4.5f3 session 1, after P91, FP and S60 (a), (c) and (e), and after
-  the orchestrator's advisor checkpoint, before code: invariant 6; S60 (b) and (d) and P92 not yet run), written from
-  the plan's §2 (`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`, approved by the owner on 2026-12-10); to be
-  revised only by the decision tables of P91, S60, FP and P92 (below, "Facts and the branches taken"; S60's fixtures
-  are filed as `tests/viper-smoke/memory/s60_*.vpr`) and by the audits (A1, A, AL; F; B; P; E; G; L; M; D; X). From
-  its filing on, this record wins over the plan. Owner decisions (`internal/questions.md`, the block "The planning
-  of M4.5f3"; every option of every question was fail closed):
+- **Status:** **proposed** (filed 2026-12-10, M4.5f3 session 1, after P91, FP and S60 (a), (c) and (e), and after the
+  orchestrator's advisor checkpoint, before code: invariant 6; S60 (b) and (d) added the same day; P92 not yet run),
+  written from the plan's §2 (`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`, approved by the owner on
+  2026-12-10); to be revised only by the decision tables of P91, S60, FP and P92 (below, "Facts and the branches
+  taken"; S60's fixtures are filed as `tests/viper-smoke/memory/s60_*.vpr`) and by the audits (A1, A, AL; F; B; P; E;
+  G; L; M; D; X). From its filing on, this record wins over the plan. Owner decisions (`internal/questions.md`, the
+  block "The planning of M4.5f3"; every option of every question was fail closed):
   - **570:** the unmapped Silicon error at an instance measure is this row's (item 20).
   - **571:** magic wands (a walk that keeps its list or tree, `push_all.c`) are the new flat row S14.
   - **573:** both spellings of the sequence type, `cerastes_seq(T)` and the C++ class `cerastes::seq<T>` (item 12).
@@ -70,7 +70,9 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
    annotation position, both modes, with the four routines on the specification list; `_len`, an `_of` element, an
    index or a count, `==`, `!=` and `?:` keep no copy and are clean). **A routine node in the expression of a
    `typeof` type is excused exactly when** that `typeof` is the cast type of the macro's own expansion, lying under
-   the arguments of a registered cerastes attribute, in one of three shapes, and the node lies in the sub-expression
+   the arguments of a registered cerastes attribute or in the body of a specification function (a read `pure`
+   function's, whose calls are exempt already: `seq_reverse`'s body applies itself inside `_concat`; A2), in one of
+   three shapes, and the node lies in the sub-expression
    the shape names: (a) `_take`, `_drop`: an `eok_cast` over a call of `cerastes_seq_op_` whose first operand is the
    constant 1 or 2; the copy is the whole `typeof` expression, whose root has the position of the call's second
    operand (implicit conversions peeled); (b) `_concat`: the same with the constant 0; the copy is a conditional of
@@ -139,13 +141,21 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind
     per operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands
     in `a` and `b` only, so every walker that recurses over the operands sees them; `_of(T, e_1, …, e_n)` is
-    `SeqCat` over `SeqOne`s; `!=` is `Not` over `SeqEq`; `c ? s : t` is `Cond`; `SeqLen` has the type `size_t`, and
-    `check.cpp` identifies its position positively: an exact position of item 6, or directly under item 6's
-    `conversion` row, else an internal error). Every site of
-    `backend.md` section 7 (T1 to T5, E1 to E4, S1 to S3) gets an explicit branch or an internal error before any
-    sequence can reach it. **The prelude**, printed once, only in a program that uses a sequence, always the same
-    text, each function total with its empty `decreases` line: `sq_empty`, `sq_one`, `sq_len`, `sq_at`, `sq_cat`,
-    `sq_take`, `sq_drop`, `sq_in`, exactly this text (S60 (a); `sq_in` quantifies over membership, not over an
+    `SeqCat` over `SeqOne`s; `!=` is `Not` over `SeqEq`; `c ? s : t` is `Cond`; `SeqLen` has the type `size_t` and a
+    flag `len_exact`, which the reader sets only for a direct operand of a comparison or the whole of a measure
+    component (item 6's exact positions; item 5's bounds are written by the lowering, not by a `SeqLen` node);
+    `check.cpp` identifies a set flag positively by the node's immediate parent, else an internal error; every
+    other `SeqLen` gets item 6's `conversion` row at the node in the lowering, under its guard). **The emitted
+    shapes of item 4** (A3): a sequence parameter's `requires sq_in(p, lo, hi)` among a function's parameter-range
+    lines; a sequence result's first `ensures sq_in(result, lo, hi)` (no `cerastes:result` tag: that tag stays an
+    integer's); at an application in a method's contract or a `pure` body the callee's `sq_in(arg, lo, hi)` one
+    more conjunct of its guard (and of fact (ii)'s); in `f__wf`, a loop invariant and a `check` an explicit row
+    before the callee's other value rows; in a `__wf` method each sequence formal's and result's `sq_in` and fact (i)
+    as `sq_in(<hva_ ghost>, lo, hi)`; the prelude printed with the other prelude functions, before the predicates.
+    Every site of `backend.md` section 7 (T1 to T5, E1 to E4, S1 to S3) gets an explicit branch or an internal error
+    before any sequence can reach it. **The prelude**, printed once, only in a program that uses a sequence, always
+    the same text, each function total with its empty `decreases` line: `sq_empty`, `sq_one`, `sq_len`, `sq_at`,
+    `sq_cat`, `sq_take`, `sq_drop`, `sq_in`, exactly this text (S60 (a); `sq_in` quantifies over membership, not over an
     index: the index form made a matching loop with Silicon's sequence axioms):
 
     ```
@@ -312,7 +322,8 @@ item it revised. An outcome outside its table stops the session and asks the own
 | S60 (a) the total prelude and the element range (`build/m4.5f3/s1/il-analyst-s60-report-1.md`; Silicon pin `6b540aa4`, cerastes's command line, load 2 to 5) | the prelude, the getter `node_values`, `seq_reverse`, `seq_sum` and `seq_of_range(a, n)` with `sq_in` as each sequence parameter's implied `requires` and each result's implied `ensures` verify (3.0 s); `reverse.c`'s loop in its real shape (`unfold stack(s)`, two instances, item 10's rows, no lemma) verifies in 6.9 to 7.1 s with the instance measure and 4.7 to 5.1 s with `sq_len(node_values(n))`; the `__wf` method of `r == seq_sum(node_values(n))` and `stack_values(s) == seq_reverse(<entry value>)` with `Seq[Int]` ghosts and fact (i) verifies (3.1 s); each of ten twins fails once at its line (a getter claiming non-negative elements, a function without its implied `requires`, an element off by one, the invariant's operands swapped, no value invariant, fact (i) left out for the application and for the entry value, a row the facts do not imply, `sq_at(s, -1) == 1`). **`sq_in` written over an index** (`forall i :: { s[i] } …`) made the loop's termination check run past 300 s (a matching loop among Silicon's `Seq_append_index1`, `Seq_contains_trigger` and the quantifier); **written over membership** (`forall x: Int :: { x in s } (x in s) ==> (lo <= x && x <= hi)`, equivalent under Silicon's sequence axioms) it gives the times above. Fact (i)'s argument (0062 item 8) holds for a sequence-valued application with one phrase changed: the element range is proved by Silicon's own check of the function's implied `ensures sq_in(result, lo, hi)` (a getter's from its predicate's cell facts) rather than by the `__wf` rows | all verify within 8 s: items 4, 5 and 11 as written, the prelude's `sq_in` over membership (its fixed text: `build/m4.5f3/s1/s60/prelude.vpr`, below in item 11); the fallback row ("`sq_in` only on results") not needed | 4, 5, 11 |
 | S60 (e) `Seq[Int]` ghosts and entry values | an `hva_` ghost function of type `Seq[Int]` in a `__wf` method, `old(<sequence getter>)` in a loop invariant (the instance unfolded in the loop and held) and `old[lh_0](<sequence getter>)` at a loop label verify (3.3 s); the twin `old[lh_0](…) == sq_empty()` fails once at the invariant's entry | accepted: items 8 and 11 | 8, 11 |
 | S60 (c) item 10 on `reverse.c`'s shape | the user's `fold nodes(m)` with `m` null, the pair row `(n != m) \|\| (n == null)` and the counted row `perm(P_nodes(m)) >= ((n == m) ? 2 * write : write)` at the entry and the back edge, no fold inserted, an `ensures` naming `stack` and not `nodes`, the end leak rows: verifies (5.5 s, load 7 to 8); twins fail once each at their row: `assert false` after the entry rows and after the back-edge rows (the rows are not vacuous), `m := n` with `n` not null at the pair row, one instance held where two are named (`n == m == null`) at the counted row | item 10 as written | 10 |
-| S60 (b) `sum_full.c` whole; S60 (d) items 15 to 18 | not run when the record was filed (S60 (b) and (d) run during session 1 beside Part A) | items 10 and 15 to 18 stand unrevised until then | — |
+| S60 (b) `sum_full.c` whole in emitted form (`s60_b_sum_full.vpr`, built from the emitted `tests/memory/verifast/sum.c` with the count getters replaced by sequence getters) | verifies (6.2 s, load 3): the predicate with the length clause `sq_len(pg_node_values(next)) < INT_MAX`, the getters `node_values` and `stack_values`, `seq_sum` written total (its guard `len == 0 \|\| INT_MAX < len` inside its body, no `requires`), `create_stack`, `nodes_get_sum`, `stack_get_sum`, `stack_push`, `stack_pop`, `stack_dispose` and `main`, each contract's `__wf` and `seq_sum`'s definition check; `seq_sum`'s `ensures` needs the guard `INT_MAX < len \|\| (INT_MIN * len <= r && r <= INT_MAX * len)` (item 6's row "the length fits `size_t`" is not provable unguarded: twin), `main` two written steps (`seq_sum([10]) == 10`, then `seq_sum([20, 10]) == 30`; without them `sum == 30` fails); eleven twins each fail at their row | the port so (Part P), with the guarded `ensures` and the written steps | — |
+| S60 (d) items 15 to 18 (`s60_d_lemmas.vpr`, 5.0 s; `s60_d_lemma_wf.vpr`, 3.2 s) | a recursive lemma over sequences (`seq_sum(a ++ b) == seq_sum(a) + seq_sum(b)`, `decreases` the length of `a`: the recursive call needed, no written step), one over a predicate (`unfold`, a local, the recursive call, `fold`), a predicate loop that calls a lemma before the loop and in each iteration, a ghost local of type `Seq[Int]` assigned in a loop and named in its invariant with a lemma call per iteration (the call needed), and the lemmas' contract `__wf` methods verify; **a lemma with `ensures false` that calls itself with an empty `decreases` fails termination** ("Termination measure might not decrease", at the call's line), and so does `decreases n` with the same argument; an empty body fails its postcondition | as written | 15 to 18 |
 | P92 the IL of `cerastes::seq<int>` | not run (before Part X, session 6) | item 12 stands unrevised | — |
 
 ## Consequences

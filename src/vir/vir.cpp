@@ -5,6 +5,7 @@
 #include <cctype>
 #include <functional>
 #include <map>
+#include <stdexcept>
 
 namespace cerastes::vir {
 
@@ -26,6 +27,8 @@ std::string Type::str() const
                        : "<struct>";
         case Kind::Array:
             return (element != nullptr ? element->str() : std::string("<?>")) + "[" + std::to_string(count) + "]";
+        case Kind::Seq:
+            return "cerastes_seq(" + (element != nullptr ? element->str() : std::string("<?>")) + ")";
     }
     return "?";
 }
@@ -655,6 +658,24 @@ Type Program::array_of(const Type& element, unsigned long long count)
     }
     pointees_.push_back(element);
     return Type {Type::Kind::Array, nullptr, nullptr, nullptr, &pointees_.back(), count};
+}
+
+Type Program::seq_of(const Type& element)
+{
+    if (!element.is_int() || element.int_type == nullptr || element.int_type->is_enum)
+    {
+        throw std::logic_error(
+            "Program::seq_of: the element of a sequence is an integer type that is no enumeration (record 0074 item 1)");
+    }
+    for (const Type& t : pointees_)
+    {
+        if (t == element)
+        {
+            return Type {Type::Kind::Seq, nullptr, nullptr, nullptr, &t, 0U};
+        }
+    }
+    pointees_.push_back(element);
+    return Type {Type::Kind::Seq, nullptr, nullptr, nullptr, &pointees_.back(), 0U};
 }
 
 StructType* Program::add_struct(const std::string& tag, const std::string& c_name, SrcLoc loc)
@@ -1436,6 +1457,118 @@ const Expr* Builder::old_value(const Expr* apply, std::string text, SrcLoc loc)
     return e;
 }
 
+namespace {
+
+const Expr& seq_operand(const Expr* e, const char* what)
+{
+    if (e == nullptr)
+    {
+        throw std::logic_error(std::string("Builder: a missing operand of ") + what);
+    }
+    return *e;
+}
+
+const Expr& seq_operand_seq(const Expr* e, const char* what)
+{
+    const Expr& x {seq_operand(e, what)};
+    if (!x.type.is_seq() || x.type.element == nullptr)
+    {
+        throw std::logic_error(std::string("Builder: an operand of ") + what +
+                               " that is not a sequence (record 0074 item 2)");
+    }
+    return x;
+}
+
+} // namespace
+
+const Expr* Builder::seq_empty(Type seq_type, std::string text, SrcLoc loc)
+{
+    if (!seq_type.is_seq() || seq_type.element == nullptr)
+    {
+        throw std::logic_error("Builder::seq_empty: not a sequence type (record 0074 item 2)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::SeqEmpty, seq_type, std::move(loc))};
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_one(const Expr* v, std::string text, SrcLoc loc)
+{
+    const Expr& x {seq_operand(v, "seq_one")};
+    Expr* e {fresh(p_, Expr::Kind::SeqOne, p_.seq_of(x.type), std::move(loc))};
+    e->a = v;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_len(const Expr* s, Type size_type, std::string text, SrcLoc loc)
+{
+    seq_operand_seq(s, "seq_len");
+    if (!size_type.is_int())
+    {
+        throw std::logic_error("Builder::seq_len: the length's type is an integer type (record 0074 item 6)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::SeqLen, size_type, std::move(loc))};
+    e->a = s;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_at(const Expr* s, const Expr* i, std::string text, SrcLoc loc)
+{
+    const Expr& x {seq_operand_seq(s, "seq_at")};
+    seq_operand(i, "seq_at");
+    Expr* e {fresh(p_, Expr::Kind::SeqAt, *x.type.element, std::move(loc))};
+    e->a = s;
+    e->b = i;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_concat(const Expr* s, const Expr* t, std::string text, SrcLoc loc)
+{
+    const Expr& x {seq_operand_seq(s, "seq_concat")};
+    seq_operand(t, "seq_concat");
+    Expr* e {fresh(p_, Expr::Kind::SeqCat, x.type, std::move(loc))};
+    e->a = s;
+    e->b = t;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_take(const Expr* s, const Expr* n, std::string text, SrcLoc loc)
+{
+    const Expr& x {seq_operand_seq(s, "seq_take")};
+    seq_operand(n, "seq_take");
+    Expr* e {fresh(p_, Expr::Kind::SeqTake, x.type, std::move(loc))};
+    e->a = s;
+    e->b = n;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_drop(const Expr* s, const Expr* n, std::string text, SrcLoc loc)
+{
+    const Expr& x {seq_operand_seq(s, "seq_drop")};
+    seq_operand(n, "seq_drop");
+    Expr* e {fresh(p_, Expr::Kind::SeqDrop, x.type, std::move(loc))};
+    e->a = s;
+    e->b = n;
+    e->c_text = std::move(text);
+    return e;
+}
+
+const Expr* Builder::seq_eq(const Expr* s, const Expr* t, std::string text, SrcLoc loc)
+{
+    seq_operand_seq(s, "seq_eq");
+    seq_operand(t, "seq_eq");
+    Expr* e {fresh(p_, Expr::Kind::SeqEq, Type::bool_type(), std::move(loc))};
+    e->a = s;
+    e->b = t;
+    e->c_text = std::move(text);
+    return e;
+}
+
 const Expr* Builder::elem_value(const Expr* a, int member, const Expr* index, SrcLoc loc)
 {
     Type t {
@@ -1992,6 +2125,7 @@ bool reads_heap(const Expr& e)
     // record 0062 item 4: an application counts as a read of memory, whatever its callee reads (`old` over one would otherwise be read in the post-state)
     // decision 0063 (M4.5e1e1 part A): an ElemValue reads no heap of its own (a struct VALUE's element; its operands are walked below), nor does an ElemAddr (an address)
     // record 0069 item 2: an instance names the heap (the resource it stands for), so it counts as a read of memory too
+    // record 0074 item 11: the eight sequence kinds (SeqEmpty .. SeqEq) keep their operands in `a` and `b`, so they read memory exactly when an operand does: the walk below
     if (e.kind == Expr::Kind::Deref || e.kind == Expr::Kind::Atom || e.kind == Expr::Kind::Apply ||
         e.kind == Expr::Kind::Instance)
     {
@@ -2080,6 +2214,7 @@ bool same_pure_expr(const Expr& a, const Expr& b)
         // decision 0063: a struct VALUE's element: only a struct-typed producer (a Call, an Aggregate, a Field of one) sits under it, none of which this compares
         case Expr::Kind::ElemValue:
             return false;
+        // record 0074 item 11: the sequence kinds (SeqEmpty .. SeqEq) are never "equal" here either (fail closed; Part A3 may give a term it wants proved equal its own arm)
         default:
             return false; // a call, a read of memory, an atom, an assignment, ...: never "equal"
     }

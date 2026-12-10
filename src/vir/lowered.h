@@ -46,14 +46,16 @@ enum class BinOp
     PermDiv
 };
 
-// The Viper type of a variable: Int, Bool, Ref (a pointer; an address-taken local, which holds its cell) or Perm (a ghost amount).
+// The Viper type of a variable: Int, Bool, Ref (a pointer; an address-taken local, which holds its cell), Perm (a ghost amount) or SeqInt (a sequence).
 // Perm: a ghost permission amount (decision 0037 item 6): a formal `none < a && a < write`, or a local that holds one.
 enum class LType
 {
     Int,
     Bool,
     Ref,
-    Perm
+    Perm,
+    // record 0074 item 11 (M4.5f3 Part A1): a sequence, printed `Seq[Int]` (every sequence is one Viper type; the element type is VIR's, its range a fact).  Appears nowhere until Part A3.
+    SeqInt
 };
 
 struct LVar

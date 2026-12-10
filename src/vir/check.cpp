@@ -6433,6 +6433,17 @@ private:
             case Expr::Kind::OldValue:
                 old_value_node(e, ctx);
                 break;
+            // record 0074 item 11 (M4.5f3 Part A1): a sequence expression is refused until Part A3 builds its rules (the encoder builds none yet); this arm is the loud backstop
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                err(e.loc, "a sequence expression, whose rules are not built yet (record 0074 item 11: Part A3)");
+                break;
             case Expr::Kind::AssignE:
                 assign_value(e, ctx);
                 break;
@@ -8597,6 +8608,16 @@ private:
             case Expr::Kind::OldValue:
                 what = "an old value";
                 break;
+            // record 0074 items 3 and 11: a sequence expression stands in a `pure` body (its operands are walked below); listed so that the deny list names the kinds it admits
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+                break;
             default:
                 break;
         }
@@ -9390,6 +9411,24 @@ private:
             case Expr::Kind::OldValue:
                 absorb(out, expr(e->a), false);
                 break;
+            // record 0074 item 11 (Part A1): a sequence expression stands in annotations only (item 3), so it reaches here never; its operands are unsequenced siblings, like a
+            // non-lazy `Binary`'s (`SeqEmpty` has none)
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+            {
+                const Wr a {expr(e->a)};
+                const Wr b {expr(e->b)};
+                pair(a, b);
+                absorb(out, a, false);
+                absorb(out, b, false);
+                break;
+            }
             case Expr::Kind::GlobalAddr:
                 if (e->global != nullptr)
                 {

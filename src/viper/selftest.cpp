@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <stdexcept>
 #include <iostream>
 #include <map>
 #include <regex>
@@ -1581,6 +1582,7 @@ void define_quantifier_loops();
 #include "selftest_cases58.inc"
 #include "selftest_cases59.inc"
 #include "selftest_cases60.inc"
+#include "selftest_cases61.inc"
 
 namespace {
 
@@ -2010,6 +2012,7 @@ int main(int argc, char** argv)
     define_node_definition_cases();
     define_part_c_cases();
     define_part_p_cases();
+    define_seq_plumbing_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {
@@ -2118,6 +2121,7 @@ int main(int argc, char** argv)
     bad += check_pointer_update_assigned_params();
     bad += check_range_offsets();
     bad += check_predicate_emit();
+    bad += check_sequence_plumbing();
     // audit round C-b, F3: a run with the emitted-text checks skipped is a mutation run, never a pass
     const char* skipped {std::getenv("CERASTES_SELFTEST_SKIP_TEXT")};
     const bool text_skipped {skipped != nullptr && *skipped != '\0'};
