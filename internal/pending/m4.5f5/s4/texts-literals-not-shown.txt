@@ -1,0 +1,103 @@
+src/backend/encode.cpp	the predicate of the node `
+src/backend/encode.cpp	` would hold no link (record 0073 item 2)
+src/backend/encode.cpp	the closure of an owning leaf that points to a node was reached by a traversal that builds no node instance (a defect of the reader: record 0073 item 3)
+src/backend/encode.cpp	the list or tree is in a by-value member (`
+src/backend/encode.cpp	a `cerastes_owns_block` site over a structure that holds a list or a tree whose leaf has no place a permission can be given on (M8, record 0071 item 4)
+src/backend/encode.cpp	an instance of a predicate beside a list or a tree that a `cerastes_owns_block` site owns in one contract (M8, record 0071 item 4: a user's instance stays beside no other atom)
+src/backend/encode.cpp	it is over the result outside an `ensures` (M8, record 0073 item 5)
+src/backend/encode.cpp	the function has no body in a verified file of this unit, or is `pure` (a getter over a list or a tree: M8)
+src/backend/encode.cpp	the pointer's type is not the type of the node predicate's parameter (M8)
+src/backend/encode.cpp	a block site in a loop's termination measure other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer variable to a list or tree node (a measure holds no permission atom, record 0054 item 4, decision 0038 item 10; record 0071 item 10)
+src/backend/encode.cpp	a function's measure `
+src/backend/encode.cpp	)` is refused: 
+src/backend/encode.cpp	 (record 0073 item 10)
+src/backend/encode.cpp	the function has no body in a verified file of this unit, or is `pure` (M8)
+src/backend/encode.cpp	it is under `old` (M8)
+src/backend/encode.cpp	an application over a predicate that nests 
+src/backend/encode.cpp	 instances (a user's predicate nests one: M8, record 0073 item 2, question 565)
+src/backend/encode.cpp	its value clause reads a predicate that nests several instances (M8, record 0073 item 2, question 565)
+src/backend/encode.cpp	a block site over a node in a function's `decreases` other than `v == NULL || cerastes_owns_block(v)`, alone, over a pointer parameter to a list or tree node (a function's measure over a node: M8, record 0073 item 10)
+src/backend/encode.cpp	the reader and the VIR disagree on whether `
+src/backend/encode.cpp	` is a node (record 0073 item 3)
+src/backend/encode.cpp	` does not list exactly the payloads of its node (record 0073 item 2)
+src/vir/check.cpp	the member '
+src/vir/check.cpp	 makes the struct own itself through a by-value member (record 0073 item 1: a cycle through a by-value member is M8)
+src/vir/check.cpp	the owning member '
+src/vir/check.cpp	 makes the struct own itself (decision 0055 item 2; a node's members are links, payloads, scalars and non-owning links to structures, record 0073 item 1)
+src/vir/check.cpp	 makes the struct own itself (decision 0055 item 2; 
+src/vir/check.cpp	 makes the struct own itself through a by-value member (decision 0055 item 2, record 0073 item 1: a cycle through a by-value member is M8)
+src/vir/check.cpp	 is not accepted (decision 0055 item 2; 
+src/vir/check.cpp	an owning member of a node that is no pointer
+src/vir/check.cpp	a payload whose structure is not a verified one
+src/vir/check.cpp	a payload that is a node: not a link (a defect of the definitions)
+src/vir/check.cpp	a payload whose structure has an owning or marked member is M8, record 0073 item 1
+src/vir/check.cpp	a payload whose structure has 
+src/vir/check.cpp	' is M8, record 0073 item 1
+src/vir/check.cpp	a payload is one integer type or one structure that is no node, record 0073 item 1: any other pointee is M8
+src/vir/check.cpp	the node predicate '
+src/vir/check.cpp	 is not over a list node or a tree node, or any other node (record 0073 item 1: a structure on a cycle of owning members, every owning member a link, every other member a scalar or a non-owning link)
+src/vir/check.cpp	 does not list the payloads of its node exactly (record 0073 item 2: one payload per owning member of the node that is no link, in member order)
+src/vir/check.cpp	 is not nullable, or does not nest itself over each owning member (or, over a link to another node, the node predicate of that node), or has a value clause (record 0071 item 2, record 0073 item 2)
+src/vir/check.cpp	 instances (record 0070 item 1, record 0073 item 2 and question 565: a user's predicate keeps one nested instance; more are M8)
+src/vir/check.cpp	 has a payload (record 0073 item 2 and question 565: only the predicates cerastes writes have one; a user's predicate is M8)
+src/vir/check.cpp	 nests an instance without a predicate (record 0070 item 1)
+src/vir/check.cpp	 nests an instance of a node predicate (record 0073 item 2: no user's predicate nests one)
+src/vir/check.cpp	the struct '
+src/vir/check.cpp	': `is_node` and `node_links` disagree (record 0073 item 3)
+src/vir/check.cpp	' is a node (it lies on a cycle of owning members) and has 
+src/vir/check.cpp	 node predicates (record 0073 item 3: the reader gives every node exactly one)
+src/vir/check.cpp	the predicate '
+src/vir/check.cpp	' nests an instance of the refused predicate '
+src/vir/check.cpp	' (record 0070 item 1)
+src/vir/check.cpp	' inside a loop, whose `requires` holds a block site whose closure covers a list leaf of a parameter, with an argument that is not a pointer variable the innermost loop holds or declares: the fold on demand of that hand-over would stand over a loaded leaf in the loop (record 0073 item 14: M8; the loop neither holds nor declares the variable)
+src/vir/check.cpp	a block site in the contract of '
+src/vir/check.cpp	' covers the payload '
+src/vir/check.cpp	' of a node (record 0073 item 4: M4.8; hand the node over folded, as an instance)
+src/vir/check.cpp	a permission atom over the payload '
+src/vir/check.cpp	' of a node (record 0073 "Not built": M8; hand the node over folded, as an instance)
+src/vir/check.cpp	a decreases component has no source position
+src/vir/check.cpp	a measure that is an instance on '
+src/vir/check.cpp	', which is not a function with a statement body (record 0073 item 10: only a function in a recursion cycle takes one)
+src/vir/check.cpp	a measure that is an instance beside another component of the `decreases` of '
+src/vir/check.cpp	' (record 0073 item 10: an instance measure stands alone)
+src/vir/check.cpp	a measure of '
+src/vir/check.cpp	' that is an instance of a predicate that is no node predicate's (record 0073 item 10: a user's predicate as a measure is M8)
+src/vir/check.cpp	the measure of '
+src/vir/check.cpp	' is an instance over something that is not a pointer parameter of the type of the predicate's (record 0073 item 10)
+src/vir/check.cpp	' is an instance of a parameter whose instance the `requires` does not hold (record 0073 item 10: the `requires` holds the instance as a top-level conjunct; any other is M8)
+src/vir/check.cpp	an instance measure on '
+src/vir/check.cpp	', which is in no recursion cycle (record 0073 item 10: a function in no cycle gets no measure)
+src/vir/check.cpp	the recursion cycle of '
+src/vir/check.cpp	', whose measure is not an instance of a node predicate (record 0073 item 10: a cycle's functions all take instance measures or all integer ones; M8)
+src/vir/lower.cpp	 of the predicate '
+src/vir/lower.cpp	' is not a leaf of its block (record 0070 item 3)
+src/vir/lower.cpp	link of the nested instance
+src/vir/lower.cpp	the predicate '
+src/vir/lower.cpp	' has a link without a predicate (record 0070 item 1: check_program refuses it)
+src/vir/lower.cpp	' is a user's predicate with 
+src/vir/lower.cpp	 nested instances, which lowering has no rule for (record 0073 item 2, question 565: M8)
+src/vir/lower.cpp	the node predicate '
+src/vir/lower.cpp	 payloads, which this step does not lower (record 0073 items 2 and 12: every link is to a node predicate over the link's pointee, every payload an owning member of the node that is no link)
+src/vir/lower.cpp	the payload of the node predicate '
+src/vir/lower.cpp	' is no owning member of its node (record 0073 item 2)
+src/vir/lower.cpp	' has a value clause and not exactly one nested instance to read (record 0070 item 1)
+src/vir/lower.cpp	the link of a list predicate is not a leaf of its block (record 0071 item 2)
+src/vir/lower.cpp	the link of a predicate has no predicate to fold on demand (record 0070 item 1)
+src/vir/lower.cpp	the fold on demand of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)
+src/vir/lower.cpp	a hand-over by a block site over a loaded leaf inside a loop whose argument the loop neither holds nor declares reached lowering (record 0073 item 14: check_program refuses it, M8)
+src/vir/lower.cpp	, and folding one node back needs this function
+src/vir/lower.cpp	the link of a predicate has no predicate for a written fold (record 0070 item 1)
+src/vir/lower.cpp	the `fold` of a node with a payload that is no owning member of the node reached lowering (record 0073 item 8: check_program refuses it)
+src/vir/lower.cpp	` is an instance that is not alone, at a call (record 0073 item 10)
+src/vir/lower.cpp	` is an instance of something that is no node predicate's, or has no argument, at a call (record 0073 item 10)
+src/vir/lower.cpp	a call from `
+src/vir/lower.cpp	` into a recursion cycle whose callee `
+src/vir/lower.cpp	` has an instance measure while the caller's measure is not an instance (record 0073 item 10: a cycle never mixes kinds)
+src/vir/lower.cpp	`, whose measure is an instance, into a recursion cycle whose callee `
+src/vir/lower.cpp	` has an integer measure (record 0073 item 10: a cycle never mixes kinds)
+src/vir/lower.cpp	a fixed point precedes a recursive call whose measure is an instance, which has no explicit termination check (record 0073 item 10)
+src/vir/lower.cpp	` is an instance that is not alone (record 0073 item 10)
+src/vir/lower.cpp	` is an instance of something that is no node predicate's (record 0073 item 10)
+src/vir/lower.cpp	` is an instance over something that is not a parameter's entry value 
+src/vir/lower.cpp	(record 0073 item 10)
+src/vir/lower.cpp	` is an instance on a function in no recursion cycle (record 0073 item 10)

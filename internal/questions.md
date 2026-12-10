@@ -2058,3 +2058,22 @@ questions as asked are its handoff §8). Every option of every question was fail
   atom names it". *Options:* (a) keep it accepted (recommended; the refusal text reworded to name `cerastes_owns` and
   `cerastes_reads` only); (b) refuse it too (M8), about 30 minutes. **The owner: "(a) Keep it accepted".** The two
   refusal texts now end "`cerastes_owns` and `cerastes_reads` do not name it"; the Memory page names the accepted form.
+- **Settled without the owner in session 4** (each fail closed; with the advisor where noted):
+  - The consumers (F) and (E) stay under session 3's names, `own_nodes_folders.c` and `own_payload_records.c` (their
+    bodies are port.md's verbatim), not the plan's `own_tree_folders.c` and `own_list_records.c`: no duplicate filed.
+  - The literal NULL argument's map text ("the whole allocation `NULL->rec` points to", re-read P note 7) not reworded:
+    it would change 72 lines of existing maps, a stop rule of the plan, for a row that cannot fire (advisor).
+  - The 36 refusal texts reworded only as string literals (no `node_phrase` call), the wording approved by the
+    orchestrator: "a list, a tree or other nodes", "a node", "over the same nodes", "points to no node, beside a link
+    to a node" (advisor: classify first; all 36 were reachable by any node).
+  - The M4.8 refusal text of a site over a node with a payload left off the Error messages page, whose scope is
+    verification errors (refusals are on the Memory page and Verifying's "What is not supported yet").
+  - `own_nodes_folders_wrap_inner_reused.c` reshaped after its first run (the reuse moved after `folder_dispose(b)`;
+    `expect:` L95 to L97, the reason in its header; question 160): the first shape gave a second, consequential error.
+  - Audit D's should-fix 1 (a test pair for `cerastes_live` of a payload member in a loop invariant) taken without a
+    re-read: the two files are the auditor's own probes V7 and V8 with headers added (the bodies compared: identical,
+    but for a comment `// <- here` at the twin's error line). Its
+    should-fix 2 (an unmapped Silicon error beside the right `termination`, pre-existing, fail closed) left to M4.5f3
+    and asked at the close (handoff §8). Its notes 3 (no rejection case for a `void` payload member, unreachable from C)
+    and 4 (no `_fixed` example for a shared payload; the page's fix verifies) not taken.
+

@@ -300,15 +300,14 @@ Part A (session 1; report `build/m4.5f5/s1/il-analyst-s59b-report-1.md`) and ame
   payload backstop rewritten into a positive form (an integer, `bool` or pointer member; they differ from the old
   negative form only on a `void` member, which the front end and the reader refuse first); a VIR self-test case pins
   the payload's loop texts. Proofs: every existing Viper file and map byte-identical (9,922), the rejection corpus
-  unchanged in tag and line, its texts changed only as listed (`build/m4.5f5/s4/d1-text-diff.txt` until the worktree
-  goes).
+  unchanged in tag and line, its texts changed only as listed (`internal/pending/m4.5f5/s4/d1-text-diff.txt`).
 - **Audit D** (session 4) found no blocking item; its should-fix 1 added the pair that pins `cerastes_live` of a
   payload member in a loop invariant (`tests/memory/own_payload_loop_invariant_live.c` and its twin). Its should-fix 2,
   pre-existing and fail closed, is not fixed here: a recursive call that passes, in the measured position, an instance
   not nested in the measured one while the measured node is open (`tree_both(u, t->left)`) reports the right
   `termination` at the call and also an unmapped Silicon error at the method's `decreases` clause (the plugin's read of
   the caller's measure; exit status 3, never "verified"). Mapping it adds a row to every instance measure's map; it is
-  left to M4.5f3 (`internal/notes/m4.5f.md`).
+  left to M4.5f3 (`internal/notes/m4.5f.md`; the reproducer `internal/pending/m4.5f5/s4/probes/P3_both_swapped.c`).
 - **The row in numbers:** 429 test and example files added and 13 retired (the Flips F1 to F5 and the owner's rule for
   the row, each replaced by a positive and a twin), 53 of them Viper smoke fixtures; four sessions, the plan's "four,
   likely five".

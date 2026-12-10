@@ -21,6 +21,71 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f5, session 4 (2026-12-09/10): Part D committed (Commit 6); the row M4.5f5 DONE in four sessions, the plan's "four, likely five" (record 0073 accepted); the full check green on the box (long tier)
+
+**Outcome.** `d71dc7db` **Commit 6, Part D** on `m4.5f5` (nothing pushed). The three consumers are tests: (T) the binary search
+tree, `tests/memory/own_tree_bst.c` (new; port.md verbatim); (F) and (E) are session 3's `own_nodes_folders.c` and
+`own_payload_records.c` (verbatim). Each has twins of the plan's five kinds: nine new ones fill the gaps Parts B, C and P
+left. The tutorial gains the chapter "A tree that owns its subtrees" (`tutorial/trees.adoc`). The Memory, Annotations,
+Verifying and Error messages pages say what the row built. There are 14 new doc examples, each run. Nothing new is
+built in `src/`: 36 refusal texts that said "a list or a tree" now name any node; the two refusals of a payload
+member's `owns`/`reads` are corrected after your answer; two guards are rewritten in a positive form; one self-test case
+is added. Record 0073 is accepted with its "As built" section; `plan.md`'s rows say done; the notes for M4.5f3 and M8
+are written. The close-out commit, the next after `d71dc7db`, holds this entry, the handoff and the session's records
+(`internal/pending/m4.5f5/s4/`).
+
+**Your answer.** Q-s4-1, asked at 22:50 UTC: `cerastes_owns_block`/`cerastes_live` of a node's payload member in a loop
+invariant. You answered "(a) Keep it accepted". The two refusal texts were reworded and the Memory page names the form.
+Audit D asked for a test of the `cerastes_live` spelling: the pair was added.
+
+**Audit D** (one round, 15 of 30 minutes; `internal/pending/m4.5f5/s4/audits/auditor-report-1.md`) found no blocking
+item: **no wrong program that verifies is known.** Its three attacks held: 64 payload-member probes gave identical output
+on the old and the new binary; the `src/` diff is literals, comments and the two guards; the pages match record 0073,
+and every twin fails for its cause.
+
+Should-fix 1 was taken (the `cerastes_live` pair). **Should-fix 2 was not taken.** It is pre-existing and fails closed:
+`tree_both(u, t->left)` gets the right `termination` plus an unmapped Silicon error, exit 3. Mapping it changes every
+instance measure's map, which the plan stops on. It goes to M4.5f3, and it is handoff §8's question.
+
+**Deviations** (state log `internal/pending/m4.5f5/s4/orchestrator-state.md`): (F) and (E) keep session 3's file names,
+with no duplicates under the plan's names. The literal `NULL` argument's map text is not reworded (it would change 72
+existing map lines). The M4.8 refusal of a node with a payload is not on Error messages (a page of verification errors).
+The 36 texts were reworded string-only, after their guards were classified. Audit D's should-fix 1 had no re-read (its
+files are the auditor's own probes; the bodies were compared); its notes 3 and 4 were not taken. After Commit 6, at the
+advisor's request, the last three test files were regenerated and linted once more: clean.
+
+**Expectation corrections** (new tests only; question 160): `own_nodes_folders_wrap_inner_reused.c` was reshaped after
+its first run (L95 to L97). The reuse gave a second, consequential error at the next call, so it was moved to the end.
+No test was retired. Settled without you: `internal/questions.md`, "M4.5f5 session 4".
+
+**Surprises.** `rejections.py --base` compares tag and line only, so the reworded texts were proved from the raw output
+of all 3,399 rejection runs (`internal/notes/process.md`). A backtick after a double quote broke a code span in the
+docs. The box's lane held an older row's `s4-check.log` under the same name. Start-up reading was about 110 KB.
+
+**Proofs** (the frozen build of Commit 6's `src/`): the regeneration wrote 9,970 files, and the 9,922 that existed
+before are byte-identical. The rejection corpus is identical in tag and line, and its 177 changed lines are all approved
+substitutions. The VIR self-test passed 4,332 + 1,040 with 0 problems. The lint is clean over 9,970 + 4,332 files; the
+token table, format, check-headers, the docs, the doc examples and the lint's suites (2059, 59, 110 tests) are clean.
+
+Mutation lane (`viper_mutate.py --new-vs` the base, the 18 new must-fail files): 558 mutants in 121 groups, 23
+killed; the 109 unkilled groups all have shapes the base already holds, so no new twin is owed (record 0067 item 10).
+
+**Full check** (long tier, once, after Commit 6, on the box at `d71dc7db`, 24 jobs, 00:00 to 02:06 UTC): **green**:
+tests 23,369 passed, 0 failed, 12 skipped (the VeriFast originals, 11 macOS-only; session 3: 23,285); the lint 9,974
+files clean; the VIR self-test 4,332 passed (session 3: 4,331); the token table, the walker oracle and the docs pass.
+The log says "all green" and "long tier: ran" (`internal/pending/m4.5f5/s4/full-check-summary.txt`).
+
+**Cleanup.**
+- The box (clang4): the container `m4.5f5-s4-check` (`--init`) was removed; the bundle, `refs/tmp/m4.5f5-s4` and the
+  check's logs were deleted; no process of the session is left; others' containers untouched. Zombies 0 before, 0
+  after. Disk 381G before, 382G after (the lane `~/cerastes-e1e2/base`, kept at `d71dc7db` with its build).
+- The workstation: no container created; no process or waiter left; the scratch builds, the bundle, the raw corpora and
+  the scratchpad deleted (`build/m4.5f5/s4` keeps 784 KB of reports until the worktree goes). Zombies 1 before and 1
+  after (`sd_espeak-ng`, not the session's). Disk 277G before (taken at 23:56 UTC, not at the start), 274G after.
+
+**Sessions:** 4 of 4 (likely 5) used; the row is closed. **Next session's first step:** the planning of M4.5f3, a
+planning session (`plan.md`, "Session protocol"), after the owner merges `m4.5f5` into `main` (handoff §2 and §3).
+
 ## M4.5f5, session 3 (2026-12-09): Part C (mutual cycles) and Part P (payloads) committed with the owner's three items (Commits 4 and 5, items 1 and 3); 3 of 4 (likely 5) sessions used, on plan; the full check green (on the box, long tier)
 
 **Outcome.** Commits on `m4.5f5` (nothing pushed): `dbe90d62` **item 1** (the owner's): a void function called through

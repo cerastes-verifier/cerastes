@@ -1,0 +1,44 @@
+2:==== edg tree
+5:==== vlibc tree
+8:==== build
+32:==== lint
+40:==== edg configuration
+45:==== harness self-test
+110:==== tests
+23494:23369 passed, 0 failed, 12 skipped, native-ok runs: clang 4288, GCC 4288
+23496:==== viper lint
+23497:lint_viper: 9974 files clean (run 20261210T003132Z-23469ff8)
+23499:==== vir self-test
+27834:4332 passed, 0 failed, 0 skipped
+27835:lint_viper: 4332 files clean
+27837:==== token table
+27844:==== walker oracle
+27847:==== docs
+27853:check.sh: all green
+27854:check.sh: long tier: ran (CERASTES_LONG=1)
+
+PASS  build/vir-selftest/wf_requires_unsigned_ok.vpr
+PASS  build/vir-selftest/wf_requires_unsigned_overflow.vpr
+PASS  build/vir-selftest/wf_trusted_contract_is_checked_too.vpr
+
+4332 passed, 0 failed, 0 skipped
+lint_viper: 4332 files clean
+
+==== token table
+.
+----------------------------------------------------------------------
+Ran 1 test in 29.836s
+
+OK
+
+==== walker oracle
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no position in il_display)=4; 8.6s
+
+==== docs
+==> antora doc/local-playbook.yml
+check_doc_examples --html: OK: 29 html files, 514 code blocks in a cerastes language, 0 problems
+EDG tree: fork third_party/edg @ f0ed5525 (gitlink, clean)
+vlibc tree: third_party/vlibc @ 1636715f (gitlink, clean)
+
+check.sh: all green
+check.sh: long tier: ran (CERASTES_LONG=1)

@@ -229,3 +229,13 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   construct a chapter shows updates its prose and `console` blocks: the blocks are copied from a run in
   `doc/modules/ROOT/examples/tutorial/` (`../../../../../build/cerastes verify <file>`), and only review checks them. A
   check that reruns each shown command and compares the output is possible later work (0049, Consequences). [S6]
+- **A message text is not in the rejection corpus** (M4.5f5 session 4). `scripts/rejections.py` records `<test> <mode>
+  <tag> <line>` only, so `--base` proves a change of tag or line, never a change of a refusal's text. A session that
+  rewords refusals keeps the raw output of every rejection run before and after
+  (`internal/pending/m4.5f5/s4/tools/rejtexts.py`, which writes one file per run) and compares them: every changed line an
+  `error #cerastes-...` line, the prefix, the counts and the exit status unchanged, each change one of the approved
+  substitutions. Map texts are proved by the regeneration's `vprdiff` as before. [M4.5f5 session 4]
+- **A backtick beside a double quote at the start of a quoted message** (`("`f` returns ...")`) opens Asciidoctor's
+  curved-quote syntax, and `{empty}` before the backtick does not help; name the function outside the quote
+  (`` `f` "returns ..." ``), as the Error messages page does. `check_doc_examples.py --html build/doc` catches it.
+  [M4.5f5 session 4]
