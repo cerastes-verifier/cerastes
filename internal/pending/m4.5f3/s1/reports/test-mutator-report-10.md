@@ -1,0 +1,17 @@
+# test-mutator report 10: Part A's counted run on the joint freeze (2026-12-10)
+
+Outcome: **all of Part A passes.** First run: 342 passed, 6 failed (3 files x 2 modes, all the test's own mistake, class (a)); after one hand correction those 3 files rerun alone: 6/6 pass. The VIR self-test's sequence cases: 29/29 pass. No finding about the tool. Binary: build/cerastes sha256 718305ac... (= frozen/a, as the orchestrator said; checked before the run [R]). No regen_vpr/rejections/rejtexts process was running when I started (ps), and no other runner.
+
+## Run 1 [R] (log build/m4.5f3/s1/test-mutator/parta-run.log)
+`python3 scripts/run_tests.py -j 5` over the 100 files `tests/annotations/seq_*.c` (33) and `tests/annotations/negative/seq_*.c` (67) (every new sequence file of this session is among them, the typeof/macro/mismatch/index/local/wf/range files included): started 19:47:15 UTC, ended 19:52:07 UTC, real 4m52.5s (user 43m29s). **342 passed, 6 failed, 0 skipped**, native-ok runs clang 72, GCC 72. (342 = 194 mode runs + 144 native-ok runs + 4 canaries; 200 mode runs in all.) 136 vpr files were generated and kept in build/vpr by the harness's own run dir.
+Every one of the other 97 files gave exactly its registered outcome in both modes, including: every out-of-bounds, conversion, check, postcondition, termination twin at its line; the `typeof` twins and the `seq_macro_*`, `seq_reject_*` pins (`sequence`, `spec_call_in_code`, `incompatible_operands`, `expr_not_object_pointer`, the `frontend-warning` at operators L20), `seq_reject_local.c` with `[[maybe_unused]]` (both declarations `sequence`), `seq_range_narrowing.c` (both `conversion` and `postcondition` at its line) and `seq_of_no_element.c`.
+
+## The 6 failures: (a) the test's own mistake
+`negative/seq_of_out_of_range.c`, `seq_of_unsigned_negative.c`, `seq_of_variable_element.c`, both modes. Output (each of the six): `expected verification errors, but the program was rejected (exit status 2): cerastes: error: <file>: nothing to verify (no function with a body, and none called through a contract, in this file or its user headers)`. Cause: in report 9 I removed each file's calling function (the cascading `check`) and left only a `pure` function, which the driver does not verify unless a function with a body or a contract names it. Correction by hand (question 160), reason appended to each file's header line, code appended after the existing lines (no line moves, expects unchanged): `void use_<f>(void) CERASTES_REQUIRES(cerastes_seq_len(<f>(...)) < 10) { }`, an ordinary function that names the pure function in a `requires`, which proves nothing and cannot fail. `seq_range_narrowing.c` (which has a `requires` over a range parameter and no caller) passed unchanged.
+Rerun of those 3 files alone, once, 19:52:44 to 19:52:55: **6 passed, 0 failed**: the 3 twins give `conversion` + `postcondition` at their return line, as expected, with no cascade [R]. `--check-headers` still 8734 of 8734.
+
+## Self-test cases [R] (log test-mutator/selftest-run.log)
+`python3 scripts/run_tests.py -j 5 build/m4.5f3/s1/a/selftest/seq_a3_*.vpr` (29 files; `seq_a1_*.vpr` matches none: the A1 cases were retired, il-analyst report 3), 19:53:04 to 19:53:48, real 43.7s: **29 passed, 0 failed**.
+
+## Counts
+Part A files: 100 (33 positives, 67 negatives) pass in both modes after the one correction; S60: 51/51 (report 8); self-test cases 29/29. Files corrected this run: 3 (listed above). Findings about the tool: none. No process left.

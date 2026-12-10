@@ -1,0 +1,20 @@
+# test-mutator report 7: corrections after edg-backend report 5 (2026-12-10); no run yet
+
+Outcome: all three corrections made by hand, each with its reason in the file's header (question 160); nothing run through the verifier or `run_tests.py`. Front end checked with `scripts/cerastes-fe.sh --display_error_number` in both modes [R]; `run_tests.py --check-headers`: 8734 of 8734 ok. The Part A run and the S60 smoke run (51 files, --jobs 5, after `ps` shows no other runner) wait for the orchestrator's go.
+
+## (1) EDG stops first: forms moved to files of their own (all `rejected <EDG tag>`, both modes; each prints exactly one EDG diagnostic at the marked line [R])
+- New `negative/seq_reject_mismatch_concat.c` (`concat(S(long), S(int))`), `seq_reject_mismatch_equal.c` (`a == b`), `seq_reject_mismatch_cond.c` (`k ? a : b`), `seq_reject_concat_integer.c` (`concat(a, n)`): `rejected incompatible_operands @ L12` (EDG #42; C23 prints it as `warning #42-D` in cerastes-fe, the verify mode makes it an error: the precedent `tests/memory/negative/reject_incompatible_compare.c` is `rejected incompatible_operands` in both modes). I kept all four rather than dropping the three that are the same refusal: they are four different operators/macros whose refusal rests on EDG, so each pins it for its form [I: they could be merged away if the orchestrator prefers fewer files].
+- New `negative/seq_reject_index.c` (`s[0]`): `rejected expr_not_object_pointer @ L12` (EDG #852).
+- `seq_reject_mistype_pair.c`: the three forms removed; remaining `take(a, seq)` and `at(a, seq)`; expects renumbered L14, L20. `seq_reject_mistype_kind.c`: `concat_integer` removed; expects unchanged (L17, 23, 29, 35, 41: five). `seq_reject_operators.c`: `op_index` removed, expects L20..L62 (eight), and one added `frontend-warning nonobject_pointer_arithmetic @ L20` because EDG prints #1143-D at `s + 1` in both modes (a `rejected` test lists the warnings it prints; the header line count was kept: the Pre-registered and Corrected lines merged). Each file's header says why.
+
+## (2) `seq_reject_local.c`
+The line `cerastes_seq(int) s = cerastes_seq_empty(int);` is the front end's `spec_call_in_code` (a call in code), which is the right pin for "a sequence in code" beside `seq_reject_in_code.c`: kept in the new `negative/seq_reject_local_initializer.c` (`rejected cerastes-spec_call_in_code @ L11`, one error each mode [R]). `seq_reject_local.c` now holds the two declaration forms that give `sequence` (`= 0` at L13, none at L18). **Deviation to check:** with a plain `(void)s;` EDG prints its own warnings in one mode each (#549 for the uninitialized local in C23, #550 "set but never used" in C++20), and a `rejected` test allows no unlisted warning; I used `[[maybe_unused]] cerastes_seq(int) s = 0;`, which is silent in both modes in cerastes-fe [R], but I did not run the back end on this spelling (edg-backend measured `sequence` for the `(void)s;` spelling, `build/m4.5f3/s1/edg-backend/a2/loc.c`). If `[[maybe_unused]]` changes what the reader does, the file's lines are a question-160 correction at the Part A run.
+
+## (3) `seq_of_no_element.c`
+`frontend-error exp_primary_expr @ L10` matches: EDG #29 is `ec_exp_primary_expr` (`build/edg/src/includes/err_codes.h:49`), printed at line 10 in both modes with the real header [R]. No change.
+
+## Other front-end sweep [R]
+`cerastes-fe` over every `tests/annotations/seq_*.c` and `negative/seq_*.c` in both modes: the only EDG diagnostics are the intended ones (the typeof twins, seq_of_no_element, seq_reject_in_code, the moved forms, and #1143-D at operators L20). The `seq_macro_*` pins print their error (+warning) as registered.
+
+## Files
+Added: negative/seq_reject_{mismatch_concat,mismatch_equal,mismatch_cond,concat_integer,index,local_initializer}.c. Edited (new, never-run files): negative/seq_reject_{mistype_pair,mistype_kind,operators,local}.c. Backup of the old seq_reject_local.c: build/m4.5f3/s1/test-mutator/scratch/seq_reject_local.c.before. No process left.

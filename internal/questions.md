@@ -2153,3 +2153,33 @@ pointer, array or qualified one); the fork makes any use of a ghost name from re
 item 1); the port's `seq_sum` is written total, because a getter's facts are not known where a contract's
 well-formedness is checked (probed: `syntax.md` §4); the plan's size (48 KB against 40 KB) with the alternative on
 offer, not taken up at the approval. **The plan was approved** by the owner on 2026-12-10.
+
+## M4.5f3 session 1 (2026-12-10)
+
+- **Q-s1-1. The `decreases` line of a LOOP with an instance measure and record 0074 item 20** (probe P91 (c) outside its
+  table; fail closed either way; narrows the owner's 570). Open: handoff §8, default (a) a method's line only.
+- **Settled without the owner in session 1** (each fail closed; with the advisor where noted; for review):
+  - The element type of a sequence is an integer type that is not `bool` and not an enumeration (no consumer: refused,
+    `sequence`, M8); the element's own qualifiers are not part of the sequence (record 0074 item 1).
+  - The VIR forms: eight `Expr` kinds; `SeqLen` of type `size_t` with an exact flag the reader sets only for a direct
+    comparison operand, a whole measure component, or the index or count of `_at`, `_take`, `_drop`, identified
+    positively by `check.cpp`; every other length gets the `conversion` row at the node (items 6, 11).
+  - The prelude's `sq_in` quantifies over membership, not over an index (S60 (a): the index form made a matching loop).
+  - The `typeof` copies of the macros' operands (P91's finding after the advisor's question): item 2's narrow excusal by
+    shape and position, also in a `pure` body (advisor); R4a knows the four `cerastes_seq_*_` routines by their reserved
+    names (Audits A and A2r); the same older gap for `cerastes_forall` and `cerastes_old_value_` stays (M8, notes).
+  - A lookalike of the sequence type (a `const` tag, a C++ `noexcept` or `warn_unused_result` routine type) is refused
+    as any function pointer (Audits A, A2r, A4r); `extern "C"` is the header's own type in Clang emulation mode.
+  - The implied element-range rows: `precondition` at an application, `postcondition` at the function's `return`; an
+    `_of` element whose conversion fails gives both `conversion` and `postcondition` at one line (Audit A, note 6).
+  - A2's header additions stand at the end of `<cerastes.h>`, so no existing line of the header moves (Audit A1, N11).
+  - The rejection text of `reject_pure_returns_pointer.c` now names a sequence among a `pure` function's results (tag,
+    line and `expect:` unchanged).
+  - The Flips' lists: F3's rule found two more files (`pred_loop_reject_instance_loaded.c`, `_twice.c`) whose refusals
+    stay (not a stop); F2 covers methods and loops only (a getter's own measure is held under its unfolding).
+  - The fork: `ghost` is registered as `(D)` with the targets `r|v|s` (the target `0` is invalid); `[GH #?]` stays until
+    the owner files issues; the series' refusal of a ghost local of a class type that is not trivial is measured against
+    `cerastes::seq<T>` in session 2, before the merge.
+  - **Timing (advisor):** the fork lane built item 14's clean series in session 1 (planned for session 2), locally, with
+    no box suites, merge or push (deviation D1); session 1 closed after Commit 1 rather than starting Part B (Part B
+    shares the worktree and moves the full check out of the box's uncapped window).

@@ -21,6 +21,74 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f3, session 1 (2026-12-10): record 0074 filed; Step 0, Commit R and Part A (sequences without predicates) committed (Commits R, 1a, 1); the fork series built ahead of plan; 1 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier)
+
+**Outcome.** Record 0074 (Ghost sequences and ghost code) filed before code and revised by the probes and audits
+(proposed). Commit R (`20fe48ce`): every text that named M4.5f3 as a home names its real home (string-only; F1).
+Commit 1a (`9cf46d18`): the VIR plumbing of sequences, behaviour-neutral. Commit 1 (`aa48ba11`): Part A, ghost
+sequences without predicates: `cerastes_seq(T)` in `<cerastes.h>` and its operations, read positively by the reader
+(by the header's routines and tag), sequence-valued `pure` functions, the total prelude of eight functions (`sq_in`
+over membership), the explicit rows of `_at`, `_take`, `_drop`, `_of` and the length, the element range as an implied
+`requires`/`ensures` and as fact (i), the lint's rules (record 0067's token table gains `Seq`, `|`, `++`, `..`; two
+bracket shapes), 150 new tests under `tests/annotations/` and 51 Silicon fixtures under `tests/viper-smoke/memory/`.
+No existing program's Viper, map or verdict changed. Started 17:38 UTC; Commit 1 at 22:03 UTC; the close at about
+23:55 UTC (6 h 17 min). Start-up reading about 115 KB (the plan's target 120 KB). Sessions used: 1 of 6, likely 7.
+
+**What you need to do** (handoff §2): fast-forward `main` to `m4.5f3`; start session 2 (`M4.5f3, session 2, from Part
+B`); push the fork when session 2 asks; answer handoff §8's two questions (both fail closed, each with a default).
+
+**Step 0** (details: `internal/pending/m4.5f3/s1/`): the build and baseline in 15 minutes; P91 (a) every operation and
+the type positively identifiable in both modes; (b) the header silent natively under `-Wpedantic`, `_concat` made
+refusable natively; (c) the method half of the unmapped measure error found (item 20), **the loop half not
+reproducible: question Q-s1-1 for you**. FP: the fork parses a ghost attribute's argument from kept tokens, the mark
+is the attribute on the declared entity, no IL change (47 minutes of a 5-hour box). S60 (a) to (e) all pass: the
+reverse loop in 7 s, `sum_full.c` whole, item 10's rows with their twins, lemmas as methods, `Seq[Int]` ghosts.
+
+**Audits** (`internal/pending/m4.5f3/s1/audits/`): A1, AL, A and the scoped re-reads A2r and A4r found no blocking
+item and no wrong verification; every should-fix item was taken (unpinned branches, the lint's `in` and `__wf` rules,
+a sequence of the header's macros in a type in code, lookalike types, missing twins, a lint regression, the routines'
+names) or pinned (the older R4a gap for `cerastes_forall` and `cerastes_old_value_`: M8; 0069 item 11's `-D` limit).
+The mutation: every check row Part A adds is exercised by a killed mutant, each bound by a twin one past it (16 rows
+weakened by hand); the tool's three gaps go to S9's notes.
+
+**Surprises.** (1) The header's `__typeof__` copies of an operand made every application inside `_take`, `_drop`,
+`_concat`, `_at` a `spec_call_in_code` (the advisor asked; a temporary build measured it): item 2 gained a narrow
+excusal on 0069 item 11's model. (2) `sq_in` written over an index made the reverse loop's termination check run past
+300 s (a matching loop with Silicon's sequence axioms). (3) The fork's series took 47 minutes to prototype and about
+an hour to build clean, so the fork lane started session 2's work (deviation D1, with the advisor). (4) 20 agent
+instances in all: most filled 300k tokens within one part.
+
+**Deviations:** D1 the fork series built in session 1 (local only; no suites, merge or push). D2 the FP prototype on a
+scratch fork branch; `m4.5f3-edg`'s `cerastes-fe` built by a hand-configured CMake. D3 Commit R's docs check run late
+(clean). Plan text corrected by facts: `internal/notes/m8.md:414` was stale; item 20 narrowed pending Q-s1-1; the
+element types exclude `bool` and enumerations. **Expectation corrections (question 160, new tests only):** about 20,
+all listed in the test-mutator's reports 7 to 12 (front-end refusals moved to files of their own, the `_of` twins' two
+errors, callee `ensures` added, tags measured).
+
+**Settled without you** (`internal/questions.md`, "M4.5f3 session 1", for review): the element types, the length's
+exact positions, the `typeof` excusal, lookalike types, the implied rows, the fork's registration, closing after
+Commit 1.
+
+**Tests run** (each with its result in `internal/pending/m4.5f3/s1/state/orchestrator-state.md`): the baseline; the
+proofs of R, A1 and the freezes `a`, `a2`, `a4` (every existing program's Viper byte-identical, no base rejection line
+changed); the S60 fixtures (51 passed); Part A's tests on each freeze, last on `a4` (716 passed, 0 failed, with the
+110 walker goldens) and 23 later twins alone; the lint over the whole regeneration (10,156 and 4,361 files clean), the
+lint's and the harness's self-tests; the mutation; the docs. **The full check: GREEN** on the box (`aa48ba11`,
+`CERASTES_LONG=1`, 64 jobs, 22:04 to 23:44 UTC): 23,884 tests passed, 0 failed, 12 skipped; the VIR self-test 4,361
+passed; the lint 10,174 and 4,361 files clean; the walker oracle, the token table and the docs green.
+
+**Cleanup.** The box: the container `m4.5f3-s1-check` and the bundle removed, the lane `~/cerastes-e1e2/base` left at
+`aa48ba11`, zombies 0 before and after, disk 449 GB used before and after, others' containers untouched. The
+workstation: the two audit worktrees, the six snapshot refs and the auditors' `/tmp` scratch removed;
+`build/m4.5f3/s1` from 8.2 GB to 367 MB (the fork lane's `edg-fork/` kept for session 2); no process of ours; one
+zombie, the desktop's speech service, not ours; disk 293 GB used before, 285 GB after. Kept for session 2: the
+worktrees `m4.5f3-fork` and `m4.5f3-edg`.
+
+**Next session's first step:** `M4.5f3, session 2, from Part B` (handoff §3): Part B (sequences over predicates) and
+Part P (the ports), and the fork lane's measurement of a `cerastes::seq<T>` ghost local against the series' class
+refusal before the merge, then the recordings, the box suites, the merge and Audit F. Start-up reading: the plan, the
+handoff, record 0074.
+
 ## The planning of M4.5f3 (2026-12-10; a planning session, documents only): the plan approved (six sessions, likely seven); questions 570 to 579; the new rows S13 and S14; spikes and probes run; the handoff, `plan.md` and the notes cleaned to budget; M4.5f3 session 1 is next
 
 **Outcome.** `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md` (48 KB), approved by the owner in plan mode. It

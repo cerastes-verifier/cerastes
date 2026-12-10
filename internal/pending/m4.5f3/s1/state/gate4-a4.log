@@ -1,0 +1,25 @@
+Thu Dec 10 09:17:20 PM UTC 2026
+build/m4.5f3/s1/final4/vpr: run 20261210T211737Z-25633d28, 10156 files expected, -j 6
+
+files expected 10156, written 10156, missing 0 (68 s at -j 6)
+regen exit 0
+182 entries only in new (new tests; not compared, see --strict-new)
+compared 10156 entries (9974 in both): 9974 identical, 0 differences
+
+0 allowed, 0 unexpected
+vprdiff exit 0
+cerastes-vir-selftest: 4361 lowering cases written to build/m4.5f3/s1/final4/selftest, 1075 rejection cases checked, 0 problems
+selftest exit 0
+Thu Dec 10 09:19:00 PM UTC 2026
+lint_viper: 10156 files clean (run 20261210T211737Z-25633d28)
+lint vpr exit 0
+Thu Dec 10 09:31:25 PM UTC 2026
+lint_viper: 4361 files clean
+lint selftest exit 0
+Thu Dec 10 09:34:48 PM UTC 2026
+----------------------------------------------------------------------
+Ran 1 test in 80.810s
+
+OK
+token corpus exit 0
+Thu Dec 10 09:36:09 PM UTC 2026

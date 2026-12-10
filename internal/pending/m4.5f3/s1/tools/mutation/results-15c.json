@@ -1,0 +1,170 @@
+[
+ [
+  "at-upper-empty",
+  "_at: i < len",
+  "seq_at_empty",
+  "errors: Assert might fail. Assertion !",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_at-upper-empty_seq_at_empty.vpr"
+ ],
+ [
+  "at-upper-weakpre",
+  "_at: i < len",
+  "seq_at_weak_pre",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_at-upper-weakpre_seq_at_weak_pre.vpr"
+ ],
+ [
+  "at-lower-minus1",
+  "_at: 0 <= i",
+  "seq_at_minus_one",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_at-lower-minus1_seq_at_minus_one.vpr"
+ ],
+ [
+  "at-lower-control",
+  "_at: 0 <= i (control: twin not exact)",
+  "seq_at_negative",
+  "errors: Assert might fail. Assertion",
+  "errors: Assert might fail. Assertion",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_at-lower-control_seq_at_negative.vpr"
+ ],
+ [
+  "take-upper-onepast",
+  "_take: n <= len",
+  "seq_take_one_past",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_take-upper-onepast_seq_take_one_past.vpr"
+ ],
+ [
+  "take-upper-control",
+  "_take: n <= len (control: twin not exact)",
+  "seq_take_past_len",
+  "errors: Assert might fail. Assertion",
+  "errors: Assert might fail. Assertion",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_take-upper-control_seq_take_past_len.vpr"
+ ],
+ [
+  "take-lower-minus1",
+  "_take: 0 <= n",
+  "seq_take_minus_one",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_take-lower-minus1_seq_take_minus_one.vpr"
+ ],
+ [
+  "take-lower-control",
+  "_take: 0 <= n (control)",
+  "seq_take_negative",
+  "errors: Assert might fail. Assertion",
+  "errors: Assert might fail. Assertion",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_take-lower-control_seq_take_negative.vpr"
+ ],
+ [
+  "drop-upper-onepast",
+  "_drop: n <= len",
+  "seq_drop_one_past",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_drop-upper-onepast_seq_drop_one_past.vpr"
+ ],
+ [
+  "drop-upper-control",
+  "_drop: n <= len (control)",
+  "seq_drop_past_len",
+  "errors: Assert might fail. Assertion",
+  "errors: Assert might fail. Assertion",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_drop-upper-control_seq_drop_past_len.vpr"
+ ],
+ [
+  "drop-lower-minus1",
+  "_drop: 0 <= n",
+  "seq_drop_minus_one",
+  "errors: Assert might fail. Assertion",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_drop-lower-minus1_seq_drop_minus_one.vpr"
+ ],
+ [
+  "drop-lower-control",
+  "_drop: 0 <= n (control)",
+  "seq_drop_negative",
+  "errors: Assert might fail. Assertion",
+  "errors: Assert might fail. Assertion",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_drop-lower-control_seq_drop_negative.vpr"
+ ],
+ [
+  "of-s8-upper-row",
+  "_of(signed char): <= 127 (conversion row only)",
+  "seq_of_out_of_range",
+  "errors: Postcondition of pf_too_big__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "errors: Postcondition of pf_too_big__1 might not hold. Assertion sq_in",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-s8-upper-row_seq_of_out_of_range.vpr"
+ ],
+ [
+  "of-s8-upper-all",
+  "_of(signed char): <= 127 (row and the element range)",
+  "seq_of_out_of_range",
+  "errors: Postcondition of pf_too_big__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-s8-upper-all_seq_of_out_of_range.vpr"
+ ],
+ [
+  "of-s8-lower-row",
+  "_of(signed char): >= -128 (conversion row only)",
+  "seq_of_below_limit",
+  "errors: Postcondition of pf_too_small__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "errors: Postcondition of pf_too_small__1 might not hold. Assertion sq_in",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-s8-lower-row_seq_of_below_limit.vpr"
+ ],
+ [
+  "of-s8-lower-all",
+  "_of(signed char): >= -128 (row and the element range)",
+  "seq_of_below_limit",
+  "errors: Postcondition of pf_too_small__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-s8-lower-all_seq_of_below_limit.vpr"
+ ],
+ [
+  "of-u8-lower-row",
+  "_of(unsigned char): >= 0 (conversion row only)",
+  "seq_of_unsigned_negative",
+  "errors: Postcondition of pf_negative__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "errors: Postcondition of pf_negative__1 might not hold. Assertion sq_in",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-u8-lower-row_seq_of_unsigned_negative.vpr"
+ ],
+ [
+  "of-u8-lower-all",
+  "_of(unsigned char): >= 0 (row and the element range)",
+  "seq_of_unsigned_negative",
+  "errors: Postcondition of pf_negative__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-u8-lower-all_seq_of_unsigned_negative.vpr"
+ ],
+ [
+  "of-u8-upper-row",
+  "_of(unsigned char): <= 255 (conversion row only)",
+  "seq_of_unsigned_above_limit",
+  "errors: Postcondition of pf_too_big_u__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "errors: Postcondition of pf_too_big_u__1 might not hold. Assertion sq_in",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-u8-upper-row_seq_of_unsigned_above_limit.vpr"
+ ],
+ [
+  "of-u8-upper-all",
+  "_of(unsigned char): <= 255 (row and the element range)",
+  "seq_of_unsigned_above_limit",
+  "errors: Postcondition of pf_too_big_u__1 might not hold. Assertion sq_in | Assert might fail. Assertion !",
+  "VERIFIES",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_of-u8-upper-all_seq_of_unsigned_above_limit.vpr"
+ ],
+ [
+  "len-upper-control",
+  "len fits size_t: len <= SIZE_MAX (unbounded twin, control)",
+  "seq_len_return_unbounded",
+  "errors: Assert might fail. Assertion !",
+  "errors: Assert might fail. Assertion !",
+  "build/m4.5f3/s1/test-mutator/mut/manual/w_len-upper-control_seq_len_return_unbounded.vpr"
+ ]
+]

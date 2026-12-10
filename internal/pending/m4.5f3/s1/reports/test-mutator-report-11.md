@@ -1,0 +1,22 @@
+# test-mutator report 11: Audit A's tests written (SF3, SF1, SF2, N8); not run (2026-12-10)
+
+Outcome: 31 new files by hand (6 positives, 25 negatives), none run through the verifier or run_tests.py. Checked [R]: the 6 positives compile clean natively (clang-21, gcc-16, C23 and C++20, -Wall -Wextra -Werror -U__CERASTES__); cerastes-fe in both modes is silent on every SF3 file (so the front end does not stop them); `--check-headers` 8765 of 8765 ok. Part A is now 39 positives + 92 negatives = 131 files under tests/annotations/ (seq_*.c: 39; negative/seq_*.c: 92). Each file's header names its audit probe (`p/...` under build/m4.5f3/s1/audit-a/); the shapes follow the probes and the audit's output files (`out/*.c23.out`), one cause and one error each.
+
+## (1) SF3: positives and twins (both modes; every negative `error ... @ L<marker>`, twin = the positive of its group)
+- Measures: `seq_rows_in_measures.c` (+ `negative/seq_measure_pure_fail.c` take in a pure measure, `seq_measure_function_fail.c` drop in an ordinary function's measure, `seq_measure_loop_fail.c` at in a loop's measure): `out-of-bounds` at the `decreases` line.
+- Indices, offsets, quantifiers: `seq_rows_in_indices.c` (+ `seq_row_index_requires_fail.c`, `seq_row_index_check_fail.c`, `seq_row_index_invariant_fail.c`, `seq_row_index_length_fail.c` (take row in a length used as an index), `seq_row_index_ensures_fail.c` (two expects: `out-of-bounds` at the clause and `postcondition` at the return line, audit note 9), `seq_row_pointer_offset_fail.c`, `seq_row_forall_argument_fail.c`, `seq_row_forall_count_fail.c`): `out-of-bounds`.
+- `_of` conversion outside a pure body: `seq_of_conversion_positions.c` (+ `seq_of_conversion_requires_fail.c`, `_check_fail.c`, `_invariant_fail.c`): `conversion`.
+- The callee's `requires` row that guards the `sq_empty()` default: `seq_callee_requires_row.c` (+ `seq_callee_requires_fail.c`, `nonempty_only(empty)` in a `requires`): `precondition` at the clause.
+- Loops: `seq_predicate_loop_rows.c` / `seq_owning_loop_rows.c` (copies of the audit's j1_predloop_ok.c, j2_ownlist_ok.c) + `seq_row_predicate_loop_fail.c`, `seq_row_owning_loop_fail.c` (j1_predloop_at, j2_ownlist_at; `out-of-bounds` at the invariant).
+Not written (the audit's table lists them): the `do ... while (0)` once-invariant (`k1_once_invariant.c`) and the other loop rows (take/drop/len/guard/conv in j1/j2): same lowering path as the written ones [I]; say if you want them.
+
+## (2) SF1 and SF2 (written; expectations to settle on frozen/a2)
+- `negative/seq_typeof_header_in_code.c`, `seq_typeof_header_typedef.c`, `seq_typeof_header_array_bound.c`: `rejected cerastes-spec_call_in_code`, **two expect lines each**: the current build/cerastes-fe (15:36 local) prints two errors at the line in both modes [R], one per routine node of the header-only expression (the audit saw none before the fix). Count to be confirmed on frozen/a2.
+- `negative/seq_lookalike_const.c` (`int (*)(const struct cerastes_seq_tag_ *)` as a `pure` parameter): `rejected cerastes-unsupported_type` at the parameter's function, as tests/scalar/negative/reject_function_pointer.c. **A guess**: the orchestrator did not name the tag and the front end is silent on it today [R]; also the pure function is applied nowhere (audit note 7: an unapplied pure function may be neither read nor checked, giving "nothing to verify"): the first run may need a caller, a question-160 correction.
+
+## (3) N8 pins (the tag today, to be settled on a2)
+`negative/seq_reject_address_of_at.c` and `seq_reject_old_of_at.c` (over `of(int, 1, 2)`; the audit's p/b3_lvalue_*.c): `rejected cerastes-unsupported_expression` + `cerastes-unsupported_type` at the clause (the audit's output). `seq_reject_address_of_at_application.c` and `seq_reject_old_of_at_application.c` (over `mk()`, p/r4_ops2.c o15, o16): `rejected cerastes-spec_call_in_code` (one line each).
+**Warning: the current build/cerastes-fe already differs from the audit's** [R]: for `old(at(of(int,1,2),0))` it prints two `spec_call_in_code` at the clause (both modes); for `&at(of(int,1,2),0)` one `spec_call_in_code` in C23 and nothing from the front end in C++20; `old(at(mk(),0))` prints two. So these four expectations (tags, counts, and whether C23 and C++20 agree for the `&` form) will need a first-run correction on frozen/a2 (question 160) or a `mode:` split; I wrote the audit's measurement.
+
+## Not run
+Everything above waits for frozen/a2 and your go (with the rerun of Part A's 100 files). No process of mine is running.
