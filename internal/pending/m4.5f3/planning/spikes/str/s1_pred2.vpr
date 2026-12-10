@@ -1,0 +1,16 @@
+
+// S1: a zero-terminated string as a recursive predicate, one node per char cell (hand-written spike)
+predicate P_str(p: Ref) {
+  (p != null) && (p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p)) && (offset_of(p) < len(block_of(p)))
+  && acc(p.v_char) && acc(p.d_char) && p.d_char && ((-128) <= p.v_char) && (p.v_char <= 127)
+  && ((p.v_char != 0) ==> acc(P_str(loc(block_of(p), offset_of(p) + 1))))
+}
+
+// the length of the string at p (a getter: the number of cells before the zero)
+function pg_slen(p: Ref): Int
+  requires acc(P_str(p), wildcard)
+  ensures (0 <= result) && ((offset_of(p) + result) < len(block_of(p)))
+  decreases P_str(p)
+{
+  unfolding acc(P_str(p), wildcard) in ((p.v_char == 0) ? 0 : (1 + pg_slen(loc(block_of(p), offset_of(p) + 1))))
+}

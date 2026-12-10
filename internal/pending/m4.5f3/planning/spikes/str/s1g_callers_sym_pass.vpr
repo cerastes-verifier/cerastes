@@ -1,0 +1,175 @@
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_char: Int
+field d_char: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// S1: a zero-terminated string as a recursive predicate, one node per char cell (hand-written spike)
+predicate P_str(p: Ref) {
+  (p != null) && (p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p)) && (offset_of(p) < len(block_of(p)))
+  && acc(p.v_char) && acc(p.d_char) && p.d_char && ((-128) <= p.v_char) && (p.v_char <= 127)
+  && ((p.v_char != 0) ==> acc(P_str(loc(block_of(p), offset_of(p) + 1))))
+}
+
+// the length of the string at p (a getter: the number of cells before the zero)
+function pg_slen(p: Ref): Int
+  requires acc(P_str(p), wildcard)
+  ensures (0 <= result) && ((offset_of(p) + result) < len(block_of(p)))
+  decreases P_str(p)
+{
+  unfolding acc(P_str(p), wildcard) in ((p.v_char == 0) ? 0 : (1 + pg_slen(loc(block_of(p), offset_of(p) + 1))))
+}
+
+// C: size_t strlen(const char *s) { const char *q = s; while (*q) q++; return q - s; }
+method f_strlen_walk(p_s: Ref, amt: Perm) returns (res: Int)
+  requires (none < amt) && (amt < write)
+  requires (p_s != null) && (p_s == loc(block_of(p_s), offset_of(p_s))) && (0 <= offset_of(p_s)) && (offset_of(p_s) <= len(block_of(p_s)))
+  requires acc(P_str(p_s), amt) && acc(lvloc(block_of(p_s)).lv, amt)
+  requires len(block_of(p_s)) <= 9223372036854775807
+  ensures acc(P_str(p_s), amt) && acc(lvloc(block_of(p_s)).lv, amt)
+  ensures pg_slen(p_s) == old(pg_slen(p_s))
+  ensures res == pg_slen(p_s)
+  decreases
+{
+  var v_q: Ref
+  var t_prev: Ref
+  var kl: Perm
+  v_q := p_s
+  kl := perm(lvloc(block_of(p_s)).lv)
+  package acc(P_str(v_q), amt) --* (acc(P_str(p_s), amt) && (pg_slen(p_s) == (offset_of(v_q) - offset_of(p_s)) + old[lhs](pg_slen(v_q))))
+  label lh_0
+  while (unfolding acc(P_str(v_q), amt) in (v_q.v_char != 0))
+    invariant acc(lvloc(block_of(p_s)).lv, kl)
+    invariant (v_q != null) && (block_of(v_q) == block_of(p_s)) && (offset_of(p_s) <= offset_of(v_q)) && (v_q == loc(block_of(v_q), offset_of(v_q)))
+    invariant acc(P_str(v_q), amt)
+    invariant len(block_of(p_s)) <= 9223372036854775807
+    invariant (offset_of(v_q) - offset_of(p_s)) + pg_slen(v_q) == old(pg_slen(p_s))
+    invariant acc(P_str(v_q), amt) --* (acc(P_str(p_s), amt) && (pg_slen(p_s) == (offset_of(v_q) - offset_of(p_s)) + old[lhs](pg_slen(v_q))))
+    decreases P_str(v_q)
+  {
+    unfold acc(P_str(v_q), amt)
+    t_prev := v_q
+    assert v_q != null
+    assert (v_q != null) ==> (perm(lvloc(block_of(v_q)).lv) > none)
+    assert !(((offset_of(v_q) + 1) < 0) || (len(block_of(v_q)) < (offset_of(v_q) + 1)))
+    v_q := loc(block_of(v_q), offset_of(v_q) + 1)
+    package acc(P_str(v_q), amt) --* (acc(P_str(p_s), amt) && (pg_slen(p_s) == (offset_of(v_q) - offset_of(p_s)) + old[lhs](pg_slen(v_q)))) {
+      fold acc(P_str(t_prev), amt)
+      apply acc(P_str(t_prev), amt) --* (acc(P_str(p_s), amt) && (pg_slen(p_s) == (offset_of(t_prev) - offset_of(p_s)) + old[lhs](pg_slen(t_prev))))
+    }
+  }
+  apply acc(P_str(v_q), amt) --* (acc(P_str(p_s), amt) && (pg_slen(p_s) == (offset_of(v_q) - offset_of(p_s)) + old[lhs](pg_slen(v_q))))
+  assert !(((offset_of(v_q) - offset_of(p_s)) < (-9223372036854775808)) || (9223372036854775807 < (offset_of(v_q) - offset_of(p_s))))
+  res := offset_of(v_q) - offset_of(p_s)
+  label l_end
+  assert forperm x: Ref [P_str(x)] :: (x == p_s)
+}
+
+// cerastes:trusted-contract allocation of an automatic array of char with n elements (as alloc_arr_int of s45_c_search.vpr)
+method alloc_arr_char(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_char)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_char)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (!loc(block_of(r), k).d_char)
+  decreases _
+
+// lemma (verified ghost code, no inhale): the cells [lo, hi] of block B, the zero at hi and none before it, become the string at loc(B, lo)
+method l_range_to_str(B: Block, lo: Int, hi: Int, amt: Perm)
+  requires (none < amt) && (0 <= lo) && (lo <= hi) && (hi < len(B))
+  requires forall k: Int :: { loc(B, k) } ((lo <= k) && (k <= hi)) ==> acc(loc(B, k).v_char, amt)
+  requires forall k: Int :: { loc(B, k) } ((lo <= k) && (k <= hi)) ==> acc(loc(B, k).d_char, amt)
+  requires forall k: Int :: { loc(B, k) } ((lo <= k) && (k <= hi)) ==> (loc(B, k).d_char && ((-128) <= loc(B, k).v_char) && (loc(B, k).v_char <= 127))
+  requires loc(B, hi).v_char == 0
+  requires forall k: Int :: { loc(B, k) } ((lo <= k) && (k < hi)) ==> (loc(B, k).v_char != 0)
+  ensures acc(P_str(loc(B, lo)), amt) && (pg_slen(loc(B, lo)) == hi - lo)
+  decreases hi - lo
+{
+  if (lo < hi) {
+    l_range_to_str(B, lo + 1, hi, amt)
+  }
+  fold acc(P_str(loc(B, lo)), amt)
+}
+
+// lemma: the string at loc(B, lo) of length hi - lo gives back the cells [lo, hi] (permissions only; values are framed by what the caller kept)
+method l_str_to_range(B: Block, lo: Int, hi: Int, amt: Perm)
+  requires (none < amt) && (0 <= lo) && (lo <= hi) && (hi < len(B))
+  requires acc(P_str(loc(B, lo)), amt) && (pg_slen(loc(B, lo)) == hi - lo)
+  ensures forall k: Int :: { loc(B, k) } ((lo <= k) && (k <= hi)) ==> acc(loc(B, k).v_char, amt)
+  ensures forall k: Int :: { loc(B, k) } ((lo <= k) && (k <= hi)) ==> acc(loc(B, k).d_char, amt)
+  decreases hi - lo
+{
+  unfold acc(P_str(loc(B, lo)), amt)
+  if (lo < hi) {
+    l_str_to_range(B, lo + 1, hi, amt)
+  }
+}
+
+// C: size_t g(char *buf, int m, int k) requires owns_range(buf, m) && 0 <= k && k < m && buf[k] == 0 && forall j < k: buf[j] != 0
+//    { return strlen(buf + 1) + 1; }  with k >= 1, ensures r == k (a symbolic zero position, a substring argument)
+method f_caller_sym(p_buf: Ref, p_m: Int, p_k: Int) returns (res: Int)
+  requires (p_buf != null) && (p_buf == loc(block_of(p_buf), offset_of(p_buf))) && (0 <= offset_of(p_buf)) && (offset_of(p_buf) <= len(block_of(p_buf)))
+  requires (0 <= p_m) && (offset_of(p_buf) + p_m <= len(block_of(p_buf))) && (len(block_of(p_buf)) <= 9223372036854775807)
+  requires forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> acc(loc(block_of(p_buf), k).v_char)
+  requires forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> acc(loc(block_of(p_buf), k).d_char)
+  requires forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> loc(block_of(p_buf), k).d_char
+  requires forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> (((-128) <= loc(block_of(p_buf), k).v_char) && (loc(block_of(p_buf), k).v_char <= 127))
+  requires acc(lvloc(block_of(p_buf)).lv)
+  requires (1 <= p_k) && (p_k < p_m)
+  requires loc(block_of(p_buf), offset_of(p_buf) + p_k).v_char == 0
+  requires forall q0: Int :: { loc(block_of(p_buf), q0) } ((offset_of(p_buf) <= q0) && (q0 < offset_of(p_buf) + p_k)) ==> (loc(block_of(p_buf), q0).v_char != 0)
+  ensures forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> acc(loc(block_of(p_buf), k).v_char)
+  ensures forall k: Int :: { loc(block_of(p_buf), k) } ((offset_of(p_buf) <= k) && (k < offset_of(p_buf) + p_m)) ==> acc(loc(block_of(p_buf), k).d_char)
+  ensures acc(lvloc(block_of(p_buf)).lv)
+  ensures res == p_k
+  decreases
+{
+  var t_arg: Ref
+  var t_n: Int
+  var l1: Perm
+  t_arg := loc(block_of(p_buf), offset_of(p_buf) + 1)
+  l1 := perm(loc(block_of(t_arg), offset_of(t_arg)).v_char) / 2
+  l_range_to_str(block_of(t_arg), offset_of(t_arg), offset_of(p_buf) + p_k, l1)
+  t_n := f_strlen_walk(t_arg, l1)
+  l_str_to_range(block_of(t_arg), offset_of(t_arg), offset_of(p_buf) + p_k, l1)
+  res := t_n + 1
+  label l_end
+  assert forperm x: Ref [P_str(x)] :: false
+}
+
+// C: size_t h(const char *s) requires string(s) ensures r == strlen(s) { return strlen(s); }  (a string from its own caller)
+method f_caller_pass(p_s: Ref, amt: Perm) returns (res: Int)
+  requires (none < amt) && (amt < write)
+  requires (p_s != null) && (p_s == loc(block_of(p_s), offset_of(p_s))) && (0 <= offset_of(p_s)) && (offset_of(p_s) <= len(block_of(p_s)))
+  requires acc(P_str(p_s), amt) && acc(lvloc(block_of(p_s)).lv, amt)
+  requires len(block_of(p_s)) <= 9223372036854775807
+  ensures acc(P_str(p_s), amt) && acc(lvloc(block_of(p_s)).lv, amt)
+  ensures res == pg_slen(p_s)
+  decreases
+{
+  var l1: Perm
+  l1 := amt / 2
+  res := f_strlen_walk(p_s, l1)
+  label l_end
+  assert forperm x: Ref [P_str(x)] :: (x == p_s)
+}

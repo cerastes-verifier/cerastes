@@ -1,0 +1,32 @@
+
+method reverse(p: Ref) returns (res: Ref)
+  requires WFN(p)
+  requires A(p)
+  ensures A(res)
+  ensures vals(res) == seqrev(old(vals(p)))
+  decreases
+{
+  var n: Ref
+  var m: Ref
+  var next: Ref
+  var t: Ref
+  n := p
+  m := null
+  fold acc(P_nodes__1(null), write)
+  while (n != null)
+    invariant WFN(n) && WFN(m)
+    invariant A(n)
+    invariant A(m)
+    invariant INV
+    decreases P_nodes__1(n)
+  {
+    unfold acc(P_nodes__1(n), write)
+    next := NXT(n)
+    t := loc(member(n, 0), 0)
+    t.v_ptr_struct_0_node := m
+    m := n
+    n := next
+    fold acc(P_nodes__1(m), write)
+  }
+  res := m
+}

@@ -15,7 +15,7 @@ to the handoff.
 | `m4.5e2.md` | M4.5e2's sessions (the row closed on 2026-12-05; kept for its notes on Parts C and D) |
 | `m4.5e1f.md` | M4.5e1f Range call rows |
 | `m4.5f1.md` | M4.5f1's session 2 (the row closed on 2026-12-06; kept for its history) |
-| `m4.5f.md` | M4.5f3 (lemmas, ghost sequences); M4.5f2 and M4.5f4 are done and M4.5f5 is planned (pointers to their records, plans and surveys) |
+| `m4.5f.md` | where each note of M4.5f3's old block went (its plan, S14, M4.6, M8) and Part M's input (the unmapped Silicon error); M4.5f2, M4.5f4 and M4.5f5 are done |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings, M4.7 Function pointers |
 | `s10.md` | S10 Security evaluation |
 | `s12.md` | S12 A `return` inside a loop (the owner's row of 2026-12-08) |
@@ -23,6 +23,7 @@ to the handoff.
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds (the owner, 2026-12-08: a row of its own, after M4.5f3) |
+| `s14.md` | S14 Walks that keep their structure (magic wands; the owner, 2026-12-10: a row of its own, after M4.5f3), with what the planning of M4.5f3 ran |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
 | `m4.5.md` | M4.5's design pointers, the port inventory, sizes against estimates (for planners) |

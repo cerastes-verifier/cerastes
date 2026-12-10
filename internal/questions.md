@@ -2077,3 +2077,79 @@ questions as asked are its handoff §8). Every option of every question was fail
     and asked at the close (handoff §8). Its notes 3 (no rejection case for a `void` payload member, unreachable from C)
     and 4 (no `_fixed` example for a shared payload; the page's fix verifies) not taken.
 
+
+## The planning of M4.5f3 (2026-12-10): the handoff's question and questions 570 to 579
+
+**How it was asked.** A planning session in plan mode (Fable), in five question dialogs; every option of every
+question was fail closed and said so. The owner's opening direction for the row: "I believe that this milestone
+will need to make changes to EDG to support our ghost sequence syntax. Your goal for the ghost sequence syntax is
+that is as close to idiomatic C++ as possible, and that it is ignorable my non-cerastes compilers like we have the
+the attributes. Otherwise if someone adds these ghost sequences to their code for verification, they will then have
+to remove them to work with a normal compiler which is not good". The facts behind each question are in
+`internal/pending/m4.5f3/planning/` (`spike-seq.md`, `spike-wand.md`, `spike-str.md`, `syntax.md`, the surveys and
+the two cold reads). The owner's answers are the options he chose, quoted by their labels.
+
+- **The spikes, during planning.** Asked whether the planning may run its spikes at once, writing scratch files only
+  in the session scratchpad (plan mode allows edits to the plan file only), or plan them as session 1's Step 0.
+  **The owner:** "Run them now (Recommended)". *What happened:* the three spike agents would not write under plan
+  mode on a relayed approval (one did, after a second message); the planning session ran the wand and sequence
+  spikes itself. Nothing in the repository changed before the plan's approval.
+- **570. The unmapped Silicon error at an instance measure** (the handoff's §8 question of M4.5f5 session 4; fail
+  closed: exit status 3 beside the right `termination`). **The owner:** "M4.5f3 takes it (Recommended)". *Where it
+  applies:* record 0074 item 20, Part M.
+- **571. The row's cut.** As asked: sequences (2 sessions, likely 3), magic wands for a walk that keeps its
+  structure (2, likely 3, after a planning of their own; spiked: they work, an un-applied wand hides a leak from
+  today's rows, a value on the wand needs a user form not yet designed), lemmas; 4 to 6 sessions against the row's
+  1 (2). **The owner:** "Sequences now, wands a new flat row (Recommended)". *Where it applies:* the new row S14
+  (`internal/notes/s14.md`); `push_all.c` and the kept walk's pin go there.
+- **572. Ghost locals and ghost statements: the syntax, and whether they are built.** As asked: a sequence needs no
+  new syntax and no EDG change (a type of `<cerastes.h>` in `pure` functions and contracts; compiled natively and in
+  today's EDG); no port needs a ghost local, a value parameter or a binder; the one construct that needs an EDG
+  change is a ghost declaration in a body, `[[cerastes::ghost(…)]];`. **The owner:** "Fix the syntax now, build with
+  its first consumer (Recommended)". **Superseded by 577.**
+- **573. The spelling of the sequence type.** As asked: the C spelling `cerastes_seq(T)` with function-style
+  operations is needed in any case (every `.c` test runs in both languages); the idiomatic C++ spelling is a class
+  template `cerastes::seq<T>` (`size()`, `s[i]`, `s + t`, `first(n)`, …), which M4's back end cannot read (classes
+  are M7): one more session and audit round. Recommended: the C spelling now, the class in M7. **The owner:** "Both
+  now". *Where it applies:* record 0074 item 12, Part X.
+- **574. Lemma functions, and the termination limits.** As asked: no port needs a lemma (`reverse.c`'s two follow
+  from Viper's sequence axioms; `push_all.c`'s four are segment lemmas the wand rule replaces); an inductive fact
+  can be a recursive `pure` function with the fact as its `ensures`; the three termination limits and D5 are not
+  kept walks. Recommended: no lemma construct, the limits to M8. **The owner:** "Build `[[cerastes::lemma]]`
+  functions now" (the option said: the limits go to M8). *Where it applies:* record 0074 items 16 to 18, Part L; the
+  marker became the attribute `ghost` under 577.
+- **575. The lint and sequences** (record 0067: a new token is a decision; the bracket gate is never weakened
+  without the owner). As asked: every sequence operator in one fixed prelude block of wrapper functions, a sequence
+  elsewhere only as the type name `Seq[Int]` and applications of those. **The owner:** "Admit the type name and the
+  fixed prelude block (Recommended)". *Changed by the planner after the first cold read, within this answer:* the
+  question said three wrappers carry their bound checks as preconditions; they are total instead, as every prelude
+  function is, and the bound checks are explicit rows (record 0074 item 5): the user sees the same error, and
+  Silicon's own check never fires.
+- **576. A predicate's value parameter and binders.** As asked: `plan.md`'s row said the ports need them; a
+  sequence-valued getter with `cerastes_old_value` states every contract instead. **The owner:** "Not built: getters
+  instead; M8 (Recommended)".
+- **577. How a lemma is written, after the native check failed.** As asked: a lemma as an ordinary function fails
+  gcc's and clang's `-Wextra` (an unused parameter once the annotations vanish); the whole lemma as a macro's
+  argument leaves nothing natively and needs no fork change, but its raw attribute form is not ignorable; a
+  definition inside the attribute at file scope is, and needs fork work (the same as the deferred ghost
+  declarations plus the file-scope part: about two sessions). Recommended: the wrapping macro now. **The owner:**
+  "Do the fork work in this row". *Where it applies:* record 0074 items 13 to 15, the fork lane, Parts E and G;
+  ghost locals are built with it.
+- **578. The prelude's eighth function** (`sq_in`, the element range, a quantifier inside the fixed block). **The
+  owner:** "Yes, eight functions in the one fixed block (Recommended)".
+- **579. Which EDG commit the row pins.** As asked: the fork's `cerastes` holds an unpushed merge of 150 upstream
+  commits that flips three `expect:` lines (`#pragma GCC diagnostic`), touches record 0017, the walker goldens and
+  three suite cases, and was assigned to M5b; the series can instead be built on today's pin, merged into `cerastes`
+  and pinned at its own tip. **The owner:** "Series on today's pin; the upstream move stays M5b's (Recommended)".
+  *Where it applies:* the plan's §0 and Part E; `internal/notes/m5.md`; a recorded departure from `CLAUDE.md`'s
+  "bring the fork up to date at session start".
+
+**Settled by the planner and shown to the owner with the plan (approved with it; for review):** the two macros
+`CERASTES_LEMMA( … )` (file scope, it carries the `;`) and `CERASTES_GHOST( … );` (a body), both the attribute
+`ghost`; a ghost statement stands directly in a block (unbraced under an `if`, gcc sees an empty body); a lemma
+calls itself and lemmas defined before it (mutual recursion: M8); a ghost local is an integer or a sequence (no
+pointer, array or qualified one); the fork makes any use of a ghost name from real code an error, `sizeof` included
+(without it a ghost local that shadows a variable changes what erased code means: the second cold read's blocking
+item 1); the port's `seq_sum` is written total, because a getter's facts are not known where a contract's
+well-formedness is checked (probed: `syntax.md` §4); the plan's size (47 KB against 40 KB) with the alternative on
+offer, not taken up at the approval. **The plan was approved** by the owner on 2026-12-10.

@@ -21,6 +21,68 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.5f3 (2026-12-10; a planning session, documents only): the plan approved (six sessions, likely seven); questions 570 to 579; the new rows S13 and S14; spikes and probes run; the handoff, `plan.md` and the notes cleaned to budget; M4.5f3 session 1 is next
+
+**Outcome.** `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md` (47 KB), approved by the owner in plan mode. It
+plans M4.5f3 as **six sessions, likely seven**, against the row's 1 (2); the depth rule's question was put to the
+owner before the plan was written (571), and each later growth was his choice with its cost stated (573: the C++
+class, one session; 574 and 577: lemma functions and the fork work with ghost locals, three). The parts: (1) Step 0
+with probes P91 and spike S60, record 0074 filed, Commit R (texts that name M4.5f3), Part A (sequences without
+predicates); the fork lane starts beside it; (2) Part B (sequences over predicates, two null instances in a loop
+invariant) and Part P (the ports `reverse.c`, `sum_full.c`); (3) Part E (the pin at the ghost series' tip) and
+Part G (ghost locals); (4) Part L (lemmas) and Part M (the measure's map row); (5) Part D (the pages, the tutorial
+chapter); (6) Part X (the C++ class `cerastes::seq<T>`) and the close. Its §2 is the rule text of record 0074
+(Ghost sequences and ghost code; 21 items and the tables P91, FP, P92, S60). Nothing in `src/`, `tests/` or
+`scripts/` changed; no build was made; no worktree was made.
+
+**What you need to do** (handoff §2): fast-forward `main` to the branch `m4.5f5` and push when you want; start
+session 1 with the handoff's commands; push the fork when a session asks (before the pin moves); remove the
+worktree `m4.5f5`; review what the planner settled; answer §8's question (the string encoding, for M4.6's
+planning; it has a default).
+
+**Decided with the owner** (`internal/questions.md`, the last block; five question dialogs): 570 the unmapped
+Silicon error is this row's; 571 wands are a new flat row S14; 572 superseded by 577; 573 both spellings of the
+sequence type; 574 lemma functions built, the termination limits to M8; 575 and 578 the lint admits `Seq[Int]` and
+one fixed prelude block of eight functions; 576 no value parameters or binders (getters); 577 the fork work in
+this row, ghost code inside the attribute; 579 the series on today's pin, the upstream merge stays M5b's.
+
+**What was run** (reports and files: `internal/pending/m4.5f3/planning/`; each on the pinned Silicon in cerastes's
+emitted form, or with gcc 16, clang 21 and today's build): sequences as Viper `Seq[Int]` (`reverse.c`'s loop and
+`sum_full.c`'s contracts verify with a sequence-valued getter and no lemma; an index is checked, a slice clamps
+silently; a wrapper prelude costs nothing); magic wands for a kept walk (lists, trees, two lists, a write, a count
+on the wand all verify; an un-applied wand hides a leak from today's rows, a row over the wand catches it;
+`--moreJoins=2` breaks the tree walk); four string encodings (wands work, and so does a range with an
+encoder-supplied length); the syntax (the sequence header and the ghost forms compile silently under `-Wall -Wextra
+-Wpedantic -Werror` in C23 and C++20 with both compilers; a lemma as an ordinary function does not); today's reader
+on the ports' shapes with integer getters.
+
+**Surprises.** (1) No port needs a lemma, a ghost local, a value parameter or a binder: a getter over a sequence
+and `cerastes_old_value` state everything; the owner chose lemmas and ghost code as features, not the ports. (2)
+The first cold read found four blocking items in the draft: the two-null rule copied from cerastes's own
+predicates would have leaked a null instance of a user's predicate and flipped a pin the draft said did not exist
+(`pred_loop_pair_two_nulls.c`); prelude functions with preconditions would have made every out-of-bounds twin an
+exit 3; an unbounded sequence length or a mistyped operand could reach places that assume a type's range. (3) The
+second found that erasing ghost code can change what real code means (a ghost local that shadows a variable under
+`sizeof`): the fork must make any use of a ghost name from code an error; and that the fork's unpushed upstream
+merge flips three existing `expect:` lines (question 579 keeps it out of this row). (4) A getter's facts are not
+known where a contract's well-formedness is checked, so the port's sum function is written total. (5) Two of three
+spike agents refused to write scratch files under plan mode; the session ran those spikes itself.
+
+**Deviations and limits of this planning.** The plan is 47 KB against the 40 KB budget (stated in the plan and to
+the owner at approval; the alternative, §2 as a separate file, was not taken up). The start-up reading is about 120
+KB, measured (the plan 47, the handoff 16, the record items 30, `backend.md`'s three sections 15, `spike-seq.md` and
+`syntax.md` 12), held there by leaving record 0062 items 6 to 8 and the cold reads to the briefings. No new EDG
+syntax was prototyped: the fork's approach is the probe FP of session 1, with a stop if it fails. `ports.md`'s
+VeriFast clone and the EDG fork clone were read only.
+
+**Cleanup.** This workstation only (no other machine was reached): no process of the session is left (`pgrep -c
+java` 0); no container was started; zombies 1 before and after (`sd_espeak-ng-mb` under the desktop's
+`speech-dispatcher`, not the session's); the scratch directory's spike files (2.5 MB) and the agents' three plan
+drafts under `~/.claude/plans/` deleted after their contents were saved; nothing under `build/` was written but the
+two `.vpr` files `cerastes verify --keep-vpr` wrote into the scratch directory.
+
+**Next step:** the owner's merge, then M4.5f3 session 1 from the plan's Step 0 (handoff §2 and §3).
+
 ## M4.5f5, session 4 (2026-12-09/10): Part D committed (Commit 6); the row M4.5f5 DONE in four sessions, the plan's "four, likely five" (record 0073 accepted); the full check green on the box (long tier)
 
 **Outcome.** `d71dc7db` **Commit 6, Part D** on `m4.5f5` (nothing pushed). The three consumers are tests: (T) the binary search

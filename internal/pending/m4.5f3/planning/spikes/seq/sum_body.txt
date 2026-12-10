@@ -1,0 +1,107 @@
+
+method push(n: Ref, v: Int) returns (res: Ref)
+  requires WFN(n) && A(n) && ((-2147483648) <= v) && (v <= 2147483647)
+  ensures WFN(res) && A(res) && (vals(res) == (Seq(v) ++ old(vals(n))))
+  decreases _
+
+method pop(n: Ref) returns (res: Ref, r: Int)
+  requires WFN(n) && A(n) && (|vals(n)| > 0)
+  ensures WFN(res) && A(res) && (r == old(vals(n))[0]) && (vals(res) == old(vals(n))[1..])
+  decreases
+{
+  var t: Ref
+  unfold acc(P_nodes__1(n), write)
+  r := VAL(n)
+  res := NXT(n)
+  // free(n): give up the node's cells, its token and its liveness cell
+  exhale acc(NXT(n)) && acc(DNXT(n)) && acc(VAL(n)) && acc(DVAL(n)) && acc(loc(block_of(n), (-1)).tok) && acc(LV(n), write)
+}
+
+method get_sum(n: Ref) returns (r: Int)
+  requires WFN(n) && A(n)
+  ensures A(n) && (vals(n) == old(vals(n))) && (r == seqsum(vals(n)))
+  decreases P_nodes__1(n)
+{
+  var tail: Int
+  r := 0
+  unfold acc(P_nodes__1(n), write)
+  if (n != null) {
+    tail := get_sum(NXT(n))
+    r := VAL(n) + tail
+  }
+  fold acc(P_nodes__1(n), write)
+}
+
+method sum_loop_dispose(p: Ref) returns (r: Int)
+  requires WFN(p) && A(p)
+  ensures r == seqsum(old(vals(p)))
+  decreases
+{
+  var n: Ref
+  var next: Ref
+  n := p
+  r := 0
+  while (n != null)
+    invariant WFN(n)
+    invariant A(n)
+    invariant (r + seqsum(vals(n))) == seqsum(old(vals(p)))
+    decreases P_nodes__1(n)
+  {
+    unfold acc(P_nodes__1(n), write)
+    r := r + VAL(n)
+    next := NXT(n)
+    exhale acc(NXT(n)) && acc(DNXT(n)) && acc(VAL(n)) && acc(DVAL(n)) && acc(loc(block_of(n), (-1)).tok) && acc(LV(n), write)
+    n := next
+  }
+}
+
+method client_MAIN()
+  decreases
+{
+  var s: Ref
+  var sum: Int
+  var r1: Int
+  var r2: Int
+  s := null
+  fold acc(P_nodes__1(null), write)
+  s := push(s, 10)
+  s := push(s, 20)
+  sum := get_sum(s)
+  HELP
+  assert sum == 30
+  s, r1 := pop(s)
+  assert r1 == 20
+  s, r2 := pop(s)
+  assert r2 == 10
+  assert |vals(s)| == 0
+}
+
+method idx_len()
+{
+  var s: Seq[Int]
+  var x: Int
+  s := Seq(1, 2)
+  x := s[2]
+}
+method idx_neg()
+{
+  var s: Seq[Int]
+  var x: Int
+  s := Seq(1, 2)
+  x := s[(-1)]
+}
+method slice_clamp()
+{
+  var s: Seq[Int]
+  s := Seq(1, 2)
+  assert s[..(-1)] == Seq[Int]()
+  assert s[5..] == Seq[Int]()
+  assert s[1..] == Seq(2)
+  assert (Seq(1) ++ Seq(2, 3)) == (Seq(1, 2) ++ Seq(3))
+}
+method assoc(a: Seq[Int], b: Seq[Int], c: Seq[Int])
+{
+  assert ((a ++ b) ++ c) == (a ++ (b ++ c))
+  assert |a ++ b| == (|a| + |b|)
+  assert (a ++ b)[..|a|] == a
+}

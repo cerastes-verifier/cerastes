@@ -1,0 +1,45 @@
+function seqsum(s: Seq[Int]): Int
+  decreases |s|
+{
+  (|s| == 0) ? 0 : (s[0] + seqsum(s[1..]))
+}
+function seqrev(s: Seq[Int]): Seq[Int]
+  decreases |s|
+{
+  (|s| == 0) ? Seq[Int]() : (seqrev(s[1..]) ++ Seq(s[0]))
+}
+// an inductive fact as a recursive Bool function with a postcondition (the "lemma as a pure function" idiom)
+function sum_append(a: Seq[Int], b: Seq[Int]): Bool
+  ensures result
+  ensures seqsum(a ++ b) == (seqsum(a) + seqsum(b))
+  decreases |a|
+{
+  (|a| == 0) ? (a ++ b == b) : (((a ++ b)[1..] == (a[1..] ++ b)) && sum_append(a[1..], b))
+}
+// the same without the helper equalities in the body
+function sum_append_bare(a: Seq[Int], b: Seq[Int]): Bool
+  ensures result
+  ensures seqsum(a ++ b) == (seqsum(a) + seqsum(b))
+  decreases |a|
+{
+  (|a| == 0) ? true : sum_append_bare(a[1..], b)
+}
+// a wrong statement must fail
+function sum_append_wrong(a: Seq[Int], b: Seq[Int]): Bool
+  ensures result
+  ensures seqsum(a ++ b) == (seqsum(a) + seqsum(b) + 1)
+  decreases |a|
+{
+  (|a| == 0) ? (a ++ b == b) : (((a ++ b)[1..] == (a[1..] ++ b)) && sum_append_wrong(a[1..], b))
+}
+method use(xs: Seq[Int], v: Int)
+{
+  // a prefix-form step: without the lemma this fails, with it it holds
+  assert sum_append(xs, Seq(v))
+  assert seqsum(Seq(v)) == v
+  assert seqsum(xs ++ Seq(v)) == (seqsum(xs) + v)
+}
+method use_without(xs: Seq[Int], v: Int)
+{
+  assert seqsum(xs ++ Seq(v)) == (seqsum(xs) + v)
+}
