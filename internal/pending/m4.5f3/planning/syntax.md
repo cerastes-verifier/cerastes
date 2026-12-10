@@ -58,6 +58,15 @@ has no ignorable place (not built: M8).
   `requires` may not hold". A getter's facts are not known where a contract's well-formedness is checked
   (`internal/notes/m8.md`, "fact (ii) … for a getter"). So `seq_sum` in the port is written total, with its length
   guard inside and no `requires` (spike S60 (b)).
+- `wf_probe_old.c` (run after the plan's approval): `stack_pop` with `requires(stack(s) && 0 < stack_count(s))` and
+  `ensures(… stack_count(s) == one_less(cerastes_old_value(stack_count(s))))`, `one_less` a `pure` function with
+  `requires(k > 0)`: **verified**. A bound that the function's own `requires` states about an entry value is known
+  in the well-formedness check; that is the shape of `r == cerastes_seq_at(cerastes_old_value(stack_values(s)), 0)`.
+- What follows for record 0074 item 4: an integer-valued application is usable in a contract only because its
+  type's range is known there (0062 item 8's fact (i); `sum.c`'s `(long long)INT_MIN * nodes_count(n)` rests on
+  it). A sequence parameter's implied element-range `requires` needs the same for a sequence-valued application,
+  or `seq_sum(node_values(n))` in an `ensures` fails as `wf_probe.c` does. Item 4 says so; spike S60 (a) checks it
+  in a `__wf` method.
 
 ## 5. Not run
 

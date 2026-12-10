@@ -53,7 +53,7 @@ for the unmapped Silicon error at an instance measure. Magic wands became a new 
    freeze (S9).
 5. **Review what the planner settled** (`internal/questions.md`, the last paragraph of "The planning of M4.5f3"):
    the macro names, the braces rule, no mutual recursion among lemmas, the ghost locals' types, the fork's
-   name-use rule, the total prelude, `seq_sum` written total, the plan's size (47 KB against the 40 KB budget).
+   name-use rule, the total prelude, `seq_sum` written total, the plan's size (48 KB against the 40 KB budget).
 6. **Answer the question in §8** before or at the planning of M4.6 (fail closed; it has a default).
 
 ## 3. The next session's first steps

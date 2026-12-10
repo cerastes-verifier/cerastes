@@ -23,7 +23,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 
 ## The planning of M4.5f3 (2026-12-10; a planning session, documents only): the plan approved (six sessions, likely seven); questions 570 to 579; the new rows S13 and S14; spikes and probes run; the handoff, `plan.md` and the notes cleaned to budget; M4.5f3 session 1 is next
 
-**Outcome.** `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md` (47 KB), approved by the owner in plan mode. It
+**Outcome.** `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md` (48 KB), approved by the owner in plan mode. It
 plans M4.5f3 as **six sessions, likely seven**, against the row's 1 (2); the depth rule's question was put to the
 owner before the plan was written (571), and each later growth was his choice with its cost stated (573: the C++
 class, one session; 574 and 577: lemma functions and the fork work with ghost locals, three). The parts: (1) Step 0
@@ -68,18 +68,23 @@ merge flips three existing `expect:` lines (question 579 keeps it out of this ro
 known where a contract's well-formedness is checked, so the port's sum function is written total. (5) Two of three
 spike agents refused to write scratch files under plan mode; the session ran those spikes itself.
 
-**Deviations and limits of this planning.** The plan is 47 KB against the 40 KB budget (stated in the plan and to
+**Deviations and limits of this planning.** The plan is 48 KB against the 40 KB budget (stated in the plan and to
 the owner at approval; the alternative, §2 as a separate file, was not taken up). The start-up reading is about 120
-KB, measured (the plan 47, the handoff 16, the record items 30, `backend.md`'s three sections 15, `spike-seq.md` and
+KB, measured (the plan 48, the handoff 16, the record items 30, `backend.md`'s three sections 15, `spike-seq.md` and
 `syntax.md` 12), held there by leaving record 0062 items 6 to 8 and the cold reads to the briefings. No new EDG
 syntax was prototyped: the fork's approach is the probe FP of session 1, with a stop if it fails. `ports.md`'s
-VeriFast clone and the EDG fork clone were read only.
+VeriFast clone and the EDG fork clone were read only. **The repository's plan differs from the text shown at
+approval in three places** (a follow-up commit; told to the owner): the read-at-start list (the measured 120 KB,
+with record 0062 items 6 to 8 and the cold reads moved to briefings), the size paragraph, and record item 4 with
+spike S60 (a): a sequence-valued application's element range is known in a contract's well-formedness as an
+integer's type range is today (found by the advisor's last review: without it the ports' main clauses would be
+false alarms); `stack_pop`'s shape was probed after approval and verifies (`syntax.md` §4).
 
 **Cleanup.** This workstation only (no other machine was reached): no process of the session is left (`pgrep -c
 java` 0); no container was started; zombies 1 before and after (`sd_espeak-ng-mb` under the desktop's
 `speech-dispatcher`, not the session's); the scratch directory's spike files (2.5 MB) and the agents' three plan
-drafts under `~/.claude/plans/` deleted after their contents were saved; nothing under `build/` was written but the
-two `.vpr` files `cerastes verify --keep-vpr` wrote into the scratch directory.
+drafts under `~/.claude/plans/` deleted after their contents were saved; nothing under `build/` was written
+(checked: no file there is newer than the session's start; every `--keep-vpr` file went to the scratch directory).
 
 **Next step:** the owner's merge, then M4.5f3 session 1 from the plan's Step 0 (handoff §2 and §3).
 

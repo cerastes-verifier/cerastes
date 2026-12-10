@@ -38,7 +38,7 @@ M4.5f3"; every option of every question was fail closed):
 Record **0074 (Ghost sequences and ghost code)**, or the next free number, is filed by session 1 from §2 before
 code (invariant 6); from then on the record wins over this plan.
 
-**Size:** this plan is about 47 KB against the 40 KB budget, because §2 carries the rule text of a record with
+**Size:** this plan is about 48 KB against the 40 KB budget, because §2 carries the rule text of a record with
 three subjects (question 444: "the plan carries it"); the owner approved the plan in this form, and the alternative
 that was on offer (§2 as a separate planning file) was not taken up. The start-up reading is held at the 120 KB
 target by leaving the lowering's record items and the cold reads to the briefings (§0).
@@ -153,7 +153,12 @@ is printed only for a program that uses a sequence; ghost code is new statements
 4. **Element range.** Every sequence of type `cerastes_seq(T)` holds only values of `T`: `_of` checks each
    element; the other operations keep it; a sequence parameter carries it as an implied `requires` and a sequence
    result as an implied `ensures`, proved with the body (a getter's from its predicate's cell facts). In Viper it
-   is the prelude function `sq_in(s, lo, hi)`; nothing is assumed.
+   is the prelude function `sq_in(s, lo, hi)`. Where a contract's well-formedness is checked (`__wf`), a
+   sequence-valued application carries its element range exactly as an integer-valued one carries its type's
+   range today (0062 item 8's fact (i), for `pure` functions and getters alike; a getter's written `ensures` is
+   not known there, `syntax.md` §4), on the same argument: the definition check proves it wherever the
+   application is defined. Without it `seq_sum(node_values(n))` in an `ensures` would be a false alarm. Nothing
+   else is assumed.
 5. **Rows.** `cerastes_seq_at(s, i)`: `0 <= i && i < len(s)`; `_take` and `_drop`: `0 <= n && n <= len(s)`; each
    an explicit row before the operation, at its C position, category `out-of-bounds`, with its own text. The
    prelude functions are **total** (`sq_at` yields 0 out of range; `sq_take` and `sq_drop` clamp as Viper does),
@@ -303,7 +308,7 @@ files).**
 
 | Spike | Outcome → what is built |
 |---|---|
-| (a) the total prelude with `sq_in` as the implied `requires` and `ensures` of the getter, `seq_reverse`, `seq_sum`, the range function, and in `reverse.c`'s loop | all verify, the loop within twice 4 s → items 4, 5, 11; slower or unproved → `sq_in` only on results, an element read gets a row instead of a fact, recorded; still not → stop |
+| (a) the total prelude with `sq_in` as the implied `requires` and `ensures` of the getter, `seq_reverse`, `seq_sum`, the range function, in `reverse.c`'s loop, and in a `__wf` method of the emitted shape for `r == seq_sum(node_values(n))` and `stack_values(s) == seq_reverse(<the entry value>)` with the element range as fact (i) | all verify, the loop within twice 4 s → items 4, 5, 11; slower or unproved → `sq_in` only on results, an element read gets a row instead of a fact, recorded; still not, or fact (i)'s argument does not hold for a sequence-valued getter (the il-analyst's reading of `wf_application_facts`, checked by Audit A) → stop and ask |
 | (b) `sum_full.c` whole in emitted form: the length clause in the predicate, `seq_sum` written **total** (its length guard inside, no `requires`: a getter's facts are not known in a contract's well-formedness, probed at planning, `syntax.md`'s `wf_probe.c`), its `long long` bounds under item 6, `main` with its steps | verifies → the port so; a content clause of `stack_push`, `stack_pop` or `nodes_get_sum` that no form supports → stop and ask (those clauses are what the port is for); any other clause → the port's "Left out" line with a pin |
 | (c) item 10 on R's real shape: the user's `fold nodes(m)` with `m` null, the counted row, an `ensures` without `nodes`, the end leak rows; twins: `assert false` after the entry rows, `a == b` not null, one instance held where two are named | R's shape verifies and each twin fails at a mapped row → item 10; not → the port's loop is rewritten to hold one instance, item 10 not built, the pin stays |
 | (d) items 15 to 18: a recursive lemma over sequences and one over a predicate (`unfold`, a local, the call, `fold`) as methods; a call per loop iteration; a ghost local assigned in a loop; a lemma with `ensures false` that calls itself with no decrease | the last fails termination, the rest verify → as written; the termination twin verifies → stop |

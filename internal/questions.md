@@ -2151,5 +2151,5 @@ calls itself and lemmas defined before it (mutual recursion: M8); a ghost local 
 pointer, array or qualified one); the fork makes any use of a ghost name from real code an error, `sizeof` included
 (without it a ghost local that shadows a variable changes what erased code means: the second cold read's blocking
 item 1); the port's `seq_sum` is written total, because a getter's facts are not known where a contract's
-well-formedness is checked (probed: `syntax.md` §4); the plan's size (47 KB against 40 KB) with the alternative on
+well-formedness is checked (probed: `syntax.md` §4); the plan's size (48 KB against 40 KB) with the alternative on
 offer, not taken up at the approval. **The plan was approved** by the owner on 2026-12-10.
