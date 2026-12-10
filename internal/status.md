@@ -31,8 +31,9 @@ sequences without predicates: `cerastes_seq(T)` in `<cerastes.h>` and its operat
 over membership), the explicit rows of `_at`, `_take`, `_drop`, `_of` and the length, the element range as an implied
 `requires`/`ensures` and as fact (i), the lint's rules (record 0067's token table gains `Seq`, `|`, `++`, `..`; two
 bracket shapes), 150 new tests under `tests/annotations/` and 51 Silicon fixtures under `tests/viper-smoke/memory/`.
-No existing program's Viper, map or verdict changed. Started 17:38 UTC; Commit 1 at 22:03 UTC; the close at about
-23:55 UTC (6 h 17 min). Start-up reading about 115 KB (the plan's target 120 KB). Sessions used: 1 of 6, likely 7.
+No existing program's Viper, map or verdict changed. Started 17:38 UTC (12:38 New York); Commit 1 at 22:03 UTC
+(17:03); the close at 23:55 UTC (18:55), 6 h 17 min. Start-up reading 121,618 bytes measured (the plan's target
+120 KB). Sessions used: 1 of 6, likely 7.
 
 **What you need to do** (handoff §2): fast-forward `main` to `m4.5f3`; start session 2 (`M4.5f3, session 2, from Part
 B`); push the fork when session 2 asks; answer handoff §8's two questions (both fail closed, each with a default).
@@ -56,14 +57,21 @@ weakened by hand); the tool's three gaps go to S9's notes.
 excusal on 0069 item 11's model. (2) `sq_in` written over an index made the reverse loop's termination check run past
 300 s (a matching loop with Silicon's sequence axioms). (3) The fork's series took 47 minutes to prototype and about
 an hour to build clean, so the fork lane started session 2's work (deviation D1, with the advisor). (4) 20 agent
-instances in all: most filled 300k tokens within one part.
+instances in all: most filled 300k tokens within one part. (5) The fork lane's fuzzing found an EDG abort unrelated to
+ghost code: `void f ( :: int x ) { }` under `--c23` stops on `assertion failed: decl_spec.c, line 9029 in
+report_bad_type_name`, reproduced with the pin's own `cpfe` (not tried on upstream main); not chased (cerastes is not
+blocked), no `internal/edg_bugs/` file: yours to file upstream if you want.
 
 **Deviations:** D1 the fork series built in session 1 (local only; no suites, merge or push). D2 the FP prototype on a
 scratch fork branch; `m4.5f3-edg`'s `cerastes-fe` built by a hand-configured CMake. D3 Commit R's docs check run late
-(clean). Plan text corrected by facts: `internal/notes/m8.md:414` was stale; item 20 narrowed pending Q-s1-1; the
-element types exclude `bool` and enumerations. **Expectation corrections (question 160, new tests only):** about 20,
-all listed in the test-mutator's reports 7 to 12 (front-end refusals moved to files of their own, the `_of` twins' two
-errors, callee `ensures` added, tags measured).
+(clean). D4 the record filed before S60 (b) and (d) (Part A needs only (a) and (e); the advisor). D5 eight `seq_a1_*`
+self-test cases committed in 1a retired in Commit 1 (A3 replaced them). D6 Part A's tests ran on three freezes, not
+once (each fix of an audit). D7 a full `test_run_tests.py` started by mistake and killed (no result; the later full
+run: 1,320 OK). D8 the workstation's zombies not counted at the start (one at the close, not ours). D9 an auditor's
+runs overlapped a test run by about 85 s. Plan text corrected by facts: `internal/notes/m8.md:414` was stale; item 20
+narrowed pending Q-s1-1; the element types exclude `bool` and enumerations. **Expectation corrections (question 160,
+new tests only):** 41 new tests cite question 160 in their header, each with its reason, listed in
+`internal/pending/m4.5f3/s1/expectation-corrections.md`; no older `expect:` line was touched.
 
 **Settled without you** (`internal/questions.md`, "M4.5f3 session 1", for review): the element types, the length's
 exact positions, the `typeof` excusal, lookalike types, the implied rows, the fork's registration, closing after
@@ -74,15 +82,17 @@ proofs of R, A1 and the freezes `a`, `a2`, `a4` (every existing program's Viper 
 changed); the S60 fixtures (51 passed); Part A's tests on each freeze, last on `a4` (716 passed, 0 failed, with the
 110 walker goldens) and 23 later twins alone; the lint over the whole regeneration (10,156 and 4,361 files clean), the
 lint's and the harness's self-tests; the mutation; the docs. **The full check: GREEN** on the box (`aa48ba11`,
-`CERASTES_LONG=1`, 64 jobs, 22:04 to 23:44 UTC): 23,884 tests passed, 0 failed, 12 skipped; the VIR self-test 4,361
-passed; the lint 10,174 and 4,361 files clean; the walker oracle, the token table and the docs green.
+`CERASTES_LONG=1`, 64 jobs, 22:04 to 23:44 UTC, 17:04 to 18:44 New York): 23,884 tests passed, 0 failed, 12 skipped;
+the VIR self-test 4,361 passed; the lint 10,174 and 4,361 files clean; the walker oracle, the token table and the docs
+green.
 
 **Cleanup.** The box: the container `m4.5f3-s1-check` and the bundle removed, the lane `~/cerastes-e1e2/base` left at
 `aa48ba11`, zombies 0 before and after, disk 449 GB used before and after, others' containers untouched. The
 workstation: the two audit worktrees, the six snapshot refs and the auditors' `/tmp` scratch removed;
 `build/m4.5f3/s1` from 8.2 GB to 367 MB (the fork lane's `edg-fork/` kept for session 2); no process of ours; one
 zombie, the desktop's speech service, not ours; disk 293 GB used before, 285 GB after. Kept for session 2: the
-worktrees `m4.5f3-fork` and `m4.5f3-edg`.
+worktrees `m4.5f3-fork` and `m4.5f3-edg`. This entry is 77 lines, 17 over the plan's 60: the deviations and the EDG
+abort.
 
 **Next session's first step:** `M4.5f3, session 2, from Part B` (handoff §3): Part B (sequences over predicates) and
 Part P (the ports), and the fork lane's measurement of a `cerastes::seq<T>` ghost local against the series' class

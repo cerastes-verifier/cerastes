@@ -18,7 +18,7 @@ failed). The plan: `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rul
 
 - **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`fff1fa2f`) + `105b537d` (record 0074
   filed), `20fe48ce` (Commit R), `9cf46d18` (Commit 1a), `8993299d` (the fork series' documentation), `aa48ba11`
-  (Commit 1) and the close-out commit. **Not on `main`, not pushed** (§2).
+  (Commit 1) and two close-out commits (documents only). **Not on `main`, not pushed** (§2).
 - **No wrong program that verifies is known.** Open and NOT fail closed, older than this row, about the Viper lint and
   not a C program: the plain-contract permission hole (home S9, the owner's; `internal/notes/s9.md`).
 - **EDG** pins `f0ed5525af`, unchanged. **The fork:** a new worktree of `~/Documents/compiler` at
@@ -32,9 +32,15 @@ failed). The plan: `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rul
   **vlibm** `1e6982e`, unchanged.
 - **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `aa48ba11` with its build (kept for the next full
   check); its container `m4.5f3-s1-check` is removed. The workstation keeps the worktrees `m4.5f3`, `m4.5f3-fork` and
-  `m4.5f3-edg` (all three needed by session 2) and, under `build/m4.5f3/s1/`, only `edg-fork/` (the fork lane's stock
-  build of the series' tip and its runners; the runners are also in `internal/pending/m4.5f3/s1/tools/fork/`). The
-  older rows' `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` are kept, as before.
+  `m4.5f3-edg` (all three needed by session 2). `m4.5f3-edg` is still at `fff1fa2f`, with `cerastes-fe` built by a
+  hand-configured CMake against the series (`build/override/`) and against the pin (`build/override-pin/`): **session
+  2 moves it to the branch's tip and runs `CERASTES_EDG_SRC=<the fork worktree> scripts/bootstrap.sh` there before any
+  proof against the series (F4).** Under `build/m4.5f3/s1/` only `edg-fork/` stays: `stock/` is the stock `cpfe` and
+  `cpfe-cp` built from the series' tip `142bd33bd4`; the per-commit binaries `bins/c0..c6` were deleted, so `prove.py`
+  needs them rebuilt (its runners are also in `internal/pending/m4.5f3/s1/tools/fork/`). The clone's two stale
+  prunable worktree entries (`.tmp/agent-fix252`, `.tmp/agent-pr466-fix5`) are no longer listed (their metadata was
+  pruned during the session; their directories were already gone). The older rows' `refs/tmp/e2-s4-frz4` and
+  `refs/tmp/f1-s1-freeze` are kept, as before.
 - **What session 1 left in the repository:** record 0074; the code and tests of Commits R, 1a and 1; the session's
   reports, briefings, audit reports and the state log under `internal/pending/m4.5f3/s1/`; `internal/notes/m8.md`
   (two entries); the questions settled in session 1 in `internal/questions.md` ("M4.5f3 session 1").
@@ -48,7 +54,9 @@ failed). The plan: `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rul
 3. **Push the fork when session 2 asks** (after its merge of `cerastes-ghost` into the fork's `cerastes`, before the pin
    moves in session 3): `git -C ~/Documents/compiler push cerastes-verifier cerastes`. That also pushes the box
    session's upstream merge already waiting there. Until then the new pin is fetched from `fork-local`.
-4. **Answer the questions in §8** (both fail closed; each has a default).
+4. **Remove the old worktree** (still there at session 1's close): `git -C /home/mborland/Documents/cerastes/cerastes
+   worktree remove .claude/worktrees/m4.5f5` (it holds only build products; `main` is still `fff1fa2f`).
+5. **Answer the questions in §8** (both fail closed; each has a default).
 
 ## 3. The next session's first steps
 
@@ -136,7 +144,7 @@ its list or tree; `push_all.c`), `internal/notes/m4.6.md` (strings; a string pay
 site that covers a payload beside a link leaf), `internal/notes/s12.md` (a `return` inside a loop),
 `internal/notes/s13.md` (deeper automatic folds), `internal/notes/s9.md` (the lint's open admissions),
 `internal/notes/m5.md` (M5b: the fork's upstream merge and what it changes in cerastes). From M4.5f3 session 1
-(`internal/notes/m8.md`, the two new entries; the audits' notes in `internal/pending/m4.5f3/s1/`): a call of
+(`internal/notes/m8.md`, the new entry; the audits' notes in `internal/pending/m4.5f3/s1/`): a call of
 `cerastes_forall` or `cerastes_old_value_` inside a type in code is not reported (unevaluated only; older than record
 0074); the lint does not pin a `pf_` application's guard and default (`sq_empty()` in every emitted file; S9's class);
 the length row's text names `unsigned long` where the record says `size_t` (cosmetic); `&cerastes_seq_at(…)` is
