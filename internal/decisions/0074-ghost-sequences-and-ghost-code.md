@@ -1,0 +1,327 @@
+# 0074 — Ghost sequences and ghost code (M4.5f3)
+
+- **Status:** **proposed** (filed 2026-12-10, M4.5f3 session 1, after P91, FP and S60 (a), (c) and (e), and after
+  the orchestrator's advisor checkpoint, before code: invariant 6; S60 (b) and (d) and P92 not yet run), written from
+  the plan's §2 (`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`, approved by the owner on 2026-12-10); to be
+  revised only by the decision tables of P91, S60, FP and P92 (below, "Facts and the branches taken"; S60's fixtures
+  are filed as `tests/viper-smoke/memory/s60_*.vpr`) and by the audits (A1, A, AL; F; B; P; E; G; L; M; D; X). From
+  its filing on, this record wins over the plan. Owner decisions (`internal/questions.md`, the block "The planning
+  of M4.5f3"; every option of every question was fail closed):
+  - **570:** the unmapped Silicon error at an instance measure is this row's (item 20).
+  - **571:** magic wands (a walk that keeps its list or tree, `push_all.c`) are the new flat row S14.
+  - **573:** both spellings of the sequence type, `cerastes_seq(T)` and the C++ class `cerastes::seq<T>` (item 12).
+  - **574, 577:** lemma functions and ghost locals are built, inside the attribute `cerastes::ghost`, with an EDG fork
+    series in this row (items 13 to 18); the three termination limits of record 0073 and its D5 go to M8.
+  - **575, 578:** the lint admits the type name `Seq[Int]` and one fixed prelude block of eight total functions,
+    nothing else with a bracket (items 5, 11, 19).
+  - **576:** a predicate's value parameter and VeriFast's `?x` binders are not built (a getter instead; M8).
+  - **579:** the fork series is built on today's pin `f0ed5525af`; cerastes pins the series' tip; the fork's
+    upstream merge stays M5b's.
+  - Settled by the planner, shown to the owner with the plan: the macro names `CERASTES_LEMMA` and `CERASTES_GHOST`;
+    a ghost statement only directly in a block; no mutual recursion among lemmas; a ghost local of an integer or a
+    sequence type only; the fork's name-use rule (item 14 (iv)); the total prelude; the port's `seq_sum` written total.
+- **Amends** 0062 items 2, 3 and 6 to 10 (sequence-valued `pure` functions); 0069 items 8 and 10 and 0070 items 8 and
+  9 (sequence-valued getters and entry values); 0070 items 4, 10 and 12 and 0013 item 1 (loops, measures, two
+  instances of one predicate); 0067 items 1 and 17 (the lint: `Seq`, `|`, `++`, `..` and two bracket shapes); 0038
+  item 3, 0047 items 7 and 10, 0070 item 11 (a loop that calls a lemma over an instance is a predicate loop); 0007 (an
+  EDG series that extends attribute registration, Part E). New tags `sequence` and `ghost`; no new category.
+
+## Context
+
+A list's or a buffer's content cannot be stated today: a contract names integers, a `pure` function returns an
+integer, and a predicate's value clauses compare a getter with constants. VeriFast's `reverse.c` and `sum_full.c`
+state what a stack holds as a value list, and M4.6's string contracts need what a buffer holds. This record gives
+cerastes **ghost sequences** of integers, lowered to Viper's `Seq[Int]` through a fixed prelude of total functions,
+usable wherever a `pure` function's value or an annotation expression stands, and **ghost code** that every other
+compiler ignores: ghost locals and lemma functions written inside the attribute `[[cerastes::ghost(…)]]`, which
+needs the EDG front end to parse a declaration or statement inside a registered attribute's argument and to keep
+real code from naming what it declares (a series on the organization's fork, pinned at its tip). The planning's
+spikes (`internal/pending/m4.5f3/planning/spike-seq.md`, `syntax.md`) showed that a sequence-valued getter with
+`cerastes_old_value` states both ports' contracts, that `reverse.c`'s loop verifies with no lemma, that Silicon checks
+an index but clamps a slice silently (so cerastes writes its own rows), and that the sequence surface compiles
+natively and in today's EDG while a lemma written as an ordinary function fails the native check.
+
+## Decision
+
+**Sequences (the C spelling, read in C and in C++)**
+
+1. **The type.** `cerastes_seq(T)` (`<cerastes.h>`) is the type of finite sequences of values of the integer type
+   `T` (character types included; `bool` and an enumeration are not element types: no consumer, refused with
+   `sequence`, M8). It is a pointer to a function type that returns `T` and takes a pointer to the
+   header's `struct cerastes_seq_tag_`: distinct per `T` in both languages, complete and scalar to every compiler,
+   never called. The back end reads that shape as a sequence type only when the tag is the header's own; any other
+   function-pointer type stays refused. No sequence expression is ever evaluated by a compiled program
+   (annotations are erased, `pure` functions are never called, ghost code is inside the attribute), which is why
+   `==` on it may mean equality of sequences.
+2. **The operations** (macros over functions declared and never defined, read by their shape as `cerastes_old`
+   is): `cerastes_seq_empty(T)`; `cerastes_seq_of(T, e_1, …, e_n)`, n at least 1; `cerastes_seq_len(s)`;
+   `cerastes_seq_at(s, i)`, of type `T`, never an lvalue to the reader; `cerastes_seq_concat(s, t)`,
+   `cerastes_seq_take(s, n)` (the first `n`), `cerastes_seq_drop(s, n)` (all but the first `n`); `s == t`,
+   `s != t`; `c ? s : t`. **The reader types every operand itself** (the header passes them through `...`, so
+   EDG checks none): both operands of `_concat`, both arms of `?:` and both sides of `==` are of one
+   `cerastes_seq(T)`; `i` and `n` are integers; each `e_k` is an integer converted to `T` with a `conversion`
+   row. `check.cpp` checks the element type at every sequence node. Every other operator, conversion or use of a
+   sequence is refused (tag `sequence`).
+   **The `typeof` copies** (the experiment `build/m4.5f3/s1/edg-backend-report-4.md`; record 0069 item 11's rule,
+   extended). The header gives the result type of `_take(a, n)` and `_drop(a, n)` as `__typeof__(a)`, of
+   `_concat(a, b)` as `__typeof__(1 ? (a) : (b))` and of `_at(s, i)` as a pointer to `__typeof__((s)(0))`, which keeps
+   a copy of the sequence operand as the expression of a type; `annotation_checks.cpp`'s R4a pass reports a routine
+   node in it as `spec_call_in_code` whenever that operand applies a `pure` function or a getter (measured: in every
+   annotation position, both modes, with the four routines on the specification list; `_len`, an `_of` element, an
+   index or a count, `==`, `!=` and `?:` keep no copy and are clean). **A routine node in the expression of a
+   `typeof` type is excused exactly when** that `typeof` is the cast type of the macro's own expansion, lying under
+   the arguments of a registered cerastes attribute, in one of three shapes, and the node lies in the sub-expression
+   the shape names: (a) `_take`, `_drop`: an `eok_cast` over a call of `cerastes_seq_op_` whose first operand is the
+   constant 1 or 2; the copy is the whole `typeof` expression, whose root has the position of the call's second
+   operand (implicit conversions peeled); (b) `_concat`: the same with the constant 0; the copy is a conditional of
+   three operands, and only its second and third operands are excused, each when it has the position of the call's
+   second or third operand; (c) `_at`: an `eok_indirect` over an `eok_cast` over a call of `cerastes_seq_at_`; the
+   cast's pointee, past unnamed cv-qualifier layers only, is a `typeof` of a call whose callee operand has the
+   position of the sequence operand of `cerastes_seq_at_` (its conversion to `cerastes_seq_any_` peeled), and only
+   that callee operand is excused. **The excused sub-expressions are scanned again** for these three shapes and for
+   0069 item 11's (an operand that is itself such a macro or a `cerastes_old_value` puts its own copy into a type
+   inside the outer copy), within the existing walk's budget. Nothing else is excused: a declaration's `typeof`, a
+   typedef the program names, a `decltype`, a `typeof` with a type operand or any other kind of type stops the walk
+   as in 0069 item 11. **Why it is sound:** 0069 item 11's argument, word for word: the copy is never evaluated (a
+   pointer to a function is a scalar, never variably modified), it stands only where its original stands, under an
+   annotation's argument, where the original is judged by the annotation rules as written, and the encoder never
+   reads a type's expression. Must-reject twins: an application inside a `typeof` written in code, in a type, and
+   one inside a hand-written `__typeof__` cast under an annotation whose position is not the call's operand.
+3. **Where a sequence expression may stand:** the body and contract of a `pure` function, a getter's
+   `cerastes_unfolding(P, E)`, a function's `requires` and `ensures`, a loop invariant, a `check`, a `decreases`
+   (as `cerastes_seq_len(E)`), ghost code. In a predicate's value clause only `cerastes_seq_len(g(p->m))` against
+   an integer and `==`/`!=` of sequence expressions without `_at`, `_take`, `_drop` (a clause holds no operation
+   with an obligation: 0070 item 1). In code it is refused (`spec_call_in_code`).
+4. **Element range.** Every sequence of type `cerastes_seq(T)` holds only values of `T`: `_of` checks each
+   element; the other operations keep it; a sequence parameter carries it as an implied `requires` and a sequence
+   result as an implied `ensures`, proved with the body (a getter's from its predicate's cell facts). In Viper it
+   is the prelude function `sq_in(s, lo, hi)`. Where a contract's well-formedness is checked (`__wf`), a
+   sequence-valued application carries its element range exactly as an integer-valued one carries its type's
+   range today (0062 item 8's fact (i), for `pure` functions and getters alike; a getter's written `ensures` is
+   not known there, `syntax.md` §4), on the same argument: the definition check proves it wherever the
+   application is defined (for a sequence, Silicon's own check of the function's implied `ensures`: S60 (a)).
+   Without it `seq_sum(node_values(n))` in an `ensures` would be a false alarm. Nothing else is assumed. **Where they
+   surface:** the implied `requires` is a row of each application (0062 item 7's callee value clauses), category
+   `precondition`, at the application, "the sequence passed to `f` as `s` may hold a value outside the range of
+   `T`"; the implied `ensures` is the function's `ensures sq_in(result, lo, hi)` line with 0062 item 11's native
+   row, category `postcondition`, at the function's `return`, "the sequence `f` returns may hold a value outside
+   the range of `T`". No C program can violate either (every sequence of type `cerastes_seq(T)` is built by
+   operations that keep the range, item 2 types every operand), so a failure there is a prover's miss; invariant 2's
+   must-fail tests for them are S60's twins `tests/viper-smoke/memory/s60_a_reverse_no_requires_fail.vpr`,
+   `s60_a_sum_no_requires_fail.vpr`, `s60_a_getter_range_fail.vpr`, `s60_a_range_elem_fail.vpr` and
+   `s60_a_wf_no_fact_sum_fail.vpr`, beside a must-verify C test that relies on each fact.
+5. **Rows.** `cerastes_seq_at(s, i)`: `0 <= i && i < len(s)`; `_take` and `_drop`: `0 <= n && n <= len(s)`; each
+   an explicit row before the operation, at its C position, category `out-of-bounds`, with its own text. The
+   prelude functions are **total** (`sq_at` yields 0 out of range; `sq_take` and `sq_drop` clamp as Viper does),
+   so the rows are the only check and Silicon's own never fires, as for `c_div`.
+6. **The length is the mathematical length.** `cerastes_seq_len(s)` (C type `size_t`) carries no range fact. As
+   an operand of a comparison, as a measure and as the bound of item 5's rows it is exact. In any other position
+   (arithmetic, a `return`, an argument, a conversion, an initializer) it first gets a `conversion` row, "the
+   length fits `size_t`", so that no place that assumes a type's range (0062 item 8's fact (i), the unsigned
+   operators) ever sees a value outside it. Fail closed: a bound the program does not state is a false alarm.
+7. **Sequence-valued `pure` functions** (amends 0062 items 2, 3, 6 to 10). A read `pure` function may take and
+   return sequences; record 0062's rules hold otherwise. Its measure may be `cerastes_seq_len(s)` of a sequence
+   parameter. `E` may read elements of a range parameter and build a sequence from them. The definition check
+   proves item 4's implied `ensures` and holds items 5's and 6's rows. An application's arguments may be any
+   sequence expressions the site may hold (getter applications and entry values included).
+8. **Getters and entry values** (amends 0069 items 8 and 10, 0070 items 8 and 9). A getter's value may be a
+   sequence (measure: its instance). `cerastes_old_value(g(p))` of a sequence-valued getter application stands
+   where records 0069 and 0070 let an integer one stand, and as an argument of an operation or an application.
+9. **Loops and measures** (amends 0070 items 10 and 12, 0013 item 1). A loop invariant may hold sequence
+   conjuncts beside its instances. `cerastes_seq_len(g(v))`, `g` a sequence-valued getter over an instance of the
+   invariant (a loop) or of the `requires` (a function), is a measure component where a getter application is one.
+10. **Two instances of one user predicate in a loop invariant** (amends 0070 items 4 and 10). Between `P(a)` and
+    `P(b)` of one nullable predicate the pair row becomes `a != b || a == null`, and the later instance's held
+    row counts the earlier one when they are equal (`perm(P(b)) >= 2 * write` then), at the loop's entry and back
+    edge; **no fold is inserted** (a user predicate's null instance is held and leak-checked like any other: 0070
+    item 7). At a call and in a contract the strict row stays (M8).
+11. **VIR and Viper.** `vir::Type::Kind::Seq` with its element type (`Type::operator==` compares elements);
+    `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind
+    per operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands
+    in `a` and `b` only, so every walker that recurses over the operands sees them; `_of(T, e_1, …, e_n)` is
+    `SeqCat` over `SeqOne`s; `!=` is `Not` over `SeqEq`; `c ? s : t` is `Cond`; `SeqLen` has the type `size_t`, and
+    `check.cpp` identifies its position positively: an exact position of item 6, or directly under item 6's
+    `conversion` row, else an internal error). Every site of
+    `backend.md` section 7 (T1 to T5, E1 to E4, S1 to S3) gets an explicit branch or an internal error before any
+    sequence can reach it. **The prelude**, printed once, only in a program that uses a sequence, always the same
+    text, each function total with its empty `decreases` line: `sq_empty`, `sq_one`, `sq_len`, `sq_at`, `sq_cat`,
+    `sq_take`, `sq_drop`, `sq_in`, exactly this text (S60 (a); `sq_in` quantifies over membership, not over an
+    index: the index form made a matching loop with Silicon's sequence axioms):
+
+    ```
+    function sq_empty(): Seq[Int]
+      decreases
+    {
+      Seq[Int]()
+    }
+    function sq_one(x: Int): Seq[Int]
+      decreases
+    {
+      Seq(x)
+    }
+    function sq_len(s: Seq[Int]): Int
+      decreases
+    {
+      |s|
+    }
+    function sq_at(s: Seq[Int], i: Int): Int
+      decreases
+    {
+      (((0 <= i) && (i < |s|)) ? s[i] : 0)
+    }
+    function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+      decreases
+    {
+      (s ++ t)
+    }
+    function sq_take(s: Seq[Int], n: Int): Seq[Int]
+      decreases
+    {
+      s[..n]
+    }
+    function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+      decreases
+    {
+      s[n..]
+    }
+    function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+      decreases
+    {
+      forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+    }
+    ```
+
+    Everywhere else a sequence is the type name `Seq[Int]` in a declaration and
+    applications of those eight. `pf_`, `pg_` and `hva_` functions take and return `Seq[Int]`.
+
+**The C++ spelling (question 573; C++20 mode only)**
+
+12. `<cerastes.h>` declares, under `__cplusplus >= 202002L`, the class template `cerastes::seq<T>`, its members
+    declared and never defined, every parameter and result by value: `seq()`; an `explicit` constructor from one
+    or more elements, constrained to take no sequence and no pointer; `size()`, `empty()`, `operator[](i)`,
+    `front()`, `back()`, `first(n)`, `last(n)`, `subseq(i, j)`, `operator+`, `operator==`. Meanings: `size` is
+    `_len`; `empty()` is `size() == 0`; `s[i]` is `_at`; `front()` is `s[0]`; `back()` is `s[size() - 1]`;
+    `first(n)` is `_take`; `last(n)` is `_drop(s, size() - n)` with the row `n <= size()`; `subseq(i, j)` is
+    `_take(_drop(s, i), j - i)` with the rows `0 <= i`, `i <= j`, `j <= size()`; `+` is `_concat`. It converts
+    from `cerastes_seq(T)` implicitly and to it by the member `c_seq()`, both read as the identity. **Reading:**
+    a class type is a sequence only when it is an implicit instantiation of the primary template that
+    `<cerastes.h>` declares in namespace `cerastes`, and a routine is read only when it is the instantiation of
+    the header's own member (a specialization, a member with a body, a user's own `seq`: refused, `sequence`).
+    The reader reads exactly the IL shapes P92's table lists into the same VIR as the C spelling. Items 1 to 11
+    and 15 to 17 hold with `cerastes::seq<T>` for `cerastes_seq(T)`.
+
+**Ghost code (questions 574, 577, 579)**
+
+13. **The attribute.** `[[cerastes::ghost(G)]];` stands (a) at file scope, `G` one function definition, a
+    **lemma**: the macro `CERASTES_LEMMA(G)`, which carries the `;` (a `;` left at file scope is a pedantic error
+    to a C compiler); (b) as a statement directly in a block of a function's body, where `fold` stands, loops
+    included, never as the unbraced body of an `if`, `else` or loop (another compiler would see an empty body):
+    `CERASTES_GHOST(G);`, `G` a declaration of one variable with an initializer (a **ghost local**), an
+    assignment `x = e` to a ghost local, or a call of a lemma. Both macros are nothing to another compiler. Any
+    other `G` or place is refused (by EDG under item 14, else tag `ghost`).
+14. **The fork series** (branch `cerastes-ghost` from `f0ed5525af`; small commits, each failing on its parent and
+    passing on itself, with tests in C23 and C++20 under a test attribute; no `cerastes` string in EDG; merged
+    into the fork's `cerastes` when done; documented in `internal/upstream/attribute-registration.md`). A
+    registered attribute may declare that its argument is a declaration or a statement. The front end then
+    (i) accepts as the argument **only** a simple declaration of variables, an expression, or a function
+    definition; anything else (`using`, a typedef or alias, a type definition, `static_assert`, a namespace, a
+    linkage specification, `asm`) is an error; (ii) parses it once, in the scope where the attribute stands: an
+    attribute-declaration at file or namespace scope (C23's and C++'s) and a null statement in a block, and
+    nowhere else; (iii) records what it declares as the ordinary function, variable or statement it is, marked
+    **spec-only** with the attribute's namespace and name, at the tokens' own positions (FP: the mark is a copy of
+    the registered attribute on the declared routine or variable, or on the expression statement; a ghost local's
+    declaration statement itself carries none, so every reader and item 18's sweep key on the declared entity; no IL
+    layout change); (iv) makes **any use of
+    a spec-only entity's name** outside spec-only code and registered attributes' arguments an error, in every
+    context, unevaluated and constant ones included (R7's "in name lookup"); (v) rejects it inside a template and
+    at member scope; (vi) leaves spec-only entities out of EDG's own code generators. The implementer's list
+    (kept tokens, the terminator, error recovery, redeclarations, the C23 file-scope change, the IL
+    representation): `cold-read-2.md`, should-fix 3 (a) to (j), binding.
+15. **A ghost local** has an integer type or a sequence type, no qualifier or storage class, no array type; it
+    lives to the end of its block and, by item 14 (iv), no code can name it. Its initializer and an assigned
+    value are annotation expressions with their rows at the statement's line. A ghost statement writes a ghost
+    local and nothing else. In a loop a ghost assignment is a write of that loop, like a local's. In Viper: a
+    local and an assignment.
+16. **A lemma** returns `void`, has its body in the verified file, is an ordinary named function with no other
+    declaration of its name (no overload, operator, template, member or variadic function), and takes integers,
+    pointers and sequences. Its contract is an ordinary function's, with a `decreases` when it calls itself. Its
+    body is all ghost: `if`/`else`, blocks, declarations of locals with an initializer (integers, pointers,
+    sequences; never assigned again), `CERASTES_FOLD`, `CERASTES_UNFOLD`, `CERASTES_CHECK`, plain calls of itself
+    and of lemmas defined before it, `return;`; every expression in it is read as an annotation expression.
+    Refused in it: a write to memory, a parameter or a local; a call of anything but a lemma; a loop, `goto`,
+    `switch`. **The call** in an ordinary function is `CERASTES_GHOST(f(a_1, …, a_m));` and nothing else (not in
+    a contract, an invariant or a `check`): each argument an annotation expression of the parameter's type, a
+    pointer argument a pointer variable (0069 item 4's rule). A loop that holds a lemma call whose contract holds
+    an instance is a predicate loop (0070 item 11).
+17. **A getter application in a `check` and in ghost code** (lifts `m8.md`'s entry): it may stand in a `check`,
+    a ghost initializer or assignment, a lemma's body and a lemma call's argument, over an instance held at that
+    point, with the held row at the statement's line.
+18. **Encoding, and why erasing ghost code is sound.** A lemma is a Viper method with its body, verified like a
+    function's (contract well-formedness, the leak rows at its end); its call is a method call with the
+    precondition rows at the ghost statement's line. The program another compiler builds is the program without
+    every ghost attribute. The two agree on every run because (i) no code can name a spec-only entity (item 14
+    (iv)), so no ghost declaration changes what code means, and ghost code writes only ghost locals; (ii) a lemma
+    writes no memory, returns nothing and calls only lemmas; (iii) ghost code terminates: ghost expressions are
+    total under their rows, a lemma calls only itself (with a measure, else `missing_decreases`) and earlier
+    lemmas, and no lemma's method prints `decreases _`; (iv) a lemma cannot drop or forge what it handles: its
+    `ensures` is proved from its body and the leak rows hold at its end. The back end also sweeps the IL: every
+    spec-only routine and variable (found by its declared entity, its declaration statement being unmarked) and every
+    marked expression statement is one its readers accepted, else `ghost`; Part E's interim refusal keys on the
+    same.
+
+**The lint, the map row**
+
+19. **The lint** (record 0067; questions 575 and 578). The token list gains `Seq`, `|`, `++` and `..`; the
+    bracket gate gains exactly two shapes: the type `Seq[Int]` in a declaration, and the prelude block, compared
+    with its fixed text (printed in the layout of the existing prelude functions, one clause or body per line:
+    record 0067 item 17's one-thing-per-line rule). Once compared, the block is exempt from every other rule (its
+    quantifier in `sq_in` and its empty `decreases` lines included), and the eight `sq_` names are declared only
+    by it. `sq_*` is a prelude family; `pf_`, `pg_` and `hva_` rules take `Seq[Int]`; a lemma's
+    method and call, a ghost local and its assignment are an ordinary method's, call's, local's and assignment's.
+    Every new rule is positive identification with its mutation battery; no lint change ends a session unread.
+20. **The measure's instance at a recursive call** (question 570; `internal/notes/m4.5f.md`, "An unmapped Silicon
+    error"). The `decreases` line of a method with an instance measure gains a second row for Silicon's permission
+    failure on the measured instance (P91 (c): the id `predicateinstance.no.access`, the reason
+    `insufficient.permission`, "Accessing predicate instance might fail", at the method's `decreases` line), reported as
+    `termination` at the measure's C position (the function's first line when the measure is implied): "at a
+    recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot
+    be shown to descend". The registries: `cold-read.md` note 8. The `.vpr` text does not change. **A loop's
+    `decreases` line** (the plan's §2 said a loop's too): P91 (c) could not produce the error at a loop (four loops
+    made to fail the same way each gave one mapped error: Silicon reads a loop's measure at its head with the
+    invariant held), so a row there would have no must-fail test (invariant 2). Whether the loop's line still gets
+    the row is **open for the owner** (question Q-s1-1, which narrows question 570); until it is answered, a method's
+    line only. Fail closed either way: an unmapped error at a loop's measure stays exit 3, never a verification.
+21. **Categories:** none new (`out-of-bounds`, `conversion`, `termination`, `precondition`, `postcondition` gain
+    texts). **Tags:** `sequence`, `ghost` (each with its `diagnostics.def` line and a rejected test). **Facts:** P91,
+    P92, S60, FP.
+
+## Facts and the branches taken
+
+Each probe and spike of the plan's §2 (P91, S60, FP, P92), its outcome, the branch of its decision table, and the
+item it revised. An outcome outside its table stops the session and asks the owner. The probes' files:
+`build/m4.5f3/s1/p91/` and `s60/` (kept under `internal/pending/m4.5f3/s1/` at the session's close); S60's fixtures as
+`tests/viper-smoke/memory/s60_*.vpr`.
+
+| Row | Outcome | Branch taken | Item revised |
+|---|---|---|---|
+| P91 (a) the IL of the type and the operations (`--il_display`, `--cerastes_walk`; C23 and C++20) | the type is a pointer to a routine type whose one parameter is a pointer to the incomplete structure `cerastes_seq_tag_`, declared at the header's own position; each operation is a call of one header routine: `cerastes_seq_len_`, `cerastes_seq_at_` (under a cast and an indirection), `cerastes_seq_new_` with a constant first operand (0 empty, 1 of), `cerastes_seq_op_` with a constant first operand (0 concat, 1 take, 2 drop); the constants are not folded; the operands through `...` arrive as written but for the default promotions (`char`, `bool`, `unsigned char` to `int`); the two modes differ only in the structure's spelling, `int` against `bool` for comparisons and an `eok_bool_cast` on a `?:` condition in C++ | each positively identifiable in both modes: items 1 and 2 as written, no distinguishing parameter; the specification-function list (`il_query.cpp`) and the protected names (`annotation_checks.cpp`) gain the `cerastes_seq` names (A2) | 1, 2 |
+| P91 (b) the native check (gcc 16, clang 21, C23 and C++20, `-Wall -Wextra -Wpedantic -Werror -U__CERASTES__`) | correct code silent 12 of 12, and compiles, links and runs at `-O0` and `-O2` 16 of 16; refused natively in all four: `_len` of an integer, `==` and `?:` of two element types, `a + b`, `a[0]`, `*a`, a sequence to an integer, a pointer to a sequence, `_at` of a non-sequence; accepted natively (the operands through `...`): `_concat` of two element types or with an integer, a sequence as an index or a count, a pointer as `_drop`'s count, a pointer or a sequence as an `_of` element, `cerastes_seq(int *)`, a call of a sequence | as written; `_concat`'s cast type becomes `__typeof__(1 ? (a) : (b))`, which makes a mismatched `_concat` refused natively with the IL unchanged; the other operands cannot be refused natively without an extra IL node: the reader refuses them (item 2) | 2 |
+| P91 (c) the unmapped error at an instance measure | `P3_both_swapped.c` (exit 3, both modes): `predicateinstance.no.access` with the reason `insufficient.permission` ("Accessing predicate instance might fail") at the method's `decreases PL_tree__0(p_t__0)` line, beside the mapped `termination` at the call; **the loop half was not reproduced**: four loops with an instance measure made to fail the same way each give one mapped error (termination or leak) and no unmapped one (Silicon reads a loop's measure at its head with the invariant held) | method: item 20; loop: outside the table, question Q1 (below) | 20 |
+| P91 (a2) the `typeof` copies (edg-backend, after the advisor's question; `build/m4.5f3/s1/edg-backend-report-4.md`; a temporary build with the four routines on the specification list, reverted) | `spec_call_in_code` at the operand's own position whenever a `pure` function, a getter or `cerastes_old_value(getter(p))` is the operand of `_take`, `_drop`, `_concat` (either side) or `_at` (its sequence), in a `requires`, an `ensures`, a `check`, an invariant, a `pure` body and a `pure` contract, both modes, nested forms included; clean for `_len`, an `_of` element, an index or a count, `==`, `!=`, `?:`; a fixed cast type `(cerastes_seq(int))` is clean, so the cause is the `typeof` copy, whose call has exactly the operand's position (`_concat`'s and `_at`'s copies have the header's position at their root and constants, the operand's at the operand) | item 2 gains its excusal rule (by shape and position, as 0069 item 11), built with A2 | 2 |
+| FP how the fork parses `G`, and where spec-only lives (edg-fork, session 1: 47 minutes of the 5-hour box; `build/m4.5f3/s1/edg-fork-report-1.md`, prototype on the fork branch `cerastes-ghost-fp`) | **approach 1** (the argument's tokens kept in an `a_token_cache` with a `;` and an end of source appended, queued on the scope's existing `injections` queue where the attribute stands alone, and scanned once by the ordinary `declaration()`/`statement()`) shows the three results in C23 and C++20, with a stock test attribute (`edg::r_ghost`, signature `(D)`) and with `cerastes::ghost`: a lemma definition with its own contract attributes at file scope and a ghost local in a block parse; `il_display` shows them at their tokens' own positions, marked; `sizeof` of a ghost name in code is an error ("is spec-only: its name can only be used in spec-only code"); approach 2 not built; **the mark is a copy of the registered attribute on the routine, the variable or the expression statement** (a ghost local's `stmk_decl` statement is unmarked: a reader tests the declared entity); `il_def.h` and `il_display.c` unchanged; (i) about 30 refused shapes, (ii) placement, (iv) names in every context run (overload resolution included), (v), and (vi) for the C generator built; `cp_gen_be` and IL lowering not yet; the fork's 408 `changes` cases and 7,050 of cerastes's 7,054 walker listings identical (4 differ only by the include path compiled into each binary); 26,000 token mutations, no hang, no crash from the prototype | item 14 by approach 1, no IL layout change; session 2 builds the clean series on `cerastes-ghost` | 14 |
+| S60 (a) the total prelude and the element range (`build/m4.5f3/s1/il-analyst-s60-report-1.md`; Silicon pin `6b540aa4`, cerastes's command line, load 2 to 5) | the prelude, the getter `node_values`, `seq_reverse`, `seq_sum` and `seq_of_range(a, n)` with `sq_in` as each sequence parameter's implied `requires` and each result's implied `ensures` verify (3.0 s); `reverse.c`'s loop in its real shape (`unfold stack(s)`, two instances, item 10's rows, no lemma) verifies in 6.9 to 7.1 s with the instance measure and 4.7 to 5.1 s with `sq_len(node_values(n))`; the `__wf` method of `r == seq_sum(node_values(n))` and `stack_values(s) == seq_reverse(<entry value>)` with `Seq[Int]` ghosts and fact (i) verifies (3.1 s); each of ten twins fails once at its line (a getter claiming non-negative elements, a function without its implied `requires`, an element off by one, the invariant's operands swapped, no value invariant, fact (i) left out for the application and for the entry value, a row the facts do not imply, `sq_at(s, -1) == 1`). **`sq_in` written over an index** (`forall i :: { s[i] } …`) made the loop's termination check run past 300 s (a matching loop among Silicon's `Seq_append_index1`, `Seq_contains_trigger` and the quantifier); **written over membership** (`forall x: Int :: { x in s } (x in s) ==> (lo <= x && x <= hi)`, equivalent under Silicon's sequence axioms) it gives the times above. Fact (i)'s argument (0062 item 8) holds for a sequence-valued application with one phrase changed: the element range is proved by Silicon's own check of the function's implied `ensures sq_in(result, lo, hi)` (a getter's from its predicate's cell facts) rather than by the `__wf` rows | all verify within 8 s: items 4, 5 and 11 as written, the prelude's `sq_in` over membership (its fixed text: `build/m4.5f3/s1/s60/prelude.vpr`, below in item 11); the fallback row ("`sq_in` only on results") not needed | 4, 5, 11 |
+| S60 (e) `Seq[Int]` ghosts and entry values | an `hva_` ghost function of type `Seq[Int]` in a `__wf` method, `old(<sequence getter>)` in a loop invariant (the instance unfolded in the loop and held) and `old[lh_0](<sequence getter>)` at a loop label verify (3.3 s); the twin `old[lh_0](…) == sq_empty()` fails once at the invariant's entry | accepted: items 8 and 11 | 8, 11 |
+| S60 (c) item 10 on `reverse.c`'s shape | the user's `fold nodes(m)` with `m` null, the pair row `(n != m) \|\| (n == null)` and the counted row `perm(P_nodes(m)) >= ((n == m) ? 2 * write : write)` at the entry and the back edge, no fold inserted, an `ensures` naming `stack` and not `nodes`, the end leak rows: verifies (5.5 s, load 7 to 8); twins fail once each at their row: `assert false` after the entry rows and after the back-edge rows (the rows are not vacuous), `m := n` with `n` not null at the pair row, one instance held where two are named (`n == m == null`) at the counted row | item 10 as written | 10 |
+| S60 (b) `sum_full.c` whole; S60 (d) items 15 to 18 | not run when the record was filed (S60 (b) and (d) run during session 1 beside Part A) | items 10 and 15 to 18 stand unrevised until then | — |
+| P92 the IL of `cerastes::seq<int>` | not run (before Part X, session 6) | item 12 stands unrevised | — |
+
+## Consequences
+
+- A contract, a loop invariant or a `check` can state what a list or an array holds, as a sequence of integers, and
+  a recursive `pure` function can compute over it (a reversal, a sum, a prefix); no sequence is ever evaluated by a
+  compiled program.
+- Every partial operation on a sequence is an explicit row at its C position; Silicon's own sequence checks never
+  fire, and the length of a sequence never reaches a place that assumes a type's range without a row.
+- Code verified with ghost locals and lemmas compiles unchanged with any other compiler: the attribute and its
+  macros are nothing to it, and the EDG fork makes any use of a ghost name from real code an error.
+- What is not built (§1 of the plan, "Not built") is refused at its C line, each with a pin and its home.
