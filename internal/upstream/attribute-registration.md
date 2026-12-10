@@ -127,7 +127,7 @@ has the probes); the fourth is what the series provides.
 | R4 | Arguments are C++ expressions that EDG looks up, overload-resolves and type-checks, with errors at the attribute's own line | Yes, for attributes with an expression signature (`enable_if`, `assume`) (B.3a) | **B**: any signature in the existing notation, including `(Xb)` and `(X)` |
 | R5 | Scopes and binders: parameters, `this`, the result, pre-state, quantifier variables | Parameters, `this` and lambdas: yes. Pre-state needs nothing. A binder for the result: no | **E**: signature code `R`; **H**, **I**, **J** for member functions, lambdas and substitution |
 | R6 | Dependent arguments in a template prototype, substituted ones in each instance | Yes for expression-signature attributes (B.3b) | **B**, **F** (class parameters), **J** (fails closed) |
-| R7 | Spec-only entities: type-checked, in name lookup, flagged so a back end never emits them, without storage | No marker; an attributed field still takes storage (B.4) | **Not implemented.** cerastes marks predicates and pure functions with attributes and handles them itself |
+| R7 | Spec-only entities: type-checked, in name lookup, flagged so a back end never emits them, without storage | No marker; an attributed field still takes storage (B.4) | **Partly, 5.15 (local series, not pushed):** variables, functions and expression statements written in the argument of an attribute with the signature `(D)`; fields and other declarations: not implemented. cerastes marks predicates and pure functions with attributes and handles them itself |
 | R8 | Diagnostics for a misplaced attribute or an attribute on the wrong entity | Descriptor target strings do this for built-in attributes, but in clang and GNU modes only as a warning, and some placements are dropped silently | **B**: always an error for a registered attribute; the attribute account |
 
 The first use (cerastes milestone M2) needs R1, R2, R3, R4, R5 (including the
@@ -498,6 +498,59 @@ cases that must be errors, each anchored to the note or to the defaulted-functio
 `GH-no-constant-evaluation-ok` (run-time calls, unevaluated operands, the address of the function, constexpr
 functions that are not evaluated, and the same functions without the attribute or with a flagless attribute).
 
+### 5.15 S1 to S6: spec-only code, the signature code `D` (branch `cerastes-ghost`, from `f0ed5525af`; local, not pushed)
+
+What it does. A registered attribute whose signature is `"(D)"` has as its argument *spec-only code*: a declaration of
+variables, an expression or a function definition, written between the parentheses and not part of the program that is
+compiled (the feature macro is `EDG_SPEC_ONLY_ATTRIBUTES`, the test attribute `edg::r_ghost`). A program that embeds
+the front end uses it for code that exists for a tool and that another compiler must never see (a verifier's ghost
+variables and lemmas, written inside `[[tool::ghost(...)]]` and macros that are empty for another compiler):
+
+    [[edg::r_ghost(void lemma(int n) { })]];      // a function definition, at file or namespace scope
+    void f(int x) {
+      [[edg::r_ghost(int g = x + 1)]];            // a variable, a null statement in a block
+      [[edg::r_ghost(g = g + 1)]];                // an expression
+      [[edg::r_ghost(lemma(g))]];
+    }
+
+The mechanism (approach 1 of the probe, the argument's tokens kept): while the attribute is scanned its tokens up to the
+closing parenthesis are kept in a persistent token cache (real tokens, with their own positions), a `;` and an
+end-of-source token are appended (as `scan_top_level_generated_code` does), and the attribute is listed as pending
+(`scan_attr_spec_only_arg`). Where the attribute stands alone (an attribute-declaration at file or namespace scope, in C23
+as well as in C++, and a null statement directly in a block) the cache is queued on the scope's `injections`, the list
+that reflection's `queue_injection` uses, whose loops rescan it and call `declaration()` or `statement()`: the code
+is parsed by the ordinary parsers, once, in the scope where the attribute stands, never in lookahead. What it declares is
+the ordinary function, variable or expression statement, at the positions of its own tokens, marked by a copy of the
+attribute (a ghost local's declaration statement and its initializing `stmk_init` carry none: a reader finds the
+variable). Anywhere else the attribute does not apply (the error that it does not apply here, or one that names the
+cause: a template, the body of an `if` or a loop, two such attributes on one declaration, code that starts with an
+attribute). No IL layout, enumeration or `il_display` change.
+
+| Letter | SHA | Subject |
+|---|---|---|
+| S1 | `15af2b5ec6` | The signature code `D`: the tokens are kept, the attribute does not apply anywhere yet |
+| S2 | `3510e8a8c8` | Scanned at file and namespace scope: one function definition or one variable, nothing else |
+| S3 | `70d2d27ea0` | Scanned in a block: one expression or one variable, nothing else (counted at the scan depth) |
+| S4 | `d9496832c3` | The name of a spec-only entity can only be used in spec-only code and in registered attributes' arguments |
+| S5 | `6870aec6d5` | No unreferenced or jump-over-initialization diagnostics for spec-only variables |
+| S6 | `142bd33bd4` | Left out of IL lowering and of both generating back ends; no class type that is not trivial |
+
+Why each piece. The shape checks are positive (accept exactly a function definition or a variable; a type definition in
+the specifiers, a second declarator, a structured binding, a label, a statement that is not an expression are errors).
+The name check is where the front end builds the expression (the primary expression and the six node builders of
+`il.c`), so that no context (`sizeof`, `decltype`, an array bound, a `case` label, a default argument, a lambda capture,
+overload resolution, argument-dependent lookup, the instance of a template) can reach a name without it. The arguments of
+registered attributes count as spec-only code, so a contract can name a ghost variable. IL lowering does not lower a
+spec-only statement (otherwise it would build code for the names in it, and for the constructor and destructor of its
+variable), `cp_gen_be` follows the source sequence list and so generates spec-only things to a discarded temporary file
+(its position in the list and its checks stay the same), and a class type with a constructor or a destructor is
+refused (the front end would call them where the scope ends, in code that is not spec-only).
+
+Tests (C++20 and C23 each; none of the recordings, `.rto`, exist yet: `edgy -W` records them at the tip): `GH-spec-only-signature`,
+`-file`, `-file-ok`, `-block`, `-block-ok`, `-names`, `-names-ok`, `-quiet`, `-quiet-ordinary`, `-gen` (type `rp`: the
+program that is generated returns zero only without the spec-only code), `-class-type` and `-class-type-ok`; every error
+case is anchored to its line and to the count of errors.
+
 ## 6. What an embedding program writes and what it gets
 
 A program registers its namespace before calling `edg_main` (example from the
@@ -623,8 +676,9 @@ or documented; none is silent unless it says so.
 11. **Modules.** Importing a module re-creates only `deprecated` attributes (the
     MSVC IFC reader, `ifc_modules_read.c`), so registered attributes on imported
     entities vanish. Not changed by the series.
-12. **Not provided:** spec-only declarations (R7); printing registered attributes
-    from `cp_gen_be` (it skips them); a separate IL version bump; per-descriptor
+12. **Not provided:** printing registered attributes
+    from `cp_gen_be` (it skips them); spec-only declarations that are not variables or function definitions (R7: the
+    series of 5.15 provides variables, functions and expression statements); a separate IL version bump; per-descriptor
     merge policies beyond accumulate and must-match; a hook macro or
     `--attribute_namespace=` option for registration (the series uses a function the
     embedding program calls). Registered attributes of corresponding entities in
