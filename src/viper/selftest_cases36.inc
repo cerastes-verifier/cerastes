@@ -2636,7 +2636,7 @@ void define_member_struct_array_cases()
     rc("e1e2c2_rej_member_by_value_parameter_beyond_the_limit", "array elements passed by value",
        [=](Kit& k)
        {
-           // void f(struct W w) {}  with struct W { struct P v[4]; }: 8 leaves of array elements, one past the limit of 7 (M4.5f3)
+           // void f(struct W w) {}  with struct W { struct P v[4]; }: 8 leaves of array elements, one past the limit of 7 (array values: M8)
            StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
            StructType* W {k.strukt("W", {{"v", k.prog.array_of(k.st(P), 4U)}})};
            Function* f {k.fn("f", k.vd, {{"w", k.st(W)}})};

@@ -70,7 +70,7 @@ void define_part_e_pointer_to_array_rejections()
 void define_part_e_value_rejections()
 {
     // record 0064 item 12 (Part E, slice 4a): a structure value of depth 2 or more is the tuple of vir::value_cells and is accepted up to 7 cells reached through an index step (struct U { int
-    // m[2][3]; int n; } is 6); what stays refused: a value past the limit (M4.5f3), a row of a matrix member of a value (question 364), an array member read as a value, and the positions
+    // m[2][3]; int n; } is 6); what stays refused: a value past the limit (array values: M8), a row of a matrix member of a value (question 364), an array member read as a value, and the positions
     // 0044 item 2 never allowed.  The types: a matrix member (6 cells, and 8 past the limit), a member array of structures whose element has an array member (6, and 10 past it).
     auto matrix_struct = [](Kit& k)
     {

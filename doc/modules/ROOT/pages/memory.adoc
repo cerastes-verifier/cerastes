@@ -2725,10 +2725,10 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   one of `cerastes_owns_block(n)` (`+n->next->value+`): `permission` at the read, and, for
   a read in an `ensures`, a `postcondition` at the `return`;
 * a loop that walks a list and keeps it (`leak` at the end of an iteration: it needs a
-  list segment, planned with M4.5f3);
+  magic wand, planned with S14);
 * a loop whose body writes into the node it keeps for the next iteration
   (`termination`: the verifier's termination check does not keep the list's length
-  across that write; a body that only reads it verifies; planned with M4.5f3);
+  across that write; a body that only reads it verifies; a listed limit, M8);
 * an ordinary loop, one whose invariant holds no list, that reads the first node of a
   structure (`+s->head+`) that the function holds otherwise than by a
   `cerastes_owns_block` of its `requires` (a structure it allocated itself), or of a
@@ -2739,7 +2739,7 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
 * a recursive call on a subtree that the function wrote and folded back, or that a call
   borrowed and handed back before it (`+tree_peek(t->left); tree_walk(t->left);+`):
   `termination` at the call (the verifier keeps the fact that a subtree is smaller only
-  until the subtree changes hands; planned with M4.5f3); and a call back into the
+  until the subtree changes hands; a listed limit, M8); and a call back into the
   recursion from a loop over the nodes of a function's list (`items_dispose` walking its
   items in a loop and calling `folder_dispose(i->sub)` for each): `termination` at the
   call (the fact reaches only the first node; write the walk as recursion, one function

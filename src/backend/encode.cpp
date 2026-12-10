@@ -632,11 +632,11 @@ private:
         }
         else if (r.ok && vir_value_over_limit(r.t))
         {
-            // decision 0063 item 13 (question 295): a structure value is its array members' elements one by one, and past kMaxValueArrayElements of them it is M4.5f3's (array values)
+            // decision 0063 item 13 (question 295): a structure value is its array members' elements one by one, and past kMaxValueArrayElements of them it is M8's (array values)
             r.ok = false;
             r.diag = Diag::unsupported_type;
             r.name += " (more than " + std::to_string(kMaxValueArrayElements) +
-                      " array elements passed by value: array values, M4.5f3, decision 0063 item 13)";
+                      " array elements passed by value: array values: M8, decision 0063 item 13)";
         }
         return r;
     }
@@ -1732,7 +1732,7 @@ private:
                     // question 364 (record 0064 item 12): a cell of a matrix member of a structure value; the value view gives its cells, not a place
                     reject(
                         Diag::unsupported_annotation, e->position,
-                        "a cell of a matrix member of a structure passed or returned by value in a contract (`v.m[i][j]` of a by-value parameter, `r.m[i][j]` of the result: M4.5f3, decision 0064 item 12): "
+                        "a cell of a matrix member of a structure passed or returned by value in a contract (`v.m[i][j]` of a by-value parameter, `r.m[i][j]` of the result: array values: M8, decision 0064 item 12): "
                         "state the property on the caller's object, or check it in the body");
                     return nullptr;
                 }
@@ -1741,7 +1741,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_annotation, e->position,
-                        "an element of an array member of structures of a structure passed or returned by value in a contract (`t.v[i].x` of a by-value parameter or of the result: M4.5f3): "
+                        "an element of an array member of structures of a structure passed or returned by value in a contract (`t.v[i].x` of a by-value parameter or of the result: array values: M8): "
                         "state the property on the caller's object, or check it in the body");
                     return nullptr;
                 }
@@ -2365,7 +2365,7 @@ private:
                 // question 364 (record 0064 item 12): a cell of a matrix member of a structure value (`f().m[i][j]`, in code and in a `check`)
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "a cell of a matrix member of a structure value (a call's result or a temporary: `f().m[i][j]`): a value has no object to read the cell from (not built, M4.5f3, decision 0064 item 12)");
+                    "a cell of a matrix member of a structure value (a call's result or a temporary: `f().m[i][j]`): a value has no object to read the cell from (not built, array values: M8, decision 0064 item 12)");
                 return false;
             }
             base_expr = place_address(mn);
@@ -9552,7 +9552,7 @@ private:
             return fail(
                 params == 0U
                     ? "it has no parameter (a read predicate has exactly one pointer parameter: M8)"
-                    : "it has several parameters (a value parameter or a second pointer: M4.5f3, question 548)");
+                    : "it has several parameters (a value parameter or a second pointer: M8, questions 548 and 576)");
         }
         std::vector<a_variable_ptr> pvars;
         if (a_scope_ptr bs {body_scope(r)})
@@ -9587,7 +9587,7 @@ private:
         }
         if (!pt.t.is_ptr() || pt.t.pointee == nullptr)
         {
-            return fail("its parameter is not a pointer (a value parameter: M4.5f3, question 548)");
+            return fail("its parameter is not a pointer (a value parameter: M8, questions 548 and 576)");
         }
         const vir::Type& pointee {*pt.t.pointee};
         if (pointee_qualified(first->type))
@@ -10429,7 +10429,7 @@ private:
         }
         if (ops.size() != 2U)
         {
-            return refuse("with other than one argument (a value parameter or a second pointer: M4.5f3)");
+            return refuse("with other than one argument (a value parameter or a second pointer: M8, question 576)");
         }
         if (cx_.old_depth > 0)
         {
@@ -23590,7 +23590,7 @@ private:
     }
 
     // Decision 0063 item 13 (question 295): a structure VALUE (an argument or a result read from an object, a literal's value) is the tuple of its array
-    // members' elements one by one, and past kMaxValueArrayElements elements it is M4.5f3's (array values).  The signature already refuses such a parameter and result; this is the
+    // members' elements one by one, and past kMaxValueArrayElements elements it is M8's (array values).  The signature already refuses such a parameter and result; this is the
     // same limit where a value is built.  A copy (`copy_struct`) is no value and has no limit.  True when reported.
     bool reject_array_value(const vir::Type& st, const a_source_position& at)
     {
@@ -23605,7 +23605,7 @@ private:
         }
         reject(Diag::unsupported_type, at,
                "a structure with more than " + std::to_string(kMaxValueArrayElements) +
-                   " array elements passed, returned or built by value (array values: M4.5f3, decision 0063 item 13)");
+                   " array elements passed, returned or built by value (array values: M8, decision 0063 item 13)");
         return true;
     }
 
@@ -27531,7 +27531,7 @@ private:
         const auto ops {operands_of(peel_value(arg))};
         if (ops.size() != 2U)
         {
-            refuse("with other than one argument (a value parameter or a second pointer: M4.5f3)");
+            refuse("with other than one argument (a value parameter or a second pointer: M8, question 576)");
             return;
         }
         an_expr_node_ptr av {peel_place(ops[1U])};
@@ -29537,7 +29537,7 @@ private:
         // elements (question 295's limit is for a value).
         const std::vector<vir::StructLeaf> leaves {vir::struct_object_leaves(*src->type.pointee->struct_type)};
         // An array member of structures (decision 0064 item 12) is copied by leaf stores, one per leaf of every element (no `copy_arr_<E>` exists for it), read into
-        // temporaries with the other cells; past kMaxValueArrayElements such leaves it is M4.5f3's.
+        // temporaries with the other cells; past kMaxValueArrayElements such leaves it is M8's (array values).
         struct AggCell
         {
             size_t member {0U};
@@ -29563,7 +29563,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_type, at,
-                        "a whole-structure copy of a structure whose array members of aggregates hold more cells than this version enumerates (array values: M4.5f3, decision 0064 item 12)");
+                        "a whole-structure copy of a structure whose array members of aggregates hold more cells than this version enumerates (array values: M8, decision 0064 item 12)");
                     return;
                 }
                 for (ValueCell& vc : cells)
@@ -29601,7 +29601,7 @@ private:
             reject(Diag::unsupported_type, at,
                    "a whole-structure copy of a structure whose array members of structures hold more than " +
                        std::to_string(kMaxValueArrayElements) +
-                       " leaves (array values: M4.5f3, decision 0064 item 12; copy the elements one by one)");
+                       " leaves (array values: M8, decision 0064 item 12; copy the elements one by one)");
             return;
         }
         auto agg_address = [&](const Expr* place, const AggCell& ac) -> const Expr*

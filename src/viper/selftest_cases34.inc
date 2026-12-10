@@ -1412,7 +1412,7 @@ void define_member_arrays()
     rc("marr_rej_by_value_param", "array elements passed by value",
        [=](Kit& k)
        {
-           // struct B { int a[N + 1]; }; void f(struct B s) {}  (questions 295 and 309: array values past kMaxByValueArrayElements elements are M4.5f3)
+           // struct B { int a[N + 1]; }; void f(struct B s) {}  (questions 295 and 309: array values past kMaxByValueArrayElements elements are M8)
            StructType* S {k.strukt("B", {{"a", k.prog.array_of(k.i32, kMaxByValueArrayElements + 1U)}})};
            Function* f {k.fn("f", k.vd, {{"s", k.st(S)}})};
            f->body = k.blk({});

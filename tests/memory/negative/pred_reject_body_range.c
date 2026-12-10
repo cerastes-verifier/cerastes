@@ -1,7 +1,7 @@
 // expect: rejected cerastes-predicate @ L8
 // mode: c23, c++20
 // twin: tests/memory/pred_create_dispose.c
-// Pins: 0069 item 1 (home M8: ranges in a body; M4.5f3's record may take one if M4.6's strings need it): tag `predicate` at the predicate, once
+// Pins: 0069 item 1 (home M8: ranges in a body; M4.6's planning may take one for strings): tag `predicate` at the predicate, once
 // Pre-registered from record 0069 item 1, before any run; a range atom in a body
 #include <cerastes.h>
 

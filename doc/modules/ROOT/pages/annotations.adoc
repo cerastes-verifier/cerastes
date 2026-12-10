@@ -1071,7 +1071,7 @@ it is planned:
 * a predicate whose body is more than `cerastes_owns_block(p)`, the null test `p == NULL || (...)`, one
   instance of a predicate over a link (xref:memory.adoc#predicates[a list]) and comparisons of a
   getter's value over that link with constants (xref:error-messages.adoc#_fold[`fold`]): a value
-  parameter or a second parameter (M4.5f3); any other condition or value, a second instance, a read of
+  parameter or a second parameter (M8); any other condition or value, a second instance, a read of
   memory, or `owns`, `reads`, `live` and ranges (later);
 * in a loop: an instance in the invariant of a `do ... while`, a getter's call in an invariant that is
   not over an instance written before it in the same invariant, a getter's call inside the arithmetic of

@@ -1513,7 +1513,7 @@ private:
         {
             err(f.loc,
                 who +
-                    " does not have exactly one parameter (record 0069 item 1: a value parameter or a second pointer parameter is M4.5f3, no parameter at all is M8)");
+                    " does not have exactly one parameter (record 0069 item 1: a value parameter or a second pointer parameter is M8, question 576, no parameter at all is M8)");
             return;
         }
         const Param& p {f.params[0U]};
@@ -2610,7 +2610,7 @@ private:
                 err(f.loc,
                     "the return type of '" + f.c_name + "' is a struct with more than " +
                         std::to_string(kMaxByValueArrayElements) +
-                        " array elements passed by value (decision 0063 item 13, question 309: array values are M4.5f3)");
+                        " array elements passed by value (decision 0063 item 13, question 309: array values: M8)");
             }
         }
         else if (!(f.ret.is_void() || value_type(f.ret)))
@@ -2650,7 +2650,7 @@ private:
                     err(f.params[k].loc,
                         "parameter " + std::to_string(k + 1U) + " of '" + f.c_name + "' is a struct with more than " +
                             std::to_string(kMaxByValueArrayElements) +
-                            " array elements passed by value (decision 0063 item 13, question 309: array values are M4.5f3)");
+                            " array elements passed by value (decision 0063 item 13, question 309: array values: M8)");
                 }
                 else if (!f.param_var(static_cast<int>(k))->address_taken)
                 {
@@ -6759,7 +6759,7 @@ private:
         {
             err(e.loc, "a struct value of " + e.type.str() + ", which holds more than " +
                            std::to_string(kMaxByValueArrayElements) +
-                           " array elements (decision 0063 item 13, question 309: array values are M4.5f3)");
+                           " array elements (decision 0063 item 13, question 309: array values: M8)");
             return;
         }
         if (struct_pos_.count(&e) == 0U)
@@ -6886,11 +6886,11 @@ private:
         const Type& el {*st.members[static_cast<size_t>(e.index)].type.element};
         if (el.is_array())
         {
-            // question 364 (decision 0064 item 12): a row of a matrix member of a structure VALUE is not a value (array values are M4.5f3); `v.m[i][j]` of a by-value parameter or a result is refused
+            // question 364 (decision 0064 item 12): a row of a matrix member of a structure VALUE is not a value (array values: M8); `v.m[i][j]` of a by-value parameter or a result is refused
             err(e.loc,
                 "an element of the matrix member '" + st.members[static_cast<size_t>(e.index)].name + "' of " +
                     st.c_name +
-                    " is a row, and an array is never a value: a cell of a matrix member of a structure value is not read (decision 0064 item 12, question 364: array values are M4.5f3)");
+                    " is a row, and an array is never a value: a cell of a matrix member of a structure value is not read (decision 0064 item 12, question 364: array values: M8)");
             return;
         }
         if (e.type != el)
@@ -6916,7 +6916,7 @@ private:
         {
             err(e.loc, "an aggregate of " + e.type.str() + ", which holds more than " +
                            std::to_string(kMaxByValueArrayElements) +
-                           " array elements (decision 0063 item 13, question 309: array values are M4.5f3)");
+                           " array elements (decision 0063 item 13, question 309: array values: M8)");
             return;
         }
         const std::vector<StructLeaf> leaves {struct_value_leaves(*e.type.struct_type)};
@@ -7079,7 +7079,7 @@ private:
                struct_has_array(*t.pointee->struct_type);
     }
     // The number of array elements a struct VALUE of this type holds (decision 0063 item 13: the width of the value view's tuple beyond its other leaves): the cells reached through an index
-    // step.  A value of more than kMaxByValueArrayElements (vir.h) is M4.5f3's (questions 295, 309).  Decision 0064 item 12 (Part E): one definition, vir::value_index_cells, over the leaf paths.
+    // step.  A value of more than kMaxByValueArrayElements (vir.h) is M8 (array values; questions 295, 309).  Decision 0064 item 12 (Part E): one definition, vir::value_index_cells, over the leaf paths.
     static unsigned long long value_array_elems(const StructType& st)
     {
         return value_index_cells(Type::structure(&st));

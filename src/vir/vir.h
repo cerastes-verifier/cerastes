@@ -344,7 +344,7 @@ unsigned type_index_depth(const Type& t);
 unsigned long long value_index_cells(const Type& t);
 // The number of cells that a WHOLE-STRUCTURE COPY writes one by one ("for a whole-structure copy between two objects"): the cells reached through an index step that is followed by another
 // step, i.e. the cells inside a member array of structures or arrays, at any depth below it.  An array member of scalars standing directly in the structure, or in a by-value structure member,
-// is copied by `copy_arr_<t>` and does not count.  More than kMaxByValueArrayElements is rejected (M4.5f3).
+// is copied by `copy_arr_<t>` and does not count.  More than kMaxByValueArrayElements is rejected (array values: M8).
 unsigned long long copied_index_cells(const Type& t);
 // The most array elements a struct VALUE may hold when it is passed or returned by value (decision 0063 item 13, question 309): every element is a Viper formal or result and a write of the
 // entry copy, and Silicon's time grows steeply with the count (the worst shape, a structure in and out by value with a caller that fills and stores it: 6 elements 19 s, 7 elements 25 s, 8

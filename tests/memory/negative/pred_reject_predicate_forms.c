@@ -10,7 +10,7 @@
 // expect: rejected cerastes-unsupported_attribute @ L108
 // mode: c23, c++20
 // twin: tests/memory/pred_create_dispose.c
-// Pins: 0069 item 1 (homes as the encoder's texts name them: no body M8 [M6's manifest], variadic M8, a value parameter M4.5f3 [question 548], a `const` pointee M8 [a fraction of an instance], a pointer to a pointer M8, a block through an offset M8, another body M8, no parameter M8, weak M8); audit A should-fix 2 (`judge_predicate`); the array, pointer-member, structure-member and `owning`-member forms are pred_reject_*_member_block.c, the value clause, condition and recursion are pred_reject_body_*.c
+// Pins: 0069 item 1 (homes as the encoder's texts name them: no body M8 [M6's manifest], variadic M8, a value parameter M8 [question 548, question 576], a `const` pointee M8 [a fraction of an instance], a pointer to a pointer M8, a block through an offset M8, another body M8, no parameter M8, weak M8); audit A should-fix 2 (`judge_predicate`); the array, pointer-member, structure-member and `owning`-member forms are pred_reject_*_member_block.c, the value clause, condition and recursion are pred_reject_body_*.c
 // Pre-registered from record 0069 item 1 and audit A should-fix 2, before any run; item 1's refusals of a read predicate's declaration, one per predicate (invariant 2): a predicate with no body, variadic, a value (non-pointer) parameter, a `const` pointee, a pointer to a pointer, a block atom reached through an offset, a body that is not `return cerastes_owns_block(p);`, no parameter: tag `predicate` at the predicate, once each (UNSURE: the weak predicate draws a second refusal, `unsupported_attribute`, at the same line, so it is expected twice there)
 #include <cerastes.h>
 #include <stdlib.h>
