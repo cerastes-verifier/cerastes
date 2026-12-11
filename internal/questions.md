@@ -2256,9 +2256,11 @@ the session's end, so no question went to the advisor first):
   and is empty for another compiler, so `__COUNTER__` or a `_Pragma("push_macro")` in an annotation changes the
   program cerastes reads and not the one compiled (the `check` form since M2; Part G's ghost macro one more route).
   *The owner:* refuse `__COUNTER__` and `_Pragma` in the program's own files now (record 0074 item 18, "The
-  preprocessor channel"), rather than a fork rule or a later row. Built over three rounds (Audits G2 and G3 each found
-  a further route: a `-D` macro, a system header by an absolute path, pasting through a pinned glibc macro, then a
-  pasted macro name), closed by a fixpoint over the identifiers the preprocessor can form.
+  preprocessor channel"), rather than a fork rule or a later row. Built over six rounds: Audits G2 to G6 each found one
+  more route (a `-D` macro, a system header by an absolute path, pasting through glibc macros, a pasted macro name, an
+  invalid paste that EDG re-lexes, a `## __VA_OPT__` paste re-lexing a raw string, an empty paste operand re-lexing a
+  character literal), each closed by a fail-closed change; the sixth round's change (Audit G6's F1) and the lint's and
+  harness's last changes were re-read after Commit 5 (Audit G7). What is still open is record 0074 item 18's "Open".
 - **Q-s3-8. After a fifth route** (Audit G5: a `## __VA_OPT__` paste that re-lexes a C++ raw string, with no #1665
   from EDG; every round had found one more route through the token scan). *The owner:* one more round, then Commit 5;
   what a later re-read finds is recorded open and unsound (the class is on `main` for every annotation macro since M2,
@@ -2275,7 +2277,11 @@ Settled by the orchestrator without the owner, for review (each in the status en
 - **Q-s3-6. Narrowings, fail closed, home M8:** a ghost local of `bool` or an enumeration type (item 15 says "an
   integer type"); `decreases` naming a ghost local; a ghost local inside `cerastes_forall`; ghost code in the
   selected branch of `if constexpr`. None has a consumer.
-- **Q-s3-7. The preprocessor rule's widenings beyond the owner's wording** (all fail closed): pasting, the names of
-  tainted macros of any origin, skipped groups, unterminated literals read both ways, a leading BOM; two tags
-  (`preprocessor_state_change`, `preprocessor_scan_incomplete`); the harness's `// verify-options:` accepts `-D`; a
-  stdin source, already refused, also gets the scan's tag (a harness self-test's expected list).
+- **Q-s3-7. The preprocessor rule's widenings beyond the owner's wording** (all fail closed): pasting (a fixpoint over
+  the identifiers the preprocessor can form, numbers the front end makes included), the names of tainted macros of any
+  origin, skipped groups, unterminated literals read both ways, a leading BOM; EDG's invalid-paste diagnostic #1665 an
+  error in `cerastes verify`; identifier runs inside pp-numbers, raw string literals and character literals read as
+  identifiers; a `##` onto `__VA_OPT__`, `__VA_ARGS__` or a named variadic parameter refused (the GNU `, ## __VA_ARGS__`
+  kept); two tags (`preprocessor_state_change`, `preprocessor_scan_incomplete`); the harness's `// verify-options:`
+  accepts `-D`, function-like macros included; a stdin source, already refused, also gets the scan's tag (a harness
+  self-test's expected list).

@@ -8,11 +8,13 @@ settled question) and in git. A session adds nothing here but its own state, ste
 **M4.5f3 (Lemmas and ghost sequences), session 3 of six (likely seven), is done:** Commit 4 (Part E: EDG pinned at the
 ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered, all ghost code refused) and Commit 5 (Part G: ghost locals
 and ghost assignments, a getter call in a `check` and in ghost code, record 0074 items 13, 15, 17 and 18's sweep both
-ways) are cut, each audited (on Opus, by the owner's choice). **Audit G found that every annotation macro,
+ways) are cut and audited (on Opus, by the owner's choice; the last fix round and the lint's last fix re-read after
+Commit 5, Audit G7). **Audit G found that every annotation macro,
 `CERASTES_CHECK` included since M2, let `__COUNTER__` or `_Pragma("push_macro")` in an annotation change the program
 cerastes reads and not the one gcc and clang build (a wrong program verified).** With the owner's answers (Q-s3-4,
 Q-s3-8) Commit 5 refuses both in the program's own files; five re-reads (G2 to G6) each found one more route, each
-closed; the precise rule is the fork's (M5b). **The full check: running on the box at the time of writing (started 19:44 UTC); its result is in the status entry.** The plan:
+closed by a fail-closed change (the class is not provably closed: record 0074 item 18, "Open"); the precise rule is
+the fork's (M5b). **The full check: running on the box at the time of writing (started 19:44 UTC); its result is in the status entry.** The plan:
 `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text: `internal/decisions/0074-ghost-sequences-and-
 ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this session).
 
@@ -38,7 +40,9 @@ ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this ses
 
 1. **Merge session 3:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (a
    fast-forward), then push `main` when you want it on GitHub. **Watch the three `every` CI profiles** (`macos-27`,
-   `ubuntu-26.04`, `windows-wsl2`): their first run against the new EDG pin `f6ef17b29e`.
+   `ubuntu-26.04`, `windows-wsl2`): their first run against the new EDG pin `f6ef17b29e`, and the first of Commit 5's
+   preprocessor rule on Apple's headers: the rule reads each platform's system macros, and its proof that it refuses no
+   existing program covers glibc and libc++ 21 only (a macOS over-refusal would fail closed, as a red test).
 2. **Start M4.5f3, session 4:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
    --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 4, from Part L`.
 3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 3", Q-s3-5 to Q-s3-7) and the

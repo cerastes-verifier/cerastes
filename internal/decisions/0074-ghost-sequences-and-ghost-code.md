@@ -24,7 +24,9 @@
   9 (sequence-valued getters and entry values); 0070 items 4, 10 and 12 and 0013 item 1 (loops, measures, two
   instances of one predicate); 0067 items 1 and 17 (the lint: `Seq`, `|`, `++`, `..` and two bracket shapes); 0038
   item 3, 0047 items 7 and 10, 0070 item 11 (a loop that calls a lemma over an instance is a predicate loop); 0007 (an
-  EDG series that extends attribute registration, Part E). New tags `sequence` and `ghost`; no new category.
+  EDG series that extends attribute registration, Part E); 0008 item 2 (every annotation macro's argument: item 18, "The
+  preprocessor channel", session 3). New tags `sequence`, `ghost`, `preprocessor_state_change` and
+  `preprocessor_scan_incomplete`; no new category.
 
 ## Context
 
@@ -500,7 +502,9 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     Silicon report the error at a loop's line and checks the map. Fail closed either way: an unmapped error stays exit 3,
     never a verification.
 21. **Categories:** none new (`out-of-bounds`, `conversion`, `termination`, `precondition`, `postcondition` gain
-    texts). **Tags:** `sequence`, `ghost` (each with its `diagnostics.def` line and a rejected test). **Facts:** P91,
+    texts). **Tags:** `sequence`, `ghost`, `preprocessor_state_change` (each with its `diagnostics.def` line and a
+    rejected test) and `preprocessor_scan_incomplete` (reached only by a source read from standard input or an include
+    chain deeper than 256: the harness's list of tags without a test file, with its self-test). **Facts:** P91,
     P92, S60, FP.
 
 ## Facts and the branches taken

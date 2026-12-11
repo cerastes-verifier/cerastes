@@ -21,7 +21,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
-## M4.5f3, session 3 (2026-12-11): Part E (the pin move) and Part G (ghost locals) committed (Commits 4 and 5); an unsound preprocessor channel of every annotation macro found by Audit G and closed over six rounds; 3 of 6 (likely 7) sessions used, on plan; the full check running at the time of writing
+## M4.5f3, session 3 (2026-12-11): Part E (the pin move) and Part G (ghost locals) committed (Commits 4 and 5); an unsound preprocessor channel of every annotation macro found by Audit G and closed route by route over six rounds; 3 of 6 (likely 7) sessions used, on plan; the full check running at the time of writing
 
 **Outcome.** Commit 4 (`6cbd327f`): EDG pinned at the ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered, every
 piece of ghost code refused (tag `ghost`); no existing program's Viper, walker listing or rejection changed (F4). Commit
@@ -51,7 +51,8 @@ Q-s3-7 (the preprocessor rule's fail-closed widenings and the harness's `-D`).
 **Audits** (`internal/pending/m4.5f3/s3/audits/`, all on Opus by your choice): E (nothing blocking), G (the preprocessor
 channel, blocking; the automatic `sq_in` invariant untested, taken), GL (a getter unit under `old`, blocking, fixed; G2's
 spacing, fixed), GL2 (cell rows' grouping, taken), G2 to G6 (the preprocessor rule: each one blocking route, each
-closed; G6's F1 taken without a further round, by your Q-s3-8; its F2, refusing `## p ##` chains, not taken: open).
+closed; G6's F1 taken as the last change, re-read after Commit 5 by Audit G7 [G7]; its F2, refusing `## p ##`
+chains, not taken: open).
 No other wrong verification of a C program found. Mutation lane: 165 mutants over 26 new must-fail tests; three
 survivors became three new must-fail tests; 26 rows owed with reasons (old rules covered by older twins).
 
@@ -66,7 +67,9 @@ audits on Opus (Q-s3-1); D3 a lint-owner in Part G; D4 ghost types narrowed (no 
 ghost refused; D5 two VIR self-test cases retired with item 17; D6 an agent resumed past 350k tokens for a short task;
 D7 a ghost local in `cerastes_forall` refused; D8 the lint read as its own round (GL); D9 the preprocessor rule's
 widenings; D10 a harness self-test's stdin expectation; D11 `-D` in `// verify-options:`; D12 the variadic-paste
-refusal covers `__VA_ARGS__` and named variadic parameters. **Expectation corrections (question 160, new tests only):**
+refusal covers `__VA_ARGS__` and named variadic parameters; D13 Audit G6's F1, the lint's GL2 fix and the harness's `-D`
+went into Commit 5 before a re-read (Q-s3-8 provided for a re-read of the round, not for fixing G6's finding without
+one): re-read after the commit by Audit G7. **Expectation corrections (question 160, new tests only):**
 seven files after Part G's first run (goto/switch twins refused at the jump, EDG tags first, two tests' own unused
 `(void)p`), the preprocessor pins' tag and lines, `pp_vaopt_raw_pragma.cpp` (four lines); listed with reasons in
 `reports/test-mutator-g-report-*.md`. Older `expect:` lines changed only with your word (Q-s3-2, Q-s3-3).

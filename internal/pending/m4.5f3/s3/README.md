@@ -15,11 +15,14 @@ except where the handoff names a file.
   correction under question 160 with its reason), test-mutator-g6 1 and 2 (the last runs, on `g6` and `g7`).
 - `audits/`: the auditor's reports (every round on Opus by the owner's choice, Q-s3-1): 1 Audit E (Part E), 2 Audit G
   (Part G: the preprocessor channel found), 3 Audit GL (Part G's lint), 4 Audit G2, 5 Audit GL2, 6 Audit G3, 7 Audit
-  G4, 8 Audit G5, 9 Audit G6 (the preprocessor rule's five re-reads).
+  G4, 8 Audit G5, 9 Audit G6 (the preprocessor rule's five re-reads), 10 Audit G7 (the re-read, after Commit 5, of the three changes
+  it took after their last audit: the sixth round, the lint's GL2 fix, the harness's `-D`).
 - `probes.tar.gz`: the auditors' and implementers' probe programs and scripts (sources only, 1,011 files), among them
   Part E's `edg-backend/p/a.c`, `b.cpp`, `c2.cpp` (`internal/il-inventory.md` cites them) and every audit probe of the
   preprocessor channel (`audit-g/m0*`, `audit-g2/d0*`, `audit-g3/p0*`, `audit-g4/q0*`, `audit-g5/s02*`, `e0*`,
   `audit-g6/x01*`, `t0*`).
 - `tools/`: `cmpwalk.py` (walker listing and diagnostics of every test file, base against a build), `mv_g.sh` (the
   Part G drafts' mover), `pp/` (the preprocessor rule's attack script, 135 cases; its fuzzers against the stock front
-  end's `-E`; `fe_diff*.py`, the front-end-only and walk-mode sweep).
+  end's `-E`; `fe_diff*.py`, the front-end-only and walk-mode sweep). `attack.py` holds its 135 cases inline and writes
+  its corpus itself into `D`; to run it from here, set its `ROOT` (the worktree) and `D` (a scratch directory) at lines 4
+  and 5, and point its binaries at a build of the commit under test.
