@@ -1,0 +1,40 @@
+// an inner loop's ghost assignment is a write of the outer loop too: both invariants state it, verifies
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ function `f`
+method f_f__0()
+  decreases
+{
+  var v_i__0: Int
+  var v_j__1: Int
+  var v_g__2: Int
+  v_i__0 := 0
+  v_j__1 := 0
+  v_g__2 := 0
+  while (v_i__0 < 3)
+    invariant ((-2147483648) <= v_i__0) && (v_i__0 <= 2147483647)
+    invariant ((-2147483648) <= v_j__1) && (v_j__1 <= 2147483647)
+    invariant ((-2147483648) <= v_g__2) && (v_g__2 <= 2147483647)
+    invariant ((v_i__0 >= 0) && (v_i__0 <= 3)) && (((!(v_i__0 == 0)) || (v_g__2 == 0)) && ((!(v_i__0 != 0)) || (v_g__2 == 7)))
+    invariant (((v_i__0 >= 0) && (v_i__0 <= 3)) && (((!(v_i__0 == 0)) || (v_g__2 == 0)) && ((!(v_i__0 != 0)) || (v_g__2 == 7)))) ==> (!(((3 - v_i__0) < (-2147483648)) || (2147483647 < (3 - v_i__0))))
+    decreases 3 - v_i__0
+  {
+    v_j__1 := 0
+    while (v_j__1 < 2)
+      invariant ((-2147483648) <= v_j__1) && (v_j__1 <= 2147483647)
+      invariant ((-2147483648) <= v_g__2) && (v_g__2 <= 2147483647)
+      invariant ((v_j__1 >= 0) && (v_j__1 <= 2)) && ((!(v_j__1 != 0)) || (v_g__2 == 7))
+      invariant (((v_j__1 >= 0) && (v_j__1 <= 2)) && ((!(v_j__1 != 0)) || (v_g__2 == 7))) ==> (!(((2 - v_j__1) < (-2147483648)) || (2147483647 < (2 - v_j__1))))
+      decreases 2 - v_j__1
+    {
+      v_g__2 := 7
+      assert !(((v_j__1 + 1) < (-2147483648)) || (2147483647 < (v_j__1 + 1)))
+      v_j__1 := v_j__1 + 1
+    }
+    assert !(((v_i__0 + 1) < (-2147483648)) || (2147483647 < (v_i__0 + 1)))
+    v_i__0 := v_i__0 + 1
+  }
+  assert v_g__2 == 7
+  label l_end
+}

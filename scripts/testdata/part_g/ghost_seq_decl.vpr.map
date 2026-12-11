@@ -1,0 +1,2 @@
+51	assert.failed	out-of-bounds	t.c	9	3	in `cerastes_seq_at(s, i)`: the index may be outside the sequence (0 to its length minus one)
+52	assert.failed	check	t.c	13	3	this `check` may not hold

@@ -17,7 +17,7 @@ expectations (grammar in tests/README.md):
     // expect: frontend-refused <substring>              (needs cerastes-fe-options)
     // cerastes-fe-options: <options>                    (only with frontend-refused)
     // verify-options: <options>                         (only with verified, error or rejected;
-    //                                                    today --strict-init and --strict-owner)
+    //                                                    today --strict-init, --strict-owner and -D<name>[=<value>])
     // timeout: <seconds>                                (301 to 3600; only with verified or error, and
     //                                                    required exactly under tests/long/: record 0057)
     // expect: golden
@@ -330,6 +330,14 @@ _VERIFY_OPTIONS_NEAR_RE = re.compile(r"^//\s*verify[-_ ]?options?\b", re.IGNOREC
 # The options a `// verify-options:` line may name: a closed list, like VERIFY_WARNING_TAGS, so that a
 # misspelling is a header error and a new driver option is added here with its self-test.
 VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner")
+# A macro definition `-D<name>[(<params>)][=<value>]` (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma`
+# from the command line): the name, the optional parameter list of identifiers (no spaces: `-D'X(m)=_Pragma(#m)'`) and the
+# optional value attached to the word, as in the driver's usage text.  A `-D <name>` with a space, a `-U` and `-D__CERASTES__`
+# (the driver refuses it too) are not allowed; a macro is named once.  The value is whatever follows the first `=` (quotes and
+# spaces reach the driver through `shlex` quoting).
+VERIFY_DEFINE_RE = re.compile(r"^-D([A-Za-z_][A-Za-z0-9_]*)"
+                              r"(\((?:[A-Za-z_][A-Za-z0-9_]*(?:,[A-Za-z_][A-Za-z0-9_]*)*)?\))?(?:=(.*))?$")
+VERIFY_DEFINE_REFUSED = ("__CERASTES__",)
 # The platforms of `; platform:` on a `// mode:` line, and the one this harness runs on (decision 0031).
 PLATFORMS = ("macos", "linux")
 HOST_PLATFORM = "macos" if sys.platform == "darwin" else "linux"
@@ -630,12 +638,21 @@ def parse_header(text: str, suffix: str) -> Expectation:
             if option == "--timeout" or option.startswith("--timeout="):
                 raise HeaderError(f"L{lineno}: `verify-options:` does not set `{option}`: the limit of a "
                                   "long-running test is its `// timeout: <seconds>` line (decision 0057)")
+            define = VERIFY_DEFINE_RE.match(option)
+            if define is not None:
+                if define.group(1) in VERIFY_DEFINE_REFUSED:
+                    raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}`: the driver defines "
+                                      f"`{define.group(1)}` itself and refuses a definition of it")
+                continue
             if option not in VERIFY_OPTIONS_ALLOWED:
                 raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}` "
-                                  "(allowed: " + ", ".join(VERIFY_OPTIONS_ALLOWED) + "; "
+                                  "(allowed: " + ", ".join(VERIFY_OPTIONS_ALLOWED) + " and `-D<name>[=<value>]`; "
                                   "VERIFY_OPTIONS_ALLOWED in scripts/run_tests.py)")
         if len(set(verify_options)) != len(verify_options):
             raise HeaderError(f"L{lineno}: `verify-options:` names an option twice")
+        defined = [m.group(1) for m in map(VERIFY_DEFINE_RE.match, verify_options) if m is not None]
+        if len(set(defined)) != len(defined):
+            raise HeaderError(f"L{lineno}: `verify-options:` defines a macro twice")
 
     timeout: int | None = None
     if timeout_lines:

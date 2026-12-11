@@ -1,0 +1,94 @@
+70	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix`
+71	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix`
+72	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix`
+73	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+74	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+75	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+76	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+77	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+78	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+79	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+80	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+81	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+82	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	10	5	internal check: well-formedness of the contract of `copy_prefix`
+83	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix`
+83	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+84	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+84	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+85	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+85	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+86	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+86	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+87	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+87	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+88	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+88	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+89	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+89	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+90	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+90	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+91	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+91	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+92	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+92	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+93	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: well-formedness of the contract of `copy_prefix`
+93	postcondition.violated	internal	tests/memory/ghost_loop_prefix.c	11	5	internal check: Silicon's own check of the postcondition of `copy_prefix`
+103	assert.failed	lifetime	tests/memory/ghost_loop_prefix.c	13	9	uses `a` after the object it points to may have ended
+107	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	18	3	this loop begins without the permission to every element of `a[0..n)`
+108	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	18	3	this loop begins without the permission to every element of `a[0..n)`
+109	assert.failed	permission	tests/memory/ghost_loop_prefix.c	16	115	this loop invariant reads `a[i - 1]`, which this loop does not hold
+112	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: automatic range invariant of `i`
+112	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: automatic range invariant of `i`
+113	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: automatic range invariant of `pre`
+113	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: automatic range invariant of `pre`
+114	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	tests/memory/ghost_loop_prefix.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	conversion	tests/memory/ghost_loop_prefix.c	16	67	the value may not fit in `unsigned long` (a conversion must be exact)
+120	invariant.not.preserved	conversion	tests/memory/ghost_loop_prefix.c	16	67	the value may not fit in `unsigned long` (a conversion must be exact)
+121	invariant.not.established	overflow	tests/memory/ghost_loop_prefix.c	16	106	signed `int` subtraction may overflow
+121	invariant.not.preserved	overflow	tests/memory/ghost_loop_prefix.c	16	106	signed `int` subtraction may overflow
+122	invariant.not.established	out-of-bounds	tests/memory/ghost_loop_prefix.c	16	3	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+122	invariant.not.preserved	out-of-bounds	tests/memory/ghost_loop_prefix.c	16	3	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+123	invariant.not.established	overflow	tests/memory/ghost_loop_prefix.c	16	118	signed `int` subtraction may overflow
+123	invariant.not.preserved	overflow	tests/memory/ghost_loop_prefix.c	16	118	signed `int` subtraction may overflow
+124	invariant.not.established	uninitialized	tests/memory/ghost_loop_prefix.c	16	115	this loop invariant reads `a[i - 1]` before it is given a value
+124	invariant.not.preserved	uninitialized	tests/memory/ghost_loop_prefix.c	16	115	this loop invariant reads `a[i - 1]` before it is given a value
+125	invariant.not.established	invariant-entry	tests/memory/ghost_loop_prefix.c	16	3	this loop invariant may not hold on entry
+125	invariant.not.preserved	invariant-preserved	tests/memory/ghost_loop_prefix.c	16	3	this loop invariant may not be preserved by an iteration
+126	invariant.not.established	overflow	tests/memory/ghost_loop_prefix.c	17	24	signed `int` subtraction may overflow
+126	invariant.not.preserved	overflow	tests/memory/ghost_loop_prefix.c	17	24	signed `int` subtraction may overflow
+127	termination.failed	termination	tests/memory/ghost_loop_prefix.c	17	3	the measure of this loop may not decrease, or may not be bounded below by zero
+129	assert.failed	null-dereference	tests/memory/ghost_loop_prefix.c	19	73	dereferences `a`, which may be null
+130	assert.failed	lifetime	tests/memory/ghost_loop_prefix.c	19	73	uses `a` after the object it points to may have ended
+131	assert.failed	out-of-bounds	tests/memory/ghost_loop_prefix.c	19	73	reads `a[i]` outside the object `a` points into
+132	assert.failed	permission	tests/memory/ghost_loop_prefix.c	19	73	reads `a[i]` without owning it: the object it points to may have ended
+133	assert.failed	uninitialized	tests/memory/ghost_loop_prefix.c	19	73	`a[i]` may be read here before it is given a value
+135	assert.failed	overflow	tests/memory/ghost_loop_prefix.c	20	11	signed `int` addition may overflow
+137	assert.failed	permission	tests/memory/ghost_loop_prefix.c	21	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+138	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	21	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+139	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	21	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+140	assert.failed	permission	tests/memory/ghost_loop_prefix.c	16	115	this loop invariant reads `a[i - 1]`, which this loop does not hold
+142	assert.failed	conversion	tests/memory/ghost_loop_prefix.c	22	43	the value may not fit in `unsigned long` (a conversion must be exact)
+143	assert.failed	check	tests/memory/ghost_loop_prefix.c	22	45	this `check` may not hold
+145	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+146	assert.failed[insufficient.permission]	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+147	assert.failed	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+148	assert.failed	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+149	assert.failed	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+150	assert.failed	permission	tests/memory/ghost_loop_prefix.c	23	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+151	assert.failed	postcondition	tests/memory/ghost_loop_prefix.c	23	3	the postcondition of `copy_prefix` may not hold	tests/memory/ghost_loop_prefix.c:11:this is the postcondition
+153	assert.failed	missing-return	tests/memory/ghost_loop_prefix.c	24	1	control may reach the end of `copy_prefix` without returning a value
+159	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix (well-formedness)`
+160	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix (well-formedness)`
+161	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix (well-formedness)`
+162	not.wellformed	internal	tests/memory/ghost_loop_prefix.c	9	5	internal check: well-formedness of the contract of `copy_prefix (well-formedness)`

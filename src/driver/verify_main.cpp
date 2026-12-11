@@ -548,6 +548,11 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // install_diag_pragma_recorder() records them as EDG processes them and the encoder rejects each one in a verified file
     // (diagnostic_pragma_in_verify).
     edg.push_back("--diag_error=161,1675");
+    // #1665 (a `##` that does not form one valid token) is a discretionary warning in EDG, which then lexes the joined text again:
+    // `CAT(X, 1e+_Pragma)` becomes `X1e` and the identifier `_Pragma`, an operator hidden in a pp-number that no scan of the files can
+    // see (Audit G4; decision 0074 item 18).  gcc and clang refuse an invalid paste, so no program that a native build accepts is lost.
+    // A diagnostic pragma in a verified file is rejected like the ones above.
+    edg.push_back("--diag_error=1665");
     // Character literals EDG truncates or gives an implementation-defined value are refused (decision 0023 item 8; P40):
     // #1422 (a multi-character literal such as 'ab': an implementation-defined value, `-Wmultichar` in both compilers),
     // #1654 ('abcde': the leading characters are dropped), #26 (`L'ab'`, `u'ab'`, `U'ab'` keep only their first character in

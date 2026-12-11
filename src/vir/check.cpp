@@ -2578,6 +2578,11 @@ private:
         scopes_.emplace_back();
         for (const auto& v : f.locals())
         {
+            if (v->ghost && !ghost_var_ok(*v))
+            {
+                err(v->loc, "the ghost local '" + v->name +
+                                "' has a type or a flag that no ghost local has (record 0074 item 15)");
+            }
             if (v->is_param_copy)
             {
                 scopes_.back().insert(v->id);
@@ -3028,6 +3033,16 @@ private:
     // A statement of a Block: a Label is allowed here and only here (decision 0015 item 3).
     void child(const Stmt& c)
     {
+        if (c.kind == Stmt::Kind::GhostDecl || c.kind == Stmt::Kind::GhostAssign)
+        {
+            // record 0074 item 15 (Part G): a ghost statement is allowed here and only here (a direct statement of a Block or of a switch's body)
+            if (!c.loc.known())
+            {
+                err(c.loc, "statement without a source position");
+            }
+            ghost_statement(c);
+            return;
+        }
         if (c.kind != Stmt::Kind::Label)
         {
             stmt(c);
@@ -4913,6 +4928,74 @@ private:
         return false;
     }
 
+    // record 0074 items 13 (b) and 15 (Part G): a ghost local's declaration or assignment.  The expression is an annotation expression checked as a `check`'s (`Ctx::Annot`, `in_check_`; no
+    // quantifier position is marked, so a quantifier in it is refused); the variable is a ghost local of an integer (no enumeration) or sequence type that no code names (`expr`'s `Local` rule).
+    void ghost_statement(const Stmt& s)
+    {
+        const bool decl {s.kind == Stmt::Kind::GhostDecl};
+        if (fn_ == nullptr || !fn_->verified())
+        {
+            err(s.loc, "a ghost statement in a function that is not verified (record 0074 item 15)");
+            return;
+        }
+        if (s.var == nullptr || s.expr == nullptr)
+        {
+            err(s.loc,
+                "a ghost statement without a variable or a value (record 0074 item 15: a ghost local always has its initializer)");
+            return;
+        }
+        const Var& v {*s.var};
+        if (!v.ghost)
+        {
+            err(s.loc,
+                "a ghost statement on the variable '" + v.name + "', which is no ghost local (record 0074 item 15)");
+            return;
+        }
+        if (!owned(v))
+        {
+            err(s.loc, "variable '" + v.name + "' does not belong to function '" + fn_->c_name + "'");
+            return;
+        }
+        if (!ghost_var_ok(v))
+        {
+            err(s.loc,
+                "the ghost local '" + v.name + "' has the type " + v.type.str() +
+                    " (or a flag) that no ghost local has: an integer type that is no enumeration, or a sequence of one, a plain variable (record 0074 item 15)");
+            return;
+        }
+        if (!decl && !visible(v))
+        {
+            err(s.loc, "assignment to the ghost local '" + v.name + "', which is not declared here");
+        }
+        const bool saved {in_check_};
+        in_check_ = true;
+        expr(*s.expr, Ctx::Annot, false);
+        in_check_ = saved;
+        if (v.type != s.expr->type)
+        {
+            err(s.expr->loc, "the value of the ghost local '" + v.name + "' has type " + s.expr->type.str() + ", not " +
+                                 v.type.str());
+        }
+        if (decl)
+        {
+            // declared after its initializer, as a code local is
+            if (!declared_.insert(v.id).second)
+            {
+                err(s.loc, "variable '" + v.name + "' is declared twice");
+            }
+            scopes_.back().insert(v.id);
+        }
+    }
+
+    // The shape of a ghost local (record 0074 item 15): an integer type that is no enumeration (1 to 128 bits) or a sequence of one; no cell, owner, parameter copy, compound literal or array fill
+    static bool ghost_var_ok(const Var& v)
+    {
+        const bool int_ok {v.type.is_int() && v.type.int_type != nullptr && !v.type.int_type->is_enum &&
+                           v.type.int_type->bits >= 1 && v.type.int_type->bits <= 128};
+        return (int_ok || seq_type_ok(v.type)) && !v.address_taken && !v.owning && !v.ref_to_uninit &&
+               !v.is_param_copy && !v.compound_literal && !v.zero_filled;
+    }
+
     void stmt(const Stmt& s)
     {
         if (!s.loc.known())
@@ -4972,6 +5055,11 @@ private:
                     err(s.loc, "a declaration without a variable");
                     return;
                 }
+                if (s.var->ghost)
+                {
+                    err(s.loc, "a code declaration of the ghost local '" + s.var->name + "' (record 0074 item 15)");
+                    return;
+                }
                 if (s.var->type.is_array() && s.expr != nullptr)
                 {
                     err(s.loc,
@@ -5001,6 +5089,11 @@ private:
                 if (s.var == nullptr || s.expr == nullptr)
                 {
                     err(s.loc, "an assignment without a variable or a value");
+                    return;
+                }
+                if (s.var->ghost)
+                {
+                    err(s.loc, "a code assignment to the ghost local '" + s.var->name + "' (record 0074 item 15)");
                     return;
                 }
                 if (!owned(*s.var))
@@ -5302,9 +5395,10 @@ private:
                         {
                             err(c->loc, "a statement before the first case label of a switch (it is unreachable)");
                         }
-                        if (c->kind == Stmt::Kind::Decl && c->expr != nullptr)
+                        if ((c->kind == Stmt::Kind::Decl && c->expr != nullptr) || c->kind == Stmt::Kind::GhostDecl)
                         {
-                            declaration_seen = true;
+                            declaration_seen =
+                                true; // a ghost local's initializer is jumped over by a later label too (record 0074 item 15)
                         }
                         child(*c);
                     }
@@ -5472,6 +5566,10 @@ private:
                 break;
             case Stmt::Kind::Label:
                 err(s.loc, "a label that is not directly in a block (decision 0015 item 3)");
+                break;
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                err(s.loc, "a ghost statement that is not directly in a block (record 0074 item 15)");
                 break;
             // decision 0063 item 4 (M4.5e1e1 part A): built by the Builder, accepted by no check yet (the zero fill of an array member: part C; the copy: part E)
             case Stmt::Kind::ArrayZero:
@@ -5663,6 +5761,12 @@ private:
                                "' in a contract (its name is not in scope there, decision 0041 item 12)");
             }
         }
+        if (e.var != nullptr && e.var->ghost && e.kind != Expr::Kind::Local)
+        {
+            err(e.loc, "a node other than a read of the ghost local '" + e.var->name +
+                           "' (its address, an assignment to it: record 0074 item 15)");
+            return;
+        }
         auto sub = [&](const Expr* x)
         {
             if (x == nullptr)
@@ -5709,6 +5813,14 @@ private:
                 if (e.type != e.var->type)
                 {
                     err(e.loc, "a use of '" + e.var->name + "' with the wrong type");
+                }
+                // record 0074 item 15: a ghost local is named by ghost statements and annotation expressions only (a `check`, a loop invariant), never by code
+                if (e.var->ghost &&
+                    !(ctx == Ctx::Annot && !in_loop_measure_ && (in_check_ || in_invariant_ || in_once_invariant_)))
+                {
+                    err(e.loc,
+                        "the ghost local '" + e.var->name +
+                            "' named by code, a loop condition, a measure, a constant or an `assert` (record 0074 item 15: a ghost local is named only by ghost statements, a `check` and a loop invariant)");
                 }
                 break;
             case Expr::Kind::Formal:
@@ -7487,7 +7599,23 @@ private:
             case Stmt::Kind::If:
                 return s.then_body != nullptr && s.else_body != nullptr && step_shape(*s.then_body) &&
                        step_shape(*s.else_body);
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::While:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Switch:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 return false;
         }
     }
@@ -8086,6 +8214,15 @@ private:
             case Expr::Kind::Result:
             case Expr::Kind::Apply:
                 break;
+            // record 0074 item 15 (Part G): the read of a ghost local of a sequence type (where it may stand is the `Local` rule's)
+            case Expr::Kind::Local:
+                if (e.var == nullptr || !e.var->ghost)
+                {
+                    err(e.loc,
+                        "a sequence value from a node that is none of the operations, a conditional, a parameter, the result, an application of a `pure` function, a getter's `unfolding` or an entry value (record 0074 items 1, 2 and 8)");
+                    return;
+                }
+                break;
             // record 0074 item 8 (Part B): the `unfolding` that is a sequence-valued getter's whole value and the entry value of a sequence-valued getter application; where each may stand is `unfolding_node`'s
             // and `old_value_node`'s rule, which run on the node itself
             case Expr::Kind::Unfolding:
@@ -8280,11 +8417,15 @@ private:
         // record 0070 item 10: a getter in the invariant of a `while` or `for` loop, over an instance of that invariant written before it
         const bool inv_getter {getter && ctx == Ctx::Annot && in_invariant_ && inv_loop_ != nullptr && fn_ != nullptr &&
                                fn_->verified()};
-        if (getter && !nested && !loop_measure && !inv_getter && (!in_pure || fn_ == nullptr || !fn_->verified()))
+        // record 0074 item 17 (Part G): a getter in a `check` and in a ghost statement's expression (`in_check_`), of a function with a body, over an instance held at that point (the lowering's held row)
+        const bool check_getter {getter && ctx == Ctx::Annot && in_check_ && !in_invariant_ && !in_once_invariant_ &&
+                                 fn_ != nullptr && fn_->verified()};
+        if (getter && !nested && !loop_measure && !inv_getter && !check_getter &&
+            (!in_pure || fn_ == nullptr || !fn_->verified()))
         {
             err(e.loc,
                 "an application of the getter '" + g.c_name +
-                    "' outside the `requires` and `ensures` of a function with a body, the invariant of a `while` or `for` loop and a measure that is the application alone (record 0069 item 8, record 0070 items 8, 10 and 12: a `check`, the body of a `pure` function that is no getter, a function with no body and a getter inside a measure's arithmetic are M8; in a getter's value only the application on the nested instance stands)");
+                    "' outside the `requires` and `ensures` of a function with a body, the invariant of a `while` or `for` loop and a measure that is the application alone (record 0069 item 8, record 0070 items 8, 10 and 12: the body of a `pure` function that is no getter, a function with no body and a getter inside a measure's arithmetic are M8; in a getter's value only the application on the nested instance stands)");
             return;
         }
         if (inv_getter && !in_old_value_)
@@ -9216,7 +9357,23 @@ struct GotoWalk
             case Stmt::Kind::Switch:
                 walk(s->body, nullptr, 0U);
                 break;
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -9266,9 +9423,11 @@ std::vector<GotoProblem> goto_problems(const Function& f)
                 for (size_t k {pos.index + 1U}; k < target->index && skipped == nullptr; ++k)
                 {
                     const Stmt* c {pos.block->stmts[k]};
-                    if (c != nullptr && c->kind == Stmt::Kind::Decl && c->expr != nullptr)
+                    if (c != nullptr &&
+                        ((c->kind == Stmt::Kind::Decl && c->expr != nullptr) || c->kind == Stmt::Kind::GhostDecl))
                     {
-                        skipped = c;
+                        skipped =
+                            c; // a ghost local's declaration is a declaration with an initializer (record 0074 item 15)
                     }
                 }
                 if (skipped != nullptr)
@@ -9979,6 +10138,11 @@ private:
             // record 0069: the instance of a `fold` or an `unfold`
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
+                expr(s->expr);
+                break;
+            // record 0074 item 15 (Part G): an annotation expression (`Ctx::Annot` refuses every write in it); the ghost variable is written, no object of the sequencing rule
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 expr(s->expr);
                 break;
             case Stmt::Kind::Store:

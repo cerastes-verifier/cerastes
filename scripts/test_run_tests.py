@@ -14426,6 +14426,81 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
     def test_the_allow_list_holds_the_two_strict_options(self):
         self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner"))
 
+    def test_a_macro_definition_is_taken_like_a_strict_option_by_every_verify_kind(self):
+        # record 0074 item 18: `-D<name>[=<value>]`, the name and the value attached to the word
+        for kind, expect in self.OUTCOMES.items():
+            for suffix in (".c", ".cpp"):
+                with self.subTest(kind, suffix=suffix):
+                    exp = self.parse(expect + "// verify-options: -DCTR=__COUNTER__\n", suffix)
+                    self.assertEqual((exp.kind, exp.verify_options), (kind, ["-DCTR=__COUNTER__"]))
+
+    def test_macro_definitions_keep_their_values_whole_and_mix_with_the_strict_options(self):
+        cases = {
+            "-DFLAG": ["-DFLAG"],
+            "-DEMPTY=": ["-DEMPTY="],
+            "-DA=1 -DB=2": ["-DA=1", "-DB=2"],
+            "--strict-init -DA=1 --strict-owner": ["--strict-init", "-DA=1", "--strict-owner"],
+            # a value with spaces, parentheses, quotes and an `=`: one word for the driver, as the shell would give it
+            '"-DX=a b"': ["-DX=a b"],
+            "'-DX=1 + 2'": ["-DX=1 + 2"],
+            "'-DPUSH=_Pragma(\"push_macro(\\\"N\\\")\")'": ['-DPUSH=_Pragma("push_macro(\\"N\\")")'],
+            "-DEQ=a=b": ["-DEQ=a=b"],
+            # a function-like macro: identifier parameters, no spaces; the value may use `#` and spaces
+            "-DX(m)=1": ["-DX(m)=1"],
+            "'-DX201907L(m)=_Pragma(#m)'": ["-DX201907L(m)=_Pragma(#m)"],
+            "-DF(a,b)=a##b": ["-DF(a,b)=a##b"],
+            "-DG()": ["-DG()"],
+            "-D_X1=ok": ["-D_X1=ok"],
+        }
+        for text, words in cases.items():
+            with self.subTest(text):
+                exp = self.parse("// expect: verified\n// verify-options: " + text + "\n")
+                self.assertEqual(exp.verify_options, words)
+
+    def test_the_command_carries_a_macro_definition_as_one_word_in_order(self):
+        words = ["--strict-init", '-DPUSH=_Pragma("x y")', "-DA=1"]
+        command = rt.verify_command({"CERASTES_VERIFY": "cerastes"}, Path("tests/a.c"), "c23", Path("build/vpr/a.vpr"), words)
+        self.assertEqual(command[-3:], words)
+
+    def test_anything_else_that_looks_like_a_macro_option_is_refused(self):
+        # twins of the accepted forms: a spaced name, a function-like macro, an undefine, a bad name, a bare -D
+        for word in ("-D", "-D=1", "-D1X", "-DX-Y", "-DX(y", "-DX(1)=2", "-DX(y z)=1", "-DX(y,)=1", "-DX(y)(z)=1", "-D__CERASTES__(x)=1", "-UX", "-U", "-d", "-dX", "-D__CERASTES__",
+                     "-D__CERASTES__=0", "-D__CERASTES__=1", "--define_macro=X", "--undefine_macro=X", "-D X=1"):
+            with self.subTest(word), self.assertRaises(rt.HeaderError) as ctx:
+                self.parse("// expect: verified\n// verify-options: '" + word + "'\n")
+            self.assertIn("does not allow", str(ctx.exception))
+        # a space after -D makes two words, both refused
+        with self.assertRaises(rt.HeaderError):
+            self.parse("// expect: verified\n// verify-options: -D X=1\n")
+        # one good macro does not excuse a bad neighbour, before or after
+        for text in ("-DA=1 -UA", "-UA -DA=1", "-DA=1 --bogus", "--bogus -DA=1", "-DA=1 -D__CERASTES__"):
+            with self.subTest(text), self.assertRaises(rt.HeaderError):
+                self.parse("// expect: verified\n// verify-options: " + text + "\n")
+
+    def test_a_macro_is_defined_once(self):
+        for text in ("-DA=1 -DA=2", "-DA -DA", "-DA=1 -DB=1 -DA", "-DA= -DA=1", "-DX(m)=1 -DX=2", "-DX -DX(m)"):
+            with self.subTest(text), self.assertRaises(rt.HeaderError) as ctx:
+                self.parse("// expect: verified\n// verify-options: " + text + "\n")
+            self.assertIn("twice", str(ctx.exception))
+        # twin: distinct names, and a name that only starts like another
+        exp = self.parse("// expect: verified\n// verify-options: -DA=1 -DAB=1 -DB=1\n")
+        self.assertEqual(exp.verify_options, ["-DA=1", "-DAB=1", "-DB=1"])
+
+    def test_the_cerastes_macro_is_refused_with_its_reason(self):
+        with self.assertRaises(rt.HeaderError) as ctx:
+            self.parse("// expect: verified\n// verify-options: -D__CERASTES__=0\n")
+        self.assertIn("defines `__CERASTES__` itself", str(ctx.exception))
+
+    def test_a_macro_option_is_valid_only_where_the_other_options_are(self):
+        for expect in ("// expect: frontend-ok\n", "// expect: golden\n"):
+            with self.subTest(expect), self.assertRaises(rt.HeaderError):
+                self.parse(expect + "// verify-options: -DA=1\n")
+        with self.assertRaises(rt.HeaderError):
+            self.parse("// expect: verified\n// verify-options: -DA=1\n", ".vpr")
+
+    def test_the_allow_list_holds_the_two_strict_options(self):
+        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner"))
+
     def test_strict_owner_is_taken_like_strict_init_by_every_verify_kind(self):
         # record 0058 item 3: the same header line, kinds and suffixes as --strict-init (twin of
         # test_every_verify_kind_takes_it_in_c_and_in_cpp)
@@ -17566,6 +17641,11 @@ STDIN_ONLY_TAGS = {
     "source_scan_incomplete": "reached when the primary source is read from standard input "
                               "(`cerastes-fe.sh -`), which a test file cannot be; "
                               "SourceFromStdinTests runs it and its twin",
+    "preprocessor_scan_incomplete": "reached when the primary source is read from standard input "
+                                    "(`cerastes-fe.sh -`) or by an include tree deeper than 256 levels "
+                                    "(257 header files, which a test directory does not hold; EDG's own "
+                                    "errors come first for an unterminated raw string and a self-including "
+                                    "header); PreprocessorScanIncompleteTests runs both and their twins",
 }
 # Tags reached only through a hook of `cerastes verify` (`--cerastes_verify_selftest=<hook>`), never by a program.
 VERIFY_HOOK_ONLY_TAGS = {
@@ -17941,7 +18021,9 @@ class SourceFromStdinTests(unittest.TestCase):
         registry = rt.load_registry(rt.load_env())
         parsed = rt.parse_fe_diagnostics(run.stderr)
         errors = [(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"]
-        self.assertEqual(errors, [("cerastes-source_scan_incomplete", 1)], run.stderr)
+        # g2: the same unreadable input is also reported by the preprocessor-channel scan (record 0074 item 18)
+        self.assertEqual(errors, [("cerastes-preprocessor_scan_incomplete", 1),
+                                  ("cerastes-source_scan_incomplete", 1)], run.stderr)
         self.assertEqual(parsed.problems, [])
         self.assertIn('cannot read "-"', run.stderr)
 
@@ -17950,6 +18032,64 @@ class SourceFromStdinTests(unittest.TestCase):
             path = Path(tmp) / "half.cpp"
             path.write_text(self.SOURCE)
             run = self.run_fe(str(path))
+        self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+
+@e2e_gate(_real_front_end_available() and _real_tables_available(),
+          "CERASTES_FE, scripts/cerastes-fe.sh or the generated headers missing; "
+          "run scripts/bootstrap.sh")
+class PreprocessorScanIncompleteTests(unittest.TestCase):
+    """`preprocessor_scan_incomplete`: the back end reads the text of every file of the
+    program to find `__COUNTER__` and `_Pragma`, so a file it cannot read (standard input) or
+    an include tree deeper than 256 levels is an error, not a silent pass.  The same text from
+    a file, and a chain of 200 headers, are clean."""
+
+    SOURCE = "#include <cerastes.h>\nint half(int x) CERASTES_REQUIRES(x >= 0);\n"
+
+    def run_fe(self, *args, stdin=None):
+        env = rt.load_env()
+        return subprocess.run([*rt.FE_COMMAND, "--c++20", *rt.DIAG_OPTIONS, *args],
+                              input=stdin, capture_output=True, text=True, env=env,
+                              cwd=REAL_ROOT, timeout=rt.FRONTEND_TIMEOUT_S)
+
+    def tags(self, run):
+        registry = rt.load_registry(rt.load_env())
+        parsed = rt.parse_fe_diagnostics(run.stderr)
+        self.assertEqual(parsed.problems, [])
+        return [d.tag(registry) for d in parsed.diags if d.severity == "error"]
+
+    def chain(self, root, depth):
+        # h0.h includes h1.h, ..., the last header holds a declaration; c.cpp includes h0.h
+        for i in range(depth):
+            (root / f"h{i}.h").write_text(f'#include "h{i + 1}.h"\n')
+        (root / f"h{depth}.h").write_text("int z;\n")
+        main = root / "c.cpp"
+        main.write_text('#include <cerastes.h>\n#include "h0.h"\nint half(int x) CERASTES_REQUIRES(x >= 0);\n')
+        return main
+
+    def test_standard_input_is_an_error_naming_the_input(self):
+        run = self.run_fe("-", stdin=self.SOURCE)
+        self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+        self.assertIn("cerastes-preprocessor_scan_incomplete", self.tags(run))
+        self.assertIn('cannot read "-"', run.stderr)
+
+    def test_the_same_text_from_a_file_is_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "half.cpp"
+            path.write_text(self.SOURCE)
+            run = self.run_fe(str(path))
+        self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+    def test_an_include_tree_deeper_than_256_levels_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.run_fe(str(self.chain(Path(tmp), 300)))
+        self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+        self.assertIn("cerastes-preprocessor_scan_incomplete", self.tags(run))
+        self.assertIn("deeper than 256 levels", run.stderr)
+
+    def test_a_chain_of_200_headers_is_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.run_fe(str(self.chain(Path(tmp), 200)))
         self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
 
 
@@ -18800,6 +18940,15 @@ CERASTES_PURE cerastes_seq(long) ops(cerastes_seq(long) s, cerastes_seq(long) t,
   (void)x;
   return c ? cerastes_seq_concat(cerastes_seq_take(s, 1), cerastes_seq_drop(t, 1)) : cerastes_seq_empty(long);
 }
+CERASTES_LEMMA(void lemma_probe(int n) CERASTES_REQUIRES(n >= 0) { })
+int ghosts(int x)
+{
+  CERASTES_GHOST(int g = x);
+  CERASTES_GHOST(g = g + 1);
+  CERASTES_GHOST(cerastes_seq(int) q = cerastes_seq_empty(int));
+  CERASTES_GHOST(lemma_probe(1));
+  return x;
+}
 """
     # a construct that -Wpedantic rejects in C (a stray `;` at file scope) and in C++ (a variable-length array)
     CANARY = """#ifdef __cplusplus
@@ -18809,7 +18958,8 @@ int stray(void) { return 0; };
 #endif
 """
     MACROS = ("cerastes_seq(", "cerastes_seq_empty(", "cerastes_seq_of(", "cerastes_seq_len(", "cerastes_seq_at(",
-              "cerastes_seq_concat(", "cerastes_seq_take(", "cerastes_seq_drop(")
+              "cerastes_seq_concat(", "cerastes_seq_take(", "cerastes_seq_drop(",
+              "CERASTES_GHOST(", "CERASTES_LEMMA(")
 
     @staticmethod
     def header_has_surface():
@@ -18872,6 +19022,17 @@ int stray(void) { return 0; };
                     exe = cxx if lang == "c++" else cc
                     run = self.compile(exe, lang, std, self.PROBE + "\n" + self.CANARY)
                     self.assertNotEqual(run.returncode, 0)
+
+    def test_a_lemma_written_with_its_own_semicolon_is_rejected_by_the_same_command(self):
+        # record 0074 item 13: CERASTES_LEMMA(G) carries the `;` the attribute-declaration needs, so a user's own `;`
+        # after it is a stray one to another compiler; the probe with that `;` must fail, so the lemma form in PROBE is
+        # checked for what it is (a weakened probe that dropped the macro would pass the silent test above).  C only:
+        # an empty declaration is valid C++ (C++11), so -Wpedantic accepts it there (the CANARY uses a VLA for C++)
+        probe = self.PROBE.replace("{ })\nint ghosts", "{ });\nint ghosts")
+        self.assertNotEqual(probe, self.PROBE)
+        for family, cc, cxx in self.compilers():
+            with self.subTest(family=family, lang="c"):
+                self.assertNotEqual(self.compile(cc, "c", "c23", probe).returncode, 0)
 
     def test_the_flag_follows_the_header(self):
         self.assertEqual(self.header_has_surface(), SEQUENCE_SURFACE_LANDED,

@@ -1,0 +1,23 @@
+16	invariant.not.established	internal	t.c	77	3	internal check: automatic range invariant of `i`
+16	invariant.not.preserved	internal	t.c	77	3	internal check: automatic range invariant of `i`
+17	invariant.not.established	internal	t.c	77	3	internal check: automatic range invariant of `j`
+17	invariant.not.preserved	internal	t.c	77	3	internal check: automatic range invariant of `j`
+18	invariant.not.established	internal	t.c	77	3	internal check: automatic range invariant of `g`
+18	invariant.not.preserved	internal	t.c	77	3	internal check: automatic range invariant of `g`
+19	invariant.not.established	invariant-entry	t.c	65	3	this loop invariant may not hold on entry
+19	invariant.not.preserved	invariant-preserved	t.c	65	3	this loop invariant may not be preserved by an iteration
+20	invariant.not.established	overflow	t.c	68	3	signed `int` subtraction may overflow
+20	invariant.not.preserved	overflow	t.c	68	3	signed `int` subtraction may overflow
+21	termination.failed	termination	t.c	69	3	the measure of this loop may not decrease, or may not be bounded below by zero
+25	invariant.not.established	internal	t.c	36	3	internal check: automatic range invariant of `j`
+25	invariant.not.preserved	internal	t.c	36	3	internal check: automatic range invariant of `j`
+26	invariant.not.established	internal	t.c	36	3	internal check: automatic range invariant of `g`
+26	invariant.not.preserved	internal	t.c	36	3	internal check: automatic range invariant of `g`
+27	invariant.not.established	invariant-entry	t.c	24	3	this loop invariant may not hold on entry
+27	invariant.not.preserved	invariant-preserved	t.c	24	3	this loop invariant may not be preserved by an iteration
+28	invariant.not.established	overflow	t.c	27	3	signed `int` subtraction may overflow
+28	invariant.not.preserved	overflow	t.c	27	3	signed `int` subtraction may overflow
+29	termination.failed	termination	t.c	28	3	the measure of this loop may not decrease, or may not be bounded below by zero
+32	assert.failed	overflow	t.c	33	3	signed `int` addition may overflow
+35	assert.failed	overflow	t.c	74	3	signed `int` addition may overflow
+38	assert.failed	check	t.c	81	3	this `check` may not hold

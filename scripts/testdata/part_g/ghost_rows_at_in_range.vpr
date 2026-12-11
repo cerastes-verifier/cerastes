@@ -1,0 +1,53 @@
+// `ghost int g = at(of(1, 2), 1)`: the row of `_at` holds
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ function `f`
+method f_f__0()
+  decreases
+{
+  var v_g__0: Int
+  assert !((1 < 0) || (sq_len(sq_cat(sq_one(1), sq_one(2))) <= 1))
+  v_g__0 := sq_at(sq_cat(sq_one(1), sq_one(2)), 1)
+  label l_end
+}

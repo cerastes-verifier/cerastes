@@ -100,7 +100,7 @@ line of code is an error, so an expectation can never be silently ignored.
   outcome line and is a header error alone, twice or in a `.vpr` file. See
   [Ordinary compilers](#ordinary-compilers-native-ok).
 - **`verify-options: <options>`**: options added to the `cerastes verify` command of a
-  `verified`, `error` or `rejected` test. A closed list: today `--strict-init` and `--strict-owner`. See
+  `verified`, `error` or `rejected` test. A closed list: today `--strict-init`, `--strict-owner` and macro definitions `-D<name>[(<params>)][=<value>]`. See
   [Verify options](#verify-options).
 - **`timeout: <seconds>`**: the limit of the `cerastes verify` run of a long-running test, an integer from
   301 to 3600. It is the mark of `tests/long/`: required there, an error anywhere else, and valid only with
@@ -377,6 +377,12 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
 - each option must be on the closed list `VERIFY_OPTIONS_ALLOWED` in `scripts/run_tests.py` (today
   `--strict-init` and `--strict-owner`); any other word, a misspelling or a standard such as `--std=c23` (the harness chooses
   it from `mode:`) is a header error. A new driver option is added to the list together with its self-test;
+- `-D<name>[(<params>)][=<value>]` is the one open form (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma` from the
+  command line): the name is an identifier attached to `-D`, the value is whatever follows the first `=` and may hold spaces
+  and quotes through the shell-style quoting of the line (`'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word); a
+  function-like macro is `-D'X(m)=_Pragma(#m)'` (identifier parameters, no spaces); `-D <name>` with a space, `-U`, and `-D__CERASTES__` (the driver refuses it) are header errors, and a
+  macro is defined at most once. The native-ok compile does not get the macro: such a test defaults it (`#ifndef`) so that
+  the ordinary compilers build it;
 - the options are the same in every mode of the test, and no other test of the run gets them;
 - `scripts/mutate.py` verifies a `verified` test's mutants with the same options as its original, so that a
   mutant is judged under the language its test is written for.

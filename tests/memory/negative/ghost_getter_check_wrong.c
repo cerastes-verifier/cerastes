@@ -1,8 +1,9 @@
-// expect: rejected cerastes-unsupported_annotation @ L80
+// expect: error check @ L70
+// expect: native-ok
 // mode: c23, c++20
-// twin: tests/memory/pred_seq_getter_list.c
-// Pins: 0074 item 3 / 0070 item 8 (home: Part G of M4.5f3, record 0074 item 17, which lifts a getter application in a check): a getter applied in a `check` is refused (a getter is applied in a contract, in a loop invariant after an instance of its predicate and as a measure alone), also when it stands in a sequence expression; found by the first run's front-end pass of the first drafts, whose content checks of `main` became helper calls (test-mutator report 4); once, at the `check` line
-// Pre-registered from the first drafts' refusal (test-mutator report 4), before any run on a verifier: one rejection: `unsupported_annotation` at the `CERASTES_CHECK` line
+// twin: tests/memory/ghost_getter_check.c
+// Pins: 0074 item 17 (the value row): a getter application in a `check` over a HELD instance whose content is not what the `check` says (`10, 20` for `20, 10`): the held row passes and the value row fails at the `check`'s line, one error
+// Pre-registered from record 0074 (Part G) and the Task 3 mutation lane (the getter check's value row `assert (len(...) == ...)` survived `assert-dropped` in ghost_getter_check_not_held.c: no must-fail test exercised it), before any run: one error, `check` at the marked line, in both modes
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -10,10 +11,6 @@
 struct node {
   struct node *next;
   int value;
-};
-
-struct stack {
-  struct node *head;
 };
 
 CERASTES_PREDICATE bool nodes(struct node *n);
@@ -65,19 +62,12 @@ void nodes_dispose(struct node *n)
   CERASTES_UNFOLD(nodes(n));
 }
 
-void check_content_1(struct node *c)
-    CERASTES_REQUIRES(nodes(c) && node_values(c) == cerastes_seq_of(int, 20, 10))
-    CERASTES_ENSURES(nodes(c) && node_values(c) == cerastes_old_value(node_values(c)))
-{
-  (void)c;
-}
-
 int main(void)
 {
   struct node *a = nodes_nil();
   struct node *b = nodes_cons(a, 10);
   struct node *c = nodes_cons(b, 20);
-  CERASTES_CHECK(node_values(c) == cerastes_seq_of(int, 20, 10));  // <- here
+  CERASTES_CHECK(node_values(c) == cerastes_seq_of(int, 10, 20));  // <- here
   nodes_dispose(c);
   return 0;
 }

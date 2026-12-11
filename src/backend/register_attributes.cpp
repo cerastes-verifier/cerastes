@@ -103,8 +103,8 @@ const an_attr_registration kAttributes[] {
     // definition (the fork series, attribute-registration.md 5.15; EDG_SPEC_ONLY_ATTRIBUTES, a feature macro of EDG's own attribute.h, is defined
     // at the pin).  It stands where a declaration does at file or namespace scope (`r`, a lemma) and as a null statement in a block (`s`, a ghost
     // local, a ghost assignment or call; `v` for the variable it declares).  What it declares is the ordinary routine, variable or expression
-    // statement, marked by a copy of this attribute (a ghost local's declaration statement carries none).  Until Parts G and L, the back end
-    // refuses every such entity and statement (the `ghost` tag; annotation_checks.cpp, refuse_ghost_code).
+    // statement, marked by a copy of this attribute (a ghost local's declaration statement carries none).  The back end reads a ghost local and a ghost
+    // assignment (encode.cpp, M4.5f3 Part G) and refuses every other such entity and statement (the `ghost` tag; annotation_checks.cpp, the sweep of item 18).
     {"ghost", "(D)", "r|v|s", RAF_NO_FLAGS},
     {nullptr, nullptr, nullptr, RAF_NO_FLAGS},
 };

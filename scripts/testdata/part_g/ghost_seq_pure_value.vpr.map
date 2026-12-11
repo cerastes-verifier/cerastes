@@ -1,0 +1,8 @@
+45	postcondition.violated	postcondition	tests/annotations/ghost_seq_pure_value.c	11	10	the sequence `tbl` returns may hold a value outside the range of `int`
+45	not.wellformed	internal	tests/annotations/ghost_seq_pure_value.c	9	33	internal check: well-formedness of the contract of `tbl`
+59	assert.failed	out-of-bounds	tests/annotations/ghost_seq_pure_value.c	17	3	in `cerastes_seq_take(..., ...)`: the count may be negative or larger than the length of the sequence (the first n elements)
+61	assert.failed	out-of-bounds	tests/annotations/ghost_seq_pure_value.c	18	3	in `cerastes_seq_drop(..., ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+63	assert.failed	check	tests/annotations/ghost_seq_pure_value.c	19	55	this `check` may not hold
+64	assert.failed	out-of-bounds	tests/annotations/ghost_seq_pure_value.c	20	3	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+65	assert.failed	check	tests/annotations/ghost_seq_pure_value.c	20	79	this `check` may not hold
+71	not.wellformed	internal	tests/annotations/ghost_seq_pure_value.c	9	33	internal check: well-formedness of the contract of `tbl (well-formedness)`

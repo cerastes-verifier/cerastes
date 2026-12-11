@@ -484,6 +484,15 @@ void scan_assigned(const Stmt& s, std::set<int>& assigned, std::set<int>& declar
             assigned.insert(s.var->id);
             scan_assigned_expr(s.expr, assigned);
             break;
+        // record 0074 item 15 (Part G): a ghost local's declaration and assignment are a local's: a GhostAssign is a write of the loop (Viper havocs the local at the loop head, the invariant states it)
+        case Stmt::Kind::GhostDecl:
+            declared.insert(s.var->id);
+            scan_assigned_expr(s.expr, assigned);
+            break;
+        case Stmt::Kind::GhostAssign:
+            assigned.insert(s.var->id);
+            scan_assigned_expr(s.expr, assigned);
+            break;
         case Stmt::Kind::ExprStmt:
         case Stmt::Kind::Return:
         case Stmt::Kind::Check:
@@ -592,6 +601,13 @@ Var* Function::new_local(std::string name, Type type, SrcLoc loc)
     v->loc = std::move(loc);
     locals_.push_back(std::move(v));
     return locals_.back().get();
+}
+
+Var* Function::new_ghost_local(std::string name, Type type, SrcLoc loc)
+{
+    Var* v {new_local(std::move(name), type, std::move(loc))};
+    v->ghost = true;
+    return v;
 }
 
 void Function::mark_address_taken(const Var* v)
@@ -1789,6 +1805,22 @@ const Stmt* Builder::unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted
     Stmt* s {fresh_stmt(p_, Stmt::Kind::Unfold, std::move(loc))};
     s->expr = instance;
     s->inserted = inserted;
+    return s;
+}
+
+const Stmt* Builder::ghost_decl(const Var* v, const Expr* init, SrcLoc loc)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::GhostDecl, std::move(loc))};
+    s->var = v;
+    s->expr = init;
+    return s;
+}
+
+const Stmt* Builder::ghost_assign(const Var* v, const Expr* value, SrcLoc loc)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::GhostAssign, std::move(loc))};
+    s->var = v;
+    s->expr = value;
     return s;
 }
 

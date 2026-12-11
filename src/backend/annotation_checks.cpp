@@ -18,13 +18,17 @@
 // gap").  The diagnostics found in an instance say so.
 #include "annotation_checks.h"
 
+#include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstring>
 #include <fstream>
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "annotation_il.h"
@@ -35,6 +39,7 @@
 #include "il_names.h"
 #include "il_query.h"
 #include "options.h"
+#include "pp_scan.h"
 #include "render.h"
 #include "verify_config.h"
 
@@ -63,10 +68,39 @@ struct Collected
     // statement walk); the routines are `routines` above.
     std::set<a_variable_ptr> ghost_variables;
     std::set<a_statement_ptr> ghost_statements;
+    // ... the declaration statement of each spec-only variable (its place), and the expression nodes that name a spec-only variable or a spec-only operator new or delete
+    // (the references of item 18's reverse sweep; the nodes that name a spec-only routine are `routine_nodes`)
+    std::map<a_variable_ptr, a_statement_ptr> ghost_decl_statement;
+    std::vector<an_expr_node_ptr> spec_only_nodes;
 };
 Collected g_c;
 // Prototype routine -> the template that owns it.
 std::map<a_routine_ptr, a_template_ptr> g_proto_owner;
+
+// A statement that carries the series' mark, or the declaration of a spec-only variable (decision 0074 item 18): recorded, with the declaration statement of each variable.
+void note_ghost_statement(a_statement_ptr st)
+{
+    if (attributes_are_spec_only(st->attributes))
+    {
+        g_c.ghost_statements.insert(st);
+    }
+    if (st->kind == stmk_decl)
+    {
+        for (an_il_entity_list_entry_ptr en {st->variant.decl.entities}; en != nullptr; en = en->next)
+        {
+            if (en->entity.kind != iek_variable)
+            {
+                continue;
+            }
+            auto v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+            if (variable_is_spec_only(v))
+            {
+                g_c.ghost_variables.insert(v);
+                g_c.ghost_decl_statement[v] = st;
+            }
+        }
+    }
+}
 
 void collect(char* entry, an_il_entry_kind kind)
 {
@@ -106,6 +140,16 @@ void collect(char* entry, an_il_entry_kind kind)
         {
             g_c.routine_nodes.push_back(e);
         }
+        else if (e->kind == enk_variable && e->variant.variable.ptr != nullptr &&
+                 variable_is_spec_only(e->variant.variable.ptr))
+        {
+            g_c.spec_only_nodes.push_back(e);
+        }
+        else if (e->kind == enk_new_delete && e->variant.new_delete != nullptr &&
+                 e->variant.new_delete->routine != nullptr && routine_is_spec_only(e->variant.new_delete->routine))
+        {
+            g_c.spec_only_nodes.push_back(e);
+        }
     }
     else if (kind == iek_type)
     {
@@ -137,10 +181,7 @@ void collect(char* entry, an_il_entry_kind kind)
     else if (kind == iek_statement)
     {
         auto st {reinterpret_cast<a_statement_ptr>(entry)};
-        if (attributes_are_spec_only(st->attributes))
-        {
-            g_c.ghost_statements.insert(st);
-        }
+        note_ghost_statement(st);
         for (an_attribute_ptr a {st->attributes}; a; a = a->next)
         {
             if (is_registered_cerastes(a))
@@ -728,6 +769,8 @@ std::set<a_routine_ptr> g_lambda_routines;
 // attributes (lambdas in them included) and of the bodies of specification functions.  Every other node that
 // names one is ordinary code.
 std::set<an_expr_node_ptr> g_exempt_nodes;
+// The nodes of the values of ghost locals and ghost assignments (decision 0074 item 15): exempt from R4a and from the body walk's record of specification calls.
+std::set<an_expr_node_ptr> g_ghost_value_nodes;
 // Nodes that a body walk already recorded as a use of a specification function (reported or, for the body of a
 // lambda in an annotation, excused).
 std::set<an_expr_node_ptr> g_handled_nodes;
@@ -1866,6 +1909,648 @@ void check_macros_in_il()
     }
 }
 
+// ---- R4d: the preprocessor channel (decision 0074 item 18, Audit G; the owner's rule, question Q-s3-4) -------------------------
+// Every macro of <cerastes.h> expands its argument under cerastes and is empty for another compiler, so an operation that changes
+// the preprocessor's state, written in an annotation's argument or reached from it through a macro, changes the program cerastes
+// reads and not the one that is built.  Two operations do: `__COUNTER__` (each expansion increments it) and the `_Pragma`
+// operator (`push_macro` and `pop_macro` redefine a macro for the rest of the file).  A program whose own files (the main file and
+// every header that is not a system file) hold either as an identifier anywhere (code, an annotation, a macro definition; not in a
+// comment, an ordinary string literal or a header name; the content of a raw string literal and of a character literal counts) is refused at the token.  The files are read again (the macro table is gone when the back end
+// runs) with pp_scan.h's reading of the preprocessing tokens.  Two more spellings reach the same operations, and are refused too
+// (positive identification of what the preprocessor can form, never a search of the text):
+//  * a macro of any origin (an own file, a system file, the command line, predefined: the IL's macro list) whose replacement list
+//    holds either, or names a macro that does (`_PSTL_PRAGMA`, `_LIBCPP_PUSH_MACROS`, glibc's `__glibc_macro_warning1`, a `-D`
+//    macro): a tainted macro, refused by name where an own file writes it (a name all of whose reaching definitions are own is
+//    refused at its definitions instead);
+//  * token pasting, in the one rule below: the preprocessor forms an identifier by pasting tokens, and also by lexing again the text
+//    of a paste that is not one valid token (the front end only warns, #1665, and lexes the joined text again: `X ## 1e+_Pragma`
+//    yields `X1e`, `+` and `_Pragma`, and `X ## R"x(") _Pragma("p") )x"` yields `XR`, the ordinary string `"x("` and then live tokens,
+//    a `_Pragma` that sat inside a raw string, and `0x1 ## 'a _Pragma("p") Q \'x'` yields the pp-number `0x1'a` and live tokens; premises that rounds 1 to 5 got wrong).  Three closures: the driver
+//    makes #1665 an error; the reader reports every identifier run inside a pp-number, inside a raw string literal and inside a character literal, so the scan does
+//    not depend on that error; and a `##` whose right operand is `__VA_OPT__`, `__VA_ARGS__` or a named variadic parameter (the
+//    front end records no paste for #1665 there, nor after an empty operand section, so no diagnostic covers it; the GNU `, ## __VA_ARGS__` is no paste) is refused.
+//    The set of identifiers the preprocessor can form is computed as a fixpoint (the pool: the own files' tokens, and the
+//    replacement lists of every macro that is reachable, that is whose name is in the pool or is a concatenation of two or more
+//    tokens of it), and a target or the name of a tainted macro that is a concatenation of two or more tokens of the pool is refused,
+//    at the first own-file place that supplies one of its pieces.  `CAT(__COUN, TER__)`, `CAT(__glibc_macro_, warning1)(...)`,
+//    `CAT(XY, ZW)` with `-DXYZW=__COUNTER__` and `CAT(__REPB_, PREFIX)(COUNTER__)` (glibc's `__##name`) are all that rule;
+//  * (`__pragma` is no operator in the modes cerastes runs: a probe of this session reads it as a function name.)
+// What the fixpoint and the reader do not model (open, fail closed where they are wrong): stringizing (`#x` makes a string literal, no
+// identifier), the text of a file that changes on disk between the front end's read and ours, a macro the front end defines but the IL's
+// list does not record (none known: the list is the preprocessor's own), a text-forming operator of the front end that this file does
+// not list (none known), and the precise rule for which lexemes a failed paste lexes again differently (the reader reads every
+// identifier character of the raw string literals, character literals and pp-numbers, over-approximating, and takes an ordinary string
+// literal to open and close at the same quotes when lexed again: probed, Audit G6's t05, not proved; and a `##` after an empty middle
+// operand, `a ## b ## c` with `b` empty, is unchecked by the front end and not refused by the scan, which relies on the reading above).  The precise rule would be the front end
+// reporting a `__COUNTER__` expansion and a `_Pragma` execution itself (fork work, M5b).
+const char* const kPpTargets[] {"__COUNTER__", "_Pragma"};
+std::string unchecked_paste_what(const std::string& operand)
+{
+    return "a paste whose right operand is " + operand +
+           " (the front end does not check that it forms one token, so it can form tokens that hide a _Pragma or "
+           "__COUNTER__ written inside a raw string literal)";
+}
+
+bool own_source_file(a_source_file_ptr f)
+{
+    if (f->full_name == nullptr)
+    {
+        return false; // a generated entry (#line): no file of its own
+    }
+    // verify mode: 0011 item 4's rule by path (a library file and a user file under /usr/local/include are the program's); walk mode: the front end's
+    // flag, which is what that mode calls a system file everywhere (render.cpp)
+    if (verify_config().on)
+    {
+        return !is_system_file(f->full_name);
+    }
+    return !f->from_system_include_dir;
+}
+
+void report_pp_scan_incomplete(const std::string& why, a_source_file_ptr f)
+{
+    DiagPos p;
+    p.known = true;
+    p.line = 1U;
+    p.col = 0U;
+    p.file = f && f->file_name ? f->file_name : "";
+    p.full_name = f && f->full_name ? f->full_name : "";
+    report_at(Diag::preprocessor_scan_incomplete, p, {why});
+}
+
+void collect_own_files(a_source_file_ptr f, int depth, std::vector<a_source_file_ptr>& out)
+{
+    for (; f != nullptr; f = f->next)
+    {
+        if (depth >= kIncludeDepthCap)
+        {
+            report_pp_scan_incomplete("the include tree is deeper than " + std::to_string(kIncludeDepthCap) + " levels",
+                                      f);
+            return;
+        }
+        if (own_source_file(f))
+        {
+            out.push_back(f);
+        }
+        collect_own_files(f->first_child_file, depth + 1, out);
+    }
+}
+
+// Every macro the unit defined or the command line or the compiler predefined (the IL's macro list: no filter by origin), as the
+// reader sees it: its name, the identifiers and the identifier-like numbers of its replacement list (a function-like macro's
+// parameter names are left out: each is replaced by an argument, a token of the program or of another macro's list), and whether its
+// directive is in an own file (the same predicate as the scan's: `own_source_file`; a command-line or predefined macro has no
+// file, so it is never one).
+struct PpMacro
+{
+    std::string name;
+    std::vector<std::string> body;
+    std::vector<std::string> numbers;
+    bool own {false};
+    std::string
+        unchecked_paste; // the right operand of a `##` that the front end does not check (`__VA_OPT__`, `__VA_ARGS__`, a named variadic parameter), or empty
+};
+
+// The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
+// parameter is `...` or `name...`): the index in `t` after the parameter list, and the parameter names.
+size_t pp_macro_parameters(const std::string& t, bool object_like, std::set<std::string>& params, std::string& variadic)
+{
+    size_t i {t.find("define")};
+    if (i == std::string::npos)
+    {
+        return 0U;
+    }
+    i += 6U;
+    while (i < t.size() && (t[i] == ' ' || t[i] == '\t'))
+    {
+        ++i;
+    }
+    while (i < t.size() && (std::isalnum(static_cast<unsigned char>(t[i])) != 0 || t[i] == '_' || t[i] == '$' ||
+                            static_cast<unsigned char>(t[i]) >= 0x80U))
+    {
+        ++i;
+    }
+    if (object_like || i >= t.size() || t[i] != '(')
+    {
+        return i;
+    }
+    const size_t close {t.find(')', i)};
+    if (close == std::string::npos)
+    {
+        return i;
+    }
+    std::string cur;
+    for (size_t k {i + 1U}; k <= close; ++k)
+    {
+        const char c {k == close ? ',' : t[k]};
+        if (std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_' || c == '$' ||
+            static_cast<unsigned char>(c) >= 0x80U)
+        {
+            cur += c;
+        }
+        else
+        {
+            if (!cur.empty())
+            {
+                params.insert(cur);
+                if (t.compare(k, 3U, "...") == 0)
+                {
+                    variadic = cur; // `name...`, the GNU named variadic parameter
+                }
+            }
+            cur.clear();
+        }
+    }
+    params.insert("__VA_ARGS__");
+    return close + 1U;
+}
+
+std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
+{
+    std::vector<PpMacro> out;
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        if (m->is_undef)
+        {
+            continue;
+        }
+        PpMacro d;
+        d.name = macro_name(m);
+        if (d.name.empty())
+        {
+            continue;
+        }
+        if (m->text != nullptr && m->text[0] != '\0')
+        {
+            const std::string text {m->text};
+            std::set<std::string> params;
+            std::string variadic;
+            const size_t from {pp_macro_parameters(text, m->object_like != 0, params, variadic)};
+            std::vector<PpIdentifier> ids;
+            std::vector<PpIdentifier> nums;
+            std::vector<PpIdentifier> unchecked;
+            std::string why;
+            // the "( " keeps a leading `#` of the body from reading as a directive
+            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic);
+            if (!unchecked.empty())
+            {
+                d.unchecked_paste = unchecked.front().name;
+            }
+            for (const PpIdentifier& id : ids)
+            {
+                if (params.count(id.name) == 0U)
+                {
+                    d.body.push_back(id.name);
+                }
+            }
+            for (const PpIdentifier& n : nums)
+            {
+                d.numbers.push_back(n.name);
+            }
+        }
+        const a_source_file_ptr f {directive_file(m)};
+        d.own = f != nullptr && own_source_file(f);
+        out.push_back(std::move(d));
+    }
+    return out;
+}
+
+// The macros whose expansion reaches `_Pragma` or `__COUNTER__`: a closure over the names (every definition of a name counts).
+// `refused_at_definition`: the names all of whose reaching definitions are in own files, which the scan refuses there.
+void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& tainted,
+                       std::set<std::string>& refused_at_definition)
+{
+    std::vector<bool> reaches(defs.size(), false);
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (size_t k {0U}; k < defs.size(); ++k)
+        {
+            if (reaches[k])
+            {
+                continue;
+            }
+            for (const std::string& b : defs[k].body)
+            {
+                bool hit {tainted.count(b) != 0U && b != defs[k].name};
+                for (const char* t : kPpTargets)
+                {
+                    hit = hit || b == t;
+                }
+                if (hit)
+                {
+                    reaches[k] = true;
+                    changed = true;
+                    tainted.insert(defs[k].name);
+                    break;
+                }
+            }
+        }
+    }
+    for (const std::string& n : tainted)
+    {
+        bool all_own {true};
+        for (size_t k {0U}; k < defs.size(); ++k)
+        {
+            if (defs[k].name == n && reaches[k] && !defs[k].own)
+            {
+                all_own = false;
+            }
+        }
+        if (all_own)
+        {
+            refused_at_definition.insert(n);
+        }
+    }
+}
+
+// ---- the fixpoint over the identifiers the preprocessor can form ----------------------------------------------------------------
+// A token is an identifier, or a run of identifier characters that starts with a digit (a pp-number's head, `1e`, `202002L`; the
+// reader also reports the identifier runs inside a pp-number, `_Pragma` in `1e+_Pragma`, inside a raw string literal and inside a character literal), of the program's own files or of the
+// replacement list of a macro that the preprocessor can reach.  The pool is the set of those tokens, each with its origin: the index of the first own-file place that supplies it (the
+// place of the token itself, or of the token that reaches the macro whose list holds it; a smaller index is an earlier place).  A
+// macro is reachable when its name is in the pool (the program or a reachable macro writes it) or is a concatenation of two or more
+// tokens of the pool (a paste forms it: `CAT(__glibc_macro_, warning1)`); a reachable macro adds the tokens of its replacement
+// list to the pool.  Pasting joins any two tokens, and the result is a token that pastes again, so a name is formable iff it is a
+// concatenation of pool tokens, a number that starts with a digit (`__LINE__`, `__COUNTER__`, `201907L` of `__has_cpp_attribute`: a
+// number the front end makes) counting as a token.  The
+// targets (`__COUNTER__`, `_Pragma`) and the names of tainted macros (a replacement list that reaches a target) are what must not be
+// formable; a tainted macro does not expand into the pool (reaching it is already a refusal).
+constexpr size_t kNoPlace {static_cast<size_t>(-1)};
+
+struct SvHash
+{
+    using is_transparent = void;
+
+    size_t operator()(std::string_view s) const
+    {
+        return std::hash<std::string_view> {}(s);
+    }
+};
+
+struct PpPool
+{
+    std::unordered_map<std::string, size_t, SvHash, std::equal_to<>> origin;
+    size_t longest {0U};
+
+    // true when the token is new or its origin is earlier than the one recorded
+    bool add(const std::string& t, size_t place)
+    {
+        if (t.empty())
+        {
+            return false;
+        }
+        const auto [it, fresh] {origin.emplace(t, place)};
+        longest = std::max(longest, t.size());
+        if (fresh)
+        {
+            return true;
+        }
+        if (place < it->second)
+        {
+            it->second = place;
+            return true;
+        }
+        return false;
+    }
+};
+
+struct PpSpelling
+{
+    size_t origin {kNoPlace};
+    std::vector<std::string> pieces;
+};
+
+// The best way to spell `name` as a concatenation of tokens of the pool (a number is a token too: digits and the identifier characters after them), in at least `min_pieces` (1 or
+// 2) pieces: the earliest origin of a piece, then the fewest pieces.  False when there is none.
+bool pp_spell(const std::string& name, const PpPool& pool, size_t min_pieces, bool fewest_first, PpSpelling& out)
+{
+    struct Cell
+    {
+        bool ok {false};
+        size_t origin {kNoPlace};
+        size_t count {0U};
+        size_t from {0U};
+        size_t from_class {0U};
+    };
+    // Reachability wants the earliest place (provenance); a report wants the spelling with the fewest pieces (the one a reader
+    // recognises: `X` and `201907L`, not `X`, `2` and `01907L` because a `2` is written elsewhere), the earliest place breaking ties.
+    const auto better = [&](const Cell& x, const Cell& y)
+    {
+        return fewest_first ? std::tie(x.count, x.origin) < std::tie(y.count, y.origin)
+                            : std::tie(x.origin, x.count) < std::tie(y.origin, y.count);
+    };
+    const size_t n {name.size()};
+    std::vector<std::array<Cell, 3U>> cell(n + 1U);
+    cell[0][0].ok = true;
+    const std::string_view sv {name};
+    for (size_t i {0U}; i < n; ++i)
+    {
+        for (size_t c {0U}; c < 3U; ++c)
+        {
+            if (!cell[i][c].ok)
+            {
+                continue;
+            }
+            const Cell here {cell[i][c]};
+            // A number the front end makes (`__LINE__`, `__COUNTER__`, `__INCLUDE_LEVEL__`, `__has_cpp_attribute(x)` = `201907L`, the
+            // `YYYYMML` of `__has_c_attribute`, `__has_builtin`, `__has_feature`) is no token of any file or list, and a pp-number is
+            // digits followed by identifier characters: a piece that starts with a digit is any run of identifier characters from there.
+            size_t run_end {i};
+            if (std::isdigit(static_cast<unsigned char>(name[i])) != 0)
+            {
+                while (run_end < n &&
+                       (std::isalnum(static_cast<unsigned char>(name[run_end])) != 0 || name[run_end] == '_'))
+                {
+                    ++run_end;
+                }
+            }
+            for (size_t j {i + 1U}; j <= n && j - i <= std::max(pool.longest, run_end - i); ++j)
+            {
+                size_t piece_origin {kNoPlace};
+                bool piece {false};
+                if (const auto it {pool.origin.find(sv.substr(i, j - i))}; it != pool.origin.end())
+                {
+                    piece = true;
+                    piece_origin = it->second;
+                }
+                else if (j <= run_end)
+                {
+                    piece = true; // a number of the front end
+                }
+                if (!piece)
+                {
+                    continue;
+                }
+                Cell next;
+                next.ok = true;
+                next.origin = std::min(here.origin, piece_origin);
+                next.count = here.count + 1U;
+                next.from = i;
+                next.from_class = c;
+                Cell& dest {cell[j][std::min<size_t>(c + 1U, 2U)]};
+                if (!dest.ok || better(next, dest))
+                {
+                    dest = next;
+                }
+            }
+        }
+    }
+    size_t cls {3U};
+    for (size_t c {min_pieces}; c < 3U; ++c)
+    {
+        if (cell[n][c].ok && (cls == 3U || better(cell[n][c], cell[n][cls])))
+        {
+            cls = c;
+        }
+    }
+    if (n == 0U || cls == 3U)
+    {
+        return false;
+    }
+    out.origin = cell[n][cls].origin;
+    out.pieces.clear();
+    for (size_t j {n}; j != 0U;)
+    {
+        const Cell& c {cell[j][cls]};
+        out.pieces.insert(out.pieces.begin(), name.substr(c.from, j - c.from));
+        const size_t pc {c.from_class};
+        j = c.from;
+        cls = pc;
+    }
+    return true;
+}
+
+void check_preprocessor_operators()
+{
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary == nullptr)
+    {
+        return;
+    }
+    const bool cplusplus {il_header.source_language != sl_C};
+    std::vector<a_source_file_ptr> records;
+    if (own_source_file(primary))
+    {
+        records.push_back(primary);
+    }
+    collect_own_files(primary->first_child_file, 0, records);
+    const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
+    std::set<std::string> tainted;
+    std::set<std::string> refused_at_definition;
+    pp_tainted_macros(defs, tainted, refused_at_definition);
+    // what must not be formable: the targets and the names of tainted macros that are refused where they are written (an own-only
+    // tainted macro is refused at its definition instead)
+    std::set<std::string> triggers;
+    for (const char* t : kPpTargets)
+    {
+        triggers.insert(t);
+    }
+    for (const std::string& t : tainted)
+    {
+        if (refused_at_definition.count(t) == 0U)
+        {
+            triggers.insert(t);
+        }
+    }
+    std::map<std::string, std::vector<const PpMacro*>> macros; // a macro's name -> its definitions
+    for (const PpMacro& d : defs)
+    {
+        macros[d.name].push_back(&d);
+    }
+    std::set<std::string> done;         // one read per file, whatever the number of inclusions
+    std::set<std::string> refused_here; // the triggers the scan refused where they are written
+    std::vector<DiagPos> places;        // the first place of each token of the program's own files
+    PpPool pool;
+    std::map<std::string, size_t> own_first;
+    for (a_source_file_ptr f : records)
+    {
+        if (!done.insert(f->full_name).second)
+        {
+            continue;
+        }
+        std::ifstream in(f->full_name, std::ios::binary);
+        if (!in)
+        {
+            report_pp_scan_incomplete(std::string("cannot read \"") + f->full_name + "\"", f);
+            continue;
+        }
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> nums;
+        std::vector<PpIdentifier> unchecked;
+        std::string why;
+        if (!pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked))
+        {
+            report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // `## __VA_OPT__` (or `## __VA_ARGS__`, `## args` of a named variadic parameter, but not the GNU `, ## __VA_ARGS__`), written in an
+        // own file: the front end does not check that this paste forms one token (no #1665), so what it joins is lexed again unchecked
+        // (Audit G5); refused wherever it is written, a use or not
+        for (const PpIdentifier& v : unchecked)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = v.line;
+            p.col = v.col;
+            report_at(Diag::preprocessor_state_change, p, {unchecked_paste_what(v.name)});
+        }
+        std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
+        for (const PpIdentifier& id : ids)
+        {
+            tokens.emplace_back(&id, false);
+        }
+        for (const PpIdentifier& n : nums)
+        {
+            tokens.emplace_back(&n, true);
+        }
+        std::stable_sort(tokens.begin(), tokens.end(),
+                         [](const auto& x, const auto& y)
+                         {
+                             return std::tie(x.first->line, x.first->col) < std::tie(y.first->line, y.first->col);
+                         });
+        for (const auto& [tok, is_number] : tokens)
+        {
+            const PpIdentifier& id {*tok};
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = id.line;
+            p.col = id.col;
+            bool direct {false};
+            if (!is_number)
+            {
+                for (const char* t : kPpTargets)
+                {
+                    if (id.name == t)
+                    {
+                        direct = true;
+                        refused_here.insert(id.name);
+                        report_at(Diag::preprocessor_state_change, p, {std::string("\"") + t + "\""});
+                    }
+                }
+                if (!direct && tainted.count(id.name) != 0U && refused_at_definition.count(id.name) == 0U)
+                {
+                    direct = true;
+                    refused_here.insert(id.name);
+                    report_at(Diag::preprocessor_state_change, p,
+                              {"the macro \"" + id.name + "\" (its expansion uses _Pragma or __COUNTER__)"});
+                }
+            }
+            if (direct)
+            {
+                continue; // refused where it is written: a trigger is no piece of another
+            }
+            const auto [it, fresh] {own_first.emplace(id.name, places.size())};
+            if (fresh)
+            {
+                places.push_back(p);
+            }
+            pool.add(id.name, it->second);
+        }
+    }
+    // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin.
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (const auto& [name, list] : macros)
+        {
+            PpSpelling how;
+            if (triggers.count(name) != 0U || !pp_spell(name, pool, 1U, false, how))
+            {
+                continue;
+            }
+            changed = pool.add(name, how.origin) || changed;
+            for (const PpMacro* d : list)
+            {
+                for (const std::string& b : d->body)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+                for (const std::string& b : d->numbers)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+            }
+        }
+    }
+    // a reachable macro of a system file, the command line or the compiler whose replacement list holds an unchecked paste (a macro
+    // with a definition in an own file was refused where it is written)
+    for (const auto& [name, list] : macros)
+    {
+        PpSpelling how;
+        bool hit {false};
+        for (const PpMacro* d : list)
+        {
+            hit = hit || (!d->unchecked_paste.empty() && !d->own);
+        }
+        if (!hit || triggers.count(name) != 0U || !pp_spell(name, pool, 1U, false, how))
+        {
+            continue;
+        }
+        DiagPos at;
+        if (how.origin != kNoPlace)
+        {
+            at = places[how.origin];
+        }
+        else
+        {
+            const a_source_file_ptr f {records.empty() ? primary : records.front()};
+            at.known = true;
+            at.line = 1U;
+            at.col = 0U;
+            at.file = f->file_name ? f->file_name : f->full_name;
+            at.full_name = f->full_name;
+        }
+        std::string operand;
+        for (const PpMacro* d : list)
+        {
+            if (!d->own && !d->unchecked_paste.empty())
+            {
+                operand = d->unchecked_paste;
+                break;
+            }
+        }
+        report_at(Diag::preprocessor_state_change, at,
+                  {unchecked_paste_what(operand) + " in the macro \"" + name + "\", which the program can reach"});
+    }
+    for (const std::string& t : triggers)
+    {
+        PpSpelling how;
+        if (refused_here.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
+        {
+            continue;
+        }
+        std::string spelled;
+        for (const std::string& part : how.pieces)
+        {
+            spelled += (spelled.empty() ? "\"" : ", \"") + part + "\"";
+        }
+        DiagPos at;
+        if (how.origin != kNoPlace)
+        {
+            at = places[how.origin];
+        }
+        else
+        {
+            // no piece has a place in the program (every piece a number of the front end): the first line of its first file
+            const a_source_file_ptr f {records.empty() ? primary : records.front()};
+            at.known = true;
+            at.line = 1U;
+            at.col = 0U;
+            at.file = f->file_name ? f->file_name : f->full_name;
+            at.full_name = f->full_name;
+        }
+        const bool target {std::find(std::begin(kPpTargets), std::end(kPpTargets), t) != std::end(kPpTargets)};
+        report_at(Diag::preprocessor_state_change, at,
+                  {(target ? "\"" + t + "\"" : "the macro \"" + t + "\" (its expansion uses _Pragma or __COUNTER__)") +
+                   " (which token pasting can form from the identifiers " + spelled +
+                   " of the program and of the macros it can reach)"});
+    }
+}
+
 void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_template_ptr>& proto_owner)
 {
     const std::string name {rname(r)};
@@ -2045,25 +2730,7 @@ void body_on_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr)
         return;
     }
     // The second route to a spec-only statement or variable (the IL entry walk is the first): the body's own statements.
-    if (attributes_are_spec_only(s->attributes))
-    {
-        g_c.ghost_statements.insert(s);
-    }
-    if (s->kind == stmk_decl)
-    {
-        for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
-        {
-            if (en->entity.kind != iek_variable)
-            {
-                continue;
-            }
-            auto v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
-            if (variable_is_spec_only(v))
-            {
-                g_c.ghost_variables.insert(v);
-            }
-        }
-    }
+    note_ghost_statement(s);
     for (an_attribute_ptr a {s->attributes}; a; a = a->next)
     {
         if (is_registered_cerastes(a))
@@ -2090,6 +2757,10 @@ void body_on_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
             note_lambda(l);
         }
         return;
+    }
+    if (g_ghost_value_nodes.count(e) != 0U)
+    {
+        return; // a ghost value: annotation code, the rules of the specification functions do not apply (record 0074 item 15)
     }
     if (b.spec_caller)
     {
@@ -2752,6 +3423,8 @@ void mark_spec_body(a_routine_ptr r)
     }
 }
 
+void mark_ghost_values();
+
 void mark_exempt_nodes()
 {
     for (an_attribute_ptr a : g_c.cerastes_attributes)
@@ -2776,6 +3449,7 @@ void mark_exempt_nodes()
             mark_attribute_arguments(a);
         }
     }
+    mark_ghost_values(); // before the `typeof` copies: those of a ghost value's sequence operations are excused as an attribute argument's are
     mark_typeof_copies();
 }
 
@@ -2991,10 +3665,128 @@ void check_in_class_specialization(a_routine_ptr r)
     }
 }
 
-// ---- Ghost code: the interim refusal (decision 0074 item 18; M4.5f3 Part E) ----------------------
+// ---- Ghost code: places, values and the sweep (decision 0074 items 13 (b), 15 and 18; M4.5f3 Parts E and G) ----------------------
+//
+// What the front end hands over (internal/upstream/attribute-registration.md 5.15): a spec-only variable (a ghost local's `stmk_decl` is unmarked: the variable is what
+// is marked), a spec-only routine (a lemma) and a statement that carries the mark (a ghost assignment or call).  The sweep is positive identification in two steps:
+//  1. before the encoder (`refuse_misplaced_ghost_code`, from check_annotations, in every mode): a spec-only variable or marked statement that does not stand as a statement
+//     directly in a braced block of the body of a real function (a statement expression's block, a discarded `if constexpr` branch, a `static` initializer, a `case` value,
+//     an array bound, a `pure` or `predicate` body, a `constexpr` or `consteval` function, a lambda: whatever EDG accepts) is refused; so is every spec-only routine (a lemma:
+//     Part L) and every spec-only variable at file or namespace scope (M8);
+//  2. after the encoder (`sweep_unread_ghost_code`, from verify_encode; with nothing read in a mode that has no encoder): every placed spec-only variable and marked statement
+//     is one the encoder's reader read (or refused with its own report); anything else is refused here.
+// The values (a ghost initializer, the value of a ghost assignment) are annotation expressions: scanned as a `check`'s argument is (a side effect, a throw, a new or delete
+// are `annotation_side_effect`) and exempt from the rule of the specification functions (`pure` functions, getters and sequence operations may be applied there).  A
+// reference to a spec-only routine or variable from any other node of the IL (`check_ghost_references`) is refused, whatever the front end believes.
 
-// Where a refusal points: the entity's or statement's own position (the declarator's, for a routine or a variable; the first token of
-// the expression, for a statement), else the position of its copy of the attribute.
+void ghost_mark_on_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
+{
+    if (!g_ghost_value_nodes.insert(e).second)
+    {
+        tb->suppress_subtree_walk = TRUE;
+        return;
+    }
+    g_exempt_nodes.insert(e);
+    g_attribute_nodes.push_back(
+        e); // the types of its nodes decide which `typeof` copies are excused (mark_typeof_copies)
+}
+
+void mark_ghost_value(an_expr_node_ptr root, a_dynamic_init_ptr init)
+{
+    an_expr_or_stmt_traversal_block tb;
+    init_mark_traversal(&tb);
+    tb.process_expr = ghost_mark_on_expr;
+    if (root != nullptr)
+    {
+        traverse_expr(root, &tb);
+    }
+    if (init != nullptr)
+    {
+        traverse_dynamic_init(init, &tb);
+    }
+}
+
+// Every statement kind a ghost statement may be nested in below its function's body block: nothing else (a statement expression's block has no parent; a constexpr-if
+// statement, a range-based for and the like are not on the list).
+bool ghost_ancestor_ok(a_statement_ptr s)
+{
+    switch (s->kind)
+    {
+        case stmk_block:
+        case stmk_if:
+        case stmk_while:
+        case stmk_end_test_while:
+        case stmk_for:
+        case stmk_switch:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The routine whose body block is `top`.
+std::map<a_statement_ptr, a_routine_ptr> g_body_blocks;
+
+// The real function whose body holds the statement `s` at statement level (every ancestor of `s` is a block or an `if`, loop or `switch` statement, and the top one is the
+// function's body block), or null.  A `pure` or `predicate` function, a `constexpr` or `consteval` function and a lambda's call operator are no such function; a lemma is
+// not either (the caller tells it by `routine_is_spec_only`).
+a_routine_ptr ghost_home(a_statement_ptr s, bool* lemma)
+{
+    *lemma = false;
+    a_statement_ptr top {nullptr};
+    int guard {0};
+    for (a_statement_ptr p {s != nullptr ? s->parent : nullptr}; p != nullptr && guard < 4096; p = p->parent, ++guard)
+    {
+        if (!ghost_ancestor_ok(p))
+        {
+            return nullptr;
+        }
+        top = p;
+    }
+    if (top == nullptr || top->kind != stmk_block)
+    {
+        return nullptr;
+    }
+    auto it {g_body_blocks.find(top)};
+    if (it == g_body_blocks.end())
+    {
+        return nullptr;
+    }
+    a_routine_ptr r {it->second};
+    if (routine_is_spec_only(r))
+    {
+        *lemma = true;
+        return nullptr;
+    }
+    if (r->is_constexpr || r->is_consteval || r->is_lambda_body || g_lambda_routines.count(r) != 0U ||
+        marked(r, Annot::pure) || marked(r, Annot::predicate))
+    {
+        return nullptr;
+    }
+    return r;
+}
+
+const char* const kGhostLemmaText {
+    "lemma functions (\"CERASTES_LEMMA\", \"[[cerastes::ghost(...)]]\" at file scope) are built with M4.5f3 Part L; until then ghost code is refused"};
+const char* const kGhostGlobalText {
+    "a ghost variable at file or namespace scope (\"[[cerastes::ghost(...)]]\" outside a function) is not built (decision 0074, \"Not built\": a ghost global; M8)"};
+const char* const kGhostPlaceText {
+    "ghost code that does not stand as a statement directly in a braced block of the body of a function (a ghost local, a ghost assignment or a lemma call is a statement of a "
+    "block: not in a statement expression, an operand of `sizeof`, `typeof`, `decltype` or `_Generic`, a `case` label, an array bound, a `static` initializer, the discarded "
+    "branch of `if constexpr`, a contract, a `pure` or `predicate` function, a `constexpr` or `consteval` function or a lambda: record 0074 item 13 (b))"};
+const char* const kGhostSystemText {
+    "ghost code in a system header (nothing outside the program's own code may carry the mark; a `#pragma GCC system_header` header is one: record 0074 item 18)"};
+const char* const kGhostLemmaCallText {
+    "a lemma call (\"CERASTES_GHOST(f(...))\") is built with M4.5f3 Part L (record 0074 item 16); until then ghost code is refused"};
+const char* const kGhostShapeText {
+    "a ghost statement that is not a simple assignment `g = e` to a ghost local (a compound assignment, `++`, `--` or another expression writes more than the ghost local: record 0074 item 15)"};
+const char* const kGhostUnreadText {
+    "ghost code in a function body that `cerastes verify` does not read (a function outside the verified file, a template or any body the encoder does not encode: record 0074 item 18)"};
+const char* const kGhostNoVerifyText {
+    "ghost code is read only by `cerastes verify` (record 0074 item 18): this run does not verify"};
+
+// Where a refusal points: the entity's or statement's own position (the declarator's, for a variable; the first token of the expression, for a statement), else the
+// position of its copy of the attribute.
 a_source_position ghost_position(const a_source_position& own, an_attribute_ptr attributes)
 {
     if (own.seq != 0U)
@@ -3011,46 +3803,305 @@ a_source_position ghost_position(const a_source_position& own, an_attribute_ptr 
     return own;
 }
 
-// Every spec-only routine, variable and marked expression statement the translation unit holds is refused with the tag `ghost`, wherever it is
-// (a system header too: nothing outside the program's own code may carry the mark), used or not.  Positive identification: EDG's own predicates
-// of the fork series (the copy of a registered attribute whose signature is `(D)`; attribute.c, routine_is_spec_only and the others).  What this
-// cannot meet is a reference to such an entity from code that is not spec-only: the front end refuses every one (14 (iv)), and with no spec-only
-// entity in the unit there is none to refer to (the reverse direction of item 18's sweep is Part G's).
-void refuse_ghost_code()
+// The decision for one spec-only variable or marked statement.
+enum class GhostFate
 {
-    static const char* const lemma {
-        "lemma functions (\"CERASTES_LEMMA\", \"[[cerastes::ghost(...)]]\" at file scope) are built with M4.5f3 Part L; until then ghost code "
-        "is refused"};
-    static const char* const local {
-        "ghost code in a function body (a ghost local, a ghost assignment or a lemma call: \"CERASTES_GHOST\", \"[[cerastes::ghost(...)]]\") "
-        "is built with M4.5f3 Part G; until then ghost code is refused"};
-    static const char* const global {
-        "a ghost variable at file or namespace scope (\"[[cerastes::ghost(...)]]\" outside a function) is not built (decision 0074, \"Not "
-        "built\": a ghost global; M8); ghost code is refused until Parts G and L"};
+    placed,  // a statement of a real function's body: the encoder's reader reads it
+    skipped, // a local of a lemma: the lemma is refused
+    global,  // a variable at file or namespace scope
+    system, // a variable or statement written in a system header (a `#pragma GCC system_header` one included): nothing outside the program's own code may carry the mark
+    misplaced
+};
+
+bool ghost_in_system_file(const a_source_position& p)
+{
+    // EDG's own notion, in verify mode too (a `#pragma GCC system_header` file is a system header here although it is a verified file there: its pragma is refused by the encoder)
+    return p.seq != 0U && seq_is_in_system_header(p.seq);
+}
+
+GhostFate ghost_fate_of_variable(a_variable_ptr v, a_routine_ptr* home)
+{
+    *home = nullptr;
+    a_scope_ptr ps {v->source_corresp.parent_scope};
+    if (ps != nullptr && (ps->kind == sck_file || ps->kind == sck_namespace || ps->kind == sck_namespace_extension ||
+                          ps->kind == sck_namespace_reactivation))
+    {
+        return GhostFate::global;
+    }
+    auto ds {g_c.ghost_decl_statement.find(v)};
+    if (ds == g_c.ghost_decl_statement.end())
+    {
+        return GhostFate::misplaced;
+    }
+    bool lemma {false};
+    *home = ghost_home(ds->second, &lemma);
+    if (lemma)
+    {
+        return GhostFate::skipped;
+    }
+    if (*home != nullptr && ghost_in_system_file(v->source_corresp.decl_position))
+    {
+        return GhostFate::system;
+    }
+    return *home != nullptr ? GhostFate::placed : GhostFate::misplaced;
+}
+
+GhostFate ghost_fate_of_statement(a_statement_ptr s, a_routine_ptr* home)
+{
+    bool lemma {false};
+    *home = ghost_home(s, &lemma);
+    if (lemma)
+    {
+        return GhostFate::skipped;
+    }
+    if (*home != nullptr && ghost_in_system_file(s->position))
+    {
+        return GhostFate::system;
+    }
+    return *home != nullptr ? GhostFate::placed : GhostFate::misplaced;
+}
+
+// `g = e`: the value `e` of a marked statement that is a simple assignment, else null.
+an_expr_node_ptr ghost_assignment_value(a_statement_ptr s)
+{
+    if (s->kind != stmk_expr || s->expr == nullptr || s->expr->kind != enk_operation ||
+        s->expr->variant.operation.kind != eok_assign)
+    {
+        return nullptr;
+    }
+    an_expr_node_ptr lhs {s->expr->variant.operation.operands};
+    if (lhs == nullptr || lhs->next == nullptr || lhs->next->next != nullptr)
+    {
+        return nullptr;
+    }
+    return lhs->next;
+}
+
+// The value of an assignment, through the front end's own conversions.
+an_expr_node_ptr ghost_peel_conversions(an_expr_node_ptr e)
+{
+    for (int guard {0};
+         e != nullptr && e->kind == enk_operation && e->variant.operation.kind == eok_cast && e->compiler_generated &&
+         e->variant.operation.operands != nullptr && e->variant.operation.operands->next == nullptr && guard < 16;
+         ++guard)
+    {
+        e = e->variant.operation.operands;
+    }
+    return e;
+}
+
+bool ghost_writes_first_operand(an_expr_operator_kind k)
+{
+    switch (k)
+    {
+        case eok_assign:
+        case eok_add_assign:
+        case eok_subtract_assign:
+        case eok_multiply_assign:
+        case eok_divide_assign:
+        case eok_remainder_assign:
+        case eok_shiftl_assign:
+        case eok_shiftr_assign:
+        case eok_and_assign:
+        case eok_or_assign:
+        case eok_xor_assign:
+        case eok_padd_assign:
+        case eok_psubtract_assign:
+        case eok_bassign:
+        case eok_post_incr:
+        case eok_post_decr:
+        case eok_pre_incr:
+        case eok_pre_decr:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Scans one ghost value as the argument of a `check` is scanned: a side effect, a throw or a new or delete in it is `annotation_side_effect`.
+void scan_ghost_value(an_expr_node_ptr root, a_routine_ptr owner)
+{
+    Scan sc;
+    sc.annot = Annot::check;
+    sc.owner = owner;
+    sc.context = instance_context(owner);
+    scan_expression(root, sc);
+}
+
+// The values of every ghost local and ghost assignment: exempt from the rules of the specification functions and, where the statement is placed, scanned.  Before the
+// bodies are walked.  A spec-only routine's body is exempt too (a lemma: its own parts are Part L's).
+void mark_ghost_values()
+{
+    g_ghost_value_nodes.clear();
+    g_body_blocks.clear();
     for (a_routine_ptr r : g_c.routines)
     {
+        if (a_scope_ptr sp {body_scope(r)}; sp != nullptr && sp->assoc_block != nullptr)
+        {
+            g_body_blocks[sp->assoc_block] = r;
+        }
         if (routine_is_spec_only(r))
         {
-            report(Diag::ghost, ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes), {lemma});
+            a_scope_ptr sp2 {body_scope(r)};
+            an_expr_or_stmt_traversal_block tb;
+            init_mark_traversal(&tb);
+            tb.process_expr = ghost_mark_on_expr;
+            if (sp2 != nullptr && sp2->assoc_block != nullptr)
+            {
+                traverse_statement(sp2->assoc_block, &tb);
+            }
         }
     }
     for (a_variable_ptr v : g_c.ghost_variables)
     {
-        a_routine_ptr in {v->source_corresp.enclosing_routine};
-        if (in != nullptr && routine_is_spec_only(in))
+        a_dynamic_init_ptr d {v->init_kind == initk_dynamic ? v->initializer.dynamic : nullptr};
+        if (d == nullptr)
         {
-            continue; // a local of a lemma: the lemma is refused
+            continue;
         }
-        report(Diag::ghost, ghost_position(v->source_corresp.decl_position, v->source_corresp.attributes),
-               {in != nullptr ? local : global});
+        mark_ghost_value(nullptr, d);
+        a_routine_ptr home {nullptr};
+        if (ghost_fate_of_variable(v, &home) == GhostFate::placed && d->kind == dik_expression &&
+            d->variant.expression != nullptr)
+        {
+            scan_ghost_value(d->variant.expression, home);
+        }
     }
     for (a_statement_ptr s : g_c.ghost_statements)
     {
-        report(Diag::ghost, ghost_position(s->position, s->attributes), {local});
+        if (s->expr == nullptr)
+        {
+            continue;
+        }
+        mark_ghost_value(s->expr, nullptr);
+        a_routine_ptr home {nullptr};
+        if (ghost_fate_of_statement(s, &home) != GhostFate::placed)
+        {
+            continue;
+        }
+        an_expr_node_ptr value {ghost_assignment_value(s)};
+        an_expr_node_ptr peeled {ghost_peel_conversions(value)};
+        if (value == nullptr)
+        {
+            continue; // not a simple assignment: the encoder's reader refuses it (a lemma call: Part L)
+        }
+        if (peeled != nullptr && peeled->kind == enk_operation &&
+            ghost_writes_first_operand(peeled->variant.operation.kind))
+        {
+            // `g = h = 1`, `g = h++`: a ghost statement writes one ghost local (item 15)
+            report(
+                Diag::ghost, peeled->position.seq != 0U ? peeled->position : s->position,
+                {"a ghost assignment whose value is itself an assignment, an increment or a decrement (a chained assignment writes more than one variable: record 0074 item 15)"},
+                instance_context(home));
+            continue;
+        }
+        scan_ghost_value(value, home);
     }
 }
 
+// Step 1 of the sweep.
+void refuse_misplaced_ghost_code()
+{
+    for (a_routine_ptr r : g_c.routines)
+    {
+        if (routine_is_spec_only(r))
+        {
+            report(Diag::ghost, ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes),
+                   {kGhostLemmaText});
+        }
+    }
+    for (a_variable_ptr v : g_c.ghost_variables)
+    {
+        a_routine_ptr home {nullptr};
+        const GhostFate f {ghost_fate_of_variable(v, &home)};
+        if (f == GhostFate::global || f == GhostFate::misplaced || f == GhostFate::system)
+        {
+            report(Diag::ghost, ghost_position(v->source_corresp.decl_position, v->source_corresp.attributes),
+                   {f == GhostFate::global   ? kGhostGlobalText
+                    : f == GhostFate::system ? kGhostSystemText
+                                             : kGhostPlaceText});
+        }
+    }
+    for (a_statement_ptr s : g_c.ghost_statements)
+    {
+        a_routine_ptr home {nullptr};
+        const GhostFate f {ghost_fate_of_statement(s, &home)};
+        if (f == GhostFate::misplaced || f == GhostFate::system)
+        {
+            report(Diag::ghost, ghost_position(s->position, s->attributes),
+                   {f == GhostFate::system ? kGhostSystemText : kGhostPlaceText});
+        }
+        else if (f == GhostFate::placed && ghost_assignment_value(s) == nullptr)
+        {
+            // a placed ghost statement that is no simple assignment `g = e`: a lemma call is Part L's, anything else writes more than a ghost local (item 15)
+            const bool call {s->kind == stmk_expr && s->expr != nullptr && s->expr->kind == enk_operation &&
+                             s->expr->variant.operation.kind == eok_call};
+            report(Diag::ghost, ghost_position(s->position, s->attributes),
+                   {call ? kGhostLemmaCallText : kGhostShapeText});
+        }
+    }
+}
+
+// The reverse direction (item 18): a reference to a spec-only routine or variable from a node that is no ghost value, no spec-only routine's body and no argument of a
+// registered attribute.  The front end refuses every such name (14 (iv)): this is the backstop behind it, found by entity.
+void check_ghost_references()
+{
+    auto refuse = [](const an_expr_node_ptr e, const char* what)
+    {
+        report(
+            Diag::ghost, e->position,
+            {std::string("a reference to ") + what +
+             " from code that is not ghost code (a spec-only entity is named only by ghost code and by the arguments of a contract, a `check` and a loop invariant: record 0074 item 18)"});
+    };
+    for (an_expr_node_ptr e : g_c.routine_nodes)
+    {
+        a_routine_ptr r {e->variant.routine.ptr};
+        if (r != nullptr && routine_is_spec_only(r) && g_exempt_nodes.count(e) == 0U)
+        {
+            refuse(e, "a spec-only function");
+        }
+    }
+    for (an_expr_node_ptr e : g_c.spec_only_nodes)
+    {
+        if (g_exempt_nodes.count(e) == 0U)
+        {
+            refuse(e, e->kind == enk_variable ? "a spec-only variable" : "a spec-only operator new or delete");
+        }
+    }
+}
+
+// Step 1, as check_annotations runs it (the spec-only routines are refused once, here).
+void refuse_ghost_code()
+{
+    refuse_misplaced_ghost_code();
+    check_ghost_references();
+}
+
 } // namespace
+
+// Step 2 of the sweep (called from the encoder at its end): the spec-only variables and marked statements that stand where the reader reads them and that it did not read.
+void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
+                             const std::set<a_statement_ptr>& read_statements, bool encoded)
+{
+    for (a_variable_ptr v : g_c.ghost_variables)
+    {
+        a_routine_ptr home {nullptr};
+        if (ghost_fate_of_variable(v, &home) == GhostFate::placed && read_variables.count(v) == 0U)
+        {
+            report(Diag::ghost, ghost_position(v->source_corresp.decl_position, v->source_corresp.attributes),
+                   {encoded ? kGhostUnreadText : kGhostNoVerifyText});
+        }
+    }
+    for (a_statement_ptr s : g_c.ghost_statements)
+    {
+        a_routine_ptr home {nullptr};
+        if (ghost_fate_of_statement(s, &home) == GhostFate::placed && read_statements.count(s) == 0U)
+        {
+            report(Diag::ghost, ghost_position(s->position, s->attributes),
+                   {encoded ? kGhostUnreadText : kGhostNoVerifyText});
+        }
+    }
+}
 
 void check_annotations()
 {
@@ -3199,7 +4250,12 @@ void check_annotations()
     check_modules();
     check_macro_unchanged();
     check_macros_in_il();
+    check_preprocessor_operators();
     refuse_ghost_code();
+    if (!verify_config().on)
+    {
+        sweep_unread_ghost_code({}, {}, /*encoded=*/false); // nothing reads ghost code in a mode that does not verify
+    }
 }
 
 } // namespace cerastes

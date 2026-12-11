@@ -1,0 +1,19 @@
+// expect: error out-of-bounds @ L18
+// expect: native-ok
+// mode: c23, c++20
+// twin: tests/annotations/ghost_seq_pure_value.c
+// Pins: 0074 items 5 and 15: a ghost initializer whose row fails at the statement's line: `_drop(t, -1)`: the row `0 <= n` fails at the initializer's line
+// Pre-registered from record 0074 (Part G), before any run: one error, `out-of-bounds` at the marked line; the first run may correct an expect line by hand (question 160) with the reason written in this header
+#include <cerastes.h>
+#include <stddef.h>
+
+CERASTES_PURE cerastes_seq(int) tbl(void)
+{
+  return cerastes_seq_of(int, 5, 6, 7);
+}
+
+void use_table(void)
+{
+  CERASTES_GHOST(cerastes_seq(int) t = tbl());
+  CERASTES_GHOST(cerastes_seq(int) h = cerastes_seq_drop(t, -1));  // <- here
+}

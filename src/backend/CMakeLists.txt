@@ -33,7 +33,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 
 add_library(cerastes_backend STATIC
   back_end.cpp options.cpp register_attributes.cpp run_state.cpp il_names.cpp render.cpp
-  expr_tree.cpp diagnostics.cpp annotation_checks.cpp walker.cpp
+  expr_tree.cpp diagnostics.cpp annotation_checks.cpp pp_scan.cpp walker.cpp
   il_query.cpp verify_config.cpp encode.cpp "${IL_NAMES_INC}")
 target_include_directories(cerastes_backend PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}"
                            PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

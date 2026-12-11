@@ -29435,5 +29435,502 @@ class SequenceGetterValueShapeTests(unittest.TestCase):
         self.refused("g10_nested_cond", [("sub", 82, " : 0) > 0) ?", " : 0) > 0 ==> true) ?")], self.BUILT)
 
 
+class GhostLocalTests(unittest.TestCase):
+    """Part G (M4.5f3 session 3, record 0074 items 13, 15, 17 and 19): the lint's rules for a ghost local, its assignment, the automatic range invariant of a sequence ghost and a getter in a ghost statement or
+    a `check`.  The fixtures (`testdata/part_g/`) are the encoder's output of the self-test cases of the same names, copied unedited (`build/m4.5f3/s3/il-analyst/st4/`).  Line numbers: `ghost_seq_decl` 49 the
+    declaration, 50 the assignment; `ghost_seq_loop` 49 and 50 the declarations, 52 the first assignment, 55 the automatic invariant, 61 the assignment in the loop; `ghost_getter_in_ghost_initializer` 123 and 124
+    the declarations, 126 the held row, 127 the assignment of the guarded application, 128 the second held row, 129 the `check`'s copy; `ghost_getter_in_check` 125 the held row and 126 the check."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_g"
+    FILES = ("ghost_seq_decl", "ghost_seq_assign", "ghost_seq_loop", "ghost_int_loop", "ghost_getter_in_check", "ghost_getter_in_ghost_initializer", "ghost_rows_at_in_range", "ghost_nested_loops")
+    MAP = "t.vpr.map"
+
+    def lint(self, name, ops, map_edit=None):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"{name}.vpr", ops)
+        if map_edit is not None:
+            map_text = map_edit(map_text)
+        return lv.lint_vpr(text, map_text, "t.vpr", self.MAP)
+
+    def refused(self, name, ops, fragment, line, map_edit=None):
+        probs = self.lint(name, ops, map_edit)
+        hits = [p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p]
+        self.assertTrue(hits, (name, ops, fragment, line, [p[:260] for p in probs]))
+
+    def clean(self, name, ops, map_edit=None):
+        probs = self.lint(name, ops, map_edit)
+        self.assertEqual(probs, [], (name, ops, [p[:260] for p in probs]))
+
+    def test_the_emitted_files_are_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.clean(name, [])
+
+    # G1: the declaration
+    def test_a_ghost_sequence_declaration_is_exactly_the_line_at_the_methods_top(self):
+        gate = "the type `Seq[Int]` of a sequence declaration may bracket"
+        for what, ops, line in (
+                ("an initializer", [("set", 49, "  var v_g__0: Seq[Int] := sq_empty()")], 49),
+                ("four columns in", [("set", 49, "    var v_g__0: Seq[Int]")], 49),
+                ("a name that is no local's", [("set", 49, "  var g: Seq[Int]")], 49),
+                ("a formal's name", [("set", 49, "  var p_g__0: Seq[Int]")], 49),
+                ("two names", [("set", 49, "  var v_g__0, v_h__1: Seq[Int]")], 49),
+                ("after a statement", [("ins", 50, ["  var v_h__1: Seq[Int]"], [])], 51),
+                ("a trailing space", [("set", 49, "  var v_g__0: Seq[Int] ")], 49)):
+            with self.subTest(what):
+                self.refused("ghost_seq_decl", ops, gate, line)
+
+    def test_a_ghost_sequence_declaration_stands_in_a_method_with_a_body_that_is_no_wf_method(self):
+        gate = "the type `Seq[Int]` of a sequence declaration may bracket"
+        # the `__wf` method of the contract of `f` (line 176 to 181 of `ghost_getter_in_ghost_initializer`) and a formal of an ordinary method
+        self.refused("ghost_getter_in_ghost_initializer", [("ins", 179, ["  var v_h__9: Seq[Int]"], [])], gate, 180)
+        self.refused("ghost_seq_decl", [("sub", 46, "f_f__0()", "f_f__0(v_h__9: Seq[Int])")], gate, 46)
+        self.refused("ghost_seq_decl", [("sub", 46, "f_f__0()", "f_f__0() returns (v_h__9: Seq[Int])")], gate, 46)
+
+    def test_a_ghost_sequence_declared_twice_is_refused(self):
+        self.refused("ghost_seq_decl", [("ins", 49, ["  var v_g__0: Seq[Int]"], [])], "a ghost sequence local is declared once", 50)
+
+    # G2: the assignments
+    def test_the_values_of_the_encoders_assignments_are_clean_and_so_are_their_neighbours(self):
+        for what, ops in (
+                ("a conditional", [("set", 50, "  v_g__0 := (1 < 2) ? sq_empty() : sq_one((-1))")]),
+                ("arithmetic", [("set", 50, "  v_g__0 := sq_take(sq_cat(sq_one(1 + 2 * 3), sq_one(c_div(4, (-2)) - 1)), sq_len(v_g__0) - 1)")]),
+                ("a drop and a copy", [("set", 50, "  v_g__0 := sq_drop(v_g__0, 0)")]),
+                ("a comparison of sequences", [("set", 50, "  v_g__0 := (v_g__0 == sq_empty()) ? sq_one(1) : v_g__0")]),
+                ("c_rem, c_udiv, c_urem", [("set", 50, "  v_g__0 := sq_one(c_rem(7, 2) + c_udiv(7, 2) + c_urem(7, 2))")]),
+                ("a trailing comment", [("set", 50, "  v_g__0 := sq_empty() // cerastes: a comment")])):
+            with self.subTest(what):
+                self.clean("ghost_seq_decl", ops)
+
+    def test_the_value_of_a_sequence_ghost_is_built_of_the_grammar_only(self):
+        frag = "of a ghost local is built of the shapes of record 0074 item 15 only"
+        for what, rhs in (
+                ("a `pure` application", "pf_f__9(sq_empty())"),
+                ("a getter application outside the guarded form", "pg_f__9(v_n__9)"),
+                ("an integer", "sq_len(sq_empty())"),
+                ("a boolean", "sq_in(sq_empty(), 0, 1)"),
+                ("an unknown name", "sq_cat(sq_one(1), v_zz__9)"),
+                ("an unknown function", "sq_zz(sq_empty())"),
+                ("too few arguments", "sq_cat(sq_one(1))"),
+                ("too many arguments", "sq_one(1, 2)"),
+                ("a sequence where an integer stands", "sq_one(sq_empty())"),
+                ("an integer where a sequence stands", "sq_cat(sq_one(1), 2)"),
+                ("an `old`", "old(sq_empty())"),
+                ("a quantifier", "(forall x: Int :: x == x) ? sq_empty() : sq_one(1)"),
+                ("a field read", "sq_one(v_g__0.v_int)"),
+                ("a conditional of two kinds", "(1 < 2) ? sq_empty() : 1"),
+                ("an integer condition", "1 ? sq_empty() : sq_one(1)"),
+                ("an ordering of sequences", "(sq_empty() < sq_empty()) ? sq_empty() : sq_one(1)"),
+                ("a division", "sq_one(4 / 2)"),
+                ("a modulo", "sq_one(4 % 2)"),
+                ("two values", "sq_empty() sq_empty()"),
+                ("a keyword", "sq_empty() let")):
+            with self.subTest(what):
+                self.refused("ghost_seq_decl", [("set", 50, f"  v_g__0 := {rhs}")], frag, 50)
+
+    def test_a_sequence_concatenation_and_the_type_word_stand_nowhere_in_a_value(self):
+        self.refused("ghost_seq_decl", [("set", 50, "  v_g__0 := sq_one(1) ++ sq_one(2)")], "`++` (a sequence concatenation)", 50)
+        self.refused("ghost_seq_decl", [("set", 50, "  v_g__0 := Seq(1, 2)")], "`Seq`", 50)
+        self.refused("ghost_seq_decl", [("set", 50, "  v_g__0 := v_g__0[1..]")], "`[`", 50)
+
+    def test_an_assignment_is_the_encoders_line_not_a_clause_or_an_initializer(self):
+        # the target is a ghost local of this method: a name that is declared nowhere is no sequence ghost, so its value is read by no rule here (and an integer one is an ordinary local's)
+        self.clean("ghost_rows_at_in_range", [("set", 51, "  v_g__0 := sq_at(sq_cat(sq_one(1), sq_one(2)), 1) + 1")])
+
+    # G3: the automatic invariant
+    def test_the_automatic_invariant_of_a_sequence_ghost_is_exactly_its_shape(self):
+        frag = "an `invariant sq_in(x, ...)` over a bare name is exactly"
+        for what, new in (
+                ("a conjunct beside it", "    invariant sq_in(v_g__1, (-2147483648), 2147483647) && true"),
+                ("a bound that is no literal", "    invariant sq_in(v_g__1, (-2147483648), v_i__0)"),
+                ("an unparenthesized negative bound", "    invariant sq_in(v_g__1, -2147483648, 2147483647)"),
+                ("no space after the comma", "    invariant sq_in(v_g__1,(-2147483648), 2147483647)"),
+                ("a name that is no local's", "    invariant sq_in(g, (-2147483648), 2147483647)")):
+            with self.subTest(what):
+                probs = self.lint("ghost_seq_loop", [("set", 55, new)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:55:") and frag in p], (what, [p[:200] for p in probs]))
+
+    def test_the_automatic_invariant_names_a_ghost_sequence_local_that_the_loop_assigns_with_a_standard_range(self):
+        # the second local `v_h__9` is declared and never assigned in the loop; the weakened range is the lowering's `weaken_auto_invariant` hook's
+        decl = ("ins", 50, ["  var v_h__9: Seq[Int]"], [])
+        self.refused("ghost_seq_loop", [("sub", 55, "sq_in(v_g__1", "sq_in(v_zz__9")], "names no ghost sequence local of the method", 55)
+        self.refused("ghost_seq_loop", [("sub", 55, "sq_in(v_g__1", "sq_in(v_i__0")], "names no ghost sequence local of the method", 55)
+        self.refused("ghost_seq_loop", [decl, ("sub", 55, "sq_in(v_g__1", "sq_in(v_h__9")], "stands in a loop whose body assigns it", 56)
+        self.refused("ghost_seq_loop", [("sub", 55, "(-2147483648), 2147483647)", "(-2147483648), (-2147483648))")], "is no standard C integer range", 55)
+        self.refused("ghost_seq_loop", [("sub", 55, "(-2147483648), 2147483647)", "(-5), 7)")], "is no standard C integer range", 55)
+        self.refused("ghost_seq_loop", [("sub", 55, "(-2147483648), 2147483647)", "0, 4294967296)")], "is no standard C integer range", 55)
+        self.clean("ghost_seq_loop", [("sub", 55, "(-2147483648), 2147483647)", "0, 4294967295)")])
+        self.clean("ghost_seq_loop", [("sub", 55, "(-2147483648), 2147483647)", "(-128), 127)")])
+
+    def test_the_automatic_invariant_stands_once_in_a_loop(self):
+        self.refused("ghost_seq_loop", [("ins", 55, ["    invariant sq_in(v_g__1, (-2147483648), 2147483647)"], [(1, "invariant.not.established", "internal", "internal check: automatic range invariant of `g`"),
+                                                                                                                 (1, "invariant.not.preserved", "internal", "internal check: automatic range invariant of `g`")])],
+                     "stands once in a loop", 56)
+
+    def test_the_automatic_invariant_stands_in_the_loop_not_outside_it(self):
+        # the same line before the loop: it is no loop's invariant, and a line of the body that assigns nothing is no assignment
+        self.refused("ghost_seq_loop", [("sub", 61, "v_g__1 := sq_cat(v_g__1, sq_one(1))", "v_i__0 := 7")], "stands in a loop whose body assigns it", 55)
+
+    def test_the_map_entries_of_the_automatic_invariant_are_its_two_internal_checks(self):
+        frag = "the map entries of the automatic range invariant of `v_g__1`"
+        est, pres = "invariant.not.established", "invariant.not.preserved"
+
+        def edit(f):
+            def go(text):
+                rows = [r.split("\t") for r in text.split("\n") if r]
+                rows = f(rows)
+                return "\n".join("\t".join(r) for r in rows) + "\n"
+            return go
+        self.refused("ghost_seq_loop", [], frag, 55, edit(lambda rows: [r for r in rows if not (r[0] == "55" and r[1] == pres)]))
+        self.refused("ghost_seq_loop", [], frag, 55, edit(lambda rows: [r for r in rows if not (r[0] == "55" and r[1] == est)]))
+        self.refused("ghost_seq_loop", [], frag, 55, edit(lambda rows: [r[:2] + ["check"] + r[3:] if r[0] == "55" else r for r in rows]))
+        self.refused("ghost_seq_loop", [], frag, 55, edit(lambda rows: [r[:6] + ["internal check: automatic range invariant of `i`"] + r[7:] if r[0] == "55" else r for r in rows]))
+        self.refused("ghost_seq_loop", [], frag, 55, edit(lambda rows: [r[:6] + ["this loop invariant may not hold on entry"] + r[7:] if r[0] == "55" else r for r in rows]))
+
+    def test_the_other_invariants_of_a_loop_are_not_the_automatic_one(self):
+        # an integer ghost's range invariant and the user's invariants over a ghost stand as for any local
+        self.clean("ghost_int_loop", [])
+        self.clean("ghost_seq_loop", [("sub", 57, "sq_len(v_g__1) == v_i__0", "sq_len(v_g__1) == v_i__0 + 0")])
+
+    # G4: item 17
+    def test_a_getter_application_in_a_ghost_statement_stands_under_its_guard_and_its_held_row(self):
+        frag = "the getter application `pg_node_values__2` of a ghost statement (record 0074 item 17)"
+        for what, ops, line, text in (
+                ("the held row of the assignment deleted", [("del", 126)], 126, "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run"),
+                ("the held row of the check's copy deleted", [("del", 128)], 128, "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run"),
+                ("a statement between the row and the assignment", [("ins", 126, ["  v_n__0 := p_n__0"], [])], 128, "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run"),
+                ("the held row of another pointer", [("sub", 126, "v_n__0", "p_n__0")], 127, "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run"),
+                ("a guard that is `>= write`", [("sub", 127, "(perm(P_nodes__0(v_n__0)) > none) ?", "(perm(P_nodes__0(v_n__0)) >= write) ?")], 127, "the guard is `(perm(P_nodes__0(v_n__0)) > none)`"),
+                ("a guard over another pointer", [("sub", 127, "(perm(P_nodes__0(v_n__0)) > none) ?", "(perm(P_nodes__0(p_n__0)) > none) ?")], 127, "the guard is"),
+                ("a guard over another predicate", [("sub", 127, "(perm(P_nodes__0(v_n__0)) > none) ?", "(perm(P_stack__1(v_n__0)) > none) ?")], 127, "the guard is"),
+                ("a guard that is `true`-ed", [("sub", 127, "(perm(P_nodes__0(v_n__0)) > none) ?", "((perm(P_nodes__0(v_n__0)) > none) || true) ?")], 127, "the guard is"),
+                ("a default that is no sequence's", [("sub", 127, ": sq_empty()", ": sq_one(0)")], 127, "after the colon"),
+                ("an argument that is no variable", [("sub", 127, "pg_node_values__2(v_n__0)", "pg_node_values__2(loc(block_of(v_n__0), 0).v_ptr)")], 127, "every argument is a formal, result or local"),
+                ("an argument that is no name of the method", [("sub", 127, "pg_node_values__2(v_n__0)", "pg_node_values__2(v_zz__9)")], 127, "every argument is a formal, result or local"),
+                ("a callee that is no getter of the file", [("sub", 127, "pg_node_values__2(", "pg_node_values__9(")], 127, "the callee is a `pg_<name>__<id>` function of this file"),
+                ("another permission on the line", [("sub", 129, "assert v_g__1 ==", "assert (perm(P_nodes__0(p_n__0)) >= write) && v_g__1 ==")], 129, "holds no other predicate, permission, getter"),
+                ("a second application with the equality guard", [("sub", 129, "assert v_g__1 ==", "assert ((v_n__0 == v_n__0) ? pg_node_values__2(v_n__0) : sq_empty()) == v_g__1 && v_g__1 ==")], 129, "is no equality of the instance's argument")):
+            with self.subTest(what):
+                probs = self.lint("ghost_getter_in_ghost_initializer", ops)
+                hits = [p for p in probs if p.startswith(f"t.vpr:{line}:") and text in p]
+                self.assertTrue(hits, (what, line, [p[:240] for p in probs]))
+
+    def test_a_getter_application_stands_in_an_assert_or_an_assignment_only(self):
+        # the same unit in a contract is no ghost statement's: the older rule reads it and its guard (an equality with a held pointer) is not this one
+        unit = "(perm(P_nodes__0(p_n__0)) > none) ? pg_node_values__2(p_n__0) : sq_empty()"
+        for kw in ("requires", "ensures"):
+            with self.subTest(kw):
+                probs = self.lint("ghost_getter_in_ghost_initializer", [("ins", 120, [f"  {kw} sq_len({unit}) >= 0"], [(1, "postcondition.violated", "postcondition", "m")])])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:121:") and "is no equality of the instance's argument" in p], (kw, [p[:240] for p in probs]))
+        probs = self.lint("ghost_getter_in_ghost_initializer", [("ins", 125, [f"  inhale sq_len({unit}) >= 0 // cerastes:inhale-ok test"], [])])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:126:")], [p[:200] for p in probs])
+        probs = self.lint("ghost_getter_in_ghost_initializer", [("sub", 127, "v_g__1 := ", "exhale ")])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:127:")], [p[:200] for p in probs])
+
+    def test_a_getter_in_a_check_has_its_held_row_right_above_it(self):
+        frag = "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run"
+        self.refused("ghost_getter_in_check", [("del", 125)], frag, 125)
+        self.refused("ghost_getter_in_check", [("sub", 125, "v_n__0", "p_n__0")], frag, 126)
+        self.refused("ghost_getter_in_check", [("sub", 126, "(perm(P_nodes__0(v_n__0)) > none) ?", "(true) ?")], "the guard is", 126)
+        self.refused("ghost_getter_in_check", [("sub", 126, ": sq_empty())", ": sq_one(0))")], "after the colon", 126)
+
+    def test_the_value_of_an_assignment_of_a_getter_is_the_grammar_too(self):
+        frag = "of a ghost local is built of the shapes of record 0074 item 15 only"
+        unit = "(perm(P_nodes__0(v_n__0)) > none) ? pg_node_values__2(v_n__0) : sq_empty()"
+        self.clean("ghost_getter_in_ghost_initializer", [("set", 127, f"  v_g__1 := sq_cat(({unit}), sq_one(1))")])
+        self.clean("ghost_getter_in_ghost_initializer", [("set", 127, f"  v_g__1 := sq_take({unit}, sq_len({unit}) - 1)")])
+        self.refused("ghost_getter_in_ghost_initializer", [("set", 127, f"  v_g__1 := sq_cat(({unit}), pf_zz__9(v_g__1))")], frag, 127)
+        self.refused("ghost_getter_in_ghost_initializer", [("set", 127, f"  v_g__1 := sq_len({unit})")], frag, 127)
+        self.refused("ghost_getter_in_ghost_initializer", [("set", 127, f"  v_g__1 := old({unit})")], frag, 127)
+
+    def test_a_getter_of_an_integer_ghost_local_is_read_as_well(self):
+        # an integer getter in an integer ghost's assignment (the lowering writes the same unit with the default `0`): the file below is the emitted one with the getter's result type changed in the unit only
+        self.refused("ghost_getter_in_ghost_initializer", [("set", 127, "  v_n__0 := (perm(P_nodes__0(v_n__0)) > none) ? pg_node_values__2(v_n__0) : 0")], "after the colon", 127)
+
+    def test_the_kinds_of_the_grammar_are_each_checked(self):
+        frag = "of a ghost local is built of the shapes of record 0074 item 15 only"
+        for what, rhs in (
+                ("an unknown name as an integer", "sq_one(v_zz__9)"),
+                ("a sequence times an integer", "sq_one(sq_empty() * 2)"),
+                ("an integer times a sequence", "sq_one(2 * sq_empty())"),
+                ("a sequence plus an integer", "sq_one(sq_empty() + 2)"),
+                ("an integer minus a sequence", "sq_one(2 - sq_empty())"),
+                ("a negated sequence", "sq_one(-sq_empty())"),
+                ("a negation of an integer", "(!1) ? sq_empty() : sq_one(1)"),
+                ("an integer as the left side of `||`", "(1 || true) ? sq_empty() : sq_one(1)"),
+                ("an integer as the right side of `||`", "(true || 1) ? sq_empty() : sq_one(1)"),
+                ("an integer as the left side of `&&`", "(1 && true) ? sq_empty() : sq_one(1)"),
+                ("an integer as the right side of `&&`", "(true && 1) ? sq_empty() : sq_one(1)"),
+                ("an integer as the left side of `==>`", "(1 ==> true) ? sq_empty() : sq_one(1)"),
+                ("an integer as the right side of `==>`", "(true ==> 1) ? sq_empty() : sq_one(1)"),
+                ("an ordering of booleans", "(true < false) ? sq_empty() : sq_one(1)"),
+                ("an equality of an integer and a sequence", "(1 == sq_empty()) ? sq_empty() : sq_one(1)"),
+                ("an integer where `sq_at` stands", "sq_at(v_g__0, 0)"),
+                ("an integer assigned to a sequence", "sq_len(v_g__0)"),
+                ("a boolean as an index", "sq_take(v_g__0, true)")):
+            with self.subTest(what):
+                self.refused("ghost_seq_decl", [("set", 50, f"  v_g__0 := {rhs}")], frag, 50)
+        for what, rhs in (("a boolean literal as a condition", "(true) ? sq_empty() : sq_one(1)"), ("`false`", "(false || (1 < 2)) ? sq_empty() : sq_one(1)"),
+                          ("`==>` and `!`", "((1 < 2) ==> (!(2 < 1))) ? sq_empty() : sq_one(1)"), ("`&&`", "((1 < 2) && (1 != 2)) ? sq_empty() : sq_one(1)"),
+                          ("an index from a sequence", "sq_one(sq_at(v_g__0, 0) + (-1) * 2)")):
+            with self.subTest(what):
+                self.clean("ghost_seq_decl", [("set", 50, f"  v_g__0 := {rhs}")])
+
+    def test_a_getter_application_has_one_argument_per_formal_and_the_residue_of_the_line_names_no_permission(self):
+        unit = "(perm(P_nodes__0(v_n__0)) > none) ? pg_node_values__2(v_n__0) : sq_empty()"
+        # an argument too many; a permission that names no predicate; a predicate that names no permission
+        self.refused("ghost_getter_in_ghost_initializer", [("sub", 127, "pg_node_values__2(v_n__0)", "pg_node_values__2(v_n__0, v_n__0)")], "one argument per formal", 127)
+        self.refused("ghost_getter_in_ghost_initializer", [("sub", 129, "assert v_g__1 ==", "assert (perm(loc(block_of(p_n__0), 0).v_int) > none) && v_g__1 ==")], "holds no other predicate, permission, getter", 129)
+        self.refused("ghost_getter_in_ghost_initializer", [("sub", 129, "assert v_g__1 ==", "assert (unfolding acc(P_nodes__0(p_n__0), write) in true) && v_g__1 ==")], "holds no other predicate, permission, getter", 129)
+        # an application under the equality guard of record 0069 item 12 in an `assert` stays the older rule's: the same line is clean with the guard `(v_n__0 == v_n__0)` and the held row above it
+        self.clean("ghost_getter_in_ghost_initializer", [("sub", 129, "(perm(P_nodes__0(v_n__0)) > none) ?", "(v_n__0 == v_n__0) ?")])
+
+    def test_an_invariant_over_an_application_that_starts_with_a_name_is_no_bare_name(self):
+        # `sq_in(old(...), lo, hi)` and `sq_in(pg_f(..), lo, hi)` (the getters' invariants, record 0074 item 8) start with a name and are no ghost local's range invariant
+        text = (Path(__file__).resolve().parent / "testdata" / "predicates" / "seqb_stack_reverse.vpr").read_text()
+        self.assertIn("invariant sq_in(old(", text)
+        self.assertEqual(lv.lint_vpr(text, (Path(__file__).resolve().parent / "testdata" / "predicates" / "seqb_stack_reverse.vpr.map").read_text(), "t.vpr", "t.vpr.map"), [])
+
+
+class GhostValueTests(unittest.TestCase):
+    """M4.5f3 session 3, lint-owner report 3: a `pure` (`pf_`) application and a cell read as (part of) a ghost local's value, the residue of a getter's line, the exact spelling of a ghost sequence's assignment.
+    Fixtures (`testdata/part_g/`, the encoder's output of the g1 regeneration copied unedited, mode c23): `ghost_seq_pure_value` (58 `v_t__0 := pf_tbl__1()`), `ghost_init_callee_requires` (57 and 58 the callee's `requires`
+    rows, 59 `v_f__0 := pf_first__0(sq_empty())`, the local an `Int`), `ghost_loop_prefix` (132 and 133 the read rows, 134 the assignment of the cell read, 113 the automatic invariant)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_g"
+
+    def lint(self, name, ops, map_edit=None):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"{name}.vpr", ops)
+        if map_edit is not None:
+            map_text = map_edit(map_text)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment, line):
+        probs = self.lint(name, ops)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (name, ops, fragment, line, [p[:260] for p in probs]))
+
+    def clean(self, name, ops):
+        probs = self.lint(name, ops)
+        self.assertEqual(probs, [], (name, ops, [p[:260] for p in probs]))
+
+    def lint_of(self, name, ops):
+        return self.lint(name, ops)
+
+    CALL = "pf_first__0"
+    ROWS = ("  assert sq_in({a}, (-2147483648), 2147483647)", "  assert sq_len({a}) > 0")
+
+    def with_arg(self, a, extra=()):
+        """The ops of `ghost_init_callee_requires` that apply `pf_first__0` to the argument `a` (rows 57 and 58 and the assignment 59 rewritten)."""
+        return [("set", 57, self.ROWS[0].format(a=a)), ("set", 58, self.ROWS[1].format(a=a)), ("sub", 59, "pf_first__0(sq_empty())", f"pf_first__0({a})"), *extra]
+
+    def test_the_emitted_files_are_clean(self):
+        for name in ("ghost_seq_pure_value", "ghost_init_callee_requires", "ghost_loop_prefix"):
+            with self.subTest(name):
+                self.clean(name, [])
+
+    def test_a_pure_application_in_a_value_stands_with_the_callees_requires_rows(self):
+        self.clean("ghost_init_callee_requires", self.with_arg("sq_cat(sq_empty(), sq_one(1))"))
+        self.clean("ghost_init_callee_requires", self.with_arg("sq_take(sq_one(1), 1)"))
+        # the same, each row alone, and the order of the two
+        frag = "stands in the run of `assert` lines right above the statement"
+        a = "sq_one(1)"
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("del", 57)]), frag, 58)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("del", 58)]), frag, 58)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("set", 57, self.ROWS[0].format(a="sq_empty()"))]), frag, 59)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("set", 58, self.ROWS[1].format(a="sq_empty()"))]), frag, 59)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("set", 58, "  assert sq_len(" + a + ") > 1")]), frag, 59)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("ins", 58, ["  v_f__0 := 0"], [])]), frag, 60)
+        self.refused("ghost_init_callee_requires", self.with_arg(a, [("ins", 58, ["  label l_x"], [])]), frag, 60)
+
+    def test_a_pure_application_in_a_value_has_the_callees_arity_and_kinds(self):
+        frag = "of a ghost local is built of the shapes of record 0074 item 15 only"
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_first__0()")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_first__0(sq_empty(), sq_empty())")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_first__0(1)")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_zz__9(sq_empty())")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_first(sq_empty())")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 59, "pf_first__0(sq_empty())", "pf_first__0(sq_empty()) + pf_first__0")], frag, 59)
+        # a sequence value for an integer function and the converse
+        self.refused("ghost_init_callee_requires", [("sub", 56, "var v_f__0: Int", "var v_f__0: Seq[Int]")], frag, 59)
+        self.refused("ghost_seq_pure_value", [("sub", 58, "pf_tbl__1()", "sq_len(pf_tbl__1())")], frag, 58)
+
+    def test_a_pure_application_is_the_older_rules_in_every_other_context(self):
+        older = "an application of `pf_first__0` (decision 0062 item 12)"
+        # the same line spelled so that it is no ghost assignment: the older rule refuses, as before
+        for what, text in (("a declaration with an initializer", "  var v_f__0: Int := pf_first__0(sq_empty())"), ("no space before `:=`", "  v_f__0:= pf_first__0(sq_empty())"),
+                           ("a double space", "  v_f__0 :=  pf_first__0(sq_empty())"), ("two targets", "  v_f__0, v_f__0 := pf_first__0(sq_empty())"),
+                           ("a call statement", "  pf_first__0(sq_empty())")):
+            with self.subTest(what):
+                probs = self.lint("ghost_init_callee_requires", [("set", 59, text)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:59:") and older in p], (what, [p[:200] for p in probs]))
+
+    def test_a_pure_function_of_memory_is_no_ghost_value(self):
+        frag = "a ghost value applies a `pure` function of memory-free `requires` only"
+        self.refused("ghost_init_callee_requires", [("ins", 45, ["  requires loc(block_of(p_s__0), 0).v_int == 0"], [])], frag, 60)
+        self.refused("ghost_init_callee_requires", [("ins", 45, ["  requires sq_len(p_s__0) == 0 || pf_first__0(p_s__0) == 0"], [])], frag, 60)
+        self.refused("ghost_init_callee_requires", [("ins", 45, ["  requires wildcard == none"], [])], frag, 60)
+        self.refused("ghost_init_callee_requires", [("ins", 45, ["  requires forall x: Int :: x == x"], [])], frag, 60)
+        self.refused("ghost_init_callee_requires", [("ins", 45, ["  requires perm(p_s__0.f) > none"], [])], frag, 60)
+
+    # cell reads
+    CELL = "loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2)"
+
+    def test_a_cell_read_in_a_value_stands_with_its_two_rows(self):
+        frag = "stands in the run of `assert` lines right above the statement"
+        self.refused("ghost_loop_prefix", [("del", 132)], frag, 133)
+        self.refused("ghost_loop_prefix", [("del", 133)], frag, 133)
+        self.refused("ghost_loop_prefix", [("sub", 132, "+ v_i__2)", "+ 0)")], frag, 134)
+        self.refused("ghost_loop_prefix", [("sub", 133, "+ v_i__2)", "+ 0)")], frag, 134)
+        self.refused("ghost_loop_prefix", [("sub", 132, ".v_int", ".v_long")], frag, 134)
+        self.refused("ghost_loop_prefix", [("sub", 133, ".d_int", ".d_long")], frag, 134)
+        self.refused("ghost_loop_prefix", [("sub", 132, "> none", ">= write")], frag, 134)
+        self.refused("ghost_loop_prefix", [("ins", 133, ["  v_i__2 := v_i__2"], [])], frag, 135)
+
+    def test_a_cell_read_in_a_value_is_the_shape_of_the_encoders_read(self):
+        frag = "the cell read"
+        for what, ops in (
+                ("an index that reads the heap", [("sub", 134, "+ v_i__2).v_int", "+ loc(block_of(v_a__0), 0).v_int).v_int")]),
+                ("a base that is no variable of the method", [("sub", 134, "block_of(v_a__0), offset_of(v_a__0)", "block_of(v_zz__9), offset_of(v_zz__9)")]),
+                ("a pointer field", [("sub", 134, ".v_int", ".v_ptr_struct_0_node")]),
+                ("the flag field", [("sub", 134, ".v_int", ".d_int")]),
+                ("two different bases", [("sub", 134, "offset_of(v_a__0) + v_i__2).v_int", "offset_of(v_n__1) + v_i__2).v_int")]),
+                ("no field", [("sub", 134, ".v_int))", "))")])):
+            with self.subTest(what):
+                probs = self.lint("ghost_loop_prefix", ops)
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:134:")], (what, [p[:200] for p in probs]))
+        self.refused("ghost_loop_prefix", [("sub", 134, "offset_of(v_a__0) + v_i__2).v_int", "offset_of(v_a__0)).v_int")], "of a ghost local is built of the shapes of record 0074 item 15 only", 134)
+        self.refused("ghost_loop_prefix", [("sub", 134, "loc(block_of(v_a__0), ", "loc(member(v_a__0, 0), ")], "of a ghost local is built of the shapes of record 0074 item 15 only", 134)
+
+    def test_a_cell_read_with_a_literal_or_computed_index_has_its_rows_with_the_same_text(self):
+        three = [("sub", 132, "+ v_i__2)", "+ 3)"), ("sub", 133, "+ v_i__2)", "+ 3)"), ("sub", 134, "+ v_i__2)", "+ 3)")]
+        self.clean("ghost_loop_prefix", three)
+        calc = [("sub", k, "+ v_i__2)", "+ (v_i__2 + 1))") for k in (132, 133, 134)]
+        self.clean("ghost_loop_prefix", calc)
+        self.refused("ghost_loop_prefix", [("sub", 134, "+ v_i__2)", "+ 3)"), ("sub", 132, "+ v_i__2)", "+ 3)")], "stands in the run of `assert` lines", 134)
+
+    def test_a_cell_rows_text_counts_its_grouping_parentheses(self):
+        # Audit GL2 finding 1: `norm_viper` drops a grouping parenthesis, so `(offset_of(a) + i) * 0` (cell 0 of the block) read as `offset_of(a) + i * 0` (`a[0]`); the rows are compared with whitespace removed only
+        frag = "stands in the run of `assert` lines right above the statement"
+        times0 = [("sub", k, "+ v_i__2)", "+ v_i__2 * 0)") for k in (132, 133, 134)]
+        self.clean("ghost_loop_prefix", times0)
+        cell0 = "loc(block_of(v_a__0), (offset_of(v_a__0) + v_i__2) * 0)"
+        # l08d: the perm row is the read's cell, the d row is another cell by grouping alone
+        self.refused("ghost_loop_prefix", [*times0, ("set", 133, f"  assert {cell0}.d_int")], frag, 134)
+        # l08: both rows over the other cell
+        self.refused("ghost_loop_prefix", [*times0, ("set", 132, f"  assert perm({cell0}.v_int) > none"), ("set", 133, f"  assert {cell0}.d_int")], frag, 134)
+        # the perm row alone, and a regrouping that is the same cell by arithmetic (the encoder writes none: refused, fail closed)
+        self.refused("ghost_loop_prefix", [*times0, ("set", 132, f"  assert perm({cell0}.v_int) > none")], frag, 134)
+        same = "loc(block_of(v_a__0), offset_of(v_a__0) + (v_i__2 * 0))"
+        self.refused("ghost_loop_prefix", [*times0, ("set", 133, f"  assert {same}.d_int")], frag, 134)
+        # whitespace is no difference
+        self.clean("ghost_loop_prefix", [*times0, ("set", 133, "  assert   loc(block_of(v_a__0),offset_of(v_a__0)  +  v_i__2*0).d_int")])
+
+    def test_an_integer_locals_cell_read_is_the_codes_and_stays_unread(self):
+        self.clean("ghost_loop_prefix", [("ins", 134, [f"  v_n__1 := {self.CELL}.v_int"], [])])
+
+    # old and the residue of the lines G4 owns
+    UNIT = "(perm(P_nodes__0(v_n__0)) > none) ? pg_node_values__2(v_n__0) : sq_empty()"
+
+    def test_old_and_state_words_stand_on_no_line_that_a_getter_owns(self):
+        frag = "holds no other predicate, permission, getter"
+        for what, text in (
+                ("old around the unit", f"  assert v_g__1 == old({self.UNIT})"),
+                ("old around the unit, both sides", f"  assert old(v_g__1) == old({self.UNIT})"),
+                ("old on the other side", f"  assert old(v_g__1) == ({self.UNIT})"),
+                ("old with a space", f"  assert v_g__1 == old ({self.UNIT})"),
+                ("forperm", f"  assert (forperm x: Ref [x.tok] :: true) && v_g__1 == ({self.UNIT})"),
+                ("unfolding", f"  assert (unfolding acc(P_stack__1(v_n__0), write) in true) && v_g__1 == ({self.UNIT})"),
+                ("unfolding with no predicate", f"  assert (unfolding v_n__0 in true) && v_g__1 == ({self.UNIT})"),
+                ("acc", f"  assert acc(v_n__0.v_int) && v_g__1 == ({self.UNIT})"),
+                ("wildcard", f"  assert wildcard == wildcard && v_g__1 == ({self.UNIT})"),
+                ("wildcard before a parenthesis", f"  assert (wildcard) == (wildcard) && v_g__1 == ({self.UNIT})"),
+                ("wildcard before a comma", f"  assert id(wildcard, 1) == 1 && v_g__1 == ({self.UNIT})"),
+                ("wildcard last", f"  assert v_g__1 == ({self.UNIT}) && wildcard"),
+                ("old before a bracket", f"  assert old[l](v_g__1) == ({self.UNIT})"),
+                ("acc before a parenthesis only", f"  assert (acc) && v_g__1 == ({self.UNIT})"),
+                ("unfolding before a comma", f"  assert f(unfolding, 1) && v_g__1 == ({self.UNIT})"),
+                ("forperm before a parenthesis", f"  assert (forperm) && v_g__1 == ({self.UNIT})")):
+            with self.subTest(what):
+                probs = lint_ghost(self, [("set", 129, text)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:129:") and frag in p], (what, [p[:200] for p in probs]))
+        probs = lint_ghost(self, [("set", 127, f"  v_g__1 := old({self.UNIT})")])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:127:") and "of a ghost local is built of the shapes" in p], [p[:200] for p in probs])
+
+    # the exact spelling of a ghost sequence's assignment
+    def test_a_ghost_sequence_local_before_an_assignment_sign_is_the_exact_statement_or_refused(self):
+        frag = "a ghost sequence local is assigned by the exact statement"
+        for what, text in (("no space before", "  v_g__0:= sq_empty()"), ("two spaces before", "  v_g__0  := sq_empty()"), ("two spaces after", "  v_g__0 :=  sq_empty()"),
+                           ("no space after", "  v_g__0 :=sq_empty()"), ("a tab before", "  v_g__0\t:= sq_empty()"), ("two targets", "  v_g__0, v_i__9 := sq_empty()"),
+                           ("a target that is another's second", "  v_i__9, v_g__0 := sq_empty()"), ("an old value", "  v_g__0 :=  old(sq_empty())"), ("a floor division", "  v_g__0 :=  sq_one((-7) \\ 2)")):
+            with self.subTest(what):
+                probs = self.lint("ghost_seq_decl", [("set", 50, text)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:50:") and frag in p], (what, [p[:200] for p in probs]))
+        # an integer local's assignment is an ordinary one in any spelling the base lint admits
+        self.clean("ghost_seq_loop", [("sub", 51, "v_i__0 := 0", "v_i__0:= 0")])
+        self.clean("ghost_seq_loop", [("sub", 61, "v_g__1 := sq_cat", "v_g__1 := sq_cat")])
+
+    def test_one_sequence_locals_invariant_in_two_loops_is_clean(self):
+        # the loop of `ghost_seq_loop` (lines 53 to 64) twice: each loop assigns `v_g__1` and states its own `sq_in` invariant (the `seen` set is per loop)
+        data = (self.DATA / "ghost_seq_loop.vpr").read_text().split("\n")
+        rows = [r.split("\t") for r in (self.DATA / "ghost_seq_loop.vpr.map").read_text().split("\n") if r]
+        copy = data[52:64]
+        mrows = [(int(r[0]) - 52, r[1], r[2], r[6]) for r in rows if r[0].isdigit() and 53 <= int(r[0]) <= 64]
+        self.clean("ghost_seq_loop", [("ins", 64, copy, mrows)])
+        # and the second loop's invariant is checked on its own: weaken its bounds
+        text, map_text = ProbeTwinTests.build(self.DATA / "ghost_seq_loop.vpr", [("ins", 64, copy, mrows)])
+        lines = text.split("\n")
+        lines[66] = lines[66].replace("2147483647)", "(-5))")
+        probs = lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:67:") and "no standard C integer range" in p], [p[:200] for p in probs])
+
+    def test_a_cell_read_names_an_integer_field_a_variable_base_and_an_integer_index_in_all_three_lines(self):
+        # the read and both rows spelled alike, so that only the shape of the cell can refuse
+        def all3(old, new):
+            return [("sub", k, old, new) for k in (132, 133, 134)]
+        frag = "the cell read"
+        for what, ops in (("a pointer field", [("sub", 132, ".v_int", ".v_ptr_struct_0_node"), ("sub", 133, ".d_int", ".d_ptr_struct_0_node"), ("sub", 134, ".v_int", ".v_ptr_struct_0_node")]),
+                          ("a base that is no variable of the method", all3("v_a__0", "v_zz__9")),
+                          ("an index that reads the heap", all3("+ v_i__2)", "+ loc(block_of(v_a__0), 0).v_int)")),
+                          ("an index that is a sequence", all3("+ v_i__2)", "+ sq_empty())")),
+                          ("an index that is a quantifier", all3("+ v_i__2)", "+ (forall x: Int :: x == x))"))):
+            with self.subTest(what):
+                probs = self.lint("ghost_loop_prefix", ops)
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:134:") and (frag in p or "of a ghost local is built of" in p)], (what, [p[:200] for p in probs]))
+        self.clean("ghost_loop_prefix", all3("+ v_i__2)", "+ (v_i__2 * 2 - 1))"))
+        self.clean("ghost_loop_prefix", [("sub", 132, ".v_int", ".v_long"), ("sub", 133, ".d_int", ".d_long"), ("sub", 134, ".v_int", ".v_long")])
+
+    def test_the_callees_requires_rows_are_the_whole_clause_or_each_conjunct(self):
+        # `pf_first__0`'s two clauses joined in one (line 45, line 46 deleted); the rows stand at 57 and 58 and the assignment at 59 (the numbering of the fixture; the problem lines are those after the deletions)
+        head = [("set", 45, "  requires sq_in(p_s__0, (-2147483648), 2147483647) && (sq_len(p_s__0) > 0)"), ("del", 46)]
+        self.clean("ghost_init_callee_requires", head)
+        whole = "  assert sq_in(sq_empty(), (-2147483648), 2147483647) && (sq_len(sq_empty()) > {n})"
+        self.clean("ghost_init_callee_requires", head + [("set", 57, whole.format(n=0)), ("del", 58)])
+        frag = "stands in the run of `assert` lines right above the statement"
+        self.refused("ghost_init_callee_requires", head + [("del", 58)], frag, 57)
+        self.refused("ghost_init_callee_requires", head + [("set", 57, whole.format(n=1)), ("del", 58)], frag, 57)
+        self.refused("ghost_init_callee_requires", head + [("set", 57, whole.format(n=0).replace("&&", "||")), ("del", 58)], frag, 57)
+
+    def test_a_pure_function_whose_parameters_or_result_are_no_ghost_kind_is_no_ghost_value(self):
+        frag = "of a ghost local is built of the shapes of record 0074 item 15 only"
+        head = "function pf_first__0(p_s__0: Seq[Int]): Int // cerastes:result -2147483648 2147483647"
+        self.refused("ghost_init_callee_requires", [("sub", 44, head, "function pf_first__0(p_s__0: Seq[Int]): Ref // cerastes:result -2147483648 2147483647")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 44, head, "function pf_first__0(p_s__0: Ref): Int // cerastes:result -2147483648 2147483647")], frag, 59)
+        self.refused("ghost_init_callee_requires", [("sub", 44, head, "function pf_first__0(p_s__0: Perm): Int // cerastes:result -2147483648 2147483647")], frag, 59)
+
+    def test_a_cell_read_stands_in_a_pure_applications_argument_with_both_sets_of_rows(self):
+        # the rows of the cell read (4 lines, before the callee's two) are inserted after line 56; the old rows 57 and 58 go; the assignment is then at line 61
+        cell = "loc(block_of(v_f__0), offset_of(v_f__0) + 0)"
+        rows = [f"  assert perm({cell}.v_int) > none", f"  assert {cell}.d_int", f"  assert sq_in(sq_one({cell}.v_int), (-2147483648), 2147483647)", f"  assert sq_len(sq_one({cell}.v_int)) > 0"]
+        mrows = [(k + 1, "assert.failed", "permission", "m") for k in range(4)]
+        ops = [("ins", 56, rows, mrows), ("sub", 59, "pf_first__0(sq_empty())", f"pf_first__0(sq_one({cell}.v_int))"), ("del", 57), ("del", 58)]
+        self.clean("ghost_init_callee_requires", ops)
+        # without the flag row, and without the callee's rows
+        self.refused("ghost_init_callee_requires", [("ins", 56, [rows[0], rows[2], rows[3]], mrows[:3]), ("sub", 59, "pf_first__0(sq_empty())", f"pf_first__0(sq_one({cell}.v_int))"), ("del", 57), ("del", 58)], "the cell read", 60)
+        self.refused("ghost_init_callee_requires", [("ins", 56, rows[:2], mrows[:2]), ("sub", 59, "pf_first__0(sq_empty())", f"pf_first__0(sq_one({cell}.v_int))"), ("del", 57), ("del", 58)], "the callee's `requires` row", 59)
+
+
+def lint_ghost(test, ops):
+    return test.lint_of("ghost_getter_in_ghost_initializer", ops)
+
+
 if __name__ == "__main__":
     unittest.main()

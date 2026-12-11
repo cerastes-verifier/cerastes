@@ -1,9 +1,9 @@
-// expect: rejected cerastes-unsupported_annotation @ L30
 // expect: rejected cerastes-unsupported_annotation @ L38
 // expect: rejected cerastes-unsupported_annotation @ L51
 // mode: c23, c++20
 // twin: tests/memory/pred_get_basic.c
 // Pins: 0069 item 8 and the plan's section 1 (home M8; M4.5f2 lets an invariant apply a getter only after an instance of the same invariant): a getter application in a `check`, in a loop invariant and in a `decreases` is refused at the clause (UNSURE of the tag: the encoder's own `unsupported_annotation`; the instance in a `check` keeps `call_in_annotation`, but the getter is the call that is judged here)
+// Lifted: record 0074 item 17 (M4.5f3 Part G) lifted the `check` form (in_check, L30): a getter in a `check` is built, covered by tests/memory/ghost_getter_check.c and its twins; the expect line for L30 was deleted with the owner's approval (question Q-s3-3) and this line takes its place, so L38 and L51 keep their numbers
 // Pre-registered from record 0069 item 8 and the Not built list, before any run; three refusals, one per function; the tag and the lines are question-160 candidates
 #include <cerastes.h>
 #include <stdlib.h>

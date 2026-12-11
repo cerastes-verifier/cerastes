@@ -651,6 +651,16 @@ void define_getter_cases()
             k.ens(f, k.land(pred_inst(k, P, k.F(f, 0)), k.eq(app(k.nul(SP)), k.num(k.i32, "0"))));
             f->body = k.blk({});
         }
+        else if (mode == 6)
+        {
+            // in a loop's condition (record 0074 item 17, Part G, lifted the refusal in a `check`: this is the refused position that stands in its place)
+            Var* i {k.local(f, "i", k.i32)};
+            k.req(f, pred_inst(k, P, k.F(f, 0)));
+            k.ens(f, pred_inst(k, P, k.F(f, 0)));
+            f->body = k.blk({k.decl(i, k.num(k.i32, "0")), k.whl(k.lt(app(k.pn(f->param_var(0))), k.num(k.i32, "3")),
+                                                                 {}, {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
+                                                                 k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))});
+        }
         else
         {
             // in a loop invariant
@@ -664,10 +674,12 @@ void define_getter_cases()
         }
         k.done(f);
     };
-    rc("get_apply_in_a_check", "outside the `requires` and `ensures` of a function with a body",
+    // (`get_apply_in_a_check` and `get_apply_in_a_check_reaches_lowering` are retired: record 0074 item 17, Part G, lifted the refusal of a getter in a `check`; their positions are the loop condition's, below, and the
+    // `ghost_getter_*` cases of selftest_cases63.inc pin the accepted form and its held row)
+    rc("get_apply_in_a_loop_condition", "an application of a `pure` function outside a `check`",
        [=](Kit& k)
        {
-           apply_program(k, 0);
+           apply_program(k, 6);
        });
     rc("get_apply_in_a_bodiless_contract", "outside the `requires` and `ensures` of a function with a body",
        [=](Kit& k)
@@ -695,11 +707,11 @@ void define_getter_cases()
        {
            apply_program(k, 5);
        });
-    ru("get_apply_in_a_check_reaches_lowering",
+    ru("get_apply_in_a_loop_condition_reaches_lowering",
        "an application of a getter reached an expression lowering of a position that refuses it",
        [=](Kit& k)
        {
-           apply_program(k, 0);
+           apply_program(k, 6);
        });
     ru("get_apply_to_null_reaches_lowering", "the instance argument of a getter's application",
        [=](Kit& k)

@@ -3365,7 +3365,22 @@ private:
                     }
                 }
                 break;
-            default:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -20612,7 +20627,37 @@ private:
             case Stmt::Kind::Unfold:
                 fold_stmt(s, out);
                 break;
+            // record 0074 item 15 (Part G)
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                ghost_stmt(s, out);
+                break;
         }
+    }
+
+    // A ghost local's declaration or assignment (record 0074 items 15 and 18): the rows of the annotation expression (at its nodes' positions, as a `check`'s), then ONE assignment to the Viper local, which
+    // the locals loop of `function` declares.  No flag (a ghost local is initialized on every path to a read: check_program refuses a jump past its declaration), no scope row, no cell.
+    void ghost_stmt(const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        if (s.var == nullptr || !s.var->ghost || s.var->address_taken || s.expr == nullptr ||
+            !(s.var->type.is_int() || s.var->type.is_seq()))
+        {
+            internal_error(s.loc,
+                           "a ghost statement that check_program refuses reached lowering (record 0074 item 15)");
+            return;
+        }
+        if (s.var->type.is_seq())
+        {
+            use("sq_");
+        }
+        const bool saved_annot {annot_};
+        const bool saved_ghost {ghost_stmt_};
+        annot_ = true;
+        ghost_stmt_ = true;
+        const LV v {full_expr(*s.expr, out)};
+        annot_ = saved_annot;
+        ghost_stmt_ = saved_ghost;
+        assign(out, var_name(*s.var), v.e);
     }
 
     // ---- jumps (decision 0014) ----
@@ -20680,7 +20725,22 @@ private:
                 }
                 break;
             }
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -20736,7 +20796,21 @@ private:
                     collect_jumps(*c, breaks, continues);
                 }
                 break;
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -20784,7 +20858,21 @@ private:
                     collect_gotos(*c, targets);
                 }
                 break;
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -23186,7 +23274,11 @@ private:
             case Stmt::Kind::Goto:
             case Stmt::Kind::Label:
                 return false;
-            default:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 return expr_touches(s->expr); // ExprStmt, Return, Check
         }
     }
@@ -23226,7 +23318,20 @@ private:
                     exits_of(c, has_return, gotos, labels);
                 }
                 break;
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -23988,7 +24093,11 @@ private:
             case Stmt::Kind::Fold:
             case Stmt::Kind::Unfold:
                 break;
-            default:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 writes_in_expr(s->expr, w);
                 break; // ExprStmt, Return, Check
         }
@@ -26801,11 +26910,30 @@ private:
             const Var& v {*fn_.f->locals()[static_cast<size_t>(id)]};
             if (v.type.is_seq())
             {
-                // record 0074 item 4: a ghost local that a loop assigns needs its element range as an automatic invariant (`sq_in`); the ghost local is Part G's, and no sequence local reaches a loop before
-                internal_error(
-                    s.loc,
-                    "a loop assigns the local `" + v.name +
-                        "` of a sequence type (record 0074 item 4: its automatic range invariant is built with ghost locals, Part G)");
+                // record 0074 items 4 and 15 (Part G): a ghost local of a sequence type that a loop assigns is havocked at the loop head, so its element range (item 4) is an automatic invariant, `sq_in(v, lo, hi)`,
+                // established at the entry and kept by every assignment (the values assigned keep the range by construction; Silicon proves it).  `weaken_auto_invariant` weakens it as it weakens an integer's.
+                if (!v.ghost || v.type.element == nullptr || !v.type.element->is_int() ||
+                    v.type.element->int_type == nullptr || v.type.element->int_type->is_enum)
+                {
+                    internal_error(s.loc,
+                                   "a loop assigns the local `" + v.name +
+                                       "` of a sequence type that is no ghost local of integers (record 0074 item 15)");
+                    continue;
+                }
+                use("sq_");
+                const dec::Range er {dec::range_of(*v.type.element->int_type)};
+                low::LInvariant sinv;
+                sinv.expr = sq("sq_in", {low::var(var_name(v)), low::int_lit(er.lo),
+                                         low::int_lit(opt_.weaken_auto_invariant ? er.lo : er.hi)});
+                for (const char* id2 : {"invariant.not.established", "invariant.not.preserved"})
+                {
+                    low::Meta m;
+                    m.category = "internal";
+                    m.loc = s.loc;
+                    m.message = "internal check: automatic range invariant of `" + v.name + "`";
+                    sinv.checks.push_back(low::Check {id2, std::move(m)});
+                }
+                w.invariants.push_back(std::move(sinv));
                 continue;
             }
             if (!v.type.is_int() || v.address_taken)
@@ -31267,7 +31395,22 @@ private:
             case Stmt::Kind::Switch:
                 case_checks(s->body, out);
                 break;
-            default:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 break;
         }
     }
@@ -32821,7 +32964,7 @@ private:
     {
         if (cmode_ == CMode::None)
         {
-            return once_invariant_ ? "this loop invariant" : "this `check`";
+            return once_invariant_ ? "this loop invariant" : (ghost_stmt_ ? "this ghost statement" : "this `check`");
         }
         if (cmode_ == CMode::Inv)
         {
@@ -32997,8 +33140,10 @@ private:
             args.push_back(v.e);
             adep = join(adep, v.dep);
         }
+        // record 0074 item 17 (Part G): a getter in a `check` and in a ghost statement's expression (`annot_`, no loop-invariant form): `apply_check_getter`
+        const bool check_getter_pos {cmode_ == CMode::None && annot_ && !once_invariant_};
         if (is_getter(g) && cmode_ != CMode::Method && cmode_ != CMode::Wf && cmode_ != CMode::Call &&
-            cmode_ != CMode::Ret && cmode_ != CMode::Inv)
+            cmode_ != CMode::Ret && cmode_ != CMode::Inv && !check_getter_pos)
         {
             // record 0069 item 8: a getter is applied in the contract of a function with a body, and at its calls and returns, in the invariant and the measure of a predicate loop (`apply_inv_getter`, record 0070 items 10 and 12) and as a function's measure; a `check` is M8's
             internal_error(
@@ -33008,6 +33153,10 @@ private:
         }
         if (cmode_ == CMode::None)
         {
+            if (is_getter(g))
+            {
+                return apply_check_getter(e, g, args, adep, guard, gdep, full);
+            }
             return apply_check(e, g, args, adep, env, guard, gdep, full);
         }
         if (cmode_ == CMode::Inv)
@@ -33326,6 +33475,56 @@ private:
         const E gd {apply_guard(conj, quants)};
         const E call {low::fn(method_name(g), args)};
         return {gd ? low::ite(gd, call, inv_dummy(e.type)) : call, adep};
+    }
+
+    // A getter applied in a `check` or in a ghost statement's expression (record 0074 item 17, Part G), over an instance the state holds: the rows first (the arguments' ranges, shapes and sequence ranges, the instance
+    // held, each value clause), then the application guarded by the instances being held, `(perm(P(a)) > none) ? pg(a) : d` (the form of `apply_inv_getter` and of the lint's record 0069 item 12), whose own Viper precondition holds under the guard.  The held row is
+    // `perm(P(a)) > none` as `apply_inv_getter` frames it, here an obligation at the application, category `permission`.
+    LV apply_check_getter(const Expr& e, const Function& g, const std::vector<E>& args, const Deps& adep,
+                          const E& guard, const Deps& gdep, Full& full)
+    {
+        const std::vector<ApplyConj> conj {apply_conjuncts(g, args, Env {}, false)};
+        for (const ApplyConj& c : conj)
+        {
+            if (c.kind == ApplyConj::Kind::Range || c.kind == ApplyConj::Kind::Shape ||
+                c.kind == ApplyConj::Kind::SeqRange)
+            {
+                obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
+            }
+            else if (c.kind != ApplyConj::Kind::Value)
+            {
+                internal_error(
+                    e.loc,
+                    "an application of a getter in a `check` with a conjunct that is neither a range, a shape, a sequence range nor a value clause (record 0074 item 17)");
+            }
+        }
+        E held; // the instances in view: `perm(P(a)) > none` for each, the guard of the application (a false guard yields the result type's default; the row above is what fails then, record 0069 item 12)
+        for (const InstanceSite& site : contract_instances(g))
+        {
+            if (site.in_ensures || site.instance->a == nullptr || site.instance->a->kind != Expr::Kind::Formal ||
+                static_cast<size_t>(site.instance->a->index) >= args.size())
+            {
+                continue;
+            }
+            ApplyConj c;
+            c.kind = ApplyConj::Kind::InstFrame;
+            c.arg = static_cast<size_t>(site.instance->a->index);
+            c.inst = site.instance;
+            c.loc = site.instance->loc;
+            c.cond = low::bin(low::BinOp::Gt, low::perm_of_pred(method_name(*site.instance->callee), args[c.arg]),
+                              low::no_perm());
+            obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
+            held = low::and_(held, c.cond);
+        }
+        for (const ApplyConj& c : conj)
+        {
+            if (c.kind == ApplyConj::Kind::Value)
+            {
+                obl(full, guard, gdep, c.cond, adep, apply_row_meta(c, e, g));
+            }
+        }
+        const E call {low::fn(method_name(g), args)};
+        return {held ? low::ite(held, call, inv_dummy(e.type)) : call, adep};
     }
 
     // An application in a `check` (item 7): the rows first (the callee's parameter ranges and pointer shapes at the arguments, per atom its pure lines, the rows of record 0061 item 10 over its
@@ -34937,6 +35136,7 @@ private:
     // `cmode_` None or Inv, the modes of code, so the mode alone cannot say that an ordering of pointers in a `check` is a statement ("one object and ordered") and not the code's
     // `pointer-comparison` row; `annotation()` reads this bit (with `cmode_`) and `binary` gives the ordering that meaning.
     bool annot_ {false};
+    bool ghost_stmt_ {false}; // lowering a ghost statement's expression (record 0074 item 15): `apply_who` says so
     // Record 0065 item 7 (question 528): the pointer-difference node that binary() found as the direct operand of an eligible comparison in an annotation; ptr_diff reads it first thing
     const Expr* diff_direct_ {nullptr};
     const Function* cf_ {nullptr};

@@ -1,0 +1,667 @@
+// Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// See pp_scan.h.  The rules, each the preprocessor's own (translation phases 2 and 3 and the lexical grammar of the pp-token):
+//  * a UTF-8 byte order mark at the start of the file is skipped (the front end does: left in place it would join the first identifier);
+//  * a backslash, optional blanks and a newline are removed (the blanks with the front end's warning "white space between
+//    backslash and newline in line splice ignored", which splices all the same); trigraphs are off in the modes cerastes
+//    runs (the front end says "support for trigraphs is disabled");
+//  * a block comment and a line comment are blank; a string literal holds no identifier (an ordinary string is lexed again from the
+//    same opening quote, Audit G6's probe t05: no re-split); the content of a **character literal** and the delimiter and content of a
+//    **raw string literal** (C++; read from the text as written, its splices not removed) are NOT skipped: every identifier run of
+//    them is reported (a letter-led run as an identifier at its own place, a digit-led run as a number piece), because a `##`
+//    that does not form one valid token, or that the front end does not check, makes it lex the joined text again, and `X ## R"x(")
+//    _Pragma("p") )x"` is `XR`, the ordinary string `"x("` and then live tokens (Audit G5), and `0x1 ## 'a _Pragma("p") Q \'x'` is
+//    the pp-number `0x1'a` (the quote is a digit separator) followed by live tokens (Audit G6).  The encoding prefix of any literal
+//    is a piece;
+//  * a `##` or `%:%:` whose right operand is `__VA_OPT__`, `__VA_ARGS__` or a named variadic parameter is reported apart
+//    (`unchecked_pastes`; not the GNU `, ## __VA_ARGS__`): the front end records a paste for the invalid-paste check (#1665) only when
+//    both operands are non-empty text (an empty middle operand of `a ## b ## c` records none for `c`; Audit G6) and, in GNU mode,
+//    the right one is not a variadic argument, and never for `__VA_OPT__` (Audit G5);
+//  * after `#include` (and `include_next`, `import`, `embed`) and after `(` of `__has_include`, `__has_include_next` and
+//    `__has_embed`, `<` starts a header name up to `>` on the line;
+//  * a pp-number (digit or `.` and a digit, then letters, digits, `_`, `.`, `e+`, `e-`, `p+`, `p-`, and a digit separator
+//    `'`) is no identifier, but every maximal run of identifier characters in it is reported: a run that starts with a letter as an
+//    identifier, one that starts with a digit as a number (the front end lexes the text of an invalid `##` again, #1665, so
+//    `X ## 1e+_Pragma` yields the identifier `_Pragma`);
+//  * an identifier is a letter, `_`, `$` or a byte of a multibyte character, then the same and digits; a universal character
+//    name `\uXXXX` or `\UXXXXXXXX` is one too (and is the ASCII character when it designates one: the front end warns and
+//    accepts, so `__COUNTER__` is `__COUNTER__`);
+//  * an unterminated string or character literal is read both ways and the identifiers either way finds are all kept: the front end
+//    takes the rest of the line for the literal (a probe of this session), gcc and clang leave the quote alone and read the rest of the
+//    line as tokens (a fuzz against the front end's preprocessor showed that one reading alone misses an identifier the other expands).
+#include "pp_scan.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
+#include <cstdint>
+#include <tuple>
+
+namespace cerastes {
+namespace {
+
+struct Spliced
+{
+    std::string s;
+    std::vector<unsigned long> line;
+    std::vector<unsigned long> col;
+    std::vector<size_t> raw; // the offset of each kept character in the text as written
+};
+
+Spliced splice_lines(const std::string& t)
+{
+    Spliced r;
+    r.s.reserve(t.size());
+    unsigned long line {1U};
+    unsigned long col {1U};
+    // A UTF-8 byte order mark at the start of the file is no character of it (the front end skips it: a probe of this session; left in
+    // place it would join the file's first identifier)
+    size_t i {t.compare(0U, 3U, "\xEF\xBB\xBF") == 0 ? 3U : 0U};
+    for (; i < t.size();)
+    {
+        if (t[i] == '\\')
+        {
+            size_t j {i + 1U};
+            while (j < t.size() && (t[j] == ' ' || t[j] == '\t' || t[j] == '\f' || t[j] == '\v' || t[j] == '\r'))
+            {
+                ++j;
+            }
+            if (j < t.size() && t[j] == '\n')
+            {
+                ++line;
+                col = 1U;
+                i = j + 1U;
+                continue;
+            }
+        }
+        r.s += t[i];
+        r.line.push_back(line);
+        r.col.push_back(col);
+        r.raw.push_back(i);
+        if (t[i] == '\n')
+        {
+            ++line;
+            col = 1U;
+        }
+        else
+        {
+            ++col;
+        }
+        ++i;
+    }
+    return r;
+}
+
+bool is_blank(char c)
+{
+    return c == ' ' || c == '\t' || c == '\r' || c == '\f' || c == '\v';
+}
+
+bool is_id_start(char c)
+{
+    const unsigned char u {static_cast<unsigned char>(c)};
+    return std::isalpha(u) != 0 || c == '_' || c == '$' || u >= 0x80U;
+}
+
+bool is_id_char(char c)
+{
+    return is_id_start(c) || std::isdigit(static_cast<unsigned char>(c)) != 0;
+}
+
+bool is_hex(char c)
+{
+    return std::isxdigit(static_cast<unsigned char>(c)) != 0;
+}
+
+// The universal character name at s[i] (`\u` and 4 hex digits, `\U` and 8): its length (0: none) and value.
+size_t ucn_at(const std::string& s, size_t i, std::uint32_t& value)
+{
+    if (i + 1U >= s.size() || s[i] != '\\' || (s[i + 1U] != 'u' && s[i + 1U] != 'U'))
+    {
+        return 0U;
+    }
+    const size_t digits {s[i + 1U] == 'u' ? 4U : 8U};
+    if (i + 2U + digits > s.size())
+    {
+        return 0U;
+    }
+    value = 0U;
+    for (size_t k {0U}; k < digits; ++k)
+    {
+        const char c {s[i + 2U + k]};
+        if (!is_hex(c))
+        {
+            return 0U;
+        }
+        value = value * 16U + static_cast<std::uint32_t>(std::isdigit(static_cast<unsigned char>(c)) != 0
+                                                             ? c - '0'
+                                                             : std::tolower(static_cast<unsigned char>(c)) - 'a' + 10);
+    }
+    return 2U + digits;
+}
+
+bool directive_name(const std::string& n)
+{
+    static const char* const names[] {"if",    "ifdef",  "ifndef",   "elif",         "elifdef", "elifndef",
+                                      "else",  "endif",  "include",  "include_next", "import",  "define",
+                                      "undef", "line",   "error",    "warning",      "pragma",  "ident",
+                                      "sccs",  "assert", "unassert", "embed"};
+    for (const char* d : names)
+    {
+        if (n == d)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool include_like(const std::string& n)
+{
+    return n == "include" || n == "include_next" || n == "import" || n == "embed";
+}
+
+// A string or character literal that starts at s[q] (the quote): the index after its closing quote, or npos when the line ends
+// first (an escape takes the next character).
+size_t quoted_end(const std::string& s, size_t q)
+{
+    const char quote {s[q]};
+    for (size_t j {q + 1U}; j < s.size();)
+    {
+        if (s[j] == '\\' && j + 1U < s.size())
+        {
+            j += 2U;
+        }
+        else if (s[j] == quote)
+        {
+            return j + 1U;
+        }
+        else if (s[j] == '\n')
+        {
+            return std::string::npos;
+        }
+        else
+        {
+            ++j;
+        }
+    }
+    return std::string::npos;
+}
+
+} // namespace
+
+namespace {
+
+// One reading of the text.  `to_line_end`: an unterminated string or character literal runs to the end of the line (the front end's
+// reading); else its opening quote stands alone and the text after it is read as tokens again (gcc's and clang's reading).
+bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, std::vector<PpIdentifier>& out,
+                      std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
+                      const std::string& variadic_param, std::string& why)
+{
+    const Spliced sp {splice_lines(text)};
+    const std::string& s {sp.s};
+    const size_t n {s.size()};
+    bool line_start {true};         // only blanks and comments since the newline: a `#` here starts a directive
+    bool after_hash {false};        // the next token names the directive
+    bool header_ok {false};         // after `#include` and the like: `<` starts a header name
+    bool after_paste {false};       // the previous token is `##` (or `%:%:`)
+    bool after_comma {false};       // the previous token is `,`
+    bool paste_after_comma {false}; // the `##` that after_paste holds follows a `,`
+    std::vector<std::string> variadic {
+        variadic_param}; // names of variadic parameters (`args...`) of the line's `#define`
+    size_t i {0U};
+    // The line and column (1-based, in the file as written: a splice does not renumber, the byte order mark is no column) of the
+    // byte at offset `off` of `text`; the raw string literals' contents are read from `text` and not from the spliced copy
+    std::vector<size_t> newlines;
+    auto position_of = [&](size_t off)
+    {
+        if (newlines.empty())
+        {
+            for (size_t k {0U}; k < text.size(); ++k)
+            {
+                if (text[k] == '\n')
+                {
+                    newlines.push_back(k);
+                }
+            }
+            newlines.push_back(text.size()); // a sentinel, so the vector is never empty
+        }
+        const size_t before {
+            static_cast<size_t>(std::lower_bound(newlines.begin(), newlines.end(), off) - newlines.begin())};
+        size_t line_start {before == 0U ? 0U : newlines[before - 1U] + 1U};
+        if (before == 0U && text.compare(0U, 3U, "\xEF\xBB\xBF") == 0)
+        {
+            line_start = 3U;
+        }
+        return std::pair<unsigned long, unsigned long> {static_cast<unsigned long>(before + 1U),
+                                                        static_cast<unsigned long>(off - line_start + 1U)};
+    };
+    // Every maximal run of identifier characters (and universal character names) of src[from, to) (`src` is `text` for a raw string
+    // literal, `s`, the spliced copy, for a character literal): a run that starts with a letter, `_` or a universal character name
+    // is an identifier, one that starts with a digit goes to `numbers`.  A raw string literal and a character literal are lexed again
+    // when a failed or unchecked `##` joins them to the token before: `X ## R"x(") _Pragma("p") )x"` is `XR`, the string `"x("`, then
+    // live tokens (Audit G5), and `0x1 ## 'a _Pragma("p") Q \'x'` is the pp-number `0x1'a` (the quote is a digit separator) followed by
+    // live tokens (Audit G6); so the delimiter and the content are read as the identifiers they can become, and everything in them
+    // that could be a token is a piece
+    auto report_runs = [&](const std::string& src, bool spliced, size_t from, size_t to)
+    {
+        for (size_t k {from}; k < to;)
+        {
+            std::uint32_t uv {0U};
+            const size_t ulen {ucn_at(src, k, uv)};
+            if (!is_id_char(src[k]) && ulen == 0U)
+            {
+                ++k;
+                continue;
+            }
+            const size_t first {k};
+            std::string name;
+            while (k < to)
+            {
+                if (is_id_char(src[k]))
+                {
+                    name += src[k];
+                    ++k;
+                }
+                else if (const size_t len {ucn_at(src, k, uv)}; len != 0U)
+                {
+                    name += uv < 0x80U ? std::string(1U, static_cast<char>(uv)) : src.substr(k, len);
+                    k += len;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            const auto [ln, cl] {spliced ? std::pair<unsigned long, unsigned long> {sp.line[first], sp.col[first]}
+                                         : position_of(first)};
+            if (std::isdigit(static_cast<unsigned char>(name[0])) == 0)
+            {
+                out.push_back({name, ln, cl});
+            }
+            else if (numbers != nullptr)
+            {
+                numbers->push_back({name, ln, cl});
+            }
+        }
+    };
+    // `<...>` at s[i] on the line: the index after the `>`, or npos
+    auto header_name_end = [&](size_t at)
+    {
+        for (size_t j {at + 1U}; j < n && s[j] != '\n'; ++j)
+        {
+            if (s[j] == '>')
+            {
+                return j + 1U;
+            }
+        }
+        return std::string::npos;
+    };
+    while (i < n)
+    {
+        const char c {s[i]};
+        if (c == '\n')
+        {
+            line_start = true;
+            after_hash = false;
+            header_ok = false;
+            after_paste = false;
+            after_comma = false;
+            variadic.assign(1U, variadic_param);
+            ++i;
+            continue;
+        }
+        if (is_blank(c))
+        {
+            ++i;
+            continue;
+        }
+        if (c == '/' && i + 1U < n && s[i + 1U] == '*')
+        {
+            const size_t end {s.find("*/", i + 2U)};
+            i = end == std::string::npos ? n : end + 2U;
+            continue;
+        }
+        if (c == '/' && i + 1U < n && s[i + 1U] == '/')
+        {
+            while (i < n && s[i] != '\n')
+            {
+                ++i;
+            }
+            continue;
+        }
+        // a header name
+        if (c == '<' && header_ok)
+        {
+            const size_t end {header_name_end(i)};
+            header_ok = false;
+            line_start = false;
+            after_paste = false;
+            if (end != std::string::npos)
+            {
+                i = end;
+                continue;
+            }
+            ++i; // no `>`: not a header name, read the line as tokens
+            continue;
+        }
+        const bool was_line_start {line_start};
+        const bool was_after_hash {after_hash};
+        const bool was_after_paste {after_paste};
+        const bool was_after_comma {after_comma};
+        const bool was_paste_after_comma {paste_after_comma};
+        after_comma = c == ',';
+        line_start = false;
+        after_hash = false;
+        header_ok = false;
+        after_paste = false;
+        if (c == '#' || (c == '%' && i + 1U < n && s[i + 1U] == ':'))
+        {
+            const size_t len {c == '#' ? 1U : 2U};
+            // `##` and `%:%:` are the paste operator (`#` `#` and the like with a blank between are two tokens)
+            const bool paste {(c == '#' && i + 1U < n && s[i + 1U] == '#') ||
+                              (c == '%' && i + 3U < n && s[i + 2U] == '%' && s[i + 3U] == ':')};
+            if (paste)
+            {
+                after_paste = true;
+                paste_after_comma = was_after_comma;
+                i += c == '#' ? 2U : 4U;
+                continue;
+            }
+            after_hash = was_line_start;
+            i += len;
+            continue;
+        }
+        // a number
+        if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
+            (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(s[i + 1U])) != 0))
+        {
+            size_t j {i + 1U};
+            while (j < n)
+            {
+                const char d {s[j]};
+                if (is_id_char(d) || d == '.')
+                {
+                    ++j;
+                }
+                else if ((d == '+' || d == '-') &&
+                         (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P'))
+                {
+                    ++j;
+                }
+                else if (d == '\'' && j + 1U < n && is_id_char(s[j + 1U]))
+                {
+                    ++j; // a digit separator
+                }
+                else
+                {
+                    break;
+                }
+            }
+            // Every maximal run of identifier characters inside the pp-number is a token the preprocessor can hand on: a `##` that does
+            // not form one valid token only warns in the front end (#1665), which lexes the joined text again, so `X ## 1e+_Pragma`
+            // becomes `X1e`, `+` and the identifier `_Pragma` (Audit G4).  A run that starts with a letter or `_` is reported as an
+            // identifier (`_Pragma` there is a written `_Pragma`); a run that starts with a digit (`1`, `1e`, `0x1F`, `202002L`) goes to
+            // `numbers`, which the pool of pieces takes (annotation_checks.cpp, R4d).
+            for (size_t k {i}; k < j;)
+            {
+                if (!is_id_char(s[k]))
+                {
+                    ++k;
+                    continue;
+                }
+                size_t e {k};
+                while (e < j && is_id_char(s[e]))
+                {
+                    ++e;
+                }
+                if (std::isdigit(static_cast<unsigned char>(s[k])) == 0)
+                {
+                    out.push_back({s.substr(k, e - k), sp.line[k], sp.col[k]});
+                }
+                else if (numbers != nullptr)
+                {
+                    numbers->push_back({s.substr(k, e - k), sp.line[k], sp.col[k]});
+                }
+                k = e;
+            }
+            i = j;
+            continue;
+        }
+        // an identifier, which may be the prefix of a literal
+        std::uint32_t ucn_value {0U};
+        if (is_id_start(c) || ucn_at(s, i, ucn_value) != 0U)
+        {
+            const size_t start {i};
+            std::string name;
+            while (i < n)
+            {
+                if (is_id_char(s[i]))
+                {
+                    name += s[i];
+                    ++i;
+                }
+                else if (const size_t len {ucn_at(s, i, ucn_value)}; len != 0U)
+                {
+                    if (ucn_value < 0x80U)
+                    {
+                        name += static_cast<char>(ucn_value);
+                    }
+                    else
+                    {
+                        name += s.substr(i, len);
+                    }
+                    i += len;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            if (i < n && (s[i] == '"' || s[i] == '\''))
+            {
+                const bool encoding {name == "L" || name == "u" || name == "U" || name == "u8"};
+                const bool raw_prefix {cplusplus && s[i] == '"' &&
+                                       (name == "R" || name == "LR" || name == "uR" || name == "UR" || name == "u8R")};
+                if (raw_prefix)
+                {
+                    // R"delim( ... )delim": the content is read from the text as written
+                    size_t j {i + 1U};
+                    while (j < n && j - i - 1U <= 16U && s[j] != '(' && !is_blank(s[j]) && s[j] != ')' &&
+                           s[j] != '\\' && s[j] != '\n' && s[j] != '"')
+                    {
+                        ++j;
+                    }
+                    if (j < n && s[j] == '(')
+                    {
+                        const std::string closing {")" + s.substr(i + 1U, j - i - 1U) + "\""};
+                        const size_t from {sp.raw[j] + 1U};
+                        const size_t found {text.find(closing, from)};
+                        if (found == std::string::npos)
+                        {
+                            why =
+                                "a raw string literal at line " + std::to_string(sp.line[start]) + " is not terminated";
+                            return false;
+                        }
+                        const size_t end_raw {found + closing.size()};
+                        // the prefix (`R`, `u8R`) is a piece, the delimiter and the content are read for identifiers
+                        if (numbers != nullptr)
+                        {
+                            numbers->push_back({name, sp.line[start], sp.col[start]});
+                        }
+                        report_runs(text, false, sp.raw[i] + 1U, end_raw - 1U);
+                        i = static_cast<size_t>(std::lower_bound(sp.raw.begin(), sp.raw.end(), end_raw) -
+                                                sp.raw.begin());
+                        continue;
+                    }
+                }
+                if (encoding || raw_prefix)
+                {
+                    if (numbers != nullptr)
+                    {
+                        // the prefix (`L`, `u8`, `R`) can be the right end of a name a paste forms (`X ## L"a"`): a piece
+                        numbers->push_back({name, sp.line[start], sp.col[start]});
+                    }
+                    const size_t end {quoted_end(s, i)};
+                    if (end != std::string::npos)
+                    {
+                        if (s[i] == '\'')
+                        {
+                            report_runs(s, true, i + 1U, end - 1U); // a character literal's content (Audit G6)
+                        }
+                        i = end;
+                    }
+                    else if (to_line_end)
+                    {
+                        while (i < n && s[i] != '\n')
+                        {
+                            ++i;
+                        }
+                    }
+                    else
+                    {
+                        ++i; // an unterminated literal: its quote stands alone
+                    }
+                    continue;
+                }
+            }
+            if (was_after_hash && directive_name(name))
+            {
+                header_ok = include_like(name);
+                continue;
+            }
+            out.push_back({name, sp.line[start], sp.col[start]});
+            // A paste whose right operand is `__VA_OPT__`, `__VA_ARGS__` or the named variadic parameter (`args...`) is not checked
+            // by the front end for forming one token (macro.c: a paste is recorded for #1665 only when both sections are text and,
+            // in GNU mode, the right one is not a variadic argument; `__VA_OPT__` is never recorded).  The GNU comma form
+            // `, ## __VA_ARGS__` is no paste at all (a `,` joins no token, so the argument is lexed as it was written).
+            if (was_after_paste && unchecked_pastes != nullptr &&
+                (name == "__VA_OPT__" ||
+                 ((name == "__VA_ARGS__" || std::find(variadic.begin(), variadic.end(), name) != variadic.end()) &&
+                  !was_paste_after_comma)))
+            {
+                unchecked_pastes->push_back({name, sp.line[start], sp.col[start]});
+            }
+            {
+                // `name...`: a named variadic parameter
+                size_t j {i};
+                while (j < n && is_blank(s[j]))
+                {
+                    ++j;
+                }
+                if (j < n && s.compare(j, 3U, "...") == 0)
+                {
+                    variadic.push_back(name);
+                }
+            }
+            if (name == "__has_include" || name == "__has_include_next" || name == "__has_embed")
+            {
+                size_t j {i};
+                while (j < n && is_blank(s[j]))
+                {
+                    ++j;
+                }
+                if (j < n && s[j] == '(')
+                {
+                    ++j;
+                    while (j < n && is_blank(s[j]))
+                    {
+                        ++j;
+                    }
+                    if (j < n && s[j] == '<')
+                    {
+                        const size_t end {header_name_end(j)};
+                        if (end != std::string::npos)
+                        {
+                            i = end;
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+        if (c == '"' || c == '\'')
+        {
+            const size_t end {quoted_end(s, i)};
+            if (end != std::string::npos)
+            {
+                if (c == '\'')
+                {
+                    report_runs(s, true, i + 1U, end - 1U); // a character literal's content (Audit G6)
+                }
+                i = end;
+            }
+            else if (to_line_end)
+            {
+                while (i < n && s[i] != '\n')
+                {
+                    ++i;
+                }
+            }
+            else
+            {
+                ++i;
+            }
+            continue;
+        }
+        ++i;
+    }
+    return true;
+}
+
+} // namespace
+
+namespace {
+
+void sort_unique(std::vector<PpIdentifier>& a)
+{
+    std::sort(a.begin(), a.end(),
+              [](const PpIdentifier& x, const PpIdentifier& y)
+              {
+                  return std::tie(x.line, x.col, x.name) < std::tie(y.line, y.col, y.name);
+              });
+    a.erase(std::unique(a.begin(), a.end(),
+                        [](const PpIdentifier& x, const PpIdentifier& y)
+                        {
+                            return x.line == y.line && x.col == y.col && x.name == y.name;
+                        }),
+            a.end());
+}
+
+} // namespace
+
+bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
+                    std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
+                    const std::string& variadic_param)
+{
+    // Both readings of an unterminated literal, and the identifiers either finds (a union: never a miss)
+    std::vector<PpIdentifier> a;
+    std::vector<PpIdentifier> b;
+    std::vector<PpIdentifier> na;
+    std::vector<PpIdentifier> nb;
+    std::vector<PpIdentifier> va;
+    std::vector<PpIdentifier> vb;
+    const bool ok_a {read_identifiers(text, cplusplus, true, a, numbers != nullptr ? &na : nullptr,
+                                      unchecked_pastes != nullptr ? &va : nullptr, variadic_param, why)};
+    const bool ok_b {read_identifiers(text, cplusplus, false, b, numbers != nullptr ? &nb : nullptr,
+                                      unchecked_pastes != nullptr ? &vb : nullptr, variadic_param, why)};
+    a.insert(a.end(), b.begin(), b.end());
+    sort_unique(a);
+    out.insert(out.end(), a.begin(), a.end());
+    if (numbers != nullptr)
+    {
+        na.insert(na.end(), nb.begin(), nb.end());
+        sort_unique(na);
+        numbers->insert(numbers->end(), na.begin(), na.end());
+    }
+    if (unchecked_pastes != nullptr)
+    {
+        va.insert(va.end(), vb.begin(), vb.end());
+        sort_unique(va);
+        unchecked_pastes->insert(unchecked_pastes->end(), va.begin(), va.end());
+    }
+    return ok_a && ok_b;
+}
+
+} // namespace cerastes

@@ -1,0 +1,70 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ function `first` (a `pure` function, record 0062)
+function pf_first__0(p_s__0: Seq[Int]): Int // cerastes:result -2147483648 2147483647
+  requires sq_in(p_s__0, (-2147483648), 2147483647)
+  requires sq_len(p_s__0) > 0
+  decreases
+{
+  sq_at(p_s__0, 0)
+}
+
+// C/C++ function `use_first`
+method f_use_first__1()
+  decreases
+{
+  var v_f__0: Int
+  assert sq_in(sq_empty(), (-2147483648), 2147483647)
+  assert sq_len(sq_empty()) > 0
+  v_f__0 := pf_first__0(sq_empty())
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `first`
+method pf_first__0__wf(p_s__0: Seq[Int], res: Int)
+  requires sq_in(p_s__0, (-2147483648), 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  assert (((sq_len(p_s__0) > 0) ? 1 : 0) != 0) ==> (!((0 < 0) || (sq_len(p_s__0) <= 0)))
+}

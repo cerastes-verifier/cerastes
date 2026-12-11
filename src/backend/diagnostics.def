@@ -80,6 +80,10 @@ CERASTES_DIAG(annotation_reserved_library, error,
               "%s (decision 0046)")
 CERASTES_DIAG(annotation_macro_changed, error,
               "the macro \"%s\" cannot be %s here: the annotations and <cerastes.h> depend on it (decision 0008)")
+CERASTES_DIAG(preprocessor_state_change, error,
+              "%s changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)")
+CERASTES_DIAG(preprocessor_scan_incomplete, error,
+              "the source files could not all be checked for __COUNTER__ and _Pragma: %s")
 
 // ---- verify mode (`cerastes verify`, decisions 0011 and 0012) ---------------------------------------
 // Rejections made while the IL is encoded for verification.  They are reported only in verify mode, for
@@ -147,9 +151,10 @@ CERASTES_DIAG(pure_function, error,
 // wrong type, or a sequence outside the places item 3 names.  The message names the rule and its home.
 CERASTES_DIAG(sequence, error,
               "%s (decision 0074)")
-// Ghost code (`CERASTES_GHOST`, `CERASTES_LEMMA`, `[[cerastes::ghost(...)]]`, decision 0074 items 13 to 18) that the back end does not build yet: every
-// spec-only routine, variable and statement the translation unit holds is refused, used or not (M4.5f3 Part E's sweep; Parts G and L build
-// the forms that decision 0074 names, a ghost global stays refused, M8).  The argument names the form and the part that builds it.
+// Ghost code (`CERASTES_GHOST`, `CERASTES_LEMMA`, `[[cerastes::ghost(...)]]`, decision 0074 items 13 to 18) that the back end does not read: a ghost local of a type or form item 15 does
+// not allow, a ghost assignment that is not `g = e` to a ghost local, ghost code that does not stand as a statement directly in a block of a function's body, a reference to a
+// spec-only entity from code, a lemma (until Part L) and a ghost global (M8); the sweep of item 18 (M4.5f3 Parts E and G) refuses every spec-only routine, variable and marked
+// statement that the reader did not read.  The argument names the form and the rule.
 CERASTES_DIAG(ghost, error,
               "%s (decision 0074)")
 // A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument

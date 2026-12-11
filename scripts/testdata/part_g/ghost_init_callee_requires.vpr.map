@@ -1,0 +1,7 @@
+45	not.wellformed	internal	tests/annotations/negative/ghost_init_callee_requires.c	10	19	internal check: well-formedness of the contract of `first`
+46	not.wellformed	internal	tests/annotations/negative/ghost_init_callee_requires.c	10	19	internal check: well-formedness of the contract of `first`
+57	assert.failed	precondition	tests/annotations/negative/ghost_init_callee_requires.c	18	31	this ghost statement: the sequence passed to `first` as `s` may hold a value outside the range of `int`	tests/annotations/negative/ghost_init_callee_requires.c:10:this is the parameter of `first`
+58	assert.failed	precondition	tests/annotations/negative/ghost_init_callee_requires.c	18	31	this ghost statement calls `first`, whose `requires` may not hold	tests/annotations/negative/ghost_init_callee_requires.c:11:this is the `requires` of `first`
+65	not.wellformed	internal	tests/annotations/negative/ghost_init_callee_requires.c	10	19	internal check: well-formedness of the contract of `first (well-formedness)`
+66	not.wellformed	internal	tests/annotations/negative/ghost_init_callee_requires.c	10	19	internal check: well-formedness of the contract of `first (well-formedness)`
+69	assert.failed	out-of-bounds	tests/annotations/negative/ghost_init_callee_requires.c	13	10	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)

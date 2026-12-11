@@ -313,10 +313,20 @@ Sequences (record 0074 item 19, M4.5f3 Part A; `seq_block`, `seq_declaration_lin
 `sq_` functions are declared only by the prelude block, whose raw lines must equal `SQ_PRELUDE_TEXT` (record 0074 item 11: no comment, no blank line, once, in this order); once equal, its lines are blank to every other rule (its `forall`, its
 empty `decreases`, its brackets, bars, `++` and `..`), a block that differs is refused whole at its first difference, a `sq_` declaration of any kind outside it and a `sq_` identifier that is not an application of one of the eight are
 refused, and so is any use with no block.  `[`, `]`, `|` (not `||`), `++`, `..` and the word `Seq` stand nowhere else but the type `Seq[Int]` of a declaration of two shapes: the one-line head of a `pf_`/`pg_` function and of its `__wf` method (every
-formal and the result `Int`, `Bool`, `Ref`, `Perm` or `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost local (`var g: Seq[Int] := e`) is Part G's and stays refused.  `pf_signature`, `lint_wf_formals`
+formal and the result `Int`, `Bool`, `Ref`, `Perm` or `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost sequence local `var v_<name>__<k>: Seq[Int]` at a method's top is the third (`ghost_method_top_vars`, record 0074 item 19).  `pf_signature`, `lint_wf_formals`
 and the ghost-domain rules read `Seq[Int]`; a `__wf` method's `requires sq_in(<formal or res>, lo, hi)` is the function's own range line (standard range); fact (i) of a `Seq[Int]`-valued `pf_` application is exactly `sq_in(app, lo, hi)`, unguarded,
 the callee's `ensures sq_in(result, lo, hi)` range (standard); an application inside another's arguments (a sequence) is read as the outer one's.  Not Part A (refused, listed): a sequence getter's value, guard, `ensures` and facts, entry values
 of sequences, the pair row of record 0074 item 10.
+
+Ghost locals (record 0074 items 13, 15, 17 and 19, M4.5f3 Part G; `lint_ghost_locals`, `ghost_method_top_vars`, `ghost_value_problem`, `ghost_getter_units`).  A ghost `Int` local is an ordinary local (no rule).  A ghost sequence local
+is `  var v_<name>__<k>: Seq[Int]` in the run of `var` lines at the top of a method with a body (once; a `Seq[Int]` anywhere else is the bracket gate's); an assignment to one is `v_<name>__<k> := <value>`, the value a sequence of the
+grammar of integers, booleans and sequences over the method's variables, the eight `sq_` functions, `c_div`, `c_rem`, `c_udiv`, `c_urem`, the guarded getter applications, the applications of the `pure` functions of the file (arity and
+kinds from the signature, `Int`/`Bool`/`Seq[Int]` only; the callee's `requires`, which read no memory, stand as `assert` rows at the arguments right above the statement; `lint_pf_applications` skips exactly these lines) and the cell reads
+`loc(block_of(X), offset_of(X) + I).v_<t>` of an integer field (`X` a variable, `I` an integer value, the rows `assert perm(CELL.v_<t>) > none` and `assert CELL.d_<t>` right above, with this very text); no `old`, no quantifier, no other field read
+(refused with the shapes it wants); a line where a ghost sequence local's name stands before `:=` is exactly that statement (one target, one space each side) or refused; an `invariant sq_in(<bare name>, lo, hi)` is the automatic range invariant of a ghost sequence local that the loop's body assigns, `(lo, hi)` a standard C integer range, once per loop, its two map entries
+`invariant.not.established` and `invariant.not.preserved`, `internal`, "internal check: automatic range invariant of `<name>`".  A getter in a `check` or a ghost statement (item 17) stands in an `assert` or an assignment of a method body
+as `(perm(P(a)) > none) ? pg(a) : d`, one `perm(P(a)) > none` per instance of the getter over the instance's own argument (a variable), the held row `assert perm(P(a)) > none` in the run of `assert` lines right above the statement,
+the default of the result type, and nothing else on the line that names a predicate, a permission, a getter, `old`, `forperm`, `unfolding`, `acc` or `wildcard`; the older rule of the equality guard (record 0069 item 12) keeps every other line.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
@@ -6150,7 +6160,7 @@ def lint_list_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 add(d.line, f"the leaf snapshot `{e}` is declared once (`var {e}: Ref`) and assigned in a return tail (record 0071 item 12): {decl_count.get(e, 0)} declarations, {assign_count.get(e, 0)} assignments")
 
 
-def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> frozenset[int]:
+def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None], owned: frozenset[int] = frozenset()) -> frozenset[int]:
     """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them."""
     owner: dict[int, Decl] = {}
     for d in decls:
@@ -6159,7 +6169,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries or []:
         by_line.setdefault(e.vpr_line, []).append(e)
-    classified: set[int] = set()
+    classified: set[int] = set(owned)  # a getter's guard in a ghost statement or a `check` names its predicate: `lint_ghost_locals` has read the line (record 0074 item 17)
     forperm_lines: set[int] = set()
     le_rows: list[int] = []
     body_lines: set[int] = set()
@@ -8452,7 +8462,7 @@ def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: lis
     return None
 
 
-def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None], owned: frozenset[int] = frozenset()) -> None:
     """Record 0069 item 12: an application of a getter (`pg_<name>__<id>`) stands where an application of a `pf_` function does, in a method's `requires`, `ensures` or `assert` on the line of
     its keyword, and never in an `invariant`, a `decreases`, a `__wf` method, a function (a getter applies no getter, a `pure` function none) or the prelude; its callee is a `pg_` function of
     the file.  It is never unguarded: `(G ? pg(args) : d)` with `d` the result type's default and `G` per instance of the getter `false` or a disjunction of equalities of the instance's argument
@@ -8471,6 +8481,8 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
     for lineno, code in enumerate(src.code, start=1):
         if fold_value_row(code) is not None:
             continue  # the value-clause row of a `fold`: `lint_predicates` reads every such line (record 0070 item 6)
+        if lineno in owned:
+            continue  # a getter in a ghost statement or a `check` (record 0074 item 17): `lint_ghost_locals` reads every application of such a line
         for m in PG_ANY_RE.finditer(code):
             name = m.group("name")
             if code[:m.start()].rstrip().endswith(("function", "method")):
@@ -15727,7 +15739,7 @@ def lint_pure_functions(src: Source, decls: list[Decl], add: Callable[[int, str]
                                    "the only cycle is a function applying itself in its own body")
 
 
-def lint_pf_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+def lint_pf_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None], owned: frozenset[int] = frozenset()) -> None:
     """Decision 0062 item 12: an application of a `pf_` function stands in a `pf_` function (never in its `decreases`), in a method's `requires`,
     `ensures`, `invariant` or `assert` (on the line of its keyword) and never in a `__wf` method, a prelude or other function, or a `decreases`;
     its callee is a `pf_` function of the file."""
@@ -15738,6 +15750,8 @@ def lint_pf_applications(src: Source, decls: list[Decl], add: Callable[[int, str
         for n in range(d.line, d.end_line + 1):
             owner_of[n] = d
     for lineno, code in enumerate(src.code, start=1):
+        if lineno in owned:
+            continue  # the assignment of a ghost local whose value applies a `pure` function: `lint_ghost_locals` has read every application (callee, arguments, the callee's `requires` rows; record 0074 item 19)
         for m in PF_ANY_RE.finditer(code):
             name = m.group("name")
             if code[:m.start()].rstrip().endswith(("function", "method")):
@@ -16855,9 +16869,9 @@ def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]],
 
 
 def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]:
-    """The lines where the type `Seq[Int]` is a declared type (SQ2: the shapes D1 and D3, nothing else): the header of a `pf_`/`pg_` function and of its `__wf` method (every formal and the result
-    of the types `Int`, `Bool`, `Ref`, `Perm`, `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost local's `var x: Seq[Int] := e` is ghost code (Part G),
-    not here."""
+    """The lines where the type `Seq[Int]` is a declared type (SQ2: the shapes D1, D3 and D4, nothing else): the header of a `pf_`/`pg_` function and of its `__wf` method (every formal and the result
+    of the types `Int`, `Bool`, `Ref`, `Perm`, `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost sequence local (Part G, record 0074 item 19) is
+    here (D4, `ghost_method_top_vars`)."""
     out: set[int] = set()
     for d in decls:
         code = src.code[d.line - 1]
@@ -16867,6 +16881,7 @@ def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]:
         for lineno, name in ghost_domain_functions(src, dom):
             if SEQ_TYPE_RE.search(src.code[lineno - 1]) and SEQ_GHOST_HEAD_RE.match(src.code[lineno - 1]):
                 out.add(lineno)
+    out |= ghost_seq_var_lines(src, decls)  # D4 (Part G): the declaration of a ghost sequence local, `ghost_method_top_vars`
     return out
 
 
@@ -16928,6 +16943,527 @@ def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, 
                 if want not in have:
                     add(line, f"`method {d.name}`: `{name}`'s range [{lo}, {hi}] is not the one `{info.name}` states in its own " +
                               ("`ensures sq_in(result, ...)`" if name == "res" else f"`requires sq_in({name}, ...)`") + " (record 0074 item 4)")
+
+
+# ---------------------------------------------------------------------------
+# Part G (record 0074 items 13, 15, 17, 19): a ghost local, its assignment, the automatic range invariant of a sequence ghost, a getter in a `check` or a ghost statement
+# ---------------------------------------------------------------------------
+
+GHOST_LOCAL_NAME = r"v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+"
+# the declaration of a ghost sequence local, exactly as the lowering prints it (a method's own locals stand two columns in, at the top of its body)
+GHOST_SEQ_VAR_RE = re.compile(rf"^  var (?P<n>{GHOST_LOCAL_NAME}): Seq\[Int\]$")
+GHOST_VAR_ANY_RE = re.compile(r"^  var [A-Za-z_$][\w$']*\s*:")
+GHOST_ASSIGN_RE = re.compile(rf"^\s+(?P<n>{GHOST_LOCAL_NAME}) := (?P<rhs>\S.*)$")
+GHOST_ASSERT_RE = re.compile(r"^\s+assert\s+\S")
+GHOST_SQ_IN_INV_RE = re.compile(rf"^\s+invariant sq_in\((?P<n>{GHOST_LOCAL_NAME}), (?P<lo>\(-[0-9]+\)|[0-9]+), (?P<hi>\(-[0-9]+\)|[0-9]+)\)$")
+GHOST_SQ_IN_ANY_RE = re.compile(r"^\s+invariant sq_in\(\s*[A-Za-z_][\w$']*\s*,")
+GHOST_TOKEN_RE = re.compile(r"\s*(?:(?P<int>[0-9]+)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<op>==>|==|!=|<=|>=|&&|\|\||[-+*<>!?:(),]))")
+# the calls an assignment to a ghost local may apply: the prelude functions of the sequences (record 0074 item 11) and the four C division functions; (argument kinds, result kind)
+GHOST_CALLS = {
+    "sq_empty": ((), "seq"), "sq_one": (("int",), "seq"), "sq_len": (("seq",), "int"), "sq_at": (("seq", "int"), "int"),
+    "sq_cat": (("seq", "seq"), "seq"), "sq_take": (("seq", "int"), "seq"), "sq_drop": (("seq", "int"), "seq"),
+    "c_div": (("int", "int"), "int"), "c_rem": (("int", "int"), "int"), "c_udiv": (("int", "int"), "int"), "c_urem": (("int", "int"), "int"),
+}
+
+
+class _GhostSyntax(Exception):
+    pass
+
+
+def ghost_method_top_vars(src: Source, d: Decl) -> tuple[dict[str, int], list[int]]:
+    """({name: line} of the ghost sequence locals `var v_<name>__<k>: Seq[Int]` of the method `d`, the lines of a second declaration of one) read at the method's top: the run of two-column `var` lines that
+    follows the opening brace of a method with a body that is no `__wf` method and no allocation (record 0074 items 15 and 19: the encoder hoists every local to the top)."""
+    out: dict[str, int] = {}
+    twice: list[int] = []
+    if d.kind != "method" or not d.has_body or d.name.endswith("__wf") or d.name.startswith("alloc"):
+        return out, twice
+    for n in range(d.body_line + 1, d.end_line + 1):
+        code = src.code[n - 1]
+        if not code.strip():
+            continue
+        if GHOST_VAR_ANY_RE.match(code) is None:
+            break
+        m = GHOST_SEQ_VAR_RE.match(code)
+        if m is not None:
+            if m.group("n") in out:
+                twice.append(n)
+            else:
+                out[m.group("n")] = n
+    return out, twice
+
+
+def ghost_seq_var_lines(src: Source, decls: list[Decl]) -> set[int]:
+    """The lines of the ghost sequence declarations (the bracket gate's third declaration shape, record 0074 item 19)."""
+    out: set[int] = set()
+    for d in decls:
+        out.update(ghost_method_top_vars(src, d)[0].values())
+    return out
+
+
+def _ghost_tokens(text: str) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    pos = 0
+    text = text.rstrip()
+    while pos < len(text):
+        m = GHOST_TOKEN_RE.match(text, pos)
+        if m is None:
+            raise _GhostSyntax(f"the character `{text[pos:].lstrip()[:1]}` stands in no value of a ghost local")
+        kind = m.lastgroup
+        out.append((kind, m.group(kind)))
+        pos = m.end()
+    return out
+
+
+def ghost_value_problem(rhs: str, names: set[str], seqs: set[str], units: dict[str, str], want: str | None, pfs: dict[str, PfInfo] | None = None) -> str | None:
+    """Why `rhs` is not a value the encoder writes for a ghost local (record 0074 item 15), else None: positive identification by a grammar over integers, booleans and sequences (`want`, `seq` or `int`, the
+    kind of the target, or None to accept either): integer literals (a negative one parenthesized, as the printer writes it), the names of the method's locals and formals (`names`; a name in `seqs` is a
+    sequence), the calls of `GHOST_CALLS`, `+ - *`, the comparisons, `! && || ==>`, the conditional `c ? a : b`, the placeholders of the guarded getter applications and of the cell reads (`units`: placeholder to kind) and,
+    when `pfs` is given, the applications of the `pf_` functions of the file with one argument of the kind of each parameter (`Int`, `Bool`, `Seq[Int]`) and a result of one of those kinds (record 0062 item 12).
+    Nothing else: no field, no `old`, no quantifier."""
+    try:
+        toks = _ghost_tokens(rhs)
+    except _GhostSyntax as e:
+        return f"the value `{_clip_text(rhs)}` of a ghost local is built of the shapes of record 0074 item 15 only: {e}"
+    pos = 0
+
+    def peek() -> tuple[str, str]:
+        return toks[pos] if pos < len(toks) else ("end", "")
+
+    def take(op: str | None = None) -> tuple[str, str]:
+        nonlocal pos
+        t = peek()
+        if t[0] == "end" or (op is not None and t[1] != op):
+            raise _GhostSyntax(f"`{op}` expected" if op is not None else "the value ends too soon")
+        pos += 1
+        return t
+
+    def need(k: str, got: str, what: str) -> None:
+        if k != got:
+            raise _GhostSyntax(f"`{what}` is {got}, not {k}")
+
+    def expr() -> str:
+        c = implication()
+        if peek()[1] == "?":
+            take("?")
+            a = expr()
+            take(":")
+            b = expr()
+            need("bool", c, "the condition of a conditional")
+            if a != b:
+                raise _GhostSyntax(f"the two branches of a conditional are {a} and {b}")
+            return a
+        return c
+
+    def implication() -> str:
+        a = disjunction()
+        if peek()[1] == "==>":
+            take("==>")
+            need("bool", a, "the left side of `==>`")
+            need("bool", implication(), "the right side of `==>`")
+            return "bool"
+        return a
+
+    def disjunction() -> str:
+        a = conjunction()
+        while peek()[1] == "||":
+            take()
+            need("bool", a, "an operand of `||`")
+            need("bool", conjunction(), "an operand of `||`")
+            a = "bool"
+        return a
+
+    def conjunction() -> str:
+        a = comparison()
+        while peek()[1] == "&&":
+            take()
+            need("bool", a, "an operand of `&&`")
+            need("bool", comparison(), "an operand of `&&`")
+            a = "bool"
+        return a
+
+    def comparison() -> str:
+        a = additive()
+        if peek()[1] in ("==", "!=", "<", "<=", ">", ">="):
+            op = take()[1]
+            b = additive()
+            if a != b or (a == "seq" and op not in ("==", "!=")) or a == "bool" and op not in ("==", "!="):
+                raise _GhostSyntax(f"`{op}` of {a} and {b}")
+            return "bool"
+        return a
+
+    def additive() -> str:
+        a = multiplicative()
+        while peek()[1] in ("+", "-"):
+            take()
+            need("int", a, "an operand of `+` or `-`")
+            need("int", multiplicative(), "an operand of `+` or `-`")
+            a = "int"
+        return a
+
+    def multiplicative() -> str:
+        a = unary()
+        while peek()[1] == "*":
+            take()
+            need("int", a, "an operand of `*`")
+            need("int", unary(), "an operand of `*`")
+            a = "int"
+        return a
+
+    def unary() -> str:
+        t = peek()
+        if t[1] == "!":
+            take()
+            need("bool", unary(), "the operand of `!`")
+            return "bool"
+        if t[1] == "-":
+            take()
+            need("int", unary(), "the operand of `-`")
+            return "int"
+        return atom()
+
+    def atom() -> str:
+        k, v = take()
+        if k == "int":
+            return "int"
+        if k == "op" and v == "(":
+            a = expr()
+            take(")")
+            return a
+        if k == "id":
+            if v in ("true", "false"):
+                return "bool"
+            if v in units:
+                return units[v]
+            if peek()[1] == "(" and v.startswith("pf_"):
+                info = (pfs or {}).get(v)
+                kinds_of = {"Int": "int", "Bool": "bool", "Seq[Int]": "seq"}
+                if info is None or PF_NAME_RE.match(v) is None or info.ret not in kinds_of or any(t not in kinds_of for _n, t in info.params):
+                    raise _GhostSyntax(f"`{v}(` is no `pure` function of the file whose parameters and result are `Int`, `Bool` or `Seq[Int]`")
+                take("(")
+                got = []
+                if peek()[1] != ")":
+                    got.append(expr())
+                    while peek()[1] == ",":
+                        take()
+                        got.append(expr())
+                take(")")
+                if tuple(got) != tuple(kinds_of[t] for _n, t in info.params):
+                    raise _GhostSyntax(f"`{v}` takes {', '.join(t for _n, t in info.params) or 'nothing'}, found {', '.join(got) or 'nothing'}")
+                return kinds_of[info.ret]
+            if peek()[1] == "(":
+                if v not in GHOST_CALLS:
+                    raise _GhostSyntax(f"`{v}(` is no function a ghost local's value applies (the prelude's `sq_` functions and `c_div`, `c_rem`, `c_udiv`, `c_urem`)")
+                kinds, res = GHOST_CALLS[v]
+                take("(")
+                got: list[str] = []
+                if peek()[1] != ")":
+                    got.append(expr())
+                    while peek()[1] == ",":
+                        take()
+                        got.append(expr())
+                take(")")
+                if tuple(got) != kinds:
+                    raise _GhostSyntax(f"`{v}` takes {', '.join(kinds) or 'nothing'}, found {', '.join(got) or 'nothing'}")
+                return res
+            if v in seqs:
+                return "seq"
+            if v in names:
+                return "int"
+            raise _GhostSyntax(f"`{v}` is no local or formal of the method")
+        raise _GhostSyntax(f"`{v}` starts no value")
+
+    try:
+        kind = expr()
+        if pos != len(toks):
+            raise _GhostSyntax(f"`{toks[pos][1]}` ends no value")
+        if want is not None and kind != want:
+            raise _GhostSyntax(f"the value is {kind}, the local is {want}")
+    except _GhostSyntax as e:
+        return f"the value `{_clip_text(rhs)}` of a ghost local is built of the shapes of record 0074 item 15 only: {e}"
+    return None
+
+
+GHOST_CELL_RE = re.compile(rf"loc\(block_of\((?P<x>{_IDENT})\), offset_of\((?P=x)\) \+ ")
+
+
+def _assert_run_norms(src: Source, lineno: int, exact: bool = False) -> set[str]:
+    """The normalized texts (after `assert`) of the run of `assert` lines right above the line `lineno`; with `exact` the texts with whitespace removed only, so that a grouping parenthesis counts
+    (`norm_viper` drops it: `(a + b) * 0` and `a + b * 0` are two cells)."""
+    out: set[str] = set()
+    k = lineno - 1
+    while k >= 1 and GHOST_ASSERT_RE.match(src.code[k - 1]) is not None:
+        text = src.code[k - 1].strip()[len("assert"):]
+        out.add(_squash(text) if exact else norm_viper(text))
+        k -= 1
+    return out
+
+
+def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs: set[str]) -> tuple[str, dict[str, str], list[str]]:
+    """The cell reads `loc(block_of(X), offset_of(X) + I).v_<t>` of the line `code` (record 0074 item 19: a ghost value is read like a local's, and the encoder writes a cell read as a read row pair): returns (the
+    line with each read replaced by a placeholder `__C<k>`, {placeholder: `int`}, the problems).  `X` is a variable of the method, `I` an integer value of the ghost grammar, `<t>` an integer field of `VIEW_INT_RANGES`,
+    and the two rows `assert perm(CELL.v_<t>) > none` and `assert CELL.d_<t>` stand, with this very `loc(...)` text (whitespace aside: a grouping parenthesis counts), in the run of `assert` lines right above the statement."""
+    problems: list[str] = []
+    units: dict[str, str] = {}
+    spans: list[tuple[int, int, str]] = []
+    last = -1
+    run = _assert_run_norms(src, lineno, exact=True)
+    for m in GHOST_CELL_RE.finditer(code):
+        if m.start() < last:
+            continue
+        where = f"the cell read `{_clip_text(code[m.start():m.start() + 60])}` of a ghost value (record 0074 item 19)"
+        end = _group_end(code, m.start() + len("loc"))
+        sm = re.match(r"\.v_([A-Za-z0-9_$']+)", code[end + 1:]) if end >= 0 else None
+        if sm is None or sm.group(1) not in VIEW_INT_RANGES:
+            problems.append(f"{where}: it is `loc(block_of(X), offset_of(X) + I).v_<t>` over an integer field `<t>`")
+            continue
+        last = end + 1 + sm.end()
+        x, idx, suf = m.group("x"), code[m.end():end], sm.group(1)
+        cell = code[m.start():end + 1]
+        if x not in names:
+            problems.append(f"{where}: `{x}` is a formal, result or local of the method")
+        elif (bad := ghost_value_problem(idx, names, seqs, {}, "int")) is not None:
+            problems.append(f"{where}: its index: {bad}")
+        else:
+            for row in (f"perm({cell}.v_{suf}) > none", f"{cell}.d_{suf}"):
+                if _squash(row) not in run:
+                    problems.append(f"{where}: the row `assert {_clip_text(row)}` stands in the run of `assert` lines right above the statement")
+        ph = f"__C{len(spans)}"
+        units[ph] = "int"
+        spans.append((m.start(), last, ph))
+    out = code
+    for a, b, ph in reversed(spans):
+        out = out[:a] + ph + out[b:]
+    return out, units, problems
+
+
+def ghost_pf_rows_problems(src: Source, lineno: int, rhs: str, pfs: dict[str, PfInfo], funcs: dict[str, Decl]) -> list[str]:
+    """The applications of `pf_` functions in the value `rhs` of a ghost assignment: the callee's `requires` (each clause reads no memory and applies no function) stand as `assert` rows at the arguments, in the
+    run of `assert` lines right above the statement (the rows of a `check`'s application, `apply_check`): per clause the whole clause, or each of its conjuncts."""
+    out: list[str] = []
+    run = _assert_run_norms(src, lineno)
+    for m in PF_APP_RE.finditer(rhs):
+        name = m.group("name")
+        info, fn = pfs.get(name), funcs.get(name)
+        end = _group_end(rhs, m.end() - 1)
+        if info is None or fn is None or end < 0:
+            out.append(f"the application of `{name}` in a ghost value is a `pure` function of the file (record 0062 item 12)")
+            continue
+        args = _split_args(rhs[m.end():end])
+        if len(args) != len(info.params):
+            out.append(f"the application of `{name}` in a ghost value takes {len(info.params)} arguments, found {len(args)}")
+            continue
+        amap = {pname: f"({a})" for (pname, _t), a in zip(info.params, args)}
+        for kw, _l, text in clause_texts(src, fn):
+            if kw != "requires":
+                continue
+            if not _heap_free(text) or re.search(r"(?<![\w$'])wildcard(?![\w$'])", text):
+                out.append(f"`{name}` has a `requires` that reads memory or applies a function: a ghost value applies a `pure` function of memory-free `requires` only (record 0062 item 12; a heap-reading callee is M8)")
+                continue
+            sub = _substitute(text, amap)
+            want = norm_viper(sub)
+            try:
+                parts = [norm_viper(c) for c in _flatten_and(sub)]
+            except ValueError:
+                parts = [want]
+            if want not in run and not all(c in run for c in parts):
+                out.append(f"the callee's `requires` row `assert {_clip_text(_substitute(text, amap).strip())}` of `{name}` stands in the run of `assert` lines right above the statement (record 0062 item 12)")
+    return out
+
+
+def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str) -> tuple[str, dict[str, str], list[str]] | None:
+    """The getter applications of the line `code` of a method's body as `(perm(P(a)) > none) ? pg(a) : d` units (record 0074 item 17), or None when the line holds no application of a `pg_` function
+    whose guard starts with `perm(` (the lines of the equality guard are `lint_pg_applications`').  Returns (the line with each unit replaced by a placeholder `__U<k>`, {placeholder: kind}, the problems):
+    the application is a `pg_<name>__<id>` function of the file; the guard is one `perm(P(a)) > none` per instance of the getter (joined by `&&`, in the getter's order), `P` the getter's predicate and `a`
+    the identifier that the application passes for the instance's formal; every argument is an identifier of the method; the default is the result type's; and for each instance the run of `assert` lines
+    right above the line holds the held row `assert perm(P(a)) > none`."""
+    problems: list[str] = []
+    ms = [m for m in PG_ANY_RE.finditer(code)]
+    if not ms:
+        return None
+    guarded = []
+    for m in ms:
+        before = code[:m.start()].rstrip()
+        if before.endswith("?"):
+            b2 = before[:-1].rstrip()
+            if b2.endswith(")"):
+                depth = 0
+                gs = -1
+                for i in range(len(b2) - 1, -1, -1):
+                    if b2[i] == ")":
+                        depth += 1
+                    elif b2[i] == "(":
+                        depth -= 1
+                        if depth == 0:
+                            gs = i
+                            break
+                if gs >= 0 and b2[gs + 1:].lstrip().startswith(("perm(", "(perm(")):
+                    guarded.append((m, gs, b2[gs + 1:-1]))
+                    continue
+        return None  # a mixed line: an application with any other guard is `lint_pg_applications`'
+    names = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+    for ln in range(d.line, d.end_line + 1):
+        if (vm := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
+            names.add(vm.group(1))
+    out = code
+    units: dict[str, str] = {}
+    spans = []
+    for k, (m, gs, gtext) in enumerate(guarded):
+        name = m.group("name")
+        getter = funcs.get(name)
+        where = f"the getter application `{name}` of a ghost statement (record 0074 item 17)"
+        if getter is None or PG_NAME_RE.match(name) is None:
+            problems.append(f"{where}: the callee is a `pg_<name>__<id>` function of this file")
+            continue
+        end = _group_end(code, m.end() - 1)
+        if end < 0:
+            problems.append(f"{where}: its argument list is not closed on the line")
+            continue
+        args = _split_args(code[m.end():end])
+        params, ret = pf_signature(src, getter)
+        instances = getter_instances(src, getter)
+        kind = {"Int": "int", "Bool": "bool", "Seq[Int]": "seq"}.get(ret)
+        default = {"Int": "0", "Bool": "false", "Seq[Int]": "sq_empty()"}.get(ret)
+        pnames = [n for n, _t in params]
+        dm = re.match(r"\s*:\s*(0|false|sq_empty\(\))(?![\w$'])", code[end + 1:])
+        if kind is None or not instances or len(args) != len(pnames) or dm is None or dm.group(1) != default:
+            problems.append(f"{where}: it is `(G ? pg(args) : d)` over a getter of an `Int`, `Bool` or `Seq[Int]` value with at least one instance, one argument per formal, and the default `{default}` of its result type `{ret}` after the colon")
+            continue
+        if any(re.fullmatch(_IDENT, a) is None or a not in names for a in args):
+            problems.append(f"{where}: every argument is a formal, result or local of the method (a variable)")
+            continue
+        inst_args = [args[pnames.index(x)] for _p, x in instances if x in pnames]
+        parts = [_strip_wrap(p) for p in (_split_top(_strip_wrap(gtext), "&&") if len(instances) > 1 else [_strip_wrap(gtext)])]
+        want_parts = [f"perm({pred}({a})) > none" for (pred, _x), a in zip(instances, inst_args)]
+        if len(inst_args) != len(instances) or [p.strip() for p in parts] != want_parts:
+            problems.append(f"{where}: the guard is `{' && '.join(f'(' + w + ')' for w in want_parts)}`: one `perm(P(a)) > none` per instance of the getter, over the instance's own argument")
+            continue
+        run: set[tuple[str, str]] = set()
+        k2 = lineno - 1
+        while k2 >= 1 and GHOST_ASSERT_RE.match(src.code[k2 - 1]) is not None:
+            if (fm := PRED_PERM_NONE_ROW_RE.match(src.code[k2 - 1])) is not None:
+                run.add((fm.group("pred"), fm.group("a")))
+            k2 -= 1
+        for (pred, _x), a in zip(instances, inst_args):
+            if (pred, a) not in run:
+                problems.append(f"{where}: the held row `assert perm({pred}({a})) > none` stands in the run of `assert` lines right above the statement")
+        ph = f"__U{k}"
+        units[ph] = kind
+        spans.append((gs, end + 1 + dm.end(), ph))
+    for a, b, ph in reversed(spans):
+        out = out[:a] + ph + out[b:]
+    return out, units, problems
+
+
+def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> tuple[frozenset[int], frozenset[int]]:
+    """Record 0074 items 13, 15, 17 and 19 (Part G): the ghost locals of the encoder's Viper, read by shape, each accepted only as written.  Returns the lines it owns (a getter application in a ghost statement or a
+    `check`: the lines `lint_pg_applications` and `lint_predicates` leave alone).
+
+    * G1, a ghost sequence local: `var v_<name>__<k>: Seq[Int]`, two columns in, in the run of `var` lines at the top of a method with a body that is no `__wf` method (`ghost_method_top_vars`), once; a
+      `Seq[Int]` anywhere else is the bracket gate's.
+    * G2, an assignment `v_<name>__<k> := <value>` to such a local: the value is a sequence of the grammar of `ghost_value_problem` (the prelude's applications, a ghost sequence local, a guarded getter
+      application, integer arithmetic over the method's variables); a line in a method body that is not an assignment of that shape does not assign it.
+    * G3, the automatic range invariant of a sequence ghost: `invariant sq_in(<local>, lo, hi)` is on a ghost sequence local of the method that the loop's body assigns, `(lo, hi)` a standard C integer range, once
+      per loop and local, with the map entries `invariant.not.established` and `invariant.not.preserved`, category `internal`, "internal check: automatic range invariant of `<name>`"; an `invariant` that applies
+      `sq_in` to a bare name is nothing else.
+    * G4, a getter in a ghost statement or a `check` (item 17): the line is an `assert` or an assignment of a method body, every `pg_` application on it is a guarded unit `ghost_getter_units` identifies, and what
+      is left of the line names no predicate and no getter; an assignment's value is also G2's grammar."""
+    out: set[int] = set()
+    pf_out: set[int] = set()
+    pfs = pf_infos(src, decls)
+    funcs = {d.name: d for d in decls if d.kind == "function"}
+    by_line: dict[int, list[MapEntry]] = {}
+    for e in entries or []:
+        by_line.setdefault(e.vpr_line, []).append(e)
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        seqs, twice = ghost_method_top_vars(src, d)
+        for n in twice:
+            add(n, f"`{d.name}`: a ghost sequence local is declared once (record 0074 item 15)")
+        names = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
+        for ln in range(d.line, d.end_line + 1):
+            if (vm := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
+                names.add(vm.group(1))
+        seqset = set(seqs)
+        loops = viper_loops(src, d)
+        # G3
+        for lp in loops:
+            seen: set[str] = set()
+            for n, _rest in lp.invariants:
+                code = src.code[n - 1]
+                if GHOST_SQ_IN_ANY_RE.match(code) is None:
+                    continue
+                m = GHOST_SQ_IN_INV_RE.match(code)
+                if m is None:
+                    add(n, "an `invariant sq_in(x, ...)` over a bare name is exactly `invariant sq_in(<ghost sequence local>, lo, hi)`, the bounds integer literals (a negative one parenthesized) (record 0074 items 4 and 15)")
+                    continue
+                v = m.group("n")
+                lo, hi = int(m.group("lo").strip("()")), int(m.group("hi").strip("()"))
+                body_assigns = any(re.match(rf"^\s+{re.escape(v)} := ", src.code[j - 1]) for j in range(lp.open + 1, lp.close))
+                if v not in seqset:
+                    add(n, f"`sq_in({v}, ...)` in an `invariant` names no ghost sequence local of the method (declared `var {v}: Seq[Int]` at its top): it would assume the range of what is no sequence ghost (record 0074 item 15)")
+                elif (lo, hi) not in VIEW_STANDARD_RANGES:
+                    add(n, f"the element range [{lo}, {hi}] of the automatic invariant of `{v}` is no standard C integer range (record 0074 items 4 and 15)")
+                elif not body_assigns:
+                    add(n, f"the automatic range invariant of `{v}` stands in a loop whose body assigns it (record 0074 item 15)")
+                elif v in seen:
+                    add(n, f"the automatic range invariant of `{v}` stands once in a loop (record 0074 item 15)")
+                elif entries is not None:
+                    es = by_line.get(n, [])
+                    cname = re.fullmatch(r"v_(.*)__[0-9]+", v).group(1)
+                    if sorted(e.error_id for e in es) != ["invariant.not.established", "invariant.not.preserved"] or any(
+                            e.category != "internal" or e.message != f"internal check: automatic range invariant of `{cname}`" for e in es):
+                        add(n, f"the map entries of the automatic range invariant of `{v}` are `invariant.not.established` and `invariant.not.preserved`, category `internal`, "
+                               f"\"internal check: automatic range invariant of `{cname}`\" (record 0074 item 15)")
+                seen.add(v)
+        # G2 and G4 (and the pure applications and cell reads of a ghost value)
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = src.code[n - 1]
+            am = GHOST_ASSIGN_RE.match(code)
+            is_assert = GHOST_ASSERT_RE.match(code) is not None
+            if am is None and not code.lstrip().startswith("var") and ":=" in code:
+                # a ghost sequence local's name before `:=` is the exact statement `v_x := value` or nothing (every spacing, one target among several)
+                left = code.split(":=", 1)[0]
+                if any(re.search(rf"(?<![\w$'.]){re.escape(v)}(?![\w$'])", left) for v in seqset):
+                    add(n, "a ghost sequence local is assigned by the exact statement `v_<name>__<k> := <value>` (one target, one space each side of `:=`) (record 0074 item 15)")
+                    continue
+            target_seq = am is not None and am.group("n") in seqset
+            if am is None and not is_assert:
+                continue
+            has_pf = am is not None and PF_ANY_RE.search(am.group("rhs")) is not None
+            work = code
+            units: dict[str, str] = {}
+            cproblems: list[str] = []
+            if am is not None and (target_seq or has_pf):
+                work, units, cproblems = ghost_cell_reads(src, n, code, names, seqset)
+                for w in cproblems:
+                    add(n, w)
+            body = work
+            found = ghost_getter_units(src, funcs, d, n, work)
+            why: list[str] = []
+            if found is not None:
+                body, gunits, why = found
+                units = {**units, **gunits}
+                for w in why:
+                    add(n, w)
+                if not why:
+                    out.add(n)
+                if re.search(r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])", body) is not None or PRED_WORD_RE.search(body) is not None:
+                    out.discard(n)
+                    add(n, "a line with a getter application in a ghost statement or a `check` holds no other predicate, permission, getter, `old`, `forperm`, `unfolding` or `acc` (record 0074 item 17)")
+            if am is not None and not why and not cproblems and (found is not None or target_seq or has_pf):
+                rhs = GHOST_ASSIGN_RE.match(body).group("rhs")
+                bad = ghost_value_problem(rhs, names, seqset, units, "seq" if target_seq else None, pfs)
+                if bad is not None:
+                    out.discard(n)
+                    add(n, bad)
+                elif has_pf:
+                    rows = ghost_pf_rows_problems(src, n, am.group("rhs"), pfs, funcs)
+                    for w in rows:
+                        add(n, w)
+                    if not rows:
+                        pf_out.add(n)
+    return frozenset(out), frozenset(pf_out)
 
 
 def seq_surface_problem(rest: str) -> str | None:
@@ -17198,8 +17734,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     lint_termination_clauses(src, decls, add, measures)
     lint_pure_functions(src, decls, add)
-    lint_pf_applications(src, decls, add)
-    lint_pg_applications(src, decls, add)
+    entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
+    ghost_lines, ghost_pf_lines = lint_ghost_locals(src, decls, entries_for_ghosts, add)
+    lint_pf_applications(src, decls, add, ghost_pf_lines)
+    lint_pg_applications(src, decls, add, ghost_lines)
     lint_getters(src, decls, add)
     lint_wf_formals(src, decls, add)
     lint_wf_sequence_ranges(src, decls, add)
@@ -17244,7 +17782,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     loop_rows = frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else [])
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
-    predicate_lines = lint_predicates(src, decls, entries_for_predicates, add)
+    predicate_lines = lint_predicates(src, decls, entries_for_predicates, add, ghost_lines)
     lint_predicate_loops(src, decls, entries_for_predicates, add)
     lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)

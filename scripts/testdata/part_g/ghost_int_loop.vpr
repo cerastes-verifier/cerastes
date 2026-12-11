@@ -1,0 +1,26 @@
+// a ghost integer assigned in a loop and stated by the invariant (`i == 0 ? g == 0 : g == 7`): a write of the loop, havocked at its head, verifies
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ function `f`
+method f_f__0()
+  decreases
+{
+  var v_i__0: Int
+  var v_g__1: Int
+  v_i__0 := 0
+  v_g__1 := 0
+  while (v_i__0 < 3)
+    invariant ((-2147483648) <= v_i__0) && (v_i__0 <= 2147483647)
+    invariant ((-2147483648) <= v_g__1) && (v_g__1 <= 2147483647)
+    invariant ((v_i__0 >= 0) && (v_i__0 <= 3)) && (((!(v_i__0 == 0)) || (v_g__1 == 0)) && ((!(v_i__0 != 0)) || (v_g__1 == 7)))
+    invariant (((v_i__0 >= 0) && (v_i__0 <= 3)) && (((!(v_i__0 == 0)) || (v_g__1 == 0)) && ((!(v_i__0 != 0)) || (v_g__1 == 7)))) ==> (!(((3 - v_i__0) < (-2147483648)) || (2147483647 < (3 - v_i__0))))
+    decreases 3 - v_i__0
+  {
+    v_g__1 := 7
+    assert !(((v_i__0 + 1) < (-2147483648)) || (2147483647 < (v_i__0 + 1)))
+    v_i__0 := v_i__0 + 1
+  }
+  assert v_g__1 == 7
+  label l_end
+}

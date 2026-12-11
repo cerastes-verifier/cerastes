@@ -1,0 +1,75 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ function `tbl` (a `pure` function, record 0062)
+function pf_tbl__1(): Seq[Int]
+  ensures sq_in(result, (-2147483648), 2147483647)
+  decreases
+{
+  sq_cat(sq_cat(sq_one(5), sq_one(6)), sq_one(7))
+}
+
+// C/C++ function `keep_table`
+method f_keep_table__0()
+  decreases
+{
+  var v_t__0: Seq[Int]
+  var v_head__1: Seq[Int]
+  var v_tail__2: Seq[Int]
+  v_t__0 := pf_tbl__1()
+  assert !((2 < 0) || (sq_len(v_t__0) < 2))
+  v_head__1 := sq_take(v_t__0, 2)
+  assert !((2 < 0) || (sq_len(v_t__0) < 2))
+  v_tail__2 := sq_drop(v_t__0, 2)
+  assert ((sq_cat(v_head__1, v_tail__2) == v_t__0) ? 1 : 0) != 0
+  assert (((sq_len(v_tail__2) == 1) ? 1 : 0) != 0) ==> (!((0 < 0) || (sq_len(v_tail__2) <= 0)))
+  assert (((((sq_len(v_tail__2) == 1) ? 1 : 0) != 0) && (((sq_at(v_tail__2, 0) == 7) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `tbl`
+method pf_tbl__1__wf(res: Seq[Int])
+  requires sq_in(res, (-2147483648), 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

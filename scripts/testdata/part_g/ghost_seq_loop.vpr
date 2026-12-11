@@ -1,0 +1,67 @@
+// a prefix sequence kept by a loop (S60 (d)): `len(g) == i` in the invariant, the automatic `sq_in` invariant, the check after the loop
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ function `f`
+method f_f__0()
+  decreases
+{
+  var v_i__0: Int
+  var v_g__1: Seq[Int]
+  v_i__0 := 0
+  v_g__1 := sq_empty()
+  while (v_i__0 < 3)
+    invariant ((-2147483648) <= v_i__0) && (v_i__0 <= 2147483647)
+    invariant sq_in(v_g__1, (-2147483648), 2147483647)
+    invariant ((v_i__0 >= 0) && (v_i__0 <= 3)) ==> (!((v_i__0 < 0) || (18446744073709551615 < v_i__0)))
+    invariant ((v_i__0 >= 0) && (v_i__0 <= 3)) && (sq_len(v_g__1) == v_i__0)
+    invariant (((v_i__0 >= 0) && (v_i__0 <= 3)) && (sq_len(v_g__1) == v_i__0)) ==> (!(((3 - v_i__0) < (-2147483648)) || (2147483647 < (3 - v_i__0))))
+    decreases 3 - v_i__0
+  {
+    v_g__1 := sq_cat(v_g__1, sq_one(1))
+    assert !(((v_i__0 + 1) < (-2147483648)) || (2147483647 < (v_i__0 + 1)))
+    v_i__0 := v_i__0 + 1
+  }
+  assert sq_len(v_g__1) == 3
+  label l_end
+}

@@ -1,0 +1,13 @@
+54	invariant.not.established	internal	t.c	35	3	internal check: automatic range invariant of `i`
+54	invariant.not.preserved	internal	t.c	35	3	internal check: automatic range invariant of `i`
+55	invariant.not.established	internal	t.c	35	3	internal check: automatic range invariant of `g`
+55	invariant.not.preserved	internal	t.c	35	3	internal check: automatic range invariant of `g`
+56	invariant.not.established	conversion	t.c	14	3	the value may not fit in `unsigned long` (a conversion must be exact)
+56	invariant.not.preserved	conversion	t.c	14	3	the value may not fit in `unsigned long` (a conversion must be exact)
+57	invariant.not.established	invariant-entry	t.c	20	3	this loop invariant may not hold on entry
+57	invariant.not.preserved	invariant-preserved	t.c	20	3	this loop invariant may not be preserved by an iteration
+58	invariant.not.established	overflow	t.c	23	3	signed `int` subtraction may overflow
+58	invariant.not.preserved	overflow	t.c	23	3	signed `int` subtraction may overflow
+59	termination.failed	termination	t.c	24	3	the measure of this loop may not decrease, or may not be bounded below by zero
+62	assert.failed	overflow	t.c	32	3	signed `int` addition may overflow
+65	assert.failed	check	t.c	40	3	this `check` may not hold

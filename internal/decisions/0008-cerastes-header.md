@@ -97,6 +97,10 @@ Probe facts (M2 Phase 1):
      declaration, before `static`, `constexpr` and the return type. An
      attribute-specifier cannot appear in the middle of a decl-specifier
      sequence.
+   **Amended by record 0074 item 18 (M4.5f3 session 3, Audit G):** the arguments' expansion is a channel by which
+   `__COUNTER__` and `_Pragma` change the program cerastes reads and not the one another compiler builds; a program
+   whose own files use either is refused (record 0074 item 18, "The preprocessor channel").
+
 3. **`__CERASTES__` is defined by the cerastes front end itself** (the
    driver, not the wrapper script), so a direct run of the binary cannot
    silently drop every contract. The driver rejects attempts to undefine it.

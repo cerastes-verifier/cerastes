@@ -780,7 +780,13 @@ struct Stmt
         // address-taken, not marked, not owning).  `Fold`: the block's atom the predicate stands for becomes the instance; `Unfold`: the converse.  Allowed anywhere in a function
         // with a statement body, loops included (record 0070 item 11: a loop that holds one is a predicate loop); the rows are the lowering's (record 0069 item 6).
         Fold,
-        Unfold
+        Unfold,
+        // ---- ghost code (record 0074 items 13 (b) and 15; appended, M4.5f3 Part G) ----
+        // `var` (a ghost local: Var::ghost) = `expr`, an annotation expression of the type of `var` (checked as a `check`'s is, drawing its rows at its nodes' positions).  GhostDecl declares `var`,
+        // always with its initializer, in scope to the end of the Block it is a direct statement of; GhostAssign assigns it.  Both write `var` and nothing else; in a loop a GhostAssign is a write of the
+        // loop, like an Assign's (scan_assigned).  Both stand only as a direct statement of a Block (check_program).
+        GhostDecl,
+        GhostAssign
     };
     Kind kind {Kind::Block};
     SrcLoc loc;
@@ -858,6 +864,9 @@ struct Var
     // static-storage zero first (every element zero, `false` or null, and every flag set) and the written elements follow as ordinary Stores to
     // `ElemAddr(AddrOf(a), k)`.  Only an array Var may have it; check_program refuses any other.  Without it the declaration leaves every flag unset.
     bool zero_filled {false};
+    // A ghost local (record 0074 item 15, Part G): of an integer or sequence type, declared by a GhostDecl, written by GhostAssigns, named only by ghost statements and by annotation expressions (a `check`, a
+    // loop invariant), never by code.  Set only by Function::new_ghost_local; check_program refuses a code use of it.
+    bool ghost {false};
 };
 
 // A named constant (decision 0017): a file-scope `const` object (global), or a `const` local of a function that a case
@@ -1167,6 +1176,8 @@ struct Function
     int add_param(std::string name, Type type, SrcLoc loc);
     // Declare a local.  The pointer stays valid for the life of the Function.
     Var* new_local(std::string name, Type type, SrcLoc loc);
+    // Declare a ghost local (record 0074 item 15): new_local with Var::ghost set.
+    Var* new_ghost_local(std::string name, Type type, SrcLoc loc);
     const std::vector<std::unique_ptr<Var>>& locals() const
     {
         return locals_;
@@ -1862,6 +1873,9 @@ public:
     // `inserted`: record 0071 item 6, the statement is cerastes's (the reader's `unfold` before a dereference), not the user's.
     const Stmt* fold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
     const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
+    // A ghost local's declaration and assignment (record 0074 items 13 (b) and 15; Stmt::Kind::GhostDecl, GhostAssign): `v` is a Var from Function::new_ghost_local, the expression an annotation expression of its type.
+    const Stmt* ghost_decl(const Var* v, const Expr* init, SrcLoc loc);
+    const Stmt* ghost_assign(const Var* v, const Expr* value, SrcLoc loc);
     // `*addr op= rhs`, `++*addr` and `(*addr)--` as Stores, with the computation and the conversions of compound_assign (below): the
     // stored value is `(T)((C)(*addr) op (C)rhs)` where `*addr` is a Deref sharing the `addr` node.  The pointee must be an Int (anything
     // else is built ill-typed and rejected by check_program).

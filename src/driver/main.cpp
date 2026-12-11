@@ -46,6 +46,11 @@ int main(int argc, char** argv)
     // user's options.
     static char define_cerastes[] {"-D__CERASTES__=1"};
     args.push_back(define_cerastes);
+    // #1665 (a `##` that does not form one valid token: EDG warns and lexes the joined text again, so an identifier can hide in a
+    // pp-number) is an error, as `cerastes verify` makes it (Audit G4; decision 0074 item 18).  The user's options come after and
+    // may still change it: the walk is evidence tooling, and its preprocessor-channel scan reads the identifiers inside pp-numbers too.
+    static char invalid_paste_is_error[] {"--diag_error=1665"};
+    args.push_back(invalid_paste_is_error);
     for (int i {1}; i < argc; ++i)
     {
         if (std::strcmp(argv[i], "--cerastes_walk") == 0)

@@ -28,7 +28,9 @@
 #include <tuple>
 #include <vector>
 
+#include "annotation_checks.h"
 #include "annotation_il.h"
+#include "attribute.h"
 #include "check.h"
 #include "dec.h"
 #include "diagnostics.h"
@@ -405,6 +407,8 @@ private:
         // Record 0061 items 3 and 4: the quantifier whose `pure` function's body is being encoded (null elsewhere): the parameters of the function are the bound
         // variable and `ForallArg`s of it, and every report inside the body is made at the quantifier's site.
         ForallSite* forall {nullptr};
+        // inside a `cerastes_forall(...)` being read, its arguments included (record 0074 item 15: no ghost local is named there: M8)
+        int forall_site {0};
         // Record 0062 items 3 and 4: the read `pure` function whose contract or body is being encoded (null elsewhere).  An application may stand in it; `pure_body`
         // says it is the body (its parameters are `enk_param_ref`s of a copy of the body, so that it is read as a `requires` is: item 3's contract form).
         a_routine_ptr pure_fn {nullptr};
@@ -11878,10 +11882,11 @@ private:
             {
                 return refuse_getter("in a loop clause of a `do ... while (0)` (M8, record 0070 item 10)");
             }
-            if (!cx_.contract && !cx_.loop_clause)
+            // record 0074 item 17: a `check`, a ghost initializer and a ghost assignment (all read with `check_clause`) apply a getter over an instance held there
+            if (!cx_.contract && !cx_.loop_clause && !cx_.check_clause)
             {
                 return refuse_getter(
-                    "in a `check` (a getter is applied in a contract, in a loop invariant after an instance of its predicate and as a measure alone: M8, record 0070 item 8)");
+                    "outside a contract, a loop clause, a `check` and a ghost statement (a getter is applied in a contract, in a loop invariant after an instance of its predicate, as a measure alone, in a `check` and in ghost code: M8, record 0070 item 8)");
             }
             if (cx_.routine == nullptr || verified_body(cx_.routine) == nullptr)
             {
@@ -12077,7 +12082,22 @@ private:
                 }
             }
             const bool in_loop {!cx_.contract && cx_.loop_clause && !cx_.old_value_app};
-            if (instance_params.count(static_cast<int>(k)) != 0U && in_loop)
+            // record 0074 item 17: in a `check` or a ghost statement the instance's pointer is a pointer variable whose address is not taken; that the instance is held there is
+            // the lowering's row at the application
+            const bool in_check {!cx_.contract && cx_.check_clause && !cx_.loop_clause && !cx_.old_value_app};
+            if (instance_params.count(static_cast<int>(k)) != 0U && in_check)
+            {
+                if (a->kind != Expr::Kind::Local || a->var == nullptr || a->var->address_taken ||
+                    !a->var->type.is_ptr())
+                {
+                    reject(
+                        Diag::unsupported_annotation, ops[i]->position,
+                        "a pointer argument of the getter \"" + name +
+                            "\" in a `check` or a ghost statement that is no pointer variable whose address is not taken (a loaded pointer, an offset, the result: M8, record 0074 item 17)");
+                    return nullptr;
+                }
+            }
+            else if (instance_params.count(static_cast<int>(k)) != 0U && in_loop)
             {
                 // record 0070 items 10 and 12: over a pointer variable that an instance of this loop's invariants holds (an invariant: written before the application)
                 const vir::Function* pred {instance_predicate[static_cast<int>(k)]};
@@ -14376,6 +14396,30 @@ private:
                            "\", which is not a local or a parameter of this function");
             }
             return nullptr;
+        }
+        if (it->second->ghost)
+        {
+            // record 0074 item 15: a ghost local is named by a `check`, a ghost initializer or assigned value and a loop invariant, never by code, a contract, a measure, a quantifier's
+            // function or under `old` (the front end refuses a name in code: this is the reader's own backstop)
+            if (cx_.forall_site != 0)
+            {
+                refuse_ghost(
+                    e->position,
+                    "the ghost local \"" + it->second->name +
+                        "\" named in a `cerastes_forall` (an argument or the quantified function: a ghost local in a quantifier has no consumer: M8, record 0074 item 15)");
+                return nullptr;
+            }
+            const bool where {cx_.annotation && !cx_.contract && cx_.forall == nullptr && !cx_.pure_body &&
+                              cx_.pure_fn == nullptr && cx_.old_depth == 0 && cx_.const_depth == 0 &&
+                              (cx_.check_clause || (cx_.loop_clause && cx_.loop_invariant))};
+            if (!where)
+            {
+                refuse_ghost(
+                    e->position,
+                    "the ghost local \"" + it->second->name +
+                        "\" named where only a `check`, a ghost statement or a loop invariant may name one (not code, a contract, a `decreases`, a quantifier or `old`: record 0074 item 15)");
+                return nullptr;
+            }
         }
         if (cx_.case_value && il_header.source_language != sl_C && cx_.declaring != v && cx_.pending.count(v) == 0U)
         {
@@ -20785,6 +20829,13 @@ private:
     // `cerastes_forall(f, e_1, ..., e_m)` (record 0061 items 3 and 4): a `Forall` over the first parameter of `f`, whose body is `f`'s `E` encoded here with
     // the parameters as `Bound` and `ForallArg` nodes, and whose `args` are the encoded arguments, each read once at the site.
     const Expr* forall_site(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+    {
+        ++cx_.forall_site;
+        const Expr* r {forall_site_read(e, ops)};
+        --cx_.forall_site;
+        return r;
+    }
+    const Expr* forall_site_read(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
     {
         const a_source_position at {e->position};
         auto refuse = [&](const std::string& why) -> const Expr*
@@ -28172,6 +28223,9 @@ private:
             case Stmt::Kind::ExprStmt:
             case Stmt::Kind::Return:
             case Stmt::Kind::Check:
+            // record 0074 item 15: a ghost expression that dereferences a list node needs its `unfold` as a `check`'s does
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
                 list_derefs(s->expr, out);
                 return;
             // a write through an address (`v->m = e`: `addr` is the place `MemberAddr(v, m)`), an array fill and an array copy (both addresses are places)
@@ -28400,6 +28454,289 @@ private:
         const Expr* inst {b_.instance(pf, p, text, loc_of(arg->position))};
         out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(s->position))
                                        : b_.unfold_stmt(inst, loc_of(s->position)));
+    }
+
+    // ---- ghost locals and ghost assignments (record 0074 items 13 (b), 15, 17 and 18; M4.5f3 Part G) --------------------------------------------------------------
+    // The IL of `CERASTES_GHOST(T g = e);` is a declaration statement of the one spec-only variable (unmarked: the variable carries the series' copy of the attribute) and the
+    // `stmk_init` that initializes it; `CERASTES_GHOST(g = e);` is a `stmk_expr` that carries the copy itself (internal/upstream/attribute-registration.md 5.15).  Both are read here, by
+    // positive identification: exactly an integer or `cerastes_seq(T)` local declared by itself in a braced block with an initializer, and exactly a simple assignment to one of them;
+    // everything else is refused with the tag `ghost` and a message that names the rule.  The expression is read as a `check`'s is (annotation mode, positions inside the macro's
+    // argument), without `truth_context` or `mark_forall_positions` (the value is no Bool: a quantifier in it stays refused).
+    // The spec-only variables and statements this reader met, built or refused with a report of its own (the sweep of item 18, sweep_unread_ghost_code, refuses the rest).
+    std::set<a_variable_ptr> ghost_vars_read_;
+    std::set<a_statement_ptr> ghost_stmts_read_;
+    // The ghost locals whose `stmk_decl` was read and whose `stmk_init` has not been met yet.
+    std::set<a_variable_ptr> ghost_inited_;
+
+    void refuse_ghost(const a_source_position& at, const std::string& what)
+    {
+        reject(Diag::ghost, at, what);
+    }
+
+    // The attributes of a spec-only variable or statement: exactly the series' copy of one `ghost` attribute (an attribute of the declarator, a second copy, any other
+    // attribute is refused: item 15 "a ghost declaration carries no attribute").
+    static bool only_spec_only_attribute(an_attribute_ptr list)
+    {
+        return list != nullptr && list->next == nullptr && is_spec_only_attribute(list);
+    }
+
+    // Any operator that writes its first operand (an assignment, a compound assignment, an increment or a decrement).
+    static bool is_writing_operator(an_expr_operator_kind k)
+    {
+        switch (k)
+        {
+            case eok_assign:
+            case eok_add_assign:
+            case eok_subtract_assign:
+            case eok_multiply_assign:
+            case eok_divide_assign:
+            case eok_remainder_assign:
+            case eok_shiftl_assign:
+            case eok_shiftr_assign:
+            case eok_and_assign:
+            case eok_or_assign:
+            case eok_xor_assign:
+            case eok_padd_assign:
+            case eok_psubtract_assign:
+            case eok_bassign:
+            case eok_post_incr:
+            case eok_post_decr:
+            case eok_pre_incr:
+            case eok_pre_decr:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // The value of a ghost initializer or assigned value (the expression `e`, or the constant `c`) as an annotation expression of the type `want`; null after a report.
+    const Expr* ghost_value(an_expr_node_ptr e, a_constant_ptr c, const a_source_position& at, const vir::Type& want)
+    {
+        const bool saved_annotation {cx_.annotation};
+        const bool saved_check {cx_.check_clause};
+        cx_.annotation = true;
+        cx_.check_clause = true;
+        const Expr* x {e != nullptr ? expr(e) : c != nullptr ? constant_initializer(c, at) : nullptr};
+        cx_.check_clause = saved_check;
+        cx_.annotation = saved_annotation;
+        if (x == nullptr)
+        {
+            drop_clause(at, "a ghost initializer or assigned value"); // reported, or the end of the run fails closed
+            return nullptr;
+        }
+        if (x->type != want)
+        {
+            reject(Diag::unsupported_expression, at,
+                   "a ghost value whose type is not the type of the ghost local (record 0074 item 15)");
+            return nullptr;
+        }
+        return x;
+    }
+
+    // The declaration of a ghost local (a `stmk_decl` whose entity `v` is spec-only): checks the form, declares the VIR variable and, with the initializer the variable holds, the
+    // `GhostDecl`.  `alone`: the statement declares nothing else.
+    void ghost_declaration(a_statement_ptr s, a_variable_ptr v, bool alone, Out& out)
+    {
+        const a_source_position at {v->source_corresp.decl_position.seq != 0U ? v->source_corresp.decl_position
+                                                                              : s->position};
+        const a_source_position sat {s->position.seq != 0U ? s->position : at};
+        const char* nm {v->source_corresp.name};
+        const std::string n {nm != nullptr ? nm : "?"};
+        ghost_vars_read_.insert(v);
+        cx_.rejected_vars.insert(v); // until it is read whole: a later use stays silent after a refusal
+        if (v->source_corresp.enclosing_routine != cx_.routine || cx_.fn == nullptr)
+        {
+            refuse_ghost(at, "the ghost local \"" + n + "\" of another function (record 0074 item 15)");
+            return;
+        }
+        if (!alone)
+        {
+            refuse_ghost(at, "a ghost declaration that declares more than the one variable \"" + n +
+                                 "\" (one variable with its initializer: record 0074 item 13)");
+            return;
+        }
+        const a_statement_ptr parent {s->parent};
+        if (parent == nullptr || parent->kind != stmk_block || parent->compiler_generated)
+        {
+            refuse_ghost(
+                at,
+                "the ghost local \"" + n +
+                    "\" that is not a statement directly in a braced block of the function (not in a `for`'s initialization, a condition or an unbraced body: record 0074 item 13 (b))");
+            return;
+        }
+        if (!only_spec_only_attribute(v->source_corresp.attributes))
+        {
+            refuse_ghost(
+                at,
+                "the ghost local \"" + n +
+                    "\" with an attribute of its own (a ghost declaration carries no attribute: record 0074 item 15)");
+            return;
+        }
+        if (v->storage_class != sc_auto || v->declared_storage_class != sc_unspecified || v->is_thread_local ||
+            v->is_constexpr || has_asm_label(v) || v->is_vla || v->has_variably_modified_type ||
+            f_get_type_qualifiers(v->type, TRUE) != 0U)
+        {
+            refuse_ghost(
+                at,
+                "the ghost local \"" + n +
+                    "\" with a storage class, a qualifier (`const`, `volatile`, `restrict`, `_Atomic`), `constexpr` or an asm label (a ghost local is a plain automatic variable: record 0074 item 15)");
+            return;
+        }
+        // The type: an integer type that is no `bool` and no enumeration (item 15 says "integer": narrower here, home M8), or `cerastes_seq(T)`.
+        a_type_ptr t {v->type != nullptr ? skip_typerefs(v->type) : nullptr};
+        VType vt;
+        if (is_seq_typed(v->type))
+        {
+            vt = seq_vtype(v->type);
+            if (!vt.ok)
+            {
+                reject_type(vt, at);
+                return;
+            }
+        }
+        else if (t != nullptr && t->kind == tk_integer && !t->variant.integer.enum_type &&
+                 !t->variant.integer.bool_type && t->variant.integer.int_kind != ik_bit_precise &&
+                 t->variant.integer.int_kind != ik_unsigned_bit_precise)
+        {
+            vt = vtype(v->type);
+            if (!vt.ok)
+            {
+                reject_type(vt, at);
+                return;
+            }
+            if (!vt.t.is_int() || is_enum_type(vt.t))
+            {
+                refuse_ghost(at, "the ghost local \"" + n + "\" of the type " + vt.name +
+                                     " (an integer type, no `bool` or enumeration: record 0074 item 15)");
+                return;
+            }
+        }
+        else
+        {
+            refuse_ghost(
+                at,
+                "the ghost local \"" + n + "\" of the type " + (t != nullptr ? render_type(t) : std::string("?")) +
+                    " (a ghost local is an integer, not a `bool` or an enumeration, or a `cerastes_seq(T)`; every other type is M8: record 0074 item 15)");
+            return;
+        }
+        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr)
+        {
+            refuse_ghost(
+                at, "the ghost local \"" + n +
+                        "\" without an initializer (a ghost local is declared with its value: record 0074 item 15)");
+            return;
+        }
+        a_dynamic_init_ptr d {v->initializer.dynamic};
+        if (d->variable != v || (d->kind != dik_expression && d->kind != dik_constant))
+        {
+            refuse_ghost(at, "the ghost local \"" + n +
+                                 "\" with an initializer of a kind this version cannot read (record 0074 item 15)");
+            return;
+        }
+        vir::Var* var {cx_.fn->new_ghost_local(n, vt.t, loc_of(at))};
+        var->c_type_name = vt.name;
+        cx_.vars[v] = var;
+        cx_.rejected_vars.erase(v);
+        // The variable is in scope only after its initializer: a use of it there is refused where it is read ("used in its own initializer").
+        cx_.declaring = v;
+        const Expr* x {ghost_value(d->kind == dik_expression ? d->variant.expression : nullptr,
+                                   d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat, vt.t)};
+        cx_.declaring = nullptr;
+        if (x == nullptr)
+        {
+            cx_.rejected_vars.insert(v);
+            return;
+        }
+        ghost_inited_.insert(v);
+        out.push_back(b_.ghost_decl(var, x, loc_of(sat)));
+    }
+
+    // The `stmk_init` of a ghost local: everything was read at its declaration; this is where the statement is accounted for.
+    void ghost_init_statement(a_statement_ptr s, a_variable_ptr v)
+    {
+        if (ghost_inited_.erase(v) == 0U && cx_.rejected_vars.count(v) == 0U)
+        {
+            refuse_ghost(
+                s->position,
+                "an initialization of a spec-only variable that no ghost declaration read (record 0074 item 18)");
+        }
+    }
+
+    // A statement that carries the series' mark: a ghost assignment `g = e` to a ghost local of this function, nothing else (a lemma call is Part L's; a compound or chained
+    // assignment, `++`, an assignment to anything but a ghost local and any other expression are refused).
+    void ghost_marked_statement(a_statement_ptr s, Out& out)
+    {
+        const a_source_position at {s->position};
+        ghost_stmts_read_.insert(s);
+        if (!only_spec_only_attribute(s->attributes) || s->kind != stmk_expr || s->expr == nullptr || cx_.fn == nullptr)
+        {
+            refuse_ghost(
+                at,
+                "a ghost statement of a form this version cannot read (a ghost local's declaration, a simple assignment `g = e` to a ghost local or a lemma call: record 0074 item 13)");
+            return;
+        }
+        an_expr_node_ptr e {s->expr};
+        if (e->kind == enk_operation && e->variant.operation.kind == eok_call)
+        {
+            refuse_ghost(at,
+                         "a lemma call (\"CERASTES_GHOST(f(...))\") is built with M4.5f3 Part L (record 0074 item 16)");
+            return;
+        }
+        if (e->kind != enk_operation || e->variant.operation.kind != eok_assign)
+        {
+            refuse_ghost(
+                at,
+                "a ghost statement that is not a simple assignment `g = e` to a ghost local (a compound assignment, `++`, `--` or another expression writes more than the ghost local: record 0074 item 15)");
+            return;
+        }
+        const std::vector<an_expr_node_ptr> ops {operands_of(e)};
+        if (ops.size() != 2U || ops[0] == nullptr || ops[1] == nullptr)
+        {
+            refuse_ghost(at, "a ghost assignment whose operands this version cannot read (record 0074 item 15)");
+            return;
+        }
+        an_expr_node_ptr lhs {ops[0]};
+        a_variable_ptr lv {lhs->kind == enk_variable ? lhs->variant.variable.ptr : nullptr};
+        if (lv == nullptr || !variable_is_spec_only(lv))
+        {
+            refuse_ghost(
+                lhs->position.seq != 0U ? lhs->position : at,
+                "a ghost assignment to anything but a ghost local (a parameter, a real local, a global, `*p`, `a[i]` or a member is code's: a ghost statement writes a ghost local and nothing else, record 0074 item 15)");
+            return;
+        }
+        if (cx_.rejected_vars.count(lv) != 0U)
+        {
+            return; // diagnosed at its declaration
+        }
+        auto it {cx_.vars.find(lv)};
+        if (it == cx_.vars.end() || !it->second->ghost)
+        {
+            refuse_ghost(
+                at, "a ghost assignment to a ghost local that is not declared in this function (record 0074 item 15)");
+            return;
+        }
+        // The value is no assignment, increment or decrement itself (`g = h = 1`, `g = h++`: a ghost statement writes one ghost local).
+        an_expr_node_ptr rhs {ops[1]};
+        for (int guard {0}; rhs != nullptr && rhs->kind == enk_operation && rhs->variant.operation.kind == eok_cast &&
+                            rhs->compiler_generated && rhs->variant.operation.operands != nullptr &&
+                            rhs->variant.operation.operands->next == nullptr && guard < 16;
+             ++guard)
+        {
+            rhs = rhs->variant.operation.operands;
+        }
+        if (rhs != nullptr && rhs->kind == enk_operation && is_writing_operator(rhs->variant.operation.kind))
+        {
+            refuse_ghost(
+                rhs->position.seq != 0U ? rhs->position : at,
+                "a ghost assignment whose value is itself an assignment, an increment or a decrement (a chained assignment writes more than one variable: record 0074 item 15)");
+            return;
+        }
+        const Expr* x {ghost_value(ops[1], nullptr, at, it->second->type)};
+        if (x == nullptr)
+        {
+            return;
+        }
+        out.push_back(b_.ghost_assign(it->second, x, loc_of(at)));
     }
 
     void annotation_statement(an_attribute_ptr a, a_statement_ptr s, Out& out)
@@ -28878,6 +29215,12 @@ private:
                 continue;
             }
             a_variable_ptr v {reinterpret_cast<a_variable_ptr>(t.ptr)};
+            if (variable_is_spec_only(v))
+            {
+                // record 0074 items 13 (b) and 15: a ghost local, read apart from every other local
+                ghost_declaration(s, v, s->variant.decl.entities->next == nullptr, out);
+                continue;
+            }
             const a_source_position at {v->source_corresp.decl_position};
             check_attributes(v->source_corresp.attributes);
             reject_asm_label_declaration(v); // a block-scope `extern int x __asm__("_exit");` (decision 0046 item 8)
@@ -31037,6 +31380,11 @@ private:
             return;
         }
         a_variable_ptr v {d->variable};
+        if (variable_is_spec_only(v))
+        {
+            ghost_init_statement(s, v); // record 0074 item 15: read at its declaration
+            return;
+        }
         auto it {cx_.vars.find(v)};
         if (it == cx_.vars.end() || cx_.pending.count(v) == 0U)
         {
@@ -33696,6 +34044,14 @@ private:
         {
             cx_.stmt_pos = s->position;
         }
+        if (attributes_are_spec_only(s->attributes))
+        {
+            // record 0074 item 15: a statement the series marked is a ghost assignment (or a lemma call, Part L), read by itself
+            const size_t mark {out.size()};
+            ghost_marked_statement(s, out);
+            insert_unfolds(out, mark, s->position, /*descend=*/false);
+            return;
+        }
         check_attributes_statement(s, out);
         switch (s->kind)
         {
@@ -34177,6 +34533,13 @@ private:
             reject(Diag::unsupported_declaration, v->source_corresp.decl_position,
                    "an initialization this version cannot read");
         }
+        for (a_variable_ptr v : ghost_inited_)
+        {
+            // a ghost local whose initializing statement the front end did not make (record 0074 item 18): fail closed
+            refuse_ghost(v->source_corresp.decl_position,
+                         "a ghost local whose initialization was not met (record 0074 item 18)");
+        }
+        ghost_inited_.clear();
         if (!cx_.literal_pending.empty())
         { // every statement lives in a block that declares its hidden objects: fail closed
             verify_config().out.internal_inconsistency = true;
@@ -37905,6 +38268,8 @@ void Encoder::run(const IlEntities& ents)
     settle_predicate_loops();
     check_block_static_assertions(ents);
     check_dropped_clauses();
+    // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused
+    sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, /*encoded=*/true);
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function
