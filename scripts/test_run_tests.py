@@ -5614,7 +5614,7 @@ class CiGuardTests(unittest.TestCase):
         # actions, with: values, ifs
         for action, sha in (("checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1"),
                             ("setup-python", "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"),
-                            ("setup-node", "949feb2413d6458794dcd2491c4babbbce0c15c1"),
+                            ("setup-node", "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"),
                             ("cache/save", "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"),
                             ("cache/restore", "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"),
                             ("upload-artifact", "cf430e030ddbb5b0abf93d22962f4752f3646cd9")):
@@ -5626,7 +5626,7 @@ class CiGuardTests(unittest.TestCase):
             sub_each(f"{action} by an upper-case SHA", ref, f"actions/{action}@{sha.upper()}")
             sub_each(f"{action} without a SHA", ref, f"actions/{action}")
             sub_each(f"{action} by a SHA with a suffix", ref, ref + "0")
-        sub("a local action", "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1", "./.github/x")
+        sub("a local action", "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", "./.github/x")
         sub("another action in place of the checkout", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
             "someone/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1")
         sub_each("fetch-depth 1", "fetch-depth: 0", "fetch-depth: 1")
