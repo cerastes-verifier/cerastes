@@ -21,73 +21,66 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
-## M4.5f3, session 3 (2026-12-11): Part E (the pin move) and Part G (ghost locals) committed (Commits 4 and 5); an unsound preprocessor channel of every annotation macro found by Audit G and closed route by route over six rounds; 3 of 6 (likely 7) sessions used, on plan; the full check running at the time of writing
+## M4.5f3, session 3 (2026-12-11): Parts E (the pin move) and G (ghost locals) committed (Commits 4 and 5); an UNSOUND preprocessor channel of every annotation macro found by Audit G, closed route by route over six rounds, one route still open; 3 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
 
-**Outcome.** Commit 4 (`6cbd327f`): EDG pinned at the ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered, every
-piece of ghost code refused (tag `ghost`); no existing program's Viper, walker listing or rejection changed (F4). Commit
-5 (`4813b112`): ghost locals and ghost assignments (record 0074 items 13 (b), 15), a getter call in a `check` and in
-ghost code (item 17), the sweep both ways (item 18), the lint's rules (item 19), about 125 new tests, 26 + 28 VIR
-self-test cases; no existing program's Viper, map or verdict changed. **Audit G found that every annotation macro
-(`CERASTES_CHECK` since M2, now `CERASTES_GHOST` too) let `__COUNTER__` or `_Pragma("push_macro")` in an annotation
-change the program cerastes reads and not the one gcc and clang build: a wrong program verified.** With your answers
-(Q-s3-4, Q-s3-8) Commit 5 refuses both in the program's own files (record 0074 item 18, "The preprocessor channel");
-the re-reads G2 to G6 each found one more route (a `-D` macro, an absolute-path system header, pasting through glibc
-macros, a pasted macro name, an invalid paste EDG re-lexes, a `## __VA_OPT__` paste re-lexing a raw string, an empty
-paste operand re-lexing a character literal), each closed; what is still open is listed in the record. Started 13:29
-UTC (08:29 New York); Commit 4 at 14:07, Commit 5 at 19:40, the close-out written at 20:00 while the full check ran. Start-up reading 122,039 bytes
-measured (the plan 48,079, the handoff 20,742, record 0074 53,218). Sessions used: 3 of 6, likely 7. Part M was not
-pulled forward (the preprocessor rounds used the margin); session 4 keeps Parts L and M.
+**Outcome.** Commit 4 (`6cbd327f`): EDG pinned at the ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered,
+all ghost code refused (tag `ghost`); no existing program's Viper, walker listing or rejection changed. Commit 5
+(`4813b112`): ghost locals and assignments (record 0074 items 13 (b), 15), a getter call in a `check` and in ghost code
+(item 17), the sweep both ways (item 18), the lint (item 19); about 125 new tests; no older program's Viper changed. **Audit G found that every annotation macro (`CERASTES_CHECK` since
+M2) let `__COUNTER__` or a `_Pragma("push_macro")` written in an annotation change the program cerastes reads and not
+the one gcc and clang build: a wrong program verified.** With your answers Q-s3-4 and Q-s3-8, Commit 5 refuses both in
+the program's own files (record 0074 item 18, "The preprocessor channel"); Audits G2 to G6 each found one more route
+(a `-D` macro, an absolute-path system header, pasting through glibc macros, a pasted macro name, invalid pastes EDG
+re-lexes: a pp-number, a raw string, a character literal), each closed. **Audit G7, after Commit 5, found one more,
+recorded open by your Q-s3-8: a lone `'` pasted onto an ordinary string through an empty macro argument; a wrong C++20
+program verifies** (handoff §8 question 1). Started 13:29 UTC (08:29 New York); Commit 4 at 14:07, Commit 5 at 19:40,
+the close at 23:10 UTC (18:10 New York), 9 h 50 min. Start-up reading 122,039 bytes (plan 48,079, handoff 20,742, record 0074 53,218). Sessions: 3 of 6,
+likely 7; Part M was not pulled forward, session 4 keeps Parts L and M.
 
-**What you need to do** (handoff §2): answer handoff §8 question 1 (when to close Audit G7's open route; default: a short
-round at the start of session 4); merge the branch and push when you want; watch the three `every` CI profiles
-(`macos-27`, `ubuntu-26.04`, `windows-wsl2`: the pin moved); start session 4 (`M4.5f3, session 4, from Part L`); review
-the questions settled without you (Q-s3-5 to Q-s3-7) and the end-of-session advisor review below.
+**What you need to do** (handoff §2): answer §8 question 1 (default: a short round on that route at session 4's start);
+merge and push when you want; watch the three `every` CI profiles (the pin moved, and the preprocessor rule meets Apple's
+headers for the first time); start session 4; review Q-s3-5 to Q-s3-7 and the advisor's review below.
 
 **Questions** (`internal/questions.md`, "M4.5f3 session 3"): you answered Q-s3-1 (audits on Opus, Fable once at the end),
-Q-s3-2 and Q-s3-3 (five in-row pins retired with Part G), Q-s3-4 (refuse `__COUNTER__`/`_Pragma` in own files now),
-Q-s3-8 (one more round, then commit), and the handoff's Q-s1-1 (the loop's `decreases` line gets item 20's row too,
-against my recommendation). Settled without you, for review: Q-s3-5 (a lint-owner in Part G), Q-s3-6 (narrowings, M8),
-Q-s3-7 (the preprocessor rule's fail-closed widenings and the harness's `-D`).
+Q-s3-2 and Q-s3-3 (five in-row pins retired with Part G), Q-s3-4, Q-s3-8 and Q-s1-1 (a loop's `decreases` line gets item
+20's row too, against my recommendation). Settled without you: Q-s3-5 (a lint-owner in Part G), Q-s3-6 (narrowings, M8),
+Q-s3-7 (the preprocessor rule's fail-closed widenings, the harness's `-D`).
 
-**Audits** (`internal/pending/m4.5f3/s3/audits/`, all on Opus by your choice): E (nothing blocking), G (the preprocessor
-channel, blocking; the automatic `sq_in` invariant untested, taken), GL (a getter unit under `old`, blocking, fixed; G2's
-spacing, fixed), GL2 (cell rows' grouping, taken), G2 to G6 (the preprocessor rule: each one blocking route, each
-closed; G6's F1 taken as the last change, re-read after Commit 5 by Audit G7, which found one more route, UNSOUND, recorded open by Q-s3-8: a lone `'` as the left
-operand of an unchecked paste re-splits an ordinary string, a wrong C++20 program verifies (handoff §8 question 1); its F2, refusing `## p ##`
-chains, not taken: open).
-No other wrong verification of a C program found; Audit G7's lint and harness notes are minor (`_squash` glues tokens,
-not reachable by the encoder's grammar; `-DCERASTES_H` in a test header, which the driver refuses by its `CERASTES_`
-prefix). Mutation lane: 165 mutants over 26 new must-fail tests; three
-survivors became three new must-fail tests; 26 rows owed with reasons (old rules covered by older twins).
+**Audits** (`internal/pending/m4.5f3/s3/audits/`, eleven rounds, all on Opus): E clean; G the preprocessor channel (and
+an untested invariant, taken); GL and GL2 the lint (a getter unit under `old`, spacing, grouping: fixed); G2 to G6 the
+preprocessor rule (one route each, closed; G6's F2, refusing `## p ##` chains, not taken); G7 the late changes (the open
+route above). Mutation lane: 165 mutants, three survivors made three new must-fail tests, 26 rows owed with reasons.
 
-**Surprises.** (1) The preprocessor channel is older than this row: `CERASTES_CHECK(... __COUNTER__ ...)` verified a
-wrong program at `99aa3ed7`. (2) A token scan cannot model EDG's preprocessor exactly: five re-reads, five routes, the
-last ones through EDG paths that skip its own invalid-paste check (`macro.c` 8262-8277); the precise rule needs the
-fork (M5b, `internal/notes/m5.md`). (3) Every re-read cost a rebuild and a test run on a replaced build; frozen builds
-`g1` to `g7`.
+**Surprises.** (1) The channel predates the row: `CERASTES_CHECK(... __COUNTER__ ...)` verified a wrong program at
+`99aa3ed7`. (2) A token scan cannot model EDG's preprocessor exactly: EDG skips its own invalid-paste check on some paths
+(`macro.c` 8262-8277); the precise rule needs the fork (M5b, `internal/notes/m5.md`). (3) Each re-read cost a rebuild and
+a test run (frozen builds `g1` to `g7`). (4) The full check's first run failed on a test that named a header path only
+this workstation has (a local symlink).
 
-**Deviations** (D1 to D12, `state/orchestrator-state.md`): D1 advisor checkpoints skipped (your Fable instruction); D2
-audits on Opus (Q-s3-1); D3 a lint-owner in Part G; D4 ghost types narrowed (no `bool`, enumeration), `decreases` on a
-ghost refused; D5 two VIR self-test cases retired with item 17; D6 an agent resumed past 350k tokens for a short task;
-D7 a ghost local in `cerastes_forall` refused; D8 the lint read as its own round (GL); D9 the preprocessor rule's
-widenings; D10 a harness self-test's stdin expectation; D11 `-D` in `// verify-options:`; D12 the variadic-paste
-refusal covers `__VA_ARGS__` and named variadic parameters; D13 Audit G6's F1, the lint's GL2 fix and the harness's `-D`
-went into Commit 5 before a re-read (Q-s3-8 provided for a re-read of the round, not for fixing G6's finding without
-one): re-read after the commit by Audit G7. **Expectation corrections (question 160, new tests only):**
-seven files after Part G's first run (goto/switch twins refused at the jump, EDG tags first, two tests' own unused
-`(void)p`), the preprocessor pins' tag and lines, `pp_vaopt_raw_pragma.cpp` (four lines); listed with reasons in
-`reports/test-mutator-g-report-*.md`. Older `expect:` lines changed only with your word (Q-s3-2, Q-s3-3).
+**Deviations** (D1 to D13, `state/orchestrator-state.md`): advisor checkpoints skipped (your Fable instruction); audits
+on Opus; a lint-owner in Part G; ghost types narrowed; two VIR self-test cases retired with item 17; an agent resumed
+past 350k tokens; a ghost local in `cerastes_forall` refused; the lint read as its own round; the preprocessor rule's
+widenings; a harness stdin expectation; `-D` in `// verify-options:`; the variadic-paste refusal widened; G6's F1, the
+lint's GL2 fix and the harness's `-D` committed before their re-read (G7 read them after). **Question-160 corrections**
+(new tests only), with reasons in `reports/test-mutator-g-report-*.md`; older `expect:` lines only with your word.
 
-**Tests run** (`state/orchestrator-state.md`): the baseline; F4 on `e`; Part E's pass (287 passed); the proofs on `g1`
-to `g7`; Part G's runs (last on `g7`: 665 passed, 0 failed); the harness self-test (1,332 OK on `g5` and `g7`); the lint
-(10,390 and 4,410 files clean on `g5`; differential 29,482 files, 0 newly refused); the mutation lane; the format
-check. **The full check:** started 19:44 UTC on the box (lane at `4813b112`, container `m4.5f3-s3-check`, 24 jobs, long tier); result to follow in the close-out corrections.
+**Tests run:** the baseline; F4; Part E's pass (287); proofs on `g1` to `g7`; Part G's last run on `g7` (665 passed);
+the harness self-test (1,332 OK); the lint (0 newly refused against the base lint); the mutation lane; the format check. **The full check** (box, long tier): run 1 at `4813b112` (24 jobs,
+19:44 to 21:22) RED: 24,777 passed, 6 failed, all `pp_system_abs_path.c` (a header path only this workstation has); the
+steps after the tests did not run; fixed in `c861c6dd`; run 2 at `c861c6dd` (48 jobs, 21:24 to 23:09) **GREEN**: 24,783 passed, 0 failed, 12 skipped; the Viper lint
+10,403 files clean; the VIR self-test 4,410 cases, 0 problems, 4,410 through Silicon; token table, walker oracle (136
+goldens) and docs green.
 
-**Cleanup.** To follow with the full check's result.
+**Cleanup.** The box: the container `m4.5f3-s3-check` (`--init`) removed, both bundles and the lane's two `refs/tmp`
+removed, the lane left at `c861c6dd`; no process of ours; zombies 0 before and after; disk 385 GB used, as at the start.
+The workstation: the audit worktrees `m4.5f3-audit` and `m4.5f3-audit-gl`, nine `refs/tmp/f3-s3-*` and 9.2 GB of
+scratch removed; no process of ours; one zombie before and after (the desktop's speech service); disk 268 GB at the
+start, 269 GB at the close; kept for the row: the worktrees `m4.5f3-fork` and `m4.5f3-edg`.
 
-**End-of-session advisor review (Fable, your Q-s3-1):** to follow.
+**The advisor's review (Fable, once; your Q-s3-1):** Commits 4 and 5 stand; five items, all taken (lint the last
+build, three glibc-only pins tagged `platform: linux`, Audit G7, stale text corrected, the attack corpus and a note kept).
 
-**Next session's first step:** `M4.5f3, session 4, from Part L` (the handoff §3).
+**Next:** your answer to handoff §8 question 1, then `M4.5f3, session 4, from Part L` (handoff §3).
 
 ## M4.5f3, session 2 (2026-12-11): Part B (sequences over predicates) and Part P (the ports) committed (Commits 2 and 3); the fork series audited, fixed and merged; 2 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
 

@@ -14,14 +14,15 @@ Commit 5, Audit G7). **Audit G found that every annotation macro,
 cerastes reads and not the one gcc and clang build (a wrong program verified).** With the owner's answers (Q-s3-4,
 Q-s3-8) Commit 5 refuses both in the program's own files; five re-reads (G2 to G6) each found one more route, each
 closed by a fail-closed change (the class is not provably closed: record 0074 item 18, "Open"); the precise rule is
-the fork's (M5b). **The full check: running on the box at the time of writing (started 19:44 UTC); its result is in the status entry.** The plan:
+the fork's (M5b). **The full check: GREEN** on the box (`c861c6dd`, long tier, 48 jobs, 1 h 45 min: 24,783 tests passed, 0 failed) at its
+second run; the first (`4813b112`) failed on one new test that named a header path only this workstation has (fixed). The plan:
 `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text: `internal/decisions/0074-ghost-sequences-and-
 ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this session).
 
 ## 1. State
 
 - **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`99aa3ed7`) + `6cbd327f` (Commit 4),
-  `4813b112` (Commit 5) and the close-out commit(s). **Not on `main`, not pushed** (§2).
+  `4813b112` (Commit 5), `c861c6dd` (the full check's one test fix) and the close-out commits. **Not on `main`, not pushed** (§2).
 - **EDG** pins `f6ef17b29e`, the tip of the fork branch `cerastes-ghost` (an ancestor of the fork's `cerastes`
   `f60b5cabed`, which the owner pushed; record 0001's pin history). The fork's upstream merge stays M5b's (question 579).
 - **Known open and UNSOUND: a wrong C++20 program verifies through the preprocessor channel** (Audit G7, after
@@ -31,7 +32,10 @@ ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this ses
   every form, is on `main` since M2 for every annotation macro; question 1 of §8 asks when to close it. Also open: the
   rest of item 18's "Open" list, and the older lint hole (home S9, the owner's; `internal/notes/s9.md`).
 - **Worktrees kept for the row:** `m4.5f3-fork` (the series) and `m4.5f3-edg` (removed at the row's close).
-- **Machines.** The box lane `~/cerastes-e1e2/base` runs this session's full check at `4813b112` (container `m4.5f3-s3-check`).
+- **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `c861c6dd` with its build (kept for the next full check;
+  a bundle from a commit it holds, e.g. `c861c6dd..m4.5f3`; its EDG submodule fetches the pin from `origin`); no container
+  of ours on either machine. Under `build/m4.5f3/` only small files remain (the records are in
+  `internal/pending/m4.5f3/s3/`). The older rows' `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` are kept, as before.
 - **What session 3 left in the repository:** Commits 4 and 5; records 0074 (items 15, 18, 20 amended), 0001, 0007,
   0008 amended; `internal/il-inventory.md` (spec-only code in the IL); `internal/questions.md` ("M4.5f3 session 3");
   `internal/notes/` (`m4.5f3.md` for Parts D and L, `m5.md`, `s9.md`, `process.md`); the session's reports, briefings,
