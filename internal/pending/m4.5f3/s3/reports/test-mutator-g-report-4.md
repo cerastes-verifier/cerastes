@@ -1,0 +1,20 @@
+# test-mutator-g report 4 (M4.5f3 s3, Part G): `-D` in `// verify-options:` and the two command-line pins (not run on any build)
+
+**Outcome.** The harness takes `-D<name>[=<value>]` in `// verify-options:`; the two pins from Audit G2's d01/d01b and a twin that must not be refused are written. No `run_tests.py` run (waiting for g3); no real-driver self-test class run. `python3 scripts/run_tests.py --check-headers`: 8976 of 8976 ok [R]. Harness classes that need no driver: `python3 scripts/test_run_tests.py -k Header -k VerifyOptions -k TagCoverage -k UsedTags -k ParseHeader`: 124 tests OK [R]. Nothing running, nothing committed.
+
+## Harness (scripts/run_tests.py, scripts/test_run_tests.py, tests/README.md)
+- `VERIFY_DEFINE_RE = ^-D([A-Za-z_][A-Za-z0-9_]*)(?:=(.*))?$`: name attached to `-D`, optional `=value` (whatever follows the first `=`; spaces, parentheses and quotes survive through the line's existing `shlex` quoting, so `'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word). Refused as header errors: a function-like macro (`-DX(y)=1`), `-D X=1` with a space, `-D` alone, `-U...`, a bad name, `--define_macro=`, `-D__CERASTES__` in any form (the driver refuses it too; message names the reason), and a macro defined twice (`-DA=1 -DA=2`). Same kinds/suffixes as the other options (`verified`, `error`, `rejected`; not `.vpr`, not frontend kinds). The error text for a non-allowed word now names `-D<name>[=<value>]`.
+- Self-tests (`VerifyOptionsHeaderTests`, 6 new cases): accepted shapes (every kind, `.c`/`.cpp`; empty value, `=` in a value, a value with spaces, the quoted `_Pragma`, mixing with `--strict-*`), `verify_command` carries each as one word in order, the refusals above with their twins, once-only, the `__CERASTES__` reason, kinds where it is invalid. I mutated the rule by hand to check they fail if it is weakened: dropping the `__CERASTES__` refusal, allowing function-like macros, dropping the duplicate check, loosening the name start, dropping the `-D` branch all FAIL the class [R]; one mutation (`re.DOTALL`) survived and I removed the flag (a header line has no newline).
+- tests/README.md: the `verify-options` grammar line and the Verify options rules list now name `-D`, say the native-ok compile gets no `-D` (the test defaults the macro with `#ifndef`).
+- `regen_vpr.py`, `rejections.py` and `mutate.py` forward `exp.verify_options` as before; they need no change [R: grep].
+
+## Tests (pre-registered, not run)
+`tests/annotations/negative/`, both modes, native-ok (checked with gcc-16, clang-21, g++-16, clang++-21: the macro is defaulted by `#ifndef`), tag `preprocessor_state_change` at each use of the macro in the own file (two expect lines each; the edg-backend confirms the lines on g3, a hand correction possible):
+- `pp_cmdline_counter.c` (d01): `// verify-options: -DCTR=__COUNTER__`, uses L18 and L19 (ghost initializer and real code). Twin: `tests/annotations/pp_cmdline_plain.c`.
+- `pp_cmdline_pragma.c` (d01b): `-DPUSH=_Pragma("push_macro(\"N\")")` and `-DPOP=...pop_macro...`, uses L22 and L25 around a real `#define N 2`. Twin `pp_pragma_in_comment_string.c`.
+- `tests/annotations/pp_cmdline_plain.c`: `verified`, `-DVAL=1` (defaulted to 2 for the native compile), a plain value is no channel; it also shows that the option reaches the program (it fails its `ensures` otherwise).
+Open [I]: if the fix reports the command-line macros at the `-D` (there is no such line) or once, the expect lines move; I will not guess.
+
+## Notes
+- I re-ran my own generator gen2.py by mistake once, which rewrote the 8 pp_* pins to the placeholder tag; gen3.py then restored `preprocessor_state_change` (the same files as before, `retagged 8`; check-headers ok). No test run was in between.
+- Files: scripts/run_tests.py, scripts/test_run_tests.py, tests/README.md, the three tests above; generators gen2.py (extended with `opts`), gen5.py in build/m4.5f3/s3/test-mutator-g/. Run list for g3: files2.txt plus the 11 pins of report 3 and these 3 (and `python3 scripts/test_run_tests.py` in full).

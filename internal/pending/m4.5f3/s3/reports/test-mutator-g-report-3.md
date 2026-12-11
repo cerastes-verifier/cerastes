@@ -1,0 +1,27 @@
+# test-mutator-g report 3 (M4.5f3 s3, Part G): tag corrections, widening pins, scan_incomplete coverage, Audit G2 pins (g2 pass partly done, g3 pass owed)
+
+**Outcome.** On g2 one `run_tests.py -j 5` pass over 107 files (every Part G file, the 13 tests of report 2, the 8 corrected pins and 8 new pins) gave 562 passed, 1 failed (`pp_counter_stringify.c` [c++20]: EDG's own `set_but_not_used` warning from the test's local `s`; fixed in the test by a global, rerun 10 of 10 pass) [R: build/m4.5f3/s3/test-mutator-g/run3.out]. No verify test failed and no must-fail test verified. After your change of plan I stopped my processes: the full `python3 scripts/test_run_tests.py` on g2 was KILLED before it finished (not run to the end: "not run"); `--check-headers` is 8973 of 8973 ok. Nothing running, nothing committed. The one run of everything new on g3 is owed.
+
+## 1. Tag correction (8 pins)
+`pp_{counter_ghost,counter_check,counter_macro_def,counter_code_only,pragma_ghost,pragma_check,pragma_code_only,pragma_user_header}.c`: `annotation_macro_changed` -> `preprocessor_state_change`; reason appended to each `Pre-registered` header line; lines and verdicts unchanged. They passed on g2 [R].
+
+## 2. Pins for the three widenings (all `rejected cerastes-preprocessor_state_change`, native-ok unless noted; `tests/annotations/negative/`)
+- Pasting: `pp_counter_paste.c` (`CAT(__COUN, TER__)` in a ghost initializer, L8), `pp_counter_paste_three.c` (`CAT3(__COU, NT, ER__)` in a `check`), `pp_pragma_paste.c` (`CAT(_Pra, gma)(...)` in code); refused at the first piece's line.
+- Tainted system macro: `pp_system_macro_glibc.c` (`__glibc_macro_warning1`, both modes, native-ok), `pp_system_macro_libcxx.cpp` (`_LIBCPP_PUSH_MACROS`, c++20, NOT native-ok: g++ with libstdc++ lacks the macro), `pp_system_concat_paste.c` (glibc `__CONCAT(__COUN, TER__)`).
+- Skipped group: `pp_counter_skipped_group.c` (`__COUNTER__` in `#if 0`). Also `pp_counter_stringify.c` (`STR(__COUNTER__)` at file scope: the token is refused though it is only stringized).
+All passed on g2 [R: run3.out, rerun of stringify].
+
+## 3. `preprocessor_scan_incomplete`
+No test file reaches it: an unterminated raw string and a self-including header are stopped by EDG first (#2452, #3 "includes itself") [R: probes under test-mutator-g/probe]. Reachable by a stdin source and by an include chain deeper than 256 (257 header files; a test directory does not hold them). So: entry in `scripts/test_run_tests.py` `STDIN_ONLY_TAGS` with the reason, and a new self-test class `PreprocessorScanIncompleteTests` (4 tests: stdin is an error naming the input; the same text from a file is clean; a generated chain of 300 headers is an error "deeper than 256 levels"; a chain of 200 is clean), the twins that fail if the check is weakened. `RealTagCoverageTests`, `TagCoverageTwinTests`, `UsedTagsTwinTests`, `PreprocessorScanIncompleteTests`, `SourceFromStdinTests`: 17 tests OK [R].
+**One existing assertion changed:** `SourceFromStdinTests.test_standard_input_is_an_error_naming_the_input` expected exactly one error `source_scan_incomplete`; since g2 the stdin source is also reported as `preprocessor_scan_incomplete` (a second error at the same line), so the list now has both, in that order. The pre-g2 test fails on g2 [R: its output]. Say if you want that read as a deviation.
+
+## 4. Audit G2 pins (pre-registered on no build: NOT RUN; lines to be confirmed by the edg-backend)
+Tag `preprocessor_state_change` at the macro use's line (two expect lines per test, as the control d02b reported both):
+- `pp_system_abs_path.c` (d02; `// mode: c23, c++20; platform: linux`): `#include "/usr/include/sys/cdefs.h"` (the Debian symlink; `/usr/include/x86_64-linux-gnu/...` of the probe would pin the architecture), `__glibc_macro_warning1` at L8 and L11. native-ok.
+- `pp_system_regex_paste.c` (d03; `// mode: c23; platform: linux`, C only because in C++ `__REPB_PREFIX` is the identity and EDG refuses `COUNTER__` for another reason): L7 and L8. native-ok.
+- `pp_bom_header.c` (d07) with new header `tests/annotations/headers/pp_bom.h` (EF BB BF, then `_Pragma("push_macro(\"N\")")`): `... @ tests/annotations/headers/pp_bom.h:L1`. The probe's mark at the start of the MAIN file cannot be a test (header lines must come first), so the mark is at the start of an included header. native-ok, c23 and c++20.
+- **d01 and d01b (command-line `-D` macros) are SKIPPED:** `// verify-options:` accepts only the closed list `VERIFY_OPTIONS_ALLOWED` (`--strict-init`, `--strict-owner`; tests/README.md "Verify options"), so a test cannot pass `-D`. They need the harness: a new allowed option with its self-test, or a `// verify-define:` header; your word first. Until then those two routes have no test (the self-test or a driver test could cover them instead).
+- Portability: the two Linux-only tests need glibc; `platform: linux` skips them elsewhere.
+
+## Files (this round; the 13 of report 2 are in report 2)
+tests/annotations/negative: the 8 retagged pp_*; new `pp_{counter_paste,counter_paste_three,pragma_paste,system_macro_glibc,system_macro_libcxx,system_concat_paste,counter_skipped_group,counter_stringify,system_abs_path,system_regex_paste,bom_header}.c(pp)`; tests/annotations/headers/pp_bom.h; scripts/test_run_tests.py (STDIN_ONLY_TAGS entry, the new class, the one assertion above). Generators: test-mutator-g/gen3.py, gen4.py. Run lists: files1.txt (g1), files2.txt (g2, 107 files); add the 11 new pins for g3.

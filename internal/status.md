@@ -21,6 +21,67 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f3, session 3 (2026-12-11): Part E (the pin move) and Part G (ghost locals) committed (Commits 4 and 5); an unsound preprocessor channel of every annotation macro found by Audit G and closed over six rounds; 3 of 6 (likely 7) sessions used, on plan; the full check running at the time of writing
+
+**Outcome.** Commit 4 (`6cbd327f`): EDG pinned at the ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered, every
+piece of ghost code refused (tag `ghost`); no existing program's Viper, walker listing or rejection changed (F4). Commit
+5 (`4813b112`): ghost locals and ghost assignments (record 0074 items 13 (b), 15), a getter call in a `check` and in
+ghost code (item 17), the sweep both ways (item 18), the lint's rules (item 19), about 125 new tests, 26 + 28 VIR
+self-test cases; no existing program's Viper, map or verdict changed. **Audit G found that every annotation macro
+(`CERASTES_CHECK` since M2, now `CERASTES_GHOST` too) let `__COUNTER__` or `_Pragma("push_macro")` in an annotation
+change the program cerastes reads and not the one gcc and clang build: a wrong program verified.** With your answers
+(Q-s3-4, Q-s3-8) Commit 5 refuses both in the program's own files (record 0074 item 18, "The preprocessor channel");
+the re-reads G2 to G6 each found one more route (a `-D` macro, an absolute-path system header, pasting through glibc
+macros, a pasted macro name, an invalid paste EDG re-lexes, a `## __VA_OPT__` paste re-lexing a raw string, an empty
+paste operand re-lexing a character literal), each closed; what is still open is listed in the record. Started 13:29
+UTC (08:29 New York); Commit 4 at 14:07, Commit 5 at 19:40, the close-out written at 20:00 while the full check ran. Start-up reading 122,039 bytes
+measured (the plan 48,079, the handoff 20,742, record 0074 53,218). Sessions used: 3 of 6, likely 7. Part M was not
+pulled forward (the preprocessor rounds used the margin); session 4 keeps Parts L and M.
+
+**What you need to do** (handoff §2): merge the branch and push when you want; watch the three `every` CI profiles
+(`macos-27`, `ubuntu-26.04`, `windows-wsl2`: the pin moved); start session 4 (`M4.5f3, session 4, from Part L`); review
+the questions settled without you (Q-s3-5 to Q-s3-7) and the end-of-session advisor review below.
+
+**Questions** (`internal/questions.md`, "M4.5f3 session 3"): you answered Q-s3-1 (audits on Opus, Fable once at the end),
+Q-s3-2 and Q-s3-3 (five in-row pins retired with Part G), Q-s3-4 (refuse `__COUNTER__`/`_Pragma` in own files now),
+Q-s3-8 (one more round, then commit), and the handoff's Q-s1-1 (the loop's `decreases` line gets item 20's row too,
+against my recommendation). Settled without you, for review: Q-s3-5 (a lint-owner in Part G), Q-s3-6 (narrowings, M8),
+Q-s3-7 (the preprocessor rule's fail-closed widenings and the harness's `-D`).
+
+**Audits** (`internal/pending/m4.5f3/s3/audits/`, all on Opus by your choice): E (nothing blocking), G (the preprocessor
+channel, blocking; the automatic `sq_in` invariant untested, taken), GL (a getter unit under `old`, blocking, fixed; G2's
+spacing, fixed), GL2 (cell rows' grouping, taken), G2 to G6 (the preprocessor rule: each one blocking route, each
+closed; G6's F1 taken without a further round, by your Q-s3-8; its F2, refusing `## p ##` chains, not taken: open).
+No other wrong verification of a C program found. Mutation lane: 165 mutants over 26 new must-fail tests; three
+survivors became three new must-fail tests; 26 rows owed with reasons (old rules covered by older twins).
+
+**Surprises.** (1) The preprocessor channel is older than this row: `CERASTES_CHECK(... __COUNTER__ ...)` verified a
+wrong program at `99aa3ed7`. (2) A token scan cannot model EDG's preprocessor exactly: five re-reads, five routes, the
+last ones through EDG paths that skip its own invalid-paste check (`macro.c` 8262-8277); the precise rule needs the
+fork (M5b, `internal/notes/m5.md`). (3) Every re-read cost a rebuild and a test run on a replaced build; frozen builds
+`g1` to `g7`.
+
+**Deviations** (D1 to D12, `state/orchestrator-state.md`): D1 advisor checkpoints skipped (your Fable instruction); D2
+audits on Opus (Q-s3-1); D3 a lint-owner in Part G; D4 ghost types narrowed (no `bool`, enumeration), `decreases` on a
+ghost refused; D5 two VIR self-test cases retired with item 17; D6 an agent resumed past 350k tokens for a short task;
+D7 a ghost local in `cerastes_forall` refused; D8 the lint read as its own round (GL); D9 the preprocessor rule's
+widenings; D10 a harness self-test's stdin expectation; D11 `-D` in `// verify-options:`; D12 the variadic-paste
+refusal covers `__VA_ARGS__` and named variadic parameters. **Expectation corrections (question 160, new tests only):**
+seven files after Part G's first run (goto/switch twins refused at the jump, EDG tags first, two tests' own unused
+`(void)p`), the preprocessor pins' tag and lines, `pp_vaopt_raw_pragma.cpp` (four lines); listed with reasons in
+`reports/test-mutator-g-report-*.md`. Older `expect:` lines changed only with your word (Q-s3-2, Q-s3-3).
+
+**Tests run** (`state/orchestrator-state.md`): the baseline; F4 on `e`; Part E's pass (287 passed); the proofs on `g1`
+to `g7`; Part G's runs (last on `g7`: 665 passed, 0 failed); the harness self-test (1,332 OK on `g5` and `g7`); the lint
+(10,390 and 4,410 files clean on `g5`; differential 29,482 files, 0 newly refused); the mutation lane; the format
+check. **The full check:** started 19:44 UTC on the box (lane at `4813b112`, container `m4.5f3-s3-check`, 24 jobs, long tier); result to follow in the close-out corrections.
+
+**Cleanup.** To follow with the full check's result.
+
+**End-of-session advisor review (Fable, your Q-s3-1):** to follow.
+
+**Next session's first step:** `M4.5f3, session 4, from Part L` (the handoff §3).
+
 ## M4.5f3, session 2 (2026-12-11): Part B (sequences over predicates) and Part P (the ports) committed (Commits 2 and 3); the fork series audited, fixed and merged; 2 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
 
 **Outcome.** Commit 2 (`96c7c94d`): Part B, record 0074 items 3, 8 to 10: getters whose value is a sequence

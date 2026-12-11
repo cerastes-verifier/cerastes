@@ -2236,3 +2236,46 @@ Every one of these is fail closed; none changed an existing `expect:` line or go
   spec-only operator function, and B1: a `using`-declaration in ghost code refused by what it is, a redeclaration by
   EDG's redeclaration check, the position comparison kept as a second net (Audit F3, note n4); built in the series and
   re-read (Audits F3, F4); the pin moves only to a tip whose re-read is clean.
+
+## M4.5f3 session 3 (2026-12-11)
+
+Answered by the owner at once, in the session (the owner had asked that the Fable advisor be kept for the audit at
+the session's end, so no question went to the advisor first):
+- **Q-s3-1. The audits with Fable at 3% of the week.** *The owner:* Audits E and G (and their re-reads) run on the
+  soundness-auditor with an Opus override; the commits go in after each; Fable is spent once, at the end, on the
+  advisor reviewing the session's audits and diffs.
+- **Q-s3-2. Four in-row pins Part G lifts** (`tests/memory/negative/pred_seq_reject_check_getter.c`, session 2's pin of
+  a getter in a `check`, whose header named Part G; Part E's `ghost_e_local_macro.c`, `ghost_e_local_raw.c`,
+  `ghost_e_assign.c`). *The owner:* retire all four in Commit 5, each replaced by tests of the built form. (The
+  orchestrator applied the same reasoning to the two VIR self-test cases `get_apply_in_a_check` and
+  `get_apply_in_a_check_reaches_lowering`, replaced by loop-condition cases: for review.)
+- **Q-s3-3. A fifth pin item 17 lifts** (`tests/memory/negative/pred_get_reject_application_positions.c`, M4.5f1's,
+  home M8: its `@ L30`, a getter in a `check`). *The owner:* delete that `expect:` line and say so in the header; its
+  `L38` and `L51` (a loop invariant, a `decreases`) stay.
+- **Q-s3-4. The preprocessor channel (UNSOUND; Audit G).** Every annotation macro expands its argument under cerastes
+  and is empty for another compiler, so `__COUNTER__` or a `_Pragma("push_macro")` in an annotation changes the
+  program cerastes reads and not the one compiled (the `check` form since M2; Part G's ghost macro one more route).
+  *The owner:* refuse `__COUNTER__` and `_Pragma` in the program's own files now (record 0074 item 18, "The
+  preprocessor channel"), rather than a fork rule or a later row. Built over three rounds (Audits G2 and G3 each found
+  a further route: a `-D` macro, a system header by an absolute path, pasting through a pinned glibc macro, then a
+  pasted macro name), closed by a fixpoint over the identifiers the preprocessor can form.
+- **Q-s3-8. After a fifth route** (Audit G5: a `## __VA_OPT__` paste that re-lexes a C++ raw string, with no #1665
+  from EDG; every round had found one more route through the token scan). *The owner:* one more round, then Commit 5;
+  what a later re-read finds is recorded open and unsound (the class is on `main` for every annotation macro since M2,
+  so Part G as fixed leaves `main` strictly safer), and the precise rule (EDG reporting `__COUNTER__` expansion and
+  `_Pragma` execution to the back end, a fork change) becomes fork work for M5b.
+- **Q-s1-1 (handoff §8, from session 1). Item 20's row on a loop's `decreases` line.** *The owner, against the
+  recommendation:* the loop's line too, with a hand-made `.vpr` pin and no must-fail C test (record 0074 item 20
+  amended); built with Part M.
+
+Settled by the orchestrator without the owner, for review (each in the status entry's deviations):
+- **Q-s3-5. A lint-owner in Part G** (the plan's Part G names none): record 0074 item 19 makes a ghost local and its
+  assignment an ordinary local's and assignment's, and the lint refused a `Seq[Int]` local; the lint-owner widened it
+  by positive identification (Audits GL, GL2).
+- **Q-s3-6. Narrowings, fail closed, home M8:** a ghost local of `bool` or an enumeration type (item 15 says "an
+  integer type"); `decreases` naming a ghost local; a ghost local inside `cerastes_forall`; ghost code in the
+  selected branch of `if constexpr`. None has a consumer.
+- **Q-s3-7. The preprocessor rule's widenings beyond the owner's wording** (all fail closed): pasting, the names of
+  tainted macros of any origin, skipped groups, unterminated literals read both ways, a leading BOM; two tags
+  (`preprocessor_state_change`, `preprocessor_scan_incomplete`); the harness's `// verify-options:` accepts `-D`; a
+  stdin source, already refused, also gets the scan's tag (a harness self-test's expected list).

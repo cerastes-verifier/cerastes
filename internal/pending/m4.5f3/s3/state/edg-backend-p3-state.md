@@ -1,0 +1,2 @@
+# edg-backend-p3 state (round 4), 2026-12-11: DONE, handed back (edg-backend-p3-report-2.md). frozen/g5 cut; proofs in p/run4 and p/run4-fe-final.txt. Processes: none.
+Files changed this round: src/driver/{main,verify_main}.cpp, src/backend/{pp_scan.h,pp_scan.cpp,annotation_checks.cpp}, internal/encoding.md. Private tools: build/m4.5f3/s3/edg-backend-p/{attack.py,fuzz/fuzz_names.py}, edg-backend-p3/{fe_diff.py,proofs4.sh,v.sh}.

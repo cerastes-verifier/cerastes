@@ -1,0 +1,18 @@
+# lint-owner report 2 (M4.5f3 session 3, Part G): the lint over the frozen g1 regeneration: self-test clean, regeneration REFUSES 26 lines in 14 files (2 new emitted shapes); lint NOT changed
+
+Commands (as check.sh runs them) [R]: `python3 scripts/lint_viper.py build/m4.5f3/s3/g1/run2/vpr` (output `build/m4.5f3/s3/lint-owner/g1_vpr.out`) and `python3 scripts/lint_viper.py build/m4.5f3/s3/g1/run2/selftest/*.vpr` (`g1_selftest.out`). The lint is the one of report 1 (unchanged since; Audit GL's snapshot).
+
+- **Self-test: `lint_viper: 4410 files clean`, exit 0** [R].
+- **Regeneration: `30 problems in 10380 files`, exit 1** [R]. 4 are not lint rules, 26 are two shapes the encoder now writes that I did not see (below). Every other new ghost/getter file is clean (including the `ghost_getter_*`, `ghost_seq_*`, `ghost_loop_*` families other than those named).
+
+## 1. MANIFEST (4 problems, not a lint rule)
+`vpr/MANIFEST` lists `tests/annotations/negative/ghost_goto_past_local.c.{c23,c++20}.vpr` and `ghost_switch_past_local.c.{c23,c++20}.vpr` "but not there (fewer files than the 10384 the run expects)". Those tests are rejected before any Viper exists [I]; the regen's MANIFEST should not list them (edg-backend / harness side). Not mine.
+
+## 2. A `pure` (`pf_`) application as a ghost initializer's value: 22 lines, 7 programs x 2 modes (all `tests/annotations/`)
+Files: `ghost_seq_pure_value`, `negative/ghost_assign_take_past`, `negative/ghost_init_at_end`, `negative/ghost_init_drop_negative`, `negative/ghost_init_take_past` (each `.c.c23.vpr` and `.c.c++20.vpr`, line 57 or 58: `v_t__0 := pf_tbl__1()`), and `negative/ghost_init_callee_requires` (line 59: `v_f__0 := pf_first__0(sq_empty())`, an `Int` ghost). Two rules refuse: my G2 grammar ("`pf_tbl__1(` is no function a ghost local's value applies"), and the older `lint_pf_applications` ("an application of `pf_tbl__1` stands in a method's `requires`, `ensures`, `invariant` or `assert`, on the line of its keyword"; for the Int case only the older rule). This is finding 3 of report 1 (listed, fail closed): the encoder writes it now. Example text (ghost_seq_pure_value, lines 57-): `v_t__0 := pf_tbl__1()` followed by the ordinary `assert` rows. What admitting it needs (not done): in `ghost_value_problem` a call of a `pf_` function of the file (arguments in the grammar, arity and kinds from `pf_signature`), and in `lint_pf_applications` the assignment context with that rule's own row/guard checks (the pure application's framing rows before the statement). That second part widens an older rule, so it is a decision for you, not a quiet edit.
+
+## 3. A heap read in a ghost value: 4 lines, 2 programs x 2 modes
+`tests/memory/ghost_loop_prefix` and `tests/memory/negative/ghost_prefix_drop_conjunct` (`.c23`/`.c++20`, line 134 / 128): `v_pre__3 := sq_cat(v_pre__3, sq_one(loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2).v_int))`, preceded by the encoder's rows `assert perm(loc(block_of(v_a__0), offset_of(v_a__0) + v_i__2).v_int) > none` (line 132) and `assert loc(...).d_int` (133). G2 refuses the `.` (a field read). Admitting it needs a grammar atom for a cell read `loc(block_of(X), offset_of(X) + I).v_int` (X, I variables) positively tied to the two rows above it (same `loc(...)` text). The two rows are accepted today (they are the old read rows); the read itself is a new place for a heap read, so I did not guess its rule.
+
+## What I did not do
+No lint change, no test change (your instruction). Both shapes are one-line-at-a-time grammar edits plus twins; say which to take (and whether `lint_pf_applications` may be widened for 2) and I will build them with the batteries. No process of mine is running.

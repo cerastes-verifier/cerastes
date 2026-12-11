@@ -239,3 +239,21 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   curved-quote syntax, and `{empty}` before the backtick does not help; name the function outside the quote
   (`` `f` "returns ..." ``), as the Error messages page does. `check_doc_examples.py --html build/doc` catches it.
   [M4.5f5 session 4]
+- **From M4.5f3 sessions 1 and 2** (moved from the handoff, session 3): (1) a spike's hand-written Viper can leave out
+  rows the encoder writes: run the first real emitted files of a part early; (2) Silicon reports a failed conjunction
+  once per failed conjunct: one cause, one row, one text; (3) a lint rule fitted to real files can weaken an older
+  refusal: run a differential against the base lint on the base's Viper; (4) prove fork commits under `edgy` itself,
+  not a local emulation; (5) drafting the next part's tests beside the current part's close starts the full check
+  earlier; (6) a fork fix taken after the last re-read needs its own re-read before a pin moves to it; (7) a header
+  macro that names its operand twice makes every specification call in it look like a call in code; (8) re-read every
+  fix, the lint's too; (9) `viper_mutate.py` cannot show a part's boundaries: weaken each new row by hand (session 3's
+  lane found three survivors that way); (10) agents' contexts fill within one part; (11) a test generator's files are
+  edited by hand once in the tree. [M4.5f3 sessions 1, 2]
+- **From M4.5f3 session 3:** (1) a rule that approximates a tool by text (the preprocessor scan) is attacked round by
+  round, each audit finding one more route: decide early, with the owner, how many rounds before the precise rule
+  (the fork) is the answer; (2) each re-read that finds a route invalidates the test run on the build it read: keep
+  test runs for the build the re-reads end on, and let the mutation lane run on a build whose Viper the later fixes
+  do not touch (it did, on `g5`, with the ghost tests' Viper byte-identical from `g1`); (3) cut snapshots per round
+  (`refs/tmp/f3-s3-snap-*`) so each re-read reads exactly one round's diff; (4) a stray generated file (an EDG C
+  generator's `.int.c`) can land at the worktree root from a probe run without `--no_code_gen`: check `git status`
+  before each commit. [M4.5f3 session 3]

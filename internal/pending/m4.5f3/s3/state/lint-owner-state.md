@@ -1,0 +1,2 @@
+# lint-owner state (session 3, instance h): report 4 DONE (lint-owner-report-4.md)
+Audit GL2 should-fix 1 (cell rows exact via _squash) and note 4 (residue words on a word boundary) built and gated (2213 + 59 + 118 tests OK; both lint commands over g1/run2: 0 refused but 4 MANIFEST lines; differential 0 newly refused). pf-row exactness (GL2 note 1) not done: encoder row is unparenthesised, substitution parenthesises; fails closed. Files: scripts/lint_viper.py, scripts/test_lint_viper.py, scripts/testdata/part_g/. Nothing committed. No process running.

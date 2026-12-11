@@ -1,84 +1,64 @@
-# Handoff after M4.5f3 session 2 (2026-12-11) — Parts B and P committed; the fork series audited, fixed and merged; the next session is M4.5f3, session 3, from Part E
+# Handoff after M4.5f3 session 3 (2026-12-11) — Parts E and G committed; the preprocessor channel of every annotation macro found and closed; the next session is M4.5f3, session 4, from Part L
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**M4.5f3 (Lemmas and ghost sequences), session 2 of six (likely seven), is done:** Commit 2 (Part B: sequences over
-predicates, record 0074 items 3, 8 to 10, with F3's flips) and Commit 3 (Part P: VeriFast's `reverse.c` and `sum_full.c`
-ported whole, both verify) are cut, each audited (B, B2, B3; P), no wrong verification found. The fork lane finished the
-EDG series for ghost code and merged it into the fork's `cerastes`; Audit F then found six ways ghost code could still
-change what real code means (none reachable through `cerastes verify` today); all are fixed in the series and re-read
-clean (Audits F2, F3, F4); the series' tip `f6ef17b29e` is merged into the fork's `cerastes` (`f60b5cabed`), the suites
-clean at both. **The full check: GREEN** on the box (`1ee65a52`, long tier, 24 jobs, 2 h 10 min: 24,126 tests passed, 0
-failed) at its second run; the first stopped at the harness self-test on your Dependabot bump of `actions/setup-node`
-(fixed in `1ee65a52`).
-The plan: `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text: `internal/decisions/0074-ghost-sequences-
-and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were amended this session).
+**M4.5f3 (Lemmas and ghost sequences), session 3 of six (likely seven), is done:** Commit 4 (Part E: EDG pinned at the
+ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered, all ghost code refused) and Commit 5 (Part G: ghost locals
+and ghost assignments, a getter call in a `check` and in ghost code, record 0074 items 13, 15, 17 and 18's sweep both
+ways) are cut, each audited (on Opus, by the owner's choice). **Audit G found that every annotation macro,
+`CERASTES_CHECK` included since M2, let `__COUNTER__` or `_Pragma("push_macro")` in an annotation change the program
+cerastes reads and not the one gcc and clang build (a wrong program verified).** With the owner's answers (Q-s3-4,
+Q-s3-8) Commit 5 refuses both in the program's own files; five re-reads (G2 to G6) each found one more route, each
+closed; the precise rule is the fork's (M5b). **The full check: running on the box at the time of writing (started 19:44 UTC); its result is in the status entry.** The plan:
+`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text: `internal/decisions/0074-ghost-sequences-and-
+ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this session).
 
 ## 1. State
 
-- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`7deedf9e`) + `96c7c94d` (Commit 2),
-  `b57c25e8` (Commit 3), `bd95d058` (the fork series' documentation), `1ee65a52` (the harness's CI guard follows your
-  Dependabot bump of `actions/setup-node`, PR #44: until this branch is merged, `main`'s `check.sh` and CI are red at
-  the harness self-test) and the close-out commit(s). **Not on `main`, not pushed** (§2).
-- **No wrong program that verifies is known.** Open and NOT fail closed, older than this row, about the Viper lint and
-  not a C program: the plain-contract permission hole (home S9, the owner's; `internal/notes/s9.md`).
-- **EDG** pins `f0ed5525af`, unchanged (Part E moves it). **The fork** (local, unpushed): the branch `cerastes-ghost`
-  in the worktree `.claude/worktrees/m4.5f3-fork`, tip `f6ef17b29e` (33 commits on the pin: S1 to S6 of session 1,
-  record 0074 item 14 (vii) and (viii), Audit F's and F2's fixes, recordings, each re-read (Audits F2, F3, F4: the tip is clean); documented in
-  `internal/upstream/attribute-registration.md` §5.15, rows S1 to S31); the fork's `cerastes` = `f60b5cabed`
-  (the first merge `53fc340af0` of session 2, then the second merge `f60b5cabed` of the fixed series (its suites: the known 9 and 6)); `cerastes-ghost-fp` (session 1's prototype) kept
-  for reference; the clone's own checkout is the owner's branch `219`, untouched. **The pin guard holds:**
-  `cerastes-ghost`'s tip is an ancestor of the fork's `cerastes`. **Part E pins `cerastes-ghost`'s tip, not the
-  merge** (the merge carries the box session's upstream merge, M5b's; question 579).
-- **Worktrees kept for session 3:** `m4.5f3-fork` (the series) and `m4.5f3-edg` (detached at `7deedf9e`, clean; its
-  `build/override/cerastes-fe` is built against the series WITH the probe registration row, never committed; the
-  patch is `internal/pending/m4.5f3/s2/tools/fork/probe-edits.patch`). **vlibc** `1636715`, **vlibm** `1e6982e`.
-- **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `1ee65a52` with its build (kept for the next full check;
-  a bundle from a commit it holds, e.g. `1ee65a52..m4.5f3`); the fork lane's `~/cerastes-edg-suites/` (recreated by
-  this session) is removed; its scripts (`run.sh`, `cmp_run.py`, `shim/`) are in `internal/pending/m4.5f3/s2/tools/fork/box/`; no container of ours on either
-  machine. Under `build/m4.5f3/` only the session directories' small files remain (the records are in
-  `internal/pending/m4.5f3/s2/`). The older rows' `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` are kept, as before.
-- **What session 2 left in the repository:** Commits 2 and 3; record 0074's amendments; `internal/notes/m8.md` and
-  `s9.md` entries; `internal/questions.md` ("M4.5f3 session 2"); the session's reports, briefings, audits, state log
-  and tools under `internal/pending/m4.5f3/s2/`.
+- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`99aa3ed7`) + `6cbd327f` (Commit 4),
+  `4813b112` (Commit 5) and the close-out commit(s). **Not on `main`, not pushed** (§2).
+- **EDG** pins `f6ef17b29e`, the tip of the fork branch `cerastes-ghost` (an ancestor of the fork's `cerastes`
+  `f60b5cabed`, which the owner pushed; record 0001's pin history). The fork's upstream merge stays M5b's (question 579).
+- **Known open and unsound** (fail closed it is not): record 0074 item 18's "Open" list for the preprocessor channel (a
+  lexeme kind a paste re-splits that the scan does not read: none known; an empty middle paste operand, which EDG leaves
+  unchecked and the scan does not refuse, covered only by the scan's literal reading; a file changed on disk between the
+  front end's read and the scan's; a macro the IL's list does not record: none known); the older lint hole (home S9, the
+  owner's; `internal/notes/s9.md`). The precise preprocessor rule is owed to M5b's fork work (`internal/notes/m5.md`).
+- **Worktrees kept for the row:** `m4.5f3-fork` (the series) and `m4.5f3-edg` (removed at the row's close).
+- **Machines.** The box lane `~/cerastes-e1e2/base` runs this session's full check at `4813b112` (container `m4.5f3-s3-check`).
+- **What session 3 left in the repository:** Commits 4 and 5; records 0074 (items 15, 18, 20 amended), 0001, 0007,
+  0008 amended; `internal/il-inventory.md` (spec-only code in the IL); `internal/questions.md` ("M4.5f3 session 3");
+  `internal/notes/` (`m4.5f3.md` for Parts D and L, `m5.md`, `s9.md`, `process.md`); the session's reports, briefings,
+  audits, state log, probes and tools under `internal/pending/m4.5f3/s3/` (its README lists them).
 
 ## 2. Owner steps
 
-1. **Merge session 2:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (`main`
-   has not moved: a fast-forward), then push `main` when you want it on GitHub. It also turns `main`'s `check.sh` and
-   CI green again: since your Dependabot merge (PR #44) the harness self-test pinned the old `setup-node` SHA (`1ee65a52`).
-2. **Push the fork before session 3 moves the pin:** `git -C ~/Documents/compiler push cerastes-verifier cerastes`
-   (it holds the series, both merges and the box session's upstream merge; `cerastes-ghost` too if you want the
-   branch on GitHub: `git -C ~/Documents/compiler push cerastes-verifier cerastes-ghost`). Until then the new pin is
-   fetched from `fork-local`, and the box lane needs a bundle of the fork.
-3. **Start M4.5f3, session 3:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
-   --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 3, from Part E`.
-4. **Review** the eight questions settled without you (`internal/questions.md`, "M4.5f3 session 2"), and **answer §8**
-   (both fail closed; each has a default).
+1. **Merge session 3:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (a
+   fast-forward), then push `main` when you want it on GitHub. **Watch the three `every` CI profiles** (`macos-27`,
+   `ubuntu-26.04`, `windows-wsl2`): their first run against the new EDG pin `f6ef17b29e`.
+2. **Start M4.5f3, session 4:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
+   --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 4, from Part L`.
+3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 3", Q-s3-5 to Q-s3-7) and the
+   end-of-session advisor review in the status entry.
+4. **Fable:** Part L is the row's most soundness-critical part (lemmas: item 18's conditions); its audit was planned on
+   Fable. If your weekly budget has reset, say so in the first message; else say which model the audits use.
 
 ## 3. The next session's first steps
 
-- **M4.5f3, session 3, from Part E** (the plan's §5; Audit F is clean, so the plan's fallback "Part M, then Part D" is
-  not needed): read the plan, this file, record 0074 all of it (items 13 to 18 now carry Audit F's rules: (vii) to
-  (xii), the B1/B2/B3/B5 paragraphs, item 18 (i) restated with the sweep in both directions, what Parts G and L owe),
-  `internal/pending/m4.5f3/s2/state/orchestrator-state.md` only for the agents' report paths.
-- **Part E (Commit 4):** `third_party/edg` to `cerastes-ghost`'s tip `f6ef17b29e` (fetched from `fork-local` until the
-  owner pushes; the box lane needs a bundle of the fork); register `ghost` as `{"ghost", "(D)", "r|v|s", RAF_NO_FLAGS}`
-  (the patch above has the row); every spec-only entity and statement refused (`ghost`, naming Parts G and L) with a
-  pin; record 0001's pin row and history, record 0007's amendment, `internal/il-inventory.md`. Proof F4: byte-identical
-  regeneration, walker goldens unchanged, `rejections.py --base` with `rejtexts.py`, the VIR self-test (the fork lane
-  measured F4 at each tip: 7,130 cerastes test files, walker and diagnostics, 0 differences; repeat it on the real
-  build). Session 3's handoff names the three CI profiles to watch after the owner pushes the new pin.
-- **Part G (Commit 5)** then as planned, with what record 0074 items 15 and 18 now say it owes (each with a must-fail
-  test): the sweep both ways (an unmarked statement's reference to a spec-only entity refused; ghost code in a
-  `constexpr`/`consteval` function or a lambda refused), no attribute inside a ghost declaration, a jump past a ghost
-  local's initializer, `throw` in ghost code. Part L's list is in item 16 (a lemma at file scope in no namespace with
-  a unique name; the forms EDG accepts in spec-only code that cerastes refuses; a `_Noreturn` call).
+- **M4.5f3, session 4, from Part L** (the plan's §5: Part L, lemmas, record 0074 items 16 to 18; then Part M, item 20):
+  read the plan, this file, record 0074 all of it (item 18's "The preprocessor channel" is new and long),
+  `internal/notes/m4.5f3.md` "From session 3". Part L owes what record 0074 item 16 lists (a lemma at file scope in no
+  namespace with a unique name; the forms EDG accepts in spec-only code that cerastes refuses; a `_Noreturn` call), and
+  the notes' Part L items (placement's single net, the reverse sweep's reach, a lemma's locals). Part G's sweep
+  (`annotation_checks.cpp`) refuses a lemma and a lemma call today with a message naming Part L.
+- **Part M** with the owner's answer to Q-s1-1: the second row on a method's AND a loop's `decreases` line with an
+  instance measure (a hand-made `.vpr` pin for the loop form); its briefing is drafted:
+  `internal/pending/m4.5f3/s3/briefings/part-m.md`.
 - **Later rows:** M4.6 (its planning reads `internal/notes/m4.6.md` and §8 below); S13 and S14, any time after M4.5f3
-  and before M4.8.
+  and before M4.8; M5b's fork work now includes the precise preprocessor rule.
 
 ## 4. Rules for every session
 
@@ -115,15 +95,14 @@ and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were
   `internal/pending/m4.5f3/s2/briefings/full-check.md` (a bundle into the lane `~/cerastes-e1e2/base`, `docker run -d
   --init`, `scripts/bootstrap.sh --build-only`, then `CERASTES_LONG=1 scripts/check.sh`); remove the lane's old
   `build/s<n>-check.log` first or judge by the exit file and the log's time; before it, the session's new VIR
-  self-test `lc` cases through `run_tests.py --expect-passed <n>`; clean up wherever it ran. **After M4.5f3's pin move
-  the box lane needs the fork's commits too** (a bundle as its `fork-local`) until the owner has pushed the fork.
+  self-test `lc` cases through `run_tests.py --expect-passed <n>`; clean up wherever it ran. The box lane fetches the pinned fork commit from `origin` (pushed).
 - **The EDG fork** (M4.5f3): edited only in a worktree of `~/Documents/compiler` (the clone's own checkout is the
   owner's); a build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own (it rewrites
   `build/env.sh`); the EDG suites on the box by `internal/notes/side-sessions.md` lines 59 to 125, never beside a box
   full check; never rebase or force-push; no upstream merge in M4.5f3 (question 579); the owner pushes.
-- **Agents' context:** in M4.5f3 sessions 1 and 2 most agents passed 300k tokens within one part (session 2: 20 agent
-  instances; the lint-owner 573k, the fork lane 559k): brief a fresh instance from the state file for each new part
-  or each audit round's fixes rather than resuming.
+- **Agents' context:** in M4.5f3 sessions 1 to 3 most agents passed 300k tokens within one part (session 3: 20 agent
+  instances, 9 of them auditors): brief a fresh instance from the state file for each new part or each
+  audit round's fixes rather than resuming.
 - **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary index,
   its audit on an audit worktree (`git worktree add --detach`, `third_party/*` and `build/edg`, `build/tools` symlinked
   to the main worktree's, the frozen binaries and a `build/env.sh` pointing at them). A lint audit's oracle is the base
@@ -142,37 +121,24 @@ and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (the forms M4.5f3 sends there: a predicate's value parameter, the three termination limits
-and D5, array values, ghost and sequence forms with no consumer; **new:** a sequence getter that ends in exit status 3,
-record 0074 item 8's listed limit, and two null instances at a call or in a contract or three in an invariant),
-`internal/notes/s14.md` (a walk that keeps its list or tree; `push_all.c`), `internal/notes/m4.6.md` (strings),
-`internal/notes/m4.8.md`, `internal/notes/s12.md`, `internal/notes/s13.md`, `internal/notes/s9.md` (the lint's open
-admissions; **new from session 2:** the framing-row exception refuses a `pure` function of two sequence arguments (fail
-closed); a constants-only condition admitted in a getter's value), `internal/notes/m5.md` (M5b: the fork's upstream
-merge; **new:** the fork's general rule against hiding by a mixed overload set, record 0074 item 14's B5 option Q).
-From session 2's audits (in `internal/pending/m4.5f3/s2/audits/`): two second nets of the fork that no test reaches
-now (the position comparison of B1, B3's net for a spec-only `operator new`); a debug-only checking pragma makes the
-fork's `cpfe-cp` abort on a statement expression in a registered attribute's argument outside `edgy`'s faster mode,
-older than the series and not cerastes's path (the test `GH-spec-only-stmtexpr-ok` says so); a ghost attribute that
-comes from a macro is a syntax error in C before C23 (cerastes refuses C before C23 anyway). From session 1 (unchanged):
-a call of `cerastes_forall` or `cerastes_old_value_` inside a type in code is not reported (unevaluated only); the
-length row's text names `unsigned long` where the record says `size_t` (cosmetic); `&cerastes_seq_at(…)` is refused
-with different tags in C and C++ (both fail closed).
+`internal/notes/m8.md` (the forms M4.5f3 sends there; **new from session 3:** a ghost local of `bool` or enumeration
+type, `decreases` naming a ghost local, a ghost local inside `cerastes_forall`, ghost code in the selected branch of `if
+constexpr`), `internal/notes/s14.md`, `internal/notes/m4.6.md`, `internal/notes/m4.8.md`, `internal/notes/s12.md`,
+`internal/notes/s13.md`, `internal/notes/s9.md` (the lint's open admissions; **new:** a `pf_` callee row in a ghost value
+compared without grouping, fail closed), `internal/notes/m5.md` (M5b: the fork's upstream merge, the B5 option Q, **new:**
+the precise preprocessor rule; a paste onto `__VA_OPT__` or after an empty operand raises no #1665, an `edg_bugs`
+candidate). From session 3's audits (`internal/pending/m4.5f3/s3/audits/`): the reverse sweep is reached by no program
+EDG accepts (tested with a private build); the walk mode (`cerastes-fe.sh`) refuses every placed ghost statement;
+`#ifdef __CERASTES__` is a channel by design (record 0074 item 18, "By design"); the driver's `is_cerastes_name` lacks
+`ghost` (as it lacks `decreases`, `owning`: fail closed, the back end refuses). Older gaps: session 2's (two second nets
+of the fork; the fork's `cpfe-cp` debug abort on a statement expression; a ghost attribute from a macro in C before
+C23) and session 1's (a `cerastes_forall` in a type in code; the length row's text; `&cerastes_seq_at` tags).
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From M4.5f3 session 2: (1) a spike's hand-written Viper can leave out rows the encoder
-writes (S60 (c) had no back-edge leak rows): run the first real emitted files of a part early, as this session's first
-run did with the three whole functions. (2) Silicon reports a failed conjunction once per failed conjunct; one cause,
-one C error needs one row with one text (the driver removes a repeated rendered error). (3) A lint rule fitted to real
-files can weaken an older refusal: run a differential against the base lint on the base's Viper (Audits B2 and B3 did,
-5,329 and 11,032 mutants). (4) A local emulation of `edgy` misses the harness's flags and the generated-code compile:
-prove fork commits under `edgy` itself. (5) Drafting the next part's tests beside the current part's close (Part P)
-let the full check start about an hour earlier. (6) A fork agent's fix taken after the last re-read needs its own
-re-read before a pin moves to it (Audit F4). From session 1: (1) a header macro that names its operand twice makes
-every specification call in it look like a call in code; (2) re-read every fix, the lint's too; (3) `viper_mutate.py`
-cannot show a part's boundaries: weaken each new row by hand; (4) agents' contexts fill within one part; (5) a test
-generator's files are edited by hand once in the tree.
+`internal/notes/process.md` (M4.5f3's sessions 1 to 3 moved there). The one that matters most for session 4: an
+approximating rule attacked round by round keeps yielding routes; agree early with the owner how many rounds before the
+precise rule.
 
 ## 7. Acceptance
 
@@ -203,14 +169,3 @@ Each session's acceptance is in its plan; the results of finished sessions are i
    form for parameters and locals and the predicate for a string a structure owns, bridged by the two lemmas: the
    string payload is built in M4.6, at the cost of S14 first and about one more session. *Default if unanswered:*
    (a), decided again at M4.6's planning against its consumers.
-
-2. **Q-s1-1: does the `decreases` line of a LOOP with an instance measure also get the second map row of record 0074
-   item 20?** **Fail closed either way:** an unmapped Silicon error ends a run with exit status 3, never a
-   verification. **Facts** (probe P91 (c), `internal/pending/m4.5f3/s1/`): at a method, Silicon's error
-   `predicateinstance.no.access` ("Accessing predicate instance might fail") stands at the method's `decreases` line
-   beside the mapped `termination` at the call, and item 20 maps it (your answer 570); at a loop, four loops made to
-   fail the same way each gave one mapped error and no unmapped one: Silicon reads a loop's measure at the loop's head
-   with the invariant held, not at a call with the node open. **Options:** (a) the row on a method's line only, a
-   loop's as today (recommended: it is the only form with a failing program to test it, invariant 2); (b) a row on a
-   loop's line too, with no must-fail test (a `.vpr` pin made by hand). *Default if unanswered:* (a), built in Part M
-   (session 4).
