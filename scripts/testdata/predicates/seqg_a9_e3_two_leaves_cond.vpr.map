@@ -1,0 +1,10 @@
+78	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq`
+79	postcondition.violated	postcondition	corp/a9_e3_two_leaves_cond.c	12	3	the sequence `pair_seq` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq`
+87	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq (well-formedness)`
+88	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq (well-formedness)`
+89	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq (well-formedness)`
+90	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq (well-formedness)`
+91	not.wellformed	internal	corp/a9_e3_two_leaves_cond.c	9	33	internal check: well-formedness of the contract of `pair_seq (well-formedness)`
+94	assert.failed	conversion	corp/a9_e3_two_leaves_cond.c	12	77	the value may not fit in `int` (a conversion to a signed type must be exact)
+95	assert.failed	out-of-bounds	corp/a9_e3_two_leaves_cond.c	12	10	in `cerastes_seq_take(cerastes_seq_of(int, p->a), ...)`: the count may be negative or larger than the length of the sequence (the first n elements)

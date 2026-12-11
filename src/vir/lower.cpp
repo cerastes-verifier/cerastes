@@ -9595,6 +9595,15 @@ private:
                     return low::fn(method_name(*x.callee), {leaf});
                 }
                 break;
+            // record 0074 item 3: the length of a sequence-valued getter's application to the link (exact: no row), and the empty sequence of a sequence comparison
+            case Expr::Kind::SeqLen:
+                if (x.a != nullptr && x.a->kind == Expr::Kind::Apply && x.len_exact)
+                {
+                    return sq("sq_len", {clause_operand(*x.a, leaf)});
+                }
+                break;
+            case Expr::Kind::SeqEmpty:
+                return sq("sq_empty", {});
             default:
                 break;
         }
@@ -9634,6 +9643,10 @@ private:
                 return x.a != nullptr ? clause_operand_text(*x.a, link) : std::string();
             case Expr::Kind::Apply:
                 return (x.callee != nullptr ? x.callee->c_name : std::string("a getter")) + "(" + link + ")";
+            case Expr::Kind::SeqLen:
+                return "cerastes_seq_len(" + (x.a != nullptr ? clause_operand_text(*x.a, link) : std::string()) + ")";
+            case Expr::Kind::SeqEmpty:
+                return "cerastes_seq_empty";
             default:
                 return !x.c_text.empty() ? x.c_text : x.value;
         }
@@ -10315,50 +10328,116 @@ private:
         return false;
     }
 
+    // Record 0074 item 10: the pair (i, j) of a loop's instances that gets the counted rows instead of the strict `a != b`: two instances of ONE user predicate (no node predicate: record 0073 item 6 has its
+    // own rule) that is nullable, the only two of that predicate in the invariants.  Three or more instances of one predicate, a call and a contract keep the strict row (M8).
+    static bool counted_pair(const std::vector<InstRow>& is, size_t i, size_t j)
+    {
+        if (i >= j || is[i].pred != is[j].pred || is_list_predicate(*is[i].pred) || !is[i].pred->pbody.nullable)
+        {
+            return false;
+        }
+        size_t same {0U};
+        for (const InstRow& r : is)
+        {
+            same += r.pred == is[i].pred ? 1U : 0U;
+        }
+        return same == 2U;
+    }
+
+    static constexpr size_t kNoOwner {static_cast<size_t>(-1)};
+
+    // `owners`, when given, receives for each row, in the order of the calls of `row`, the index of the instance the row belongs to (the later instance for the rows of item 10's pair; `kNoOwner` for a
+    // pair row of the strict form, which a loop reports at its last instance)
     void instance_rows(const std::vector<InstRow>& is, InstMode mode, const std::string& callee_name,
-                       const std::function<void(const E&, const std::string&)>& row)
+                       const std::function<void(const E&, const std::string&)>& row,
+                       std::vector<size_t>* owners = nullptr)
     {
         // each row's text reads as one sentence (audit A, should-fix 5); a return passes nothing, it hands back what its contract promises; a loop's invariant needs what it holds
         const bool at_return {mode == InstMode::Return};
         const bool at_loop {mode == InstMode::LoopEntry || mode == InstMode::LoopEdge};
         const std::string when {mode == InstMode::LoopEntry ? " when the loop begins" : " when an iteration ends"};
-        for (const InstRow& i : is)
+        const auto emit = [&](size_t owner, const E& cond, const std::string& message)
         {
+            if (owners != nullptr)
+            {
+                owners->push_back(owner);
+            }
+            row(cond, message);
+        };
+        for (size_t k {0U}; k < is.size(); ++k)
+        {
+            const InstRow& i {is[k]};
             const std::string who {at_loop     ? "this loop's invariant needs " + i.quoted()
                                    : at_return ? "promises " + i.quoted() + " on return"
                                                : "calls `" + callee_name + "`, which needs " + i.quoted()};
-            row(low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
-                at_loop     ? who + ", which the function does not hold" + when
-                : at_return ? who + ", but this function does not hold it"
-                            : who + ", which this function does not hold");
+            // record 0074 item 10 (as amended by session 2's second run): between `P(a)` and `P(b)` of one nullable user predicate the pair row `a != b || a == null` and the later instance's held row,
+            // which counts the earlier one when they are the same object (an empty instance held twice), are ONE assertion, so that a program that makes `b` alias `a` is one error whichever path fails;
+            // no fold is inserted.  It stands where the later instance's held row stands (before its liveness row).  Silicon reports each failed conjunct at the one line and the driver keeps one of two identical rendered errors,
+            // so the row has ONE text that reads true in each failing state: the two the same and not empty, both empty with fewer than two held, distinct with the later one not held
+            const InstRow* earlier {nullptr};
+            if (at_loop)
+            {
+                for (size_t j {0U}; j < k; ++j)
+                {
+                    if (counted_pair(is, j, k))
+                    {
+                        earlier = &is[j];
+                    }
+                }
+            }
+            if (earlier != nullptr)
+            {
+                emit(
+                    k,
+                    low::bin(low::BinOp::And,
+                             low::bin(low::BinOp::Or, low::bin(low::BinOp::Ne, earlier->ptr, i.ptr),
+                                      low::bin(low::BinOp::Eq, earlier->ptr, low::null_())),
+                             low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr),
+                                      low::ite(low::bin(low::BinOp::Eq, earlier->ptr, i.ptr),
+                                               low::perm_twice(low::write_perm()), low::write_perm()))),
+                    "this loop's invariant needs " + earlier->quoted() + " and " + i.quoted() +
+                        ", held once each (twice when both are for the same empty object), which the function does not hold" +
+                        when);
+            }
+            else
+            {
+                emit(k, low::bin(low::BinOp::Ge, low::perm_of_pred(method_name(*i.pred), i.ptr), low::write_perm()),
+                     at_loop     ? who + ", which the function does not hold" + when
+                     : at_return ? who + ", but this function does not hold it"
+                                 : who + ", which this function does not hold");
+            }
             // record 0070 item 4: held; non-null (not for a nullable predicate); liveness (`a != null ==>` for a nullable one)
             const E nn {low::bin(low::BinOp::Ne, i.ptr, low::null_())};
             if (!i.pred->pbody.nullable)
             {
-                row(nn, who + ", but the pointer may be null" + (at_loop ? when : std::string()));
+                emit(k, nn, who + ", but the pointer may be null" + (at_loop ? when : std::string()));
             }
             const E whole {low::bin(low::BinOp::Eq, live_perm(i.ptr), low::write_perm())};
-            row(i.pred->pbody.nullable ? low::implies(nn, whole) : whole,
-                who + ", but this function does not hold the whole liveness cell of its allocation" +
-                    (at_loop ? when : std::string()));
+            emit(k, i.pred->pbody.nullable ? low::implies(nn, whole) : whole,
+                 who + ", but this function does not hold the whole liveness cell of its allocation" +
+                     (at_loop ? when : std::string()));
         }
         for (size_t i {0U}; i < is.size(); ++i)
         {
             for (size_t j {i + 1U}; j < is.size(); ++j)
             {
+                if (at_loop && counted_pair(is, i, j))
+                {
+                    continue;
+                }
                 // record 0073 item 6: between two instances of node predicates an empty instance holds nothing, so the row is `a == null || a != b`; a user's instance keeps the strict row
                 E differ {low::bin(low::BinOp::Ne, is[i].ptr, is[j].ptr)};
                 if (is_list_predicate(*is[i].pred) && is_list_predicate(*is[j].pred))
                 {
                     differ = low::bin(low::BinOp::Or, low::bin(low::BinOp::Eq, is[i].ptr, low::null_()), differ);
                 }
-                row(differ, at_loop ? "this loop's invariant needs " + is[i].quoted() + " and " + is[j].quoted() +
-                                          ", but they may be for the same object" + when
-                            : at_return
-                                ? "promises " + is[i].quoted() + " and " + is[j].quoted() +
-                                      " on return, but they may be for the same object"
-                                : "passes the same pointer for " + is[i].quoted() + " and " + is[j].quoted() + " to `" +
-                                      callee_name + "`, which needs both, but they may be the same object");
+                emit(kNoOwner, differ,
+                     at_loop     ? "this loop's invariant needs " + is[i].quoted() + " and " + is[j].quoted() +
+                                       ", but they may be for the same object" + when
+                     : at_return ? "promises " + is[i].quoted() + " and " + is[j].quoted() +
+                                       " on return, but they may be for the same object"
+                                 : "passes the same pointer for " + is[i].quoted() + " and " + is[j].quoted() +
+                                       " to `" + callee_name + "`, which needs both, but they may be the same object");
             }
         }
     }
@@ -22519,8 +22598,9 @@ private:
                 // record 0070 item 11: at a predicate loop's back edge the exemption is `x == a` over the instances of `pf` the loop's invariants carry (the variables' current values), or `false`; a nullable
                 // predicate's instance is held once at most (audit A, finding 1: Viper holds more than `write` of `P(null)`, and the exemption would hide a second unit)
                 E any;
-                for (const InstRow& c : *loop_carried)
+                for (size_t ci {0U}; ci < loop_carried->size(); ++ci)
                 {
+                    const InstRow& c {(*loop_carried)[ci]};
                     if (c.pred != &pf)
                     {
                         continue;
@@ -22529,8 +22609,36 @@ private:
                     any = any == nullptr ? same : low::bin(low::BinOp::Or, any, same);
                     if (pf.pbody.nullable)
                     {
+                        // record 0074 item 10 (amended): the loop's counted pair carries two instances of one nullable predicate; when they are for the same pointer (two null ones) the loop carries two
+                        // units of it, so each instance's bound is `((a == b) ? 2 * write : write)`, `a` the earlier instance; a third unit is a leak.  Every other instance keeps the plain `write`
+                        const InstRow* pair_a {nullptr};
+                        const InstRow* pair_b {nullptr};
+                        for (size_t oi {0U}; oi < loop_carried->size(); ++oi)
+                        {
+                            const size_t lo_i {oi < ci ? oi : ci};
+                            const size_t hi_i {oi < ci ? ci : oi};
+                            if (oi != ci && counted_pair(*loop_carried, lo_i, hi_i))
+                            {
+                                pair_a = &(*loop_carried)[lo_i];
+                                pair_b = &(*loop_carried)[hi_i];
+                            }
+                        }
+                        const E held {low::perm_of_pred(method_name(pf), c.ptr)};
+                        if (pair_a != nullptr)
+                        {
+                            emit_assert(
+                                out,
+                                low::bin(low::BinOp::Le, held,
+                                         low::ite(low::bin(low::BinOp::Eq, pair_a->ptr, pair_b->ptr),
+                                                  low::perm_twice(low::write_perm()), low::write_perm())),
+                                meta(
+                                    "leak", at,
+                                    "an iteration of this loop may end while it still holds more `" + pf.c_name +
+                                        "` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)"));
+                            continue;
+                        }
                         emit_assert(
-                            out, low::bin(low::BinOp::Le, low::perm_of_pred(method_name(pf), c.ptr), low::write_perm()),
+                            out, low::bin(low::BinOp::Le, held, low::write_perm()),
                             meta(
                                 "leak", at,
                                 "an iteration of this loop may end while it still holds a second `" + pf.c_name +
@@ -32424,38 +32532,31 @@ private:
                 second_of_its_predicate(rows, k))};
             out.insert(out.end(), std::make_move_iterator(fold.begin()), std::make_move_iterator(fold.end()));
         }
-        std::vector<size_t> first_row;
-        size_t rows_before {0U};
-        for (const InstRow& i : rows)
-        {
-            first_row.push_back(rows_before);
-            rows_before += i.pred->pbody.nullable ? 2U : 3U;
-        }
         size_t row_no {0U};
-        instance_rows(rows, mode, std::string(),
-                      [&](const E& cond, const std::string& message)
-                      {
-                          size_t k {0U};
-                          while (k + 1U < first_row.size() && first_row[k + 1U] <= row_no)
-                          {
-                              ++k;
-                          }
-                          ++row_no;
-                          // before the loop the row stands at the instance's own conjunct; at the back edge, where the other rows of a loop stand (the body's closing brace), with a note at the conjunct
-                          if (mode == InstMode::LoopEdge && edge.known())
-                          {
-                              low::Meta m {meta("permission", edge, message)};
-                              if (instances[k].instance->loc.known())
-                              {
-                                  m.has_note = true;
-                                  m.note_loc = instances[k].instance->loc;
-                                  m.note_text = "this is the loop invariant";
-                              }
-                              emit_assert(out, cond, std::move(m));
-                              return;
-                          }
-                          emit_assert(out, cond, meta("permission", instances[k].instance->loc, message));
-                      });
+        std::vector<size_t> owners;
+        instance_rows(
+            rows, mode, std::string(),
+            [&](const E& cond, const std::string& message)
+            {
+                // the instance the row belongs to (record 0074 item 10's rows: the later instance of the pair); a strict pair row is reported at the last instance
+                const size_t k {owners[row_no] == kNoOwner ? rows.size() - 1U : owners[row_no]};
+                ++row_no;
+                // before the loop the row stands at the instance's own conjunct; at the back edge, where the other rows of a loop stand (the body's closing brace), with a note at the conjunct
+                if (mode == InstMode::LoopEdge && edge.known())
+                {
+                    low::Meta m {meta("permission", edge, message)};
+                    if (instances[k].instance->loc.known())
+                    {
+                        m.has_note = true;
+                        m.note_loc = instances[k].instance->loc;
+                        m.note_text = "this is the loop invariant";
+                    }
+                    emit_assert(out, cond, std::move(m));
+                    return;
+                }
+                emit_assert(out, cond, meta("permission", instances[k].instance->loc, message));
+            },
+            &owners);
     }
 
     // Record 0069 item 8: the guard of ONE instance of a getter at an application `app` whose argument for the instance's parameter is `arg`: the disjunction, over the instances of the

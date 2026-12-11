@@ -429,6 +429,8 @@ private:
         bool clause_mode {false};
         a_variable_ptr clause_param {nullptr};
         std::string clause_why;
+        // record 0074 item 3: a sequence form was met while a value clause was read (a refusal of the clause is then the tag `sequence`)
+        bool clause_seq {false};
     };
 
     vir::Program prog_;
@@ -9320,6 +9322,11 @@ private:
             ++n;
             // record 0070 item 12: a getter's application may be a whole component of the measure and nothing more of it (`application` reads `measure_top`)
             cx_.measure_top = peel_value(g.expr);
+            // record 0074 item 9: `cerastes_seq_len(g(a))` is a component too, and the getter's application is then the whole operand of the length
+            if (an_expr_node_ptr inner {seq_length_operand(cx_.measure_top)}; inner != nullptr)
+            {
+                cx_.measure_top = peel_value(inner);
+            }
             cx_.measure_getter = false;
             // record 0071 item 10 (Part C): a component of a `while` or `for` loop's `decreases` that is `a || cerastes_owns_block(b)` is read with its atom allowed, to be taken
             // off at once as the list instance (the whole spelling `v == NULL || cerastes_owns_block(v)`) or refused
@@ -9367,7 +9374,8 @@ private:
                 fn_instance = true;
                 continue;
             }
-            if (getter_alone && x->kind != Expr::Kind::Apply)
+            if (getter_alone && x->kind != Expr::Kind::Apply &&
+                !(x->kind == Expr::Kind::SeqLen && x->a != nullptr && x->a->kind == Expr::Kind::Apply))
             {
                 reject(
                     Diag::unsupported_annotation, g.expr->position,
@@ -10234,6 +10242,31 @@ private:
         return vir::dec::contains(vir::dec::range_of(*c.type.int_type), vir::dec::range_of(*c.a->type.int_type));
     }
 
+    // Record 0074 item 3 (narrowed in session 2): a sequence in a value clause is exactly the application of a sequence-valued getter built by `nested_application` or `cerastes_seq_empty(T)`
+    // (`cerastes_seq_len` of the first against a constant is `clause_operand_ok`'s); `cerastes_seq_of`, `cerastes_seq_concat`, `?:`, `_at`, `_take`, `_drop` and everything else are refused
+    // (tag `sequence`, M8).  `applies` is set when an application was met.
+    bool clause_seq_ok(const Expr* x, bool* applies) const
+    {
+        if (x == nullptr || !x->type.is_seq())
+        {
+            return false;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::SeqEmpty:
+                return true;
+            case Expr::Kind::Apply:
+                if (nested_apps_.count(x) == 0U)
+                {
+                    return false;
+                }
+                *applies = true;
+                return true;
+            default:
+                return false;
+        }
+    }
+
     // The operand of a value clause as the record reads it: an integer constant, an application built by `nested_application`, or a conversion of one that cannot
     // fail.  `applies` is set when an application was met.
     bool clause_operand_ok(const Expr* x, bool* applies) const
@@ -10244,6 +10277,9 @@ private:
         }
         switch (x->kind)
         {
+            case Expr::Kind::SeqLen:
+                // record 0074 item 3: the length of a getter application, of nothing else
+                return x->a != nullptr && x->a->kind == Expr::Kind::Apply && clause_seq_ok(x->a, applies);
             case Expr::Kind::Const:
                 // an integer constant of an integer type that is no enumeration (an enumerator is refused by the checker: M8, audit B issue 1)
                 return x->type.int_type != nullptr && !x->type.int_type->is_enum;
@@ -10318,9 +10354,31 @@ private:
         return c;
     }
 
+    // record 0074 item 3: the conversion of an integer constant to the unsigned type of a sequence's length (`cerastes_seq_len(g(p->m)) < INT_MAX`: `INT_MAX` becomes a `size_t`) that
+    // `conversion_free` does not accept, because `int` is not inside `size_t`, is the constant itself when its value lies in the target type: no obligation, no row.  Every other operand
+    // keeps `negated_constant`'s reading (so an existing clause keeps its VIR).
+    const Expr* clause_constant(const Expr* x)
+    {
+        x = negated_constant(x);
+        if (x != nullptr && x->kind == Expr::Kind::Convert && x->a != nullptr && x->type.is_int() &&
+            x->type.int_type != nullptr && !x->type.int_type->is_enum && !conversion_free(*x))
+        {
+            const Expr* in {clause_constant(x->a)};
+            if (in != nullptr && in->kind == Expr::Kind::Const && in->type.is_int() && in->type.int_type != nullptr &&
+                !in->type.int_type->is_enum && vir::dec::valid(in->value) &&
+                vir::dec::in_range(in->value, vir::dec::range_of(*x->type.int_type)))
+            {
+                const Expr* c {b_.int_const(x->type, in->value, x->loc)};
+                b_.text(c, !in->c_text.empty() ? in->c_text : in->value);
+                return c;
+            }
+        }
+        return x;
+    }
+
     // One clause, as `ValueClause` data; false after nothing reported (the caller reports once, at the predicate, with `cx_.clause_why` or the general text).
     bool read_value_clause(a_routine_ptr r, vir::Function* f, const PredSig& sig, an_expr_node_ptr node,
-                           vir::PredicateBody::ValueClause* out, std::string* why)
+                           vir::PredicateBody::ValueClause* out, std::string* why, bool* seq)
     {
         // an operand that is an enumerator is refused in both modes (in C it is an `int` constant, in C++ of its enumeration's type; audit B issue 1, M8).  C folds the use
         // into a constant of its own whose `expr` is the written enumerator under a conversion (the original expression of a folded constant): casts and folded constants are
@@ -10367,28 +10425,71 @@ private:
         cx_.clause_param = sig.param;
         const Expr* x {clause_bool(expr(node), node->position)};
         *why = cx_.clause_why;
+        *seq = cx_.clause_seq;
         cx_ = std::move(saved);
-        if (x == nullptr || x->kind != Expr::Kind::Binary || comparison_symbol(x->bop) == nullptr)
+        if (x == nullptr)
         {
             return false;
         }
-        bool applies {false};
-        const Expr* lhs {negated_constant(x->a)};
-        const Expr* rhs {negated_constant(x->b)};
-        if (!clause_operand_ok(lhs, &applies) || !clause_operand_ok(rhs, &applies))
+        // C wraps the truth value of a comparison in `bool_to_int` / `to_bool`; the clause is the comparison itself
+        while ((x->kind == Expr::Kind::ToBool || x->kind == Expr::Kind::BoolToInt) && x->a != nullptr)
         {
-            return false;
+            x = x->a;
+        }
+        // record 0074 item 3: `s == t` and `s != t` of two sequences (`SeqEq`, and `Not` over it): the clause compares the two sequences themselves
+        vir::BinaryOp op {x->bop};
+        const Expr* lhs {nullptr};
+        const Expr* rhs {nullptr};
+        bool applies {false};
+        if (x->kind == Expr::Kind::SeqEq || (x->kind == Expr::Kind::Unary && x->uop == vir::UnaryOp::Not &&
+                                             x->a != nullptr && x->a->kind == Expr::Kind::SeqEq))
+        {
+            const Expr* eq {x->kind == Expr::Kind::SeqEq ? x : x->a};
+            op = x->kind == Expr::Kind::SeqEq ? vir::BinaryOp::Eq : vir::BinaryOp::Ne;
+            lhs = eq->a;
+            rhs = eq->b;
+            if (!clause_seq_ok(lhs, &applies) || !clause_seq_ok(rhs, &applies))
+            {
+                *seq = true;
+                *why =
+                    "its value clause compares sequences that are not `g(p->m)` of a sequence-valued getter or `cerastes_seq_empty(T)` (an `_of`, `_concat`, `_at`, `_take`, `_drop` or `?:` in a clause: M8, record 0074 item 3)";
+                return false;
+            }
+        }
+        else
+        {
+            if (x->kind != Expr::Kind::Binary || comparison_symbol(x->bop) == nullptr)
+            {
+                return false;
+            }
+            lhs = clause_constant(x->a);
+            rhs = clause_constant(x->b);
+            // record 0074 item 3: the length of a sequence is compared with an integer constant, and with nothing else
+            const bool len_lhs {lhs != nullptr && lhs->kind == Expr::Kind::SeqLen};
+            const bool len_rhs {rhs != nullptr && rhs->kind == Expr::Kind::SeqLen};
+            const bool len_ok {(!len_lhs && !len_rhs) || (len_lhs != len_rhs && (len_lhs ? rhs : lhs) != nullptr &&
+                                                          (len_lhs ? rhs : lhs)->kind == Expr::Kind::Const)};
+            if (!len_ok || !clause_operand_ok(lhs, &applies) || !clause_operand_ok(rhs, &applies))
+            {
+                if (*seq || len_lhs || len_rhs)
+                {
+                    *seq = true;
+                    *why =
+                        "its value clause holds a sequence other than `cerastes_seq_len(g(p->m))` compared with an integer constant or `==` and `!=` of `g(p->m)` against another such application or `cerastes_seq_empty(T)` (M8, record 0074 item 3)";
+                }
+                return false;
+            }
         }
         if (!applies)
         {
             *why = "its value clause applies no getter (a comparison of constants: M8, record 0070 item 1)";
             return false;
         }
-        out->op = x->bop;
+        out->op = op;
         out->lhs = lhs;
         out->rhs = rhs;
         out->loc = loc_of(node->position);
-        out->text = clause_operand_text(lhs) + " " + comparison_symbol(x->bop) + " " + clause_operand_text(rhs);
+        out->text = clause_operand_text(lhs) + " " + comparison_symbol(op) + " " + clause_operand_text(rhs);
         return true;
     }
 
@@ -10417,8 +10518,20 @@ private:
         {
             vir::PredicateBody::ValueClause vc;
             std::string why;
-            if (!read_value_clause(r, sig.f, sig, sh.clauses[i], &vc, &why))
+            bool seq {false};
+            if (!read_value_clause(r, sig.f, sig, sh.clauses[i], &vc, &why, &seq))
             {
+                if (seq)
+                {
+                    // record 0074 item 3: a sequence form that a value clause does not hold, once, at the predicate, tag `sequence`
+                    reject(Diag::sequence, r->source_corresp.decl_position,
+                           "the predicate \"" + rname(r) + "\": " +
+                               (!why.empty()
+                                    ? why
+                                    : std::string("holds a sequence form it may not hold (M8, record 0074 item 3)")));
+                    ok = false;
+                    break;
+                }
                 predicate_refused(
                     r,
                     !why.empty()
@@ -10926,7 +11039,7 @@ private:
             return fail(
                 "it does not return `bool`, an integer, an enumeration or a sequence (a pointer or a structure: M8)");
         }
-        bool seq_signature {seq_result};
+        bool seq_param {false};
         std::vector<a_variable_ptr> pvars;
         if (a_scope_ptr bs {body_scope(r)})
         {
@@ -10966,7 +11079,7 @@ private:
             }
             if (pt.t.is_seq())
             {
-                seq_signature = true;
+                seq_param = true;
                 continue;
             }
             const vir::Type* leaf {&pt.t};
@@ -10986,13 +11099,22 @@ private:
         {
             return fail("its parameters cannot be read");
         }
-        if (seq_signature && !instance_params.empty())
+        if (seq_result && !instance_params.empty() && (instance_params.size() != 1U || pk != 1U))
         {
-            // record 0074 items 3 and 8: a getter's value over a sequence is Part B's
+            // record 0074 item 8: a sequence-valued getter has one parameter, the pointer of its one instance (a second pointer or a value parameter: M8)
             reject(
                 Diag::sequence, at,
                 "the getter \"" + name +
-                    "\" has a sequence for its value or a parameter (a sequence-valued getter and `cerastes_old_value` of one are built with Part B of record 0074 items 8 and 9)");
+                    "\" has a sequence for its value and other than exactly one parameter, the pointer of its one instance (a second pointer, an instance over two pointers or a value parameter: M8, record 0074 item 8)");
+            return false;
+        }
+        if (seq_param && !instance_params.empty())
+        {
+            // record 0074 item 8: a getter's value may be a sequence; a getter with a sequence PARAMETER stays refused (its one parameter is its instance: M8)
+            reject(
+                Diag::sequence, at,
+                "the getter \"" + name +
+                    "\" has a sequence for a parameter (a getter's parameter is the pointer of its instance: M8, record 0074 item 8)");
             return false;
         }
         return check_signature(r, at);
@@ -13008,7 +13130,23 @@ private:
                 return refuse("over an argument that is not a bare parameter (the result, an expression: M8)");
             }
         }
-        return finish(ind, b_.old_value(app, "cerastes_old_value(" + app->c_text + ")", loc_of(ind->position)));
+        const Expr* old {b_.old_value(app, "cerastes_old_value(" + app->c_text + ")", loc_of(ind->position))};
+        if (is_seq_typed(ind->type))
+        {
+            // record 0074 item 8: the entry value of a sequence-valued getter's application; its type is the dereference's sequence type, read as a sequence is (`finish` reads no sequence)
+            const VType st {seq_vtype(ind->type)};
+            if (!st.ok)
+            {
+                reject_type(st, ind->position);
+                return nullptr;
+            }
+            if (old->type != st.t)
+            {
+                return refuse("whose type is not the type of the getter's value");
+            }
+            return old;
+        }
+        return finish(ind, old);
     }
 
     // The call of `cerastes_old_value_` that the operand of a dereference is the `(T *)` conversion of, or null.
@@ -24584,6 +24722,16 @@ private:
         }
         return seq_routine_of(direct_callee(n));
     }
+    // `cerastes_seq_len(s)` (the call of `cerastes_seq_len_` with its one operand converted to `cerastes_seq_any_`): `s`, else null.
+    static an_expr_node_ptr seq_length_operand(an_expr_node_ptr n)
+    {
+        if (seq_call_kind(n) != SeqRoutine::len_)
+        {
+            return nullptr;
+        }
+        const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+        return ops.size() == 2U ? seq_any_operand(ops[1U]) : nullptr;
+    }
     // The constant 0, 1 or 2 that names an operation of `cerastes_seq_new_` and `cerastes_seq_op_`, or -1.
     static int seq_opcode(an_expr_node_ptr n)
     {
@@ -24641,15 +24789,17 @@ private:
             reject_seq(at, "a sequence in the function of a quantifier (M8, record 0074 item 3)");
             return false;
         }
-        if (cx_.clause_mode)
+        if (cx_.pure_fn != nullptr && !cx_.pure_body && !getter_instance_params(cx_.pure_fn).empty())
         {
-            reject_seq(at, "a sequence in the value clause of a predicate (Part B of record 0074: items 3 and 8)");
+            reject_seq(
+                at,
+                "a sequence in the contract of a getter (a getter's contract holds its instance and nothing else; the element range of a sequence-valued getter is proved from its predicate: M8, record 0074 item 8)");
             return false;
         }
-        if (cx_.pure_fn != nullptr && !getter_instance_params(cx_.pure_fn).empty())
+        if (cx_.clause_mode)
         {
-            reject_seq(at, "a sequence in a getter (Part B of record 0074: items 3 and 8)");
-            return false;
+            // record 0074 item 3: what a value clause holds of a sequence is judged on what was built (`clause_seq_ok`, `read_value_clause`)
+            cx_.clause_seq = true;
         }
         return true;
     }
@@ -24936,6 +25086,12 @@ private:
         if (k == eok_indirect && seq_at_call(ops) != nullptr)
         {
             return true;
+        }
+        if (k == eok_indirect && ops.size() == 1U && old_value_call_of(ops[0U]) != nullptr &&
+            (cx_.contract || cx_.annotation))
+        {
+            // record 0074 item 8: `*(T *)cerastes_old_value_(e)` over a sequence-valued getter's application is the entry value (indirect_read reads it, `old_value_form` judges where)
+            return false;
         }
         if (is_seq_typed(e->type))
         {

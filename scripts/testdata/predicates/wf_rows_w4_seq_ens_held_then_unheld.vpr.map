@@ -1,0 +1,52 @@
+78	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+79	postcondition.violated	postcondition	w/w4_seq_ens_held_then_unheld.c	17	3	`nodes_count` may return a value that its postcondition does not allow	w/w4_seq_ens_held_then_unheld.c:14:this is the postcondition
+79	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+80	termination.failed	termination	w/w4_seq_ens_held_then_unheld.c	17	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	w/w4_seq_ens_held_then_unheld.c	17	67	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w4_seq_ens_held_then_unheld.c:15:this is the measure
+84	termination.failed	termination	w/w4_seq_ens_held_then_unheld.c	17	104	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w4_seq_ens_held_then_unheld.c:15:this is the measure
+89	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values`
+90	postcondition.violated	postcondition	w/w4_seq_ens_held_then_unheld.c	24	3	the sequence `node_values` returns may hold a value outside the range of `int`
+90	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values`
+91	termination.failed	termination	w/w4_seq_ens_held_then_unheld.c	24	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+94	termination.failed	termination	w/w4_seq_ens_held_then_unheld.c	24	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	w/w4_seq_ens_held_then_unheld.c:22:this is the measure
+99	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f`
+100	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f`
+101	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	33	5	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	34	5	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	w/w4_seq_ens_held_then_unheld.c	34	5	internal check: Silicon's own check of the postcondition of `f`
+112	assert.failed	lifetime	w/w4_seq_ens_held_then_unheld.c	36	9	uses `p` after the object it points to may have ended
+113	assert.failed	lifetime	w/w4_seq_ens_held_then_unheld.c	37	9	uses `q` after the object it points to may have ended
+114	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	39	1	promises `nodes(p)` on return, but this function does not hold it	w/w4_seq_ens_held_then_unheld.c:34:this is the postcondition
+115	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	39	1	promises `nodes(p)` on return, but this function does not hold the whole liveness cell of its allocation	w/w4_seq_ens_held_then_unheld.c:34:this is the postcondition
+116	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	39	1	the `ensures` of `f` calls `node_values(p)` without holding `nodes(p)`	w/w4_seq_ens_held_then_unheld.c:34:this is the postcondition
+117	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	39	1	the `ensures` of `f` calls `node_values(p)` without holding `nodes(p)`	w/w4_seq_ens_held_then_unheld.c:34:this is the postcondition
+118	assert.failed	postcondition	w/w4_seq_ens_held_then_unheld.c	39	1	the postcondition of `f` may not hold	w/w4_seq_ens_held_then_unheld.c:34:this is the postcondition
+120	assert.failed	leak	w/w4_seq_ens_held_then_unheld.c	39	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+121	assert.failed	leak	w/w4_seq_ens_held_then_unheld.c	39	1	`f` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+122	assert.failed	leak	w/w4_seq_ens_held_then_unheld.c	39	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+132	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+133	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+134	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+135	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+136	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+139	assert.failed	null-dereference	w/w4_seq_ens_held_then_unheld.c	17	67	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+140	assert.failed	null-dereference	w/w4_seq_ens_held_then_unheld.c	17	104	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+141	assert.failed	overflow	w/w4_seq_ens_held_then_unheld.c	17	91	signed `int` addition may overflow
+151	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+152	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+153	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+154	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+155	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+156	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	20	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+159	assert.failed	null-dereference	w/w4_seq_ens_held_then_unheld.c	24	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+160	assert.failed	null-dereference	w/w4_seq_ens_held_then_unheld.c	24	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+171	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f (well-formedness)`
+172	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f (well-formedness)`
+173	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f (well-formedness)`
+174	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f (well-formedness)`
+175	not.wellformed	internal	w/w4_seq_ens_held_then_unheld.c	32	6	internal check: well-formedness of the contract of `f (well-formedness)`
+178	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	34	65	the contract of `f` calls `node_values(p)` without holding `nodes(p)`
+179	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	34	102	the contract of `f` calls `node_values(p)` without holding `nodes(p)`
+180	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	34	122	the contract of `f` calls `node_values(p)` without holding `nodes(p)`
+181	assert.failed	permission	w/w4_seq_ens_held_then_unheld.c	34	159	the contract of `f` calls `node_values(p)` without holding `nodes(p)`

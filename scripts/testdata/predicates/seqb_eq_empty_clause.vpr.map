@@ -1,0 +1,41 @@
+78	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values`
+79	postcondition.violated	postcondition	a4/c_eq_empty.c	11	3	the sequence `node_values` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values`
+80	termination.failed	termination	a4/c_eq_empty.c	11	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	a4/c_eq_empty.c	11	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	a4/c_eq_empty.c:9:this is the measure
+88	not.wellformed	internal	a4/c_eq_empty.c	18	6	internal check: well-formedness of the contract of `touch`
+89	not.wellformed	internal	a4/c_eq_empty.c	19	5	internal check: well-formedness of the contract of `touch`
+90	not.wellformed	internal	a4/c_eq_empty.c	20	5	internal check: well-formedness of the contract of `touch`
+90	postcondition.violated	internal	a4/c_eq_empty.c	20	5	internal check: Silicon's own check of the postcondition of `touch`
+95	assert.failed	permission	a4/c_eq_empty.c	22	28	unfolds `nodes(n)`, which this function does not hold
+96	unfold.failed	internal	a4/c_eq_empty.c	22	28	internal check: Viper's own unfold of `nodes(n)`
+97	assert.failed	internal	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+98	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+99	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+100	assert.failed	internal	a4/c_eq_empty.c	23	26	the liveness cell of a block is at slot -2
+101	assert.failed	internal	a4/c_eq_empty.c	23	26	the lengths of a block
+102	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+103	assert.failed	uninitialized	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+104	assert.failed	internal	a4/c_eq_empty.c	23	26	the range of the value under its flag
+105	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+106	assert.failed	uninitialized	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+107	assert.failed	internal	a4/c_eq_empty.c	23	26	the range of the value under its flag
+108	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)` without holding `nodes(n->next)`
+109	assert.failed	permission	a4/c_eq_empty.c	23	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+110	assert.failed	fold	a4/c_eq_empty.c	23	26	folds `nodes(n)` while `node_values(n->next) != cerastes_seq_empty` may not hold	a4/c_eq_empty.c:16:this is a value clause of `nodes`
+111	fold.failed	internal	a4/c_eq_empty.c	23	26	internal check: Viper's own fold of `nodes(n)`
+112	assert.failed	permission	a4/c_eq_empty.c	24	1	promises `nodes(n)` on return, but this function does not hold it	a4/c_eq_empty.c:20:this is the postcondition
+113	assert.failed	permission	a4/c_eq_empty.c	24	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	a4/c_eq_empty.c:20:this is the postcondition
+115	assert.failed	leak	a4/c_eq_empty.c	24	1	`touch` may return while it still owns an allocation that its `ensures` does not hand back
+116	assert.failed	leak	a4/c_eq_empty.c	24	1	`touch` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+117	assert.failed	leak	a4/c_eq_empty.c	24	1	`touch` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+127	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+128	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+129	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+130	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+131	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+132	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+133	not.wellformed	internal	a4/c_eq_empty.c	7	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+136	assert.failed	null-dereference	a4/c_eq_empty.c	11	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+137	assert.failed	null-dereference	a4/c_eq_empty.c	11	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+142	not.wellformed	internal	a4/c_eq_empty.c	18	6	internal check: well-formedness of the contract of `touch (well-formedness)`

@@ -1,0 +1,36 @@
+78	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values`
+79	postcondition.violated	postcondition	corp/a1_a1_arith.c	10	3	the sequence `node_values` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values`
+80	termination.failed	termination	corp/a1_a1_arith.c	10	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	corp/a1_a1_arith.c	10	144	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	corp/a1_a1_arith.c:8:this is the measure
+88	not.wellformed	internal	corp/a1_a1_arith.c	16	6	internal check: well-formedness of the contract of `first`
+89	not.wellformed	internal	corp/a1_a1_arith.c	17	5	internal check: well-formedness of the contract of `first`
+90	not.wellformed	internal	corp/a1_a1_arith.c	18	5	internal check: well-formedness of the contract of `first`
+90	postcondition.violated	internal	corp/a1_a1_arith.c	18	5	internal check: Silicon's own check of the postcondition of `first`
+95	assert.failed	permission	corp/a1_a1_arith.c	20	1	promises `nodes(n)` on return, but this function does not hold it	corp/a1_a1_arith.c:18:this is the postcondition
+96	assert.failed	permission	corp/a1_a1_arith.c	20	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	corp/a1_a1_arith.c:18:this is the postcondition
+97	assert.failed	permission	corp/a1_a1_arith.c	20	1	the `ensures` of `first` calls `node_values(n)` without holding `nodes(n)`	corp/a1_a1_arith.c:18:this is the postcondition
+98	assert.failed	permission	corp/a1_a1_arith.c	20	1	the `ensures` of `first` calls `node_values(n)` without holding `nodes(n)`	corp/a1_a1_arith.c:18:this is the postcondition
+99	assert.failed	permission	corp/a1_a1_arith.c	20	1	the `ensures` of `first` calls `node_values(n)` without holding `nodes(n)`	corp/a1_a1_arith.c:18:this is the postcondition
+100	assert.failed	postcondition	corp/a1_a1_arith.c	20	1	the postcondition of `first` may not hold	corp/a1_a1_arith.c:18:this is the postcondition
+102	assert.failed	leak	corp/a1_a1_arith.c	20	1	`first` may return while it still owns an allocation that its `ensures` does not hand back
+103	assert.failed	leak	corp/a1_a1_arith.c	20	1	`first` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+104	assert.failed	leak	corp/a1_a1_arith.c	20	1	`first` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+114	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+115	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+116	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+117	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+118	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+119	not.wellformed	internal	corp/a1_a1_arith.c	6	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+122	assert.failed	null-dereference	corp/a1_a1_arith.c	10	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+123	assert.failed	overflow	corp/a1_a1_arith.c	10	127	signed `int` addition may overflow
+124	assert.failed	null-dereference	corp/a1_a1_arith.c	10	144	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+134	not.wellformed	internal	corp/a1_a1_arith.c	16	6	internal check: well-formedness of the contract of `first (well-formedness)`
+135	not.wellformed	internal	corp/a1_a1_arith.c	16	6	internal check: well-formedness of the contract of `first (well-formedness)`
+138	assert.failed	permission	corp/a1_a1_arith.c	18	63	the contract of `first` calls `node_values(n)` without holding `nodes(n)`
+139	assert.failed	overflow	corp/a1_a1_arith.c	18	5	negating the smallest value of `int` overflows
+140	assert.failed	overflow	corp/a1_a1_arith.c	18	5	signed `int` subtraction may overflow
+141	assert.failed	permission	corp/a1_a1_arith.c	18	115	the contract of `first` calls `node_values(n)` without holding `nodes(n)`
+142	assert.failed	out-of-bounds	corp/a1_a1_arith.c	18	5	in `cerastes_seq_at(node_values(n), ...)`: the index may be outside the sequence (0 to its length minus one)
+143	assert.failed	permission	corp/a1_a1_arith.c	18	153	the contract of `first` calls `node_values(n)` without holding `nodes(n)`
+144	assert.failed	out-of-bounds	corp/a1_a1_arith.c	18	5	in `cerastes_seq_at(node_values(n), ...)`: the index may be outside the sequence (0 to its length minus one)

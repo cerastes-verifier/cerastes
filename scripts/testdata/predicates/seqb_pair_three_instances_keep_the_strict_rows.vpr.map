@@ -1,0 +1,84 @@
+38	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value`
+47	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc`
+47	postcondition.violated	internal	t.c	21	3	internal check: Silicon's own check of the postcondition of `malloc`
+48	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `malloc`
+48	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `malloc`
+54	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free`
+55	not.wellformed	internal	t.c	38	3	internal check: well-formedness of the contract of `free`
+61	not.wellformed	internal	t.c	40	3	internal check: well-formedness of the contract of `abort`
+61	postcondition.violated	internal	t.c	40	3	internal check: Silicon's own check of the postcondition of `abort`
+66	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `main`
+66	postcondition.violated	internal	t.c	41	3	internal check: Silicon's own check of the postcondition of `main`
+71	assert.failed	missing-return	t.c	45	3	control may reach the end of `main` without returning a value
+73	assert.failed	leak	t.c	45	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+74	assert.failed	leak	t.c	45	3	`main` may return while it still holds a `cell` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+79	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	t.c	83	3	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	t.c	83	3	internal check: Silicon's own check of the postcondition of `f`
+97	assert.failed	lifetime	t.c	108	3	uses `c` after the object it points to may have ended
+99	assert.failed	lifetime	t.c	110	3	uses `c2` after the object it points to may have ended
+101	assert.failed	lifetime	t.c	112	3	uses `c3` after the object it points to may have ended
+103	assert.failed	permission	t.c	92	3	this loop's invariant needs `cell(d)`, which the function does not hold when the loop begins
+104	assert.failed	permission	t.c	92	3	this loop's invariant needs `cell(d)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+105	assert.failed	permission	t.c	94	3	this loop's invariant needs `cell(e)`, which the function does not hold when the loop begins
+106	assert.failed	permission	t.c	94	3	this loop's invariant needs `cell(e)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+107	assert.failed	permission	t.c	96	3	this loop's invariant needs `cell(h)`, which the function does not hold when the loop begins
+108	assert.failed	permission	t.c	96	3	this loop's invariant needs `cell(h)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+109	assert.failed	permission	t.c	96	3	this loop's invariant needs `cell(d)` and `cell(e)`, but they may be for the same object when the loop begins
+110	assert.failed	permission	t.c	96	3	this loop's invariant needs `cell(d)` and `cell(h)`, but they may be for the same object when the loop begins
+111	assert.failed	permission	t.c	96	3	this loop's invariant needs `cell(e)` and `cell(h)`, but they may be for the same object when the loop begins
+113	invariant.not.established	internal	t.c	122	3	internal check: automatic range invariant of `i`
+113	invariant.not.preserved	internal	t.c	122	3	internal check: automatic range invariant of `i`
+114	invariant.not.established	internal	t.c	92	3	internal check: the unit of `cell(d)` in this loop invariant
+114	invariant.not.preserved	internal	t.c	92	3	internal check: the unit of `cell(d)` in this loop invariant
+115	invariant.not.established	internal	t.c	94	3	internal check: the unit of `cell(e)` in this loop invariant
+115	invariant.not.preserved	internal	t.c	94	3	internal check: the unit of `cell(e)` in this loop invariant
+116	invariant.not.established	internal	t.c	96	3	internal check: the unit of `cell(h)` in this loop invariant
+116	invariant.not.preserved	internal	t.c	96	3	internal check: the unit of `cell(h)` in this loop invariant
+117	invariant.not.established	invariant-entry	t.c	117	3	this loop invariant may not hold on entry
+117	invariant.not.preserved	invariant-preserved	t.c	117	3	this loop invariant may not be preserved by an iteration
+118	invariant.not.established	overflow	t.c	120	3	signed `int` subtraction may overflow
+118	invariant.not.preserved	overflow	t.c	120	3	signed `int` subtraction may overflow
+119	termination.failed	termination	t.c	121	3	the measure of this loop may not decrease, or may not be bounded below by zero
+121	assert.failed	overflow	t.c	102	3	signed `int` addition may overflow
+123	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(d)`, which the function does not hold when an iteration ends	t.c:92:this is the loop invariant
+124	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(d)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:92:this is the loop invariant
+125	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(e)`, which the function does not hold when an iteration ends	t.c:94:this is the loop invariant
+126	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(e)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:94:this is the loop invariant
+127	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(h)`, which the function does not hold when an iteration ends	t.c:96:this is the loop invariant
+128	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(h)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:96:this is the loop invariant
+129	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(d)` and `cell(e)`, but they may be for the same object when an iteration ends	t.c:96:this is the loop invariant
+130	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(d)` and `cell(h)`, but they may be for the same object when an iteration ends	t.c:96:this is the loop invariant
+131	assert.failed	permission	t.c	105	3	this loop's invariant needs `cell(e)` and `cell(h)`, but they may be for the same object when an iteration ends	t.c:96:this is the loop invariant
+132	assert.failed	leak	t.c	105	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+133	assert.failed	leak	t.c	105	3	an iteration of this loop may end while it still holds a second `cell` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+134	assert.failed	leak	t.c	105	3	an iteration of this loop may end while it still holds a second `cell` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+135	assert.failed	leak	t.c	105	3	an iteration of this loop may end while it still holds a second `cell` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+136	assert.failed	leak	t.c	105	3	an iteration of this loop may end while it still holds a `cell` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+138	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold it	t.c:83:this is the postcondition
+139	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:83:this is the postcondition
+140	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold it	t.c:83:this is the postcondition
+141	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:83:this is the postcondition
+142	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold it	t.c:83:this is the postcondition
+143	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:83:this is the postcondition
+144	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` and `cell(a pointer)` on return, but they may be for the same object	t.c:83:this is the postcondition
+145	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` and `cell(a pointer)` on return, but they may be for the same object	t.c:83:this is the postcondition
+146	assert.failed	permission	t.c	124	3	promises `cell(a pointer)` and `cell(a pointer)` on return, but they may be for the same object	t.c:83:this is the postcondition
+148	assert.failed	leak	t.c	124	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+149	assert.failed	leak	t.c	124	3	`f` may return while it still holds a second `cell` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+150	assert.failed	leak	t.c	124	3	`f` may return while it still holds a second `cell` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+151	assert.failed	leak	t.c	124	3	`f` may return while it still holds a second `cell` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+152	assert.failed	leak	t.c	124	3	`f` may return while it still holds a `cell` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+157	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+158	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+159	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+160	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `cell_value (well-formedness)`
+163	assert.failed	null-dereference	t.c	18	3	reads a member under `cell(a pointer)`, which holds no object when the pointer is null
+168	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+176	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `free (well-formedness)`
+184	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f (well-formedness)`
+185	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f (well-formedness)`
+186	not.wellformed	internal	t.c	46	3	internal check: well-formedness of the contract of `f (well-formedness)`

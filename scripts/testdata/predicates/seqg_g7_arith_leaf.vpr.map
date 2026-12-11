@@ -1,0 +1,49 @@
+83	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values`
+84	postcondition.violated	postcondition	corp/g7_arith_leaf.c	17	3	the sequence `node_values` returns may hold a value outside the range of `int`
+84	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values`
+85	termination.failed	termination	corp/g7_arith_leaf.c	17	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+88	termination.failed	termination	corp/g7_arith_leaf.c	17	144	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	corp/g7_arith_leaf.c:15:this is the measure
+93	not.wellformed	internal	corp/g7_arith_leaf.c	25	14	internal check: well-formedness of the contract of `nodes_nil`
+93	postcondition.violated	internal	corp/g7_arith_leaf.c	25	14	internal check: Silicon's own check of the postcondition of `nodes_nil`
+94	not.wellformed	internal	corp/g7_arith_leaf.c	26	5	internal check: well-formedness of the contract of `nodes_nil`
+94	postcondition.violated	internal	corp/g7_arith_leaf.c	26	5	internal check: Silicon's own check of the postcondition of `nodes_nil`
+97	assert.failed	internal	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+98	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+99	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+100	assert.failed	internal	corp/g7_arith_leaf.c	28	29	the liveness cell of a block is at slot -2
+101	assert.failed	internal	corp/g7_arith_leaf.c	28	29	the lengths of a block
+102	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+103	assert.failed	uninitialized	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+104	assert.failed	internal	corp/g7_arith_leaf.c	28	29	the range of the value under its flag
+105	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+106	assert.failed	uninitialized	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+107	assert.failed	internal	corp/g7_arith_leaf.c	28	29	the range of the value under its flag
+108	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+109	assert.failed	uninitialized	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs `NULL->other` to have a value; it may not have one here
+110	assert.failed	internal	corp/g7_arith_leaf.c	28	29	the range of the value under its flag
+111	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+112	assert.failed	permission	corp/g7_arith_leaf.c	28	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+113	fold.failed	internal	corp/g7_arith_leaf.c	28	29	internal check: Viper's own fold of `nodes(NULL)`
+115	assert.failed	permission	corp/g7_arith_leaf.c	29	3	returns a pointer, which may point outside the structures this function holds
+116	assert.failed	permission	corp/g7_arith_leaf.c	29	3	promises `nodes(r)` on return, but this function does not hold it	corp/g7_arith_leaf.c:26:this is the postcondition
+117	assert.failed	permission	corp/g7_arith_leaf.c	29	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	corp/g7_arith_leaf.c:26:this is the postcondition
+118	assert.failed	internal	corp/g7_arith_leaf.c	29	3	internal check: the pointer a function returns is well-formed
+119	assert.failed	permission	corp/g7_arith_leaf.c	29	3	the `ensures` of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`	corp/g7_arith_leaf.c:26:this is the postcondition
+120	assert.failed	postcondition	corp/g7_arith_leaf.c	29	3	the postcondition of `nodes_nil` may not hold	corp/g7_arith_leaf.c:26:this is the postcondition
+122	assert.failed	missing-return	corp/g7_arith_leaf.c	30	1	control may reach the end of `nodes_nil` without returning a value
+124	assert.failed	leak	corp/g7_arith_leaf.c	30	1	`nodes_nil` may return while it still owns an allocation that its `ensures` does not hand back
+125	assert.failed	leak	corp/g7_arith_leaf.c	30	1	`nodes_nil` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+126	assert.failed	leak	corp/g7_arith_leaf.c	30	1	`nodes_nil` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+136	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+137	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+138	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+139	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+140	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+141	not.wellformed	internal	corp/g7_arith_leaf.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+144	assert.failed	null-dereference	corp/g7_arith_leaf.c	17	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+145	assert.failed	division-by-zero	corp/g7_arith_leaf.c	17	127	the divisor may be zero
+146	assert.failed	overflow	corp/g7_arith_leaf.c	17	127	dividing the smallest value of `int` by -1 overflows
+147	assert.failed	null-dereference	corp/g7_arith_leaf.c	17	144	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+157	not.wellformed	internal	corp/g7_arith_leaf.c	25	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+158	not.wellformed	internal	corp/g7_arith_leaf.c	25	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+161	assert.failed	permission	corp/g7_arith_leaf.c	26	61	the contract of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`

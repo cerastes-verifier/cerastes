@@ -1,0 +1,25 @@
+38	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	w/w1b_int_only.c	17	3	`nodes_count` may return a value that its postcondition does not allow	w/w1b_int_only.c:14:this is the postcondition
+39	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	w/w1b_int_only.c	17	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	w/w1b_int_only.c	17	67	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w1b_int_only.c:15:this is the measure
+44	termination.failed	termination	w/w1b_int_only.c	17	104	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w1b_int_only.c:15:this is the measure
+49	not.wellformed	internal	w/w1b_int_only.c	25	6	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	w/w1b_int_only.c	25	6	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	w/w1b_int_only.c	26	5	internal check: well-formedness of the contract of `f`
+58	assert.failed	lifetime	w/w1b_int_only.c	28	9	uses `p` after the object it points to may have ended
+60	assert.failed	leak	w/w1b_int_only.c	30	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+61	assert.failed	leak	w/w1b_int_only.c	30	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+71	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+72	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+73	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+74	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+75	not.wellformed	internal	w/w1b_int_only.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+78	assert.failed	null-dereference	w/w1b_int_only.c	17	67	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+79	assert.failed	null-dereference	w/w1b_int_only.c	17	104	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+80	assert.failed	overflow	w/w1b_int_only.c	17	91	signed `int` addition may overflow
+90	not.wellformed	internal	w/w1b_int_only.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+91	not.wellformed	internal	w/w1b_int_only.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+92	not.wellformed	internal	w/w1b_int_only.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+95	assert.failed	permission	w/w1b_int_only.c	26	53	the contract of `f` calls `nodes_count(p)` without holding `nodes(p)`
+96	assert.failed	permission	w/w1b_int_only.c	26	76	the contract of `f` calls `nodes_count(p)` without holding `nodes(p)`

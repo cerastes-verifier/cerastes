@@ -1,0 +1,8 @@
+76	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq`
+77	postcondition.violated	postcondition	corp/a9_e2_scalar_pointee.c	11	3	the sequence `cell_seq` returns may hold a value outside the range of `int`
+77	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq`
+85	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq (well-formedness)`
+86	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq (well-formedness)`
+87	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq (well-formedness)`
+88	not.wellformed	internal	corp/a9_e2_scalar_pointee.c	8	33	internal check: well-formedness of the contract of `cell_seq (well-formedness)`
+91	assert.failed	conversion	corp/a9_e2_scalar_pointee.c	11	59	the value may not fit in `int` (a conversion to a signed type must be exact)

@@ -1,0 +1,50 @@
+78	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values`
+79	postcondition.violated	postcondition	corp/g10_nested_cond.c	17	3	the sequence `node_values` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values`
+80	termination.failed	termination	corp/g10_nested_cond.c	17	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	corp/g10_nested_cond.c	17	156	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	corp/g10_nested_cond.c:15:this is the measure
+84	termination.failed	termination	corp/g10_nested_cond.c	17	180	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	corp/g10_nested_cond.c:15:this is the measure
+89	not.wellformed	internal	corp/g10_nested_cond.c	25	14	internal check: well-formedness of the contract of `nodes_nil`
+89	postcondition.violated	internal	corp/g10_nested_cond.c	25	14	internal check: Silicon's own check of the postcondition of `nodes_nil`
+90	not.wellformed	internal	corp/g10_nested_cond.c	26	5	internal check: well-formedness of the contract of `nodes_nil`
+90	postcondition.violated	internal	corp/g10_nested_cond.c	26	5	internal check: Silicon's own check of the postcondition of `nodes_nil`
+93	assert.failed	internal	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+94	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+95	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+96	assert.failed	internal	corp/g10_nested_cond.c	28	29	the liveness cell of a block is at slot -2
+97	assert.failed	internal	corp/g10_nested_cond.c	28	29	the lengths of a block
+98	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+99	assert.failed	uninitialized	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+100	assert.failed	internal	corp/g10_nested_cond.c	28	29	the range of the value under its flag
+101	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+102	assert.failed	uninitialized	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+103	assert.failed	internal	corp/g10_nested_cond.c	28	29	the range of the value under its flag
+104	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+105	assert.failed	uninitialized	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs `NULL->other` to have a value; it may not have one here
+106	assert.failed	internal	corp/g10_nested_cond.c	28	29	the range of the value under its flag
+107	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+108	assert.failed	permission	corp/g10_nested_cond.c	28	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+109	fold.failed	internal	corp/g10_nested_cond.c	28	29	internal check: Viper's own fold of `nodes(NULL)`
+111	assert.failed	permission	corp/g10_nested_cond.c	29	3	returns a pointer, which may point outside the structures this function holds
+112	assert.failed	permission	corp/g10_nested_cond.c	29	3	promises `nodes(r)` on return, but this function does not hold it	corp/g10_nested_cond.c:26:this is the postcondition
+113	assert.failed	permission	corp/g10_nested_cond.c	29	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	corp/g10_nested_cond.c:26:this is the postcondition
+114	assert.failed	internal	corp/g10_nested_cond.c	29	3	internal check: the pointer a function returns is well-formed
+115	assert.failed	permission	corp/g10_nested_cond.c	29	3	the `ensures` of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`	corp/g10_nested_cond.c:26:this is the postcondition
+116	assert.failed	postcondition	corp/g10_nested_cond.c	29	3	the postcondition of `nodes_nil` may not hold	corp/g10_nested_cond.c:26:this is the postcondition
+118	assert.failed	missing-return	corp/g10_nested_cond.c	30	1	control may reach the end of `nodes_nil` without returning a value
+120	assert.failed	leak	corp/g10_nested_cond.c	30	1	`nodes_nil` may return while it still owns an allocation that its `ensures` does not hand back
+121	assert.failed	leak	corp/g10_nested_cond.c	30	1	`nodes_nil` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+122	assert.failed	leak	corp/g10_nested_cond.c	30	1	`nodes_nil` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+132	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+133	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+134	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+135	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+136	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+137	not.wellformed	internal	corp/g10_nested_cond.c	13	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+140	assert.failed	null-dereference	corp/g10_nested_cond.c	17	79	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+141	assert.failed	null-dereference	corp/g10_nested_cond.c	17	135	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+142	assert.failed	null-dereference	corp/g10_nested_cond.c	17	156	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+143	assert.failed	null-dereference	corp/g10_nested_cond.c	17	180	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+153	not.wellformed	internal	corp/g10_nested_cond.c	25	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+154	not.wellformed	internal	corp/g10_nested_cond.c	25	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+157	assert.failed	permission	corp/g10_nested_cond.c	26	61	the contract of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`

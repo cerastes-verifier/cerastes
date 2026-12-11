@@ -2273,7 +2273,7 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
   no enumeration and no bit-precise integer, else the diagnostic `sequence`. Every other pointer to a function stays refused as it was.
 - *Where a sequence type is read* (positive identification): `routine_vtype` reads a sequence in the signature of a `pure` function being read (`pure_sig_`, set by `read_pure`
   before `pure_function_rules`: parameters and result, item 7); every other use of the type (`vtype`: a local, a global, a structure member (`struct_info`), a pointee, an ordinary function's
-  parameter or result) is the diagnostic `sequence`, "M8". A getter with a sequence for its value or a parameter is refused (`pure_function_rules`: Part B).
+  parameter or result) is the diagnostic `sequence`, "M8". A getter with a sequence PARAMETER is refused (`pure_function_rules`); a sequence-valued getter is Part B.
 - *The operations* (`operation`, before any other rule: `seq_involved`): an operation whose result or whose operand has the sequence type is `seq_operation`, which accepts exactly the macros'
   IL (P91 (a): `il-inventory.md`, M4.5f3) and refuses every other operator, conversion or use with `sequence`: `seq_producer` (the cast over a call of `cerastes_seq_new_` /
   `cerastes_seq_op_` with the constant 0, 1 or 2 first), `seq_at` (`eok_indirect` over a cast over `cerastes_seq_at_`), `seq_equality`, `seq_conditional`; `call` reads
@@ -2281,11 +2281,30 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
   Each operand is typed by the reader: a sequence operand by its IL type (`seq_operand`), an index, a count or an element by the IL type being an integer that is no enumeration
   (`seq_integer_operand`; a pointer, a floating-point value, a sequence: `sequence`), and the element of `_of` is converted to `T` by an implicit `Convert` (its `conversion` row).
   `_of(T, e_1..e_n)` is `SeqCat` over `SeqOne`s, `!=` is `Not` over `SeqEq`, `c ? s : t` is `Cond`.
-- *Where it stands* (`seq_may_stand`): an annotation (`contract`, `loop_clause`, `annotation`) and a `pure` body; ordinary code, the function of a quantifier, a predicate's value clause and a getter are
-  `sequence` (the last two name Part B). A sequence as a condition (`clause_bool`) and every conversion of a sequence is `sequence`.
+- *Where it stands* (`seq_may_stand`): an annotation (`contract`, `loop_clause`, `annotation`) and a `pure` body; ordinary code and the function of a quantifier are
+  `sequence` (a value clause and a getter: Part B, below). A sequence as a condition (`clause_bool`) and every conversion of a sequence is `sequence`.
 - *The length* (item 6): `seq_length` builds `SeqLen` with the call's type; `mark_exact_length` sets `len_exact` on a `SeqLen` that is a direct operand of a comparison (`comparison`) or the
   whole of a `decreases` component (`encode_measure`), nowhere else.
 - *The `typeof` copies* (item 2, `annotation_checks.cpp`): `excused_copies_of` and `mark_typeof_copies`, as `il-inventory.md` describes; the three shapes by position, the scan repeated
   over what they excuse, the body of a specification function included.
 - *Names*: `cerastes_seq_*_` on the specification list (`il_query.cpp`), the macros' and the routines' names and `cerastes_seq_tag_`, `cerastes_seq_any_` protected
   (`annotation_checks.cpp`, `src/driver/edg_args.cpp`; `CERASTES_GHOST` and `CERASTES_LEMMA` by the `CERASTES_` prefix).
+
+**M4.5f3 Part B: sequences over predicates, the reader's half (record 0074 items 3, 8, 9 and 10; `encode.cpp`).** Nothing here is reached by a program that writes no `cerastes_seq`; the integer forms are untouched
+(regeneration against the session's base: every existing `.vpr` identical but F3's five programs, which are the lowering's).
+- *A getter's value* (item 8, `pure_function_rules`, `seq_may_stand`): a getter (a `pure` function whose `requires` holds an instance) may return `cerastes_seq(T)`; the body is the same
+  `return cerastes_unfolding(P(p), E);`, `E` any sequence expression the reader builds, `g(p->m)` of a sequence getter over the nested instance included (`nested_application`, no change: the type is the
+  callee's `ret`); the measure is its instance (`finish_getter_measure`). VIR: `Function::ret` = `Seq(T)`, `pure_body` = `Unfolding{Instance, E}` of type `Seq(T)`. A sequence PARAMETER of a getter is
+  `sequence` (`pure_function_rules`), and a sequence in a getter's contract (not its body) is `sequence` (`seq_may_stand`).
+- *The value clause* (item 3, `read_value_clause`, `clause_seq_ok`, `clause_operand_ok`, `clause_constant`): the clause's comparison is read as before; a sequence form sets `Ctx::clause_seq`. A clause is
+  `SeqLen(A) op C` (`A` an `Apply` of a sequence getter over the link, nothing else; `C` a `Const` of the length's type: an `int` constant that the front end converts to `size_t` is folded to the constant when its value fits, `clause_constant`, applied only where `conversion_free`
+  refuses, so an existing clause keeps its VIR) or `S == T`, `S != T` (`ValueClause{op = Eq/Ne, lhs = S, rhs = T}`, both operands of sequence type, `SeqEq` unpacked), `S` and `T` each exactly an `Apply` of a
+  sequence getter over the link (`nested_apps_`) or `SeqEmpty` (positive identification, `clause_seq_ok`; record 0074 item 3 as narrowed in session 2, matching the VIR checker's `value_clause_rules`). `cerastes_seq_of`, `cerastes_seq_concat`, `?:`,
+  `_at`, `_take`, `_drop`, a read of a member, two lengths and arithmetic are `sequence` at the predicate's line (`predicate_clauses`), "M8"; no VIR node of them reaches the checker.
+- *Entry values* (item 8, `old_value_form`, `seq_involved`): `*(T *)cerastes_old_value_(e)` with `T` a sequence type is not a sequence operation (`seq_involved` leaves it to `indirect_read`); the form is
+  `old_value_form`'s as for an integer (same places, same argument rules), typed by `seq_vtype` of the dereference (`finish` reads no sequence). VIR: `OldValue{Apply(getter, bare Formal)}` of type `Seq(T)`.
+- *Measures* (item 9, `encode_measure`, `seq_length_operand`): a component that is exactly `cerastes_seq_len(g(a))` makes the getter's application the measure's top (`measure_top`), so that `application` reads it as a
+  measure getter (the rules of record 0070 item 12 unchanged); VIR `SeqLen{Apply(g, a), len_exact = true}` as the whole component.
+- *Invariants*: a sequence conjunct in a loop invariant is an ordinary annotation expression (no change); a getter application in one needs its instance earlier in the invariant, as for an integer getter.
+- *Item 10*: the reader marks nothing; the lowering counts the instances of one nullable user predicate in the loop's invariants (the il-analyst's report 1, section 2). The reader's rule that two instances
+  name different pointer variables (`loop_instance`) is unchanged.

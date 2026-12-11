@@ -1,0 +1,148 @@
+76	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values`
+77	postcondition.violated	postcondition	tests/memory/pred_seq_getter_box.c	22	3	the sequence `pair_values` returns may hold a value outside the range of `int`
+77	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values`
+85	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make`
+86	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make`
+87	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make`
+87	postcondition.violated	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: Silicon's own check of the postcondition of `pair_make`
+88	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	26	5	internal check: well-formedness of the contract of `pair_make`
+88	postcondition.violated	internal	tests/memory/pred_seq_getter_box.c	26	5	internal check: Silicon's own check of the postcondition of `pair_make`
+99	call.precondition	internal	tests/memory/pred_seq_getter_box.c	28	41	internal check: Silicon's own check of the precondition of `malloc`
+100	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	28	41	uses the pointer after the object it points to may have ended
+102	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	29	7	uses `p` after the object it points to may have ended
+104	call.precondition	internal	tests/memory/pred_seq_getter_box.c	30	10	internal check: Silicon's own check of the precondition of `abort`
+106	assert.failed	null-dereference	tests/memory/pred_seq_getter_box.c	32	8	dereferences `p`, which may be null
+108	assert.failed	permission	tests/memory/pred_seq_getter_box.c	32	8	writes `p->x` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+111	assert.failed	null-dereference	tests/memory/pred_seq_getter_box.c	33	8	dereferences `p`, which may be null
+113	assert.failed	permission	tests/memory/pred_seq_getter_box.c	33	8	writes `p->y` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+116	assert.failed	permission	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+117	assert.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+118	assert.failed	permission	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+119	assert.failed	permission	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+120	assert.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	the liveness cell of a block is at slot -2
+121	assert.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	the lengths of a block
+122	assert.failed	permission	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+123	assert.failed	uninitialized	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs `p->x` to have a value; it may not have one here
+124	assert.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	the range of the value under its flag
+125	assert.failed	permission	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs to own the whole allocation `p` points to, without owning it
+126	assert.failed	uninitialized	tests/memory/pred_seq_getter_box.c	34	27	folds `pair_p(p)`, which needs `p->y` to have a value; it may not have one here
+127	assert.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	the range of the value under its flag
+128	fold.failed	internal	tests/memory/pred_seq_getter_box.c	34	27	internal check: Viper's own fold of `pair_p(p)`
+129	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	35	10	uses `p` after the object it points to may have ended
+131	assert.failed	permission	tests/memory/pred_seq_getter_box.c	35	3	returns `p`, which may point outside the structures this function holds
+132	assert.failed	permission	tests/memory/pred_seq_getter_box.c	35	3	promises `pair_p(r)` on return, but this function does not hold it	tests/memory/pred_seq_getter_box.c:26:this is the postcondition
+133	assert.failed	permission	tests/memory/pred_seq_getter_box.c	35	3	promises `pair_p(r)` on return, but the pointer may be null	tests/memory/pred_seq_getter_box.c:26:this is the postcondition
+134	assert.failed	permission	tests/memory/pred_seq_getter_box.c	35	3	promises `pair_p(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_getter_box.c:26:this is the postcondition
+135	assert.failed	internal	tests/memory/pred_seq_getter_box.c	35	3	internal check: the pointer a function returns is well-formed
+136	assert.failed	permission	tests/memory/pred_seq_getter_box.c	35	3	the `ensures` of `pair_make` calls `pair_values(...)` without holding `pair_p(r)`	tests/memory/pred_seq_getter_box.c:26:this is the postcondition
+137	assert.failed	postcondition	tests/memory/pred_seq_getter_box.c	35	3	the postcondition of `pair_make` may not hold	tests/memory/pred_seq_getter_box.c:26:this is the postcondition
+139	assert.failed	missing-return	tests/memory/pred_seq_getter_box.c	36	1	control may reach the end of `pair_make` without returning a value
+141	assert.failed	leak	tests/memory/pred_seq_getter_box.c	36	1	`pair_make` may return while it still owns an allocation that its `ensures` does not hand back
+142	assert.failed	leak	tests/memory/pred_seq_getter_box.c	36	1	`pair_make` may return while it still holds a `pair_p`, which owns an allocation that its `ensures` does not hand back
+147	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	38	6	internal check: well-formedness of the contract of `pair_dispose`
+148	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	39	5	internal check: well-formedness of the contract of `pair_dispose`
+153	assert.failed	permission	tests/memory/pred_seq_getter_box.c	41	29	unfolds `pair_p(p)`, which this function does not hold
+154	unfold.failed	internal	tests/memory/pred_seq_getter_box.c	41	29	internal check: Viper's own unfold of `pair_p(p)`
+155	assert.failed	permission	tests/memory/pred_seq_getter_box.c	42	7	passes `p`, which may point outside the structures this function holds
+156	assert.failed	internal	tests/memory/pred_seq_getter_box.c	42	7	frees `p`, which may not point to an allocation
+157	assert.failed	invalid-free	tests/memory/pred_seq_getter_box.c	42	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+158	assert.failed	invalid-free	tests/memory/pred_seq_getter_box.c	42	7	frees `p`, which may not be the start of an allocation
+159	assert.failed	internal	tests/memory/pred_seq_getter_box.c	42	7	the liveness cell of a block is at slot -2
+160	assert.failed	invalid-free	tests/memory/pred_seq_getter_box.c	42	7	frees `p` while a pointer to it may still be in use elsewhere
+161	assert.failed	internal	tests/memory/pred_seq_getter_box.c	42	7	the lengths of a block
+162	assert.failed	invalid-free	tests/memory/pred_seq_getter_box.c	42	7	frees `p` without owning all of it: `p->x` is not owned here
+163	assert.failed	internal	tests/memory/pred_seq_getter_box.c	42	7	the range of the value under its flag
+164	assert.failed	invalid-free	tests/memory/pred_seq_getter_box.c	42	7	frees `p` without owning all of it: `p->y` is not owned here
+165	assert.failed	internal	tests/memory/pred_seq_getter_box.c	42	7	the range of the value under its flag
+166	call.precondition	internal	tests/memory/pred_seq_getter_box.c	42	7	internal check: Silicon's own check of the precondition of `free`
+168	assert.failed	leak	tests/memory/pred_seq_getter_box.c	43	1	`pair_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+169	assert.failed	leak	tests/memory/pred_seq_getter_box.c	43	1	`pair_dispose` may return while it still holds a `pair_p`, which owns an allocation that its `ensures` does not hand back
+174	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	45	6	internal check: well-formedness of the contract of `check_content_1`
+175	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	46	5	internal check: well-formedness of the contract of `check_content_1`
+176	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	47	5	internal check: well-formedness of the contract of `check_content_1`
+176	postcondition.violated	internal	tests/memory/pred_seq_getter_box.c	47	5	internal check: Silicon's own check of the postcondition of `check_content_1`
+181	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	49	9	uses `p` after the object it points to may have ended
+182	assert.failed	permission	tests/memory/pred_seq_getter_box.c	50	1	promises `pair_p(p)` on return, but this function does not hold it	tests/memory/pred_seq_getter_box.c:47:this is the postcondition
+183	assert.failed	permission	tests/memory/pred_seq_getter_box.c	50	1	promises `pair_p(p)` on return, but the pointer may be null	tests/memory/pred_seq_getter_box.c:47:this is the postcondition
+184	assert.failed	permission	tests/memory/pred_seq_getter_box.c	50	1	promises `pair_p(p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_getter_box.c:47:this is the postcondition
+185	assert.failed	permission	tests/memory/pred_seq_getter_box.c	50	1	the `ensures` of `check_content_1` calls `pair_values(p)` without holding `pair_p(p)`	tests/memory/pred_seq_getter_box.c:47:this is the postcondition
+186	assert.failed	postcondition	tests/memory/pred_seq_getter_box.c	50	1	the postcondition of `check_content_1` may not hold	tests/memory/pred_seq_getter_box.c:47:this is the postcondition
+188	assert.failed	leak	tests/memory/pred_seq_getter_box.c	50	1	`check_content_1` may return while it still owns an allocation that its `ensures` does not hand back
+189	assert.failed	leak	tests/memory/pred_seq_getter_box.c	50	1	`check_content_1` may return while it still holds a `pair_p`, which owns an allocation that its `ensures` does not hand back
+194	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	52	6	internal check: well-formedness of the contract of `check_content_2`
+195	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	53	5	internal check: well-formedness of the contract of `check_content_2`
+196	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	54	5	internal check: well-formedness of the contract of `check_content_2`
+196	postcondition.violated	internal	tests/memory/pred_seq_getter_box.c	54	5	internal check: Silicon's own check of the postcondition of `check_content_2`
+201	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	56	9	uses `p` after the object it points to may have ended
+202	assert.failed	permission	tests/memory/pred_seq_getter_box.c	57	1	promises `pair_p(p)` on return, but this function does not hold it	tests/memory/pred_seq_getter_box.c:54:this is the postcondition
+203	assert.failed	permission	tests/memory/pred_seq_getter_box.c	57	1	promises `pair_p(p)` on return, but the pointer may be null	tests/memory/pred_seq_getter_box.c:54:this is the postcondition
+204	assert.failed	permission	tests/memory/pred_seq_getter_box.c	57	1	promises `pair_p(p)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_getter_box.c:54:this is the postcondition
+205	assert.failed	permission	tests/memory/pred_seq_getter_box.c	57	1	the `ensures` of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`	tests/memory/pred_seq_getter_box.c:54:this is the postcondition
+206	assert.failed	postcondition	tests/memory/pred_seq_getter_box.c	57	1	the postcondition of `check_content_2` may not hold	tests/memory/pred_seq_getter_box.c:54:this is the postcondition
+208	assert.failed	leak	tests/memory/pred_seq_getter_box.c	57	1	`check_content_2` may return while it still owns an allocation that its `ensures` does not hand back
+209	assert.failed	leak	tests/memory/pred_seq_getter_box.c	57	1	`check_content_2` may return while it still holds a `pair_p`, which owns an allocation that its `ensures` does not hand back
+214	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	59	5	internal check: well-formedness of the contract of `main`
+214	postcondition.violated	internal	tests/memory/pred_seq_getter_box.c	59	5	internal check: Silicon's own check of the postcondition of `main`
+219	call.precondition	internal	tests/memory/pred_seq_getter_box.c	61	29	internal check: Silicon's own check of the precondition of `pair_make`
+220	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	61	29	uses the pointer after the object it points to may have ended
+222	assert.failed	permission	tests/memory/pred_seq_getter_box.c	62	18	passes `p`, which may point outside the structures this function holds
+223	assert.failed	permission	tests/memory/pred_seq_getter_box.c	62	18	calls `check_content_1`, which needs `pair_p(p)`, which this function does not hold
+224	assert.failed	permission	tests/memory/pred_seq_getter_box.c	62	18	calls `check_content_1`, which needs `pair_p(p)`, but the pointer may be null
+225	assert.failed	permission	tests/memory/pred_seq_getter_box.c	62	18	calls `check_content_1`, which needs `pair_p(p)`, but this function does not hold the whole liveness cell of its allocation
+226	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	62	19	uses `p` after the object it points to may have ended
+227	assert.failed	permission	tests/memory/pred_seq_getter_box.c	62	18	the `requires` of `check_content_1` calls `pair_values(p)` without holding `pair_p(p)`	tests/memory/pred_seq_getter_box.c:46:this is the requirement of `check_content_1`
+228	assert.failed	precondition	tests/memory/pred_seq_getter_box.c	62	18	the precondition of `check_content_1` may not hold	tests/memory/pred_seq_getter_box.c:46:this is the requirement of `check_content_1`
+229	call.precondition	internal	tests/memory/pred_seq_getter_box.c	62	18	internal check: Silicon's own check of the precondition of `check_content_1`
+230	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	passes `p`, which may point outside the structures this function holds
+231	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	calls `check_content_2`, which needs `pair_p(p)`, which this function does not hold
+232	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	calls `check_content_2`, which needs `pair_p(p)`, but the pointer may be null
+233	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	calls `check_content_2`, which needs `pair_p(p)`, but this function does not hold the whole liveness cell of its allocation
+234	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	63	19	uses `p` after the object it points to may have ended
+235	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	the `requires` of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`	tests/memory/pred_seq_getter_box.c:53:this is the requirement of `check_content_2`
+236	assert.failed	permission	tests/memory/pred_seq_getter_box.c	63	18	the `requires` of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`	tests/memory/pred_seq_getter_box.c:53:this is the requirement of `check_content_2`
+237	assert.failed	precondition	tests/memory/pred_seq_getter_box.c	63	18	the precondition of `check_content_2` may not hold	tests/memory/pred_seq_getter_box.c:53:this is the requirement of `check_content_2`
+238	call.precondition	internal	tests/memory/pred_seq_getter_box.c	63	18	internal check: Silicon's own check of the precondition of `check_content_2`
+239	assert.failed	permission	tests/memory/pred_seq_getter_box.c	64	15	passes `p`, which may point outside the structures this function holds
+240	assert.failed	permission	tests/memory/pred_seq_getter_box.c	64	15	calls `pair_dispose`, which needs `pair_p(p)`, which this function does not hold
+241	assert.failed	permission	tests/memory/pred_seq_getter_box.c	64	15	calls `pair_dispose`, which needs `pair_p(p)`, but the pointer may be null
+242	assert.failed	permission	tests/memory/pred_seq_getter_box.c	64	15	calls `pair_dispose`, which needs `pair_p(p)`, but this function does not hold the whole liveness cell of its allocation
+243	assert.failed	lifetime	tests/memory/pred_seq_getter_box.c	64	16	uses `p` after the object it points to may have ended
+244	call.precondition	internal	tests/memory/pred_seq_getter_box.c	64	15	internal check: Silicon's own check of the precondition of `pair_dispose`
+247	assert.failed	missing-return	tests/memory/pred_seq_getter_box.c	66	1	control may reach the end of `main` without returning a value
+249	assert.failed	leak	tests/memory/pred_seq_getter_box.c	66	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+250	assert.failed	leak	tests/memory/pred_seq_getter_box.c	66	1	`main` may return while it still holds a `pair_p`, which owns an allocation that its `ensures` does not hand back
+256	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+256	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+257	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+257	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+263	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+263	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+269	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+270	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+275	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values (well-formedness)`
+276	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values (well-formedness)`
+277	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values (well-formedness)`
+278	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values (well-formedness)`
+279	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	19	33	internal check: well-formedness of the contract of `pair_values (well-formedness)`
+292	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make (well-formedness)`
+293	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make (well-formedness)`
+294	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make (well-formedness)`
+295	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	25	14	internal check: well-formedness of the contract of `pair_make (well-formedness)`
+298	assert.failed	permission	tests/memory/pred_seq_getter_box.c	26	49	the contract of `pair_make` calls `pair_values(...)` without holding `pair_p(r)`
+303	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	38	6	internal check: well-formedness of the contract of `pair_dispose (well-formedness)`
+317	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	45	6	internal check: well-formedness of the contract of `check_content_1 (well-formedness)`
+318	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	45	6	internal check: well-formedness of the contract of `check_content_1 (well-formedness)`
+319	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	45	6	internal check: well-formedness of the contract of `check_content_1 (well-formedness)`
+322	assert.failed	permission	tests/memory/pred_seq_getter_box.c	46	64	the contract of `check_content_1` calls `pair_values(p)` without holding `pair_p(p)`
+323	assert.failed	permission	tests/memory/pred_seq_getter_box.c	47	46	the contract of `check_content_1` calls `pair_values(p)` without holding `pair_p(p)`
+324	assert.failed	permission	tests/memory/pred_seq_getter_box.c	47	83	the contract of `check_content_1` calls `pair_values(p)` without holding `pair_p(p)`
+335	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	52	6	internal check: well-formedness of the contract of `check_content_2 (well-formedness)`
+336	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	52	6	internal check: well-formedness of the contract of `check_content_2 (well-formedness)`
+337	not.wellformed	internal	tests/memory/pred_seq_getter_box.c	52	6	internal check: well-formedness of the contract of `check_content_2 (well-formedness)`
+340	assert.failed	permission	tests/memory/pred_seq_getter_box.c	53	64	the contract of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`
+341	assert.failed	permission	tests/memory/pred_seq_getter_box.c	53	104	the contract of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`
+342	assert.failed	out-of-bounds	tests/memory/pred_seq_getter_box.c	53	5	in `cerastes_seq_at(pair_values(p), ...)`: the index may be outside the sequence (0 to its length minus one)
+343	assert.failed	permission	tests/memory/pred_seq_getter_box.c	54	46	the contract of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`
+344	assert.failed	permission	tests/memory/pred_seq_getter_box.c	54	83	the contract of `check_content_2` calls `pair_values(p)` without holding `pair_p(p)`
+349	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+364	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

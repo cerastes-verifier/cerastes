@@ -28749,5 +28749,691 @@ class SequenceTests(unittest.TestCase):
         self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and "definition check alone" in p], [p[:150] for p in probs])
 
 
+class SeqGetterTests(unittest.TestCase):
+    """Record 0074 items 8 and 11 (M4.5f3 Part B, lint-owner 2): a getter that returns `Seq[Int]`.  scripts/testdata/predicates/seq_getter_cell.vpr is `getter_old.vpr`'s cell program adapted by hand
+    (the generator is not kept: the file is the fixture; replace it by the encoder's own output when Part B's emitter writes one): the getter `pg_cell_value__4` of type `Seq[Int]` with its one
+    `ensures sq_in(result, lo, hi)` (line 80), `cell_set`'s contract and return row applying it with the default `sq_empty()` (91, 120), the definition check of the getter (127: its `res`'s range at 129),
+    and the ghost `hva_..._post` of the application with fact (i) `sq_in(ghost, lo, hi)` (146).  Every twin changes one thing and names the line and the rule that must refuse it."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    INT_LINE = 116  # getter_old.vpr: cell_set's `ensures`, an application of an Int getter
+    RANGE = "(-2147483648), 2147483647"
+
+    def setUp(self):
+        self.fix = self.DATA / "seq_getter_cell.vpr"
+
+    def lint(self, ops, fix=None):
+        text, map_text = ProbeTwinTests.build(fix or self.fix, ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, ops, fragment, line, fix=None):
+        probs = self.lint(ops, fix)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (fragment, line, [p[:160] for p in probs]))
+
+    def test_the_fixture_is_clean(self):
+        self.assertEqual(self.lint([]), [])
+
+    # (a) the getter's `ensures`
+    def test_the_ensures_of_a_sequence_getter_is_the_element_range_of_its_result(self):
+        for line in ("  ensures true", "  ensures sq_in(res, %s)" % self.RANGE, "  ensures sq_in(result, %s) && true" % self.RANGE, "  ensures sq_len(result) <= 3",
+                     "  ensures 0 <= result", "  ensures sq_in(result, p_c__0, 2147483647)", "  ensures sq_in(result, %s) && sq_in(result, %s)" % (self.RANGE, self.RANGE),
+                     "  ensures sq_in(sq_empty(), %s)" % self.RANGE):
+            with self.subTest(line):
+                self.refused([("set", 80, line)], "is no `sq_in(result, lo, hi)`", 80)
+
+    def test_the_element_range_is_a_standard_c_range(self):
+        self.refused([("set", 80, "  ensures sq_in(result, (-5), 7)")], "no standard C integer range", 80)
+
+    def test_a_sequence_getter_has_exactly_one_ensures(self):
+        self.refused([("del", 80)], "exactly one `ensures`", 78)
+        self.refused([("ins", 80, ["  ensures sq_in(result, %s)" % self.RANGE], [])], "exactly one `ensures`", 78)
+
+    def test_an_int_getter_keeps_its_comparisons(self):
+        # the Int rule is unchanged: `sq_in` is no comparison of an integer result
+        getter_old = self.DATA / "getter_old.vpr"
+        self.refused([("ins", 38, ["  ensures sq_in(result, %s)" % self.RANGE], [(1, "not.wellformed", "internal", "m")])], "an `ensures` of a getter is a conjunction of comparisons", 39, getter_old)
+
+    # (b) the application's default
+    def test_the_value_of_a_getter_over_a_predicate_that_is_not_nullable_has_no_null_test(self):
+        # `P_cell__0` is not nullable: a null test of the unfolded pointer names a case that cannot occur and is no part of its value
+        self.refused([("set", 83, "  unfolding acc(P_cell__3(p_c__0), wildcard) in sq_one((p_c__0 != null) ? loc(member(p_c__0, 0), 0).v_int : 0)")],
+                     "the value of a getter that returns `Seq[Int]` is built of", 83)
+        self.refused([("set", 83, "  unfolding acc(P_cell__3(p_c__0), wildcard) in sq_one(loc(member(p_c__0, 0), 0).v_int, 0)")], "the value of a getter that returns `Seq[Int]` is built of", 83)
+
+    def test_sq_len_of_an_int_getter_is_no_value_clause(self):
+        rec = self.DATA / "pred_rec_getters.vpr"
+        text, map_text = ProbeTwinTests.build(rec, [("sub", 32, "(pg_nodes_count__2(loc(member(p, 0), 0).v_ptr_struct_0_node) < 2147483647)", "(sq_len(pg_nodes_count__2(loc(member(p, 0), 0).v_ptr_struct_0_node)) < 2147483647)")])
+        probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:32:") and "sq_len` of a sequence getter only" in p], [p[:200] for p in probs])
+
+    def test_the_default_of_a_sequence_application_is_sq_empty(self):
+        for dflt in ("0", "sq_one(0)", "sq_empty( )", "sq_empty", "null", "false", "sq_empty() ++ sq_empty()", "sq_cat(sq_empty(), sq_empty())"):
+            for line, old in ((91, "pg_cell_value__4(p_c__0) : sq_empty())"), (120, "pg_cell_value__4(p_c__0) : sq_empty())")):
+                with self.subTest((dflt, line)):
+                    self.refused([("sub", line, old, f"pg_cell_value__4(p_c__0) : {dflt})")], "has the default `sq_empty()` of the result type `Seq[Int]`", line)
+
+    def test_an_int_application_keeps_its_default_zero(self):
+        getter_old = self.DATA / "getter_old.vpr"
+        self.refused([("sub", self.INT_LINE, "pg_cell_value__4(p_c__0) : 0)", "pg_cell_value__4(p_c__0) : sq_empty())")], "has the default `0` of the result type `Int`", self.INT_LINE, getter_old)
+
+    def test_an_application_with_a_wrong_guard_or_unguarded_is_still_refused(self):
+        self.refused([("sub", 91, "((p_c__0 == p_c__0) ? pg_cell_value__4(p_c__0) : sq_empty())", "pg_cell_value__4(p_c__0)")], "stands unguarded", 91)
+
+    # (c) the definition check
+    def test_the_range_of_res_in_the_getters_definition_check_is_the_ensures_range(self):
+        self.refused([("set", 129, "  requires sq_in(res, (-32768), 32767)")], "a `requires` of a getter's definition check", 129)
+        self.refused([("set", 129, "  requires sq_in(res, (-5), 7)")], "a `requires` of a getter's definition check", 129)
+        self.refused([("set", 129, "  requires sq_in(p_c__0, %s)" % self.RANGE)], "a `requires` of a getter's definition check", 129)
+        self.refused([("set", 129, "  requires sq_in(res, %s) && true" % self.RANGE)], "a `requires` of a getter's definition check", 129)
+        self.refused([("set", 129, "  requires sq_len(res) == 0")], "a `requires` of a getter's definition check", 129)
+
+    def test_the_range_of_res_follows_the_ensures(self):
+        # the getter's own range changes: the definition check's line and the application's fact (i) no longer agree with it
+        ops = [("set", 80, "  ensures sq_in(result, (-32768), 32767)")]
+        self.refused(ops, "a `requires` of a getter's definition check", 129)
+        self.refused(ops, "whose `ensures` has no `sq_in(result, -2147483648, 2147483647)` line", 146)
+
+    def test_fact_i_of_a_sequence_getter_application_is_the_element_range(self):
+        ghost = "hva_f_cell_set__6__pg_cell_value__4_post"
+        for line, frag in (
+            (f"  requires sq_in({ghost}(p_c__0), (-32768), 32767)", "whose `ensures` has no `sq_in(result, -32768, 32767)` line"),
+            (f"  requires sq_in({ghost}(p_c__0), (-5), 7)", "no standard C integer range"),
+            (f"  requires sq_in({ghost}(p_c__0), p_v__1, 2147483647)", "the bounds of a sequence's element range are integer literals"),
+            (f"  requires sq_len({ghost}(p_c__0)) < 5", "the only fact of an application of the getter"),
+            (f"  requires sq_in({ghost}(p_c__0), %s) && sq_len({ghost}(p_c__0)) < 5" % self.RANGE, "the only fact of an application of the getter"),
+            (f"  requires (p_c__0 != null) ==> sq_in({ghost}(p_c__0), %s)" % self.RANGE, "its only fact is (i), unguarded"),
+            (f"  requires ((-2147483648) <= {ghost}(p_c__0)) && ({ghost}(p_c__0) <= 2147483647)", "the only fact of an application of the getter"),
+            (f"  requires sq_in(sq_cat({ghost}(p_c__0), sq_empty()), %s)" % self.RANGE, "the only fact of an application of the getter"),
+        ):
+            with self.subTest(line):
+                self.refused([("set", 146, line)], frag, 146)
+
+    def test_fact_i_of_an_int_getter_is_unchanged(self):
+        getter_old = self.DATA / "getter_old.vpr"
+        self.assertEqual(lv.lint_vpr(getter_old.read_text(), (self.DATA / "getter_old.vpr.map").read_text(), "t.vpr", "t.vpr.map"), [])
+
+
+class CountedHeldRowTests(unittest.TestCase):
+    """Record 0074 item 10 (M4.5f3 Part B, lint-owner 2), as amended: the later of two instances of one nullable user predicate in a loop's invariant has, in the run of `assert` rows right before the `while`
+    and in the run that ends its body, the one assertion `assert ((a != b) || (a == null)) && (perm(P(b)) >= ((a == b) ? (2 * write) : write))` (both conjuncts pinned, `a` the earlier instance), and the leak
+    row of each of the two at the back edge is counted, `perm(P(x)) <= ((a == b) ? (2 * write) : write)`; the plain `perm(P(b)) >= write` of the later instance is refused where the combined row stands.
+    scripts/testdata/predicates/pred_seq_pair_two_nulls.vpr(.map) is the encoder's own output of the frozen build b3 for tests/memory/pred_seq_pair_two_nulls.c (c23), copied unedited: `spin_nulls` (147) holds `nodes(a)` then `nodes(b)` over the locals
+    `v_a__1` and `v_b__2`; the combined row stands at 173 (entry) and 187 (back edge), the counted leak rows at 190 and 191."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    ENTRY, EDGE = 173, 187
+    FIX = "pred_seq_pair_two_nulls.vpr"
+
+    def build(self, ops, map_edit=None, fix=None):
+        text, map_text = ProbeTwinTests.build(self.DATA / (fix or self.FIX), ops)
+        if map_edit is not None:
+            map_text = map_edit(map_text)
+        return text, map_text
+
+    def lint(self, ops, map_edit=None):
+        text, map_text = self.build(ops, map_edit)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, ops, fragment, line, map_edit=None):
+        probs = self.lint(ops, map_edit)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (fragment, line, [p[:170] for p in probs]))
+
+    @staticmethod
+    def row(a="v_a__1", b="v_b__2", pred="P_nodes__1", ind="  "):
+        return f"{ind}assert (({a} != {b}) || ({a} == null)) && (perm({pred}({b})) >= (({a} == {b}) ? (2 * write) : write))"
+
+    OUTSIDE = "a predicate name outside the shapes the encoder writes"
+
+    def test_the_encoders_shape_is_clean(self):
+        self.assertEqual(self.lint([]), [])
+
+    def test_the_plain_held_row_of_the_later_instance_is_refused(self):
+        for line, ind in ((self.ENTRY, "  "), (self.EDGE, "    ")):
+            self.refused([("set", line, ind + "assert perm(P_nodes__1(v_b__2)) >= write")], "not the plain `perm(P_nodes__1(v_b__2)) >= write`", line)
+
+    def test_the_plain_held_row_of_the_later_instance_is_refused_beside_the_combined_one(self):
+        self.refused([("ins", self.ENTRY, ["  assert perm(P_nodes__1(v_b__2)) >= write"], [])], "not the plain", self.ENTRY + 1)
+
+    def test_the_plain_held_row_of_the_earlier_instance_stands(self):
+        self.assertEqual(self.lint([]), [])  # lines 171 and 185 are `assert perm(P_nodes__1(v_a__1)) >= write`: the control of the twins above
+
+    def test_the_combined_row_is_over_the_two_instances_in_the_invariants_order(self):
+        for line, ind in ((self.ENTRY, "  "), (self.EDGE, "    ")):
+            for text in (self.row("v_b__2", "v_a__1"), self.row("v_b__2", "v_b__2"), self.row("v_a__1", "v_a__1"), self.row("v_k__0", "v_b__2"), self.row("v_a__1", "v_k__0"), self.row("p_k__0", "v_b__2")):
+                with self.subTest((line, text)):
+                    self.refused([("set", line, ind + text.lstrip())], "in the invariant's order", line)
+
+    def test_the_combined_row_has_exactly_this_shape_both_conjuncts_pinned(self):
+        a, b = "v_a__1", "v_b__2"
+        good = f"assert (({a} != {b}) || ({a} == null)) && (perm(P_nodes__1({b})) >= (({a} == {b}) ? (2 * write) : write))"
+        variants = {
+            "the pair row dropped (the old counted row alone)": f"assert perm(P_nodes__1({b})) >= (({a} == {b}) ? (2 * write) : write)",
+            "&& made ||": good.replace(") && (perm", ") || (perm"),
+            "(a == null) made (b == null)": good.replace(f"({a} == null)", f"({b} == null)"),
+            "(a == null) dropped": good.replace(f" || ({a} == null)", ""),
+            "!= made ==": good.replace(f"({a} != {b})", f"({a} == {b})"),
+            "the pair row made a tautology": good.replace(f"({a} != {b}) || ({a} == null)", f"({a} != {b}) || ({a} != {b})"),
+            "the pair row's weak disjunct (a == a)": good.replace(f"({a} == null)", f"({a} == {a})"),
+            "the pair row made true": good.replace(f"(({a} != {b}) || ({a} == null))", "true"),
+            "the pair row made a == a": good.replace(f"({a} != {b})", f"({a} != {a})"),
+            "3 * write": good.replace("(2 * write)", "(3 * write)"),
+            "2 * write bare": good.replace("(2 * write)", "2 * write"),
+            "the branches swapped": good.replace("(2 * write) : write", "write : (2 * write)"),
+            "else none": good.replace(": write))", ": none))"),
+            ">= made >": good.replace(">=", ">"),
+            "the equality of the counted branch over a twice": good.replace(f"(({a} == {b}) ?", f"(({a} == {a}) ?"),
+            "the equality of the counted branch over b twice": good.replace(f"(({a} == {b}) ?", f"(({b} == {b}) ?"),
+            "the equality of the counted branch swapped": good.replace(f"(({a} == {b}) ?", f"(({b} == {a}) ?"),
+            "the equality of the counted branch over another name": good.replace(f"(({a} == {b}) ?", f"(({a} == v_k__0) ?"),
+            "a == b made a != b": good.replace(f"(({a} == {b}) ?", f"(({a} != {b}) ?"),
+            "the outer parentheses dropped": good.replace(f"(perm(P_nodes__1({b})) >= (({a} == {b}) ? (2 * write) : write))", f"perm(P_nodes__1({b})) >= (({a} == {b}) ? (2 * write) : write)"),
+            "the held row on a": f"assert (({a} != {b}) || ({a} == null)) && (perm(P_nodes__1({a})) >= (({a} == {b}) ? (2 * write) : write))",
+        }
+        for name, text in variants.items():
+            for line, ind in ((self.ENTRY, "  "), (self.EDGE, "    ")):
+                with self.subTest((name, line)):
+                    self.refused([("set", line, ind + text)], self.OUTSIDE, line)
+
+    def test_null_as_an_instance_of_the_combined_row_is_refused(self):
+        a = "v_a__1"
+        text = f"assert (({a} != null) || ({a} == null)) && (perm(P_nodes__1(null)) >= (({a} == null) ? (2 * write) : write))"
+        for line, ind in ((self.ENTRY, "  "), (self.EDGE, "    ")):
+            self.refused([("set", line, ind + text)], "two formals, results or locals of the method", line)
+
+    def test_the_old_separate_counted_row_is_refused(self):
+        a, b = "v_a__1", "v_b__2"
+        self.refused([("ins", self.ENTRY, [f"  assert perm(P_nodes__1({b})) >= (({a} == {b}) ? (2 * write) : write)"], [])], self.OUTSIDE, self.ENTRY + 1)
+
+    def test_the_combined_row_stands_once_in_a_run(self):
+        self.refused([("ins", self.ENTRY, [self.row()], [(1, "assert.failed", "permission", "m")])], "stands once in the run", self.ENTRY)
+        self.refused([("ins", self.EDGE, [self.row(ind="    ")], [(1, "assert.failed", "permission", "m")])], "stands once in the run", self.EDGE)
+
+    def test_the_combined_row_stands_only_in_those_two_runs(self):
+        self.refused([("set", 196, self.row())], "stands in the run of `assert` rows right before a `while`", 196)
+        self.refused([("set", 165, self.row())], "stands in the run of `assert` rows right before a `while`", 165)
+        self.refused([("ins", self.ENTRY, ["  v_i__3 := 0"], [])], "stands in the run of `assert` rows right before a `while`", self.ENTRY)
+
+    def test_the_combined_row_is_for_exactly_two_instances(self):
+        self.refused([("del", 178)], "stands for exactly two instances of one nullable user predicate", self.ENTRY)
+        third = ["    invariant acc(P_nodes__1(v_a__1), write) && ((v_a__1 != null) ==> acc(lvloc(block_of(v_a__1)).lv, write))"]
+        self.refused([("ins", 178, third, [(1, "invariant.not.established", "internal", "m"), (1, "invariant.not.preserved", "internal", "m")])], "stands for exactly two instances of one nullable user predicate", self.ENTRY)
+
+    def test_the_combined_row_has_its_map_entry(self):
+        drop = lambda m: "\n".join(r for r in m.split("\n") if not r.startswith(f"{self.ENTRY}\t"))
+        self.refused([], "the map entry of the pair row with the counted held row", self.ENTRY, drop)
+        wrong = lambda m: m.replace(f"{self.EDGE}\tassert.failed\tpermission", f"{self.EDGE}\tassert.failed\tleak")
+        self.refused([], "the map entry of the pair row with the counted held row", self.EDGE, wrong)
+
+    def test_the_combined_row_is_over_names_of_the_method(self):
+        self.refused([("set", self.ENTRY, self.row("zz", "v_b__2"))], "two formals, results or locals of the method", self.ENTRY)
+
+    def test_the_combined_row_is_of_a_declared_nullable_user_predicate(self):
+        self.refused([("set", self.ENTRY, self.row(pred="P_zz__9"))], "not of `P_zz__9`", self.ENTRY)
+        # a predicate that is not nullable (getter_cell.vpr: `P_cell__0`, line 51 is `assert false` in `main`)
+        text, map_text = ProbeTwinTests.build(self.DATA / "getter_cell.vpr", [("set", 51, self.row("res", "res", "P_cell__0"))])
+        probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:51:") and "not of `P_cell__0`" in p], [p[:200] for p in probs])
+        # a list predicate (list_pair.vpr: `PL_node__0`, line 129 is `label l_end` of a method with a body)
+        text, map_text = ProbeTwinTests.build(self.DATA / "list_pair.vpr", [("set", 129, self.row("p_s__0", "p_s__0", "PL_node__0"))])
+        probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:129:") and "not of `PL_node__0`" in p], [p[:200] for p in probs])
+
+    def test_the_combined_row_stands_in_a_method_with_a_body_that_is_no_definition_check(self):
+        # the `__wf` method of getter_cell.vpr (line 65 is the comment in its body)
+        text, map_text = ProbeTwinTests.build(self.DATA / "getter_cell.vpr", [("set", 65, self.row("p_c__0", "p_c__0", "P_cell__0"))])
+        probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:65:") and "that is not a `__wf` method" in p], [p[:200] for p in probs])
+
+    # the leak rows of the back edge
+    A_B = "((v_a__1 == v_b__2) ? (2 * write) : write)"
+
+    def test_the_back_edge_leak_rows_of_two_instances_are_counted(self):
+        for line, inst in ((190, "v_a__1"), (191, "v_b__2")):
+            for text in (f"assert perm(P_nodes__1({inst})) <= write", f"assert perm(P_nodes__1({inst})) <= ((v_b__2 == v_a__1) ? (2 * write) : write)",
+                         f"assert perm(P_nodes__1({inst})) <= ((v_a__1 == v_a__1) ? (2 * write) : write)"):
+                with self.subTest((line, text)):
+                    self.refused([("set", line, "    " + text)], "the back edge's leak row of each is `assert perm(P_nodes__1(x)) <= ((v_a__1 == v_b__2) ? (2 * write) : write)`", line)
+
+    def test_the_counted_leak_row_has_exactly_this_shape(self):
+        for text in (f"assert perm(P_nodes__1(v_a__1)) <= ((v_a__1 == v_b__2) ? (3 * write) : write)", f"assert perm(P_nodes__1(v_a__1)) <= ((v_a__1 != v_b__2) ? (2 * write) : write)",
+                     f"assert perm(P_nodes__1(v_a__1)) < {self.A_B}", f"assert perm(P_nodes__1(v_a__1)) <= ((v_a__1 == v_b__2) ? write : (2 * write))",
+                     f"assert perm(P_nodes__1(v_a__1)) <= (v_a__1 == v_b__2) ? (2 * write) : write"):
+            with self.subTest(text):
+                self.refused([("set", 190, "    " + text)], self.OUTSIDE, 190)
+
+    def test_the_counted_leak_row_is_for_a_loop_of_exactly_two_instances(self):
+        self.refused([("del", 178)], "stands at the back edge of a loop that holds exactly two instances of one nullable user predicate", 189)
+        self.refused([("del", 178)], "stands at the back edge of a loop that holds exactly two instances of one nullable user predicate", 190)
+
+    def test_a_counted_leak_row_stands_nowhere_but_at_a_back_edge(self):
+        self.refused([("ins", 198, ["  assert perm(P_nodes__1(v_a__1)) <= " + self.A_B], [])], "stands at the back edge of a predicate loop", 199)
+
+    def test_the_counted_leak_rows_map_message_is_its_own(self):
+        plain = lambda m: re.sub(rf"^(190\t[^\t]*\t[^\t]*\t[^\t]*\t[^\t]*\t[^\t]*\t)an iteration of this loop may end while it still holds more", r"\1an iteration of this loop may end while it still holds a", m, flags=re.M)
+        self.refused([], "its counted form", 190, plain)
+
+    # three instances (the strict rows stay: `seqb_pair_three_instances_keep_the_strict_rows.vpr`, the encoder's own output): the leak rows' exemption is the left-nested chain of the printer
+    def three(self, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / "seqb_pair_three_instances_keep_the_strict_rows.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def test_the_exemption_of_three_instances_is_the_left_nested_chain(self):
+        self.assertEqual(self.three([]), [])
+        edge, end = "    assert forperm x: Ref [P_cell__0(x)] :: ", "  assert forperm x: Ref [P_cell__0(x)] :: "
+        for line, ind, terms in ((136, edge, ("v_d__4", "v_e__5", "v_h__6")), (152, end, ("p_c__0", "p_c2__1", "p_c3__2"))):
+            a, b, c = terms
+            for ex in (f"(x == {a}) || ((x == {b}) || (x == {c}))", f"((x == {a}) || (x == {b}))", f"((x == {a}) || (x == {b})) || (x == {b})",
+                       f"((x == {a}) || (x == {b})) || (x == null)", f"(((x == {a}) || (x == {b})) || (x == {c})", f"((x == {a}) || (x == {b})) || x == {c}"):
+                with self.subTest((line, ex)):
+                    probs = self.three([("set", line, ind + ex)])
+                    self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:")], (line, ex, [p[:150] for p in probs]))
+
+    def test_the_exemption_chain_is_read_up_to_eight_terms(self):
+        # (a chain of repeated terms is no exemption of these instances, but it is read as the printer's chain: the refusal names the terms, not "a predicate name outside the shapes")
+        def chain(n):
+            cur = "(x == p_c__0) || (x == p_c2__1)"
+            for _i in range(n - 2):
+                cur = f"({cur}) || (x == p_c3__2)"
+            return cur
+        for n in (4, 5, 8):
+            probs = self.three([("set", 152, "  assert forperm x: Ref [P_cell__0(x)] :: " + chain(n))])
+            at = [p for p in probs if p.startswith("t.vpr:152:")]
+            self.assertTrue([p for p in at if "the leak row through `P_cell__0` names" in p] and not [p for p in at if "outside the shapes" in p], (n, [p[:150] for p in at]))
+        probs = self.three([("set", 152, "  assert forperm x: Ref [P_cell__0(x)] :: " + chain(9))])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:152:") and "outside the shapes" in p], [p[:150] for p in probs])
+
+    def test_the_pair_row_alone_is_read_by_no_lint_rule(self):
+        # the pair row stands in the combined assertion (both conjuncts pinned); a separate pair row of an ordinary loop is still no rule's (row presence is `viper_mutate.py`'s: record 0073 item 16)
+        self.assertEqual(self.lint([("ins", 170, ["  assert (v_a__1 != v_b__2) || (v_a__1 == null)"], [(1, "assert.failed", "permission", "m")])]), [])
+        # (and the held row alone is the plain `perm(P(b)) >= write`, which a loop of two instances refuses: `test_the_plain_held_row_of_the_later_instance_is_refused`)
+
+
+class EmittedSequenceGetterTests(unittest.TestCase):
+    """Record 0074 items 8 and 9 (M4.5f3 Part B, lint-owner 2): the encoder's own Viper (the il-analyst's self-test output of M4.5f3 session 2, copied unedited from build/m4.5f3/s2/il-analyst/st2/ with its map):
+    `seqb_getters_alone.vpr` (`pg_node_values__2`, recursive over a nullable predicate, `decreases nodes(n)`, line 84; `pg_stack_values__3`, one application over the nested instance, line 94; their
+    `__wf` methods), `seqb_len_measure_function.vpr` (line 121: `decreases sq_len((p == p) ? pg(p) : sq_empty())`), `seqb_old_value_ensures.vpr` (line 120: `old((G) ? pg(p) : sq_empty())` in an
+    `ensures`) and `seqb_old_value_loop_invariant.vpr` (line 136, an `old(...)` in a loop invariant).  Every twin changes one thing of one of them and names the line the lint must refuse."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    APP_OLD = "old((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty())"
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / name, ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment, line):
+        probs = self.lint(name, ops)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (fragment, line, [p[:200] for p in probs]))
+
+    def test_the_emitted_files_are_clean(self):
+        # (`seqb_loop_invariant_false_at_entry_fails.vpr`, line 133: a framing row whose prior applies a sequence getter, `(... == old(G ? pg(a) : sq_empty())) ==> perm(P(d)) > none`)
+        for name in ("seqb_getters_alone.vpr", "seqb_len_measure_function.vpr", "seqb_old_value_ensures.vpr", "seqb_old_value_loop_invariant.vpr", "seqb_loop_invariant_false_at_entry_fails.vpr"):
+            with self.subTest(name):
+                self.assertEqual(self.lint(name, []), [])
+
+    # the getter's value (rule 2)
+    SHAPE = "the value of a getter that returns `Seq[Int]` is"
+
+    def test_the_value_of_a_recursive_sequence_getter_has_the_emitted_shape(self):
+        # (the grammar of `_seq_value_ok` identifies the parts, not the meaning: `SequenceApplicationShapeTests` holds what it accepts)
+        for old, new in (("(p_n__0 == null) ? sq_empty() :", "(p_s__0 == null) ? sq_empty() :"), ("(p_n__0 == null) ? sq_empty() :", "(p_n__0 == null) ? 0 :"),
+                         ("(p_n__0 == null) ? sq_empty() :", "(p_n__0 == 0) ? sq_empty() :"), ("(p_n__0 == null) ? sq_empty() :", "true ? sq_empty() :"),
+                         ("sq_one((p_n__0 != null) ? loc(member(p_n__0, 0), 0).v_int : 0)", "sq_one(loc(member(p_n__0, 0), 0).v_int)"),
+                         ("sq_cat(sq_one(", "sq_cat(0 + sq_one(")):
+            with self.subTest((old, new)):
+                self.refused("seqb_getters_alone.vpr", [("sub", 89, old, new)], self.SHAPE, 89)
+        self.refused("seqb_getters_alone.vpr", [("sub", 90, ": sq_empty())", ": sq_one(0))")], "is not the whole then-branch", 89)
+
+    def test_the_applications_default_is_sq_empty_and_it_is_the_last_argument(self):
+        self.refused("seqb_getters_alone.vpr", [("sub", 90, ": sq_empty())", ": 0)")], "is not the whole then-branch of `(p_n__0 != null) ? ... : sq_empty()`", 89)
+        self.refused("seqb_getters_alone.vpr", [("sub", 90, "member(p_n__0, 1)", "member(p_n__0, 0)")], "not to the nested instance's argument", 89)
+
+    def test_the_leaf_in_the_value_has_the_default_zero(self):
+        self.refused("seqb_getters_alone.vpr", [("sub", 89, ": 0), (p_n__0 != null)", ": 1), (p_n__0 != null)")], "is not the whole then-branch of `(p_n__0 != null) ? ... : 0`", 89)
+
+    def test_a_getter_over_a_predicate_that_is_not_nullable_has_parts_of_the_grammar_only(self):
+        for value in ("sq_one(0 + 1)", "pg_node_values__2(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node) ++ sq_empty()", "sq_take(pg_node_values__2(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node), p_s__0)",
+                      "(p_s__0 == null) ? sq_empty() : pg_node_values__2(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node)", "loc(member(p_s__0, 0), 0).v_ptr_struct_0_node"):
+            with self.subTest(value):
+                self.refused("seqb_getters_alone.vpr", [("set", 99, f"  unfolding acc(P_stack__1(p_s__0), wildcard) in {value}")], self.SHAPE, 99)
+
+    # the measure (rule 4)
+    MEASURE = "decreases sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty())"
+
+    def test_a_sequence_measure_is_sq_len_of_the_guarded_application(self):
+        frag = "a getter application in a measure is exactly"
+        for new in ("decreases (p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty()", "decreases sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : 0)",
+                    self.MEASURE + " + 1", "decreases 1 + sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty())", "decreases sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty()) - 1"):
+            with self.subTest(new):
+                self.refused("seqb_len_measure_function.vpr", [("set", 121, "  " + new)], frag, 121)
+
+    def test_two_sq_len_items_are_not_one(self):
+        self.refused("seqb_len_measure_function.vpr", [("set", 121, "  decreases sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty()) + sq_len(sq_empty())")], "a getter application in a measure is exactly", 121)
+
+    def test_sq_len_of_something_else_is_no_measure_application(self):
+        self.refused("seqb_len_measure_function.vpr", [("set", 121, "  decreases sq_len(sq_cat(sq_empty(), (p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty()))")], "a getter application in a measure is exactly", 121)
+
+    def test_an_int_getter_is_no_sequence_measure_and_the_other_way(self):
+        len_measure = self.DATA / "pred_loop_len_measure.vpr"
+        text, map_text = ProbeTwinTests.build(len_measure, [("set", 82, "  decreases sq_len((p_n__0 == p_n__0) ? pg_nodes_count__2(p_n__0) : sq_empty())")])
+        probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:82:") and "a getter used as a measure returns" in p], [p[:200] for p in probs])
+        self.refused("seqb_len_measure_function.vpr", [("set", 121, "  decreases (p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : 0")], "a getter used as a measure returns", 121)
+
+    def test_the_guard_of_a_sequence_measure_is_a_guard_of_its_instances(self):
+        self.refused("seqb_len_measure_function.vpr", [("set", 121, "  decreases sq_len(false ? pg_node_values__2(p_n__0) : sq_empty())")], "never `false`", 121)
+        self.refused("seqb_len_measure_function.vpr", [("set", 121, "  decreases sq_len((p_n__0 == p_n__0) ? pg_node_values__2(p_x__9) : sq_empty())")], "every instance argument is a bare formal of the method", 121)
+
+    # entry values (rule 8: `old(...)` of a sequence application stands where an integer one does)
+    def test_the_entry_value_of_a_sequence_application_has_the_guard_and_the_default(self):
+        self.refused("seqb_old_value_ensures.vpr", [("sub", 120, self.APP_OLD, "old((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : 0)")], "has the default `sq_empty()` of the result type `Seq[Int]`", 120)
+        self.refused("seqb_old_value_ensures.vpr", [("sub", 120, self.APP_OLD, "old(pg_node_values__2(p_n__0))")], "stands unguarded", 120)
+        self.refused("seqb_old_value_ensures.vpr", [("sub", 120, self.APP_OLD, "old(((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty()))")], "under `old` it is exactly", 120)
+        self.refused("seqb_old_value_ensures.vpr", [("sub", 120, self.APP_OLD, "old(sq_cat((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty(), sq_empty()))")], "under `old` it is exactly", 120)
+
+    def test_the_entry_value_in_a_loop_invariant_is_old_and_never_old_of_a_label(self):
+        self.refused("seqb_old_value_loop_invariant.vpr", [("sub", 136, self.APP_OLD, "old[lh_0]((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : sq_empty())")], "outside item 8's loop conjuncts", 136)
+        self.refused("seqb_old_value_loop_invariant.vpr", [("sub", 136, self.APP_OLD, "old((p_n__0 == p_n__0) ? pg_node_values__2(p_n__0) : 0)")], "has the default `sq_empty()` of the result type `Seq[Int]`", 136)
+
+
+class SequenceValueClauseTests(unittest.TestCase):
+    """Record 0074 items 3 and 8 (M4.5f3 Part B, lint-owner 2), the value clause of a predicate over a sequence getter of its nested instance: `sq_len(pg(link)) < N` (`seqb_len_clause.vpr`) and
+    `pg(link) != sq_empty()` (`seqb_eq_empty_clause.vpr`), the encoder's own output copied unedited from Audit B's real files (build/m4.5f3/s2/audit-b/a6/real/c_len_ok.c.vpr, c_eq_empty.c.vpr).  In both:
+    73 the predicate body's last conjunct, 110 the clause's row at a `fold`, 133 the getter's `__wf` assumption of the clause over the link's ghost."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    LEN, EQ = "seqb_len_clause.vpr", "seqb_eq_empty_clause.vpr"
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / name, ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment, line):
+        probs = self.lint(name, ops)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (fragment, line, [p[:200] for p in probs]))
+
+    def test_the_emitted_files_are_clean(self):
+        for name in (self.LEN, self.EQ):
+            self.assertEqual(self.lint(name, []), [], name)
+
+    def test_the_clause_in_the_body_is_checked(self):
+        self.refused(self.LEN, [("sub", 73, "sq_len(pg_node_values__0(loc(member(p, 0), 0).v_ptr_struct_0_node))", "sq_len(pg_node_values__0(p))")], "not to the nested instance's argument", 73)
+        self.refused(self.LEN, [("sub", 73, "< 2147483647", "< sq_empty()")], "compares an integer with a sequence", 73)
+        self.refused(self.LEN, [("sub", 73, "sq_len(pg_node_values__0(loc(member(p, 0), 0).v_ptr_struct_0_node)) < 2147483647", "sq_len(sq_empty()) < 2147483647")], "a value clause is", 73)
+        self.refused(self.LEN, [("sub", 73, "sq_len(pg_node_values__0(", "sq_len(pg_zz__9(")], "which is no getter of this file", 73)
+        self.refused(self.EQ, [("sub", 73, "!= sq_empty()", "< sq_empty()")], "compares sequences with `<`", 73)
+        self.refused(self.EQ, [("sub", 73, "!= sq_empty()", "!= 0")], "compares an integer with a sequence", 73)
+        self.refused(self.EQ, [("sub", 73, "!= sq_empty()", "!= sq_empty() + 1")], "a value clause is", 73)
+
+    def test_the_row_at_the_fold_is_the_clause_of_the_body(self):
+        self.refused(self.LEN, [("sub", 73, "< 2147483647", "<= 2147483647")], "is a value clause of `P_nodes__1` over its nested instance's link", 110)
+        self.refused(self.LEN, [("sub", 110, "< 2147483647", "< 2147483646")], "is a value clause of `P_nodes__1` over its nested instance's link", 110)
+        self.refused(self.LEN, [("set", 110, "  assert sq_len(pg_node_values__0(loc(member(v_n__0, 0), 0).v_ptr_struct_0_node)) < 2147483647")], "stands under `(v_n__0 != null) ==>`", 110)
+        self.refused(self.EQ, [("sub", 110, "!= sq_empty()", "== sq_empty()")], "is a value clause of `P_nodes__1` over its nested instance's link", 110)
+        self.refused(self.EQ, [("sub", 73, "!= sq_empty()", "== sq_empty()")], "is a value clause of `P_nodes__1` over its nested instance's link", 110)
+
+    def test_the_getters_definition_check_assumes_the_clause_over_the_ghost(self):
+        self.refused(self.LEN, [("sub", 133, "< 2147483647", "< 2147483646")], "only fact", 133)
+        self.refused(self.LEN, [("set", 133, "  requires sq_len(hva_pg_node_values__0__pg_node_values__0_pre(hv_0_m0_pre)) < 2147483647")], "only fact", 133)
+        self.refused(self.LEN, [("sub", 73, "< 2147483647", "<= 2147483647")], "only fact", 133)
+        self.refused(self.EQ, [("sub", 133, "!= sq_empty()", "== sq_empty()")], "only fact", 133)
+        self.refused(self.EQ, [("sub", 133, "!= sq_empty()", "!= sq_empty() ++ sq_empty()")], "only fact", 133)
+
+
+class SequenceApplicationShapeTests(unittest.TestCase):
+    """Record 0074 items 8 and 9 (M4.5f3 Part B, lint-owner 2), the shapes of Audit B's real files: a sequence getter's value identified by its parts (`seqb_stack_reverse.vpr`, line 87 `pg_node_values__0`'s,
+    97 `pg_stack_values__2`'s; `seqb_getter_box.vpr`, line 80 two leaves), an application that is an ARGUMENT (`seqb_stack_reverse.vpr` 161 and 162, `sq_in(G ? pg(a) : sq_empty(), lo, hi)`), and the
+    definition check's framing rows of a contract that applies one getter application twice (315 to 317).  The files are the b2 regeneration's, `seqb_stack_reverse.vpr` the b3 emitter output (item 10 as one assertion), copied unedited
+    (`gen_combined.py`); `seqb_getter_box.vpr` unedited."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    SR, BOX = "seqb_stack_reverse.vpr", "seqb_getter_box.vpr"
+    VALUE = "the value of a getter that returns `Seq[Int]` is built of"
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / name, ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment, line):
+        probs = self.lint(name, ops)
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p], (fragment, line, [p[:200] for p in probs]))
+
+    def clean(self, name, ops):
+        self.assertEqual(self.lint(name, ops), [], (name, ops))
+
+    def test_the_emitted_files_are_clean(self):
+        self.clean(self.SR, [])
+        self.clean(self.BOX, [])
+
+    # the value, by its parts
+    def test_a_value_may_be_written_in_either_spelling_of_the_null_test_and_is_read_by_its_parts(self):
+        self.clean(self.SR, [("sub", 87, "(((p_n__0 == null) ? 1 : 0) != 0) ? sq_empty() : sq_cat(", "(p_n__0 == null) ? sq_empty() : sq_cat(")])
+        self.clean(self.SR, [("sub", 87, ": sq_cat(sq_one(", ": sq_cat(sq_empty(), sq_cat(sq_one("), ("sub", 88, ": sq_empty())", ": sq_empty()))")])
+        self.clean(self.SR, [("sub", 97, "in pg_node_values__0(", "in sq_cat(sq_empty(), pg_node_values__0("), ("sub", 97, "v_ptr_struct_0_node)", "v_ptr_struct_0_node))")])
+        # (the grammar identifies the parts, not the meaning: a one-element prefix is as good a value as the encoder's own for the lint; the definition check proves the rest)
+        self.clean(self.SR, [("sub", 97, "in pg_node_values__0(", "in sq_cat(sq_one(0), pg_node_values__0("), ("sub", 97, "v_ptr_struct_0_node)", "v_ptr_struct_0_node))")])
+        self.clean(self.SR, [("sub", 87, "sq_empty() : sq_cat(", "sq_one(0) : sq_cat(")])
+        self.clean(self.BOX, [("sub", 80, "in sq_cat(", "in sq_take(sq_cat("), ("sub", 80, "v_int))", "v_int)), 1)")])
+
+    def test_a_value_has_only_the_parts_of_the_grammar(self):
+        for line, old, new in (
+            (87, "(((p_n__0 == null) ? 1 : 0) != 0)", "(((p_s__0 == null) ? 1 : 0) != 0)"),
+            (87, "sq_one((p_n__0 != null) ? loc(member(p_n__0, 1), 0).v_int : 0)", "sq_one(loc(member(p_n__0, 1), 0).v_int)"),
+            (87, "? loc(member(p_n__0, 1), 0).v_int : 0", "? loc(member(p_n__0, 1), 0).v_int : 1"),
+            (87, "sq_one((p_n__0 != null) ? loc(member(p_n__0, 1), 0).v_int : 0)", "sq_one(1 + loc(member(p_n__0, 1), 0).v_int)"),
+            (87, "sq_cat(sq_one(", "sq_take(sq_one("),
+            (88, "pg_node_values__0(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : sq_empty())", "pg_node_values__0(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node) : sq_one(0))"),
+            (87, "), (p_n__0 != null) ? ", "), "),
+        ):
+            with self.subTest((line, old, new)):
+                ops = [("sub", line, old, new)] + ([("sub", 97, "v_ptr_struct_0_node)", "v_ptr_struct_0_node))")] if line == 97 else [])
+                probs = self.lint(self.SR, ops)
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{87 if line in (87, 88) else 97}:") or p.startswith(f"t.vpr:{line}:")], (line, old, new, [p[:120] for p in probs]))
+        self.refused(self.SR, [("sub", 97, "in pg_node_values__0(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node)", "in pg_node_values__0(loc(member(p_s__0, 0), 0).v_ptr_struct_0_node) ++ sq_empty()")], self.VALUE, 97)
+        self.refused(self.SR, [("sub", 97, "in pg_node_values__0(", "in sq_take(pg_node_values__0("), ("sub", 97, "v_ptr_struct_0_node)", "v_ptr_struct_0_node), p_s__0)")], self.VALUE, 97)
+        # (M4.5f3 session 2, lint-owner 3: `leaf + 1` is the encoder's own output for `x->v + 1` (Audit B2 issue 3, `seqg_a1_a1_arith`) and is admitted; the refusal here is an operand that is no leaf)
+        self.refused(self.BOX, [("sub", 80, "sq_one(loc(member(p_p__0, 1), 0).v_int))", "sq_one(loc(member(p_p__0, 1), 0).v_int + p_p__0))")], self.VALUE, 80)
+
+    def test_a_getter_over_a_predicate_that_is_not_nullable_holds_no_guarded_application(self):
+        # (M4.5f3 session 2, lint-owner 3) `pg_stack_values__2`'s value applies `pg_node_values__0` bare: over a predicate that is not nullable the guarded spelling of the nullable one is refused
+        self.refused(self.SR, [("sub", 97, "in pg_node_values__0(", "in (p_s__0 != null) ? pg_node_values__0("), ("sub", 97, "v_ptr_struct_0_node)", "v_ptr_struct_0_node) : sq_empty()")], self.VALUE, 97)
+
+    # an application that is an argument of a call
+    def test_an_application_as_an_argument_has_its_guard_and_its_default(self):
+        self.refused(self.SR, [("sub", 162, ": sq_empty(), (-2147483648)", ": 0, (-2147483648)")], "has the default `sq_empty()`", 162)
+        self.refused(self.SR, [("sub", 162, "((v_n__1 == v_n__1) || (v_n__1 == v_m__2)) ? pg", "((v_n__1 == v_n__1) || (v_n__1 == p_s__0)) ? pg")], "application of the getter", 162)
+        self.refused(self.SR, [("sub", 162, "((v_n__1 == v_n__1) || (v_n__1 == v_m__2)) ? pg_node_values__0(v_n__1) : sq_empty()", "pg_node_values__0(v_n__1)")], "stands unguarded", 162)
+        self.refused(self.SR, [("sub", 162, "sq_in(((v_n__1 == v_n__1) || (v_n__1 == v_m__2)) ? pg_node_values__0(v_n__1) : sq_empty()", "sq_in(x, ((v_n__1 == v_n__1) || (v_n__1 == v_m__2)) ? pg_node_values__0(v_n__1) : 0")], "has the default", 162)
+
+    def test_an_int_application_as_an_argument_keeps_its_refusal(self):
+        # the argument position (`f(G ? pg(a) : d, x)`, `f(x, G ? pg(a) : d)`) is a sequence getter's: an integer getter's default `0` there is still refused
+        rec = self.DATA / "pred_rec_getters.vpr"
+        app = "(p_s__0 == p_s__0) ? pg_stack_count__3(p_s__0) : 0"
+        for new in (f"  requires f(1, {app}, 2) < 2147483647", f"  requires f({app}, 2) < 2147483647", f"  requires f(2, {app}) < 2147483647"):
+            with self.subTest(new):
+                text, map_text = ProbeTwinTests.build(rec, [("set", 130, new)])
+                probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:130:") and "has the default `0` of the result type `Int`" in p], (new, [p[:200] for p in probs]))
+
+    # the definition check's framing rows, one per occurrence of an application in a clause (the guard copy of `sq_in(X, lo, hi) ? pf(X) : d` aside)
+    def test_a_contract_that_applies_one_application_twice_has_one_row_per_occurrence_but_the_guard_copy(self):
+        self.refused(self.SR, [("set", 316, "  assert true"), ("set", 315, "  assert true")], "has no row `prior ==> p_s__0==p_s__0`", 111)
+        self.refused(self.SR, [("set", 316, "  assert true")], "has no row `prior ==> p_s__0==p_s__0`", 111)
+        # a third row is no harm (the rows are at least one per distinct application)
+        self.clean(self.SR, [("ins", 316, ["  assert ((p_s__0 != null) && (p_s__0 != null)) ==> (p_s__0 == p_s__0)"], [(1, "assert.failed", "permission", "m")])])
+
+    # rows per occurrence, bar the guard copy of a `pure` application's `sq_in`: `seqb_entry_sum_wrong.vpr` (the b3 emitter's own output of tests/memory/negative/pred_seq_entry_sum_wrong.c): the `requires` applies the getter
+    # once (conjunct 2), the `ensures` twice as `sq_in(G ? pg : e, lo, hi) ? pf(G ? pg : e) : 0` and twice more under `old`: rows 364, 365 and 367 of `f_stack_sum_wrong__7__wf`, three of `p_s__0 == p_s__0`
+    def test_the_rows_of_a_contract_are_one_per_occurrence_but_the_guard_copy(self):
+        self.clean("seqb_entry_sum_wrong.vpr", [])
+        for row in (364, 365, 367):
+            with self.subTest(row):
+                self.refused("seqb_entry_sum_wrong.vpr", [("set", row, "  assert true")], "has no row `prior ==> p_s__0==p_s__0`", 215)
+
+
+class FramingRowCountTests(unittest.TestCase):
+    """Audit B2 issue 1 (M4.5f3 Part B, lint-owner 3): the `__wf` method of a contract has one `prior ==> G` row for each OCCURRENCE of a getter application in the contract (the base lint's count), whatever its prior, its
+    conjunct or its state; the one application the encoder writes once is the guard copy of a `pure` application, `sq_in(X, lo, hi) ? pf(X) : d`.  The five fixtures are Audit B2's real b3 output (`build/m4.5f3/s2/audit-b2/w/`):
+    `wf_rows_w1b_int_only` (an integer getter applied twice in one conjunct under the guards `false` and `false`: rows 95 and 96), `wf_rows_w1c_int_only_held` (under `p == p`: 99 and 100), `wf_rows_w2_seq_req_two_priors`
+    (rows 164 and 165), `wf_rows_w3_seq_old_ens_two_priors` (165 and 166), `wf_rows_w4_seq_ens_held_then_unheld` (179 to 182: two guards `false`, two `p == p`), copied unedited.  Each deletion below is the base lint's
+    refusal on the integer files (`lint-owner/backup/lint_viper.base.py`) and the sequence files have no base (the final lint before this fix accepted all seven)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    FILES = ("wf_rows_w1b_int_only", "wf_rows_w1c_int_only_held", "wf_rows_w2_seq_req_two_priors", "wf_rows_w3_seq_old_ens_two_priors", "wf_rows_w4_seq_ens_held_then_unheld")
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"{name}.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def test_the_emitted_files_are_clean(self):
+        for name in self.FILES:
+            self.assertEqual(self.lint(name, []), [], name)
+
+    def test_a_deleted_row_of_an_application_that_stands_twice_is_refused(self):
+        for name, row, guard in (("wf_rows_w1b_int_only", 96, "false"), ("wf_rows_w1b_int_only", 95, "false"), ("wf_rows_w1c_int_only_held", 100, "p_p__0==p_p__0"),
+                                 ("wf_rows_w2_seq_req_two_priors", 165, "false"), ("wf_rows_w3_seq_old_ens_two_priors", 166, "false"),
+                                 ("wf_rows_w4_seq_ens_held_then_unheld", 180, "p_p__0==p_p__0"), ("wf_rows_w4_seq_ens_held_then_unheld", 181, "p_p__0==p_p__0")):
+            with self.subTest((name, row)):
+                probs = self.lint(name, [("del", row)])
+                self.assertTrue([p for p in probs if f"has no row `prior ==> {guard}`" in p], (name, row, [p[:200] for p in probs]))
+
+    def test_only_the_guard_copy_of_a_pure_applications_sq_in_stands_for_the_argument_copy(self):
+        # `seqb_stack_reverse.vpr` line 114: the `ensures` holds the plain application once and `sq_in(old(X), lo, hi) ? pf(old(X)) : d` once more (rows 315 and 316 of `f_stack_reverse__5__wf`); each change below makes the
+        # guard copy a second application of its own: three rows are due and two stand
+        sr = "seqb_stack_reverse.vpr"
+        arg = "? pf_seq_reverse__4(old((p_s__0 == p_s__0) ? pg_stack_values__2(p_s__0) : sq_empty()))"
+        for what, old, new in (("the argument copy is not the guard copy", arg, arg.replace("pf_seq_reverse__4(old(", "pf_seq_reverse__4((")),
+                               ("the guard is no `sq_in`", "sq_in(old(", "sq_zz(old("), ("the call after the guard is no `pf_`", "? pf_seq_reverse__4(", "? pg_zz__9(")):
+            with self.subTest(what):
+                text, map_text = ProbeTwinTests.build(self.DATA / sr, [("sub", 114, old, new)])
+                probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if "has no row `prior ==> p_s__0==p_s__0`" in p], (what, [p[:200] for p in probs]))
+
+    def test_a_row_may_be_added_but_the_count_is_exact_per_occurrence(self):
+        # the rows of a clause are at least one per occurrence: a repeat of a row is no harm
+        text = (self.DATA / "wf_rows_w1b_int_only.vpr").read_text().split("\n")
+        self.assertEqual(self.lint("wf_rows_w1b_int_only", [("ins", 96, [text[95]], [(1, "assert.failed", "permission", "m")])]), [])
+
+
+class ValueClauseLengthTests(unittest.TestCase):
+    """Audit B2 issue 2 (M4.5f3 Part B, lint-owner 3): in a predicate's value clause `sq_len(g(p->m))` is compared with a non-negative integer constant and with nothing else (record 0074 item 3; the reader's
+    `len_ok`): not with another length, not with an integer getter, not with a negative constant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    LINK = "loc(member(p, 0), 0).v_ptr_struct_0_node"
+    LEN = f"sq_len(pg_node_values__0({LINK})) < 2147483647"
+
+    def lint(self, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / "seqb_len_clause.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def test_a_length_against_another_length_or_a_negative_constant_is_refused_at_each_site(self):
+        sites = ((73, self.LINK), (110, "loc(member(v_n__0, 0), 0).v_ptr_struct_0_node"), (133, "hva_pg_node_values__0__pg_node_values__0_pre(hv_0_m0_pre)"))
+        for what, rhs in (("a length", "sq_len(pg_node_values__0({L}))"), ("a negative constant", "(-1)")):
+            ops = []
+            for line, link in sites:
+                inner = f"hva_pg_node_values__0__pg_node_values__0_pre(hv_0_m0_pre)" if line == 133 else f"pg_node_values__0({link})"
+                ops.append(("sub", line, f"sq_len({inner}) < 2147483647", f"sq_len({inner}) < " + rhs.format(L=link).replace("pg_node_values__0(" + link + ")", inner)))
+            with self.subTest(what):
+                probs = self.lint(ops)
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:73:") and "compares a length with something other than a non-negative integer constant" in p], (what, [p[:200] for p in probs]))
+
+    def test_the_clause_in_the_body_reads_a_length_against_a_non_negative_constant_only(self):
+        getters = {"pg_node_values__0": (("P_nodes__1",), "Seq[Int]"), "pg_count__1": (("P_nodes__1",), "Int")}
+        arg = "loc(member(p, 0), 0).v_ptr_struct_0_node"
+        ln = f"sq_len(pg_node_values__0({arg}))"
+        for clause, ok in ((f"{ln} < 2147483647", True), (f"{ln} < 0", True), (f"{ln} == 5", True), (f"0 <= {ln}", True), (f"{ln} < (-1)", False), (f"(-1) < {ln}", False),
+                           (f"{ln} < {ln}", False), (f"{ln} < pg_count__1({arg})", False), (f"pg_count__1({arg}) < {ln}", False)):
+            with self.subTest(clause):
+                why = lv._pred_value_clause_problem(clause, "P_nodes__1", arg, getters)
+                self.assertEqual(why is None, ok, (clause, why))
+
+
+class SequenceGetterValueShapeTests(unittest.TestCase):
+    """Audit B2 issue 3 (M4.5f3 Part B, lint-owner 3), the value of a getter, the shapes the encoder writes for correct programs that the first form of the rule refused.  Ten fixtures, the b3 encoder's own output
+    (Audit B2's `corp/`, copied unedited): `seqg_a1_a1_arith` (82, arithmetic on a leaf), `seqg_a1_a1_bool_pay` (82, a `bool` payload `b ? 1 : 0`), `seqg_a8_l3_at_nested_nobound` (91, `sq_at(g(link), 0)`),
+    `seqg_a8_l4_drop_nested_nobound` (92, `sq_drop(g(link), 1)`), `seqg_a9_e2_scalar_pointee` (80, `sq_one(p.v_long)` over a predicate of a scalar pointee), `seqg_a9_e3_two_leaves_cond` (82, a condition on a leaf, two leaves
+    under it), `seqg_g10_nested_cond` (82, a condition on a leaf in a nested conditional), `seqg_g12_take_tail_lit` (82, `sq_take(g(link), 0)` inside `sq_cat`), `seqg_g1_snoc` (82, `sq_cat(g(link), sq_one(leaf))`),
+    `seqg_g7_arith_leaf` (87, `c_div(leaf, 2)`).  Each shape is read positively: the unit's place (`_UNIT_CALLS`) and the integer and boolean expressions (`_seq_value_ok`); a mutation outside it is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
+    NAMES = ("a1_a1_arith", "a1_a1_bool_pay", "a8_l3_at_nested_nobound", "a8_l4_drop_nested_nobound", "a9_e2_scalar_pointee", "a9_e3_two_leaves_cond", "g10_nested_cond", "g12_take_tail_lit", "g1_snoc", "g7_arith_leaf")
+    BUILT = "the value of a getter that returns `Seq[Int]` is built of"
+    UNIT = "is not the "
+    G = "pg_node_values__0(loc(member(p_n__0, 0), 0).v_ptr_struct_0_node)"
+    L = "loc(member(p_n__0, 1), 0).v_int"
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"seqg_{name}.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment):
+        probs = self.lint(name, ops)
+        self.assertTrue([p for p in probs if fragment in p], (name, ops, fragment, [p[:200] for p in probs]))
+
+    def test_the_emitted_files_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.lint(name, []), [], name)
+
+    def test_the_unit_is_the_argument_of_a_call_the_printer_writes_bare(self):
+        # `sq_cat(U, v)`, `sq_take(U, k)`, `sq_drop(U, k)`, `sq_at(U, i)`: the first argument; not a call that is none of them, and not the other argument of `sq_take`, `sq_drop`, `sq_at`
+        self.refused("g1_snoc", [("sub", 83, ": sq_empty(), sq_one(", ": sq_one(0), sq_one(")], self.UNIT)
+        self.refused("g1_snoc", [("sub", 82, "sq_cat((p_n__0 != null) ? ", "sq_cat("), ("sub", 83, " : sq_empty(), sq_one(", ", sq_one(")], self.UNIT)
+        self.refused("a8_l4_drop_nested_nobound", [("sub", 92, "sq_drop(", "sq_in(")], self.UNIT)
+        self.refused("a8_l3_at_nested_nobound", [("sub", 91, "sq_at(", "sq_in(")], self.UNIT)
+        self.refused("a8_l3_at_nested_nobound", [("sub", 91, f"sq_at((p_n__0 != null) ? {self.G} : sq_empty(), 0)", f"sq_at(0, (p_n__0 != null) ? {self.G} : sq_empty())")], self.UNIT)
+        self.refused("a8_l4_drop_nested_nobound", [("sub", 92, f"sq_drop((p_n__0 != null) ? {self.G} : sq_empty(), 1)", f"sq_drop(1, (p_n__0 != null) ? {self.G} : sq_empty())")], self.UNIT)
+        self.refused("g12_take_tail_lit", [("sub", 83, ": sq_empty(), 0))", ": sq_empty(), p_n__0))")], self.BUILT)
+        self.refused("g12_take_tail_lit", [("sub", 83, ": sq_empty(), 0))", ": sq_empty() + 1, 0))")], self.UNIT)
+
+    def test_the_unit_of_a_call_has_the_default_of_the_calls_argument_and_its_place(self):
+        self.refused("g12_take_tail_lit", [("sub", 82, "sq_take((p_n__0 != null) ? ", "sq_take(0, (p_n__0 != null) ? "), ("sub", 83, ": sq_empty(), 0))", ": sq_empty()))")], self.UNIT)
+        # after a call's last argument comes `)`, after another `,`
+        self.refused("g1_snoc", [("sub", 83, f", sq_one((p_n__0 != null) ? {self.L} : 0))", ")")], self.UNIT)
+        self.refused("g1_snoc", [("sub", 83, f"sq_one((p_n__0 != null) ? {self.L} : 0))", f"sq_one((p_n__0 != null) ? {self.L} : 0, 1))")], self.UNIT)
+        # an integer unit (default `0`) is no argument of a sequence call
+        self.refused("g1_snoc", [("sub", 83, f"sq_one((p_n__0 != null) ? {self.L} : 0))", f"sq_take((p_n__0 != null) ? {self.L} : 0, 1))")], self.UNIT)
+
+    def test_the_total_operations_and_comparisons_the_encoder_writes_are_admitted(self):
+        g7, a1, e3 = "g7_arith_leaf", "a1_a1_arith", "a9_e3_two_leaves_cond"
+        cond = "loc(member(p_p__0, 0), 0).v_int > 0) ?"
+        for name, line, old, new in ((g7, 87, "c_div(", "c_rem("), (g7, 87, "c_div(", "c_udiv("), (g7, 87, "c_div(", "c_urem("),
+                                     (g7, 87, f"c_div((p_n__0 != null) ? {self.L} : 0, 2)", f"c_div(2, (p_n__0 != null) ? {self.L} : 0)"), (a1, 82, " + 1)", " - 1)"), (a1, 82, " + 1)", " * 2)"), (a1, 82, " + 1)", " + (-1))"),
+                                     (a1, 82, " + 1)", f" + ((((p_n__0 != null) ? {self.L} : 0) > 0) ? 1 : 2))"),
+                                     (e3, 82, cond, "loc(member(p_p__0, 0), 0).v_int > 0 && loc(member(p_p__0, 1), 0).v_uint > 1) ?"), (e3, 82, cond, "loc(member(p_p__0, 0), 0).v_int > 0 || loc(member(p_p__0, 1), 0).v_uint > 1) ?"),
+                                     (e3, 82, "(" + cond, "(!(" + cond.replace(") ?", ")) ?")), (e3, 82, "v_int > 0) ?", "v_int == 0) ?"), (e3, 82, "v_int > 0) ?", "v_int != 0) ?"), (e3, 82, "v_int > 0) ?", "v_int <= 0) ?"),
+                                     (e3, 82, "v_int > 0) ?", "v_int >= 0) ?"), (e3, 82, "v_int > 0) ?", "v_int < 0) ?")):
+            with self.subTest((name, old, new)):
+                self.assertEqual(self.lint(name, [("sub", line, old, new)]), [])
+        # an operation of no encoder output (`/`), an implication
+        self.refused(a1, [("sub", 82, " + 1)", " / 2)")], self.BUILT)
+        self.refused(e3, [("sub", 82, "v_int > 0) ?", "v_int > 0 ==> true) ?")], self.BUILT)
+
+    def test_an_integer_expression_has_leaves_literals_and_the_total_operations_only(self):
+        self.refused("a1_a1_arith", [("sub", 82, " + 1)", " + p_n__0)")], self.BUILT)
+        self.refused("a1_a1_arith", [("sub", 82, " + 1)", f" + {self.L})")], self.UNIT)
+        self.refused("a1_a1_arith", [("sub", 82, " + 1)", " + pf_zz__9(1))")], "applies no `pure` function")
+        self.refused("g7_arith_leaf", [("sub", 87, ", 2))", ", p_n__0))")], self.BUILT)
+        self.refused("g7_arith_leaf", [("sub", 87, f"c_div((p_n__0 != null) ? {self.L} : 0, 2)", "c_div(1, 2)")], self.BUILT)
+        self.refused("a1_a1_arith", [("sub", 82, f"((p_n__0 != null) ? {self.L} : 0) + 1", "0 + 1")], self.BUILT)
+        self.refused("g7_arith_leaf", [("sub", 87, "c_div(", "c_zz(")], self.BUILT)
+        self.refused("g7_arith_leaf", [("sub", 87, "c_div(", "c_div(1, ")], self.BUILT)
+        self.refused("a9_e2_scalar_pointee", [("sub", 80, "p_p__0.v_long", "p_q__9.v_long")], self.BUILT)
+        # a `bool` leaf is no integer, an integer leaf is no condition, a unit stands under the guard `x != null`
+        self.refused("a9_e2_scalar_pointee", [("sub", 80, "p_p__0.v_long", "p_p__0.v_bool")], self.BUILT)
+        self.refused("a9_e3_two_leaves_cond", [("sub", 82, "(loc(member(p_p__0, 0), 0).v_int > 0) ?", "(loc(member(p_p__0, 0), 0).v_int) ?")], self.BUILT)
+        self.refused("g1_snoc", [("sub", 83, f"sq_one((p_n__0 != null) ? {self.L} : 0)", f"sq_one((p_n__0 == null) ? {self.L} : 0)")], self.BUILT)
+        self.refused("a9_e2_scalar_pointee", [("sub", 80, "p_p__0.v_long", "p_p__0.v_ptr_struct_0_node")], "pointer leaf")
+
+    def test_a_condition_is_a_comparison_of_integer_expressions_or_a_bool_leaf(self):
+        self.refused("a1_a1_bool_pay", [("sub", 82, " : false) ? 1 : 0)", " : true) ? 1 : 0)")], self.BUILT)
+        self.refused("a1_a1_bool_pay", [("sub", 82, " : false) ? 1 : 0)", " : false) ? 1 : p_n__0)")], self.BUILT)
+        self.refused("a9_e3_two_leaves_cond", [("sub", 82, "loc(member(p_p__0, 0), 0).v_int > 0) ?", "p_p__0 != null) ?")], self.BUILT)
+        self.refused("a9_e3_two_leaves_cond", [("sub", 82, "loc(member(p_p__0, 0), 0).v_int > 0) ?", "loc(member(p_p__0, 0), 0).v_int > p_p__0) ?")], self.BUILT)
+        self.refused("g10_nested_cond", [("sub", 82, " : 0) > 0) ?", " : 0) > p_n__0) ?")], self.BUILT)
+        self.refused("g10_nested_cond", [("sub", 82, " : 0) > 0) ?", " : 0) > 0 ==> true) ?")], self.BUILT)
+
+
 if __name__ == "__main__":
     unittest.main()

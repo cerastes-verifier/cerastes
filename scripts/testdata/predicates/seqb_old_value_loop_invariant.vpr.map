@@ -1,0 +1,65 @@
+85	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values`
+86	postcondition.violated	postcondition	t.c	42	3	the sequence `node_values` returns may hold a value outside the range of `int`
+86	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values`
+87	termination.failed	termination	t.c	42	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+90	termination.failed	termination	t.c	29	3	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	t.c:25:this is the measure
+95	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values`
+96	postcondition.violated	postcondition	t.c	55	3	the sequence `stack_values` returns may hold a value outside the range of `int`
+96	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values`
+104	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `main`
+104	postcondition.violated	internal	t.c	57	3	internal check: Silicon's own check of the postcondition of `main`
+109	assert.failed	missing-return	t.c	61	3	control may reach the end of `main` without returning a value
+111	assert.failed	leak	t.c	61	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+112	assert.failed	leak	t.c	61	3	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+113	assert.failed	leak	t.c	61	3	`main` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+118	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `f`
+119	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `f`
+120	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `f`
+120	postcondition.violated	internal	t.c	76	3	internal check: Silicon's own check of the postcondition of `f`
+128	assert.failed	lifetime	t.c	99	3	uses `n` after the object it points to may have ended
+130	assert.failed	permission	t.c	93	3	this loop's invariant needs `nodes(d)`, which the function does not hold when the loop begins
+131	assert.failed	permission	t.c	93	3	this loop's invariant needs `nodes(d)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+132	assert.failed	permission	t.c	87	3	this loop invariant calls `node_values(n)` without holding `nodes(d)`
+134	invariant.not.established	internal	t.c	113	3	internal check: automatic range invariant of `i`
+134	invariant.not.preserved	internal	t.c	113	3	internal check: automatic range invariant of `i`
+135	invariant.not.established	internal	t.c	93	3	internal check: the unit of `nodes(d)` in this loop invariant
+135	invariant.not.preserved	internal	t.c	93	3	internal check: the unit of `nodes(d)` in this loop invariant
+136	invariant.not.established	invariant-entry	t.c	96	3	this loop invariant may not hold on entry
+136	invariant.not.preserved	invariant-preserved	t.c	96	3	this loop invariant may not be preserved by an iteration
+137	invariant.not.established	overflow	t.c	106	3	signed `int` subtraction may overflow
+137	invariant.not.preserved	overflow	t.c	106	3	signed `int` subtraction may overflow
+138	termination.failed	termination	t.c	107	3	the measure of this loop may not decrease, or may not be bounded below by zero
+140	assert.failed	overflow	t.c	110	3	signed `int` addition may overflow
+142	assert.failed	permission	t.c	113	3	this loop's invariant needs `nodes(d)`, which the function does not hold when an iteration ends	t.c:93:this is the loop invariant
+143	assert.failed	permission	t.c	113	3	this loop's invariant needs `nodes(d)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	t.c:93:this is the loop invariant
+144	assert.failed	permission	t.c	87	3	this loop invariant calls `node_values(n)` without holding `nodes(d)`
+145	assert.failed	leak	t.c	113	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+146	assert.failed	leak	t.c	113	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+147	assert.failed	leak	t.c	113	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+148	assert.failed	leak	t.c	113	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+150	assert.failed	permission	t.c	115	3	promises `nodes(a pointer)` on return, but this function does not hold it	t.c:76:this is the postcondition
+151	assert.failed	permission	t.c	115	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:76:this is the postcondition
+152	assert.failed	permission	t.c	115	3	the `ensures` of `f` calls `node_values(n)` without holding `nodes(a pointer)`	t.c:76:this is the postcondition
+153	assert.failed	postcondition	t.c	115	3	the postcondition of `f` may not hold	t.c:76:this is the postcondition
+155	assert.failed	leak	t.c	115	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+156	assert.failed	leak	t.c	115	3	`f` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+157	assert.failed	leak	t.c	115	3	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+158	assert.failed	leak	t.c	115	3	`f` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+168	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+169	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+170	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+171	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+172	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+173	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+176	assert.failed	null-dereference	t.c	32	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+177	assert.failed	null-dereference	t.c	29	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+187	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+188	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+189	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+190	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+191	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+205	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `f (well-formedness)`
+206	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `f (well-formedness)`
+207	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `f (well-formedness)`
+210	assert.failed	permission	t.c	71	3	the contract of `f` calls `node_values(n)` without holding `nodes(a pointer)`
+211	assert.failed	permission	t.c	68	3	the contract of `f` calls `node_values(n)` without holding `nodes(a pointer)`

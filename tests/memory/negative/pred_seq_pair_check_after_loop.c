@@ -1,8 +1,8 @@
-// expect: error permission @ L60
+// expect: error check @ L65
 // mode: c23, c++20
-// twin: tests/memory/pred_loop_pair.c
-// Pins: 0070 'Not built' (home M8: two null instances of one predicate at one call or in one invariant are a false alarm of the strict `a != b` row; as pred_rec_pair_two_nulls.c at a call): `nodes(NULL)` twice is feasible and sound, but the row cannot tell it from one instance named twice; PINNED FALSE ALARM, a later row may accept it and re-expect this test (owner decision)
-// Pre-registered from record 0070 item 10, before any run; one error: `permission` at the invariant line (the entry row's pair clause)
+// twin: tests/memory/pred_seq_pair_two_nulls.c
+// Pins: 0074 item 10 (S60 (c) `s60_c_false_after_entry_fail.vpr`): `CERASTES_CHECK(0)` right after the two-empty-lists loop: the state after the loop (both instances inhaled again, the rows' assumptions) is reachable; one error, `check` at the check
+// Pre-registered from record 0074 (Part B), before any run: one error: `check` at the `CERASTES_CHECK(0)` line
 #include <cerastes.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -57,11 +57,12 @@ void spin_nulls(int k)
     abort();
   }
   int i = 0;
-  CERASTES_INVARIANT(nodes(a) && nodes(b) && 0 <= i && i <= k)  // <- here
+  CERASTES_INVARIANT(nodes(a) && nodes(b) && 0 <= i && i <= k)
   CERASTES_DECREASES(k - i)
   while (i < k) {
     i++;
   }
+  CERASTES_CHECK(0);  // <- here
   CERASTES_UNFOLD(nodes(a));
   CERASTES_UNFOLD(nodes(b));
 }

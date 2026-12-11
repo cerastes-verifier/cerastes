@@ -297,6 +297,11 @@ E perm_div(E a, int divisor)
     return bin(BinOp::PermDiv, std::move(a), int_lit(std::to_string(divisor)));
 }
 
+E perm_twice(E a)
+{
+    return bin(BinOp::Mul, int_lit("2"), std::move(a));
+}
+
 bool is_domain_function(const std::string& name)
 {
     for (const char* n : {"loc", "len", "block_of", "offset_of", "member", "parent_of", "index_of", "lvloc"})

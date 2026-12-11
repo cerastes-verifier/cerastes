@@ -164,6 +164,8 @@ bool is_predicate_name(const std::string& name);
 // Record 0069 item 8: `unfolding acc(pred(recv), wildcard) in body`; `pred` as above.
 E unfolding_(const std::string& pred, E recv, E body);
 E perm_div(E a, int divisor); // `a / divisor`, a Perm over a positive Int literal (decision 0037 item 6)
+// Record 0074 item 10: `2 * a`, a Perm doubled (the counted held row of two equal instances of one user predicate); the only way to build a Perm product
+E perm_twice(E a);
 // An application of one of the Block domain's functions (`loc`, `len`, `block_of`, `offset_of`, `member`, `parent_of`, `index_of`,
 // `lvloc`) or a global's block constant (`GB_<...>`, no arguments, decision 0041); any other name is refused (std::logic_error), so lowering
 // cannot spell a domain function the prelude does not declare.

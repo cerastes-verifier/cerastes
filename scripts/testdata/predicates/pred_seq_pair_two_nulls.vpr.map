@@ -1,0 +1,135 @@
+38	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	tests/memory/pred_seq_pair_two_nulls.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/pred_seq_pair_two_nulls.c:19:this is the postcondition
+39	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	tests/memory/pred_seq_pair_two_nulls.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/memory/pred_seq_pair_two_nulls.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_seq_pair_two_nulls.c:20:this is the measure
+48	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	30	14	internal check: well-formedness of the contract of `nodes_nil`
+48	postcondition.violated	internal	tests/memory/pred_seq_pair_two_nulls.c	30	14	internal check: Silicon's own check of the postcondition of `nodes_nil`
+49	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	31	5	internal check: well-formedness of the contract of `nodes_nil`
+49	postcondition.violated	internal	tests/memory/pred_seq_pair_two_nulls.c	31	5	internal check: Silicon's own check of the postcondition of `nodes_nil`
+52	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+53	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+54	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+55	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	the liveness cell of a block is at slot -2
+56	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	the lengths of a block
+57	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+58	assert.failed	uninitialized	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+59	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	the range of the value under its flag
+60	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+61	assert.failed	uninitialized	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+62	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	the range of the value under its flag
+63	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+64	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+65	assert.failed	fold	tests/memory/pred_seq_pair_two_nulls.c	33	29	folds `nodes(NULL)` while `nodes_count(NULL->next) < 2147483647` may not hold	tests/memory/pred_seq_pair_two_nulls.c:27:this is a value clause of `nodes`
+66	fold.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	33	29	internal check: Viper's own fold of `nodes(NULL)`
+68	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	34	3	returns a pointer, which may point outside the structures this function holds
+69	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	34	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/pred_seq_pair_two_nulls.c:31:this is the postcondition
+70	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	34	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_pair_two_nulls.c:31:this is the postcondition
+71	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	34	3	internal check: the pointer a function returns is well-formed
+72	assert.failed	postcondition	tests/memory/pred_seq_pair_two_nulls.c	34	3	the postcondition of `nodes_nil` may not hold	tests/memory/pred_seq_pair_two_nulls.c:31:this is the postcondition
+74	assert.failed	missing-return	tests/memory/pred_seq_pair_two_nulls.c	35	1	control may reach the end of `nodes_nil` without returning a value
+76	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	35	1	`nodes_nil` may return while it still owns an allocation that its `ensures` does not hand back
+77	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	35	1	`nodes_nil` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+78	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	35	1	`nodes_nil` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+83	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons`
+84	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons`
+85	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	38	5	internal check: well-formedness of the contract of `nodes_cons`
+86	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons`
+86	postcondition.violated	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: Silicon's own check of the postcondition of `nodes_cons`
+87	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	39	5	internal check: well-formedness of the contract of `nodes_cons`
+87	postcondition.violated	internal	tests/memory/pred_seq_pair_two_nulls.c	39	5	internal check: Silicon's own check of the postcondition of `nodes_cons`
+98	call.precondition	internal	tests/memory/pred_seq_pair_two_nulls.c	41	41	internal check: Silicon's own check of the precondition of `malloc`
+99	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	41	41	uses the pointer after the object it points to may have ended
+101	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	42	7	uses `n` after the object it points to may have ended
+103	call.precondition	internal	tests/memory/pred_seq_pair_two_nulls.c	43	10	internal check: Silicon's own check of the precondition of `abort`
+105	assert.failed	null-dereference	tests/memory/pred_seq_pair_two_nulls.c	45	11	dereferences `n`, which may be null
+106	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	45	13	uses `rest` after the object it points to may have ended
+108	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	45	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+111	assert.failed	null-dereference	tests/memory/pred_seq_pair_two_nulls.c	46	12	dereferences `n`, which may be null
+113	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	46	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+117	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+118	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+119	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	the liveness cell of a block is at slot -2
+120	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	the lengths of a block
+121	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+122	assert.failed	uninitialized	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+123	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	the range of the value under its flag
+124	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+125	assert.failed	uninitialized	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+126	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	the range of the value under its flag
+127	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)` without holding `nodes(n->next)`
+128	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+129	assert.failed	fold	tests/memory/pred_seq_pair_two_nulls.c	47	26	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	tests/memory/pred_seq_pair_two_nulls.c:27:this is a value clause of `nodes`
+130	fold.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	47	26	internal check: Viper's own fold of `nodes(n)`
+131	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	48	10	uses `n` after the object it points to may have ended
+133	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	48	3	returns `n`, which may point outside the structures this function holds
+134	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	48	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/pred_seq_pair_two_nulls.c:39:this is the postcondition
+135	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	48	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_pair_two_nulls.c:39:this is the postcondition
+136	assert.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	48	3	internal check: the pointer a function returns is well-formed
+137	assert.failed	postcondition	tests/memory/pred_seq_pair_two_nulls.c	48	3	the postcondition of `nodes_cons` may not hold	tests/memory/pred_seq_pair_two_nulls.c:39:this is the postcondition
+139	assert.failed	missing-return	tests/memory/pred_seq_pair_two_nulls.c	49	1	control may reach the end of `nodes_cons` without returning a value
+141	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	49	1	`nodes_cons` may return while it still owns an allocation that its `ensures` does not hand back
+142	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	49	1	`nodes_cons` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+143	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	49	1	`nodes_cons` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+148	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	51	6	internal check: well-formedness of the contract of `spin_nulls`
+149	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	52	5	internal check: well-formedness of the contract of `spin_nulls`
+159	call.precondition	internal	tests/memory/pred_seq_pair_two_nulls.c	54	29	internal check: Silicon's own check of the precondition of `nodes_nil`
+160	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	54	29	uses the pointer after the object it points to may have ended
+162	call.precondition	internal	tests/memory/pred_seq_pair_two_nulls.c	55	29	internal check: Silicon's own check of the precondition of `nodes_nil`
+163	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	55	29	uses the pointer after the object it points to may have ended
+165	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	56	7	uses `a` after the object it points to may have ended
+166	assert.failed	lifetime	tests/memory/pred_seq_pair_two_nulls.c	56	20	uses `b` after the object it points to may have ended
+168	call.precondition	internal	tests/memory/pred_seq_pair_two_nulls.c	57	10	internal check: Silicon's own check of the precondition of `abort`
+171	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	60	27	this loop's invariant needs `nodes(a)`, which the function does not hold when the loop begins
+172	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	60	27	this loop's invariant needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+173	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	60	39	this loop's invariant needs `nodes(a)` and `nodes(b)`, held once each (twice when both are for the same empty object), which the function does not hold when the loop begins
+174	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	60	39	this loop's invariant needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+176	invariant.not.established	internal	tests/memory/pred_seq_pair_two_nulls.c	62	3	internal check: automatic range invariant of `i`
+176	invariant.not.preserved	internal	tests/memory/pred_seq_pair_two_nulls.c	62	3	internal check: automatic range invariant of `i`
+177	invariant.not.established	internal	tests/memory/pred_seq_pair_two_nulls.c	60	27	internal check: the unit of `nodes(a)` in this loop invariant
+177	invariant.not.preserved	internal	tests/memory/pred_seq_pair_two_nulls.c	60	27	internal check: the unit of `nodes(a)` in this loop invariant
+178	invariant.not.established	internal	tests/memory/pred_seq_pair_two_nulls.c	60	39	internal check: the unit of `nodes(b)` in this loop invariant
+178	invariant.not.preserved	internal	tests/memory/pred_seq_pair_two_nulls.c	60	39	internal check: the unit of `nodes(b)` in this loop invariant
+179	invariant.not.established	invariant-entry	tests/memory/pred_seq_pair_two_nulls.c	60	3	this loop invariant may not hold on entry
+179	invariant.not.preserved	invariant-preserved	tests/memory/pred_seq_pair_two_nulls.c	60	3	this loop invariant may not be preserved by an iteration
+180	invariant.not.established	overflow	tests/memory/pred_seq_pair_two_nulls.c	61	24	signed `int` subtraction may overflow
+180	invariant.not.preserved	overflow	tests/memory/pred_seq_pair_two_nulls.c	61	24	signed `int` subtraction may overflow
+181	termination.failed	termination	tests/memory/pred_seq_pair_two_nulls.c	61	3	the measure of this loop may not decrease, or may not be bounded below by zero
+183	assert.failed	overflow	tests/memory/pred_seq_pair_two_nulls.c	63	6	signed `int` addition may overflow
+185	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	64	3	this loop's invariant needs `nodes(a)`, which the function does not hold when an iteration ends	tests/memory/pred_seq_pair_two_nulls.c:60:this is the loop invariant
+186	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	64	3	this loop's invariant needs `nodes(a)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_seq_pair_two_nulls.c:60:this is the loop invariant
+187	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	64	3	this loop's invariant needs `nodes(a)` and `nodes(b)`, held once each (twice when both are for the same empty object), which the function does not hold when an iteration ends	tests/memory/pred_seq_pair_two_nulls.c:60:this is the loop invariant
+188	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	64	3	this loop's invariant needs `nodes(b)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_seq_pair_two_nulls.c:60:this is the loop invariant
+189	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	64	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+190	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	64	3	an iteration of this loop may end while it still holds more `nodes` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+191	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	64	3	an iteration of this loop may end while it still holds more `nodes` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+192	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	64	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+194	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	65	28	unfolds `nodes(a)`, which this function does not hold
+195	unfold.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	65	28	internal check: Viper's own unfold of `nodes(a)`
+196	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	66	28	unfolds `nodes(b)`, which this function does not hold
+197	unfold.failed	internal	tests/memory/pred_seq_pair_two_nulls.c	66	28	internal check: Viper's own unfold of `nodes(b)`
+199	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	67	1	`spin_nulls` may return while it still owns an allocation that its `ensures` does not hand back
+200	assert.failed	leak	tests/memory/pred_seq_pair_two_nulls.c	67	1	`spin_nulls` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+206	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+206	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+207	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+207	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+213	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+213	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+223	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+224	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+225	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+226	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+227	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+228	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+231	assert.failed	null-dereference	tests/memory/pred_seq_pair_two_nulls.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+232	assert.failed	overflow	tests/memory/pred_seq_pair_two_nulls.c	22	57	signed `int` addition may overflow
+237	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	30	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+250	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+251	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+252	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+253	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	37	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+256	assert.failed	permission	tests/memory/pred_seq_pair_two_nulls.c	38	49	the contract of `nodes_cons` calls `nodes_count(rest)` without holding `nodes(rest)`
+261	not.wellformed	internal	tests/memory/pred_seq_pair_two_nulls.c	51	6	internal check: well-formedness of the contract of `spin_nulls (well-formedness)`
+269	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

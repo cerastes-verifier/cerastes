@@ -972,7 +972,13 @@ top level, `nodes(n) && ...`, over a pointer variable that the loop may assign; 
 argument of at most one instance of the loop. The function must hold the instance when the loop begins
 (`permission`: "this loop's invariant needs `nodes(n)`, which the function does not hold when the loop
 begins"), and every iteration must end holding it ("... when an iteration ends", reported at the closing
-brace of the loop's body); two instances of one invariant must be of different allocations. After an
+brace of the loop's body); two instances of one invariant must be of different allocations, but for
+exactly two instances of one predicate of your own that holds for a null pointer (`nodes(n) && nodes(m)`,
+two lists that may both be empty): those two may both be null, and the function then holds that
+predicate for null twice ("this loop's invariant needs `nodes(n)` and `nodes(m)`, held once each (twice
+when both are for the same empty object), ..."). Three or more instances of one predicate, and two at a
+call or in a contract, must still be of different allocations even when they are null (a false alarm,
+planned for M8). After an
 instance, the same invariant may apply a getter to it (`stack_count(s) == ...`), and it may name
 `cerastes_old_value(stack_count(s))`, the value when the function was entered, for a parameter that the
 function never assigns and whose instance its `requires` holds. A loop's `decreases` may be a getter's

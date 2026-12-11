@@ -106,8 +106,11 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
 3. **Where a sequence expression may stand:** the body and contract of a `pure` function, a getter's
    `cerastes_unfolding(P, E)`, a function's `requires` and `ensures`, a loop invariant, a `check`, a `decreases`
    (as `cerastes_seq_len(E)`), ghost code. In a predicate's value clause only `cerastes_seq_len(g(p->m))` against
-   an integer and `==`/`!=` of sequence expressions without `_at`, `_take`, `_drop` (a clause holds no operation
-   with an obligation: 0070 item 1). In code it is refused (`spec_call_in_code`).
+   an integer constant and `==`/`!=` of a getter application `g(p->m)` against another or against
+   `cerastes_seq_empty(T)` (a clause holds no operation with an obligation: 0070 item 1). **Narrowed in session 2**
+   (the plan's draft allowed any sequence expression without `_at`, `_take`, `_drop`): `_of`, `_concat`, `?:` and
+   every other sequence operation in a clause are refused (`sequence`, M8): the ports' clauses are a length (S) or none
+   (R), and no consumer needs more. In code it is refused (`spec_call_in_code`).
 4. **Element range.** Every sequence of type `cerastes_seq(T)` holds only values of `T`: `_of` checks each
    element; the other operations keep it; a sequence parameter carries it as an implied `requires` and a sequence
    result as an implied `ensures`, proved with the body (a getter's from its predicate's cell facts). In Viper it
@@ -149,6 +152,15 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
 8. **Getters and entry values** (amends 0069 items 8 and 10, 0070 items 8 and 9). A getter's value may be a
    sequence (measure: its instance). `cerastes_old_value(g(p))` of a sequence-valued getter application stands
    where records 0069 and 0070 let an integer one stand, and as an argument of an operation or an application.
+   **Listed limit (Audit B, session 2; fail closed, M8):** under a nullable predicate the nested application of a
+   sequence getter is written `(p != null) ? pg(link) : sq_empty()`; when the getter's value holds no other
+   `sq_empty()` that Silicon evaluates (reproduced: an integer getter `1 + (int)cerastes_seq_len(node_values(n->next))`
+   over a predicate that bounds the length, and a sequence getter whose base case is `cerastes_seq_of(int, 0)`), Silicon
+   prints its "Could not resolve expression sq_empty() … during the axiomatisation of function pg_…" warning, which
+   both readers accept for `pf_` functions only (record 0069 item 8 left the recursive arm of 0062 item 11's argument
+   untraced; both readers have tests that a `pg_` warning is refused), so the run ends with exit status 3, never a
+   verification. Widening the readers needs that trace; a default that is no function application needs a lint shape
+   beyond questions 575 and 578. No port meets it (`node_values` and `stack_values` verify).
 9. **Loops and measures** (amends 0070 items 10 and 12, 0013 item 1). A loop invariant may hold sequence
    conjuncts beside its instances. `cerastes_seq_len(g(v))`, `g` a sequence-valued getter over an instance of the
    invariant (a loop) or of the `requires` (a function), is a measure component where a getter application is one.
@@ -156,7 +168,18 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `P(b)` of one nullable predicate the pair row becomes `a != b || a == null`, and the later instance's held
     row counts the earlier one when they are equal (`perm(P(b)) >= 2 * write` then), at the loop's entry and back
     edge; **no fold is inserted** (a user predicate's null instance is held and leak-checked like any other: 0070
-    item 7). At a call and in a contract the strict row stays (M8).
+    item 7). **The two are one row** (session 2's second run): at the entry and at the back edge the pair is checked
+    by one assertion, `((a != b) || (a == null)) && (perm(P(b)) >= ((a == b) ? (2 * write) : write))`, with one text
+    that names both conditions, in place of the strict pair row (which stood after the instances' rows) and of the
+    later instance's plain held row; written as two rows, a program that makes `b` alias `a` failed the pair row on
+    the path where `a` is not null and the counted row on the path where it is, one cause reported twice
+    (`tests/memory/negative/pred_loop_pair_back_edge.c`, whose one `permission` the strict row gave on both paths).
+    S60 (c) verified the same conditions as two assertions. The back edge's leak rows of the two instances count them the same way (`perm(P(x)) <= ((a == b) ? 2 *
+    write : write)` for `x` each of `a` and `b`: two null instances are carried to the next iteration, and a third is
+    a leak); session 2's first run found the plain bound `perm(P(x)) <= write` failing on two empty lists (a false
+    `leak`; S60 (c)'s fixture had left those rows out). Exactly two instances of one nullable user predicate in one
+    loop invariant; three or more, two predicates, a predicate that does not hold for null, a call and a contract keep
+    the strict rows (M8).
 11. **VIR and Viper.** `vir::Type::Kind::Seq` with its element type (`Type::operator==` compares elements);
     `LType::SeqInt`, printed `Seq[Int]`; `Expr` kinds for the operations and for sequence equality (one kind per
     operation, `SeqEmpty`, `SeqOne`, `SeqLen`, `SeqAt`, `SeqCat`, `SeqTake`, `SeqDrop`, `SeqEq`, their operands in
@@ -266,12 +289,61 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     context, unevaluated and constant ones included (R7's "in name lookup"); (v) rejects it inside a template and
     at member scope; (vi) leaves spec-only entities out of EDG's own code generators. The implementer's list
     (kept tokens, the terminator, error recovery, redeclarations, the C23 file-scope change, the IL
-    representation): `cold-read-2.md`, should-fix 3 (a) to (j), binding.
+    representation): `cold-read-2.md`, should-fix 3 (a) to (j), binding. **Two rules added in session 2** (the fork
+    lane's measurement, `internal/pending/m4.5f3/s2/`; settled by the advisor, for the owner's review, before the
+    commits): (vii) a spec-only variable of a class type, or of an array of one, is accepted exactly when its
+    destructor is trivial, whatever its constructors (the series first required a trivial class, which refused every
+    ghost local of item 12's `cerastes::seq<T>`; a construction lies in the variable's own unmarked initialization
+    statement, which no generator emits, while a destructor's call at the scope's end and its cleanup frame would be
+    built outside the spec-only code); (viii) a block-scope spec-only variable whose storage is not automatic
+    (`static`, `thread_local`, `extern`) is an error, whatever its initializer (a dynamic initializer of a `static` one
+    made EDG's C generator read freed memory in its end-of-file IL walk; cerastes refuses every storage class anyway,
+    item 15). Each is its own commit on `cerastes-ghost`, failing on its parent and passing on itself. **Audit F
+    (session 2, `internal/pending/m4.5f3/s2/audits/auditor-report-2.md`) found the series short of (i) and (iv)**, each
+    a fork commit with tests in both modes, proved under `edgy`, with the front end alone (`--no_code_gen`: cerastes
+    does not lower the IL) and through the cerastes front end against the series: (B1) a spec-only declaration must
+    create a new entity: a `using`-declaration, or any declaration that resolves to an entity that exists, is an error
+    (at the tip it marked the REAL entity spec-only); (B2) the name check of (iv) holds for code compiled while
+    spec-only code is scanned: a template instantiated, or a body compiled, from inside spec-only code or a registered
+    attribute's argument is checked as real code (the depth is saved and cleared around it), and the false refusal that
+    counted an instantiated body's statements goes with it (S5); (B3) a spec-only routine named by an attribute of real
+    code (`cleanup`) or selected for real code by overload resolution where no ordinary node names it (a placement
+    `new`'s `operator new`) is an error in the front end proper, not only in EDG's lowering; (S3) a linkage
+    specification without braces is refused, as (i) says. **And three new refusals, fail closed, as (viii) was:** (ix)
+    no tag (a structure, union, class or enumeration) and no enumerator is first declared inside spec-only code in a
+    scope that real code can see (B4: an elaborated-type-specifier in a lemma's parameter, a ghost initializer or a
+    ghost expression declared the tag in the enclosing real scope, where real code then saw it; the same holds in
+    other registered attributes' arguments); (x) no spec-only code inside a `constexpr` or `consteval` function or a
+    lambda's body (a lambda's call operator is implicitly `constexpr`) (B6: constant evaluation executed ghost
+    statements); (xi) no statement expression `({ … })` inside spec-only code proper, the argument of a
+    declaration-argument attribute and the bodies of the functions it defines (S1: it carried a `return`, a `goto` or a
+    `static` local of the real function); in the arguments of other registered attributes cerastes's own readers
+    refuse it, as before, with their own messages. **Hiding by lookup** (B5: a set of spec-only overloads that real
+    code's lookup finds and overload resolution rejects hides a real function silently in SFINAE and a
+    requires-expression): an overload set whose routines are ALL spec-only is refused outside spec-only code exactly as
+    a single spec-only name is (the fork's option P, built after the measurement of `edg-fork-report-4.md` §5); a set
+    that mixes spec-only and real routines (only its failure outcomes, no viable function or an ambiguity, can differ
+    from the erased program) is closed on the cerastes side by item 16 (a lemma stands at file scope, in no namespace,
+    with a name nothing else declares; templates are refused), and the fork's general rule in overload resolution
+    (option Q) goes to M5. **Audit F2** (the re-read, `auditor-report-5.md`) found two more: (xii) a spec-only
+    operator function (literal operators included) is refused: one in a namespace hid the real operators of the
+    enclosing scopes from real code there, which then silently used a built-in or another function (an operator is not
+    looked up where the name check of (iv) stands, so the single-name rule never applied); with no spec-only operator,
+    operator lookup never meets one (real code's; a local class in a lemma's body is Part L's); and B1: a
+    `using`-declaration in spec-only code is refused by what it is, not where it stands, and a redeclaration of an
+    entity that exists by EDG's redeclaration check, with the source-position comparison kept as a second net (the
+    first fix compared positions only, which one macro expansion holding both the real declaration and the ghost
+    `using` made equal). Audit F3 (`auditor-report-6.md`) re-read both: clean; the position net and B3's net for a
+    spec-only `operator new` are now reached by no test (second nets).
 15. **A ghost local** has an integer type or a sequence type, no qualifier or storage class, no array type; it
     lives to the end of its block and, by item 14 (iv), no code can name it. Its initializer and an assigned
     value are annotation expressions with their rows at the statement's line. A ghost statement writes a ghost
     local and nothing else. In a loop a ghost assignment is a write of that loop, like a local's. In Viper: a
-    local and an assignment.
+    local and an assignment. **Owed by Part G (Audit F, session 2), each with a must-fail test:** a ghost declaration
+    carries no attribute; EDG accepts after a label (`L:`, `case`, `default`) and lets a real `goto` or `switch` jump past
+    a ghost local's initializer (a warning only), so the encoder never assumes a ghost local is initialized on a path
+    that skips its declaration (a jump past it, then a `check` of its value: refused or a failure, never verified);
+    `throw` in a ghost expression is refused.
 16. **A lemma** returns `void`, has its body in the verified file, is an ordinary named function with no other
     declaration of its name (no overload, operator, template, member or variadic function), and takes integers,
     pointers and sequences. Its contract is an ordinary function's, with a `decreases` when it calls itself. Its
@@ -282,7 +354,11 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `switch`. **The call** in an ordinary function is `CERASTES_GHOST(f(a_1, …, a_m));` and nothing else (not in
     a contract, an invariant or a `check`): each argument an annotation expression of the parameter's type, a
     pointer argument a pointer variable (0069 item 4's rule). A loop that holds a lemma call whose contract holds
-    an instance is a predicate loop (0070 item 11).
+    an instance is a predicate loop (0070 item 11). **Owed by Part L (Audit F, session 2), each with a must-fail test:** a lemma stands at
+    file scope, in no namespace (B5), with a name nothing else declares; refused, though EDG accepts them in spec-only
+    code: `= delete`, `static`, `inline`, `constexpr`, `consteval`, `_Noreturn`/`[[noreturn]]`, a trailing return type,
+    `noexcept`, default arguments, a variadic or function-try-block form, a ghost `main`, and arrays, references,
+    `volatile` and `auto` in its parameters or locals; a call of a `_Noreturn` function in ghost code.
 17. **A getter application in a `check` and in ghost code** (lifts `m8.md`'s entry): it may stand in a `check`,
     a ghost initializer or assignment, a lemma's body and a lemma call's argument, over an instance held at that
     point, with the held row at the statement's line.
@@ -297,7 +373,14 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `ensures` is proved from its body and the leak rows hold at its end. The back end also sweeps the IL: every
     spec-only routine and variable (found by its declared entity, its declaration statement being unmarked) and every
     marked expression statement is one its readers accepted, else `ghost`; Part E's interim refusal keys on the
-    same.
+    same. **Item 18 (i) restated (Audit F, session 2):** naming is one channel by which ghost code could
+    change what real code means; the others found at the series' first tip are closed as follows: marking a real
+    entity (14 (B1)), declaring a type real code sees (14 (ix)), hiding a real function by lookup (14, B5, and item 16's
+    file-scope rule), executing in constant evaluation (14 (x)), and code compiled from inside ghost code (14 (B2)). **The
+    back end's sweep goes both ways** (Parts E and G): besides every spec-only entity and statement being one its
+    readers accepted, any reference in the IL to a spec-only routine or variable (an expression node, a new/delete
+    routine, an attribute's argument) from a statement that is not marked and not inside a spec-only routine is refused
+    (`ghost`), and so is ghost code inside a `constexpr` or `consteval` function, whatever EDG accepts.
 
 **The lint, the map row**
 
@@ -308,7 +391,23 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     quantifier in `sq_in` and its empty `decreases` lines included), and the eight `sq_` names are declared only
     by it. `sq_*` is a prelude family; `pf_`, `pg_` and `hva_` rules take `Seq[Int]`; a lemma's
     method and call, a ghost local and its assignment are an ordinary method's, call's, local's and assignment's.
-    Every new rule is positive identification with its mutation battery; no lint change ends a session unread.
+    Every new rule is positive identification with its mutation battery; no lint change ends a session unread. **Part B's
+    rules (session 2; Audits AL-style reads B2 and B3):** a `Seq[Int]` getter has exactly one `ensures`, `sq_in(result,
+    lo, hi)`; its value is identified by its parts (a guarded unit over the predicate's leaves, as `sq_one`'s argument,
+    either argument of `sq_cat`, the first of `sq_take`, `sq_drop` and `sq_at`, an argument of `c_div`, `c_rem`,
+    `c_udiv`, `c_urem` (the last also for an integer getter: the encoder's printer writes it there, which the base lint
+    refused), integer arithmetic that reads a leaf, a condition of `bool` leaves, `!`, `&&`, `||` and comparisons); the
+    guard default of a sequence application is `sq_empty()`; fact (i) of a sequence application is `sq_in(<ghost>, lo,
+    hi)`; the measure `sq_len(G ? pg(a) : sq_empty())` stands alone; a value clause compares `sq_len(g(link))` with a
+    non-negative integer constant or a getter on the link with another or `sq_empty()`, at its three sites; item 10's
+    one assertion with both conjuncts pinned, for exactly two instances of one nullable user predicate, its counted
+    leak rows, and the plain held row of the later instance refused there; the `forperm` exemption chain of the leak
+    rows for three to eight instances, left-nested (the encoder's first loops with three instances of one predicate,
+    which the base lint refused); the `__wf` framing rows one per occurrence of an application, as before, but the
+    guard copy of a `pure` application's `sq_in(X, lo, hi) ? pf(X) : d`, identified positively. Open, pinned in
+    `internal/notes/s9.md` (fail closed or harmless, neither met by a test): the guard-copy exception refuses the
+    encoder's output for a `pure` function of two sequence arguments; a condition that compares constants only is
+    admitted in a getter's value.
 20. **The measure's instance at a recursive call** (question 570; `internal/notes/m4.5f.md`, "An unmapped Silicon
     error"). The `decreases` line of a method with an instance measure gains a second row for Silicon's permission
     failure on the measured instance (P91 (c): the id `predicateinstance.no.access`, the reason
@@ -338,7 +437,7 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
 | P91 (b) the native check (gcc 16, clang 21, C23 and C++20, `-Wall -Wextra -Wpedantic -Werror -U__CERASTES__`) | correct code silent 12 of 12, and compiles, links and runs at `-O0` and `-O2` 16 of 16; refused natively in all four: `_len` of an integer, `==` and `?:` of two element types, `a + b`, `a[0]`, `*a`, a sequence to an integer, a pointer to a sequence, `_at` of a non-sequence; accepted natively (the operands through `...`): `_concat` of two element types or with an integer, a sequence as an index or a count, a pointer as `_drop`'s count, a pointer or a sequence as an `_of` element, `cerastes_seq(int *)`, a call of a sequence | as written; `_concat`'s cast type becomes `__typeof__(1 ? (a) : (b))`, which makes a mismatched `_concat` refused natively with the IL unchanged; the other operands cannot be refused natively without an extra IL node: the reader refuses them (item 2) | 2 |
 | P91 (c) the unmapped error at an instance measure | `P3_both_swapped.c` (exit 3, both modes): `predicateinstance.no.access` with the reason `insufficient.permission` ("Accessing predicate instance might fail") at the method's `decreases PL_tree__0(p_t__0)` line, beside the mapped `termination` at the call; **the loop half was not reproduced**: four loops with an instance measure made to fail the same way each give one mapped error (termination or leak) and no unmapped one (Silicon reads a loop's measure at its head with the invariant held) | method: item 20; loop: outside the table, question Q-s1-1 (handoff §8, open for the owner) | 20 |
 | P91 (a2) the `typeof` copies (edg-backend, after the advisor's question; `internal/pending/m4.5f3/s1/reports/edg-backend-report-4.md`; a temporary build with the four routines on the specification list, reverted) | `spec_call_in_code` at the operand's own position whenever a `pure` function, a getter or `cerastes_old_value(getter(p))` is the operand of `_take`, `_drop`, `_concat` (either side) or `_at` (its sequence), in a `requires`, an `ensures`, a `check`, an invariant, a `pure` body and a `pure` contract, both modes, nested forms included; clean for `_len`, an `_of` element, an index or a count, `==`, `!=`, `?:`; a fixed cast type `(cerastes_seq(int))` is clean, so the cause is the `typeof` copy, whose call has exactly the operand's position (`_concat`'s and `_at`'s copies have the header's position at their root and constants, the operand's at the operand) | item 2 gains its excusal rule (by shape and position, as 0069 item 11), built with A2 | 2 |
-| FP how the fork parses `G`, and where spec-only lives (edg-fork, session 1: 47 minutes of the 5-hour box; `internal/pending/m4.5f3/s1/reports/edg-fork-report-1.md`, prototype on the fork branch `cerastes-ghost-fp`) | **approach 1** (the argument's tokens kept in an `a_token_cache` with a `;` and an end of source appended, queued on the scope's existing `injections` queue where the attribute stands alone, and scanned once by the ordinary `declaration()`/`statement()`) shows the three results in C23 and C++20, with a stock test attribute (`edg::r_ghost`, signature `(D)`) and with `cerastes::ghost`: a lemma definition with its own contract attributes at file scope and a ghost local in a block parse; `il_display` shows them at their tokens' own positions, marked; `sizeof` of a ghost name in code is an error ("is spec-only: its name can only be used in spec-only code"); approach 2 not built; **the mark is a copy of the registered attribute on the routine, the variable or the expression statement** (a ghost local's `stmk_decl` statement is unmarked: a reader tests the declared entity); `il_def.h` and `il_display.c` unchanged; (i) about 30 refused shapes, (ii) placement, (iv) names in every context run (overload resolution included), (v), and (vi) for the C generator built; `cp_gen_be` and IL lowering not yet; the fork's 408 `changes` cases and 7,050 of cerastes's 7,054 walker listings identical (4 differ only by the include path compiled into each binary); 26,000 token mutations, no hang, no crash from the prototype | item 14 by approach 1, no IL layout change; session 2 builds the clean series on `cerastes-ghost` | 14 |
+| FP how the fork parses `G`, and where spec-only lives (edg-fork, session 1: 47 minutes of the 5-hour box; `internal/pending/m4.5f3/s1/reports/edg-fork-report-1.md`, prototype on the fork branch `cerastes-ghost-fp`) | **approach 1** (the argument's tokens kept in an `a_token_cache` with a `;` and an end of source appended, queued on the scope's existing `injections` queue where the attribute stands alone, and scanned once by the ordinary `declaration()`/`statement()`) shows the three results in C23 and C++20, with a stock test attribute (`edg::r_ghost`, signature `(D)`) and with `cerastes::ghost`: a lemma definition with its own contract attributes at file scope and a ghost local in a block parse; `il_display` shows them at their tokens' own positions, marked; `sizeof` of a ghost name in code is an error ("is spec-only: its name can only be used in spec-only code"); approach 2 not built; **the mark is a copy of the registered attribute on the routine, the variable or the expression statement** (a ghost local's `stmk_decl` statement is unmarked: a reader tests the declared entity); `il_def.h` and `il_display.c` unchanged; (i) about 30 refused shapes, (ii) placement, (iv) names in every context run (overload resolution included), (v), and (vi) for the C generator built; `cp_gen_be` and IL lowering not yet; the fork's 408 `changes` cases and 7,050 of cerastes's 7,054 walker listings identical (4 differ only by the include path compiled into each binary); 26,000 token mutations, no hang, no crash from the prototype. **Session 2** (`internal/pending/m4.5f3/s2/reports/edg-fork-report-1.md`): at the series' tip `142bd33bd4` the class refusal (`ec_spec_only_class_type`, a trivial class required) fires on every ghost local of a model of item 12's class (declared-only constructors, no destructor), and a lemma parameter of it is accepted; with the class refusal relaxed to a trivial destructor, neither generator emits a ghost declaration, initialization or call (block, file and namespace scope); a block-scope `static` or `thread_local` ghost local with a dynamic initializer crashes the C generator (freed memory in `prune_needed_flag_il_walk`) | item 14 by approach 1, no IL layout change; the clean series built on `cerastes-ghost` (session 1, ahead of the plan); session 2 adds item 14 (vii) and (viii) as two commits | 14 |
 | S60 (a) the total prelude and the element range (`internal/pending/m4.5f3/s1/reports/il-analyst-s60-report-1.md`; Silicon pin `6b540aa4`, cerastes's command line, load 2 to 5) | the prelude, the getter `node_values`, `seq_reverse`, `seq_sum` and `seq_of_range(a, n)` with `sq_in` as each sequence parameter's implied `requires` and each result's implied `ensures` verify (3.0 s); `reverse.c`'s loop in its real shape (`unfold stack(s)`, two instances, item 10's rows, no lemma) verifies in 6.9 to 7.1 s with the instance measure and 4.7 to 5.1 s with `sq_len(node_values(n))`; the `__wf` method of `r == seq_sum(node_values(n))` and `stack_values(s) == seq_reverse(<entry value>)` with `Seq[Int]` ghosts and fact (i) verifies (3.1 s); each of ten twins fails once at its line (a getter claiming non-negative elements, a function without its implied `requires`, an element off by one, the invariant's operands swapped, no value invariant, fact (i) left out for the application and for the entry value, a row the facts do not imply, `sq_at(s, -1) == 1`). **`sq_in` written over an index** (`forall i :: { s[i] } …`) made the loop's termination check run past 300 s (a matching loop among Silicon's `Seq_append_index1`, `Seq_contains_trigger` and the quantifier); **written over membership** (`forall x: Int :: { x in s } (x in s) ==> (lo <= x && x <= hi)`, equivalent under Silicon's sequence axioms) it gives the times above. Fact (i)'s argument (0062 item 8) holds for a sequence-valued application with one phrase changed: the element range is proved by Silicon's own check of the function's implied `ensures sq_in(result, lo, hi)` (a getter's from its predicate's cell facts) rather than by the `__wf` rows | all verify within 8 s: items 4, 5 and 11 as written, the prelude's `sq_in` over membership (its fixed text: `the code block of item 11 (S60's `prelude.vpr`)`, below in item 11); the fallback row ("`sq_in` only on results") not needed | 4, 5, 11 |
 | S60 (e) `Seq[Int]` ghosts and entry values | an `hva_` ghost function of type `Seq[Int]` in a `__wf` method, `old(<sequence getter>)` in a loop invariant (the instance unfolded in the loop and held) and `old[lh_0](<sequence getter>)` at a loop label verify (3.3 s); the twin `old[lh_0](…) == sq_empty()` fails once at the invariant's entry | accepted: items 8 and 11 | 8, 11 |
 | S60 (c) item 10 on `reverse.c`'s shape | the user's `fold nodes(m)` with `m` null, the pair row `(n != m) \|\| (n == null)` and the counted row `perm(P_nodes(m)) >= ((n == m) ? 2 * write : write)` at the entry and the back edge, no fold inserted, an `ensures` naming `stack` and not `nodes`, the end leak rows: verifies (5.5 s, load 7 to 8); twins fail once each at their row: `assert false` after the entry rows and after the back-edge rows (the rows are not vacuous), `m := n` with `n` not null at the pair row, one instance held where two are named (`n == m == null`) at the counted row | item 10 as written | 10 |

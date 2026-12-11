@@ -1,0 +1,23 @@
+78	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values`
+79	postcondition.violated	postcondition	corp/a8_l4_drop_nested_nobound.c	12	3	the sequence `node_values` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values`
+80	termination.failed	termination	corp/a8_l4_drop_nested_nobound.c	12	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	corp/a8_l4_drop_nested_nobound.c	12	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	corp/a8_l4_drop_nested_nobound.c:10:this is the measure
+88	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2`
+89	postcondition.violated	postcondition	corp/a8_l4_drop_nested_nobound.c	25	3	the sequence `tail2` returns may hold a value outside the range of `int`
+89	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2`
+102	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+103	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+104	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+105	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+106	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+107	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	8	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+110	assert.failed	null-dereference	corp/a8_l4_drop_nested_nobound.c	12	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+111	assert.failed	null-dereference	corp/a8_l4_drop_nested_nobound.c	12	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+121	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2 (well-formedness)`
+122	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2 (well-formedness)`
+123	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2 (well-formedness)`
+124	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2 (well-formedness)`
+125	not.wellformed	internal	corp/a8_l4_drop_nested_nobound.c	22	33	internal check: well-formedness of the contract of `tail2 (well-formedness)`
+128	assert.failed	null-dereference	corp/a8_l4_drop_nested_nobound.c	25	106	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+129	assert.failed	out-of-bounds	corp/a8_l4_drop_nested_nobound.c	25	10	in `cerastes_seq_drop(node_values(n->next), ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)

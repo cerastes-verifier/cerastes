@@ -1,0 +1,30 @@
+38	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+39	postcondition.violated	postcondition	w/w1c_int_only_held.c	17	3	`nodes_count` may return a value that its postcondition does not allow	w/w1c_int_only_held.c:14:this is the postcondition
+39	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count`
+40	termination.failed	termination	w/w1c_int_only_held.c	17	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	w/w1c_int_only_held.c	17	67	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w1c_int_only_held.c:15:this is the measure
+44	termination.failed	termination	w/w1c_int_only_held.c	17	104	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	w/w1c_int_only_held.c:15:this is the measure
+49	not.wellformed	internal	w/w1c_int_only_held.c	25	6	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	w/w1c_int_only_held.c	25	6	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	w/w1c_int_only_held.c	26	5	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	w/w1c_int_only_held.c	27	5	internal check: well-formedness of the contract of `f`
+52	postcondition.violated	internal	w/w1c_int_only_held.c	27	5	internal check: Silicon's own check of the postcondition of `f`
+59	assert.failed	lifetime	w/w1c_int_only_held.c	29	9	uses `p` after the object it points to may have ended
+60	assert.failed	permission	w/w1c_int_only_held.c	31	1	promises `nodes(p)` on return, but this function does not hold it	w/w1c_int_only_held.c:27:this is the postcondition
+61	assert.failed	permission	w/w1c_int_only_held.c	31	1	promises `nodes(p)` on return, but this function does not hold the whole liveness cell of its allocation	w/w1c_int_only_held.c:27:this is the postcondition
+63	assert.failed	leak	w/w1c_int_only_held.c	31	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+64	assert.failed	leak	w/w1c_int_only_held.c	31	1	`f` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+65	assert.failed	leak	w/w1c_int_only_held.c	31	1	`f` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+75	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+76	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+77	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+78	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+79	not.wellformed	internal	w/w1c_int_only_held.c	12	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+82	assert.failed	null-dereference	w/w1c_int_only_held.c	17	67	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+83	assert.failed	null-dereference	w/w1c_int_only_held.c	17	104	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+84	assert.failed	overflow	w/w1c_int_only_held.c	17	91	signed `int` addition may overflow
+94	not.wellformed	internal	w/w1c_int_only_held.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+95	not.wellformed	internal	w/w1c_int_only_held.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+96	not.wellformed	internal	w/w1c_int_only_held.c	25	6	internal check: well-formedness of the contract of `f (well-formedness)`
+99	assert.failed	permission	w/w1c_int_only_held.c	26	66	the contract of `f` calls `nodes_count(p)` without holding `nodes(p)`
+100	assert.failed	permission	w/w1c_int_only_held.c	26	89	the contract of `f` calls `nodes_count(p)` without holding `nodes(p)`

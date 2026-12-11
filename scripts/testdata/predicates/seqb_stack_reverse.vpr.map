@@ -1,0 +1,148 @@
+83	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values`
+84	postcondition.violated	postcondition	tests/memory/pred_seq_stack_reverse.c	25	3	the sequence `node_values` returns may hold a value outside the range of `int`
+84	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values`
+85	termination.failed	termination	tests/memory/pred_seq_stack_reverse.c	25	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+88	termination.failed	termination	tests/memory/pred_seq_stack_reverse.c	25	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_seq_stack_reverse.c:23:this is the measure
+93	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values`
+94	postcondition.violated	postcondition	tests/memory/pred_seq_stack_reverse.c	41	3	the sequence `stack_values` returns may hold a value outside the range of `int`
+94	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values`
+102	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	44	33	internal check: well-formedness of the contract of `seq_reverse`
+103	postcondition.violated	postcondition	tests/memory/pred_seq_stack_reverse.c	47	35	the sequence `seq_reverse` returns may hold a value outside the range of `int`
+103	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	44	33	internal check: well-formedness of the contract of `seq_reverse`
+104	termination.failed	termination	tests/memory/pred_seq_stack_reverse.c	47	35	the measure of `seq_reverse` may not decrease at a recursive call, or may not be bounded below by zero
+107	termination.failed	termination	tests/memory/pred_seq_stack_reverse.c	47	72	the measure of `seq_reverse` may not decrease at this call, or may not be bounded below by zero	tests/memory/pred_seq_stack_reverse.c:45:this is the measure
+112	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	50	6	internal check: well-formedness of the contract of `stack_reverse`
+113	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	51	5	internal check: well-formedness of the contract of `stack_reverse`
+114	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	52	5	internal check: well-formedness of the contract of `stack_reverse`
+114	postcondition.violated	internal	tests/memory/pred_seq_stack_reverse.c	52	5	internal check: Silicon's own check of the postcondition of `stack_reverse`
+126	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	54	28	unfolds `stack(s)`, which this function does not hold
+127	unfold.failed	internal	tests/memory/pred_seq_stack_reverse.c	54	28	internal check: Viper's own unfold of `stack(s)`
+128	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	55	21	dereferences `s`, which may be null
+129	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	55	21	reads `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+130	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	55	21	`s->head` may be read here before it is given a value
+132	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	55	21	uses `s->head` after the object it points to may have ended
+135	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+136	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+137	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+138	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	the liveness cell of a block is at slot -2
+139	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	the lengths of a block
+140	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+141	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs `m->next` to have a value; it may not have one here
+142	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	the range of the value under its flag
+143	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+144	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs `m->value` to have a value; it may not have one here
+145	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	the range of the value under its flag
+146	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)` without holding `nodes(m->next)`
+147	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	57	26	folds `nodes(m)`, which needs `nodes(m->next)`, but this function does not hold the whole liveness cell of its allocation
+148	fold.failed	internal	tests/memory/pred_seq_stack_reverse.c	57	26	internal check: Viper's own fold of `nodes(m)`
+149	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+150	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+151	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	39	this loop's invariant needs `nodes(n)` and `nodes(m)`, held once each (twice when both are for the same empty object), which the function does not hold when the loop begins
+152	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	39	this loop's invariant needs `nodes(m)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+153	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	141	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+154	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	158	this loop invariant calls `node_values(m)` without holding `nodes(m)`
+155	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	59	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+157	invariant.not.established	internal	tests/memory/pred_seq_stack_reverse.c	60	3	internal check: the loop keeps `n` well-formed
+157	invariant.not.preserved	internal	tests/memory/pred_seq_stack_reverse.c	60	3	internal check: the loop keeps `n` well-formed
+158	invariant.not.established	internal	tests/memory/pred_seq_stack_reverse.c	60	3	internal check: the loop keeps `m` well-formed
+158	invariant.not.preserved	internal	tests/memory/pred_seq_stack_reverse.c	60	3	internal check: the loop keeps `m` well-formed
+159	invariant.not.established	internal	tests/memory/pred_seq_stack_reverse.c	58	27	internal check: the unit of `nodes(n)` in this loop invariant
+159	invariant.not.preserved	internal	tests/memory/pred_seq_stack_reverse.c	58	27	internal check: the unit of `nodes(n)` in this loop invariant
+160	invariant.not.established	internal	tests/memory/pred_seq_stack_reverse.c	58	39	internal check: the unit of `nodes(m)` in this loop invariant
+160	invariant.not.preserved	internal	tests/memory/pred_seq_stack_reverse.c	58	39	internal check: the unit of `nodes(m)` in this loop invariant
+161	invariant.not.established	precondition	tests/memory/pred_seq_stack_reverse.c	58	57	this loop invariant: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`
+161	invariant.not.preserved	precondition	tests/memory/pred_seq_stack_reverse.c	58	57	this loop invariant: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`
+162	invariant.not.established	precondition	tests/memory/pred_seq_stack_reverse.c	58	129	this loop invariant: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`
+162	invariant.not.preserved	precondition	tests/memory/pred_seq_stack_reverse.c	58	129	this loop invariant: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`
+163	invariant.not.established	invariant-entry	tests/memory/pred_seq_stack_reverse.c	58	3	this loop invariant may not hold on entry
+163	invariant.not.preserved	invariant-preserved	tests/memory/pred_seq_stack_reverse.c	58	3	this loop invariant may not be preserved by an iteration
+164	termination.failed	termination	tests/memory/pred_seq_stack_reverse.c	59	3	the measure of this loop may not decrease, or may not be bounded below by zero
+166	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	60	10	uses `n` after the object it points to may have ended
+170	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	61	30	unfolds `nodes(n)`, which this function does not hold
+171	unfold.failed	internal	tests/memory/pred_seq_stack_reverse.c	61	30	internal check: Viper's own unfold of `nodes(n)`
+172	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	62	26	dereferences `n`, which may be null
+173	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	62	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+174	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	62	26	`n->next` may be read here before it is given a value
+176	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	62	26	uses `n->next` after the object it points to may have ended
+178	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	63	13	dereferences `n`, which may be null
+179	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	63	15	uses `m` after the object it points to may have ended
+181	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	63	13	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+184	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	64	9	uses `n` after the object it points to may have ended
+186	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	65	9	uses `next` after the object it points to may have ended
+188	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+189	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+190	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+191	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	the liveness cell of a block is at slot -2
+192	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	the lengths of a block
+193	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+194	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs `m->next` to have a value; it may not have one here
+195	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	the range of the value under its flag
+196	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs to own the whole allocation `m` points to, without owning it
+197	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs `m->value` to have a value; it may not have one here
+198	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	the range of the value under its flag
+199	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)` without holding `nodes(m->next)`
+200	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	66	28	folds `nodes(m)`, which needs `nodes(m->next)`, but this function does not hold the whole liveness cell of its allocation
+201	fold.failed	internal	tests/memory/pred_seq_stack_reverse.c	66	28	internal check: Viper's own fold of `nodes(m)`
+202	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	67	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	tests/memory/pred_seq_stack_reverse.c:58:this is the loop invariant
+203	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	67	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_seq_stack_reverse.c:58:this is the loop invariant
+204	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	67	3	this loop's invariant needs `nodes(n)` and `nodes(m)`, held once each (twice when both are for the same empty object), which the function does not hold when an iteration ends	tests/memory/pred_seq_stack_reverse.c:58:this is the loop invariant
+205	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	67	3	this loop's invariant needs `nodes(m)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/pred_seq_stack_reverse.c:58:this is the loop invariant
+206	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	141	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+207	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	58	158	this loop invariant calls `node_values(m)` without holding `nodes(m)`
+208	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	59	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+209	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	67	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+210	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	67	3	an iteration of this loop may end while it still holds more `nodes` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+211	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	67	3	an iteration of this loop may end while it still holds more `nodes` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)
+212	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	67	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+213	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	67	3	an iteration of this loop may end while it still holds a `stack`, which owns an allocation that the loop does not carry to the next iteration
+216	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	68	28	unfolds `nodes(n)`, which this function does not hold
+217	unfold.failed	internal	tests/memory/pred_seq_stack_reverse.c	68	28	internal check: Viper's own unfold of `nodes(n)`
+218	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	69	11	dereferences `s`, which may be null
+219	assert.failed	lifetime	tests/memory/pred_seq_stack_reverse.c	69	13	uses `m` after the object it points to may have ended
+221	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	69	11	writes `s->head` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+224	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+225	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+226	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+227	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+228	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	70	26	the liveness cell of a block is at slot -2
+229	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	70	26	the lengths of a block
+230	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs to own the whole allocation `s` points to, without owning it
+231	assert.failed	uninitialized	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs `s->head` to have a value; it may not have one here
+232	assert.failed	internal	tests/memory/pred_seq_stack_reverse.c	70	26	the range of the value under its flag
+233	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)` without holding `nodes(s->head)`
+234	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	70	26	folds `stack(s)`, which needs `nodes(s->head)`, but this function does not hold the whole liveness cell of its allocation
+235	fold.failed	internal	tests/memory/pred_seq_stack_reverse.c	70	26	internal check: Viper's own fold of `stack(s)`
+236	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	71	1	promises `stack(s)` on return, but this function does not hold it	tests/memory/pred_seq_stack_reverse.c:52:this is the postcondition
+237	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	71	1	promises `stack(s)` on return, but the pointer may be null	tests/memory/pred_seq_stack_reverse.c:52:this is the postcondition
+238	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	71	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/pred_seq_stack_reverse.c:52:this is the postcondition
+239	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	71	1	the `ensures` of `stack_reverse` calls `stack_values(s)` without holding `stack(s)`	tests/memory/pred_seq_stack_reverse.c:52:this is the postcondition
+240	assert.failed	postcondition	tests/memory/pred_seq_stack_reverse.c	71	1	the postcondition of `stack_reverse` may not hold	tests/memory/pred_seq_stack_reverse.c:52:this is the postcondition
+242	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	71	1	`stack_reverse` may return while it still owns an allocation that its `ensures` does not hand back
+243	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	71	1	`stack_reverse` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+244	assert.failed	leak	tests/memory/pred_seq_stack_reverse.c	71	1	`stack_reverse` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+254	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+255	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+256	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+257	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+258	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+259	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+262	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	25	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+263	assert.failed	null-dereference	tests/memory/pred_seq_stack_reverse.c	25	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+273	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+274	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+275	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+276	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+277	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	38	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+290	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	44	33	internal check: well-formedness of the contract of `seq_reverse (well-formedness)`
+291	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	44	33	internal check: well-formedness of the contract of `seq_reverse (well-formedness)`
+292	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	44	33	internal check: well-formedness of the contract of `seq_reverse (well-formedness)`
+295	assert.failed	out-of-bounds	tests/memory/pred_seq_stack_reverse.c	47	41	in `cerastes_seq_drop(..., ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+296	assert.failed	precondition	tests/memory/pred_seq_stack_reverse.c	47	72	the body of `seq_reverse`: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`
+297	assert.failed	out-of-bounds	tests/memory/pred_seq_stack_reverse.c	47	41	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+309	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	50	6	internal check: well-formedness of the contract of `stack_reverse (well-formedness)`
+310	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	50	6	internal check: well-formedness of the contract of `stack_reverse (well-formedness)`
+311	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	50	6	internal check: well-formedness of the contract of `stack_reverse (well-formedness)`
+312	not.wellformed	internal	tests/memory/pred_seq_stack_reverse.c	50	6	internal check: well-formedness of the contract of `stack_reverse (well-formedness)`
+315	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	52	46	the contract of `stack_reverse` calls `stack_values(s)` without holding `stack(s)`
+316	assert.failed	permission	tests/memory/pred_seq_stack_reverse.c	52	96	the contract of `stack_reverse` calls `stack_values(s)` without holding `stack(s)`
+317	assert.failed	precondition	tests/memory/pred_seq_stack_reverse.c	52	64	the contract of `stack_reverse`: the sequence passed to `seq_reverse` as `s` may hold a value outside the range of `int`	tests/memory/pred_seq_stack_reverse.c:44:this is the parameter of `seq_reverse`

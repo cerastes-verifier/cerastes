@@ -1,0 +1,160 @@
+83	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values`
+84	postcondition.violated	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	25	3	the sequence `node_values` returns may hold a value outside the range of `int`
+84	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values`
+85	termination.failed	termination	tests/memory/negative/pred_seq_entry_sum_wrong.c	25	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+88	termination.failed	termination	tests/memory/negative/pred_seq_entry_sum_wrong.c	25	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	tests/memory/negative/pred_seq_entry_sum_wrong.c:23:this is the measure
+93	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values`
+94	postcondition.violated	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	62	3	the sequence `stack_values` returns may hold a value outside the range of `int`
+94	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values`
+102	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum`
+103	postcondition.violated	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	70	`seq_sum` may return a value that its postcondition does not allow	tests/memory/negative/pred_seq_entry_sum_wrong.c:66:this is the postcondition
+103	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum`
+104	termination.failed	termination	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	70	the measure of `seq_sum` may not decrease at a recursive call, or may not be bounded below by zero
+107	termination.failed	termination	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	107	the measure of `seq_sum` may not decrease at this call, or may not be bounded below by zero	tests/memory/negative/pred_seq_entry_sum_wrong.c:67:this is the measure
+112	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	33	14	internal check: well-formedness of the contract of `nodes_nil`
+112	postcondition.violated	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	33	14	internal check: Silicon's own check of the postcondition of `nodes_nil`
+113	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	34	5	internal check: well-formedness of the contract of `nodes_nil`
+113	postcondition.violated	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	34	5	internal check: Silicon's own check of the postcondition of `nodes_nil`
+116	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+117	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+118	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+119	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	the liveness cell of a block is at slot -2
+120	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	the lengths of a block
+121	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+122	assert.failed	uninitialized	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs `NULL->next` to have a value; it may not have one here
+123	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	the range of the value under its flag
+124	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs to own the whole allocation `NULL` points to, without owning it
+125	assert.failed	uninitialized	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs `NULL->value` to have a value; it may not have one here
+126	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	the range of the value under its flag
+127	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)` without holding `nodes(NULL->next)`
+128	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)`, which needs `nodes(NULL->next)`, but this function does not hold the whole liveness cell of its allocation
+129	assert.failed	fold	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	folds `nodes(NULL)` while `cerastes_seq_len(node_values(NULL->next)) < 2147483647` may not hold	tests/memory/negative/pred_seq_entry_sum_wrong.c:30:this is a value clause of `nodes`
+130	fold.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	36	29	internal check: Viper's own fold of `nodes(NULL)`
+132	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	returns a pointer, which may point outside the structures this function holds
+133	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/negative/pred_seq_entry_sum_wrong.c:34:this is the postcondition
+134	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_seq_entry_sum_wrong.c:34:this is the postcondition
+135	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	internal check: the pointer a function returns is well-formed
+136	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	the `ensures` of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`	tests/memory/negative/pred_seq_entry_sum_wrong.c:34:this is the postcondition
+137	assert.failed	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	37	3	the postcondition of `nodes_nil` may not hold	tests/memory/negative/pred_seq_entry_sum_wrong.c:34:this is the postcondition
+139	assert.failed	missing-return	tests/memory/negative/pred_seq_entry_sum_wrong.c	38	1	control may reach the end of `nodes_nil` without returning a value
+141	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	38	1	`nodes_nil` may return while it still owns an allocation that its `ensures` does not hand back
+142	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	38	1	`nodes_nil` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+143	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	38	1	`nodes_nil` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+144	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	38	1	`nodes_nil` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+149	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons`
+150	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons`
+151	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	41	5	internal check: well-formedness of the contract of `nodes_cons`
+152	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons`
+152	postcondition.violated	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: Silicon's own check of the postcondition of `nodes_cons`
+153	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	42	5	internal check: well-formedness of the contract of `nodes_cons`
+153	postcondition.violated	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	42	5	internal check: Silicon's own check of the postcondition of `nodes_cons`
+164	call.precondition	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	44	41	internal check: Silicon's own check of the precondition of `malloc`
+165	assert.failed	lifetime	tests/memory/negative/pred_seq_entry_sum_wrong.c	44	41	uses the pointer after the object it points to may have ended
+167	assert.failed	lifetime	tests/memory/negative/pred_seq_entry_sum_wrong.c	45	7	uses `n` after the object it points to may have ended
+169	call.precondition	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	46	10	internal check: Silicon's own check of the precondition of `abort`
+171	assert.failed	null-dereference	tests/memory/negative/pred_seq_entry_sum_wrong.c	48	11	dereferences `n`, which may be null
+172	assert.failed	lifetime	tests/memory/negative/pred_seq_entry_sum_wrong.c	48	13	uses `rest` after the object it points to may have ended
+174	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	48	11	writes `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+177	assert.failed	null-dereference	tests/memory/negative/pred_seq_entry_sum_wrong.c	49	12	dereferences `n`, which may be null
+179	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	49	12	writes `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+182	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+183	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+184	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+185	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	the liveness cell of a block is at slot -2
+186	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	the lengths of a block
+187	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+188	assert.failed	uninitialized	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+189	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	the range of the value under its flag
+190	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+191	assert.failed	uninitialized	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+192	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	the range of the value under its flag
+193	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)` without holding `nodes(n->next)`
+194	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+195	assert.failed	fold	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	folds `nodes(n)` while `cerastes_seq_len(node_values(n->next)) < 2147483647` may not hold	tests/memory/negative/pred_seq_entry_sum_wrong.c:30:this is a value clause of `nodes`
+196	fold.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	50	26	internal check: Viper's own fold of `nodes(n)`
+197	assert.failed	lifetime	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	10	uses `n` after the object it points to may have ended
+199	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	returns `n`, which may point outside the structures this function holds
+200	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	promises `nodes(r)` on return, but this function does not hold it	tests/memory/negative/pred_seq_entry_sum_wrong.c:42:this is the postcondition
+201	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	promises `nodes(r)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_seq_entry_sum_wrong.c:42:this is the postcondition
+202	assert.failed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	internal check: the pointer a function returns is well-formed
+203	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	the `ensures` of `nodes_cons` calls `node_values(...)` without holding `nodes(r)`	tests/memory/negative/pred_seq_entry_sum_wrong.c:42:this is the postcondition
+204	assert.failed	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	51	3	the postcondition of `nodes_cons` may not hold	tests/memory/negative/pred_seq_entry_sum_wrong.c:42:this is the postcondition
+206	assert.failed	missing-return	tests/memory/negative/pred_seq_entry_sum_wrong.c	52	1	control may reach the end of `nodes_cons` without returning a value
+208	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	52	1	`nodes_cons` may return while it still owns an allocation that its `ensures` does not hand back
+209	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	52	1	`nodes_cons` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+210	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	52	1	`nodes_cons` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+211	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	52	1	`nodes_cons` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+216	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong`
+217	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	73	5	internal check: well-formedness of the contract of `stack_sum_wrong`
+218	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	5	internal check: well-formedness of the contract of `stack_sum_wrong`
+218	postcondition.violated	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	5	internal check: Silicon's own check of the postcondition of `stack_sum_wrong`
+223	assert.failed	lifetime	tests/memory/negative/pred_seq_entry_sum_wrong.c	76	9	uses `s` after the object it points to may have ended
+224	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	promises `stack(s)` on return, but this function does not hold it	tests/memory/negative/pred_seq_entry_sum_wrong.c:74:this is the postcondition
+225	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	promises `stack(s)` on return, but the pointer may be null	tests/memory/negative/pred_seq_entry_sum_wrong.c:74:this is the postcondition
+226	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	promises `stack(s)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/negative/pred_seq_entry_sum_wrong.c:74:this is the postcondition
+227	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	the `ensures` of `stack_sum_wrong` calls `stack_values(s)` without holding `stack(s)`	tests/memory/negative/pred_seq_entry_sum_wrong.c:74:this is the postcondition
+228	assert.failed	postcondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	the postcondition of `stack_sum_wrong` may not hold	tests/memory/negative/pred_seq_entry_sum_wrong.c:74:this is the postcondition
+230	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	`stack_sum_wrong` may return while it still owns an allocation that its `ensures` does not hand back
+231	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	`stack_sum_wrong` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+232	assert.failed	leak	tests/memory/negative/pred_seq_entry_sum_wrong.c	77	1	`stack_sum_wrong` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+238	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+238	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+239	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+239	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+245	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: well-formedness of the contract of `abort`
+245	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	27	18	internal check: Silicon's own check of the postcondition of `abort`
+255	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+256	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+257	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+258	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+259	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+260	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+261	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	21	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+264	assert.failed	null-dereference	tests/memory/negative/pred_seq_entry_sum_wrong.c	25	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+265	assert.failed	null-dereference	tests/memory/negative/pred_seq_entry_sum_wrong.c	25	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+275	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	33	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+276	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	33	14	internal check: well-formedness of the contract of `nodes_nil (well-formedness)`
+279	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	34	61	the contract of `nodes_nil` calls `node_values(...)` without holding `nodes(r)`
+290	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+291	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+292	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+293	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+294	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	40	14	internal check: well-formedness of the contract of `nodes_cons (well-formedness)`
+297	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	41	66	the contract of `nodes_cons` calls `node_values(rest)` without holding `nodes(rest)`
+298	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	42	61	the contract of `nodes_cons` calls `node_values(...)` without holding `nodes(r)`
+299	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	42	147	the contract of `nodes_cons` calls `node_values(rest)` without holding `nodes(rest)`
+309	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+310	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+311	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+312	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+313	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	59	33	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+326	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+327	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+328	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+329	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	65	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+332	assert.failed	out-of-bounds	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	76	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+333	assert.failed	out-of-bounds	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	108	in `cerastes_seq_drop(..., ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+334	assert.failed	precondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	107	the body of `seq_sum`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/negative/pred_seq_entry_sum_wrong.c:65:this is the parameter of `seq_sum`
+335	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	69	98	signed `long long` addition may overflow
+336	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	5	negating the smallest value of `int` overflows
+337	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	5	signed `int` subtraction may overflow
+338	assert.failed	conversion	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	5	in `cerastes_seq_len(...)`: the length of the sequence may not fit in `unsigned long`
+339	assert.failed	conversion	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	80	the value may not fit in `long long` (a conversion to a signed type must be exact)
+340	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	78	signed `long long` multiplication may overflow
+341	assert.failed	conversion	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	5	in `cerastes_seq_len(...)`: the length of the sequence may not fit in `unsigned long`
+342	assert.failed	conversion	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	145	the value may not fit in `long long` (a conversion to a signed type must be exact)
+343	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	66	143	signed `long long` multiplication may overflow
+355	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+356	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+357	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+358	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+359	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+360	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+361	not.wellformed	internal	tests/memory/negative/pred_seq_entry_sum_wrong.c	72	6	internal check: well-formedness of the contract of `stack_sum_wrong (well-formedness)`
+364	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	73	64	the contract of `stack_sum_wrong` calls `stack_values(s)` without holding `stack(s)`
+365	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	54	the contract of `stack_sum_wrong` calls `stack_values(s)` without holding `stack(s)`
+366	assert.failed	precondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	41	the contract of `stack_sum_wrong`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/negative/pred_seq_entry_sum_wrong.c:65:this is the parameter of `seq_sum`
+367	assert.failed	permission	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	101	the contract of `stack_sum_wrong` calls `stack_values(s)` without holding `stack(s)`
+368	assert.failed	precondition	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	69	the contract of `stack_sum_wrong`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/negative/pred_seq_entry_sum_wrong.c:65:this is the parameter of `seq_sum`
+369	assert.failed	overflow	tests/memory/negative/pred_seq_entry_sum_wrong.c	74	107	signed `long long` addition may overflow
+374	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

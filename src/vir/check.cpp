@@ -1657,7 +1657,21 @@ private:
             err(at, who + " has a missing operand (record 0070 item 1)");
             return;
         }
-        if (!c.lhs->type.is_int() || !c.rhs->type.is_int() || c.lhs->type != c.rhs->type)
+        // record 0074 item 3: a clause compares two integers of one type (the length of a sequence-valued getter's application is one: `cerastes_seq_len(g(p->m))`) or, with `==` or `!=`, two sequences of
+        // one type, without `_at`, `_take`, `_drop` (a clause holds no operation with an obligation: record 0070 item 1)
+        const bool seqs {c.lhs->type.is_seq() && c.rhs->type.is_seq()};
+        if (seqs)
+        {
+            if (!seq_type_ok(c.lhs->type) || c.lhs->type != c.rhs->type ||
+                (c.op != BinaryOp::Eq && c.op != BinaryOp::Ne))
+            {
+                err(at,
+                    who +
+                        " compares sequences that are not of one type of integers, or with an operator other than `==` and `!=` (record 0074 item 3)");
+                return;
+            }
+        }
+        else if (!c.lhs->type.is_int() || !c.rhs->type.is_int() || c.lhs->type != c.rhs->type)
         {
             err(at,
                 who +
@@ -1687,6 +1701,26 @@ private:
                             err(at,
                                 who +
                                     " has a conversion that is not a widening of an integer (record 0070 item 1: a conversion with an obligation is M8)");
+                            return;
+                        }
+                        operand(*x.a);
+                        return;
+                    case Expr::Kind::SeqEmpty:
+                        if (!seqs || x.a != nullptr || x.b != nullptr || x.type != c.lhs->type)
+                        {
+                            err(at,
+                                who +
+                                    " has an empty sequence that is no operand of a sequence comparison (record 0074 item 3)");
+                        }
+                        return;
+                    case Expr::Kind::SeqLen:
+                        // record 0074 item 3: the length of the application of a sequence-valued getter to the link, exact (a clause is a comparison: record 0074 item 6)
+                        if (seqs || !x.len_exact || x.a == nullptr || x.a->kind != Expr::Kind::Apply ||
+                            !x.a->type.is_seq())
+                        {
+                            err(at,
+                                who +
+                                    " has a length that is not the exact length of the application of a sequence-valued getter (record 0074 item 3: `_at`, `_take`, `_drop` and the rest are M8)");
                             return;
                         }
                         operand(*x.a);
@@ -8052,9 +8086,14 @@ private:
             case Expr::Kind::Result:
             case Expr::Kind::Apply:
                 break;
+            // record 0074 item 8 (Part B): the `unfolding` that is a sequence-valued getter's whole value and the entry value of a sequence-valued getter application; where each may stand is `unfolding_node`'s
+            // and `old_value_node`'s rule, which run on the node itself
+            case Expr::Kind::Unfolding:
+            case Expr::Kind::OldValue:
+                break;
             default:
                 err(e.loc,
-                    "a sequence value from a node that is none of the operations, a conditional, a parameter, the result or an application of a `pure` function (record 0074 items 1 and 2)");
+                    "a sequence value from a node that is none of the operations, a conditional, a parameter, the result, an application of a `pure` function, a getter's `unfolding` or an entry value (record 0074 items 1, 2 and 8)");
                 return;
         }
         if (!seq_position_ok(ctx))
@@ -8588,14 +8627,20 @@ private:
 
     // Record 0070 item 12: a component of a measure that is exactly the application of a getter (nothing around it).  A loop's: over a pointer variable that an instance of the loop's invariant holds;
     // a function's: over a bare parameter that its `requires` holds an instance of, which the function never assigns.  The application is then admitted by `apply`.
+    // Record 0074 item 9: the length of a sequence-valued getter's application is a component too, `cerastes_seq_len(g(p))` (the whole component, the length exact: `seq_node_rules` identifies the flag
+    // positively), the application under it admitted as the application alone is
     void getter_measure_rules(const Clause& c, const Stmt* loop)
     {
-        if (c.expr == nullptr || c.expr->kind != Expr::Kind::Apply || c.expr->callee == nullptr ||
-            !is_getter(*c.expr->callee) || fn_ == nullptr || !fn_->verified())
+        const Expr* app {c.expr != nullptr && c.expr->kind == Expr::Kind::SeqLen && c.expr->len_exact &&
+                                 c.expr->a != nullptr && c.expr->a->type.is_seq()
+                             ? c.expr->a
+                             : c.expr};
+        if (app == nullptr || app->kind != Expr::Kind::Apply || app->callee == nullptr || !is_getter(*app->callee) ||
+            fn_ == nullptr || !fn_->verified())
         {
             return;
         }
-        const Expr& e {*c.expr};
+        const Expr& e {*app};
         for (const InstanceSite& need : contract_instances(*e.callee))
         {
             if (need.in_ensures || need.instance->a == nullptr || need.instance->a->kind != Expr::Kind::Formal ||

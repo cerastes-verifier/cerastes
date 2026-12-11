@@ -4997,8 +4997,20 @@ PRED_ID = r"PL?_[A-Za-z0-9_]+__[0-9]+"
 _IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 PRED_WORD_RE = re.compile(rf"(?<![\w$'])PL?_[A-Za-z0-9_]*__[0-9]+(?![\w$'])", re.A)
 PRED_HEAD_RE = re.compile(rf"^predicate (?P<name>{PRED_ID})\(p: Ref\)(?P<brace> \{{)?$", re.A)
+# the exemption of a user's predicate row over three to eight instances, as the printer nests it to the left: `((x == a) || (x == b)) || (x == c)`, `(((x == a) || (x == b)) || (x == c)) || (x == d)`, ...
+# (a row over more instances is no row of the encoder's: the lint refuses it, fail closed; record 0074 item 10, `seqb_pair_three_instances_keep_the_strict_rows`)
+def _left_nested_terms() -> str:
+    term = rf"\(x == (?!null\)){_IDENT}\)"  # (a null term is a list predicate's, `LIST_NULL_EXEMPTION`, never a user's chain)
+    cur, alts = rf"{term} \|\| {term}", []
+    for _n in range(3, 9):
+        cur = rf"\({cur}\) \|\| {term}"
+        alts.append(cur)
+    return "|".join(alts)
+
+
+_LEFT_NESTED_TERMS = _left_nested_terms()
 PRED_FORPERM_ROW_RE = re.compile(
-    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+|\(+x == null\)(?: \|\| \(x == {_IDENT}\)\))*(?: \|\| \(x == {_IDENT}\)))\s*$", re.A)
+    rf"^\s*assert forperm x: Ref \[(?P<pred>{PRED_ID})\(x\)\] :: (?P<ex>false|x == {_IDENT}|{_LEFT_NESTED_TERMS}|\(x == {_IDENT}\)(?: \|\| \(x == {_IDENT}\))+|\(+x == null\)(?: \|\| \(x == {_IDENT}\)\))*(?: \|\| \(x == {_IDENT}\)))\s*$", re.A)
 PRED_FORPERM_BRACKET_RE = re.compile(rf"\bforperm x: Ref \[{PRED_ID}\(x\)\]", re.A)
 PRED_CLAUSE_RE = re.compile(r"^\s*(?P<kw>requires|ensures)\s+(?P<body>\S.*)$")
 # record 0071 item 14 (list predicate): the argument of a list instance is an identifier or a depth-1 link `loc(member(F, k), 0).v_ptr_struct_T` of an identifier (a loaded
@@ -5007,6 +5019,9 @@ _LINK1 = rf"loc\(member\({_IDENT}, (?:0|[1-9][0-9]*)\), 0\)\.v_ptr_struct_[A-Za-
 _LINK1_RE = re.compile(rf"^loc\(member\((?P<root>{_IDENT}), (?P<k>0|[1-9][0-9]*)\), 0\)\.(?P<f>v_ptr_struct_[A-Za-z0-9_]+)$", re.A)
 PRED_ACC_RE = re.compile(rf"^acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT}|{_LINK1})\), write\)$", re.A)
 PRED_PERM_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT}|null|{_LINK1})\)\) >= write\s*$", re.A)
+# the pair of the later of two instances of one nullable user predicate in a loop's invariant, one assertion (record 0074 item 10, amended): the pair row `(a != b) || (a == null)` and the counted held row
+# `perm(P(b)) >= ((a == b) ? (2 * write) : write)`, `a` the earlier instance, both conjuncts exactly, `a` once more in the second disjunct and `b` in the equality
+PRED_PERM_COUNTED_ROW_RE = re.compile(rf"^\s*assert \(\((?P<a>{_IDENT}) != (?P<b>{_IDENT})\) \|\| \((?P=a) == null\)\) && \(perm\((?P<pred>{PRED_ID})\((?P=b)\)\) >= \(\((?P=a) == (?P=b)\) \? \(2 \* write\) : write\)\)\s*$", re.A)
 # the framing row of a getter application (record 0069 item 8): the instance is held, at least in part
 PRED_PERM_NONE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) > none\s*$", re.A)
 # the two lines of a getter's Viper function that name a predicate (record 0069 items 8 and 12): its instance line `requires acc(P(x), wildcard)` (one per instance) and its body
@@ -5014,7 +5029,9 @@ PRED_PERM_NONE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<
 PG_INSTANCE_RE = re.compile(rf"^\s*requires\s+acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), wildcard\)\s*$", re.A)
 PG_BODY_RE = re.compile(rf"^\s*unfolding acc\((?P<pred>{PRED_ID})\((?P<x>{_IDENT})\), wildcard\) in (?P<e>\S.*)$", re.A)
 # the leak row of a nullable instance that an `ensures` hands back (record 0070 item 7, audit A finding 1): its units beyond one are a leak, `assert perm(P(a)) <= write`, before the `forperm` row of `P`
-PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= write\s*$", re.A)
+# the leak row of a nullable instance, `perm(P(a)) <= write`; at the back edge of a loop that holds exactly two instances of `P` it is counted, `perm(P(a)) <= ((c == d) ? (2 * write) : write)` (`c`, `d` the two
+# instances in the invariant's order; record 0074 item 10): the groups `c` and `d` are None for the plain row
+PRED_PERM_LE_ROW_RE = re.compile(rf"^\s*assert perm\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\)\) <= (?:write|\(\((?P<c>{_IDENT}) == (?P<d>{_IDENT})\) \? \(2 \* write\) : write\))\s*$", re.A)
 PRED_FOLD_RE = re.compile(rf"^\s*(?P<kw>fold|unfold) acc\((?P<pred>{PRED_ID})\((?P<a>{_IDENT})\), write\)\s*$", re.A)
 # the `fold` of a fold on demand over a loaded leaf (record 0071 item 8): read only as the last line of such a block (`lint_list_blocks`)
 LIST_FOLD_LINK_RE = re.compile(rf"^\s*fold acc\((?P<pred>{PRED_ID})\((?P<a>{_LINK1})\), write\)\s*$", re.A)
@@ -5291,9 +5308,16 @@ def _split_cmp(norm: str) -> tuple[str, str, str] | None:
 
 
 def _clause_operand(text: str, name: str = PG_NAME) -> tuple[str, ...] | None:
-    """An operand of a value clause (record 0070 item 1): `("int", text)` for an integer constant, `("app", getter, argument)` for `pg_...(argument)`; None for anything else."""
+    """An operand of a value clause (record 0070 item 1, record 0074 items 3 and 8): `("int", text)` for an integer constant, `("app", getter, argument)` for `pg_...(argument)`, `("len", getter, argument)`
+    for `sq_len(pg_...(argument))`, `("empty",)` for `sq_empty()`; None for anything else."""
     if re.fullmatch(r"-?(?:0|[1-9][0-9]*)", text):
         return ("int", text)
+    if text == "sq_empty()":
+        return ("empty",)
+    lm = re.match(r"^sq_len\(", text)
+    if lm is not None and _group_end(text, lm.end() - 1) == len(text) - 1:
+        inner = _clause_operand(text[lm.end():-1], name)
+        return ("len", inner[1], inner[2]) if inner is not None and inner[0] == "app" else None
     m = re.match(rf"^(?P<g>{name})\(", text, re.A)
     if m is not None and _group_end(text, m.end() - 1) == len(text) - 1:
         return ("app", m.group("g"), text[m.end():-1])
@@ -5317,18 +5341,31 @@ def _pred_value_clause_problem(c: str, q: str, arg: str, getters: dict[str, tupl
     if cl is None:
         return (f"the body holds `{_clip_text(c)}` after its nested unit: a value clause is `e1 op e2` with `op` a comparison and each operand an integer constant or `g(p->m)` "
                 "(record 0070 item 1)")
-    apps = [o for o in (cl[0], cl[2]) if o[0] == "app"]
+    apps = [o for o in (cl[0], cl[2]) if o[0] in ("app", "len")]
     if not apps:
         return f"the value clause `{_clip_text(c)}` applies no getter: a clause compares a getter of the nested instance (record 0070 item 1)"
-    for o in apps:
-        info = (getters or {}).get(o[1])
-        if info is None:
-            return f"the value clause `{_clip_text(c)}` applies `{o[1]}`, which is no getter of this file (record 0070 item 1)"
-        if info[0] != (q,) or info[1] != "Int":
-            return (f"the value clause `{_clip_text(c)}` applies `{o[1]}`, whose `requires` is not exactly one instance of the nested instance's predicate `{q}` or whose result is no integer "
-                    "(record 0070 item 1)")
-        if o[2] != norm_viper(arg):
-            return f"the value clause `{_clip_text(c)}` applies `{o[1]}` to `{_clip_text(o[2])}`, not to the nested instance's argument `{_clip_text(arg)}` (record 0070 item 1)"
+    kinds = []  # the type of each operand: `Int` or `Seq[Int]`
+    for o in (cl[0], cl[2]):
+        if o[0] in ("app", "len"):
+            info = (getters or {}).get(o[1])
+            if info is None:
+                return f"the value clause `{_clip_text(c)}` applies `{o[1]}`, which is no getter of this file (record 0070 item 1)"
+            if info[0] != (q,) or info[1] != ("Seq[Int]" if o[0] == "len" else info[1]) or info[1] not in ("Int", "Seq[Int]"):
+                return (f"the value clause `{_clip_text(c)}` applies `{o[1]}`, whose `requires` is not exactly one instance of the nested instance's predicate `{q}` or whose result is no integer "
+                        "or sequence of integers, `sq_len` of a sequence getter only (record 0070 item 1, record 0074 item 3)")
+            if o[2] != norm_viper(arg):
+                return f"the value clause `{_clip_text(c)}` applies `{o[1]}` to `{_clip_text(o[2])}`, not to the nested instance's argument `{_clip_text(arg)}` (record 0070 item 1)"
+            kinds.append("Int" if o[0] == "len" else info[1])
+        else:
+            kinds.append("Seq[Int]" if o[0] == "empty" else "Int")
+    if kinds[0] != kinds[1]:
+        return f"the value clause `{_clip_text(c)}` compares an integer with a sequence (record 0074 item 3)"
+    if any(o[0] == "len" for o in (cl[0], cl[2])):
+        other = cl[2] if cl[0][0] == "len" else cl[0]
+        if other[0] != "int" or other[1].startswith("-"):
+            return f"the value clause `{_clip_text(c)}` compares a length with something other than a non-negative integer constant (record 0074 item 3)"
+    if kinds[0] == "Seq[Int]" and cl[1] not in ("==", "!="):
+        return f"the value clause `{_clip_text(c)}` compares sequences with `{cl[1]}`: only `==` and `!=` (record 0074 item 3)"
     return None
 
 
@@ -5732,7 +5769,7 @@ def fold_value_row(code: str) -> tuple[str | None, str, str, str, tuple[tuple[st
     cl = parse_value_clause(_strip_wrap(rest))
     if cl is None:
         return None
-    apps = [o for o in (cl[0], cl[2]) if o[0] == "app"]
+    apps = [o for o in (cl[0], cl[2]) if o[0] in ("app", "len")]
     links = [_FOLD_ROW_ARG_RE.match(o[2]) for o in apps]
     if not apps or any(lm is None for lm in links):
         return None
@@ -6323,6 +6360,21 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
             if pm.group("pred") not in declared or parg is None or (parg != "null" and parg not in names(d)[1]):
                 add(lineno, f"`perm({pm.group('pred')}({pm.group('a')}))`: a declared predicate of a formal, a result, a local or `null` (record 0069 item 12), or of a list predicate a depth-1 link of one (record 0071 item 14)")
             continue
+        cm2 = PRED_PERM_COUNTED_ROW_RE.match(code)
+        if cm2 is not None:
+            # record 0074 item 10: the counted held row; its place (the run of rows right before a `while` or ending its body, over the loop's two instances of the predicate) is `lint_predicate_loops`'s
+            classified.add(lineno)
+            if d is None or d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+                add(lineno, "the pair row with the counted held row `assert ((a != b) || (a == null)) && (perm(P(b)) >= ((a == b) ? (2 * write) : write))` stands in a method with a body that is not a `__wf` method (record 0074 item 10)")
+            elif cm2.group("pred") not in declared or not shapes[cm2.group("pred")].nullable or is_list_pred(cm2.group("pred")):
+                add(lineno, f"the pair row with the counted held row is of a nullable predicate of a user's, not of `{cm2.group('pred')}` (record 0074 item 10)")
+            elif cm2.group("a") not in names(d)[1] or cm2.group("b") not in names(d)[1]:
+                add(lineno, "the pair row with the counted held row is over two formals, results or locals of the method (record 0074 item 10)")
+            if entries is not None:
+                es = by_line.get(lineno, [])
+                if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
+                    add(lineno, "the map entry of the pair row with the counted held row is `assert.failed` with the category `permission` (record 0074 item 10)")
+            continue
         gm = PRED_PERM_NONE_GUARDED_RE.match(code)
         if gm is not None:
             # the framing row of a getter application in a loop's invariant, under the prior of its clause (record 0070 item 10): `assert prior ==> (perm(P(a)) > none)`, `prior` a condition that reads no heap
@@ -6627,7 +6679,8 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
 
 LOOP_PRED_LEAK_ROW_MESSAGE = "an iteration of this loop may end while it still holds a"
 # record 0073 item 2 (Part C): the noun of a node predicate is "a list of", "a tree of" (both start as above) or, for nodes whose links do not all point to their own type, "nodes of"
-LOOP_PRED_LEAK_ROW_MESSAGES = (LOOP_PRED_LEAK_ROW_MESSAGE, "an iteration of this loop may end while it still holds nodes of")
+LOOP_PRED_LEAK_COUNTED_MESSAGE = "an iteration of this loop may end while it still holds more `"  # the counted `<=` row of two instances of one predicate (record 0074 item 10)
+LOOP_PRED_LEAK_ROW_MESSAGES = (LOOP_PRED_LEAK_ROW_MESSAGE, "an iteration of this loop may end while it still holds nodes of", LOOP_PRED_LEAK_COUNTED_MESSAGE)
 EXEMPTION_SNAPSHOT_RE = re.compile(r"^\s*exm_[0-9]+ := \S")
 
 
@@ -7116,20 +7169,24 @@ def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str,
         if not PG_ANY_RE.search(item):
             continue
         item = item.strip()
+        # record 0074 item 9: a measure component of a sequence getter is `sq_len(G ? pg(a) : sq_empty())`, alone as the item
+        seq_measure = False
+        if (sl := re.match(r"sq_len\(", item)) is not None and _group_end(item, sl.end() - 1) == len(item) - 1:
+            item, seq_measure = item[sl.end():-1].strip(), True
         if len(PG_ANY_RE.findall(item)) != 1:
             return "a measure item applies one getter, once", None
         parts = _split_top(item, "?")
         rest = _split_top(parts[1], ":") if len(parts) == 2 else []
-        if len(parts) != 2 or len(rest) != 2 or rest[1].strip() != "0":
-            return "a getter application in a measure is exactly `G ? pg(args) : 0`, alone as the item (no arithmetic around it)", None
+        if len(parts) != 2 or len(rest) != 2 or rest[1].strip() != ("sq_empty()" if seq_measure else "0"):
+            return ("a getter application in a measure is exactly `G ? pg(args) : 0`, or `sq_len(G ? pg(args) : sq_empty())` of a sequence getter, alone as the item (no arithmetic around it)"), None
         call = rest[0].strip()
         cm = re.match(rf"^(?P<name>{PG_NAME})\(", call)
         if cm is None or _group_end(call, cm.end() - 1) != len(call) - 1 or cm.group("name") not in funcs:
             return "the callee of a measure's application is a `pg_<name>__<id>` function of this file, called once", None
         getter = funcs[cm.group("name")]
         params, ret = pf_signature(src, getter)
-        if ret != "Int":
-            return f"a getter used as a measure returns `Int` (this one returns `{ret}`)", None
+        if ret != ("Seq[Int]" if seq_measure else "Int"):
+            return f"a getter used as a measure returns `Int`, or `Seq[Int]` under `sq_len(...)` (this one returns `{ret}`{', under `sq_len`' if seq_measure else ''})", None
         args = _split_args(call[cm.end():-1])
         if len(args) != len(params):
             return f"it takes {len(params)} arguments, found {len(args)}", None
@@ -7195,6 +7252,8 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 if re.match(r"^\s*while\b", src.code[n - 1]) and n not in read_heads:
                     add(n, "a `while` the lint cannot read (its `invariant` and `decreases` lines are one per line, its `{` alone on the next line) in a method that names a predicate: a loop it does not read "
                            "could hold an instance or a leak row unseen (record 0070 item 13)")
+        judged_counted: set[int] = set()
+        judged_le: set[int] = set()  # the back-edge `<= ...` rows of the predicate loops, plain or counted
         for loop in loops:
             units = loop_units(src, d, loop, shapes)
             unit_line_set = {n for _p, _x, n in units}
@@ -7235,6 +7294,32 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                             continue
                         add(n, f"`{_clip_text(c)}` in the `invariant` of a loop that holds an instance: the instance holds its block's cells and a predicate loop carries nothing but its holders, so no other "
                                "permission, liveness cell, token or `perm` stands in its invariant (record 0070 item 11 as the audit of Part D settled it: a cell of an open scope is M8)")
+            # (C) record 0074 item 10: the later of exactly two instances of one nullable user predicate has the counted held row `assert perm(P(b)) >= ((a == b) ? (2 * write) : write)` in the run of
+            # `assert` rows right before the `while` and in the run that ends its body, never the plain `perm(P(b)) >= write`; the counted row stands nowhere else
+            for runname, run in (("right before the `while`", _run_back(src, loop.head - 1, d.body_line)), ("that ends the loop body", _run_back(src, loop.close - 1, loop.open))):
+                for pred in declared:
+                    inst_args = [x for p_, x, _n in units if p_ == pred]
+                    two = len(inst_args) == 2 and shapes[pred].nullable and not is_list_pred(pred)
+                    counted = [(n, cm_) for n in run if (cm_ := PRED_PERM_COUNTED_ROW_RE.match(src.code[n - 1])) is not None and cm_.group("pred") == pred]
+                    if not two:
+                        for n, _cm in counted:
+                            judged_counted.add(n)
+                            add(n, f"the pair row with the counted held row `assert ((a != b) || (a == null)) && (perm({pred}(b)) >= ((a == b) ? (2 * write) : write))` stands for exactly two instances of one nullable user predicate in a loop's invariant: "
+                                   f"this loop's invariant holds {len(inst_args)} of `{pred}` (record 0074 item 10)")
+                        continue
+                    first, second = inst_args
+                    judged_counted.update(n for n, _cm in counted)
+                    if len(counted) > 1:
+                        add(counted[1][0], f"the pair row with the counted held row of `{pred}({second})` stands once in the run of `assert` rows {runname} (record 0074 item 10)")
+                    for n, cm_ in counted:
+                        if (cm_.group("a"), cm_.group("b")) != (first, second):
+                            add(n, f"the pair row with the counted held row of this loop is over its two instances of `{pred}` in the invariant's order, `({first} != {second}) || ({first} == null)` and `perm({pred}({second})) >= (({first} == {second}) ? (2 * write) : write)`, "
+                                   f"not over `{cm_.group('a')}` and `{cm_.group('b')}` (record 0074 item 10)")
+                    for n in run:
+                        pm_ = PRED_PERM_ROW_RE.match(src.code[n - 1])
+                        if pm_ is not None and pm_.group("pred") == pred and pm_.group("a") == second:
+                            add(n, f"the later instance of two instances of `{pred}` in a loop's invariant has the pair row with the counted held row (`({first} != {second}) || ({first} == null)` and `perm({pred}({second})) >= (({first} == {second}) ? (2 * write) : write)`) "
+                                   f"in the run of `assert` rows {runname}, not the plain `perm({pred}({second})) >= write` (record 0074 item 10)")
             # (L, T, X, E, PL) the back edge
             if not pred_loop:
                 continue
@@ -7305,11 +7390,24 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                 while k >= 1 and (lm := PRED_PERM_LE_ROW_RE.match(src.code[k - 1])) is not None and lm.group("pred") == pred:
                     k -= 1
                 run_start = k + 1
+                pair_insts = [x for p_, x, _n in units if p_ == pred]
+                two_insts = len(pair_insts) == 2 and shapes[pred].nullable and not is_list_pred(pred)
                 for l, _a in les:
+                    judged_le.add(l)
                     if not (run_start <= l < n):
                         add(l, f"the row `assert perm({pred}(a)) <= write` stands in the run of such rows right before the `forperm` row through `{pred}` (record 0070 item 7)")
-                    if entries is not None and not any(e.message.startswith(LOOP_PRED_LEAK_ROW_MESSAGES) for e in by_line.get(l, [])):
-                        add(l, "the `<= write` row of a loop's back edge says `an iteration of this loop may end while it still holds a ...` (record 0070 item 11)")
+                    lm_ = PRED_PERM_LE_ROW_RE.match(src.code[l - 1])
+                    counted_ = lm_.group("c") is not None
+                    # record 0074 item 10: over two instances of the predicate the leak row of each is counted, `<= ((a == b) ? (2 * write) : write)` over the two in the invariant's order; over any other number it is plain
+                    if two_insts and (not counted_ or (lm_.group("c"), lm_.group("d")) != (pair_insts[0], pair_insts[1])):
+                        add(l, f"this loop holds two instances of `{pred}` ({pair_insts[0]}, {pair_insts[1]}): the back edge's leak row of each is `assert perm({pred}(x)) <= (({pair_insts[0]} == {pair_insts[1]}) ? (2 * write) : write)` "
+                               "(record 0074 item 10)")
+                    elif not two_insts and counted_:
+                        add(l, f"the counted leak row `<= ((a == b) ? (2 * write) : write)` stands at the back edge of a loop that holds exactly two instances of one nullable user predicate; this loop holds {len(pair_insts)} of `{pred}` (record 0074 item 10)")
+                    if entries is not None:
+                        wanted = LOOP_PRED_LEAK_COUNTED_MESSAGE if counted_ else LOOP_PRED_LEAK_ROW_MESSAGES[:2]
+                        if not any(e.message.startswith(wanted) for e in by_line.get(l, [])):
+                            add(l, "the `<= write` row of a loop's back edge says `an iteration of this loop may end while it still holds a ...`, its counted form `... holds more `P` over the pointer ...` (record 0070 item 11, record 0074 item 10)")
             allrows = [n for n, _k in rows]
             if entries is not None and allrows:
                 pos = {(e.file, e.line, e.column) for n in allrows for e in by_line.get(n, [])}
@@ -7340,6 +7438,15 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
                         add(loop.head, f"the framing row `assert perm({pred}({a})) > none` of the getter application over `{a}` stands in the run of `assert` rows right before the `while` (record 0070 item 10)")
                     if (pred, a) not in edge_have:
                         add(loop.close, f"the framing row `assert perm({pred}({a})) > none` of the getter application over `{a}` stands in the run of `assert` rows that ends the loop body (record 0070 item 10)")
+        # (C) the counted held row stands in those two runs of a loop that holds exactly two instances of its predicate, nowhere else
+        for n in range(d.body_line + 1, d.end_line + 1):
+            if n not in judged_counted and PRED_PERM_COUNTED_ROW_RE.match(src.code[n - 1]) is not None:
+                add(n, "the pair row with the counted held row `assert ((a != b) || (a == null)) && (perm(P(b)) >= ((a == b) ? (2 * write) : write))` stands in the run of `assert` rows right before a `while` or in the run that ends its body, "
+                       "over that loop's two instances of a nullable user predicate in the invariant's order (record 0074 item 10)")
+        for n in range(d.body_line + 1, d.end_line + 1):
+            if n not in judged_le and (lm_ := PRED_PERM_LE_ROW_RE.match(src.code[n - 1])) is not None and lm_.group("c") is not None:
+                add(n, "the counted leak row `assert perm(P(x)) <= ((a == b) ? (2 * write) : write)` stands at the back edge of a predicate loop that holds the two instances `a` and `b` of one nullable user predicate, "
+                       "right before the `forperm` row through that predicate (record 0074 item 10)")
         # (T) a row that carries a loop's message stands directly in a loop's block
         for n in range(d.body_line + 1, d.end_line + 1):
             if (n in msg_tok and FORPERM_LINE_RE.match(src.code[n - 1])) or (n in msg_pred and (PRED_FORPERM_ROW_RE.match(src.code[n - 1]) or PRED_PERM_LE_ROW_RE.match(src.code[n - 1]))):
@@ -7689,7 +7796,15 @@ _GETTER_DECREASES_RE = re.compile(rf"^\s*decreases\s+(?P<pred>{PRED_ID})\((?P<x>
 
 
 def _getter_ensures_problem(text: str, ret: str) -> str | None:
-    """Why the `ensures` line `text` of a getter is no `ensures(r, C)` of record 0070 item 8, or None: a conjunction of comparisons of `result` and an integer constant (the getter returns an integer)."""
+    """Why the `ensures` line `text` of a getter is no `ensures(r, C)` of record 0070 item 8, or None: a conjunction of comparisons of `result` and an integer constant (the getter returns an integer);
+    of a getter that returns `Seq[Int]` (record 0074 items 8 and 11) it is exactly `sq_in(result, lo, hi)`, the standard C integer range of the element type, and the getter's one `ensures`."""
+    if ret == "Seq[Int]":
+        m = re.fullmatch(r"sq_in\(result,(-?[0-9]+),(-?[0-9]+)\)", norm_viper(text))
+        if m is None:
+            return f"`{_clip_text(text)}` is no `sq_in(result, lo, hi)`: the one `ensures` of a getter that returns `Seq[Int]` is the element range of its result (record 0074 item 11)"
+        if (int(m.group(1)), int(m.group(2))) not in VIEW_STANDARD_RANGES:
+            return f"the element range [{m.group(1)}, {m.group(2)}] of the `ensures` is no standard C integer range (record 0074 item 4)"
+        return None
     if ret != "Int":
         return f"the getter returns `{ret}`: an `ensures` compares an integer result with integer constants"
     leaves = and_chain(text)
@@ -7702,6 +7817,29 @@ def _getter_ensures_problem(text: str, ret: str) -> str | None:
     return None
 
 
+_UNIT_CALLS: dict[str, tuple[str, tuple[int, ...], int]] = {
+    "sq_cat": ("sq_empty()", (0, 1), 2), "sq_take": ("sq_empty()", (0,), 2), "sq_drop": ("sq_empty()", (0,), 2), "sq_at": ("sq_empty()", (0,), 2),
+    "sq_one": ("0", (0,), 1), "c_div": ("0", (0, 1), 2), "c_rem": ("0", (0, 1), 2), "c_udiv": ("0", (0, 1), 2), "c_urem": ("0", (0, 1), 2),
+}
+
+
+def _enclosing_call(head: str) -> tuple[str, int]:
+    """(the name of the call whose argument list `head` ends inside, the index of the argument `head` ends in); ("", 0) when the innermost open parenthesis is no call's (a bare parenthesis, or none)."""
+    depth, commas = 0, 0
+    for i in range(len(head) - 1, -1, -1):
+        c = head[i]
+        if c in ")]":
+            depth += 1
+        elif c in "([":
+            if depth == 0:
+                nm = re.search(r"([A-Za-z_$][\w$']*)$", head[:i]) if c == "(" else None
+                return (nm.group(1), commas) if nm is not None else ("", 0)
+            depth -= 1
+        elif c == "," and depth == 0:
+            commas += 1
+    return "", 0
+
+
 def _guarded_unit_problem(e: str, start: int, end: int, x: str, default: str) -> str | None:
     """Why the text `e[start:end]` (a leaf read or an application over the unfolded `x`) is not the `X` of a guarded unit with `d` = `default` (record 0070 item 8), or None.  The printer writes the unit
     as `(x != null) ? X : d`: the whole value, with no parenthesis around it (a getter that is a leaf read), or one parenthesized operand, `((x != null) ? X : d)` (a unit inside the user's `E`)."""
@@ -7709,8 +7847,16 @@ def _guarded_unit_problem(e: str, start: int, end: int, x: str, default: str) ->
     if m is None:
         return f"`{_clip_text(e[start:end])}` is not the then-branch of `({x} != null) ? ... : {default}` (a nullable predicate's instance holds no object where `{x}` is null)"
     head = e[:m.start()]
+    call, at = _enclosing_call(head)
     if not head.strip():
         ok = re.match(rf"\s*:\s*{re.escape(default)}\s*$", e[end:]) is not None
+    elif (head.rstrip().endswith("(") or head.rstrip().endswith(",")) and call in _UNIT_CALLS:
+        # an argument of one of the calls the printer writes its arguments bare in (record 0074 item 8): a sequence application or `sq_empty()`-defaulted unit as an argument of `sq_cat` (either), `sq_take`,
+        # `sq_drop` or `sq_at` (the first), an integer unit (default `0`) as the argument of `sq_one` or of `c_div`, `c_rem`, `c_udiv`, `c_urem` (either): the default right after the unit, then `,` after a call's
+        # non-last argument and `)` after its last
+        kind, positions, count = _UNIT_CALLS[call]
+        ok = default == kind and at in positions and \
+            re.match(rf"\s*:\s*{re.escape(default)}\s*{'[)]' if at == count - 1 else '[,]'}", e[end:]) is not None
     elif head.rstrip().endswith("("):
         ok = re.match(rf"\s*:\s*{re.escape(default)}\s*\)", e[end:]) is not None
     else:
@@ -7762,6 +7908,110 @@ def pred_leaf_ranges(src: Source, d: Decl) -> dict[str, tuple[str, tuple[int, in
         if (m := _PRED_RANGE_RE.match(c)) is not None and m.group("leaf") in out:
             out[m.group("leaf")] = (m.group("t"), (int(m.group("lo")), int(m.group("hi"))))
     return out
+
+
+_SEQ_NULL_GUARDS = ("{x}==null", "{x}!=null", "{x}==null?1:0!=0", "{x}!=null?1:0!=0")
+
+
+def _seq_value_ok(e: str, x: str, nullable: bool) -> bool:
+    """Record 0074 item 8: the value of a getter that returns `Seq[Int]`, identified by its parts (the leaves and the applications are read by the rules around this one): `sq_empty()`; `sq_one(i)`; `sq_cat(v, v)`;
+    `sq_take(v, k)` and `sq_drop(v, k)` with `k` a literal; an application `g(<the link of the unfolded x>)`; and, over a nullable predicate only, `c ? v : v` with `c` a null test of `x` in one of the printer's spellings
+    (`x == null`, `x != null`, `((x == null) ? 1 : 0) != 0`).  `i` is an integer literal, a leaf `loc(member(x, k), 0).v_<t>` or `c ? i : i`; over a nullable predicate a leaf and an application stand under
+    the guard `x != null` only (`_guarded_unit_problem` reads their spelling), over one that is not nullable no conditional stands."""
+    guards = {g.format(x=x) for g in _SEQ_NULL_GUARDS}
+    # a leaf `loc(member(x, k), 0).v_<t>` of the unfolded object, or its scalar pointee `x.v_<t>`
+    leaf = re.compile(rf"(?:loc\(member\({re.escape(x)},{_NAT}\),0\)|{re.escape(x)})\.v_\w+")
+    link = rf"loc\(member\({re.escape(x)},{_NAT}\),0\)\.v_ptr_\w+"
+    literal = re.compile(r"-?(?:0|[1-9][0-9]*)")
+
+    def leaf_value(t: str, boolean: bool) -> bool:
+        """A leaf read: bare over a predicate that is not nullable, `(x != null) ? leaf : d` over one that is (`d` is `false` for a `bool` leaf, `0` for any other)."""
+        t = _strip_wrap(t.strip())
+        if not nullable:
+            n = norm_viper(t)
+            return leaf.fullmatch(n) is not None and n.endswith(".v_bool") == boolean
+        parts = _split_top(t, "?")
+        if len(parts) != 2:
+            return False
+        rest = _split_top(parts[1], ":")
+        if len(rest) != 2 or norm_viper(_strip_wrap(parts[0].strip())) != f"{x}!=null":
+            return False
+        lf = norm_viper(_strip_wrap(rest[0].strip()))
+        return leaf.fullmatch(lf) is not None and lf.endswith(".v_bool") == boolean and norm_viper(rest[1]) == ("false" if boolean else "0")
+
+    def integer(t: str) -> bool:
+        """An integer expression: a literal, a leaf, `a + b`, `a - b`, `a * b`, `c_div`, `c_rem`, `c_udiv` or `c_urem` of two, `c ? i : i` (`c` a null test of `x` over a nullable predicate, or a boolean expression)."""
+        t = _strip_wrap(t.strip())
+        n = norm_viper(t)
+        if literal.fullmatch(n) is not None or leaf_value(t, False):
+            return True
+        parts = _split_top(t, "?")
+        if len(parts) > 2:
+            return False
+        if len(parts) == 2:
+            rest = _split_top(parts[1], ":")
+            return len(rest) == 2 and ((nullable and norm_viper(_strip_wrap(parts[0].strip())) in guards) or boolean(parts[0])) and integer(rest[0]) and integer(rest[1])
+        # arithmetic reads at least one leaf (the front end folds the constants: an operation of literals only is no encoder output)
+        reads = leaf.search(n) is not None
+        for op in ("+", "-", "*"):
+            ps = _split_top(t, op)
+            if len(ps) > 1:
+                return reads and all(q.strip() and integer(q) for q in ps)
+        m = re.match(r"^(c_div|c_rem|c_udiv|c_urem)\(", t)
+        if m is not None and _group_end(t, m.end() - 1) == len(t) - 1:
+            args = _split_args(t[m.end():-1])
+            return reads and len(args) == 2 and integer(args[0]) and integer(args[1])
+        return False
+
+    def boolean(t: str) -> bool:
+        """A boolean expression: a `bool` leaf, `!b`, `b && b`, `b || b`, or a comparison of two integer expressions."""
+        t = _strip_wrap(t.strip())
+        n = norm_viper(t)
+        if leaf_value(t, True):
+            return True
+        for op in ("||", "&&"):
+            ps = _split_top(t, op)
+            if len(ps) > 1:
+                return all(q.strip() and boolean(q) for q in ps)
+        if t.startswith("!"):
+            return boolean(t[1:])
+        sp = _split_cmp(t)  # the raw text: `norm_viper` drops the grouping parentheses the operands stand in
+        return sp is not None and integer(sp[0]) and integer(sp[2])
+
+    def cond(t: str, branch) -> bool:
+        parts = _split_top(t, "?")
+        if len(parts) != 2:
+            return False
+        rest = _split_top(parts[1], ":")
+        c_ok = (nullable and norm_viper(_strip_wrap(parts[0].strip())) in guards) or boolean(parts[0])
+        return len(rest) == 2 and c_ok and branch(rest[0].strip()) and branch(rest[1].strip())
+
+    def value(t: str) -> bool:
+        t = _strip_wrap(t.strip())
+        n = norm_viper(t)
+        if n == "sq_empty()":
+            return True
+        m = re.match(r"^(sq_one|sq_cat|sq_take|sq_drop)\(", t)
+        if m is not None and _group_end(t, m.end() - 1) == len(t) - 1:
+            args = _split_args(t[m.end():-1])
+            if m.group(1) == "sq_one":
+                return len(args) == 1 and integer(args[0])
+            if m.group(1) == "sq_cat":
+                return len(args) == 2 and value(args[0]) and value(args[1])
+            return len(args) == 2 and value(args[0]) and re.fullmatch(r"(?:0|[1-9][0-9]*)", norm_viper(args[1])) is not None
+        if re.fullmatch(rf"{PG_NAME}\({link}\)", n) is not None:
+            return not nullable
+        parts = _split_top(t, "?")
+        if len(parts) == 2:
+            rest = _split_top(parts[1], ":")
+            # the application of a nullable predicate's nested instance: `(x != null) ? g(<link>) : sq_empty()`
+            if nullable and len(rest) == 2 and norm_viper(_strip_wrap(parts[0].strip())) == f"{x}!=null" and re.fullmatch(rf"{PG_NAME}\({link}\)", norm_viper(_strip_wrap(rest[0].strip()))) is not None \
+                    and norm_viper(rest[1]) == "sq_empty()":
+                return True
+            return cond(t, value)
+        return False
+
+    return value(e)
 
 
 def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
@@ -7843,6 +8093,8 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         elif measures.get(decreases[0][1], "x") != "":
             add(decreases[0][1], f"{what}: its body applies no function of its own kind, so its `decreases` is empty (a measure is only for a getter that applies itself: record 0070 item 8)")
         instances: list[tuple[str, str]] = []
+        if ret == "Seq[Int]" and sum(1 for kw, _l, _t in clauses if kw == "ensures") != 1:
+            add(d.line, f"{what}: a getter that returns `Seq[Int]` has exactly one `ensures`, `sq_in(result, lo, hi)` (record 0074 item 11)")
         for kw, line, text in clauses:
             if kw == "ensures":
                 why = _getter_ensures_problem(text, ret)
@@ -7919,10 +8171,14 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
             else:
                 edges.setdefault(d.name, set()).add(gname)
                 if shape.nullable:
-                    why = _guarded_unit_problem(e, am.start(), end + 1, x, {"Int": "0", "Bool": "false"}.get(ginfo[1], "0"))
+                    why = _guarded_unit_problem(e, am.start(), end + 1, x, {"Int": "0", "Bool": "false", "Seq[Int]": "sq_empty()"}.get(ginfo[1], "0"))
                     if why is not None:
                         add(n, f"{what}: {why}")
             erest = erest[:am.start()] + " " * (end + 1 - am.start()) + erest[end + 1:]
+        if ret == "Seq[Int]" and not _seq_value_ok(e, x, shapes[pred].nullable):
+            add(n, f"{what}: the value of a getter that returns `Seq[Int]` is built of `sq_empty()`, `sq_one(<leaf>)`, `sq_cat(v, v)`, `sq_take(v, k)`, `sq_drop(v, k)`, an application `g(<link>)` of a getter over the nested instance "
+                   f"and, over a nullable predicate, the null test of `{x}` as a conditional (`({x} == null) ? v : v`, `(x != null) ? v : v`, either spelling `(((x == null) ? 1 : 0) != 0)`), each leaf and each application "
+                   f"under `({x} != null) ? ... : 0` or `: sq_empty()` (record 0074 item 8)")
         allowed = {_leaf_over(x, leaf): t for leaf, t in table.items()}
         for fm in re.finditer(r"\.\s*(?P<f>[A-Za-z_$][\w$']*)", erest):
             f = fm.group("f")
@@ -8021,6 +8277,8 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
             ok = False
             if len(parts) == 1:
                 ok = (ret == "Int" and _range_of(text, "res") in res_ranges) or \
+                    (ret == "Seq[Int]" and (rm_ := re.fullmatch(r"sq_in\(res,(-?[0-9]+),(-?[0-9]+)\)", norm_viper(text))) is not None
+                     and norm_viper(f"sq_in(result, {rm_.group(1)}, {rm_.group(2)})") in {norm_viper(t_) for k_, _l_, t_ in clauses if k_ == "ensures"}) or \
                     any(_range_of(text, pn) in own_ranges.get(pn, set()) for pn in param_names if params.get(pn) == "Int") or \
                     any((_wf_exact(text, ix) if mem == 0 else _pred_ptr_range_problem(ix, text) == (None, mem)) for ix, mem in ref_rows.items()) or \
                     any(g is None and _range_of(text, gh) == rg for gh, (g, rg) in ghost_rows.items())
@@ -8279,6 +8537,9 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                         o = i
                         break
                     depth -= 1
+                elif before[i] == "," and depth == 0:
+                    o = i  # an argument of a call (`sq_in(G ? pg(a) : sq_empty(), lo, hi)`, `sq_cat(s, G ? pg(a) : sq_empty())`): its guard starts after the comma (the printer writes an argument bare)
+                    break
             # an application under `old(...)` (record 0069 item 10) is `old(G ? pg(args) : d)`: the `old(` is the conditional's own opening parenthesis, and `G` reads the `requires` instances
             enclosing = []
             depth2 = 0
@@ -8298,9 +8559,9 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             if under_old and kw == "requires":
                 add(lineno, f"{where}: `old` stands in an `ensures` and in the `assert` rows of a return, never in a `requires`")
                 continue
-            default = {"Int": "0", "Bool": "false", "Ref": "null"}.get(ret, "")
-            am = re.match(r"\s*:\s*([\w]+)\s*\)", code[end + 1:])
-            if o < 0 or am is None or am.group(1) != default:
+            default = {"Int": "0", "Bool": "false", "Ref": "null", "Seq[Int]": "sq_empty()"}.get(ret, "")
+            am = re.match(r"\s*:\s*(\w+(?:\(\))?)\s*([,)])", code[end + 1:])
+            if o < 0 or am is None or am.group(1) != default or (am.group(2) == "," and default != "sq_empty()") or (code[o] == "," and default != "sq_empty()"):
                 add(lineno, f"{where}: its `(G ? pg(args) : d)` has the default `{default}` of the result type `{ret}` after the colon and the closing parenthesis right after it")
                 continue
             names_of_params = [n for n, _t in params]
@@ -8355,7 +8616,20 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
             else:
                 guard_text = _strip_wrap(code[o + 1:q].strip())
                 gparts = _split_top(guard_text, "&&") if len(instances) > 1 else [guard_text]
-                contract_guards.setdefault(owner.name, []).extend(norm_viper(_strip_wrap(g.strip())) for g in gparts)
+                # one row per OCCURRENCE of an application in the contract (the encoder writes one `prior ==> G` row of `f__wf` for each, record 0069 item 8), except the guard copy of a `pure` application:
+                # `sq_in(X, lo, hi) ? pf(X) : d` shows one C application twice (record 0074 item 8), and its row is the argument copy's, so the copy that stands as the first argument of `sq_in` with
+                # the same text `X` right after `pf_...(` is not counted (`X` is the application, or `old` of it)
+                guard_copy = False
+                om = re.search(r"old\s*$", code[:o]) if under_old else None
+                x_start = om.start() if om is not None else o + 1
+                x_end = end + 1 + (am.end(2) if under_old else am.start(2))
+                if code[:(x_start if under_old else o + 1)].rstrip().endswith("sq_in("):
+                    rest = code[x_end:]
+                    gm = re.match(r"\s*,\s*(?:\(-?\d+\)|-?\d+)\s*,\s*(?:\(-?\d+\)|-?\d+)\s*\)\s*\?\s*(?P<pf>[\w$']+)\s*\(", rest)
+                    if gm is not None and PF_NAME_RE.match(gm.group("pf")) is not None:
+                        guard_copy = norm_viper(rest[gm.end():].lstrip()[:x_end - x_start]) == norm_viper(code[x_start:x_end])
+                if not guard_copy:
+                    contract_guards.setdefault(owner.name, []).extend(norm_viper(_strip_wrap(g.strip())) for g in gparts)
     # the definition check of a contract: a row `prior ==> G` for each guard of the method's contract
     for mname, guards in contract_guards.items():
         wf = methods.get(mname + "__wf")
@@ -10744,7 +11018,7 @@ def _without_getter_applications(text: str) -> str:
                     o = i
                     break
                 depth -= 1
-        tail = re.match(r"\s*:\s*[\w]+\s*\)", text[end + 1:])
+        tail = re.match(r"\s*:\s*[\w]+(?:\(\))?\s*\)", text[end + 1:])  # the default is `0`, `false`, `null` or (a sequence getter's) `sq_empty()`
         if o < 0 or tail is None or _group_end(text, o) != end + tail.end():
             continue
         cur = cur[:o] + "0" + cur[end + 1 + tail.end():]
@@ -15608,8 +15882,10 @@ def getter_wf_value_line(text: str, wg: dict) -> bool:
     def shape(o: tuple[str, ...]) -> tuple[str, ...] | None:
         if o[0] == "int":
             return o
+        if o[0] == "empty":
+            return o
         m = re.fullmatch(rf"hva_{re.escape(wg['getter'])}__(?P<g>{PG_NAME})_pre", o[1])
-        return ("app", m.group("g")) if m is not None and o[2] == wg["ghost"] else None
+        return (o[0], m.group("g")) if m is not None and o[2] == wg["ghost"] else None
 
     lhs, rhs = shape(cl[0]), shape(cl[2])
     return lhs is not None and rhs is not None and (lhs, cl[1], rhs) in wg["clauses"]
@@ -15815,6 +16091,12 @@ def hva_getter_fact_problem(body: str, guard: str | None, apps: list[tuple[str, 
     signature line): no fact (ii) (its guard would not show that the instance can be held) and no keep fact (an instance is held in full); a `Bool` result has no range."""
     if guard is not None:
         return f"`{callee}` is a getter: its only fact is (i), unguarded (no fact (ii), no keep fact: record 0069 item 8)"
+    if info.ret == "Seq[Int]":
+        # record 0074 items 4 and 8: fact (i) of a sequence-valued getter is `sq_in(app, lo, hi)`, the range of the getter's own `ensures sq_in(result, lo, hi)`
+        why = hva_seq_fact_problem(body, apps[0][2], callee, info)
+        if why is None:
+            return None
+        return why or (f"the only fact of an application of the getter `{callee}` is (i) `sq_in(app, lo, hi)`, the element range of its result (record 0074 item 8: no fact (ii), no keep fact)")
     if info.ret != "Int":
         return f"`{callee}` is a getter that returns `{info.ret}`: a `Bool` result has no type range to assume, and a getter has no other fact"
     if len(apps) != 2 or any(a[2] != apps[0][2] and norm_viper(a[2]) != norm_viper(apps[0][2]) for a in apps):
