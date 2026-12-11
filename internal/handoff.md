@@ -24,11 +24,12 @@ ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this ses
   `4813b112` (Commit 5) and the close-out commit(s). **Not on `main`, not pushed** (§2).
 - **EDG** pins `f6ef17b29e`, the tip of the fork branch `cerastes-ghost` (an ancestor of the fork's `cerastes`
   `f60b5cabed`, which the owner pushed; record 0001's pin history). The fork's upstream merge stays M5b's (question 579).
-- **Known open and unsound** (fail closed it is not): record 0074 item 18's "Open" list for the preprocessor channel (a
-  lexeme kind a paste re-splits that the scan does not read: none known; an empty middle paste operand, which EDG leaves
-  unchecked and the scan does not refuse, covered only by the scan's literal reading; a file changed on disk between the
-  front end's read and the scan's; a macro the IL's list does not record: none known); the older lint hole (home S9, the
-  owner's; `internal/notes/s9.md`). The precise preprocessor rule is owed to M5b's fork work (`internal/notes/m5.md`).
+- **Known open and UNSOUND: a wrong C++20 program verifies through the preprocessor channel** (Audit G7, after
+  Commit 5; recorded open by the owner's rule Q-s3-8; record 0074 item 18, "Open"): a lone `'` as the left operand of an
+  unchecked paste (a three-operand paste macro whose middle operand is empty) re-splits an ordinary string literal into
+  live tokens (`internal/pending/m4.5f3/s3/probes.tar.gz`, `audit-g7/y03_lone_quote_verify.cpp`). The same hole, in
+  every form, is on `main` since M2 for every annotation macro; question 1 of §8 asks when to close it. Also open: the
+  rest of item 18's "Open" list, and the older lint hole (home S9, the owner's; `internal/notes/s9.md`).
 - **Worktrees kept for the row:** `m4.5f3-fork` (the series) and `m4.5f3-edg` (removed at the row's close).
 - **Machines.** The box lane `~/cerastes-e1e2/base` runs this session's full check at `4813b112` (container `m4.5f3-s3-check`).
 - **What session 3 left in the repository:** Commits 4 and 5; records 0074 (items 15, 18, 20 amended), 0001, 0007,
@@ -52,7 +53,8 @@ ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this ses
 
 ## 3. The next session's first steps
 
-- **M4.5f3, session 4, from Part L** (the plan's §5: Part L, lemmas, record 0074 items 16 to 18; then Part M, item 20):
+- **First, the owner's answer to §8 question 1** (default: a short round on the preprocessor channel's lone-quote route
+  before Part L, with an Opus or Fable re-read). **Then M4.5f3, session 4, Part L** (the plan's §5: Part L, lemmas, record 0074 items 16 to 18; then Part M, item 20):
   read the plan, this file, record 0074 all of it (item 18's "The preprocessor channel" is new and long),
   `internal/notes/m4.5f3.md` "From session 3". Part L owes what record 0074 item 16 lists (a lemma at file scope in no
   namespace with a unique name; the forms EDG accepts in spec-only code that cerastes refuses; a `_Noreturn` call), and
@@ -150,7 +152,18 @@ Each session's acceptance is in its plan; the results of finished sessions are i
 
 ## 8. Questions for the owner
 
-1. **How is a zero-terminated string of unknown length encoded (for M4.6's planning)?** **Fail closed either way:**
+1. **When is the lone-quote route of the preprocessor channel closed?** **UNSOUND:** a wrong C++20 program verifies
+   (Audit G7: `CAT3('` with an empty middle operand pastes a lone quote onto a string, which EDG re-splits without a
+   diagnostic; the scan reads it as one string). It needs a contrived macro and is older than this row in kind (every
+   annotation macro since M2). **Facts:** the audits' recommended fix is small and fail closed: refuse an empty-middle
+   paste chain `## p ##` in own files and reachable macros (its cost on the pinned headers is not measured) and a lone
+   `'` or `"` token; the precise rule is the fork's (EDG reporting `__COUNTER__` expansion and `_Pragma` execution, M5b).
+   *Options:* (a) a short round at the start of session 4, before Part L (about 1.5 hours with its re-read;
+   recommended: a known wrong verification should not wait for M5b); (b) leave it to M5b's fork rule, as your answer
+   Q-s3-8 said for routes found after the last round; (c) close it in its own small row before M4.6. *Default if
+   unanswered:* (a).
+
+2. **How is a zero-terminated string of unknown length encoded (for M4.6's planning)?** **Fail closed either way:**
    strings are not built; every option only decides what M4.6 builds and whether S14 runs before it. **Facts**
    (run on the pinned Silicon in cerastes's emitted style, with no `inhale` and no new axiom:
    `internal/pending/m4.5f3/planning/spike-str.md`): your direction was wands first, and the other front ends'

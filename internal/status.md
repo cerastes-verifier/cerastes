@@ -38,7 +38,8 @@ UTC (08:29 New York); Commit 4 at 14:07, Commit 5 at 19:40, the close-out writte
 measured (the plan 48,079, the handoff 20,742, record 0074 53,218). Sessions used: 3 of 6, likely 7. Part M was not
 pulled forward (the preprocessor rounds used the margin); session 4 keeps Parts L and M.
 
-**What you need to do** (handoff §2): merge the branch and push when you want; watch the three `every` CI profiles
+**What you need to do** (handoff §2): answer handoff §8 question 1 (when to close Audit G7's open route; default: a short
+round at the start of session 4); merge the branch and push when you want; watch the three `every` CI profiles
 (`macos-27`, `ubuntu-26.04`, `windows-wsl2`: the pin moved); start session 4 (`M4.5f3, session 4, from Part L`); review
 the questions settled without you (Q-s3-5 to Q-s3-7) and the end-of-session advisor review below.
 
@@ -51,9 +52,12 @@ Q-s3-7 (the preprocessor rule's fail-closed widenings and the harness's `-D`).
 **Audits** (`internal/pending/m4.5f3/s3/audits/`, all on Opus by your choice): E (nothing blocking), G (the preprocessor
 channel, blocking; the automatic `sq_in` invariant untested, taken), GL (a getter unit under `old`, blocking, fixed; G2's
 spacing, fixed), GL2 (cell rows' grouping, taken), G2 to G6 (the preprocessor rule: each one blocking route, each
-closed; G6's F1 taken as the last change, re-read after Commit 5 by Audit G7 [G7]; its F2, refusing `## p ##`
+closed; G6's F1 taken as the last change, re-read after Commit 5 by Audit G7, which found one more route, UNSOUND, recorded open by Q-s3-8: a lone `'` as the left
+operand of an unchecked paste re-splits an ordinary string, a wrong C++20 program verifies (handoff §8 question 1); its F2, refusing `## p ##`
 chains, not taken: open).
-No other wrong verification of a C program found. Mutation lane: 165 mutants over 26 new must-fail tests; three
+No other wrong verification of a C program found; Audit G7's lint and harness notes are minor (`_squash` glues tokens,
+not reachable by the encoder's grammar; `-DCERASTES_H` in a test header, which the driver refuses by its `CERASTES_`
+prefix). Mutation lane: 165 mutants over 26 new must-fail tests; three
 survivors became three new must-fail tests; 26 rows owed with reasons (old rules covered by older twins).
 
 **Surprises.** (1) The preprocessor channel is older than this row: `CERASTES_CHECK(... __COUNTER__ ...)` verified a

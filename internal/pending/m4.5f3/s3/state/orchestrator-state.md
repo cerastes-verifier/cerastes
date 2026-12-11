@@ -10,6 +10,8 @@ Fork: the owner pushed the fork's cerastes (cerastes-verifier/cerastes = f60b5ca
   plan's advisor checkpoints before Commits 4 and 5 are skipped (deviation D1). The start-up advisor check is skipped.
 
 ## Steps
+- ~19:55 ADVISOR (Fable, once, end of session; first call timed out, second answered): commits stand; five items: (1) lint g7's regeneration (13 new Viper files never linted) -> running; (2) glibc pins lack platform tags (macOS CI) -> tagged; (3) F1, GL2 fix and -D went in without a re-read: Audit G7 spawned (a8e0dc6e53712e987, opus, 30 min, auditor-report-10.md), D13, wording softened; (4) stale text in questions.md Q-s3-4/Q-s3-7, notes, record 0074 header/item 21 -> fixed; (5) attack corpus regenerable from attack.py (README note), Audit E note 6 -> notes/m4.5f3.md; status: full check ran at 4813b112.
+- 20:00 test-mutator-g6 report 3: pp_system_macro_glibc.c, pp_paste_name_cdefs.c, pp_system_concat_paste.c tagged `platform: linux` (post-Commit 5); check-headers 8992 ok; 22 passed on g7; survey of 130 new tests: no other platform dependence; pp_system_macro_libcxx.cpp untagged (_LIBCPP_PUSH_MACROS unconditional in libc++ 21; Apple's not readable here).
 - 19:40 COMMIT 5 = 4813b112 (179 files; src, tests, scripts, decisions 0008/0074, encoding.md; notes and questions.md left for the close-out). Split point.
 - ~19:20 edg-backend-P5 report 2: F1 built (char-literal content read like raw strings; ud-suffix `"x"_Pragma` refused, over-refusal); frozen/g7 (cerastes 4372e6a574f4, fe 4f6a025dbb6a). Orchestrator read the pp_scan.cpp diff (report_runs on char-literal content, both paths): correct. Record 0074 item 18 corrected by hand from report 2's list (three token kinds; empty middle operand unchecked by EDG, F2 not taken, in Open; ud suffix). Stray EDG C-gen output p2.int.c at the worktree root moved to build/m4.5f3/s3/orch/. test-mutator-g6 told to run on g7.
 - 19:23 test-mutator-g6 report 1: pp_vaopt_raw_pragma.cpp corrected to 4 lines (L12 L12 L13 L13, q160); pins pp_char_sep_relex.c (c23) / .cpp (c++20) at L9, L10 (UNSURE), twin pp_char_sep_harmless.c (verify). frozen/g7 seen (cerastes 4372e6a574f4, fe 4f6a025dbb6a); waiting for P5's report before the g7 run.
@@ -76,6 +78,8 @@ Fork: the owner pushed the fork's cerastes (cerastes-verifier/cerastes = f60b5ca
 - 18:34 test-mutator-g report 7 addendum: G5 pins pp_vaopt_raw_pragma.cpp (L9), pp_raw_string_harmless.cpp (verify), pp_gnu_comma_paste.c (verify) + twin pp_gnu_comma_paste_precondition.c; check-headers 8986 ok; e06/e08 (walk-mode) not pinned (no harness form).
 
 - 18:34 test-mutator-g resumed for Task 3, the mutation lane, on frozen g5's Viper (ghost Viper identical g1..g5; g6 changes only the preprocessor refusal) + hand weakenings -> report 8.
+
+- 19:47 close-out documents committed provisionally (bd9d218a: status entry with placeholders for the full check, cleanup, advisor; handoff 171 lines; questions; notes; internal/pending/m4.5f3/s3/). Calling the advisor (Fable, once, per the owner) for the end-of-session audit review.
 
 ## Agents alive
 (~16:45) alive: edg-backend-P (a4afbc3b49247fef3, fix round 2 -> g3), test-mutator-g (aba247d1fe55f7be7, pins from G2 probes), lint-owner-4 (a45d0ee666962cc4b). Done: edg-backend-e, il-analyst (450k), edg-backend-G (453k), lint-owner (354k), test-mutator-eg (269k), auditors E/G/GL/G2/GL2.

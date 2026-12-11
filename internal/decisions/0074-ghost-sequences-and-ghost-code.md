@@ -383,79 +383,65 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     readers accepted, any reference in the IL to a spec-only routine or variable (an expression node, a new/delete
     routine, an attribute's argument) from a statement that is not marked and not inside a spec-only routine is refused
     (`ghost`), and so is ghost code inside a `constexpr` or `consteval` function, whatever EDG accepts.
-    **The preprocessor channel (Audit G, session 3; the owner's answer to question Q-s3-4, 2026-12-11; amends 0008 item
-    2 for every annotation macro).** Every macro of `<cerastes.h>` (`CERASTES_GHOST` and `CERASTES_CHECK` alike) expands
-    its argument under cerastes and is empty for another compiler, so a preprocessor operation whose expansion changes
-    the preprocessor's state, written in an annotation's argument or reached from it through a macro, changes the
-    program cerastes reads and not the one another compiler builds: `__COUNTER__` (each expansion increments it) and the
-    `_Pragma` operator (`push_macro`/`pop_macro` redefine a macro for the rest of the file; other pragmas change packing,
-    names or diagnostics). Audit G made a wrong program verify through each (`CERASTES_GHOST(int g = __COUNTER__);`
-    before `int x = __COUNTER__; return x;` under `ensures r == 1`; a `_Pragma("push_macro(\"N\")")` and its `pop_macro`
-    in two ghost initializers around a real `#define N 2`), and the `check` forms the same way since M2 (a preprocessing
-    directive inside a macro argument is no channel: EDG and gcc process it while the argument is collected, whether
-    or not the macro expands it, and clang refuses it, so a native build either agrees or fails; Audit G2). **Rule:** a program whose own files (the main file and every header that is not a system header) hold
-    the identifier `__COUNTER__` or the operator `_Pragma` anywhere, in code, an annotation or a macro definition, is
-    refused (fail closed: no existing test or documentation example uses either). **As built** (session 3, after Audits
-    G2 to G5 and five rounds; tags `preprocessor_state_change` and `preprocessor_scan_incomplete`;
-    `src/backend/pp_scan.cpp`, a scan of each own file's preprocessing tokens: splices, comments, ordinary literals,
-    **raw string literals read as identifiers**, header names, a leading BOM, and every run of identifier characters
-    inside a pp-number; a token in a skipped group counts), widened, all fail closed: (a) the name of any **tainted**
-    macro written in an own file is refused at each place it is written (`#ifdef`, `#undef` and `#define` lines
-    included), a macro being tainted when its replacement list holds `__COUNTER__`, `_Pragma` or a tainted macro's name,
-    over **every** macro of the IL's list whatever its origin (a system header, one included by an absolute path, the
-    command line's `-D`, a predefinition), "own file" being one predicate for the scan and the taint (Audit G2); a name
-    all of whose reaching definitions are in own files is refused at those definitions and not at its uses; (b) **the
-    identifiers the preprocessor can form** (Audit G3: a macro NAME formed by pasting). The preprocessor forms an
-    identifier by pasting tokens **and by lexing the joined text of a paste again**, and the front end does not check
-    every paste: it records a paste for its invalid-paste diagnostic (#1665, a discretionary warning) only when both
-    operands are text and, in GNU mode, the right one is not a variadic argument (`macro.c` `macro_invocation`,
-    `add_concatenation_record`), so **no diagnostic covers a paste whose right operand is `__VA_OPT__(...)`,
-    `__VA_ARGS__` or a named variadic parameter, nor a paste after an empty operand section** (`a ## b ## c` with `b`
-    empty records nothing for `c`: `prev_sect_len != 0`, `macro.c:8262-8264`, Audit G6; the scan does not refuse that
-    shape, it reads every literal that such a paste can re-split), and what such a paste joins is lexed again unchecked.
-    Three token kinds are lexed again differently from the way they were first read (Audits G4, G5, G6): a **pp-number**
-    (`CAT(X, 1e+_Pragma)(...)` is `X1e`, `+` and the operator `_Pragma`), a **raw string literal** (`X ## R"x(")
-    _Pragma("p") )x"` is `XR`, the ordinary string `"x("`, then live tokens, among them the `_Pragma` that sat inside
-    the raw string) and a **character literal** after a pp-number (the `'` that opened it is a digit separator:
-    `CAT3(0x1, , 'a _Pragma("p") Q \'x')` is the pp-number `0x1'a` and then live tokens, in C23 and C++20). An ordinary
-    string literal is lexed again from the same opening quote (Audit G6's probe t05: no re-split); comments do not re-
-    split either (t03); header names are recognized only after `#include`, which a paste does not create ([I], not
-    probed). Four closures: #1665 is an error in `cerastes verify` and the default of `cerastes-fe` (gcc and clang
-    refuse an invalid paste; a diagnostic pragma in a verified file is rejected, so none can lower it), which covers the
-    pastes the front end does check; ... inside a pp-number, a raw string literal's delimiter and content, and a
-    character literal's content (a letter-led run as an identifier at its own place, a digit-led one as a number piece;
-    the encoding prefix of a literal is a piece too), so a `_Pragma` or `__COUNTER__` hidden in either is a written one
-    and is refused wherever the front end's diagnostic is absent or lowered; a `##` whose right operand is `__VA_OPT__`,
-    `__VA_ARGS__` or a named variadic parameter (except the GNU `, ## __VA_ARGS__`, which joins no token) is refused
-    where an own file writes it, and in a macro of any other origin when the program can reach it (gcc and clang
-    diagnose such a paste when it is invalid: [I], not run); and the scan computes, as a fixpoint, an over-approximation
-    of every identifier the preprocessor can form from the program's own files. The pool of tokens starts as every
-    identifier and number piece of the own files; a macro of any origin is reachable when its name is in the pool or is
-    a concatenation of two or more pool tokens (repetition allowed; a number, digits and the identifier characters after
-    them, counts as a token, because the front end makes numbers no file holds: `__LINE__`, `__INCLUDE_LEVEL__`,
-    `201907L` of `__has_cpp_attribute(nodiscard)`), and a reachable macro adds the tokens of its replacement lists (a
-    function-like macro's parameter names left out); this repeats until nothing changes. `__COUNTER__`, `_Pragma` and
-    the name of a tainted macro that is a concatenation of two or more pool tokens are refused, once each, at the
-    earliest own-file place that supplies a piece, the spelling with the fewest pieces named in the message. This
-    subsumes the earlier piece pools. (c) an unterminated literal read both ways. The pinned headers hold no
-    `__COUNTER__`, no diagnostic pragma and no paste onto a variadic argument; the corpus loses no program to the rule
-    (10390 of 10390 Viper outputs unchanged, every front-end-only test unchanged). Not an identifier-forming route:
-    stringizing (a string), `defined` and `__has_include` (numbers, which are pieces); a stray `\` pasted onto
-    `u005fPragma` gives `_Pragma`, which the front end does not read as `_Pragma` (probed). **Open, for the owner:** the
-    scan models which lexemes a failed paste lexes again differently by over-approximation (pp-numbers and raw strings
-    read as identifiers), not by rule; a lexeme kind this list lacks would be a route (none known: ordinary string
-    literals and comments do not re-split, probed; header names are not probed; a user-defined-literal suffix is read as
-    an identifier, so `"x"_Pragma` is refused, an over-refusal); **the scan does not refuse an empty middle operand** (a
-    three-operand paste macro, `a ## b ## c`, whose `b` is empty), which EDG leaves unchecked; it relies on the literal
-    reading above (Audit G6's F2, refusing `## p ##` macros, was not taken: every three-operand paste macro would be
-    refused); a text-forming operator of EDG that the checks do not list (none known: `__FILE__`, `__DATE__` and
-    `__TIME__` make strings); a file changed on disk between the front end's read and the scan's; a macro the front end
-    defines and the IL's list does not record (none known); walk mode treats a system header included by an absolute
-    path as own (it over-refuses). **The precise rule** (EDG reporting a `__COUNTER__` expansion and a `_Pragma`
-    execution itself, which would replace the scan) is fork work for M5b (owner, Q-s3-8). **Correction (Audit G2 note
-    5):** "a directive inside a macro argument is processed by every compiler alike" is wrong: EDG and gcc run `#pragma
-    push_macro` at argument collection, clang refuses `#pragma` and `#include` there and gcc refuses `#include`; where
-    they differ a compiler refuses the program, so a native build either agrees or fails.
+    **The preprocessor channel (Audit G, session 3; the owner's answer to question Q-s3-4, 2026-12-11; amends 0008
+    item 2 for every annotation macro).** Every macro of `<cerastes.h>` (`CERASTES_GHOST` and `CERASTES_CHECK` alike)
+    expands its argument under cerastes and is empty for another compiler, so a preprocessor operation whose expansion
+    changes the preprocessor's state, written in an annotation's argument or reached from it through a macro, changes
+    the program cerastes reads and not the one another compiler builds: `__COUNTER__` (each expansion increments it)
+    and the `_Pragma` operator (`push_macro`/`pop_macro` redefine a macro for the rest of the file; other pragmas
+    change packing, names or diagnostics). Audit G made a wrong program verify through each (`CERASTES_GHOST(int g =
+    __COUNTER__);` before `int x = __COUNTER__; return x;` under `ensures r == 1`; a `_Pragma("push_macro(\"N\")")`
+    and its `pop_macro` in two ghost initializers around a real `#define N 2`), and the `check` forms the same way
+    since M2 (a preprocessing directive inside a macro argument is no channel: EDG and gcc process it while the
+    argument is collected, whether or not the macro expands it, and clang refuses it, so a native build either agrees
+    or fails; Audit G2). **Rule:** a program whose own files (the main file and every header that is not a system
+    header) hold the identifier `__COUNTER__` or the operator `_Pragma` anywhere, in code, an annotation or a macro
+    definition, is refused (fail closed: no existing test or documentation example uses either). **As built** (session
+    3, six rounds after Audits G2 to G6; re-read after Commit 5 by Audit G7; tags `preprocessor_state_change` and
+    `preprocessor_scan_incomplete`). `src/backend/pp_scan.cpp` scans each own file's preprocessing tokens (splices,
+    comments, string and character literals, raw strings, header names, a leading BOM; a token in a skipped group
+    counts). All widenings fail closed. (a) **Tainted names:** a macro is tainted when its replacement list holds
+    `__COUNTER__`, `_Pragma` or a tainted macro's name, over every macro of the IL's list whatever its origin (a
+    system header, one included by an absolute path, the command line's `-D`, a predefinition; one predicate for "own
+    file"); a tainted name written in an own file is refused where it is written (`#ifdef`, `#undef` and `#define`
+    lines included), or at its own definitions when all of them are in own files (Audit G2). (b) **Identifiers the
+    preprocessor can form:** by pasting, and by lexing the joined text of a paste again. The front end records a paste
+    for its invalid-paste diagnostic #1665 only when both operands are text, the right one is not a variadic argument
+    in GNU mode, and the operand section before it is not empty (`macro.c` 8262-8277); #1665 is an error in `cerastes
+    verify` and the default of `cerastes-fe` (a diagnostic pragma in a verified file is rejected, so none can lower
+    it), which covers the pastes it checks. For the others the scan (i) refuses a `##` whose right operand is
+    `__VA_OPT__`, `__VA_ARGS__` or a named variadic parameter (the GNU `, ## __VA_ARGS__` kept), in an own file or in
+    a macro the program can reach; (ii) reports every maximal run of identifier characters inside a pp-number, inside
+    a raw string literal's delimiter and content, and inside a character literal's content, a letter-led run as an
+    identifier at its own place and a digit-led run as a number piece, because those three token kinds are lexed again
+    differently from the way they were first read (`CAT(X, 1e+_Pragma)`; `X ## R"x(") _Pragma("p") )x"`; `CAT3(0x1, ,
+    'a _Pragma("p") Q \'x')`, the `'` a digit separator; Audits G4 to G6); (iii) computes, as a fixpoint, an over-
+    approximation of every identifier the preprocessor can form from the own files: a pool of the own files'
+    identifiers and number pieces (a number being digits and the identifier characters after them, since the front end
+    makes numbers no file holds, `__LINE__`, `201907L` of `__has_cpp_attribute`), a macro of any origin reachable when
+    its name is in the pool or a concatenation of two or more pool tokens, a reachable macro adding its replacement
+    lists' tokens (parameter names left out), until nothing changes; `__COUNTER__`, `_Pragma` and a tainted name
+    formable by concatenation are refused once each, at the earliest own-file place that supplies a piece. (c) An
+    unterminated literal is read both ways. The pinned headers hold no `__COUNTER__`, no diagnostic pragma and no
+    paste onto a variadic argument; no existing test changed outcome (10,403 regenerated, every front-end-only test
+    unchanged). Not identifier-forming: stringizing, `defined`, `__has_include`; comments do not re-split (probed).
+    **Open, for the owner (UNSOUND):** Audit G7 made a wrong C++20 program verify through a fourth re-split: a lone
+    `'` as the LEFT operand of an unchecked paste (an empty middle operand) re-splits an ORDINARY STRING literal
+    (`CAT3('` at a line's end, then `, , "' X Q \" ")`: the joined text is the character literal `'"'` and then live
+    tokens, here a libc++ `_LIBCPP_PUSH_MACROS`), which the scan reads as one string; whether C has the same route is
+    not determined, a lone `"` should behave alike. The fix the audits recommend for the next round: refuse an empty-
+    middle paste chain `## p ##` (Audit G6's F2; its cost on the pinned headers not measured) and a lone `'` or `"`
+    token in own files and reachable macros. Also open: the premise that only these token kinds re-split is probed,
+    not proved (header names not probed; a user-defined-literal suffix is read as an identifier, so `"x"_Pragma` is
+    refused, an over-refusal); a text-forming operator the checks do not list (none known); a file changed on disk
+    between the front end's read and the scan's; a macro the IL's list does not record (none known); walk mode treats
+    a system header included by an absolute path as own (it over-refuses). The comments of `annotation_checks.cpp`,
+    `pp_scan.cpp` and `pp_scan.h` still say an ordinary string is never re-split (the next round corrects them). **The
+    precise rule** (EDG reporting a `__COUNTER__` expansion and a `_Pragma` execution itself, which would replace the
+    scan) is fork work for M5b (owner, Q-s3-8). **Correction (Audit G2 note 5):** "a directive inside a macro argument
+    is processed by every compiler alike" is wrong: EDG and gcc run `#pragma push_macro` at argument collection, clang
+    refuses `#pragma` and `#include` there and gcc refuses `#include`; where they differ a compiler refuses the
+    program, so a native build either agrees or fails.
     **By design, not this rule's:** code under `#ifdef __CERASTES__` is what cerastes reads (Audit G2 note 6: a program
     can make the two builds differ on purpose that way; the header itself relies on it).
 
