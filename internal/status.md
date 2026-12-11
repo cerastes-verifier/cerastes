@@ -36,13 +36,12 @@ fork lane: the series finished (suites clean), merged into the fork's `cerastes`
 could still change what real code means (none reachable through `cerastes verify` today), all fixed (Audit F2 found one
 more, an operator function, fixed; Audits F3, F4 clean); suites clean at the tip and at the second merge `f60b5cabed`
 (series tip `f6ef17b29e`; local, unpushed). Started 01:23 UTC (20:23 New York, 2026-12-10); Commits 2 and 3 at 05:35
-UTC; the close at about 08:35 UTC (03:35 New York), about 7 h 12 min. Start-up reading 108,263 bytes measured (the plan
-48,079, the handoff 19,228, record 0074 40,956). Sessions used: 2 of 6, likely 7.
+UTC; the close at 08:43 UTC (03:43 New York), 7 h 20 min. Start-up reading 108,263 bytes measured (the plan 48,079, the
+handoff 19,228, record 0074 40,956). Sessions used: 2 of 6, likely 7.
 
-**What you need to do** (handoff §2): fast-forward `main` to `m4.5f3`; push the fork before session 3 (it holds the
-series, both merges and the box session's upstream merge); start session 3 (`M4.5f3, session 3, from Part E`); review
-the eight questions settled without you (`internal/questions.md`, "M4.5f3 session 2"); answer handoff §8 (two, from
-session 1, both fail closed).
+**What you need to do** (handoff §2): merge the branch (it also turns `main`'s CI green again), push the fork, start
+session 3 (`M4.5f3, session 3, from Part E`), review the eight questions settled without you, answer handoff §8 (two,
+from session 1, both fail closed).
 
 **Audits** (`internal/pending/m4.5f3/s2/audits/`): B, B2, B3 (Part B and its lint), P (the ports), F, F2, F3, F4 (the
 fork). No wrong verification of a C program found. Taken: item 10's back-edge leak rows (a false `leak` on two empty
@@ -57,35 +56,40 @@ narrowing, the exit-3 limit, Audit F's and F2's handling, `sum_full.c`'s bound.
 them. (2) Silicon splits a failed conjunction into one error per conjunct; one C error per cause needs one row and one
 text (the driver removes a repeated rendered error). (3) Audit F: ghost code could still mark a real entity, declare a
 type real code sees, hide a real function by lookup, run in constant evaluation, and bind instantiated real code to a
-ghost overload; naming was not the only channel (record 0074 item 18 (i) restated). (4) The fork lane's local runner
-missed what only `edgy` shows (a generated-code compile, a debug-only checking flag): three test-only commits followed.
-(5) A lint rule fitted to three real files weakened an older refusal; a differential against the base lint on the base's
-Viper found it. (6) Your Dependabot merge (PR #44) changed a pinned action SHA that the harness's CI guard pins too: the
-first full check stopped there after 20 minutes, before any Silicon test.
+ghost overload; naming was not the only channel (record 0074 item 18 (i) restated). (4) A lint rule fitted to three real
+files weakened an older refusal; a differential against the base lint on the base's Viper found it. (5) Your Dependabot
+merge (PR #44) changed a pinned action SHA that the harness's CI guard pins too: the first full check stopped there
+after 20 minutes, before any Silicon test.
 
 **Deviations:** D1 the fork series gained two commits for the class-type and storage rules (item 14 (vii), (viii)); D2
 an IL dump before the merge; D3 the lint-owner worked in Part B; D4 item 3 narrowed; D5 three test-only fork commits; D6
 Part P drafted beside Part B's close (a third test-mutator instance); D7 the lint's exemption chain for three to eight
 instances; D8 Audit F3's note n3 taken after the re-read, then re-read (Audit F4, clean); D9 the full check ran twice
 (run 1 red on the harness self-test, the targeted fix `1ee65a52`, run 2). **Expectation corrections (question 160, new
-tests only):** nine after the first runs, each with its reason in its header, listed in
-`internal/pending/m4.5f3/s2/reports/test-mutator-report-9.md`; no older `expect:` line was touched.
+tests only):** nine C tests after the first runs, each with its reason in its header, listed in
+`internal/pending/m4.5f3/s2/reports/test-mutator-report-9.md`; and two VIR self-test cases
+(`seqb_stack_reverse_swapped_invariant_fails` expects `invariant-preserved`; `seqb_pair_alias_fails_at_the_pair_row` one
+error, not two); no older `expect:` line was touched.
 
 **Tests run** (each with its result in `internal/pending/m4.5f3/s2/state/orchestrator-state.md`): the baseline; the
 proofs on `b1` to `b3` (every existing program's Viper byte-identical but F3's four; the rejection corpus unchanged but
 14 new pins; the VIR self-test's old outputs identical); Part B's three runs (last on `b3`: 242 passed, one stale
 self-test expectation fixed); Part P's run (40 passed); the mutation lane (611 mutants) and the boundary checks; the
-lint (10,304 and 4,384 files clean); the docs; the fork's two 64-bit suites five times. **The full check: GREEN** at its
-second run on the box (`1ee65a52`, `CERASTES_LONG=1`, 24 jobs, 06:08 to 08:19 UTC): 24,126 tests passed, 0 failed, 12
-skipped; the lint 10,308 files clean; the VIR self-test 4,384 passed; token table, walker oracle and docs green. Run 1
-(05:37 to 05:57) stopped at the harness self-test (Surprise (6)), before any test.
+lint (10,304 and 4,384 files clean); the docs; the fork's two 64-bit suites in eight completed runs (one more stopped),
+the last at the series' tip `f6ef17b29e`: the pin's own differences only. **The full check: GREEN** at its second run on
+the box (`1ee65a52`, `CERASTES_LONG=1`, 24 jobs, 06:08 to 08:19 UTC): 24,126 tests passed, 0 failed, 12 skipped; the
+lint 10,308 files clean; the VIR self-test 4,384 passed; token table, walker oracle and docs green. Run 1 (05:37 to
+05:57) stopped at the harness self-test (Surprise (5)), before any test.
 
 **Cleanup.** The box: the container `m4.5f3-s2-check` (`--init`), the bundles and the lane's temporary refs removed (the
-lane left at `1ee65a52`); this session's 23 suite runs (9.4 GB) and 23 bundles in `~/cerastes-edg-suites/` removed (that
-lane's `tree/` and scripts, a side session's, kept); zombies 0 before and after; disk 395 GB used at the close. The
-workstation: the audit worktree, four `refs/tmp/f3-*` refs and 11 GB of scratch removed; no process of ours; one zombie,
-the desktop's speech service; disk 268 GB at the start and the close. Kept for session 3: the worktrees `m4.5f3-fork`
-and `m4.5f3-edg`.
+lane left at `1ee65a52`); the fork lane `~/cerastes-edg-suites/` (recreated by this session: 24 suite and recording
+runs, 23 bundles, its 11 GB tree) removed, its scripts kept in `internal/pending/m4.5f3/s2/tools/fork/box/`; zombies 0
+before and after; disk 385 GB used at the close. The workstation: the audit worktree, four `refs/tmp/f3-*` refs and 11
+GB of scratch removed; no process of ours; one zombie, the desktop's speech service; disk 268 GB at the start and the
+close. Kept for session 3: the worktrees `m4.5f3-fork` and `m4.5f3-edg`. Four worktrees that were not this session's
+(`adoring-banach-1b3fec`, `orchestrator-agent-setup-23ceee`, `silly-stonebraker-50ec70`, `vibrant-williams-c22e62`) and
+their `claude/*` branches are gone from the clone; this session did not remove them (its one worktree removal was its
+own audit worktree); by whom is not known.
 
 ## M4.5f3, session 1 (2026-12-10): record 0074 filed; Step 0, Commit R and Part A (sequences without predicates) committed (Commits R, 1a, 1); the fork series built ahead of plan; 1 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier)
 

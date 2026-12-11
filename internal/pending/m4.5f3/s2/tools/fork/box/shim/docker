@@ -1,0 +1,7 @@
+#!/bin/bash
+# names the container cerastes-edg-<job>-<pid>; adds nothing else
+if [ "${1:-}" = run ] && [ -n "${CERASTES_EDG_JOB:-}" ]; then
+  shift
+  exec /usr/bin/docker run --name "cerastes-edg-$CERASTES_EDG_JOB-$$" "$@"
+fi
+exec /usr/bin/docker "$@"

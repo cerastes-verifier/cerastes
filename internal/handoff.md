@@ -37,8 +37,8 @@ and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were
   `build/override/cerastes-fe` is built against the series WITH the probe registration row, never committed; the
   patch is `internal/pending/m4.5f3/s2/tools/fork/probe-edits.patch`). **vlibc** `1636715`, **vlibm** `1e6982e`.
 - **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `1ee65a52` with its build (kept for the next full check;
-  a bundle from a commit it holds, e.g. `1ee65a52..m4.5f3`); the fork lane's `~/cerastes-edg-suites/` holds only its
-  `tree/` and scripts (a side session's; this session's runs and bundles removed); no container of ours on either
+  a bundle from a commit it holds, e.g. `1ee65a52..m4.5f3`); the fork lane's `~/cerastes-edg-suites/` (recreated by
+  this session) is removed; its scripts (`run.sh`, `cmp_run.py`, `shim/`) are in `internal/pending/m4.5f3/s2/tools/fork/box/`; no container of ours on either
   machine. Under `build/m4.5f3/` only the session directories' small files remain (the records are in
   `internal/pending/m4.5f3/s2/`). The older rows' `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` are kept, as before.
 - **What session 2 left in the repository:** Commits 2 and 3; record 0074's amendments; `internal/notes/m8.md` and
@@ -48,7 +48,8 @@ and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were
 ## 2. Owner steps
 
 1. **Merge session 2:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (`main`
-   has not moved: a fast-forward), then push `main` when you want it on GitHub.
+   has not moved: a fast-forward), then push `main` when you want it on GitHub. It also turns `main`'s `check.sh` and
+   CI green again: since your Dependabot merge (PR #44) the harness self-test pinned the old `setup-node` SHA (`1ee65a52`).
 2. **Push the fork before session 3 moves the pin:** `git -C ~/Documents/compiler push cerastes-verifier cerastes`
    (it holds the series, both merges and the box session's upstream merge; `cerastes-ghost` too if you want the
    branch on GitHub: `git -C ~/Documents/compiler push cerastes-verifier cerastes-ghost`). Until then the new pin is
@@ -70,7 +71,7 @@ and-ghost-code.md` (it wins over the plan; items 3, 8, 10, 14 to 16, 18, 19 were
   pin; record 0001's pin row and history, record 0007's amendment, `internal/il-inventory.md`. Proof F4: byte-identical
   regeneration, walker goldens unchanged, `rejections.py --base` with `rejtexts.py`, the VIR self-test (the fork lane
   measured F4 at each tip: 7,130 cerastes test files, walker and diagnostics, 0 differences; repeat it on the real
-  build). The handoff names the three CI profiles to watch after the push.
+  build). Session 3's handoff names the three CI profiles to watch after the owner pushes the new pin.
 - **Part G (Commit 5)** then as planned, with what record 0074 items 15 and 18 now say it owes (each with a must-fail
   test): the sweep both ways (an unmarked statement's reference to a spec-only entity refused; ghost code in a
   `constexpr`/`consteval` function or a lambda refused), no attribute inside a ghost declaration, a jump past a ghost

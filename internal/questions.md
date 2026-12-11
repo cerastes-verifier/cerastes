@@ -2233,5 +2233,6 @@ Every one of these is fail closed; none changed an existing `expect:` line or go
 - **Q-s2-8. Audit F2's N1 and N2** (the re-read of the fork fixes: a ghost operator function in a namespace still hid
   the real operators of the enclosing scopes from real code; B1's check compared source positions, which one macro
   expansion made equal). *Settled by the orchestrator, the same class as Q-s2-5:* record 0074 item 14 gains (xii) no
-  spec-only operator function, and B1 decided by the declaration's kind; built in the series; the pin moves only to a
-  tip whose re-read is clean.
+  spec-only operator function, and B1: a `using`-declaration in ghost code refused by what it is, a redeclaration by
+  EDG's redeclaration check, the position comparison kept as a second net (Audit F3, note n4); built in the series and
+  re-read (Audits F3, F4); the pin moves only to a tip whose re-read is clean.
