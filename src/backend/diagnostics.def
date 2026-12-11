@@ -147,6 +147,11 @@ CERASTES_DIAG(pure_function, error,
 // wrong type, or a sequence outside the places item 3 names.  The message names the rule and its home.
 CERASTES_DIAG(sequence, error,
               "%s (decision 0074)")
+// Ghost code (`CERASTES_GHOST`, `CERASTES_LEMMA`, `[[cerastes::ghost(...)]]`, decision 0074 items 13 to 18) that the back end does not build yet: every
+// spec-only routine, variable and statement the translation unit holds is refused, used or not (M4.5f3 Part E's sweep; Parts G and L build
+// the forms that decision 0074 names, a ghost global stays refused, M8).  The argument names the form and the part that builds it.
+CERASTES_DIAG(ghost, error,
+              "%s (decision 0074)")
 // A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument
 // is the predicate, the second the rule it breaks (with the home of the form it uses and the record that makes it a rule).
 CERASTES_DIAG(predicate, error,

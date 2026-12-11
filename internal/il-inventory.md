@@ -9732,3 +9732,21 @@ The reader types every operand itself (`...` passes any operand): the checks are
 ### The `typeof` copies (record 0074 item 2; `edg-backend-report-4.md`)
 
 The casts of `_take`, `_drop`, `_concat` and the indirection of `_at` hold a copy of the operand as the expression of a `tk_typeref` of kind `is_typeof_with_expression`: `__typeof__(a)` is the operand itself, `__typeof__(1 ? (a) : (b))` an `eok_question` whose operands 2 and 3 are the operands, `__typeof__((s)(0))` an `eok_call` whose callee operand is `s` (the root and the constants of the last two have the header macro's position, the operand's own nodes the operand's). The copy's call of an application of a `pure` function has exactly the position of the written operand, so it is excused by position, as 0069 item 11's `cerastes_old_value` copy: `annotation_checks.cpp`, `excused_copies_of` and `mark_typeof_copies`. The scan repeats over the nodes of an excused copy (an operand that is itself such a macro puts a copy in the type of a node inside the outer copy) and over the nodes of a specification function's body (a `pure` body), which `mark_spec_body` now feeds to the same list.
+
+### FP and Part E: spec-only code in the IL (record 0074 items 13, 14, 18; the pin `f6ef17b29e`)
+
+Evidence: the fork lane's FP report (`internal/pending/m4.5f3/s1/reports/edg-fork-report-1.md`), the series' documentation
+(`internal/upstream/attribute-registration.md` §5.15), and Part E's probes (`build/m4.5f3/s3/edg-backend/p/a.c`, `b.cpp`,
+`c2.cpp`, walker listings and `--brief_diagnostics` on the frozen build `e`; `internal/pending/m4.5f3/s3/`, report 2 of the
+edg-backend; Audit E's probes in the same place). Both modes read the same IL.
+
+| item | IL shape |
+|---|---|
+| the attribute | `ak_registered`, namespace `cerastes`, name `ghost`, signature `(D)`, target `r\|v\|s`; its argument's tokens are parsed once, where the attribute stands alone (an attribute-declaration at file or namespace scope, a null statement directly in a block), by the ordinary `declaration()` / `statement()` |
+| the mark | a copy of the registered attribute on the declared entity's `source_corresp.attributes` (a routine, a variable) or on the expression statement's `attributes`; read by EDG's `routine_is_spec_only`, `variable_is_spec_only`, `attributes_are_spec_only` (`il.h`, `attribute.c`); no new IL field (`il_def.h`, `il_display.c` unchanged) |
+| a lemma (`CERASTES_LEMMA(void l(...) {...})`) | an ordinary routine with its body, at the tokens' own positions, marked; walker listing `routine ... plain body` with `attr [[cerastes::ghost]] on routine` |
+| a ghost local (`CERASTES_GHOST(int g = e)`) | a `stmk_decl` and its `stmk_init`, both **unmarked**, declaring a variable that is marked (`attr ... on variable`); a reader tests the declared variable |
+| a ghost assignment or call (`CERASTES_GHOST(g = e)`, `CERASTES_GHOST(l(a))`) | a `stmk_expr` carrying the mark, its expression the ordinary `eok_assign` or call |
+| a ghost variable at file or namespace scope | an ordinary variable, marked (refused: M8) |
+| what EDG removes | nothing before the back end: `back_end()` runs with `--no_remove_unneeded_entities`; the series' `ignore_routine_in_back_end` / `ignore_variable_in_back_end` (`il.h`) are read only by EDG's lowering and generators (`fe_wrapup.c`'s one use is under `DO_IL_LOWERING`, 0 here); a never-called lemma, a ghost local in unreachable code, an unused global all reach the sweep |
+| positions | a routine's and a variable's declarator, an expression statement's first token: inside the macro's argument, at the user's own line |

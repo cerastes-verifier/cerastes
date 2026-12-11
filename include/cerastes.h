@@ -213,8 +213,8 @@ __typeof__(sizeof 0) cerastes_seq_len_(cerastes_seq_any_);
 #define cerastes_seq_drop(a, n) ((__typeof__(a))cerastes_seq_op_(2, (a), (n)))
 
 #ifdef CERASTES_ATTRIBUTES_
-// Ghost code (decision 0074 items 13 to 18): `CERASTES_LEMMA(G)` carries its own `;`.  The front end reads neither until the fork series that
-// registers the attribute is pinned (Part E): until then a use is an unknown attribute.
+// Ghost code (decision 0074 items 13 to 18): `CERASTES_LEMMA(G)` carries its own `;` (a `;` left at file scope is a pedantic error to a C
+// compiler); the attribute `cerastes::ghost` takes spec-only code (the fork series, Part E).  Another compiler sees neither macro.
 #  define CERASTES_GHOST(...) [[cerastes::ghost(__VA_ARGS__)]]
 #  define CERASTES_LEMMA(...) [[cerastes::ghost(__VA_ARGS__)]];
 #else

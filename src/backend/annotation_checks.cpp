@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "annotation_il.h"
+#include "attribute.h"
 #include "decls.h"
 #include "diagnostics.h"
 #include "expr_tree.h"
@@ -57,6 +58,11 @@ struct Collected
     std::vector<a_constant_ptr> address_constants; // the address of a routine, or a pointer to a member function
     std::vector<a_variable_ptr> all_variables;     // every variable, local ones included
     std::vector<an_attribute_ptr> cerastes_attributes;
+    // Decision 0074 item 18 (M4.5f3 Part E): the spec-only variables (a ghost local's declaration statement is unmarked: the variable is
+    // what is marked) and the marked expression statements, each once, by every route that reaches one (the IL entry walk and the bodies'
+    // statement walk); the routines are `routines` above.
+    std::set<a_variable_ptr> ghost_variables;
+    std::set<a_statement_ptr> ghost_statements;
 };
 Collected g_c;
 // Prototype routine -> the template that owns it.
@@ -80,6 +86,10 @@ void collect(char* entry, an_il_entry_kind kind)
     {
         auto v {reinterpret_cast<a_variable_ptr>(entry)};
         g_c.all_variables.push_back(v);
+        if (variable_is_spec_only(v))
+        {
+            g_c.ghost_variables.insert(v);
+        }
         if (v->source_corresp.enclosing_routine == nullptr)
         {
             g_c.variables.push_back(v);
@@ -127,6 +137,10 @@ void collect(char* entry, an_il_entry_kind kind)
     else if (kind == iek_statement)
     {
         auto st {reinterpret_cast<a_statement_ptr>(entry)};
+        if (attributes_are_spec_only(st->attributes))
+        {
+            g_c.ghost_statements.insert(st);
+        }
         for (an_attribute_ptr a {st->attributes}; a; a = a->next)
         {
             if (is_registered_cerastes(a))
@@ -1665,6 +1679,8 @@ bool is_protected_macro_name(const std::string& n, const std::set<std::string>& 
         "cerastes_zeroed", "cerastes_owns_range", "cerastes_reads_range", "cerastes_forall",
         // decision 0069 item 11
         "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
+        // decision 0074 item 13 (M4.5f3 Part E): the attribute name `ghost` of `CERASTES_GHOST` and `CERASTES_LEMMA`
+        "ghost",
         // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)
         "cerastes_seq", "cerastes_seq_empty", "cerastes_seq_of", "cerastes_seq_len", "cerastes_seq_at",
         "cerastes_seq_concat", "cerastes_seq_take", "cerastes_seq_drop", "cerastes_seq_tag_", "cerastes_seq_any_",
@@ -2027,6 +2043,26 @@ void body_on_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr)
     if (!g_body->statements.insert(s).second)
     {
         return;
+    }
+    // The second route to a spec-only statement or variable (the IL entry walk is the first): the body's own statements.
+    if (attributes_are_spec_only(s->attributes))
+    {
+        g_c.ghost_statements.insert(s);
+    }
+    if (s->kind == stmk_decl)
+    {
+        for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
+        {
+            if (en->entity.kind != iek_variable)
+            {
+                continue;
+            }
+            auto v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+            if (variable_is_spec_only(v))
+            {
+                g_c.ghost_variables.insert(v);
+            }
+        }
     }
     for (an_attribute_ptr a {s->attributes}; a; a = a->next)
     {
@@ -2955,6 +2991,65 @@ void check_in_class_specialization(a_routine_ptr r)
     }
 }
 
+// ---- Ghost code: the interim refusal (decision 0074 item 18; M4.5f3 Part E) ----------------------
+
+// Where a refusal points: the entity's or statement's own position (the declarator's, for a routine or a variable; the first token of
+// the expression, for a statement), else the position of its copy of the attribute.
+a_source_position ghost_position(const a_source_position& own, an_attribute_ptr attributes)
+{
+    if (own.seq != 0U)
+    {
+        return own;
+    }
+    for (an_attribute_ptr a {attributes}; a; a = a->next)
+    {
+        if (is_spec_only_attribute(a))
+        {
+            return a->position;
+        }
+    }
+    return own;
+}
+
+// Every spec-only routine, variable and marked expression statement the translation unit holds is refused with the tag `ghost`, wherever it is
+// (a system header too: nothing outside the program's own code may carry the mark), used or not.  Positive identification: EDG's own predicates
+// of the fork series (the copy of a registered attribute whose signature is `(D)`; attribute.c, routine_is_spec_only and the others).  What this
+// cannot meet is a reference to such an entity from code that is not spec-only: the front end refuses every one (14 (iv)), and with no spec-only
+// entity in the unit there is none to refer to (the reverse direction of item 18's sweep is Part G's).
+void refuse_ghost_code()
+{
+    static const char* const lemma {
+        "lemma functions (\"CERASTES_LEMMA\", \"[[cerastes::ghost(...)]]\" at file scope) are built with M4.5f3 Part L; until then ghost code "
+        "is refused"};
+    static const char* const local {
+        "ghost code in a function body (a ghost local, a ghost assignment or a lemma call: \"CERASTES_GHOST\", \"[[cerastes::ghost(...)]]\") "
+        "is built with M4.5f3 Part G; until then ghost code is refused"};
+    static const char* const global {
+        "a ghost variable at file or namespace scope (\"[[cerastes::ghost(...)]]\" outside a function) is not built (decision 0074, \"Not "
+        "built\": a ghost global; M8); ghost code is refused until Parts G and L"};
+    for (a_routine_ptr r : g_c.routines)
+    {
+        if (routine_is_spec_only(r))
+        {
+            report(Diag::ghost, ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes), {lemma});
+        }
+    }
+    for (a_variable_ptr v : g_c.ghost_variables)
+    {
+        a_routine_ptr in {v->source_corresp.enclosing_routine};
+        if (in != nullptr && routine_is_spec_only(in))
+        {
+            continue; // a local of a lemma: the lemma is refused
+        }
+        report(Diag::ghost, ghost_position(v->source_corresp.decl_position, v->source_corresp.attributes),
+               {in != nullptr ? local : global});
+    }
+    for (a_statement_ptr s : g_c.ghost_statements)
+    {
+        report(Diag::ghost, ghost_position(s->position, s->attributes), {local});
+    }
+}
+
 } // namespace
 
 void check_annotations()
@@ -3104,6 +3199,7 @@ void check_annotations()
     check_modules();
     check_macro_unchanged();
     check_macros_in_il();
+    refuse_ghost_code();
 }
 
 } // namespace cerastes

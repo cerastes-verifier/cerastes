@@ -2308,3 +2308,18 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
 - *Invariants*: a sequence conjunct in a loop invariant is an ordinary annotation expression (no change); a getter application in one needs its instance earlier in the invariant, as for an integer getter.
 - *Item 10*: the reader marks nothing; the lowering counts the instances of one nullable user predicate in the loop's invariants (the il-analyst's report 1, section 2). The reader's rule that two instances
   name different pointer variables (`loop_instance`) is unchanged.
+
+### Ghost code: the registration and the interim refusal (record 0074 items 13, 14 and 18, M4.5f3 Part E: as built)
+- *Registration* (`register_attributes.cpp`): `{"ghost", "(D)", "r|v|s", RAF_NO_FLAGS}`, unconditional (`EDG_SPEC_ONLY_ATTRIBUTES` is a feature-test macro that the pinned fork's own `attribute.h` defines; it is no
+  configuration macro). The pin is the series' tip `f6ef17b29e` (branch `cerastes-ghost`). `ghost` is a protected macro name (`is_protected_macro_name`: `CERASTES_GHOST` and `CERASTES_LEMMA` expand to it).
+- *What the sweep keys on* (`refuse_ghost_code`, `annotation_checks.cpp`, run at the end of `check_annotations`, so in walk mode and before the encoder): EDG's own predicates of the series, which test for the copy of a
+  registered attribute whose signature is `(D)`: `routine_is_spec_only` over every routine of the IL entry walk, `variable_is_spec_only` over every variable (a ghost local's declaration statement is unmarked: the
+  variable is what is marked), and `attributes_are_spec_only` over every statement's attribute list (a ghost assignment or call is a marked `stmk_expr`; the `stmk_init` of a ghost local is unmarked and
+  not asked). Two routes find a variable or a statement: the IL entry walk (`collect`: file scope and every function memory region) and the bodies' statement walk (`body_on_statement`, the `stmk_decl`
+  entities too); the sets are merged. Nothing is pruned from the IL before the sweep (`back_end()` insists on `--no_remove_unneeded_entities`; `fe_wrapup.c`'s use of `ignore_routine_in_back_end` only decides
+  externalization). Seen, measured (C23 and C++20): a lemma that nothing calls, a ghost local in `if (0)` and after a `return`, a file-scope and a namespace-scope ghost variable nothing names, ghost statements in a
+  `while` and a `for` body, an unreferenced `static` function's ghost local, the ghost locals of a member function and of a local class's member (a ghost in a template is the front end's error).
+- *Refusal*: tag `ghost`, one error per entity or statement at its own line (a routine's or a variable's declarator, a statement's first token): a spec-only routine (a lemma, at file or namespace scope) names Part L;
+  a spec-only variable in a function and a marked statement (a ghost local, assignment or call) name Part G; a spec-only variable outside a function (a ghost global) names M8. A local of a spec-only routine is
+  not reported again. Whether anything uses the entity is not asked. The reverse direction of item 18's sweep (a reference from unmarked code to a spec-only entity) is Part G's: with no spec-only entity
+  in the unit there is nothing to refer to, and with one the unit is already refused.

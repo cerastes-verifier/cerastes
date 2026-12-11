@@ -8,6 +8,7 @@
 //   (R,Xb) an optional result name (an identifier), then (Xb)
 //   (X)   one unevaluated expression
 //   (X+)  one or more unevaluated expressions
+//   (D)   spec-only code: a declaration of variables, an expression or a function definition (decision 0074 item 14)
 //   r     a routine (a function; for RAF_ENTITY_ATTACHED, after the parameter list)
 // Flags used below: RAF_ENTITY_ATTACHED (the attribute is attached to the routine), RAF_MUST_MATCH (redeclarations
 // must repeat it), RAF_NO_CONSTANT_EVALUATION (no compile-time evaluation of the routine)
@@ -29,6 +30,12 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // A #error message is one line, over 120 columns here: the formatter would continue it after a backslash.
 // clang-format off
 #error "cerastes M2 needs EDG attribute registration: set CERASTES_EDG_SRC (decision 0005) or pin the EDG fork (decision 0009)"
+// clang-format on
+#endif
+
+#if !EDG_SPEC_ONLY_ATTRIBUTES
+// clang-format off
+#error "cerastes M4.5f3 needs the EDG fork's spec-only attributes (signature code D): pin the fork series (decision 0074 item 14)"
 // clang-format on
 #endif
 
@@ -92,6 +99,13 @@ const an_attr_registration kAttributes[] {
     {"not_invalidating", "", "p", RAF_NO_FLAGS},
     {"predicate", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
     {"pure", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
+    // ghost (decision 0074 items 13 and 14; M4.5f3 Part E): the argument is spec-only code, a declaration of variables, an expression or a function
+    // definition (the fork series, attribute-registration.md 5.15; EDG_SPEC_ONLY_ATTRIBUTES, a feature macro of EDG's own attribute.h, is defined
+    // at the pin).  It stands where a declaration does at file or namespace scope (`r`, a lemma) and as a null statement in a block (`s`, a ghost
+    // local, a ghost assignment or call; `v` for the variable it declares).  What it declares is the ordinary routine, variable or expression
+    // statement, marked by a copy of this attribute (a ghost local's declaration statement carries none).  Until Parts G and L, the back end
+    // refuses every such entity and statement (the `ghost` tag; annotation_checks.cpp, refuse_ghost_code).
+    {"ghost", "(D)", "r|v|s", RAF_NO_FLAGS},
     {nullptr, nullptr, nullptr, RAF_NO_FLAGS},
 };
 

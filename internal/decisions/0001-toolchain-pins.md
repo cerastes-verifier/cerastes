@@ -13,7 +13,7 @@ in both places.
 
 | Component | Pin | Obtained by |
 |---|---|---|
-| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `f0ed5525af135a139630d9b5840bd13b7d2d158c` (2026-10-22): the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa` ("Add codecov reporting []"), through the fix branch of EDG bug 0022. The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
+| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `f6ef17b29ea82b6dc7efa747e4ade766bd0ada82` (2026-12-11, M4.5f3 Part E): the tip of the branch `cerastes-ghost`, the spec-only series of decision 0074 item 14 (33 commits) on the previous pin `f0ed5525af` (the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`, through the fix branch of EDG bug 0022); an ancestor of the fork's `cerastes` (`f60b5cabed`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
 | vlibc (C library contracts, decision 0030; from M4.5d1, decision 0046) | `cerastes-verifier/vlibc` `main` at `5962865a20f35c369bfb909a0376b9d26c1ac0e8` (2026-10-29: layout, CMake, tests, CI; `<vlibc/stdlib.h>` with `abort`, `exit` and `_Exit`); submodule URL https://github.com/cerastes-verifier/vlibc.git | submodule `third_party/vlibc` (headers only, nothing to build); guarded by `scripts/vlibc_tree.py`; its trusted contracts listed in `tests/vlibc/trusted_contracts.txt` (decision 0046 item 8) |
 | Silicon | `viperproject/silicon` tag `v.26.08-release` = `6b540aa45e5af214f4727b7be463ce84b328fabd` | submodule `third_party/silicon`; `sbt assembly` → `target/scala-2.13/silicon.jar` |
 | Silver | `viperproject/silver` `f02e7010639f314447d74732146644565aa8d135` (`v.26.08-release`, the commit Silicon's tag records) | nested submodule `third_party/silicon/silver` |
@@ -233,6 +233,22 @@ binary in a container and checks its outcomes against the recorded ones
   `https://github.com/cerastes-verifier/edg-compiler.git`, whose `cerastes` branch holds every earlier pin. The
   `fork-local` remote still names the local clone `~/Documents/compiler`. A clone made before this runs
   `git submodule sync third_party/edg` and `git -C third_party/edg fetch --prune origin` once.
+
+- **The spec-only series (M4.5f3 Part E, 2026-12-11; decision 0074 item 14).** `f0ed5525af` → `f6ef17b29e`, the tip of the
+  fork branch `cerastes-ghost` (33 commits, S1 to S31 of `internal/upstream/attribute-registration.md` §5.15), not the
+  fork's `cerastes` (`f60b5cabed`), which merges the series on top of the box session's unpinned upstream merge (M5b's,
+  question 579); the pin guard holds because the tip is an ancestor of `cerastes`. No upstream commit comes in. Under
+  `src/`: the attribute signature code `D` (spec-only code: `attribute.c`, `attribute.h`, which defines the feature
+  macro `EDG_SPEC_ONLY_ATTRIBUTES`), its parsing and checks (`decls.c`, `decl_spec.c`, `expr.c`, `statements.c`,
+  `scope_stk.c`, `il.c`), the generators' and lowering's skip of spec-only entities (`c_gen_be.c`, `cp_gen_be.c`,
+  `lower_il.c`; `il.h`'s `ignore_routine_in_back_end` and `ignore_variable_in_back_end`, which cerastes does not
+  call), `error_msg.txt`, one bit-field in `decls.h`: `il_def.h` unchanged, no IL layout change. Proof (F4, session 3):
+  every test's emitted Viper and map byte-identical (10,308 files), the walker listing and diagnostics of all 7,211
+  `.c`/`.cpp` test files identical, the rejection corpus and its texts identical, the VIR self-test identical, the
+  110 walker golden tests and `tests/edg-smoke` passed (`internal/pending/m4.5f3/s3/`). The fork's suites at the tip:
+  exactly the pin's own differences (`edg_x86_64` 10, `edg_x86_64_cp` 2), no spec-only test among them (session 2,
+  `internal/pending/m4.5f3/s2/reports/edg-fork-report-9.md`). The
+  owner pushed the fork's `cerastes` before the move, so the pin is fetched from `origin`.
 
 ## Dependabot
 

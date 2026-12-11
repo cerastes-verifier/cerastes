@@ -324,6 +324,33 @@ function does not allow it" (#3615-D). A defaulted function cannot carry the mar
 - A marker on an `= default` special member is now refused by EDG (the cerastes check
   `spec_marker_on_special_member` still covers the non-defaulted special members).
 
+## Amendment: spec-only code, the signature code `D` (M4.5f3 Part E, 2026-12-11; decision 0074 item 14)
+
+The pin moved from `f0ed5525af` to `f6ef17b29e`, the tip of the fork branch `cerastes-ghost` (record 0001, "Pin
+history"; the series S1 to S31 is in `internal/upstream/attribute-registration.md` §5.15, audited by M4.5f3's Audits F
+to F4). It extends registration by one argument code, `D`: a registered attribute whose signature is `"(D)"` takes
+**spec-only code** as its argument, a declaration of variables, an expression or a function definition. EDG keeps the
+argument's tokens and parses them once, with the ordinary parsers, where the attribute stands alone (an
+attribute-declaration at file or namespace scope, a null statement directly in a block); what it declares is the
+ordinary routine, variable or expression statement at its tokens' own positions, marked by a copy of the attribute (a
+ghost local's declaration statement is unmarked: the variable carries the mark). EDG then refuses any use of a
+spec-only entity's name outside spec-only code and registered attributes' arguments, in every context; refuses
+spec-only code in a template, at member scope, in a `constexpr` or `consteval` function or a lambda, and every form
+record 0074 item 14 lists; and leaves spec-only entities out of its own generators and IL lowering. No IL layout
+change: `il_def.h` and `il_display.c` are unchanged; EDG's `routine_is_spec_only`, `variable_is_spec_only` and
+`attributes_are_spec_only` read the mark. EDG's `attribute.h` defines the feature macro `EDG_SPEC_ONLY_ATTRIBUTES`;
+`src/backend/register_attributes.cpp` stops the build with an `#error` when it is missing.
+
+**What cerastes registers:** `{"ghost", "(D)", "r|v|s", RAF_NO_FLAGS}` (`cerastes::ghost`, written through the header's
+`CERASTES_GHOST` and `CERASTES_LEMMA`, record 0074 item 13). **What the back end does with it (Part E):** every spec-only
+routine, variable and marked statement of the translation unit is refused with the tag `ghost`, used or not, wherever
+it stands (a system header included), before anything is encoded (`annotation_checks.cpp`, `refuse_ghost_code`, at the
+end of `check_annotations`); Parts G and L of M4.5f3 replace that sweep by the readers of ghost locals and lemmas and
+the sweep in both directions of record 0074 item 18. `ghost` joins the protected macro names of the back end
+(`annotation_macro_changed`). The change made no Viper, verdict, walker listing or golden file of a program without
+ghost code differ (record 0001's F4 proof). Audit E (M4.5f3 session 3, `internal/pending/m4.5f3/s3/`) found no spec-only
+entity or statement that reaches the encoder without the refusal.
+
 ## Consequences
 
 - **Goldens.** Registering `cerastes` removes warning #2803 for it. Every
