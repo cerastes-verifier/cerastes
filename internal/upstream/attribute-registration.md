@@ -534,6 +534,33 @@ attribute). No IL layout, enumeration or `il_display` change.
 | S4 | `d9496832c3` | The name of a spec-only entity can only be used in spec-only code and in registered attributes' arguments |
 | S5 | `6870aec6d5` | No unreferenced or jump-over-initialization diagnostics for spec-only variables |
 | S6 | `142bd33bd4` | Left out of IL lowering and of both generating back ends; no class type that is not trivial |
+| S7 | `a3c80c9391` | A class type (or an array of one) is accepted exactly when its destructor is trivial, whatever its constructors |
+| S8 | `01eea56abd` | A variable in a block has automatic storage duration (static, thread-local, extern: an error) |
+| S9 to S11 | `4e922fe558`, `0850010ef5`, `6362a02403` | The tests as the harness runs them (types, mode, line numbers; test-only) |
+| S12 | `a338c80771` | The recordings (`.rto`) and the expectation lines of `edg_x86_64_cp` |
+| merge | `53fc340af0` | The merge of `cerastes-ghost` (S1 to S12) into the fork's `cerastes` (`92cf5497f3`); two conflicts, both of lines that the two sides appended (`error_msg.txt`, `edg_x86_64_cp/changes.log`: both kept). Local, not pushed |
+| S13 | `152555af3c` | No tag first declared by spec-only code in a scope of the code around it (a lemma's parameter in C++, an initializer, a statement); no enumerator of an unnamed enum that an expression defines |
+| S14 | `38a85133ab` | Test fix (tag-c case 4 without the lowering of the IL) |
+| S15 | `bb9ef9f8ec` | Spec-only code names no entity that exists (a using-declaration) and never marks one |
+| S16 | `368ed9eb1a` | No spec-only code in a constexpr or consteval function, or in a lambda |
+| S17 | `2c604bfecb` | No statement expression in spec-only code |
+| S18 | `bcbba48d0b` | No linkage specification (without braces) in spec-only code |
+| S19 | `6676c81c0d` | A spec-only routine named by `cleanup`, or selected for a new or delete expression, outside spec-only code is an error in the front end proper |
+| S20 | `0ffd5e9b1f` | Code that spec-only code instantiates is checked as code that is not spec-only (and its statements are not counted) |
+| S21 | `96f48e0d2f` | Test fix (the contracts of templates need `DO_IL_LOWERING`: `-inst-attr-ok`) |
+| S22 | `2d8cebaf05` | S17 narrowed: not in the arguments of other registered attributes (the cerastes corpus has a test that the program's back end rules on) |
+| S23 | `ce8d30fb63` | The recordings (`.rto`) of S13 to S22's tests (24 directories) and the expectation line of `-inst-attr-ok` |
+| S24 | `f9d171a3bb` | A guard: no name noted for a tag or an enumerator with no symbol header (S13 crashed on erroneous declarations; found by the suites) |
+| S25 | `f00111ac97` | B5: a set of overloads that are all spec-only cannot be named by code that is not spec-only (as a single function) |
+| S26 | `1e03d5fa9b` | The recordings of S25's tests |
+| S27 | `0d814cfd06` | S25 reads only a symbol that is an overloaded-function symbol (a wrong-member read crashed the embedding program's front end on libc++ headers) |
+| S28 | `22814699e6` | N1 (Audit F2): no spec-only operator function (literal operators, `operator new` and `delete` too): an operator is not looked up by a name, so S25's check never applied and one in a namespace hid the operators of the scopes around it |
+| S29 | `c579a36ebc` | N2 (Audit F2): a using-declaration in spec-only code is refused by what it is (a new `is_using_declaration` in the declaration state), not only by the position of the entity, which one macro expansion makes equal |
+| S30 | `c2dafa0fd4` | Test comment: `-stmtexpr-ok` case 2 aborts `cpfe-cp` outside faster mode (checking pragma + IL write-read check; older than the series) |
+| S31 | `0fa3058b43` | The recordings (`.rto`) of S28's and S29's tests and of the changed `-implicit` |
+| S32 | `40a3fe7915` | Audit F3 n3: a using-declaration of an operator gets the using-declaration's error (the check order of S28 and S29 swapped) |
+| S33 | `f6ef17b29e` | The recording of S32's test |
+| merge | `f60b5cabed` | The second merge of the series into the fork's `cerastes` (on `53fc340af0`) |
 
 Why each piece. The shape checks are positive (accept exactly a function definition or a variable; a type definition in
 the specifiers, a second declarator, a structured binding, a label, a statement that is not an expression are errors).
@@ -542,14 +569,56 @@ The name check is where the front end builds the expression (the primary express
 overload resolution, argument-dependent lookup, the instance of a template) can reach a name without it. The arguments of
 registered attributes count as spec-only code, so a contract can name a ghost variable. IL lowering does not lower a
 spec-only statement (otherwise it would build code for the names in it, and for the constructor and destructor of its
-variable), `cp_gen_be` follows the source sequence list and so generates spec-only things to a discarded temporary file
-(its position in the list and its checks stay the same), and a class type with a constructor or a destructor is
-refused (the front end would call them where the scope ends, in code that is not spec-only).
+variable), and `cp_gen_be` follows the source sequence list and so generates spec-only things to a discarded temporary file
+(its position in the list and its checks stay the same).
 
-Tests (C++20 and C23 each; none of the recordings, `.rto`, exist yet: `edgy -W` records them at the tip): `GH-spec-only-signature`,
-`-file`, `-file-ok`, `-block`, `-block-ok`, `-names`, `-names-ok`, `-quiet`, `-quiet-ordinary`, `-gen` (type `rp`: the
-program that is generated returns zero only without the spec-only code), `-class-type` and `-class-type-ok`; every error
-case is anchored to its line and to the count of errors.
+What a variable's type and storage may be (S7, S8; measured, session 2 of the embedding project). S6 first refused every class
+type that is not trivial. A class with a constructor that its author writes is not trivial, and the constructor is no problem:
+the variable's construction is in the statement that initializes it, which is spec-only and is lowered and generated by
+neither back end. What cannot be omitted is the destructor: the front end builds a call of it at the end of the variable's
+scope, naming the variable outside spec-only code, and the cleanup of the scope (an exception frame in the generated C). So S7
+decides by the destructor (`type_has_nontrivial_destructor`): a class with constructors and a trivial destructor is accepted,
+at block, file and namespace scope, and a lemma may take one by value or by reference. Measured with both generators on
+such classes (constructors declared and never defined, with a body, a template with a constraint, a polymorphic class
+without a destructor of its own): no ghost declaration, initialization or call in the generated function; the C generator
+also writes the ordinary routines that the spec-only code references (an inline function that a lemma calls, a constructor
+with a body), which it always did. S8: a `static` or `thread_local` variable of a block with a dynamic initializer made the
+front end that generates C read freed memory in the end-of-file walk of the IL (`prune_needed_flag_il_walk`: its
+`a_dynamic_init` lies in the function's memory region, freed when the body is done; the statement that would keep it is not
+lowered), a crash; the rule is automatic storage alone, whatever the initializer. A build in which every freed block is made
+inaccessible, run over the series' tests with both generators, finds no other read of freed memory; the statics in the body of
+a function that spec-only code defines are fine (an ordinary function body).
+
+Tests (C++20 and C23 each; recorded with `edgy -W`, S12): `GH-spec-only-signature`, `-file`, `-file-ok`, `-block`, `-block-ok`,
+`-names`, `-names-ok`, `-quiet`, `-quiet-ordinary`, `-gen` and `-gen-class` (type `rp`: the program that is generated returns
+zero only without the spec-only code), `-class-type` and `-class-type-ok`, `-storage` and `-storage-ok`; every error case is
+anchored to its line and to the count of errors. **The tests were first checked with a minimal runner in the clang mode;
+the harness runs them in its own default mode and checks the return code of the type** (`fn` needs a non-zero code, so a test
+that expects no error is `fp`); S9 to S11 fix that: `--clang_version=210108` where the second diagnostic or the source
+sequence numbers differ between the modes, `fp` for the positive tests, `DO_IL_LOWERING` for `-names-ok` (the C++
+generator writes the arguments of a registered attribute, and a spec-only name in one is not in the code it writes), and the
+`has_associated_pragma` line optional (the field is not printed in every configuration).
+
+Audit F's fixes (S13 to S23; session 2 of the embedding project, 2026-12-11). An independent audit of the series at S12 found
+six ways in which ghost code changed what real code means, or was accepted where the rules say error; each is a commit above,
+with tests in C23 and C++20, proved with `edgy` in the container (the real harness), with the front end alone (`--no_code_gen`:
+the embedding program does not lower the IL), and through the embedding program's own front end. B4 (S13): the tag of an
+elaborated type specifier that is not declared declares it in the innermost enclosing namespace or block scope (C++; in C,
+in the prototype for the function), so a lemma's parameter `struct T *q`, a file-scope initializer `sizeof(struct T *)` or a
+ghost statement declared `T` for the code around it, and a real `struct T *p; struct T { int a; };` after it meant another type
+than in the program without the code; the error is issued when the code is finished and no other error was (so a type declared by
+the code's own specifiers keeps its older error); the scopes that the code pushes itself are allowed. B1 (S15): a using-declaration
+named an entity that exists and the attribute was attached to it, so a real function or variable became spec-only; the code must
+now create its entity (its declaration position is the declarator's), and the attribute is never attached to an existing entity
+(also not by a block `extern`). B6 (S16): constant evaluation executed ghost statements in constexpr functions and in lambdas
+(implicitly constexpr). S1 (S17, S22): the statements of a statement expression are the function's statements. S3 (S18): `extern
+"C" decl`. B3 (S19): `cleanup(lemma)` and the `operator new`/`delete` that overload resolution selects hold a routine that no
+expression node names, so only the lowering of the IL checked them; they are checked where they are chosen. B2 and S5 (S20): the
+check of the names was off while ghost code instantiated a template (a call that argument-dependent lookup resolves to a ghost
+overload was accepted, and the real code that used the instantiation next called it); `in_spec_only_code` is false while an
+instantiation scope that was pushed after the code was entered is on the scope stack (for every kind of entity and whoever asks
+first), which also ends the false refusal of a ghost statement that instantiated a constexpr or deduced-return template (its body's
+statements were counted as the code's). B5 (S25): a set of overloads that are all spec-only hides a function of an enclosing scope from real code; when resolution finds no viable function in the set no function is selected and nothing was refused; the name of such a set is now refused as a single one is. **Not built:** the mixed set (a function of the program and a spec-only overload of one name in one scope, an ambiguity between them): the general rule would be in overload resolution; the embedding program closes it by giving a spec-only function a name that nothing else declares.
 
 ## 6. What an embedding program writes and what it gets
 
