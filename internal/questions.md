@@ -2183,3 +2183,55 @@ offer, not taken up at the approval. **The plan was approved** by the owner on 2
   - **Timing (advisor):** the fork lane built item 14's clean series in session 1 (planned for session 2), locally, with
     no box suites, merge or push (deviation D1); session 1 closed after Commit 1 rather than starting Part B (Part B
     shares the worktree and moves the full check out of the box's uncapped window).
+
+## M4.5f3 session 2 (2026-12-11): settled without the owner, for review
+
+Every one of these is fail closed; none changed an existing `expect:` line or golden file. The record is
+`internal/decisions/0074-ghost-sequences-and-ghost-code.md`; the details are in `internal/pending/m4.5f3/s2/`.
+
+- **Q-s2-1. The fork series refused every ghost local of `cerastes::seq<T>`** (its class refusal required a trivial
+  class; the class has declared constructors), and a block-scope `static` ghost local with a dynamic initializer
+  crashed EDG's C generator (freed memory). *Settled by the advisor:* record 0074 item 14 (vii) a class type is
+  accepted exactly when its destructor is trivial (constructors of any kind; a construction lies in the variable's
+  own initialization statement, which no generator emits), and (viii) a block-scope spec-only variable that is not
+  automatic is an error; two commits on `cerastes-ghost` (`a3c80c9391`, `01eea56abd`), both checked under a
+  freed-memory detector. The narrower rule (an empty class only) was not taken: it might not survive P92.
+- **Q-s2-2. Item 10's two instances of one user predicate, as built.** The session's runs found (a) the back edge's
+  leak rows still bounding each instance at `write`, a false `leak` on two empty lists, and (b) the pair row and the
+  counted row reporting one cause twice on two paths (`tests/memory/negative/pred_loop_pair_back_edge.c` gave two
+  `permission` errors where its `expect:` line names one). *Settled by the orchestrator, inside item 10, keeping
+  every F3 outcome:* the leak rows count the pair as the held row does, and the pair is checked by one assertion with
+  one text (Silicon then reports one error per line; the driver removes a repeated rendered error). Record 0074 item
+  10 amended twice.
+- **Q-s2-3. A value clause's sequence equality, narrowed.** The plan let a clause hold `==`/`!=` of any sequence
+  expression without `_at`, `_take`, `_drop`; the checker built only a getter application on the link against another
+  or against `cerastes_seq_empty(T)`. *Settled by the orchestrator (consumer rule: the ports' clauses are a length or
+  none):* record 0074 item 3 narrowed; `_of`, `_concat`, `?:` and every other operation in a clause refused by the
+  reader (`sequence`, M8), pinned.
+- **Q-s2-4. A correct sequence getter can end in exit status 3** (Audit B's issue 2: Silicon's "Could not resolve
+  expression sq_empty()" warning on a `pg_` function, accepted by both readers for `pf_` only). *Settled by the
+  advisor:* a listed limit (record 0074 item 8; `internal/notes/m8.md`), not a driver change: widening needs the
+  recursive arm of record 0062 item 11's argument traced (record 0069 item 8 left it open), and a default that is no
+  function application needs a lint shape beyond your answers 575 and 578. No port meets it; an exit 3 cannot be a
+  test's expected outcome, so it is pinned by record and note only.
+- **Q-s2-5. Audit F's six blocking findings in the fork series** (none reaches `cerastes verify` today). *Settled by
+  the advisor:* not a stop (none goes beyond item 14: B1, B2, B3, B5, S3 and S5 are the series falling short of 14 (i)
+  and (iv) as written; B4, B6 and S1 are new refusals that fail closed, as (viii) was); record 0074 items 14, 15, 16
+  and 18 amended before any fork code; a fresh fork agent fixes them in order, B5's shape reported before it is
+  built (fallback: narrow 14 (iv), close it on the cerastes side, M5); the pin move waits for a clean re-read.
+- **Q-s2-6. `sum_full.c`'s length bound** (Audit P's S3: a bound on the two sum functions alone also verifies and is
+  closer to VeriFast). *Settled by the orchestrator:* the bound stays in the predicate and on `stack_push`, as the
+  plan's S60 (b) chose and your answer 550 chose for `sum.c`; the port's header says the alternative exists.
+- **Q-s2-7. Audit F's B5, hiding by lookup** (a set of ghost overloads that real code's lookup finds and overload
+  resolution rejects changes a SFINAE or requires-expression result silently). *Settled by the orchestrator, inside
+  the record's planned fallback, after the fork agent's measurement:* the fork's small fix (an overload set whose
+  routines are all spec-only is refused outside spec-only code, as a single ghost name is) is built; a set that mixes
+  ghost and real routines is closed on the cerastes side by item 16's rule (a lemma's name is declared by nothing
+  else), and the fork's general rule inside overload resolution goes to M5. Also accepted from the fork agent: (xi)
+  refuses statement expressions in spec-only code proper only (cerastes's readers refuse them in contracts with their
+  own messages), and (x) refuses ghost code in a lambda's body too.
+- **Q-s2-8. Audit F2's N1 and N2** (the re-read of the fork fixes: a ghost operator function in a namespace still hid
+  the real operators of the enclosing scopes from real code; B1's check compared source positions, which one macro
+  expansion made equal). *Settled by the orchestrator, the same class as Q-s2-5:* record 0074 item 14 gains (xii) no
+  spec-only operator function, and B1 decided by the declaration's kind; built in the series; the pin moves only to a
+  tip whose re-read is clean.

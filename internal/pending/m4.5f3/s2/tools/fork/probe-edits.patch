@@ -1,0 +1,38 @@
+diff --git a/include/cerastes.h b/include/cerastes.h
+index 1b9da636..8d387046 100644
+--- a/include/cerastes.h
++++ b/include/cerastes.h
+@@ -69,6 +69,9 @@
+ #  define CERASTES_REF_TO_UNINIT [[cerastes::ref_to_uninit]]
+ #  define CERASTES_MUST_INIT [[cerastes::must_init]]
+ #  define CERASTES_NOT_INVALIDATING [[cerastes::not_invalidating]]
++// FP PROBE (never committed): the ghost macros of record item 13.
++#  define CERASTES_GHOST(...) [[cerastes::ghost(__VA_ARGS__)]]
++#  define CERASTES_LEMMA(...) [[cerastes::ghost(__VA_ARGS__)]];
+ #else
+ #  define CERASTES_REQUIRES(...)
+ #  define CERASTES_PRE(...)
+@@ -87,6 +90,8 @@
+ #  define CERASTES_REF_TO_UNINIT
+ #  define CERASTES_MUST_INIT
+ #  define CERASTES_NOT_INVALIDATING
++#  define CERASTES_GHOST(...)
++#  define CERASTES_LEMMA(...)
+ #endif
+ 
+ // The C spellings of the specification functions (decisions 0029 item 3, 0037 item 5), declared in C and in C++ alike so that a header shared
+diff --git a/src/backend/register_attributes.cpp b/src/backend/register_attributes.cpp
+index 79957689..ac031b83 100644
+--- a/src/backend/register_attributes.cpp
++++ b/src/backend/register_attributes.cpp
+@@ -92,6 +92,10 @@ const an_attr_registration kAttributes[] {
+     {"not_invalidating", "", "p", RAF_NO_FLAGS},
+     {"predicate", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
+     {"pure", "", "r", RAF_ENTITY_ATTACHED | RAF_NO_CONSTANT_EVALUATION},
++    // FP PROBE (never committed): the spec-only attribute of the fork series, the argument a declaration or a statement.
++#ifdef EDG_SPEC_ONLY_ATTRIBUTES
++    {"ghost", "(D)", "r|v|s", RAF_NO_FLAGS},
++#endif
+     {nullptr, nullptr, nullptr, RAF_NO_FLAGS},
+ };
+ 

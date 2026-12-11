@@ -1,0 +1,48 @@
+# edg-backend report 2 (M4.5f3 session 2, Task 2): Part B, the reader's side is built; the VIR checker's gates (the il-analyst's) are the only thing between it and the three whole functions
+
+Outcome: items 8, 3, 9 and the three interim refusals are done in `src/backend/encode.cpp` (+ `internal/encoding.md`, a Part B section); item 10 needs no reader mark. The three whole functions
+(`tests/memory/pred_seq_stack_reverse.c`, `pred_seq_nodes_get_sum.c`, `pred_seq_stack_pop.c`) and the six twins pass my reader with **no encoder diagnostic**; every error they give is a VIR checker error ("... is not supported by
+"cerastes verify" (decision 0012)": `seq_type_gate` for `Unfolding` / `OldValue`, `value_clause_rules`, `getter_measure_rules`) = the il-analyst's `check.cpp`, as their report 1 §3 predicted. Claims [R] (read or produced this session) unless marked [I].
+Binary: `build/cerastes` a4a4b2a11bd0 (live build with the il-analyst's in-flight `lower*`), my copy of the binary of the last full proofs is `build/m4.5f3/s2/edg-backend/fz1/` (cerastes f4cfc1da9a88, before the two last refusals/format).
+
+## Proofs run (no Silicon beyond the test-mutator's pair files: 2 runs, one at a time) [R]
+- `rejections.py --bin-dir fz1 -j 6 --base base/rejections.txt`: 3491 runs, 5489 lines, "identical to base/rejections.txt". `rejtexts.py` against `base/rej-out`: 3491 files, every body identical (first line, the command path, differs).
+- `regen_vpr.py` (-j 8, my own `--out`), `vprdiff.py base/vpr new`: 10164 identical, 10 differences = exactly F3's five programs in both modes (`pred_loop_pair`, `_alias`, `_back_edge`, `_two_chunks_dropped`: the il-analyst's rows;
+  `pred_loop_pair_two_nulls` "only in base": retired by the test-mutator). 18 new files missing then (the new `pred_seq_*` tests stop at the checker). So the reader changes alter no existing program's Viper. [R: before the last two refusals; they only refuse sequence-valued getters.]
+- `clang-format -i src/backend/encode.cpp` done (only my lines moved).
+
+## The VIR forms as built (what the il-analyst asked for, report 1 §3) [R]
+1. Sequence getter: `Function::ret = Seq(T)`, `requires_` = its one `Instance` over its one pointer parameter, `pure_body = Unfolding{Instance(Formal 0), E}` of type `Seq(T)` (casts around the comma moved inside, as for an integer getter), `decreases_` its
+   instance when the value applies the getter to itself (`finish_getter_measure`, unchanged). `E`: `SeqEmpty`, `SeqOne(Convert?(Deref ..))`, `SeqCat`, `Cond`, `SeqTake/Drop/At/Len`, `Apply(g, Deref(MemberAddr(Formal 0, link)))` of a sequence getter (`nested_apps_`).
+2. `OldValue{Apply(getter, bare Formal args)}` of type `Seq(T)`: in a function's `ensures` and a `while`/`for` loop invariant, as an operand of `SeqEq`/`SeqCat`/`SeqTake`/`SeqDrop`/`SeqAt`/`SeqLen` and as an argument of an `Apply` (no new place for it).
+3. Measure: the clause `expr` is `SeqLen{a = Apply(seq getter, Formal | Local), len_exact = true}`, nothing wrapped (a loop's `measure` and a function's `decreases`).
+4. Value clause: `ValueClause{op, lhs, rhs, loc, text}`: either `op` in `< <= > >= == !=` with one operand `SeqLen{Apply(g, Deref(MemberAddr(Formal 0, link)))}` (`len_exact` is NOT set by the reader here: the clause is the parent; set it in the checker as you planned)
+   and the other a `Const` **of `size_t`** (the front end's `Convert(Const int -> size_t)` is folded to the constant when the value fits; a value that does not fit stays refused); or `op = Eq/Ne` with `lhs`, `rhs` of one sequence type built from `Apply` (nested getter application),
+   `SeqEmpty`, `SeqOne(Const of the element type)`, `SeqCat` (the `SeqEq`/`Not(SeqEq)` is unpacked into `op` + operands; `text` is e.g. `cerastes_seq_len(node_values(n->next)) < 2147483647`).
+5. Item 10: no mark; the lowering counts instances per predicate in the loop's invariants (agreed in their report §1).
+
+## New refusals (tag, text, when), each with the shape that triggers it (probe files in `build/m4.5f3/s2/edg-backend/p/`) [R: each run]
+All tag `sequence` (home M8, record 0074) unless noted. The test-mutator pins these.
+- **S-B1** `g_seqparam.c`: a getter with a sequence PARAMETER, at the function: "the getter "bad" has a sequence for a parameter (a getter's parameter is the pointer of its instance: M8, record 0074 item 8)".
+- **S-B2** `g_two_ptr.c` (two pointers, two instances), `g_value_param.c` (an `int k` beside the pointer): a sequence-valued getter with other than exactly one parameter, at the function: "the getter "bad" has a sequence for its value and other than exactly one parameter, the pointer of its one instance (a second pointer, an instance over two pointers or a value parameter: M8, record 0074 item 8)".
+- **S-B3** `g_ensures.c`: any sequence form in a sequence getter's contract (a written `ensures(r, cerastes_seq_len(r) < 5)`), at the clause: "a sequence in the contract of a getter (a getter's contract holds its instance and nothing else; the element range of a sequence-valued getter is proved from its predicate: M8, record 0074 item 8)".
+- **S-B4** value clause, at the PREDICATE's line (the clause is refused once, at the predicate, as record 0070's are; tag `sequence` here, not `predicate`), text "the predicate "nodes": its value clause ..." in these shapes:
+  `c_at.c` (`cerastes_seq_at(g(n->next), 0) == 3`), `c_len_arith.c` (`cerastes_seq_len(g(n->next)) + 1 < INT_MAX`), `c_len_len.c` (a length against a length), `c_len_neg.c` (`< -1`: not a `size_t`): "its value clause holds a sequence other than `cerastes_seq_len(g(p->m))` compared with an integer constant or `==` and `!=` of sequences built from `g(p->m)`, `cerastes_seq_empty(T)`, `cerastes_seq_of(T, c, ...)` and `cerastes_seq_concat` (M8, record 0074 item 3)";
+  `c_take.c` (`cerastes_seq_take(g(n->next), 0) == cerastes_seq_empty(int)`; `_drop`, `?:` the same): "its value clause compares sequences that are not `g(p->m)` of a sequence-valued getter, `cerastes_seq_empty(T)`, `cerastes_seq_of(T, c, ...)` of constants of the element type or `cerastes_seq_concat` of those (an `_at`, `_take`, `_drop` or `?:` has an obligation a clause does not hold: M8, record 0074 item 3)";
+  `c_of_read.c` (`g(n->next) == cerastes_seq_of(int, n->value)`: a read of a member), `c_cond.c` (a `?:` over a member read): "holds a sequence form it may not hold (M8, record 0074 item 3)";
+  `c_len_of.c`, `c_len_nonapp.c` (a length of no getter application): "its value clause applies no getter (a comparison of constants: M8, record 0070 item 1)" (now under tag `sequence`).
+  Accepted by the reader (the checker decides): `c_len_ok.c` (`cerastes_seq_len(node_values(n->next)) < INT_MAX`), `c_len_rev.c` (`INT_MAX > len`), `c_eq_empty.c`, `c_eq_ok.c`, `c_of_const.c`.
+- Existing messages that now ARE the refusal of a Part B shape (tag `unsupported_annotation`, text unchanged, record 0070 item 12 / 0069 item 10): a measure `cerastes_seq_len(g(n)) + 1` (`m_plus.c`) and `cerastes_seq_len(seq_reverse(g(n)))` (`m_rev.c`): "a call of "node_values" ("seq_reverse") in a `decreases` (a measure applies a getter alone ...)";
+  `cerastes_old_value(seq_reverse(g(s)))` (`o_nongetter.c`): ""cerastes_old_value" of a call of a `pure` function that holds no instance in its `requires` (not a getter: M8)"; `cerastes_old_value` in a `requires` (`o_requires.c`); of a local pointer's getter in an invariant (`o_local.c`);
+  a getter application in an invariant before its instance (`l_before.c`); a sequence getter applied in a getter's value through another function (`g_applies_pure.c`: "a call of "rev" in the value of a getter that is not a getter whose `requires` is exactly one instance of the nested predicate ...", `unsupported_annotation`); a sequence getter called from code (`code_use.c`: `spec_call_in_code`).
+- **"A getter or a sequence over a predicate cerastes writes"** (record 0073 items 5 and 10; the shape is `tests/memory/negative/own_list_reject_getter_over_list_param.c` with a sequence result): `CERASTES_PURE cerastes_seq(int) vals(struct stack *s) CERASTES_REQUIRES(cerastes_owns_block(s)) { return cerastes_seq_empty(int); }` (`g_owns_list.c`) is refused at the function's line, tag `pure_function`
+  ("a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a structure by value, or a pointer to one that is no instance's argument: M8)"): the same message as the integer one, so the pin is `rejected cerastes-pure_function @ L<function line>`. A sequence parameter or local of a function over such a list: `sequence` (Part A's "where only a `pure` function's parameter or result stands one").
+
+## Lifted (item 6 of the briefing) [R]
+`pure_function_rules` (a getter with a sequence value; the parameter case stays, S-B1), `seq_may_stand` (the value clause: judged on the built VIR; the getter: only its contract is refused, S-B3). The two Part B messages and the old "a sequence-valued getter and `cerastes_old_value` of one are built with Part B" no longer exist; nothing under `tests/` pins them (grep, 0 hits).
+
+## For the il-analyst / orchestrator
+- Q1 (their report): `==`/`!=` in a clause is built (§4 above), operands may be `Apply`, `SeqEmpty`, `SeqOne(Const)`, `SeqCat` only.
+- The entry value `OldValue` over a seq getter sits in `ensures` and loop invariants only (as an integer's); `check`, ghost code: Part G.
+- Not done: nothing of items 1 to 7 is missing. Not run: the whole functions end to end (blocked at the checker), `run_tests.py --check-headers`, format check (file formatted; `scripts/format.sh --check` not run: it covers others' files). The joint-build proof of the briefing waits for your go.
+- Context: about 60% used; state file current.
