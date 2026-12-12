@@ -55,6 +55,8 @@ ghost-code.md` (it wins over the plan; items 15, 18 and 20 were amended this ses
 4. **Fable:** Part L is the row's most soundness-critical part (lemmas: item 18's conditions); its audit was planned on
    Fable. If your weekly budget has reset, say so in the first message; else say which model the audits use.
 
+The weekly budget for all models has been reset
+
 ## 3. The next session's first steps
 
 - **First, the owner's answer to §8 question 1** (default: a short round on the preprocessor channel's lone-quote route
@@ -167,6 +169,8 @@ Each session's acceptance is in its plan; the results of finished sessions are i
    Q-s3-8 said for routes found after the last round; (c) close it in its own small row before M4.6. *Default if
    unanswered:* (a).
 
+Option a.
+
 2. **How is a zero-terminated string of unknown length encoded (for M4.6's planning)?** **Fail closed either way:**
    strings are not built; every option only decides what M4.6 builds and whether S14 runs before it. **Facts**
    (run on the pinned Silicon in cerastes's emitted style, with no `inhale` and no new axiom:
@@ -190,3 +194,5 @@ Each session's acceptance is in its plan; the results of finished sessions are i
    form for parameters and locals and the predicate for a string a structure owns, bridged by the two lemmas: the
    string payload is built in M4.6, at the cost of S14 first and about one more session. *Default if unanswered:*
    (a), decided again at M4.6's planning against its consumers.
+
+Option a.
