@@ -2413,7 +2413,7 @@ structure's block and, through its member, the buffer: it must free both.
 `cerastes_reads(*b)` gives the member's value and nothing it owns; a function
 that reads the buffer writes `+cerastes_reads(*b->data)+` beside it. The attribute
 goes on a pointer to an object, in either position (`int *data
-CERASTES_OWNING;` or `[[cerastes::owning]] int *data;`), on each declarator that
+CERASTES_OWNING;` or `+[[cerastes::owning]] int *data;+`), on each declarator that
 owns.
 
 *Storing into the member.* The value stored must be null or the start of a block
@@ -2869,22 +2869,22 @@ include::example$memory/marked_pointee_must_init.c[tag=source]
 [#p4417-owners]
 === P4417R0's owners in cerastes
 
-P4417R0's invalidation profile marks owners with `[[owner]]`. In cerastes:
+P4417R0's invalidation profile marks owners with `+[[owner]]+`. In cerastes:
 
 [cols="1,1"]
 |===
 |P4417R0 |cerastes
 
-|`[[owner]]` on a local variable, a global or a `static` local
+|`+[[owner]]+` on a local variable, a global or a `static` local
 |`cerastes::owning` (<<owning-locals>>, <<owning-globals>>)
 
-|`[[owner]]` on a member
+|`+[[owner]]+` on a member
 |`cerastes::owning` (this section)
 
-|`[[owner]]` on a result
+|`+[[owner]]+` on a result
 |`cerastes::owning` on the function (<<heap>>)
 
-|`[[owner]]` on a parameter: the callee takes the object and must delete it
+|`+[[owner]]+` on a parameter: the callee takes the object and must delete it
 |`CERASTES_REQUIRES(p == NULL \|\| cerastes_owns_block(p))` with no `ensures` about `p`
 
 |(no attribute: a borrow)
@@ -2896,7 +2896,7 @@ P4417R0's invalidation profile marks owners with `[[owner]]`. In cerastes:
 |raw storage (`malloc`, `free`) is outside the profile
 |checked like any other block
 
-|`[[not_invalidating]]` on a pointer parameter
+|`+[[not_invalidating]]+` on a pointer parameter
 |`cerastes::not_invalidating`
   (xref:annotations.adoc#not-invalidating[The not_invalidating marker])
 

@@ -95,17 +95,17 @@ A block that is not code in a cerastes language is allowed, and is not tested:
 
 These come from Asciidoctor's rules and each has cost a build.
 
-* *The name of the language.* Write it through the `pass:[...]` macro: the macro around the letters of the name, and
+* *The name of the language.* Write it through the `\pass:[\...]` macro: the macro around the letters of the name, and
   likewise around a version and around option spellings that contain it. Bare plus-plus pairs, in prose or in backticks,
   open a passthrough that silently swallows the text up to the next pair. The source of any page of this guide shows the
   form.
 * *Doubled marks.* A doubled `__`, `**` or `##` in one paragraph formats everything between the pair. Put such a code
-  span in a literal span: `+...+`.
-* *Attribute names.* `[[x]]` in prose is an anchor, so a `cerastes::owning` or `noreturn` attribute is named without its
-  brackets, and the example shows the brackets.
-* *Code spans.* A name that starts with two underscores in backticks needs `+...+`. A backtick next to a double quote can
-  turn into a curved quote and break the span. A possessive after a code span can break the next span.
-* *Raw HTML.* `pass:[...]` holding `<` or `>` is refused; write `+...+`.
+  span in a literal span: `pass:[+...+]`.
+* *Attribute names.* `+[[x]]+` in prose is an anchor, so a `cerastes::owning` or `noreturn` attribute is named without
+  its brackets, and the example shows the brackets.
+* *Code spans.* A name that starts with two underscores in backticks needs `pass:[+...+]`. A backtick next to a double
+  quote can turn into a curved quote and break the span. A possessive after a code span can break the next span.
+* *Raw HTML.* `\pass:[\...]` holding `<` or `>` is refused; write `pass:[+...+]`.
 * *No counts.* Do not write how many categories, decision records or constructs there are; the number rots, and an
   earlier page was wrong in exactly that way. Say what the thing is and link the list.
 * *Describe what exists.* Pages do not describe future features (decision 0004, item 8). A page may say what is not
@@ -119,7 +119,7 @@ the rest.
 . Put the page in `pages/` (or a section's subdirectory) and give it a `= Title`, a `:description:` line under the
   title, and a first paragraph that says what the page is for. The description is the summary that search engines show
   under the page's title: one or two sentences, under about 155 characters, that say what the page covers. Write the
-  language name as `+{cpp}+` there, since an attribute value does not process `\pass:[...]`. A page whose title says
+  language name as `+{cpp}+` there, since an attribute value does not process `\pass:[\...]`. A page whose title says
   little on its own, such as the overview, also sets `:page-head-title:`, which replaces the `<title>` (otherwise the
   page's title followed by the playbook's `site.title`).
 . Add it to `nav.adoc` under the right list.

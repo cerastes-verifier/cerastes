@@ -286,7 +286,7 @@ files are checked out with LF on every platform (`.gitattributes`).
 [#toolchain-profiles]
 === Adding a toolchain
 
-A toolchain is one `[[profile]]` table in `scripts/ci_toolchains.toml`. The comment at the top of that file lists the
+A toolchain is one `+[[profile]]+` table in `scripts/ci_toolchains.toml`. The comment at the top of that file lists the
 fields. Here is a Linux profile from that file, without its exclusion:
 
 [source,text]
