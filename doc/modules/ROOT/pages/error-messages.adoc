@@ -1,4 +1,5 @@
 = Error messages
+:description: Every error category cerastes reports, what it means and how to fix it. Each error names the line of C or {cpp} source that causes it.
 
 When `cerastes verify` cannot prove something, it prints one error per problem,
 at the line of the C or pass:[C++] source that causes it:

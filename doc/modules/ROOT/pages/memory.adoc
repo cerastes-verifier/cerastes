@@ -1,4 +1,5 @@
 = Memory and ownership
+:description: What cerastes proves about pointers in C and {cpp}: no null or dangling access, only memory a function owns, array bounds, and malloc and free with leaks reported.
 
 This page says what cerastes proves about programs that use pointers. For every
 access through a pointer it proves that the access is defined: the pointer is

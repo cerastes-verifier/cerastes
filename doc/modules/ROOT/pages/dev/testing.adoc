@@ -1,6 +1,7 @@
 = Testing
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: How cerastes is tested: how a test file is written, what the harness checks, and what scripts/check.sh and continuous integration run.
 
 How tests are written, what the harness checks and what `scripts/check.sh` and CI run. The grammar of a test file and
 every rule of the harness are in {gh}/tests/README.md[`tests/README.md`]; this page is the map.

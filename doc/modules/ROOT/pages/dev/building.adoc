@@ -1,6 +1,7 @@
 = Building
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: How the cerastes toolchain is built: the one build script, what is pinned, the layout of build/, and building against another EDG tree.
 
 How the toolchain is built, what is pinned and where everything ends up. The steps to follow on a fresh machine are on
 the xref:installation.adoc[Installation] page, which this page does not repeat.

@@ -1,4 +1,5 @@
 = A tree that owns its subtrees
+:description: Verify a binary search tree in C with cerastes: each node owns its two subtrees, and no fold, unfold or termination measure needs to be written.
 
 The stack of the previous chapter had one owning member per node. A binary search tree has
 two: each node owns its left subtree and its right subtree. cerastes reads it the same way.

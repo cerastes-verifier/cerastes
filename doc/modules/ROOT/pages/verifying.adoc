@@ -1,4 +1,5 @@
 = Verifying a program
+:description: How to run cerastes verify on a C or {cpp} file and what it proves: contracts at every call, checks, loop invariants, no overflow or division by zero, termination.
 
 `cerastes verify` checks a C or pass:[C++] source file against the contracts
 written in it. It proves, for every function with a body, that the

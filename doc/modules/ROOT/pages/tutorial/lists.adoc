@@ -1,4 +1,5 @@
 = Predicates and a linked list
+:description: Verify a linked list in C with cerastes: a predicate owns every node, a function hands the list on as one unit, and unfold and fold open and close a node.
 
 A linked list has as many nodes as the program puts in it, so no contract can name them
 one by one. A _predicate_ names them all at once: `nodes(n)` owns the node `n` points to and,

@@ -1,6 +1,7 @@
 = Architecture
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: How cerastes verifies a C or {cpp} program, stage by stage: the EDG front end, the back end and its intermediate representation, Viper, Silicon and Z3.
 
 This page follows a program through `cerastes verify`, one stage at a time, and names the source directory of each
 stage. The specification of the encoding itself is {gh}/internal/encoding.md[`internal/encoding.md`], and the first

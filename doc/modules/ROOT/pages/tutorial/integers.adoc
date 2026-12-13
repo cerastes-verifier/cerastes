@@ -1,4 +1,5 @@
 = Integers do not wrap
+:description: Signed overflow is undefined behaviour in C and unsigned arithmetic wraps. How cerastes proves that arithmetic, conversions and division compute what you meant.
 
 In C, a signed overflow is undefined behaviour, an unsigned one silently wraps
 around, and a conversion to a narrower type may change the value. cerastes

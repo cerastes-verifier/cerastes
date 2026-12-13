@@ -1,4 +1,5 @@
 = Arrays and quantifiers
+:description: Verify C arrays with cerastes: index within bounds, pass a range of elements to a function, and state a fact about every element with cerastes_forall.
 
 An array is many objects at once, and most facts about one are facts about all of its
 elements: every element was written, none is negative, none is larger than the result.

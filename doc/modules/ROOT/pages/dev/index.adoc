@@ -1,6 +1,7 @@
 = Developer guide
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: The cerastes developer guide: how the verifier is built, tested and extended, for contributors and reviewers, with links to the files where each rule is kept.
 
 This guide is for people who want to understand, build, test or extend cerastes, and for reviewers of such changes.
 It summarises how the project works and links the files where each rule is kept. It does not restate those rules:

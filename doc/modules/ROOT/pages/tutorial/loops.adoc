@@ -1,4 +1,5 @@
 = Loops
+:description: Verify loops in C with cerastes: a loop invariant that holds on every turn and a measure that proves the loop ends, then the same for recursion.
 
 A loop runs a number of times that the verifier cannot see in advance, so it
 cannot follow the loop turn by turn as it follows a branch. You tell it what

@@ -1,4 +1,5 @@
 = Installation
+:description: How to build cerastes from source on macOS (Apple silicon), Linux (x86-64) or Windows under WSL 2, check the installation and verify a first program.
 
 cerastes is built from source. There is no binary release. It builds on two
 platforms: <<macos,macOS on Apple silicon>>, and <<linux,Linux on x86-64>>,

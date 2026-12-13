@@ -1,6 +1,7 @@
 = Writing documentation
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: How the cerastes documentation is built with Antora, how every code example on a page is a test, and the markup traps that break the build or the lints.
 
 How these pages are built, how a code example becomes a test, and the markup traps that break the build or the lints.
 The decision is {gh}/internal/decisions/0004-docs-site.md[0004], amended by

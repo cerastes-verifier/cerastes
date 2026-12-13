@@ -1,4 +1,5 @@
 = Pointers and ownership
+:description: Verify C code that uses pointers: ownership contracts say which objects a function may write or only read, shown on swap, a reader and a pointer that may be null.
 
 With a pointer, a function can read and write memory that belongs to its
 caller. To verify such code, cerastes must know which objects a function may

@@ -1,4 +1,6 @@
 = Tutorial: verifying C with cerastes
+:description: Learn to formally verify C with cerastes, one idea per chapter, from a first proof to pointers, the heap and linked lists. No background in formal methods needed.
+:page-head-title: Tutorial: formal verification of C with cerastes
 
 This tutorial teaches you to verify C programs with cerastes, one idea per
 chapter. You need no background in formal methods, only C. Each chapter shows a

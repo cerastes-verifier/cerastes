@@ -1,6 +1,7 @@
 = Soundness
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: What makes a cerastes verdict believable: the mechanisms that protect soundness, and the places where the result rests on something trusted rather than checked.
 
 A verifier's one job is that "verified" can be believed. This page lists the mechanisms that protect that, and the
 places where the verdict rests on something that is trusted rather than checked. Each mechanism has a rule in

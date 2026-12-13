@@ -1,0 +1,7 @@
+    {{!--
+      The page's <title>, which search engines show as the headline of a result. A page can set its own with the page
+      attribute :page-head-title: (the overview does: "Overview" alone says nothing); any other page gets its title and
+      then site.title from the playbook, as in the bundle's partial. A page's :description: becomes its meta
+      description through the bundle's head-info partial.
+    --}}
+    <title>{{#with page.attributes.head-title}}{{{this}}}{{else}}{{{detag (or page.title defaultPageTitle)}}}{{#with site.title}} :: {{this}}{{/with}}{{/with}}</title>

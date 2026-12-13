@@ -1,6 +1,7 @@
 = The EDG fork
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: cerastes reads C and {cpp} through a fork of the EDG front end: what the fork is, how it is pinned, how an EDG change is made and how upstream bugs are written up.
 
 cerastes reads programs through the EDG C and pass:[C++] front end, and runs on a fork of it. This page says what the
 fork is, how it is pinned, how an EDG change is made and how bugs in upstream EDG are written up. The decisions are

@@ -1,4 +1,5 @@
 = A first proof
+:description: Verify a first C function with cerastes: a postcondition (CERASTES_ENSURES), a precondition (CERASTES_REQUIRES), a check, and the errors when a proof fails.
 
 This chapter verifies three small functions. Along the way it introduces the
 three annotations you will use most: a postcondition (`CERASTES_ENSURES`), a

@@ -1,4 +1,5 @@
 = Calls and contracts
+:description: cerastes verifies a call against the callee's contract, not its body: what that means for contracts, functions defined elsewhere and functions that do not return.
 
 cerastes verifies one function at a time. When a function calls another, the
 caller is verified against the callee's *contract*, never its body. This makes

@@ -31,10 +31,11 @@ Override the bundle's files of the same path.
 
 | File | What |
 |---|---|
-| `partials/header-content.hbs` | Ink navbar with the lockup as the home link; keeps the lunr search box and the burger button; drops the default placeholder menu. Derived from the bundle's partial. |
+| `partials/header-content.hbs` | Ink navbar with the lockup as the home link and a menu with cerastes.dev and the repository; keeps the lunr search box and the burger button; drops the default placeholder menu. Derived from the bundle's partial. |
+| `partials/head-title.hbs` | The `<title>`: a page's `:page-head-title:` if it sets one, else its title and the playbook's `site.title`. Derived from the bundle's partial. |
 | `partials/head-icons.hbs` | Brand favicons and `theme-color #161C2E`. |
 | `partials/head-styles.hbs` | Archivo from Google Fonts (the website's URL), `site.css`, then `cerastes.css`. |
-| `partials/footer-content.hbs` | cerastes, license, repository link. |
+| `partials/footer-content.hbs` | cerastes, license, repository link, cerastes.dev. |
 | `partials/head-scripts.hbs` | Plausible Analytics: loads `/js/analytics.js` from the site root, where the website (`cerastes-verifier.github.io`) serves the tracker and its options for every page on cerastes.dev. The path is root-absolute because `uiRootPath` is relative on most pages. The rest is the bundle's partial, unchanged. |
 | `css/cerastes.css` | BRAND.md tokens and the overrides. Sand is never text on a light ground (BRAND.md contrast table); links use `--cerastes-sand-ink` (`#7f5f2d`, Sand scaled to about 59%, 5.9:1 on white), the brand's Sand Ink. It was introduced here and added to BRAND.md on 2026-10-14 (owner, M1.5 handoff question 3). |
 

@@ -1,4 +1,5 @@
 = The heap
+:description: Verify malloc and free in C: cerastes proves that a failed allocation is handled, that each block is freed exactly once and only by its owner, and that none is lost.
 
 Memory from `malloc` is the hardest kind to get right in C. An allocation can
 fail, it must be freed exactly once, and only by someone who owns it, and no

@@ -1,6 +1,7 @@
 = Adding a feature
 :gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :ght: https://github.com/cerastes-verifier/cerastes/tree/main
+:description: How to add a feature to cerastes: the life of an encoding rule, from what a construct should mean to a merged change with its tests and documentation.
 
 The life of an encoding rule, from the question "what should this construct mean?" to a merged change. The steps are the
 same whether the change is a new accepted construct, a new kind of error or a changed rule. The rules behind them are the

@@ -1,4 +1,5 @@
 = Building annotated code with ordinary compilers
+:description: Source annotated for cerastes builds unchanged with GCC and Clang: how to compile it as C23 or {cpp}20 with warnings turned up, and what to watch for.
 
 Source that carries cerastes annotations is meant to build, unchanged, with
 the compiler you already use. This page says how, and what to watch for. It

@@ -8,7 +8,9 @@
 # scripts/build_docs.sh therefore runs Antora from this file's directory, and
 # passes --ui-bundle-url so that the checksummed zip is always the one used.
 site:
-  title: cerastes
+  # Used only in each page's <title>, after the page's own title (doc/ui/supplemental/partials/head-title.hbs),
+  # which is what search engines show: so it says what cerastes is.
+  title: cerastes, a verifier for C and C++
   # Interim address (decision 0004); this is the only place it is set.
   url: https://cerastes.dev/cerastes/doc
   start_page: ROOT::overview.adoc

@@ -1,4 +1,6 @@
 = Overview
+:description: cerastes is a deductive verifier for C and {cpp}: write contracts in your source, and it proves that every function meets them, or reports the line where it cannot.
+:page-head-title: cerastes overview: deductive verification for C and {cpp}
 
 cerastes is a deductive verifier for C and pass:[C++], in development. You write
 contracts in your source: what a function requires, what it ensures, what holds

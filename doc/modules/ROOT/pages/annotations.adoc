@@ -1,4 +1,5 @@
 = Annotations
+:description: The cerastes annotations for C and {cpp}: preconditions, postconditions, loop invariants, termination measures, checks, ownership, predicates and pure functions.
 
 You write the specification of a function, a loop or a program point as an
 annotation in your C or pass:[C++] source. This page describes the annotations

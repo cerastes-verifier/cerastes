@@ -1,4 +1,5 @@
 = Integer semantics
+:description: What cerastes proves about integer arithmetic in C and {cpp}: no signed or unsigned overflow, exact conversions, no division by zero and no shift out of range.
 
 This page says what cerastes proves about integer arithmetic. It describes one
 meaning for each expression, used for C23 and for pass:[C++]20 alike, so a
