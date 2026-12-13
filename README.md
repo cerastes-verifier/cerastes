@@ -13,8 +13,9 @@ the project's aim, are not verified yet. The Overview page of the user
 documentation says what is covered; `plan.md` is the roadmap and
 `internal/status.md` says where things stand.
 
-User documentation: https://cerastes.dev/cerastes/doc/ (source in `doc/`;
-build it locally with `scripts/build_docs.sh`).
+Website: https://cerastes.dev/. User documentation:
+https://cerastes.dev/cerastes/doc/ (source in `doc/`; build it locally with
+`scripts/build_docs.sh`).
 
 ## Getting started
 
