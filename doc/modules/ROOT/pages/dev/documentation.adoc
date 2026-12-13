@@ -116,8 +116,12 @@ the rest.
 
 == A new page, in order
 
-. Put the page in `pages/` (or a section's subdirectory) and give it a `= Title` and a first paragraph that says what
-  the page is for.
+. Put the page in `pages/` (or a section's subdirectory) and give it a `= Title`, a `:description:` line under the
+  title, and a first paragraph that says what the page is for. The description is the summary that search engines show
+  under the page's title: one or two sentences, under about 155 characters, that say what the page covers. Write the
+  language name as `+{cpp}+` there, since an attribute value does not process `\pass:[...]`. A page whose title says
+  little on its own, such as the overview, also sets `:page-head-title:`, which replaces the `<title>` (otherwise the
+  page's title followed by the playbook's `site.title`).
 . Add it to `nav.adoc` under the right list.
 . For each code example, write a test file in `examples/`, run it with
   `python3 scripts/run_tests.py doc/modules/ROOT/examples/<file>`, and include its tagged region from the page.
