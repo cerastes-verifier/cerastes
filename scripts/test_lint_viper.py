@@ -30500,6 +30500,150 @@ class LemmaWideningTests(unittest.TestCase):
         self.assertFalse([p for p in probs if "of an instance that a guarded getter unit" in p], [p[:200] for p in probs])
 
 
+class LemmaNodePredicateTests(unittest.TestCase):
+    """Part L, L5 (record 0074 item 16 (f); audit MR, issue 1): a lemma holds no instance of a node predicate cerastes writes (`PL_<name>__<k>`): the encoder refuses a lemma whose contract holds one and a `fold` or
+    `unfold` of one in its body (`holds_list_instance`, `src/vir/check.cpp`).  The one line of a lemma's method that names a `PL_` predicate is the leak row at its end, `assert forperm x: Ref [PL_<name>__<k>(x)] ::
+    x == null` (the corpus: `tests/memory/lemma_owning_field_member.c` and its negative `_wrong_return`, both modes: 4 files, and no other form among 200 lemma methods).  The fixture is
+    `testdata/part_m/partm_method_tree_dispose.vpr` (one node predicate `PL_tree__0`; the function `tdispose`, line 58 its marker, 59 its head, 61 the `requires` of the unit, 62 the measure `decreases PL_tree__0(p_t__0)`
+    with its two map rows, 159 to 172 the rows and the call of `free`, 174 to 176 `label l_end` and the leak rows), turned into a lemma by the marker (`witness`: Audit MR's file, the call of `free` taken out because L3
+    refuses it by itself) and, for the control, cut down to the lemma the encoder writes for a node type (`control`: no `requires` of a unit, a bare `decreases`, no statements, the leak rows).  In the control the head
+    stands on lines 59 to 61 (`requires` 60, `decreases` 61), the opening brace 62, the locals 63 to 67, the leak rows 69 and 70."""
+
+    FIX = Path(__file__).resolve().parent / "testdata" / "part_m" / "partm_method_tree_dispose.vpr"
+    MARK = ("set", 58, "// C/C++ lemma `tdispose`")
+    FRAG = "a lemma holds no instance of a node predicate (`PL_`)"
+    UNIT = "acc(PL_tree__0(p_t__0), write) && ((p_t__0 != null) ==> acc(lvloc(block_of(p_t__0)).lv, write))"
+    LEAK = "  assert forperm x: Ref [PL_tree__0(x)] :: x == null"
+
+    @classmethod
+    def witness(cls):
+        """Audit MR's file: the lemma with the `requires` of the unit, `decreases PL_tree__0(p_t__0)` with both rows, and `unfold`/`fold` blocks in its body."""
+        return ProbeTwinTests.build(cls.FIX, [cls.MARK] + [("del", n) for n in range(159, 173)])
+
+    @classmethod
+    def control(cls):
+        """(text, map) of the lemma that holds no node predicate but the leak row."""
+        return ProbeTwinTests.build(cls.FIX, [cls.MARK, ("del", 61), ("del", 62), ("ins", 60, ["  decreases"], [])] + [("del", n) for n in range(69, 174)])
+
+    @staticmethod
+    def rows(mp):
+        return [r.split("\t") for r in mp.split("\n") if r.strip()]
+
+    @staticmethod
+    def problems(text, mp):
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def put(text, mp, n, new):
+        """(text, map) with line `n` replaced by `new` (a list of lines; the map's rows after it move by the difference; the rows of line `n` stay on its first line)."""
+        lines = text.split("\n")
+        lines[n - 1:n] = new
+        rows = [r for r in LemmaNodePredicateTests.rows(mp)]
+        for r in rows:
+            if int(r[0]) > n:
+                r[0] = str(int(r[0]) + len(new) - 1)
+        return "\n".join(lines), "\n".join("\t".join(r) for r in rows) + "\n"
+
+    def refused_at(self, text, mp, lines, what):
+        probs = self.problems(text, mp)
+        for n in lines:
+            self.assertTrue(any(p.startswith(f"t.vpr:{n}:") and self.FRAG in p for p in probs), (what, n, [p[:200] for p in probs[:6]]))
+        # nothing else of the rule is refused: only lines that name a `PL_` predicate
+        for p in probs:
+            if self.FRAG in p:
+                n = int(p.split(":")[1])
+                self.assertIn("PL_", text.split("\n")[n - 1], (what, p[:120]))
+
+    def test_the_control_is_clean_and_has_the_leak_row_only(self):
+        text, mp = self.control()
+        self.assertEqual(self.problems(text, mp), [])
+        lines = text.split("\n")
+        self.assertEqual([i for i, l in enumerate(lines[57:72], start=58) if "PL_" in l], [70])
+        self.assertEqual(lines[69], self.LEAK)
+        self.assertEqual(lines[57], "// C/C++ lemma `tdispose`")
+        self.assertEqual(lines[60], "  decreases")
+
+    def test_audit_mr_issue_1_a_lemma_with_an_instance_measure_and_both_rows_is_refused(self):
+        text, mp = self.witness()
+        lines = text.split("\n")
+        self.assertEqual(lines[60].strip(), "requires " + self.UNIT)
+        self.assertEqual(lines[61].strip(), "decreases PL_tree__0(p_t__0)")
+        self.assertEqual([r[1] for r in self.rows(mp) if r[0] == "62"], ["termination.failed", "predicateinstance.no.access"])
+        folds = [i for i, l in enumerate(lines, start=1) if re.match(r"^\s+(?:un)?fold acc\(PL_tree__0\(", l)]
+        self.assertGreaterEqual(len(folds), 2)
+        self.refused_at(text, mp, [61, 62] + folds, "the witness")
+
+    def test_the_witness_without_the_second_row_is_refused_by_the_lemmas_text_alone(self):
+        text, mp = self.witness()
+        one = "\n".join("\t".join(r) for r in self.rows(mp) if r[1] != "predicateinstance.no.access") + "\n"
+        self.assertEqual([r[1] for r in self.rows(one) if r[0] == "62"], ["termination.failed"])
+        self.refused_at(text, one, [61, 62], "the witness, one row")
+
+    def test_a_node_predicate_in_a_lemma_is_refused_on_each_line_form_alone(self):
+        text, mp = self.control()
+        for what, at, new in (
+                ("a `requires` of the unit", 60, ["  requires " + self.UNIT]),
+                ("an `ensures` of the unit", 60, ["  ensures " + self.UNIT]),
+                ("a `decreases` over the unit", 61, ["  decreases PL_tree__0(p_t__0)"]),
+                ("an `unfold` of the unit", 67, ["  unfold acc(PL_tree__0(v_t__0), write)"]),
+                ("a `fold` of the unit", 67, ["  fold acc(PL_tree__0(v_t__0), write)"]),
+                ("a held row `perm(PL_...)`", 67, ["  assert perm(PL_tree__0(v_t__0)) >= write"]),
+                ("a guarded `unfold` block's condition", 67, ["  if (perm(PL_tree__0(v_t__0)) >= write) {", "  }"])):
+            with self.subTest(what):
+                # `put` replaces line `at` by lines: a `requires` or an `ensures` goes after line 60 (it stands on 61), a `decreases` takes line 61's place, a statement goes after the last local (67; it stands on 68)
+                if what.startswith("a `decreases`"):
+                    t2, m2 = self.put(text, mp, at, new)
+                    where = [at]
+                elif at == 60:
+                    t2, m2 = self.put(text, mp, at, [text.split("\n")[59]] + new)
+                    where = [61]
+                else:
+                    t2, m2 = self.put(text, mp, at, [text.split("\n")[66]] + new)
+                    where = [68]
+                self.refused_at(t2, m2, where, what)
+
+    def test_the_leak_row_stands_only_as_the_encoder_writes_it(self):
+        text, mp = self.control()
+        for what, new in (
+                ("the exemption `false`", "  assert forperm x: Ref [PL_tree__0(x)] :: false"),
+                ("a second exemption", "  assert forperm x: Ref [PL_tree__0(x)] :: (x == null) || (x == v_t__0)"),
+                ("another indentation", "    assert forperm x: Ref [PL_tree__0(x)] :: x == null"),
+                ("the held-permission row of a nullable instance", "  assert perm(PL_tree__0(x)) <= write"),
+                ("the row with a `perm` bound", "  assert forperm x: Ref [PL_tree__0(x)] :: perm(PL_tree__0(x)) <= write"),
+                ("a trailing conjunct", "  assert forperm x: Ref [PL_tree__0(x)] :: x == null && true"),
+                ("a predicate name without the encoder's id", "  assert forperm x: Ref [PL_tree(x)] :: x == null"),
+                ("a name that is the word alone", "  assert forperm x: Ref [PL_(x)] :: x == null"),
+                ("the row twice on a line", "  assert forperm x: Ref [PL_tree__0(x)] :: x == null; assert forperm x: Ref [PL_tree__0(x)] :: x == null")):
+            with self.subTest(what):
+                t2, m2 = self.put(text, mp, 70, [new])
+                self.refused_at(t2, m2, [70], what)
+
+    def test_a_name_that_only_contains_the_word_is_no_predicate(self):
+        text, mp = self.control()
+        # the word inside a longer name (a C local `PL_tree`, `v_PL_tree__9`) is no predicate
+        t2, m2 = self.put(text, mp, 63, ["  var v_PL_tree__9: Ref"])
+        probs = self.problems(t2, m2)
+        self.assertFalse(any(self.FRAG in p for p in probs), [p[:200] for p in probs])
+        t3, m3 = self.put(text, mp, 63, ["  var v_PL_tree__9: Ref", "  v_PL_tree__9 := null"])
+        self.assertFalse(any(self.FRAG in p for p in self.problems(t3, m3)))
+
+    def test_a_function_that_is_no_lemma_keeps_its_node_predicate_lines(self):
+        # the fixture itself (the marker of an ordinary function) is clean with every `PL_` line: the rule reads lemmas only
+        text, mp = ProbeTwinTests.build(self.FIX, [])
+        self.assertEqual(self.problems(text, mp), [])
+
+    def test_the_rule_is_what_refuses_the_witness(self):
+        # the rule's own text is the refusal: with the regex that names a `PL_` word emptied, the witness is clean again (the Audit MR hole), so a weakened rule is caught here
+        text, mp = self.witness()
+        self.assertTrue(any(self.FRAG in p for p in self.problems(text, mp)))
+        saved = lv.LEMMA_NODE_PRED_WORD_RE
+        try:
+            lv.LEMMA_NODE_PRED_WORD_RE = re.compile(r"(?!)")
+            self.assertEqual(self.problems(text, mp), [])
+        finally:
+            lv.LEMMA_NODE_PRED_WORD_RE = saved
+
+
 class InstanceMeasureRowTests(unittest.TestCase):
     """Record 0074 item 20 (M4.5f3 Part M): the `decreases` line of a method's or a loop's instance measure `decreases PL(v)` has a second map entry, `predicateinstance.no.access` (category `termination`,
     the position of the line's `termination.failed` entry, one text), and no other line has it.  The fixtures (scripts/testdata/part_m) are the VIR self-test's own output of the six Part M cases, copied
@@ -30563,6 +30707,14 @@ class InstanceMeasureRowTests(unittest.TestCase):
     def at(self, text, map_text, fragment, what=""):
         probs = self.problems(text, map_text)
         self.assertTrue(any(fragment in p for p in probs), (what, fragment, [p[:260] for p in probs[:4]]))
+
+    UNITLESS_HEAD = "method f_tdispose__4(p_t__0: Ref, p_u__1: Ref) // cerastes:struct-types p_t__0=struct_0_tree"
+
+    def test_a_formal_without_a_unit_beside_the_real_measure_is_clean(self):
+        # the control of mutant I13: `tree_dispose` with the second formal `p_u__1` (no unit in any `requires`) and its own measure over `p_t__0` is clean
+        text, mp = self.base("partm_method_tree_dispose")
+        self.assertEqual(text.split("\n")[58], self.UNITLESS_HEAD.replace("p_t__0: Ref, p_u__1: Ref", "p_t__0: Ref"))
+        self.assertEqual(self.problems(self.edit_line(text, 59, self.UNITLESS_HEAD), mp), [])
 
     FIXTURES = ("partm_method_tree_both", "partm_method_tree_both_swapped", "partm_method_tree_dispose", "partm_loop_nodes_dispose",
                 "partm_method_integer_measure_one_row", "partm_loop_integer_measure_one_row")
@@ -30630,7 +30782,11 @@ class InstanceMeasureRowTests(unittest.TestCase):
         # the lines the instance rules refuse stay refused and the id does not make them clean
         add("I11", "the measure over the result (refused by the instance rule), the second row beside", self.edit_line(mt, 62, "  decreases PL_tree__0(res)"), mm, "a predicate name outside the shapes")
         add("I12", "a second component beside the measure, the second row kept", self.edit_line(mt, 62, "  decreases PL_tree__0(p_t__0), 1"), mm, "a predicate name outside the shapes")
-        add("I13", "the second row on the measure's line over a formal the `requires` does not hold", self.edit_line(mt, 184, "  decreases PL_tree__0(p_u__1), 0 + 0"), mm, "a predicate name outside the shapes")
+        # (audit MR, issue 2: the line is `tree_dispose`'s, a method with one formal whose unit its `requires` holds; a second formal `p_u__1` with no unit, the measure over it, both rows kept.  The text with the measure
+        # unchanged is clean: `test_a_formal_without_a_unit_beside_the_real_measure_is_clean`; the mutant differs from it in the one `decreases` line)
+        dt, dm = self.base("partm_method_tree_dispose")
+        add("I13", "the measure over a formal the `requires` holds no unit of, both rows kept (`tree_dispose`, line 62)", self.edit_line(self.edit_line(dt, 59, self.UNITLESS_HEAD), 62, "  decreases PL_tree__0(p_u__1)"), dm,
+            "no `requires` holds `acc(PL_tree__0(p_u__1), write)`")
         # the rows of the measure's line
         pia62 = self.rows(mm, 62)[1]
         f = pia62.split("\t")

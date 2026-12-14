@@ -341,7 +341,7 @@ with a body, no result, one line, every formal `p_<name>__<k>: Int`, `Ref` or `S
 formals.  The bracket gate admits `Seq[Int]` on those two heads and nowhere else of a method (a method with no marker that has a sequence formal is refused there).  L2: a lemma's `requires sq_in(<name>, lo, hi)` names one of its
 `Seq[Int]` formals, a standard C integer range, once per formal; the `__wf` method's is the lemma's own (`lint_wf_sequence_ranges`).  L3: a lemma's body is all ghost (item 18): every assignment writes a local `v_<name>__<k>` or a
 temporary `t__<k>`, a local is assigned once, there is no `while` and no `exhale`, a call is a call of a lemma.  L4: a measure item `sq_len(<name>)` is a lemma's own `Seq[Int]` formal's length and stands on a lemma's method alone (the length of a sequence expression, and a getter's length
-form, are the older rules').  A lemma's sequence formal is a sequence in the value of a ghost local of that lemma's body.  G5: a lemma's call `f_<name>__<id>(args)` has one argument per formal: a ghost value (`ghost_value_problem`) of
+form, are the older rules').  L5: a lemma holds no node predicate (item 16 (f)): the one line of a lemma's method that names a `PL_` predicate is the leak row `assert forperm x: Ref [PL_<name>__<k>(x)] :: x == null`.  A lemma's sequence formal is a sequence in the value of a ghost local of that lemma's body.  G5: a lemma's call `f_<name>__<id>(args)` has one argument per formal: a ghost value (`ghost_value_problem`) of
 the formal's kind for an integer or a sequence, `null`, a local `v_<name>__<k>` or a temporary `t__<k>` (assigned once in the method, right from `null` or a local, above the call in its block) for a pointer; every call statement of a lemma, however spelled, is G5's (`CallStatement`), and G5 refuses all but `  f_<name>__<id>(args)`, a `__wf` body holds no call; an argument may hold a guarded getter application (G4's unit: the held row in the run of `assert` lines right above the call), and an
 `assert` row of the callee's `requires` that holds a unit beside an application with the equality guard is G4's for the unit and the older rule's for the rest (`lint_ghost_locals`'s third result).  Not built (record 0067 item 3: no
 new R rule): the row `assert sq_in(<argument>, lo, hi)` before a call and the callee's `requires` as `assert` rows (`viper_mutate.py`'s).
@@ -16953,6 +16953,11 @@ _LEMMA_FORMAL = r"p_[A-Za-z_][A-Za-z0-9_]*__[0-9]+: (?:Int|Ref|Seq\[Int\])"
 _LEMMA_AMOUNT = r"amt_[0-9]+: Perm"
 LEMMA_HEAD_RE = re.compile(rf"^method (?P<n>f_(?P<c>[A-Za-z_][A-Za-z0-9_]*?)__[0-9]+)\((?P<formals>(?:{_LEMMA_FORMAL}(?:, {_LEMMA_FORMAL})*(?:, {_LEMMA_AMOUNT})*)?)\)$")
 EXHALE_WORD_RE = re.compile(r"(?<![\w$'])exhale(?![\w$'])")
+# record 0074 item 16 (f): a lemma holds no instance of a node predicate cerastes writes (`PL_<name>__<id>`).  The one line of a lemma's method that names one is the leak row the end of every method carries,
+# exactly as the lowering writes it in a lemma (no `ensures` instance: the exemption is `x == null`; `predicate_leak_rows`); a `requires`, `ensures`, `decreases`, `fold`, `unfold`, held row or any other line
+# that names one is the encoder's refusal (`holds_list_instance`, a `fold` or `unfold` of one in a lemma's body), never a Viper text it writes
+LEMMA_NODE_PRED_WORD_RE = re.compile(r"(?<![\w$'])PL_")
+LEMMA_NODE_LEAK_ROW_RE = re.compile(r"^  assert forperm x: Ref \[PL_[A-Za-z0-9_]+__[0-9]+\(x\)\] :: x == null$")
 LEMMA_CALL_RE = re.compile(r"^\s+(?P<c>f_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)\((?P<args>.*)\)\s*$")
 # a lemma's body writes locals and temporaries alone (a lemma writes no memory: record 0074 item 18 (ii))
 LEMMA_ASSIGN_RE = re.compile(r"^\s+(?:v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+|t__[0-9]+) := \S")
@@ -17115,7 +17120,10 @@ def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None])
     * L3, a lemma's body is all ghost (record 0074 item 18 (ii) and (iii)): every assignment writes a local `v_<name>__<k>` or a temporary `t__<k>` (no memory, no parameter, no result), it has no `while`, and a call in it
       is the call of a lemma (itself or another: the order and the recursion are VIR's and the measure's).  A local of a lemma is assigned once: its declaration's initializer (item 16 (c)).
     * L4, a measure item that is `sq_len(<bare name>)` is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method (item 18 (iii): the measure of a recursion on a sequence); the length of a sequence
-      expression (Part A's `sq_len(sq_drop(...))`), the getter's length form, `sq_len(G ? pg(a) : sq_empty())` (`measure_application_problem`'s) and a `pf_` function's measure are the older rules'."""
+      expression (Part A's `sq_len(sq_drop(...))`), the getter's length form, `sq_len(G ? pg(a) : sq_empty())` (`measure_application_problem`'s) and a `pf_` function's measure are the older rules'.
+    * L5, a lemma holds no instance of a node predicate cerastes writes (item 16 (f): the encoder refuses it): every line of a lemma's method, head to closing brace, that names a `PL_` predicate is the leak row
+      `assert forperm x: Ref [PL_<name>__<k>(x)] :: x == null` (the four real files that hold a lemma over a node type: `lemma_owning_field_member.c` and its negative `_wrong_return`, both modes); a `requires`,
+      `ensures`, `decreases`, `fold`, `unfold` or held row over one is refused (audit MR, issue 1)."""
     lemmas, problems = lemma_methods(src, decls)
     for lineno, why in problems:
         add(lineno, why)
@@ -17145,6 +17153,11 @@ def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None])
             elif name in seen:
                 add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` stands once per sequence formal (record 0074 item 4)")
             seen.add(name)
+        for n in range(d.line, d.end_line + 1):
+            code = src.code[n - 1]
+            if LEMMA_NODE_PRED_WORD_RE.search(code) is not None and LEMMA_NODE_LEAK_ROW_RE.match(code.rstrip()) is None:
+                add(n, f"`method {d.name}`: a lemma holds no instance of a node predicate (`PL_`): the one line of a lemma that names one is the leak row `assert forperm x: Ref [PL_<name>__<k>(x)] :: x == null`; "
+                       "a `requires`, `ensures`, `decreases`, `fold`, `unfold` or held row over one is a lemma the encoder refuses (record 0074 item 16 (f): M8)")
         assigned: dict[str, int] = {}
         for n in range(d.body_line + 1, d.end_line + 1):
             code = src.code[n - 1]

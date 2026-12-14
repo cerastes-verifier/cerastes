@@ -604,22 +604,26 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `internal/notes/s9.md` (fail closed or harmless, neither met by a test): the guard-copy exception refuses the
     encoder's output for a `pure` function of two sequence arguments; a condition that compares constants only is
     admitted in a getter's value.
+    **After Part M (Audit MR, session 4):** a lemma method names a node predicate (`PL_`) only in the leak row at its
+    end, `assert forperm x: Ref [PL_<p>(x)] :: x == null` (rule L5; item 16 (f): the encoder refuses a lemma that holds
+    a node instance); the row above a lemma call that states the callee's `requires` at its arguments is not compared
+    with that `requires` (Audit MR note 7: a wrong or missing row is admitted; fail closed, since Silicon checks the
+    precondition at the call itself and the driver refuses its `internal` row; `internal/notes/s9.md`).
 20. **The measure's instance at a recursive call** (question 570; `internal/notes/m4.5f.md`, "An unmapped Silicon
     error"). The `decreases` line of a method with an instance measure gains a second row for Silicon's permission
     failure on the measured instance (P91 (c): the id `predicateinstance.no.access`, the reason
     `insufficient.permission`, "Accessing predicate instance might fail", at the method's `decreases` line), reported as
-    `termination` at the measure's C position (the function's first line when the measure is implied): "at a
-    recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot
-    be shown to descend". The registries: `cold-read.md` note 8. The `.vpr` text does not change. **A loop's
-    `decreases` line** (the plan's §2 said a loop's too): P91 (c) could not produce the error at a loop (four loops
-    made to fail the same way each gave one mapped error: Silicon reads a loop's measure at its head with the
-    invariant held), so a row there would have no must-fail test (invariant 2). Whether the loop's line still gets
-    the row was open for the owner (question Q-s1-1, which narrows question 570). **The owner's answer (2026-12-11,
-    session 3): the loop's line too**, the recommendation (a method's line only) not taken: a loop's `decreases` line
-    with an instance measure gets the same second row, with the same text at the measure's C position; it has no
-    must-fail C test (no known program reaches it), only a hand-made `.vpr` pin in `tests/viper-smoke/` that makes
-    Silicon report the error at a loop's line and checks the map. Fail closed either way: an unmapped error stays exit 3,
-    never a verification.
+    `termination` at the measure's C position (the function's first line when the measure is implied): "at a recursive
+    call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to
+    descend". The registries: `cold-read.md` note 8. The `.vpr` text does not change. **A loop's `decreases` line** (the
+    plan's §2 said a loop's too): P91 (c) could not produce the error at a loop (four loops made to fail the same way
+    each gave one mapped error: Silicon reads a loop's measure at its head with the invariant held), so a row there
+    would have no must-fail test (invariant 2). Whether the loop's line still gets the row was open for the owner
+    (question Q-s1-1, which narrows question 570). **The owner's answer (2026-12-11, session 3): the loop's line too**,
+    the recommendation (a method's line only) not taken: a loop's `decreases` line with an instance measure gets the
+    same second row, with the same text at the measure's C position; it has no must-fail C test (no known program
+    reaches it), only a hand-made `.vpr` pin in `tests/viper-smoke/` that makes Silicon report the error at a loop's
+    line and checks the map. Fail closed either way: an unmapped error stays exit 3, never a verification.
     **As built (session 4, Part M; reports in `internal/pending/m4.5f3/s4/reports/`):** the lowering gives the
     `decreases` line of a method and of a loop with an instance measure a second check, id `predicateinstance.no.access`
     (no reason in brackets), category `termination`, the text above, at the measure's C position
@@ -627,25 +631,25 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     "Accessing predicate instance might fail." as that id and accepts it only with the reason `insufficient.permission`
     and only by a row of that id (a `termination.failed` row at the same line does not explain it: exit 3 as before);
     the harness's tables name the same id with the category `termination`. Proofs on the frozen `m1`: every `.vpr`
-    byte-identical; 538 maps gained 782 rows, each on an instance-measure `decreases` line beside its
-    `termination.failed` row with the same C position, and every such line (326 at a method, 460 in a loop) has one, no
-    getter line; the VIR self-test's 26 maps gained 37 rows (the case `listpc_never_opens` now counts two rows at its
-    line: F2) and six new cases; the driver's self-test 15 new checks; the reproducer `P3_both_swapped.c` (now
-    `tests/annotations/negative/decreases_tree_swapped.c`) ends in exit 1 with two `termination` errors where it ended
-    in exit 3: the swapped call's, at the call, and a second one Silicon reports at the measure's line once that check
-    has failed, for the LATER, correct recursive call (Audit M: with the second call removed, or with one error
-    reported, it does not appear; Silicon's message names the caller's own measure under `old`), so the row's text names
-    a cause this witness does not show; the cause it names (the callee's instance missing at the call) is pinned by
-    `tests/viper-smoke/termination_instance_method.vpr`. Any `predicateinstance.no.access` with
-    `insufficient.permission` at an instance-measure `decreases` line is now a `termination` error where it was exit 3,
-    also if an encoder defect caused it: fail closed both ways (records 0071 and 0073 said the id stays `internal`; this
-    item supersedes that for these lines). **The loop form** has no C program that reaches it (P91 (c)); its map row is
-    checked by the VIR self-test case `partm_loop_nodes_dispose` and the driver's self-test, and Silicon's report at a
-    loop's line by the hand-made pin `tests/viper-smoke/termination_instance_loop.vpr` (a `.vpr` pin carries no map).
-    The method-form pin `termination_instance_method.vpr` needs a second recursive call on a consumed instance: a
-    swapped argument alone gives only the ordinary termination error. **Not reachable:** a lemma with an instance
-    measure (item 16 (f) and record 0073 item 10 refuse it first); the lemma shares the method path, so it would get the
-    row.
+    byte-identical; 538 maps gained 782 rows (540 maps and 786 rows with the new test's two), each on an
+    instance-measure `decreases` line beside its `termination.failed` row with the same C position, and every such line
+    (326 at a method, 460 in a loop) has one, no getter line; the VIR self-test's 26 maps gained 37 rows (the case
+    `listpc_never_opens` now counts two rows at its line: F2) and six new cases; the driver's self-test 15 new checks;
+    the reproducer `P3_both_swapped.c` (now `tests/annotations/negative/decreases_tree_swapped.c`) ends in exit 1 with
+    two `termination` errors where it ended in exit 3: the swapped call's, at the call, and a second one Silicon reports
+    at the measure's line once that check has failed, for the LATER, correct recursive call (Audit M: with the second
+    call removed, or with one error reported, it does not appear; Silicon's message names the caller's own measure under
+    `old`), so the row's text names a cause this witness does not show; the cause it names (the callee's instance
+    missing at the call) is pinned by `tests/viper-smoke/termination_instance_method.vpr`. Any
+    `predicateinstance.no.access` with `insufficient.permission` at an instance-measure `decreases` line is now a
+    `termination` error where it was exit 3, also if an encoder defect caused it: fail closed both ways (records 0071
+    and 0073 said the id stays `internal`; this item supersedes that for these lines). **The loop form** has no C
+    program that reaches it (P91 (c)); its map row is checked by the VIR self-test case `partm_loop_nodes_dispose` and
+    the driver's self-test, and Silicon's report at a loop's line by the hand-made pin
+    `tests/viper-smoke/termination_instance_loop.vpr` (a `.vpr` pin carries no map). The method-form pin
+    `termination_instance_method.vpr` needs a second recursive call on a consumed instance: a swapped argument alone
+    gives only the ordinary termination error. **Not reachable:** a lemma with an instance measure (item 16 (f) and
+    record 0073 item 10 refuse it first); the lemma shares the method path, so it would get the row.
     **The lint** (item 19; `scripts/lint_viper.py`, Commit 7) admits the id only on a line that the method-head
     `decreases PL(p)` rule or a list loop's measure rule accepted, beside exactly one `termination.failed` row: at most
     one second row, with the same file, line and column, the category `termination`, exactly the text above and no note;
