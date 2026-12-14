@@ -360,7 +360,39 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     file scope, in no namespace (B5), with a name nothing else declares; refused, though EDG accepts them in spec-only
     code: `= delete`, `static`, `inline`, `constexpr`, `consteval`, `_Noreturn`/`[[noreturn]]`, a trailing return type,
     `noexcept`, default arguments, a variadic or function-try-block form, a ghost `main`, and arrays, references,
-    `volatile` and `auto` in its parameters or locals; a call of a `_Noreturn` function in ghost code.
+    `volatile` and `auto` in its parameters or locals; a call of a `_Noreturn` function in ghost code. **Settled before
+    Part L's code (session 4; the design notes `internal/pending/m4.5f3/s4/` `l-vir-form.md` and `l-reader.md`, the
+    advisor's reading; for the owner's review in `internal/questions.md`, "M4.5f3 session 4"):** (a) **a lemma is not a
+    specification function** in the encoder's sense (`is_spec_routine`: never run, body never encoded); its body is
+    encoded. What keeps every other use of its name out: EDG's name rule (14 (iv), #3628) in code; the back end's reverse
+    sweep, which refuses any reference to a lemma (an expression node, an address, an attribute's argument) other than
+    the callee of a lemma call the reader accepted, in every place: a `requires`, an `ensures`, a loop invariant, a
+    `decreases`, a `check`, a ghost initializer or assignment, a lemma's own contract, a sub-expression of a lemma body's
+    statement (until now every node under a registered attribute's argument was exempt there); and the encoder's call
+    reader. (b) **The name is unique over the whole IL**, every routine and every variable outside a function (a local or a parameter of that name only hides the lemma in its own scope, where a call of the lemma is then an EDG error), implicit declarations included:
+    in C23 a call of a lemma before its definition makes EDG declare an implicit real function of that name (a warning
+    only), beside the lemma (`pr/s01`, `pr/u01`; in C++ EDG's #20). The fork's name rule is order-dependent there (a
+    note for M5b, `internal/notes/m5.md`). Prototypes are refused by EDG in every spelling (#3617, #3618, #3629), so
+    mutual recursion cannot be written; the reader also requires a callee's declaration to precede its caller's. (c)
+    **A lemma's locals** are ordinary declarations with an initializer of the local's own type (converted, with its
+    `conversion` row, as in code), one declarator each, never assigned again: an integer, a sequence or a pointer; a
+    pointer local's initializer is a pointer variable, a pointer-typed member read or the null constant (an address `&x`
+    or pointer arithmetic is refused, M8). No ghost statement (`CERASTES_GHOST`) stands inside a lemma. An unbraced `if`
+    arm in a lemma body is accepted (read as a block of one statement). (d) **A lemma call's arguments**: each an
+    annotation expression of the parameter's exact type; every pointer argument a pointer variable or the null constant
+    (0069 item 4's rule as the encoder implements it, `instance_call_argument_ok`), whether or not the lemma's contract
+    holds an instance; the clauses of the code-call rule `instance_call_rules` are each kept or shown unneeded for a
+    lemma call before it is built (the il-analyst's table; Audit L reads it), with a must-fail test of an argument that
+    reads through the instance the lemma consumes (`lem(n, node_values(n))`). (e) **`auto` struck from the owed
+    refusals for locals:** EDG's IL keeps a deduced local's type as the type it deduced and marks only a parameter
+    (`il_def.h`: `is_auto_param`), so `auto v = 1;` reads as `int v = 1;`, harmless (the deduced type is read and
+    checked like a written one); pinned as accepted. An `auto` parameter stays refused. (f) **Also refused** (not in the
+    list above; fail closed, M8): a lemma inside an `extern "C"` block (found by the linkage-specification block around it: the routine's own linkage reads `C++` there), a GNU attribute on a lemma, a multi-declarator local declaration, an
+    unnamed parameter, a lemma whose contract or body holds an instance of a node predicate cerastes writes (record
+    0073; the plan's §1), a parameter or local with a marker (`restrict`, `owning`, `ref_to_uninit`, `must_init`,
+    `not_invalidating`). (g) **A lemma's method** keeps the prefix of every function's method (`f_`; item 19: an
+    ordinary method), and the lint already refuses `decreases _` on a method with a body (`scripts/lint_viper.py`, its
+    header's rule list), a second net behind (iii) of item 18.
 17. **A getter application in a `check` and in ghost code** (lifts `m8.md`'s entry): it may stand in a `check`,
     a ghost initializer or assignment, a lemma's body and a lemma call's argument, over an instance held at that
     point, with the held row at the statement's line.
@@ -382,7 +414,9 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     back end's sweep goes both ways** (Parts E and G): besides every spec-only entity and statement being one its
     readers accepted, any reference in the IL to a spec-only routine or variable (an expression node, a new/delete
     routine, an attribute's argument) from a statement that is not marked and not inside a spec-only routine is refused
-    (`ghost`), and so is ghost code inside a `constexpr` or `consteval` function, whatever EDG accepts.
+    (`ghost`), and so is ghost code inside a `constexpr` or `consteval` function, whatever EDG accepts. From Part L
+    (item 16 (a)) a reference to a lemma is refused in a registered attribute's argument too, unless it is the callee
+    of a lemma call the reader accepted.
     **The preprocessor channel (Audit G, session 3; the owner's answer to question Q-s3-4, 2026-12-11; amends 0008
     item 2 for every annotation macro).** Every macro of `<cerastes.h>` (`CERASTES_GHOST` and `CERASTES_CHECK` alike)
     expands its argument under cerastes and is empty for another compiler, so a preprocessor operation whose expansion
@@ -422,21 +456,62 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     its name is in the pool or a concatenation of two or more pool tokens, a reachable macro adding its replacement
     lists' tokens (parameter names left out), until nothing changes; `__COUNTER__`, `_Pragma` and a tainted name
     formable by concatenation are refused once each, at the earliest own-file place that supplies a piece. (c) An
-    unterminated literal is read both ways. The pinned headers hold no `__COUNTER__`, no diagnostic pragma and no
-    paste onto a variadic argument; no existing test changed outcome (10,403 regenerated, every front-end-only test
-    unchanged). Not identifier-forming: stringizing, `defined`, `__has_include`; comments do not re-split (probed).
-    **Open, for the owner (UNSOUND):** Audit G7 made a wrong C++20 program verify through a fourth re-split: a lone
-    `'` as the LEFT operand of an unchecked paste (an empty middle operand) re-splits an ORDINARY STRING literal
-    (`CAT3('` at a line's end, then `, , "' X Q \" ")`: the joined text is the character literal `'"'` and then live
-    tokens, here a libc++ `_LIBCPP_PUSH_MACROS`), which the scan reads as one string; whether C has the same route is
-    not determined, a lone `"` should behave alike. The fix the audits recommend for the next round: refuse an empty-
-    middle paste chain `## p ##` (Audit G6's F2; its cost on the pinned headers not measured) and a lone `'` or `"`
-    token in own files and reachable macros. Also open: the premise that only these token kinds re-split is probed,
-    not proved (header names not probed; a user-defined-literal suffix is read as an identifier, so `"x"_Pragma` is
-    refused, an over-refusal); a text-forming operator the checks do not list (none known); a file changed on disk
-    between the front end's read and the scan's; a macro the IL's list does not record (none known); walk mode treats
-    a system header included by an absolute path as own (it over-refuses). The comments of `annotation_checks.cpp`,
-    `pp_scan.cpp` and `pp_scan.h` still say an ordinary string is never re-split (the next round corrects them). **The
+    unterminated literal is read both ways (and, from round 7, refused). The pinned headers hold no `__COUNTER__`, no
+    diagnostic pragma, no paste onto a variadic argument and no unterminated literal; no existing test changed outcome
+    in session 3 (10,403 regenerated, every front-end-only test unchanged). Not identifier-forming: stringizing,
+    `defined`, `__has_include`; comments do not re-split (probed); an ordinary string literal is one token for the
+    reader, which holds when the text before it is a complete token (Audit G6's t05) and fails after an unterminated
+    literal or a stray quote that an unchecked paste joins to it (Audit G7): both shapes are refused by round 7.
+    **The unchecked paste (session 4, round 7; the owner's answers to handoff question 1 and Q-s4-1, 2026-12-14).**
+    Audit G7 made a wrong C++20 program verify through a fourth re-split: a lone `'` as the LEFT operand of an
+    unchecked paste re-splits an ORDINARY STRING literal (`CAT3('` at a line's end, then `, , "' X Q \" ")`: the
+    joined text is the character literal `'"'` and then live tokens, here a libc++ `_LIBCPP_PUSH_MACROS`), which the
+    scan reads as one string. The orchestrator's probes (`internal/pending/m4.5f3/s4/probes/r7/`, the front end's
+    `-E`): the same tokens with no `##` do not re-split; `'ab`, `u8'` and a lone `"` on the left re-split alike; and a
+    quote FORMED by an earlier unchecked paste (`CAT3(1, , 'a')` is the pp-number `1'a` and a stray `'`), passed on
+    through a second macro, re-splits a string with no unterminated literal written in any file. The cause is the
+    unchecked paste itself: the front end checks a paste for forming one token (#1665, an error under cerastes) only when
+    the operand section before it is not empty (`macro.c:8262`), so in `a ## b ## c` with `b` an empty argument the
+    paste onto `c` is not checked and the joined text is lexed again. **Rule:** a function-like macro whose replacement
+    list holds `## p ##` (`%:%:` alike; `p` a parameter of the macro between two pastes), in an own file or reachable
+    from one (round 6's reachability, every origin), is refused, **except exactly when both outer operands are
+    identifiers written in the replacement list** (`pre ## b ## post`): with `p` empty, two identifiers join into one
+    identifier (nothing re-splits) whose formation the fixpoint's pool already covers ((b)(iii)), and with `p` not
+    empty both pastes are checked. With round 6's refusal of a paste onto a variadic argument, no paste the program
+    can reach is left unchecked but those two-identifier joins. A second guard: an unterminated character or string
+    literal token (any prefix, lone or not) in an own file or a reachable macro is refused. Reported at the `## p ##`
+    site in the own file that defines the macro, or at the earliest own-file place that reaches a macro defined
+    elsewhere; tag `preprocessor_state_change`. Cost (owner, Q-s4-1): `tests/annotations/pp_char_sep_harmless.c`
+    (`CAT3(L, , 'a')`, harmless) becomes a rejection pin, three negative pins gain a line; glibc's `__ ## f ## _alias`
+    and `__ ## function ## ieee128` keep their identifier outer operands and stay unrefused. **The cap (Q-s4-1):** one
+    fix and one re-read; a route found after that is recorded open under Q-s3-8 (M5b's precise rule), with no eighth
+    round. **As built** (`src/backend/pp_scan.cpp`, `annotation_checks.cpp`; `internal/pending/m4.5f3/s4/reports/
+    edg-backend-r7-report-2.md`): the scan tracks each function-like macro's replacement list and flags a parameter
+    `p` between two pastes (`##` or `%:%:`) at `p`'s own token unless the token before the first paste and the token
+    after the second are identifiers of the list (not a parameter, `__VA_ARGS__`, `__VA_OPT__`, a named variadic
+    parameter, a stringized parameter, a number, a literal or a punctuator); a chain is read middle by middle, one report
+    per middle with a parameter neighbour (`a ## p ## q ## c`: two; `pre ## p ## mid ## q ## post`: none); a paste with
+    no right operand, and a parameter list the reader cannot read, are refused (every identifier then a parameter);
+    an object-like macro has no parameters and is never flagged; `, ## __VA_ARGS__ ## x` is now refused (a punctuator
+    outer operand). An unterminated character or string literal (any prefix; closing nowhere on its line, either
+    reading) is flagged at its start. Own files: where written, a use or not; a reachable macro of another origin:
+    once per name and rule at the earliest own-file place that reaches it. Two new message texts, tag
+    `preprocessor_state_change`; every older message unchanged. **Proofs** (frozen `r7` against the session's base,
+    `internal/pending/m4.5f3/s4/`): regeneration 10,403 written, 10,401 identical (the re-expected
+    `pp_char_sep_harmless.c` no longer written; the new control byte-identical to the base's output); the VIR self-test
+    identical; rejections: only the 18 files of Q-s4-1 and the new pins changed; walker listings and the front-end and
+    walk sweeps: only those files; every earlier audit probe still refused (131 files, 789 runs); the attack script 185
+    cases, 0 failures (the base fails 82 runs); the fuzzers 1,166 live programs, 0 misses (the base misses all 500 live
+    lone-quote programs); Audit G7's y03 verified on the base, refused now. **Measured on the pinned headers:** no
+    unterminated literal; the only `## p ##` shapes outside the exception are `<link.h>`'s `_ElfW_1` (reached through
+    `ElfW`, pinned `tests/annotations/negative/pp_system_paste_middle.c`) and clang's freestanding `stdint.h`
+    `__stdint_join3` (not defined in the hosted configuration). Over-refusals (fail closed): any quote that closes nowhere
+    on its line in an own file, a skipped group and an `#error` line included; a three-operand paste macro whatever its
+    use. **Still open:** the premise that only these token kinds re-split is probed, not proved (header names not
+    probed; a user-defined-literal suffix is read as an identifier, so `"x"_Pragma` is refused, an over-refusal); a
+    left operand `__VA_OPT__(...)` of an unchecked paste is not probed; a text-forming operator the checks do not list (none known); a file
+    changed on disk between the front end's read and the scan's; a macro the IL's list does not record (none known);
+    walk mode treats a system header included by an absolute path as own (it over-refuses). **The
     precise rule** (EDG reporting a `__COUNTER__` expansion and a `_Pragma` execution itself, which would replace the
     scan) is fork work for M5b (owner, Q-s3-8). **Correction (Audit G2 note 5):** "a directive inside a macro argument
     is processed by every compiler alike" is wrong: EDG and gcc run `#pragma push_macro` at argument collection, clang

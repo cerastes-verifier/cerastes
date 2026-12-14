@@ -6,8 +6,11 @@
 //  * a backslash, optional blanks and a newline are removed (the blanks with the front end's warning "white space between
 //    backslash and newline in line splice ignored", which splices all the same); trigraphs are off in the modes cerastes
 //    runs (the front end says "support for trigraphs is disabled");
-//  * a block comment and a line comment are blank; a string literal holds no identifier (an ordinary string is lexed again from the
-//    same opening quote, Audit G6's probe t05: no re-split); the content of a **character literal** and the delimiter and content of a
+//  * a block comment and a line comment are blank; an ordinary string literal holds no identifier (the reader takes it for one token
+//    that the front end lexes again from the same opening quote: true when the text before it is a complete token, FALSE when the
+//    paste's left operand ends in an unterminated character or string literal or a stray quote, which Audit G7 (round 7) found
+//    re-splits an ordinary string into live tokens through an unchecked paste: that is why an unterminated literal is refused and
+//    `## p ##` is refused, below); the content of a **character literal** and the delimiter and content of a
 //    **raw string literal** (C++; read from the text as written, its splices not removed) are NOT skipped: every identifier run of
 //    them is reported (a letter-led run as an identifier at its own place, a digit-led run as a number piece), because a `##`
 //    that does not form one valid token, or that the front end does not check, makes it lex the joined text again, and `X ## R"x(")
@@ -18,6 +21,10 @@
 //    (`unchecked_pastes`; not the GNU `, ## __VA_ARGS__`): the front end records a paste for the invalid-paste check (#1665) only when
 //    both operands are non-empty text (an empty middle operand of `a ## b ## c` records none for `c`; Audit G6) and, in GNU mode,
 //    the right one is not a variadic argument, and never for `__VA_OPT__` (Audit G5);
+//  * (round 7, `PpHazards`) in the replacement list of a function-like macro (a `#define` line, its parameter list read for the
+//    names; or the text of one macro with its parameter names given) a parameter `p` between two pastes, `## p ##`, is reported
+//    (`empty_middle`) unless both outer operands are identifiers written in the list; and an unterminated character or string
+//    literal, any prefix, is reported (`unterminated`);
 //  * after `#include` (and `include_next`, `import`, `embed`) and after `(` of `__has_include`, `__has_include_next` and
 //    `__has_embed`, `<` starts a header name up to `>` on the line;
 //  * a pp-number (digit or `.` and a digit, then letters, digits, `_`, `.`, `e+`, `e-`, `p+`, `p-`, and a digit separator
@@ -197,7 +204,8 @@ namespace {
 // reading); else its opening quote stands alone and the text after it is read as tokens again (gcc's and clang's reading).
 bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, std::vector<PpIdentifier>& out,
                       std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
-                      const std::string& variadic_param, std::string& why)
+                      const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params,
+                      std::string& why)
 {
     const Spliced sp {splice_lines(text)};
     const std::string& s {sp.s};
@@ -210,6 +218,36 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     bool paste_after_comma {false}; // the `##` that after_paste holds follows a `,`
     std::vector<std::string> variadic {
         variadic_param}; // names of variadic parameters (`args...`) of the line's `#define`
+    // Round 7 (record 0074 item 18, "The unchecked paste"): the `## p ##` sites of a function-like macro's replacement list.  The
+    // front end checks a paste for forming one token only after a non-empty operand, so with the middle argument empty the paste onto
+    // the right operand is not checked and the joined text is lexed again; only two identifiers written in the list are safe to join.
+    // `define_stage`: 0 outside a macro definition; 1 after `#define` (the next identifier is the macro's name); 3 in the parameter
+    // list (read for its names: `all_params` when it holds anything else, so that every identifier counts as a parameter); 4 in the
+    // replacement list (the text of a macro, `macro_params` given, starts there).
+    enum class Op
+    {
+        none,
+        ident, // an identifier written in the list: not a parameter, `__VA_ARGS__`, `__VA_OPT__` or a stringized parameter
+        param,
+        other // a number, a literal, a punctuator, `#`, a stringized parameter, `__VA_OPT__`
+    };
+    struct Operand
+    {
+        Op kind {Op::none};
+        std::string name;
+        unsigned long line {0U};
+        unsigned long col {0U};
+    };
+    const bool macro_text {macro_params != nullptr};
+    const std::set<std::string> base_params {macro_text ? *macro_params : std::set<std::string> {}};
+    int define_stage {macro_text ? 4 : 0};
+    std::set<std::string> params {base_params};
+    bool all_params {false};
+    Operand last;        // the previous token of the replacement list
+    Operand left;        // the left outer operand of the paste that the middle operand follows
+    Operand mid;         // the parameter between two pastes
+    int paste_state {0}; // 0 none; 1 after the first `##`; 2 after the middle parameter; 3 after the second `##`
+    bool stringize_next {false}; // the previous token is a single `#` (or `%:`): a parameter after it is stringized
     size_t i {0U};
     // The line and column (1-based, in the file as written: a splice does not renumber, the byte order mark is no column) of the
     // byte at offset `off` of `text`; the raw string literals' contents are read from `text` and not from the spliced copy
@@ -236,6 +274,102 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         }
         return std::pair<unsigned long, unsigned long> {static_cast<unsigned long>(before + 1U),
                                                         static_cast<unsigned long>(off - line_start + 1U)};
+    };
+    auto flag_middle = [&]()
+    {
+        if (hazards != nullptr)
+        {
+            hazards->empty_middle.push_back({mid.name, mid.line, mid.col});
+        }
+    };
+    // a token of the replacement list (any other place: nothing to track)
+    auto note = [&](Op kind, const std::string& name, size_t at)
+    {
+        if (define_stage != 4)
+        {
+            return;
+        }
+        const Operand t {kind, name, sp.line[at], sp.col[at]};
+        if (paste_state == 1)
+        {
+            if (kind == Op::param)
+            {
+                mid = t;
+                paste_state = 2;
+            }
+            else
+            {
+                paste_state = 0;
+            }
+        }
+        else if (paste_state == 3)
+        {
+            // the right outer operand: both outer operands must be identifiers written in the list
+            if (left.kind != Op::ident || kind != Op::ident)
+            {
+                flag_middle();
+            }
+            if (kind == Op::param)
+            {
+                left = mid; // a chain: this parameter is the next middle, with a parameter on its left
+                mid = t;
+                paste_state = 2;
+            }
+            else
+            {
+                paste_state = 0;
+            }
+        }
+        else if (paste_state == 2)
+        {
+            paste_state = 0;
+        }
+        last = t;
+        stringize_next = false;
+    };
+    auto note_paste = [&]()
+    {
+        if (define_stage != 4)
+        {
+            return;
+        }
+        if (paste_state == 2)
+        {
+            paste_state = 3;
+        }
+        else
+        {
+            if (paste_state == 3)
+            {
+                flag_middle(); // `a ## p ## ## c`: the right operand is no identifier
+            }
+            left = paste_state == 0 ? last : Operand {Op::other, "##", 0U, 0U};
+            paste_state = 1;
+        }
+        last = Operand {Op::other, "##", 0U, 0U};
+        stringize_next = false;
+    };
+    // the end of a line (or of the text): a `a ## p ##` with no right operand is no identifier join either
+    auto end_line = [&]()
+    {
+        if (paste_state == 3)
+        {
+            flag_middle();
+        }
+        paste_state = 0;
+        last = Operand {};
+        stringize_next = false;
+        define_stage = macro_text ? 4 : 0;
+        params = base_params;
+        all_params = false;
+    };
+    // anything but a name, a `,`, `...` and `)` in a parameter list: the list is not read, every identifier counts as a parameter
+    auto unexpected_in_params = [&]()
+    {
+        if (define_stage == 3)
+        {
+            all_params = true;
+        }
     };
     // Every maximal run of identifier characters (and universal character names) of src[from, to) (`src` is `text` for a raw string
     // literal, `s`, the spliced copy, for a character literal): a run that starts with a letter, `_` or a universal character name
@@ -303,6 +437,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         const char c {s[i]};
         if (c == '\n')
         {
+            end_line();
             line_start = true;
             after_hash = false;
             header_ok = false;
@@ -364,11 +499,16 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                               (c == '%' && i + 3U < n && s[i + 2U] == '%' && s[i + 3U] == ':')};
             if (paste)
             {
+                unexpected_in_params();
+                note_paste();
                 after_paste = true;
                 paste_after_comma = was_after_comma;
                 i += c == '#' ? 2U : 4U;
                 continue;
             }
+            unexpected_in_params();
+            note(Op::other, "#", i);
+            stringize_next = define_stage == 4;
             after_hash = was_line_start;
             i += len;
             continue;
@@ -426,6 +566,8 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                 }
                 k = e;
             }
+            unexpected_in_params();
+            note(Op::other, s.substr(i, j - i), i);
             i = j;
             continue;
         }
@@ -486,6 +628,8 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                         }
                         const size_t end_raw {found + closing.size()};
                         // the prefix (`R`, `u8R`) is a piece, the delimiter and the content are read for identifiers
+                        unexpected_in_params();
+                        note(Op::other, name, start);
                         if (numbers != nullptr)
                         {
                             numbers->push_back({name, sp.line[start], sp.col[start]});
@@ -498,6 +642,8 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                 }
                 if (encoding || raw_prefix)
                 {
+                    unexpected_in_params();
+                    note(Op::other, name, start);
                     if (numbers != nullptr)
                     {
                         // the prefix (`L`, `u8`, `R`) can be the right end of a name a paste forms (`X ## L"a"`): a piece
@@ -512,16 +658,25 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                         }
                         i = end;
                     }
-                    else if (to_line_end)
-                    {
-                        while (i < n && s[i] != '\n')
-                        {
-                            ++i;
-                        }
-                    }
                     else
                     {
-                        ++i; // an unterminated literal: its quote stands alone
+                        // an unterminated literal (round 7: refused, a quote that is no literal is what a re-split can start from)
+                        if (hazards != nullptr)
+                        {
+                            hazards->unterminated.push_back(
+                                {s.substr(start, i - start + 1U), sp.line[start], sp.col[start]});
+                        }
+                        if (to_line_end)
+                        {
+                            while (i < n && s[i] != '\n')
+                            {
+                                ++i;
+                            }
+                        }
+                        else
+                        {
+                            ++i; // its quote stands alone
+                        }
                     }
                     continue;
                 }
@@ -529,9 +684,35 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             if (was_after_hash && directive_name(name))
             {
                 header_ok = include_like(name);
+                if (name == "define")
+                {
+                    define_stage = 1; // the next identifier is the macro's name
+                    params.clear();
+                    all_params = false;
+                }
                 continue;
             }
             out.push_back({name, sp.line[start], sp.col[start]});
+            if (define_stage == 3)
+            {
+                params.insert(name); // a parameter of the macro
+            }
+            else if (define_stage == 4)
+            {
+                const bool variadic_name {name == "__VA_ARGS__" ||
+                                          std::find(variadic.begin(), variadic.end(), name) != variadic.end()};
+                const bool parameter {all_params || variadic_name || params.count(name) != 0U};
+                Op kind {Op::ident};
+                if (name == "__VA_OPT__" || stringize_next)
+                {
+                    kind = Op::other;
+                }
+                else if (parameter)
+                {
+                    kind = Op::param;
+                }
+                note(kind, name, start);
+            }
             // A paste whose right operand is `__VA_OPT__`, `__VA_ARGS__` or the named variadic parameter (`args...`) is not checked
             // by the front end for forming one token (macro.c: a paste is recorded for #1665 only when both sections are text and,
             // in GNU mode, the right one is not a variadic argument; `__VA_OPT__` is never recorded).  The GNU comma form
@@ -579,10 +760,26 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                     }
                 }
             }
+            if (define_stage == 1)
+            {
+                // the macro's name: a `(` right after it opens the parameter list (a function-like macro), else the replacement list
+                // of an object-like macro follows (it has no parameters, so no `## p ##`)
+                if (i < n && s[i] == '(')
+                {
+                    define_stage = 3;
+                    ++i;
+                }
+                else
+                {
+                    define_stage = 4;
+                }
+            }
             continue;
         }
         if (c == '"' || c == '\'')
         {
+            unexpected_in_params();
+            note(Op::other, std::string(1U, c), i);
             const size_t end {quoted_end(s, i)};
             if (end != std::string::npos)
             {
@@ -592,21 +789,50 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                 }
                 i = end;
             }
-            else if (to_line_end)
+            else
             {
-                while (i < n && s[i] != '\n')
+                if (hazards != nullptr)
+                {
+                    hazards->unterminated.push_back({std::string(1U, c), sp.line[i], sp.col[i]});
+                }
+                if (to_line_end)
+                {
+                    while (i < n && s[i] != '\n')
+                    {
+                        ++i;
+                    }
+                }
+                else
                 {
                     ++i;
                 }
             }
-            else
-            {
-                ++i;
-            }
             continue;
+        }
+        if (define_stage == 3)
+        {
+            if (c == ')')
+            {
+                define_stage = 4;
+            }
+            else if (c == '.' && s.compare(i, 3U, "...") == 0)
+            {
+                params.insert("__VA_ARGS__"); // `...`, and the `...` of `args...`
+                i += 3U;
+                continue;
+            }
+            else if (c != ',')
+            {
+                all_params = true;
+            }
+        }
+        else
+        {
+            note(Op::other, std::string(1U, c), i);
         }
         ++i;
     }
+    end_line();
     return true;
 }
 
@@ -633,7 +859,7 @@ void sort_unique(std::vector<PpIdentifier>& a)
 
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
                     std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
-                    const std::string& variadic_param)
+                    const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params)
 {
     // Both readings of an unterminated literal, and the identifiers either finds (a union: never a miss)
     std::vector<PpIdentifier> a;
@@ -642,10 +868,14 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
     std::vector<PpIdentifier> nb;
     std::vector<PpIdentifier> va;
     std::vector<PpIdentifier> vb;
+    PpHazards ha;
+    PpHazards hb;
     const bool ok_a {read_identifiers(text, cplusplus, true, a, numbers != nullptr ? &na : nullptr,
-                                      unchecked_pastes != nullptr ? &va : nullptr, variadic_param, why)};
+                                      unchecked_pastes != nullptr ? &va : nullptr, variadic_param,
+                                      hazards != nullptr ? &ha : nullptr, macro_params, why)};
     const bool ok_b {read_identifiers(text, cplusplus, false, b, numbers != nullptr ? &nb : nullptr,
-                                      unchecked_pastes != nullptr ? &vb : nullptr, variadic_param, why)};
+                                      unchecked_pastes != nullptr ? &vb : nullptr, variadic_param,
+                                      hazards != nullptr ? &hb : nullptr, macro_params, why)};
     a.insert(a.end(), b.begin(), b.end());
     sort_unique(a);
     out.insert(out.end(), a.begin(), a.end());
@@ -660,6 +890,15 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
         va.insert(va.end(), vb.begin(), vb.end());
         sort_unique(va);
         unchecked_pastes->insert(unchecked_pastes->end(), va.begin(), va.end());
+    }
+    if (hazards != nullptr)
+    {
+        ha.empty_middle.insert(ha.empty_middle.end(), hb.empty_middle.begin(), hb.empty_middle.end());
+        sort_unique(ha.empty_middle);
+        hazards->empty_middle.insert(hazards->empty_middle.end(), ha.empty_middle.begin(), ha.empty_middle.end());
+        ha.unterminated.insert(ha.unterminated.end(), hb.unterminated.begin(), hb.unterminated.end());
+        sort_unique(ha.unterminated);
+        hazards->unterminated.insert(hazards->unterminated.end(), ha.unterminated.begin(), ha.unterminated.end());
     }
     return ok_a && ok_b;
 }

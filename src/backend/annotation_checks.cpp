@@ -1928,7 +1928,12 @@ void check_macros_in_il()
 //    a `_Pragma` that sat inside a raw string, and `0x1 ## 'a _Pragma("p") Q \'x'` yields the pp-number `0x1'a` and live tokens; premises that rounds 1 to 5 got wrong).  Three closures: the driver
 //    makes #1665 an error; the reader reports every identifier run inside a pp-number, inside a raw string literal and inside a character literal, so the scan does
 //    not depend on that error; and a `##` whose right operand is `__VA_OPT__`, `__VA_ARGS__` or a named variadic parameter (the
-//    front end records no paste for #1665 there, nor after an empty operand section, so no diagnostic covers it; the GNU `, ## __VA_ARGS__` is no paste) is refused.
+//    front end records no paste for #1665 there, so no diagnostic covers it; the GNU `, ## __VA_ARGS__` is no paste) is refused.  Round 7
+//    (Audit G7, the owner's Q-s4-1) adds two refusals for what remains unchecked: a parameter between two pastes, `## p ##`, since the
+//    front end records a paste only after a non-empty operand section (macro.c `prev_sect_len != 0`), so with an empty argument for `p`
+//    the paste onto the right operand is unchecked and the joined text is lexed again, and a quote that opens no literal can then re-split
+//    an ordinary string (the exception: both outer operands identifiers written in the list, which join into one identifier); and an
+//    unterminated character or string literal, the second guard.
 //    The set of identifiers the preprocessor can form is computed as a fixpoint (the pool: the own files' tokens, and the
 //    replacement lists of every macro that is reachable, that is whose name is in the pool or is a concatenation of two or more
 //    tokens of it), and a target or the name of a tainted macro that is a concatenation of two or more tokens of the pool is refused,
@@ -1939,16 +1944,36 @@ void check_macros_in_il()
 // identifier), the text of a file that changes on disk between the front end's read and ours, a macro the front end defines but the IL's
 // list does not record (none known: the list is the preprocessor's own), a text-forming operator of the front end that this file does
 // not list (none known), and the precise rule for which lexemes a failed paste lexes again differently (the reader reads every
-// identifier character of the raw string literals, character literals and pp-numbers, over-approximating, and takes an ordinary string
-// literal to open and close at the same quotes when lexed again: probed, Audit G6's t05, not proved; and a `##` after an empty middle
-// operand, `a ## b ## c` with `b` empty, is unchecked by the front end and not refused by the scan, which relies on the reading above).  The precise rule would be the front end
-// reporting a `__COUNTER__` expansion and a `_Pragma` execution itself (fork work, M5b).
+// identifier character of the raw string literals, character literals and pp-numbers, over-approximating, and reads an ordinary string
+// literal as one token: that holds only when the text before it is a complete token, and Audit G7 found it false after an unterminated
+// literal or a stray quote that an unchecked paste joins to it, `a ## b ## c` with `b` empty (round 7 refuses the `## p ##` shape and every
+// unterminated literal; a route this reading still misses is recorded open, and the precise rule would be the front end
+// reporting a `__COUNTER__` expansion and a `_Pragma` execution itself, fork work, M5b).
 const char* const kPpTargets[] {"__COUNTER__", "_Pragma"};
 std::string unchecked_paste_what(const std::string& operand)
 {
     return "a paste whose right operand is " + operand +
            " (the front end does not check that it forms one token, so it can form tokens that hide a _Pragma or "
            "__COUNTER__ written inside a raw string literal)";
+}
+
+// Round 7 (record 0074 item 18, "The unchecked paste"; Audit G7 finding 1).
+std::string empty_middle_what(const std::string& parameter)
+{
+    return "the parameter \"" + parameter + "\" between two pastes (\"## " + parameter +
+           " ##\": the front end checks that a paste forms one token only after a non-empty operand, so with an empty "
+           "argument for \"" +
+           parameter +
+           "\" the paste onto the next operand is not checked and the joined text is lexed again, which can re-split a "
+           "literal into live tokens that hide a _Pragma or __COUNTER__)";
+}
+
+std::string unterminated_literal_what(const std::string& opening)
+{
+    return "an unterminated character or string literal (" + opening +
+           ") (a paste that the front end does not check makes it lex the joined text again, and a quote that opens no "
+           "literal can re-split an ordinary string literal after it into live tokens that hide a _Pragma or "
+           "__COUNTER__)";
 }
 
 bool own_source_file(a_source_file_ptr f)
@@ -2008,6 +2033,9 @@ struct PpMacro
     bool own {false};
     std::string
         unchecked_paste; // the right operand of a `##` that the front end does not check (`__VA_OPT__`, `__VA_ARGS__`, a named variadic parameter), or empty
+    std::string
+        empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
+    std::string unterminated; // the first unterminated character or string literal of the list (round 7), or empty
 };
 
 // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
@@ -2088,12 +2116,22 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             std::vector<PpIdentifier> ids;
             std::vector<PpIdentifier> nums;
             std::vector<PpIdentifier> unchecked;
+            PpHazards hazards;
             std::string why;
             // the "( " keeps a leading `#` of the body from reading as a directive
-            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic);
+            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
+                                 &params);
             if (!unchecked.empty())
             {
                 d.unchecked_paste = unchecked.front().name;
+            }
+            if (!hazards.empty_middle.empty())
+            {
+                d.empty_middle = hazards.empty_middle.front().name;
+            }
+            if (!hazards.unterminated.empty())
+            {
+                d.unterminated = hazards.unterminated.front().name;
             }
             for (const PpIdentifier& id : ids)
             {
@@ -2378,10 +2416,33 @@ void check_preprocessor_operators()
         std::vector<PpIdentifier> ids;
         std::vector<PpIdentifier> nums;
         std::vector<PpIdentifier> unchecked;
+        PpHazards hazards;
         std::string why;
-        if (!pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked))
+        if (!pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked, std::string(), &hazards))
         {
             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // Round 7: a parameter between two pastes (`## p ##`) whose outer operands are not both identifiers written in the list, and
+        // an unterminated character or string literal, each refused where it is written (a use or not)
+        for (const PpIdentifier& v : hazards.empty_middle)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = v.line;
+            p.col = v.col;
+            report_at(Diag::preprocessor_state_change, p, {empty_middle_what(v.name)});
+        }
+        for (const PpIdentifier& v : hazards.unterminated)
+        {
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = v.line;
+            p.col = v.col;
+            report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name)});
         }
         // `## __VA_OPT__` (or `## __VA_ARGS__`, `## args` of a named variadic parameter, but not the GNU `, ## __VA_ARGS__`), written in an
         // own file: the front end does not check that this paste forms one token (no #1665), so what it joins is lexed again unchecked
@@ -2476,17 +2537,36 @@ void check_preprocessor_operators()
             }
         }
     }
-    // a reachable macro of a system file, the command line or the compiler whose replacement list holds an unchecked paste (a macro
-    // with a definition in an own file was refused where it is written)
+    // a reachable macro of a system file, the command line or the compiler whose replacement list holds an unchecked paste, a parameter
+    // between two pastes (`## p ##`; round 7) or an unterminated literal (a macro with a definition in an own file was refused where
+    // it is written)
     for (const auto& [name, list] : macros)
     {
         PpSpelling how;
-        bool hit {false};
+        std::string operand;
+        std::string middle;
+        std::string opening;
         for (const PpMacro* d : list)
         {
-            hit = hit || (!d->unchecked_paste.empty() && !d->own);
+            if (d->own)
+            {
+                continue;
+            }
+            if (operand.empty())
+            {
+                operand = d->unchecked_paste;
+            }
+            if (middle.empty())
+            {
+                middle = d->empty_middle;
+            }
+            if (opening.empty())
+            {
+                opening = d->unterminated;
+            }
         }
-        if (!hit || triggers.count(name) != 0U || !pp_spell(name, pool, 1U, false, how))
+        if ((operand.empty() && middle.empty() && opening.empty()) || triggers.count(name) != 0U ||
+            !pp_spell(name, pool, 1U, false, how))
         {
             continue;
         }
@@ -2504,17 +2584,19 @@ void check_preprocessor_operators()
             at.file = f->file_name ? f->file_name : f->full_name;
             at.full_name = f->full_name;
         }
-        std::string operand;
-        for (const PpMacro* d : list)
+        const std::string reached {" in the macro \"" + name + "\", which the program can reach"};
+        if (!operand.empty())
         {
-            if (!d->own && !d->unchecked_paste.empty())
-            {
-                operand = d->unchecked_paste;
-                break;
-            }
+            report_at(Diag::preprocessor_state_change, at, {unchecked_paste_what(operand) + reached});
         }
-        report_at(Diag::preprocessor_state_change, at,
-                  {unchecked_paste_what(operand) + " in the macro \"" + name + "\", which the program can reach"});
+        if (!middle.empty())
+        {
+            report_at(Diag::preprocessor_state_change, at, {empty_middle_what(middle) + reached});
+        }
+        if (!opening.empty())
+        {
+            report_at(Diag::preprocessor_state_change, at, {unterminated_literal_what(opening) + reached});
+        }
     }
     for (const std::string& t : triggers)
     {
