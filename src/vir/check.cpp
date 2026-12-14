@@ -2710,12 +2710,12 @@ private:
             }
             else if (f.params[k].type.is_seq())
             {
-                // record 0074 items 1 and 7: a sequence is the parameter of a `pure` function that is no getter (a getter's parameter is its instance: Part B), of no other function
-                if (!f.pure || is_getter(f) || !seq_type_ok(f.params[k].type))
+                // record 0074 items 1, 7 and 16: a sequence is the parameter of a `pure` function that is no getter (a getter's parameter is its instance: Part B) and of a lemma, of no other function
+                if (!(f.lemma || (f.pure && !is_getter(f))) || !seq_type_ok(f.params[k].type))
                 {
                     err(f.params[k].loc,
                         "parameter " + std::to_string(k + 1U) + " of '" + f.c_name + "' is " + f.params[k].type.str() +
-                            ", which only a `pure` function that is no getter may take, over an integer type that is no enumeration (record 0074 item 1)");
+                            ", which only a `pure` function that is no getter may take, over an integer type that is no enumeration (record 0074 item 1; a lemma takes one too, item 16)");
                 }
             }
             else if (!value_type(f.params[k].type))
@@ -2805,6 +2805,10 @@ private:
         {
             err(f.loc,
                 "the function '" + f.c_name + "' has a `pure` value expression but is not `pure` (record 0062 item 5)");
+        }
+        if (f.lemma)
+        {
+            lemma_rules(f);
         }
         for (const NamedConst& c : f.local_consts())
         {
@@ -3033,6 +3037,22 @@ private:
     // A statement of a Block: a Label is allowed here and only here (decision 0015 item 3).
     void child(const Stmt& c)
     {
+        if (fn_ != nullptr && fn_->lemma && !lemma_stmt_kind_ok(c))
+        {
+            err(c.loc,
+                "a statement that a lemma's body does not hold (record 0074 item 16: blocks, `if`, local declarations with an initializer, `check`, `fold`, `unfold`, `return;` and lemma calls)");
+            return;
+        }
+        if (c.kind == Stmt::Kind::GhostCall)
+        {
+            // record 0074 item 16 (Part L): a lemma call is allowed here and only here (a direct statement of a Block or of a switch's body)
+            if (!c.loc.known())
+            {
+                err(c.loc, "statement without a source position");
+            }
+            ghost_call(c);
+            return;
+        }
         if (c.kind == Stmt::Kind::GhostDecl || c.kind == Stmt::Kind::GhostAssign)
         {
             // record 0074 item 15 (Part G): a ghost statement is allowed here and only here (a direct statement of a Block or of a switch's body)
@@ -4895,6 +4915,16 @@ private:
                     "internal: the struct local '" + v.name + "' is not marked address-taken (decision 0043 item 4)");
             }
         }
+        else if (v.type.is_seq())
+        {
+            // record 0074 item 16 (Part L): a sequence local is a lemma's, of no other function (a ghost local is declared by a GhostDecl and never reaches here)
+            if (fn_ == nullptr || !fn_->lemma || !seq_type_ok(v.type))
+            {
+                err(loc,
+                    "variable '" + v.name +
+                        "' is not a bool or an integer (a sequence local is a ghost local's or a lemma's: record 0074 items 15 and 16)");
+            }
+        }
         else if (!value_type(v.type))
         {
             err(loc, "variable '" + v.name + "' is not a bool or an integer");
@@ -4996,11 +5026,298 @@ private:
                !v.is_param_copy && !v.compound_literal && !v.zero_filled;
     }
 
+    // ---- lemmas (record 0074 items 16 and 18; M4.5f3 Part L) ----
+
+    // Positive identification of a lemma's statements: a Block, an If, a Decl (its own rules: `lemma_decl`), a Check, a Fold, an Unfold, a Return and a GhostCall; nothing else (no assignment of a
+    // local, a parameter or memory, no loop, `goto`, `switch`, call of a non-lemma, ghost declaration or ghost assignment)
+    static bool lemma_stmt_kind_ok(const Stmt& s)
+    {
+        switch (s.kind)
+        {
+            case Stmt::Kind::Block:
+            case Stmt::Kind::If:
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::GhostCall:
+                return true;
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::While:
+            case Stmt::Kind::Switch:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                return false;
+        }
+        return false;
+    }
+
+    // An expression of a lemma's body is an annotation expression, checked as a `check`'s is
+    void lemma_annotation(const Expr& e)
+    {
+        const bool saved {in_check_};
+        in_check_ = true;
+        expr(e, Ctx::Annot, false);
+        in_check_ = saved;
+    }
+
+    // The type of a lemma's parameter or local: an integer type that is no enumeration (1 to 128 bits), an accepted pointer that is no row pointer, or a sequence of an integer type
+    bool lemma_type_ok(const Type& t) const
+    {
+        const bool int_ok {t.is_int() && t.int_type != nullptr && !t.int_type->is_enum && t.int_type->bits >= 1 &&
+                           t.int_type->bits <= 128};
+        const bool ptr_ok {t.is_ptr() && accepted_pointer(t) && !any_row_param_type(t)};
+        return int_ok || ptr_ok || seq_type_ok(t);
+    }
+
+    // A lemma's local (item 16 (c)): an ordinary declaration with an initializer of the local's own type, an integer, a sequence or a pointer; a pointer's initializer is a pointer variable, the null constant
+    // or a pointer-typed member read `v->m` of a pointer variable (an address `&x` and pointer arithmetic are M8); never marked, never a cell, never ghost
+    void lemma_decl(const Stmt& s)
+    {
+        const Var& v {*s.var};
+        if (!lemma_type_ok(v.type))
+        {
+            err(s.loc,
+                "the lemma local '" + v.name + "' has the type " + v.type.str() +
+                    ", which a lemma's local does not have (an integer type that is no enumeration, an accepted pointer or a sequence of integers: record 0074 item 16)");
+        }
+        if (v.address_taken || v.owning || v.ref_to_uninit || v.compound_literal || v.zero_filled || v.is_param_copy)
+        {
+            err(s.loc,
+                "the lemma local '" + v.name +
+                    "' is a cell, marked, `owning`, a compound literal or a parameter copy (record 0074 item 16 (f))");
+        }
+        if (s.expr == nullptr)
+        {
+            err(s.loc, "the lemma local '" + v.name +
+                           "' has no initializer (record 0074 item 16: a local of a lemma always has one)");
+        }
+        else
+        {
+            lemma_annotation(*s.expr);
+            if (v.type != s.expr->type)
+            {
+                err(s.expr->loc, "the initializer of the lemma local '" + v.name + "' has type " + s.expr->type.str() +
+                                     ", not " + v.type.str());
+            }
+            if (v.type.is_ptr())
+            {
+                const Expr* x {s.expr};
+                while (x != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+                {
+                    x = x->a;
+                }
+                const bool member_read {x != nullptr && x->kind == Expr::Kind::Deref && x->a != nullptr &&
+                                        x->a->kind == Expr::Kind::MemberAddr && x->a->a != nullptr &&
+                                        x->a->a->kind == Expr::Kind::Local && x->a->a->var != nullptr &&
+                                        x->a->a->var->type.is_ptr()};
+                const bool ok {x != nullptr &&
+                               (x->kind == Expr::Kind::Null ||
+                                (x->kind == Expr::Kind::Local && x->var != nullptr && x->type.is_ptr()) ||
+                                member_read)};
+                if (!ok)
+                {
+                    err(s.expr->loc,
+                        "the initializer of the lemma local '" + v.name +
+                            "' is none of a pointer variable, the null constant and a member read of a pointer variable (record 0074 item 16 (c): an address and pointer arithmetic are M8)");
+                }
+            }
+        }
+        declare(v, s.loc);
+    }
+
+    // What `check_program` accepts of a lemma behind the reader (record 0074 items 16 and 18; positive identification: exactly this shape, else an error)
+    void lemma_rules(const Function& f)
+    {
+        auto bad = [&](const std::string& why)
+        {
+            err(f.loc, "the lemma '" + f.c_name + "' " + why + " (record 0074 items 16 and 18)");
+        };
+        if (f.body == nullptr)
+        {
+            bad("has no body (no lemma's method prints `decreases _`)");
+        }
+        if (f.pure || f.predicate || f.direct_form || f.list_predicate || f.pure_body != nullptr)
+        {
+            bad("is a `pure` function or a predicate");
+        }
+        if (!f.trusted_reason.empty() || f.noreturn || f.deallocates || f.allocator != Allocator::Platform ||
+            f.result_init != InitMarker::None)
+        {
+            bad("is trusted, `noreturn`, a deallocation, an allocator view or has a marked result");
+        }
+        if (!f.ret.is_void())
+        {
+            bad("returns a value (a lemma returns void)");
+        }
+        if (&f == prog_.entry())
+        {
+            bad("is the entry function");
+        }
+        if (!f.loc.known() || !f.end_loc.known())
+        {
+            bad("has no source position or no closing-brace position");
+        }
+        if (!f.local_consts().empty())
+        {
+            bad("holds a local constant or a static assertion (a lemma has no `switch`)");
+        }
+        if (holds_list_instance(f))
+        {
+            bad("holds an instance of a node predicate cerastes writes (item 16 (f): M8)");
+        }
+        for (size_t k {0U}; k < f.params.size(); ++k)
+        {
+            const Param& p {f.params[k]};
+            if (!lemma_type_ok(p.type))
+            {
+                err(p.loc,
+                    "parameter " + std::to_string(k + 1U) + " of the lemma '" + f.c_name + "' is " + p.type.str() +
+                        ", which no lemma parameter is (an integer type that is no enumeration, an accepted pointer or a sequence of integers: record 0074 item 16)");
+            }
+            if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict)
+            {
+                err(p.loc, "parameter " + std::to_string(k + 1U) + " of the lemma '" + f.c_name +
+                               "' is marked or `restrict` (record 0074 item 16 (f))");
+            }
+        }
+        for (const auto& v : f.locals())
+        {
+            if (v->ghost)
+            {
+                err(v->loc, "the lemma '" + f.c_name + "' holds the ghost local '" + v->name +
+                                "' (record 0074 item 16: a lemma's locals are plain declarations)");
+            }
+        }
+        // the call graph (record 0013): a lemma calls only itself (with a measure) and lemmas defined before it
+        const auto& cycles {call_cycles_of_program()};
+        const auto mine {cycles.find(&f)};
+        if (mine != cycles.end())
+        {
+            size_t size {0U};
+            for (const auto& [g, comp] : cycles)
+            {
+                size += comp == mine->second ? 1U : 0U;
+            }
+            if (size > 1U)
+            {
+                bad("is in a recursion cycle of more than one function (mutual recursion among lemmas: M8)");
+            }
+            else if (f.decreases_.empty())
+            {
+                bad("calls itself and has no `decreases` (a recursive lemma has no measure)");
+            }
+        }
+    }
+
+    // A lemma call (record 0074 items 16 and 18): a direct statement of a Block in a verified function.  The call node is checked here and `call()` is never run on it, so each rule `call()` and
+    // `instance_call_rules` apply to a call is restated: the callee is a lemma, the count, the arguments' types and the pointer arguments
+    void ghost_call(const Stmt& s)
+    {
+        if (fn_ == nullptr || !fn_->verified())
+        {
+            err(s.loc, "a lemma call in a function that is not verified (record 0074 item 16)");
+            return;
+        }
+        const Expr* e {s.expr};
+        if (s.var != nullptr || s.addr != nullptr || !s.invariants.empty() || !s.measure.empty() || e == nullptr ||
+            e->kind != Expr::Kind::Call || !e->type.is_void())
+        {
+            err(s.loc,
+                "a lemma call that is not a statement holding a call of a function returning void (record 0074 item 16)");
+            return;
+        }
+        if (!e->loc.known())
+        {
+            err(e->loc, "expression without a source position");
+        }
+        if (!seen_effects_.insert(e).second)
+        {
+            err(e->loc, "a call that is reachable twice (it would run twice)");
+        }
+        const Function* callee {e->callee};
+        if (callee == nullptr || functions_.count(callee) == 0U)
+        {
+            err(e->loc, "a call of a function that is not in the program");
+            return;
+        }
+        if (!callee->lemma)
+        {
+            err(e->loc, "a lemma call whose callee '" + callee->c_name +
+                            "' is no lemma (record 0074 item 16: a ghost statement calls a lemma)");
+            return;
+        }
+        if (!callee->verified() || callee == prog_.entry())
+        {
+            err(e->loc, "a call of the lemma '" + callee->c_name +
+                            "', which has no body or is the entry function (record 0074 item 18)");
+            return;
+        }
+        if (e->args.size() != callee->params.size())
+        {
+            err(e->loc, "call of '" + callee->c_name + "' with " + std::to_string(e->args.size()) + " arguments, " +
+                            std::to_string(callee->params.size()) + " expected");
+            return;
+        }
+        list_site_handover_in_loop(*e);
+        for (size_t k {0U}; k < e->args.size(); ++k)
+        {
+            const Expr* a {e->args[k]};
+            if (a == nullptr)
+            {
+                err(e->loc, "a missing argument");
+                continue;
+            }
+            lemma_annotation(*a);
+            if (a->type != callee->params[k].type)
+            {
+                err(a->loc, "argument " + std::to_string(k + 1U) + " of '" + callee->c_name + "' is " + a->type.str() +
+                                ", the parameter is " + callee->params[k].type.str() + " (convert it)");
+                continue;
+            }
+            if (a->type.is_ptr())
+            {
+                // record 0074 item 16 (d), 0069 item 4's rule as the encoder implements it (`instance_call_argument_ok`): the null constant or an unmarked pointer variable that is not address-taken,
+                // for EVERY pointer argument, whether or not the lemma's contract holds an instance
+                const Expr* x {a};
+                while (x != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt))
+                {
+                    x = x->a;
+                }
+                const bool ok {x != nullptr &&
+                               (x->kind == Expr::Kind::Null ||
+                                (x->kind == Expr::Kind::Local && x->var != nullptr && pointer_var_unmarked(*x->var)))};
+                if (!ok)
+                {
+                    err(a->loc,
+                        "the pointer argument " + std::to_string(k + 1U) + " of the lemma call '" + callee->c_name +
+                            "' is neither the null constant nor an unmarked pointer variable that is not address-taken (record 0074 item 16 (d), record 0069 item 4: M8)");
+                }
+            }
+        }
+    }
+
     void stmt(const Stmt& s)
     {
         if (!s.loc.known())
         {
             err(s.loc, "statement without a source position");
+        }
+        if (fn_ != nullptr && fn_->lemma && !lemma_stmt_kind_ok(s))
+        {
+            err(s.loc,
+                "a statement that a lemma's body does not hold (record 0074 item 16: blocks, `if`, local declarations with an initializer, `check`, `fold`, `unfold`, `return;` and lemma calls)");
+            return;
         }
         // record 0069 item 4: the statements whose whole value may be a call of an instance-holding function
         if (s.kind == Stmt::Kind::ExprStmt || s.kind == Stmt::Kind::Return ||
@@ -5021,6 +5338,12 @@ private:
                 if (fn_ == nullptr || !fn_->verified())
                 {
                     err(s.loc, "a `fold` or an `unfold` in a function that is not verified (record 0069 item 6)");
+                    return;
+                }
+                if (fn_->lemma && s.expr->callee != nullptr && is_list_predicate(*s.expr->callee))
+                {
+                    err(s.loc,
+                        "a `fold` or an `unfold` of a node predicate cerastes writes in the body of a lemma (record 0074 item 16 (f): M8)");
                     return;
                 }
                 if (s.inserted)
@@ -5059,6 +5382,11 @@ private:
                 {
                     err(s.loc, "a code declaration of the ghost local '" + s.var->name + "' (record 0074 item 15)");
                     return;
+                }
+                if (fn_->lemma)
+                {
+                    lemma_decl(s);
+                    break;
                 }
                 if (s.var->type.is_array() && s.expr != nullptr)
                 {
@@ -5144,7 +5472,15 @@ private:
                     err(s.loc, "an `if` without a condition");
                     return;
                 }
-                expr(*s.expr, Ctx::Body, false);
+                if (fn_->lemma)
+                {
+                    lemma_annotation(
+                        *s.expr); // record 0074 item 16: every expression of a lemma's body is an annotation expression
+                }
+                else
+                {
+                    expr(*s.expr, Ctx::Body, false);
+                }
                 if (!s.expr->type.is_bool())
                 {
                     err(s.expr->loc, "an `if` condition of type " + s.expr->type.str() + " (convert it with to_bool)");
@@ -5473,6 +5809,11 @@ private:
                     err(s.loc, "a check without an expression");
                     return;
                 }
+                if (fn_->lemma && s.from_assert)
+                {
+                    err(s.loc, "a C `assert` in a lemma's body (record 0074 item 16: `CERASTES_CHECK` only)");
+                    return;
+                }
                 in_check_ = !s.from_assert;
                 if (in_check_)
                 {
@@ -5570,6 +5911,9 @@ private:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
                 err(s.loc, "a ghost statement that is not directly in a block (record 0074 item 15)");
+                break;
+            case Stmt::Kind::GhostCall:
+                err(s.loc, "a lemma call that is not directly in a block (record 0074 item 16)");
                 break;
             // decision 0063 item 4 (M4.5e1e1 part A): built by the Builder, accepted by no check yet (the zero fill of an array member: part C; the copy: part E)
             case Stmt::Kind::ArrayZero:
@@ -7616,6 +7960,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16: a lemma call is never a loop's step
                 return false;
         }
         // Never reached: the switch above lists every Stmt::Kind; a kind it lacks is not a step.
@@ -8128,6 +8473,13 @@ private:
             return;
         }
         const Function& f {*e.callee};
+        if (f.lemma)
+        {
+            err(e.loc,
+                "a call of the lemma '" + f.c_name +
+                    "' outside a ghost statement (record 0074 items 16 and 18: a lemma is called by `CERASTES_GHOST(f(...));` and nothing else)");
+            return;
+        }
         if (f.predicate)
         {
             err(e.loc,
@@ -8218,7 +8570,7 @@ private:
                 break;
             // record 0074 item 15 (Part G): the read of a ghost local of a sequence type (where it may stand is the `Local` rule's)
             case Expr::Kind::Local:
-                if (e.var == nullptr || !e.var->ghost)
+                if (e.var == nullptr || !(e.var->ghost || (fn_ != nullptr && fn_->lemma && owned(*e.var))))
                 {
                     err(e.loc,
                         "a sequence value from a node that is none of the operations, a conditional, a parameter, the result, an application of a `pure` function, a getter's `unfolding` or an entry value (record 0074 items 1, 2 and 8)");
@@ -9376,6 +9728,7 @@ struct GotoWalk
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16: no label, jump or declaration
                 break;
         }
     }
@@ -10145,6 +10498,10 @@ private:
             // record 0074 item 15 (Part G): an annotation expression (`Ctx::Annot` refuses every write in it); the ghost variable is written, no object of the sequencing rule
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+                expr(s->expr);
+                break;
+            // record 0074 item 16 (Part L): a lemma call's arguments are annotation expressions (no write exists in them): its operands are unsequenced siblings like any call's
+            case Stmt::Kind::GhostCall:
                 expr(s->expr);
                 break;
             case Stmt::Kind::Store:

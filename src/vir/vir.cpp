@@ -493,6 +493,8 @@ void scan_assigned(const Stmt& s, std::set<int>& assigned, std::set<int>& declar
             assigned.insert(s.var->id);
             scan_assigned_expr(s.expr, assigned);
             break;
+        // record 0074 items 16 and 18 (Part L): a lemma call writes no local (its arguments are annotation expressions), scanned as an expression statement's call is
+        case Stmt::Kind::GhostCall:
         case Stmt::Kind::ExprStmt:
         case Stmt::Kind::Return:
         case Stmt::Kind::Check:
@@ -1824,6 +1826,13 @@ const Stmt* Builder::ghost_assign(const Var* v, const Expr* value, SrcLoc loc)
     return s;
 }
 
+const Stmt* Builder::ghost_call(const Expr* call, SrcLoc loc)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::GhostCall, std::move(loc))};
+    s->expr = call;
+    return s;
+}
+
 const Stmt* Builder::goto_stmt(int label_id, SrcLoc loc)
 {
     Stmt* s {fresh_stmt(p_, Stmt::Kind::Goto, std::move(loc))};
@@ -2944,6 +2953,13 @@ bool stmt_holds_fold(const Stmt* s)
         return true;
     }
     if (s->kind == Stmt::Kind::Fold || s->kind == Stmt::Kind::Unfold)
+    {
+        return true;
+    }
+    // record 0074 item 16 (Part L): a lemma call whose contract holds an instance (any predicate, a user's included) makes the loop that holds it a predicate loop (0070 item 11): the call
+    // exhales and inhales the instance, which the loop must carry
+    if (s->kind == Stmt::Kind::GhostCall && s->expr != nullptr && s->expr->kind == Expr::Kind::Call &&
+        s->expr->callee != nullptr && holds_instance(*s->expr->callee))
     {
         return true;
     }

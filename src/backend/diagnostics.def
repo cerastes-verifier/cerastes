@@ -153,8 +153,9 @@ CERASTES_DIAG(sequence, error,
               "%s (decision 0074)")
 // Ghost code (`CERASTES_GHOST`, `CERASTES_LEMMA`, `[[cerastes::ghost(...)]]`, decision 0074 items 13 to 18) that the back end does not read: a ghost local of a type or form item 15 does
 // not allow, a ghost assignment that is not `g = e` to a ghost local, ghost code that does not stand as a statement directly in a block of a function's body, a reference to a
-// spec-only entity from code, a lemma (until Part L) and a ghost global (M8); the sweep of item 18 (M4.5f3 Parts E and G) refuses every spec-only routine, variable and marked
-// statement that the reader did not read.  The argument names the form and the rule.
+// spec-only entity from code, a lemma that is not read (a lemma's routine record, its body and its calls: Part L, item 16; a name of a lemma anywhere but as the callee of a lemma
+// call), and a ghost global (M8); the sweep of item 18 (M4.5f3 Parts E, G and L) refuses every spec-only routine, variable and marked statement that the reader did not read.  The
+// argument names the form and the rule.
 CERASTES_DIAG(ghost, error,
               "%s (decision 0074)")
 // A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument

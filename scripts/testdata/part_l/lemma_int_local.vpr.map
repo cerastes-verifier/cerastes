@@ -1,0 +1,2 @@
+7	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+14	assert.failed	check	t.c	7	3	this `check` may not hold

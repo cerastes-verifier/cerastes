@@ -1,0 +1,16 @@
+// a lemma's integer local `x = n; check(x == n)`: an ordinary declaration with an initializer, read as an annotation expression
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ lemma `lem`
+method f_lem__0(p_n__0: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  decreases
+{
+  var v_n__0: Int
+  var v_x__1: Int
+  v_n__0 := p_n__0
+  v_x__1 := v_n__0
+  assert v_x__1 == v_n__0
+  label l_end
+}

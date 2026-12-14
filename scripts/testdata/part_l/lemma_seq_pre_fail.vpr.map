@@ -1,0 +1,9 @@
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+48	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `lem`
+49	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `lem`
+49	postcondition.violated	internal	t.c	12	3	internal check: Silicon's own check of the postcondition of `lem`
+54	assert.failed	postcondition	t.c	14	3	the postcondition of `lem` may not hold	t.c:12:this is the postcondition
+62	assert.failed	precondition	t.c	18	3	the sequence passed to `lem` as `a` may hold a value outside the range of `int`	t.c:2:this is the parameter of `lem`
+63	assert.failed	precondition	t.c	18	3	the precondition of `lem` may not hold	t.c:7:this is the requirement of `lem`
+64	call.precondition	internal	t.c	18	3	internal check: Silicon's own check of the precondition of `lem`
+70	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem (well-formedness)`

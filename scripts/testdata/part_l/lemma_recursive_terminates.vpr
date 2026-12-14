@@ -1,0 +1,70 @@
+// a lemma `lem(a)`, `decreases len(a)`, `if (len(a) != 0) { rest = drop(a, 1); lem(rest); }`: a sequence local, the recursive call, the method's `decreases sq_len(p_a__0)`; the self-call in an `if` inside a block is an edge of the call graph (`check_cycles` agrees)
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ lemma `lem`
+method f_lem__0(p_a__0: Seq[Int])
+  requires sq_in(p_a__0, (-2147483648), 2147483647)
+  ensures sq_len(p_a__0) == sq_len(p_a__0)
+  decreases sq_len(p_a__0)
+{
+  var v_a__0: Seq[Int]
+  var v_rest__1: Seq[Int]
+  v_a__0 := p_a__0
+  if (sq_len(v_a__0) != 0) {
+    assert !((1 < 0) || (sq_len(v_a__0) < 1))
+    v_rest__1 := sq_drop(v_a__0, 1)
+    assert sq_in(v_rest__1, (-2147483648), 2147483647)
+    f_lem__0(v_rest__1)
+  }
+  assert sq_len(p_a__0) == sq_len(p_a__0)
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `lem`
+method f_lem__0__wf(p_a__0: Seq[Int])
+  requires sq_in(p_a__0, (-2147483648), 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

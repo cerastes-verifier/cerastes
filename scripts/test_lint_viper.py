@@ -29928,8 +29928,537 @@ class GhostValueTests(unittest.TestCase):
         self.refused("ghost_init_callee_requires", [("ins", 56, rows[:2], mrows[:2]), ("sub", 59, "pf_first__0(sq_empty())", f"pf_first__0(sq_one({cell}.v_int))"), ("del", 57), ("del", 58)], "the callee's `requires` row", 59)
 
 
+class LemmaTests(unittest.TestCase):
+    """Part L (M4.5f3 session 4, record 0074 items 16 to 19): the lint's rules for a lemma's method, its sequence formals, its `__wf` method, its body, its measure and its call.  The fixtures
+    (`testdata/part_l/`, see its README) are the 25 emitted lemma cases of the VIR self-test with the one marker line a lemma's method has (`// C/C++ lemma `<name>``).  Line numbers:
+    `lemma_seq_len` 45 marker, 46 head, 47 and 48 `requires`, 53 the copy `v_a__0 := p_a__0`, 59 `f`'s head, 62 the `sq_in` row, 64 the call, 69 and 70 the `__wf` head and `requires`;
+    `lemma_recursive_terminates` 49 `decreases sq_len(p_a__0)`, 56 `v_rest__1 := sq_drop(...)`, 58 the self-call; `lemma_arg_null` 44 the call; `lemma_arg_reads_consumed_instance` 149 and 151 and 157
+    held rows, 150 the ghost assignment, 156 the `sq_in` row of the argument, 158 the callee's `requires` row (a guarded unit beside an equality-guard application), 159 the call."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_l"
+    MAP = "t.vpr.map"
+    BRACKET = "the type `Seq[Int]` of a sequence declaration may bracket"
+    MARKER = "the marker of lemma"
+    GUARD = "(perm(P_nodes__0(v_n__0)) > none) ? pg_node_values__2(v_n__0) : sq_empty()"
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"{name}.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", self.MAP)
+
+    def refused(self, name, ops, fragment, line):
+        probs = self.lint(name, ops)
+        hits = [p for p in probs if p.startswith(f"t.vpr:{line}:") and fragment in p]
+        self.assertTrue(hits, (name, ops, fragment, line, [p[:240] for p in probs]))
+
+    def clean(self, name, ops):
+        probs = self.lint(name, ops)
+        self.assertEqual(probs, [], (name, ops, [p[:240] for p in probs]))
+
+    def test_the_emitted_lemma_files_are_clean(self):
+        names = sorted(p.name[:-len(".vpr")] for p in self.DATA.glob("*.vpr"))
+        self.assertEqual(len(names), 31)  # 25 self-test cases and six C tests' Viper (`ctest_*`: amounts and temporaries; the two widenings of round l2; the cell of a pointer as a lemma's argument)
+        for name in names:
+            with self.subTest(name):
+                self.clean(name, [])
+
+    # L1: the marker, and the bracket gate that reads a lemma's head
+    def test_a_lemmas_sequence_formal_is_admitted_by_its_marker_alone(self):
+        # the same file with the marker of an ordinary function: the head of the method and of its `__wf` method are the bracket gate's, and the copy of the formal is read as an integer
+        for what, ops in (("an ordinary function's comment", [("set", 45, "// C/C++ function `lem`")]), ("no comment", [("set", 45, "")]),
+                          ("a comment of another words", [("set", 45, "// C/C++ lemmas `lem`")])):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", ops, self.BRACKET, 46)
+                self.refused("lemma_seq_len", ops, self.BRACKET, 69)
+                self.refused("lemma_seq_len", ops, "of a ghost local is built of the shapes", 53)
+        # an ordinary method with a sequence formal and no marker
+        self.refused("lemma_seq_len", [("set", 59, "method f_f__1(p_x__0: Seq[Int])")], self.BRACKET, 59)
+
+    def test_the_marker_is_exactly_its_comment_line_right_above_the_lemmas_method(self):
+        frag = "a comment that starts `C/C++ lemma` is exactly the comment line"
+        for what, ops, line, want in (
+                ("another name than the method's", [("set", 45, "// C/C++ lemma `other`")], 45, self.MARKER),
+                ("a trailing word", [("set", 45, "// C/C++ lemma `lem` x")], 45, frag),
+                ("no backticks", [("set", 45, "// C/C++ lemma lem")], 45, frag),
+                ("a capital (not the marker's words: the head is the bracket gate's)", [("set", 45, "// C/C++ Lemma `lem`")], 46, self.BRACKET),
+                ("a blank line between the marker and the method", [("ins", 45, [""], [])], 45, self.MARKER),
+                ("a comment line between them", [("ins", 45, ["// a comment"], [])], 45, self.MARKER),
+                ("a second marker above the first", [("ins", 44, ["// C/C++ lemma `lem`"], [])], 45, self.MARKER),
+                ("a marker on a code line", [("set", 47, "  requires sq_in(p_a__0, (-2147483648), 2147483647) // C/C++ lemma `lem`")], 47, frag),
+                ("a marker above no method", [("set", 62, "// C/C++ lemma `x`")], 62, self.MARKER)):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", ops, want, line)
+
+    def test_a_lemma_has_a_body(self):
+        # the lemma's `{` to `}` (lines 51 to 56) taken away: the marker's method is bodiless
+        self.refused("lemma_seq_len", [("del", n) for n in range(51, 57)], "a lemma has a body", 46)
+
+    def test_a_lemmas_head_is_one_line_with_no_result_and_formals_of_three_types(self):
+        for what, head in (
+                ("a result", "method f_lem__0(p_a__0: Seq[Int]) returns (r: Int)"),
+                ("a Bool formal", "method f_lem__0(p_a__0: Seq[Int], p_b__1: Bool)"),
+                ("a Perm formal", "method f_lem__0(p_a__0: Seq[Int], p_b__1: Perm)"),
+                ("a sequence of Bool", "method f_lem__0(p_a__0: Seq[Bool])"),
+                ("a formal that is no `p_` name", "method f_lem__0(a: Seq[Int])"),
+                ("two spaces after `method`", "method  f_lem__0(p_a__0: Seq[Int])"),
+                ("no space after the comma", "method f_lem__0(p_a__0: Seq[Int],p_b__1: Int)"),
+                ("another method name", "method f_zz__0(p_a__0: Seq[Int])")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("set", 46, head)], self.MARKER, 45)
+
+    def test_a_lemmas_wf_method_has_the_lemmas_formals_and_no_others(self):
+        for what, head in (("an extra formal", "method f_lem__0__wf(p_a__0: Seq[Int], p_b__1: Seq[Int])"), ("another name", "method f_lem__0__wf(p_b__0: Seq[Int])"),
+                           ("an integer formal", "method f_lem__0__wf(p_a__0: Seq[Int], p_n__1: Int)")):
+            with self.subTest(what):
+                # a method's formals first, then the ghost formals of the definition check: an added one is `lint_wf_formals`' (a name a `requires` could contradict); other formals are the bracket gate's
+                self.refused("lemma_seq_len", [("set", 69, head)], "is no formal or result" if head.startswith("method f_lem__0__wf(p_a__0: Seq[Int], p") else self.BRACKET, 69)
+
+    # L2: the implied range
+    def test_a_lemmas_requires_sq_in_is_the_range_of_one_of_its_sequence_formals(self):
+        ok = "  requires sq_in(p_a__0, (-2147483648), 2147483647)"
+        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-128), 127)"), ("set", 70, "  requires sq_in(p_a__0, (-128), 127)")])
+        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, 0, 4294967295)"), ("set", 70, "  requires sq_in(p_a__0, 0, 4294967295)")])
+        self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_b__9, (-2147483648), 2147483647)")], "is no `Seq[Int]` formal of the lemma", 47)
+        self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, 0, 100)")], "is no standard C integer range", 47)
+        self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-2147483648), (-2147483648))")], "is no standard C integer range", 47)
+        self.refused("lemma_seq_len", [("ins", 47, [ok], [])], "stands once per sequence formal", 48)
+        # the lemma's range and its `__wf` method's are one range
+        self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-128), 127)")], "is not the one the lemma `f_lem__0` states", 70)
+
+    def test_a_lemmas_wf_method_restates_the_range_of_the_lemma(self):
+        self.refused("lemma_seq_len", [("set", 70, "  requires sq_in(p_a__0, (-128), 127)")], "is not the one the lemma `f_lem__0` states", 70)
+        self.refused("lemma_seq_len", [("set", 70, "  requires sq_in(p_a__0, 0, 100)")], "is no standard C integer range", 70)
+        self.refused("lemma_seq_len", [("set", 70, "  requires sq_in(p_c__9, (-2147483648), 2147483647)")], "is no `Seq[Int]` formal of the method", 70)
+        self.refused("lemma_seq_len", [("set", 70, "  requires sq_in(p_a__0, (-2147483648), 2147483647) && true")], "is exactly `requires sq_in(<formal>, lo, hi)`", 70)
+        # the same `__wf` text over a method that is no lemma (the marker gone) is the older rule's: only a `pf_` or `pg_` function's definition check states it
+        self.refused("lemma_seq_len", [("set", 45, "// C/C++ function `lem`")], "states the range of a sequence of a `pf_` or `pg_` function's definition check alone", 70)
+
+    # L3: the body
+    def test_a_lemmas_body_writes_locals_and_temporaries_alone(self):
+        frag = "writes a local `v_<name>__<k>` or a temporary `t__<k>` and nothing else"
+        for what, line in (("a formal", "  p_a__0 := sq_empty()"), ("a result", "  res := 1"), ("a field", "  loc(block_of(v_a__0), 0).v_int := 1"),
+                           ("a flag", "  d_v_a__0 := true"), ("a result of a call", "  r := f_lem__0(v_a__0)"), ("two targets", "  v_a__0, t__1 := sq_empty()")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("ins", 53, [line], [])], frag, 54)
+
+    def test_a_lemmas_local_is_assigned_once(self):
+        self.refused("lemma_seq_len", [("ins", 53, ["  v_a__0 := sq_empty()"], [])], "is assigned once, by its declaration's initializer", 54)
+        self.clean("lemma_seq_len", [("ins", 53, ["  t__7 := 1"], []), ("ins", 53, ["  t__7 := 2"], [])])  # a temporary is written wherever the encoder needs one
+
+    def test_a_lemmas_body_has_no_loop(self):
+        self.refused("lemma_seq_len", [("ins", 53, ["  while (true)", "  {", "  }"], [])], "a lemma's body has no loop", 54)
+
+    def test_a_lemma_calls_lemmas_only(self):
+        self.clean("lemma_calls_earlier", [])
+        self.refused("lemma_seq_len", [("ins", 53, ["  f_f__1()"], [])], "a lemma calls lemmas only", 54)
+        # an ordinary function may call a lemma (and one may call itself)
+        self.clean("lemma_recursive_terminates", [])
+
+    # L4: the measure
+    def test_a_measure_on_a_bare_sequence_name_is_the_length_of_a_lemmas_own_formal(self):
+        frag = "a measure that is the length of a bare name is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method"
+        for what, new in (("a local", "  decreases sq_len(v_a__0)"), ("a name that is no formal", "  decreases sq_len(p_zz__9)"), ("a tuple with it", "  decreases 3, sq_len(v_a__0)"),
+                          ("spaces inside", "  decreases sq_len( v_a__0 )")):
+            with self.subTest(what):
+                self.refused("lemma_recursive_terminates", [("set", 49, new)], frag, 49)
+        # no measure, another component beside it, and the length of an expression are not the rule's (Part A's measures over `sq_take` and `sq_drop` stand on ordinary methods)
+        self.clean("lemma_recursive_terminates", [("set", 49, "  decreases")])
+        self.clean("lemma_recursive_terminates", [("set", 49, "  decreases 3, sq_len(p_a__0)")])
+        self.clean("lemma_recursive_terminates", [("set", 49, "  decreases sq_len(sq_drop(p_a__0, 1))")])
+
+    def test_the_length_of_a_bare_name_is_no_measure_of_an_ordinary_method(self):
+        frag = "a measure that is the length of a bare name is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method"
+        self.refused("lemma_seq_len", [("set", 59, "method f_f__1(p_x__0: Int)"), ("set", 60, "  decreases sq_len(p_x__0)")], frag, 60)
+        self.refused("lemma_seq_len", [("set", 60, "  decreases sq_len(p_a__0)")], frag, 60)  # `f`'s own method has no sequence formal
+        # a lemma's measure over a getter is the getter rule's: `decreases sq_len(G ? pg(a) : sq_empty())` is read by `measure_application_problem`
+        self.clean("lemma_nodes_recursive", [])
+
+    # the sequence formal as a ghost value
+    def test_a_lemmas_sequence_formal_is_a_sequence_in_the_values_of_its_own_locals(self):
+        self.clean("lemma_recursive_terminates", [("set", 53, "  v_a__0 := sq_cat(p_a__0, sq_one(1))")])
+        self.refused("lemma_recursive_terminates", [("set", 53, "  v_a__0 := p_zz__9")], "is no local or formal of the method", 53)
+        self.refused("lemma_recursive_terminates", [("set", 53, "  v_a__0 := sq_len(p_a__0)")], "the value is int, the local is seq", 53)
+        # an ordinary function does not see the lemma's formal
+        self.refused("lemma_seq_len", [("ins", 61, ["  var v_g__9: Seq[Int]", "  v_g__9 := p_a__0"], [])], "is no local or formal of the method", 63)
+
+    # G5: the call
+    def test_a_lemma_call_has_one_argument_per_formal_of_the_formals_kind(self):
+        frag = "the call of lemma `f_lem__0`"
+        for what, new in (("no argument", "  f_lem__0()"), ("two arguments", "  f_lem__0(sq_empty(), sq_empty())"), ("an integer for a sequence", "  f_lem__0(1)"),
+                          ("an `old`", "  f_lem__0(old(sq_empty()))"), ("a name that is no local", "  f_lem__0(v_zz__9)"), ("a quantifier", "  f_lem__0((forall x: Int :: x == x) ? sq_empty() : sq_one(1))")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("set", 64, new)], frag, 64)
+        self.clean("lemma_seq_len", [("set", 64, "  f_lem__0(sq_drop(sq_cat(sq_one(1), sq_one(2)), 0))")])
+
+    def test_a_lemma_calls_pointer_argument_is_null_or_a_local(self):
+        frag = "the argument for the pointer `p_p__0` is `null`, a local"
+        for what, new in (("an integer", "  f_lem__0(1)"), ("an unknown local", "  f_lem__0(v_zz__9)"), ("arithmetic", "  f_lem__0(v_q__0 + 1)"), ("a place", "  f_lem__0(loc(block_of(v_q__0), 0))"),
+                          ("a parenthesis", "  f_lem__0((v_q__0))"), ("a formal's name", "  f_lem__0(p_q__0)")):
+            with self.subTest(what):
+                self.refused("lemma_arg_null", [("set", 44, new)], frag, 44)
+        self.clean("lemma_arg_null", [("set", 44, "  f_lem__0(v_q__0)")])
+        self.clean("lemma_arg_pointer_variable", [("set", 45, "  f_lem__0(null)")])
+
+    def test_a_getter_application_in_a_lemma_calls_argument_is_the_guarded_unit_over_a_held_instance(self):
+        n = "lemma_arg_reads_consumed_instance"
+        unit = self.GUARD
+        for what, new, frag in (
+                ("another default", unit.replace("sq_empty()", "sq_one(0)"), "it is `(G ? pg(args) : d)`"),
+                ("the equality guard", "(v_n__0 == v_n__0) ? pg_node_values__2(v_n__0) : sq_empty()", "of a ghost local is built of the shapes"),
+                ("no guard", "pg_node_values__2(v_n__0)", "of a ghost local is built of the shapes"),
+                ("a guard of another pointer", unit.replace("P_nodes__0(v_n__0)) > none", "P_nodes__0(v_zz__9)) > none"), "the guard is")):
+            with self.subTest(what):
+                self.refused(n, [("set", 159, f"  f_lem__5(v_n__0, {new})")], frag, 159)
+        # inside the prelude's applications, as a ghost assignment's value has it; `null` for the pointer; a trailing comment
+        self.clean(n, [("set", 159, f"  f_lem__5(v_n__0, sq_cat({unit}, sq_empty()))")])
+        self.clean(n, [("set", 159, f"  f_lem__5(null, {unit})")])
+        self.clean(n, [("set", 159, f"  f_lem__5(v_n__0, {unit}) // a comment")])
+        self.refused(n, [("set", 159, f"  f_lem__5(p_n__0, {unit})")], "the argument for the pointer `p_n__0` is `null`, a local", 159)
+        # the call line holds nothing else that names a predicate or a permission
+        self.refused(n, [("set", 159, f"  f_lem__5(v_n__0, {unit} + perm(P_nodes__0(v_n__0)))")], "holds no other predicate, permission, getter", 159)
+
+    def test_the_held_row_of_a_calls_unit_stands_in_the_run_of_assert_lines_above_the_call(self):
+        n = "lemma_arg_reads_consumed_instance"
+        # rows 151 and 157 are the run's held rows (149 belongs to the ghost assignment's run, 150 breaks it)
+        probs = self.lint(n, [("del", 157), ("del", 151)])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:157:") and "the held row `assert perm(P_nodes__0(v_n__0)) > none` stands in the run" in p], [p[:200] for p in probs])
+
+    def test_a_mixed_assert_row_is_the_units_and_the_older_rules_for_the_rest(self):
+        n = "lemma_arg_reads_consumed_instance"
+        unit = self.GUARD
+        eq = "((v_n__0 == v_n__0) ? pg_node_values__2(v_n__0) : sq_empty())"
+        # the encoder's row, rebuilt: clean
+        self.clean(n, [("set", 158, f"  assert true && (({unit}) == {eq})")])
+        for what, rest, frag in (("an equality guard of another pointer", "((v_n__0 == null) ? pg_node_values__2(v_n__0) : sq_empty())", "is no equality of the instance's argument"),
+                                 ("an unguarded application", "pg_node_values__2(v_n__0)", "stands unguarded"),
+                                 ("a permission on the line", eq + ") && (perm(loc(member(v_n__0, 0), 0).v_int) > none", "holds no other predicate, permission, getter")):
+            with self.subTest(what):
+                probs = self.lint(n, [("set", 158, f"  assert true && (({unit}) == {rest})")])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:158:") and frag in p], (what, [p[:200] for p in probs]))
+        # `old` beside a unit is refused whole
+        probs = self.lint(n, [("set", 158, f"  assert true && (({unit}) == old{eq})")])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:158:") and "holds no other predicate, permission, getter, `old`" in p], [p[:200] for p in probs])
+        # the mixed row stands in the run of `assert` lines above a lemma's call and nowhere else (Part G's `check` refuses a unit beside an equality-guard application)
+        probs = self.lint(n, [("set", 159, "  assert true")])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:158:") and "is no equality of the instance's argument" in p], [p[:200] for p in probs])
+        probs = self.lint(n, [("set", 159, "  f_f__6(v_n__0)")])  # a call of an ordinary function
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:158:") and "is no equality of the instance's argument" in p], [p[:200] for p in probs])
+        # no framing row immediately before the equality-guard application
+        probs = self.lint(n, [("del", 157)])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:157:") and "the framing row" in p], [p[:200] for p in probs])
+
+    # the shapes of the C tests (ghost amounts, temporaries): `ctest_unfold_steps` and `ctest_locals_three_types`
+    def test_a_lemma_with_ghost_amounts_has_perm_formals_after_its_others_and_its_call_passes_the_amount_unread(self):
+        # unfold_steps: 46 marker, 47 head, 175 `t__0 := v_a__0`, 189 the call, 279 the `__wf` head; locals_three_types: 74 marker, 75 head, 157 the call, 173 the `__wf` head
+        self.clean("ctest_unfold_steps", [])
+        self.clean("ctest_locals_three_types", [])
+        self.refused("ctest_unfold_steps", [("set", 47, "method f_sum_to_two__1(amt_0: Perm, p_a__0: Ref)")], self.MARKER, 46)
+        self.refused("ctest_unfold_steps", [("set", 47, "method f_sum_to_two__1(p_a__0: Ref, amt_0: Int)")], self.MARKER, 46)
+        self.refused("ctest_unfold_steps", [("set", 47, "method f_sum_to_two__1(p_a__0: Ref, amt_0: Perm, p_b__1: Ref)")], self.MARKER, 46)
+        self.refused("ctest_locals_three_types", [("sub", 157, "(5, v_pv__1,", "(5, v_pv__1, v_one__2,")], "takes 4 arguments, found 5", 157)
+        self.refused("ctest_locals_three_types", [("sub", 157, "(5, v_pv__1, v_one__2, ", "(5, v_pv__1, ")], "takes 4 arguments, found 3", 157)
+        self.refused("ctest_locals_three_types", [("sub", 157, "v_one__2", "5")], "the argument for `p_s__2`", 157)
+
+    def test_a_lemmas_wf_head_is_its_formals_then_ghost_formals_of_the_definition_check(self):
+        gate = self.BRACKET
+        self.refused("ctest_locals_three_types", [("set", 173, "method f_locals_of_three_types__0__wf(p_x__0: Int, p_p__1: Ref, p_s__2: Seq[Int], amt_0: Perm, hv_1_pre: Seq[Bool])")], gate, 173)
+        self.refused("ctest_locals_three_types", [("set", 173, "method f_locals_of_three_types__0__wf(p_x__0: Int, p_s__2: Seq[Int], p_p__1: Ref, amt_0: Perm, hv_1_pre: Int)")], gate, 173)
+        self.refused("ctest_locals_three_types", [("set", 173, "method f_locals_of_three_types__0__wf(p_x__0: Int, p_p__1: Ref, p_s__2: Seq[Int], amt_0: Perm,, hv_1_pre: Int)")], gate, 173)
+
+    def test_a_lemma_calls_pointer_argument_may_be_the_temporary_assigned_from_a_local(self):
+        frag = "the argument for the pointer `p_a__0` is `null`, a local"
+        self.refused("ctest_unfold_steps", [("sub", 189, "(t__0,", "(t__9,")], frag, 189)  # a temporary nothing assigns
+        self.refused("ctest_unfold_steps", [("set", 175, "  t__0 := v_a__0 + 1")], frag, 189)
+        self.refused("ctest_unfold_steps", [("set", 175, "  t__0 := p_a__0")], frag, 189)
+        self.clean("ctest_unfold_steps", [("set", 175, "  t__0 := null")])
+        self.refused("ctest_unfold_steps", [("sub", 189, "(t__0,", "(v_a__0 + 1,")], frag, 189)
+
+    # round l2, Audit LL: should-fix 2 (the temporary is the one assignment of the call's own block), blocking 1 (every call statement is G5's), should-fix 3 (no `exhale`), note 5 (the marker is unindented)
+    def test_a_temporary_pointer_argument_is_assigned_once_above_the_call_in_its_block(self):
+        frag = "the argument for the pointer `p_a__0` is `null`, a local"
+        # a second assignment (from a cell, from the same local), above or below the call, makes the temporary no pointer variable
+        self.refused("ctest_unfold_steps", [("ins", 175, ["  t__0 := loc(member(v_a__0, 0), 0).v_ptr_struct_0_node"], [])], frag, 190)
+        self.refused("ctest_unfold_steps", [("ins", 175, ["  t__0 := v_a__0"], [])], frag, 190)
+        self.refused("ctest_unfold_steps", [("ins", 189, ["  t__0 := v_a__0"], [])], frag, 189)
+        # a second target of another statement (a call with two results)
+        self.refused("ctest_unfold_steps", [("ins", 175, ["  t__8, t__0 := v_a__0"], [])], frag, 190)
+        # the assignment below the call only: nothing assigns it above
+        self.refused("ctest_unfold_steps", [("del", 175), ("ins", 189, ["  t__0 := v_a__0"], [])], frag, 188)
+        # the assignment in another block than the call's (a dead branch)
+        self.refused("ctest_unfold_steps", [("set", 175, "  if (false) {"), ("ins", 175, ["    t__0 := v_a__0", "  }"], [])], frag, 191)
+        self.refused("ctest_unfold_steps", [("set", 175, "  if (false) {"), ("ins", 175, ["    t__0 := v_a__0", "  } else {", "  }"], [])], frag, 192)
+        # a different temporary assigned twice does not matter to this one
+        self.clean("ctest_unfold_steps", [("ins", 175, ["  t__7 := null", "  t__7 := null"], [])])
+
+    def test_a_lemma_call_is_read_whatever_its_spelling(self):
+        frag = "is exactly `f_lem__0(<arguments>)` on its line"
+        arg = "sq_cat(sq_one(1), sq_one(2))"
+        self.clean("lemma_seq_len", [("set", 64, f"  f_lem__0({arg})")])
+        for what, line in (("no indentation", f"f_lem__0({arg})"), ("a space before the parenthesis", f"  f_lem__0 ({arg})"), ("a tab before the parenthesis", f"  f_lem__0\t({arg})"),
+                           ("no indentation and a space", f"f_lem__0 ({arg})"), ("a target", f"  r := f_lem__0({arg})"), ("a target, unindented", f"r := f_lem__0({arg})"),
+                           ("no indentation, an `old` argument", "f_lem__0(old(v_a__1))"),
+                           ("no indentation, a cell read", "f_lem__0(sq_one(loc(block_of(v_a__1), offset_of(v_a__1) + 0).v_int))")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("set", 64, line)], frag, 64)
+
+    def test_a_lemmas_body_has_no_exhale(self):
+        frag = "`exhale` in the body of lemma `f_lem__0`"
+        for what, line in (("true", "  exhale true"), ("a cell", "  exhale acc(loc(member(v_a__0, 1), 0).v_int)"), ("a liveness permission", "  exhale acc(lvloc(block_of(v_a__0)).lv)")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("ins", 53, [line], [])], frag, 54)
+        # an ordinary method's `exhale` is not this rule's
+        probs = self.lint("lemma_seq_len", [("ins", 62, ["  exhale true"], [])])
+        self.assertFalse([p for p in probs if "`exhale` in the body of lemma" in p], [p[:200] for p in probs])
+
+    def test_the_marker_is_matched_unindented_only(self):
+        frag = "a comment that starts `C/C++ lemma` is exactly the comment line"
+        for what, line in (("two spaces", "  // C/C++ lemma `lem`"), ("a tab", "\t// C/C++ lemma `lem`"), ("one space", " // C/C++ lemma `lem`")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("set", 45, line)], frag, 45)
+
+    # round l2, Audit LL2: issue 1 (no call in a `__wf` body), issue 2 (no `label` or `goto` between the temporary's assignment and the call), issue 3 (a target named like a local)
+    def test_a_wf_methods_body_holds_no_call(self):
+        frag = "the definition check of a contract holds no call"
+        text = (self.DATA / "ctest_nodes_count_values.vpr").read_text().split("\n")
+        wf = next(n for n, ln in enumerate(text, start=1) if ln.startswith("method f_use_count__4__wf"))
+        body = next(n for n in range(wf, len(text)) if text[n - 1] == "{")
+        for what, line in (("a lemma call", "  f_nodes_count_is_length__3(p_n__0)"), ("a lemma call with a cell read", "  f_nodes_count_is_length__3(sq_one(loc(block_of(p_n__0), offset_of(p_n__0) + 0).v_int))"),
+                           ("an unindented call", "f_nodes_count_is_length__3(p_n__0)"), ("a call with a space", "  f_nodes_count_is_length__3 (p_n__0)"), ("a call with a target", "  t__0 := f_use_count__4(p_n__0)"),
+                           ("a call of the method itself", "  f_use_count__4(p_n__0)")):
+            with self.subTest(what):
+                self.refused("ctest_nodes_count_values", [("ins", body, [line], [(1, "call.precondition", "internal", "m")])], frag, body + 1)
+        # the lemma's own `__wf` method
+        self.refused("lemma_seq_len", [("ins", 72, ["  f_lem__0(sq_one(1))"], [(1, "call.precondition", "internal", "m")])], frag, 73)
+        # the same call in an ordinary method's body is not this rule's
+        probs = self.lint("lemma_seq_len", [("ins", 62, ["  f_lem__0(sq_one(1))"], [(1, "call.precondition", "internal", "m")])])
+        self.assertFalse([p for p in probs if frag in p], [p[:200] for p in probs])
+
+    def test_a_label_or_goto_between_the_temporarys_assignment_and_the_call_refuses_it(self):
+        frag = "the argument for the pointer `p_a__0` is `null`, a local"
+        self.refused("ctest_unfold_steps", [("ins", 175, ["  label l_skip"], [])], frag, 190)
+        self.refused("ctest_unfold_steps", [("ins", 175, ["  goto l_skip"], [])], frag, 190)
+        self.refused("ctest_unfold_steps", [("ins", 188, ["  label l_skip"], [])], frag, 190)
+        self.refused("ctest_unfold_steps", [("ins", 188, ["  goto l_skip"], [])], frag, 190)
+        # a label above the assignment is no jump over it
+        probs = self.lint("ctest_unfold_steps", [("ins", 174, ["  label l_above"], [])])
+        self.assertFalse([p for p in probs if frag in p], [p[:200] for p in probs])
+
+    def test_a_lemma_call_with_a_target_named_like_a_local_is_g5s(self):
+        frag = "is exactly `f_lem__0(<arguments>)` on its line"
+        arg = "sq_cat(sq_one(1), sq_one(2))"
+        for what, line in (("a ghost local", f"  v_x__0 := f_lem__0({arg})"), ("a ghost local, unindented", f"v_x__0 := f_lem__0({arg})"),
+                           ("a ghost local with a cell read", "  v_x__0 := f_lem__0(sq_one(loc(block_of(v_a__1), offset_of(v_a__1) + 0).v_int))")):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", [("set", 64, line)], frag, 64)
+
+    # round l2, the cell of a pointer variable as a lemma call's argument (`CERASTES_GHOST(lem(*p))`: the encoder's spelling `v_p__0.v_int` with its three rows above the call; `ctest_cellarg_param` 54 to 56 the rows,
+    # 57 a `check`, 58 the call; `ctest_cellarg_malloc` 59 to 61 the rows, 62 the call)
+    def test_the_cell_of_a_pointer_variable_is_a_lemma_calls_argument_with_its_three_rows(self):
+        src_row = lambda name, k: (self.DATA / f"{name}.vpr").read_text().split("\n")[k - 1]
+        self.clean("ctest_cellarg_param", [])
+        self.clean("ctest_cellarg_malloc", [])
+        self.clean("ctest_cellarg_param", [("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
+        for name, rows, call, x in (("ctest_cellarg_param", (54, 55, 56), 58, "v_p__0"), ("ctest_cellarg_malloc", (59, 60, 61), 62, "v_q__0")):
+            for row, want in zip(rows, (f"assert {x} != null", f"assert perm({x}.v_int) > none", f"assert {x}.d_int")):
+                with self.subTest((name, row)):
+                    self.refused(name, [("del", row)], f"the row `{want}` stands in the run of `assert` lines right above the call", call - 1)
+            with self.subTest((name, "all rows")):
+                self.refused(name, [("del", rows[2]), ("del", rows[1]), ("del", rows[0])], "stands in the run of `assert` lines right above the call", call - 3)
+            with self.subTest((name, "a row of another text")):
+                self.refused(name, [("set", rows[1], f"  assert perm({x}.v_int) >= none")], "stands in the run of `assert` lines right above the call", call)
+            with self.subTest((name, "a row that holds the wanted row and more")):
+                for k, tail in zip(rows, (" || true", " || true", " || true")):
+                    self.refused(name, [("set", k, src_row(name, k) + tail)], "stands in the run of `assert` lines right above the call", call)
+            with self.subTest((name, "a statement between the rows and the call")):
+                self.refused(name, [("ins", rows[2], ["  label l_between"], [])], "stands in the run of `assert` lines right above the call", call + 1)
+
+    def test_the_cell_of_a_pointer_variable_is_read_in_its_exact_shape_only(self):
+        frag = "of a lemma call's argument"
+        for what, new, want in (("another variable", "f_lem__0(p_p__0.v_int)", "the row `assert p_p__0 != null`"), ("an unknown variable", "f_lem__0(v_zz__9.v_int)", "it is `X.v_<t>`"),
+                                ("a field that is no integer", "f_lem__0(v_p__0.v_ptr)", "it is `X.v_<t>`"), ("a flag field", "f_lem__0(v_p__0.d_int)", "`.` stands in no value"),
+                                ("a field of a field", "f_lem__0(v_p__0.v_int.v_int)", "`.` stands in no value"), ("a cell of an expression", "f_lem__0((v_p__0).v_int)", "`.` stands in no value")):
+            with self.subTest(what):
+                probs = self.lint("ctest_cellarg_param", [("set", 58, "  " + new)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:58:") and want in p], (what, [p[:240] for p in probs]))
+
+    def test_the_direct_cell_is_a_lemma_calls_argument_only(self):
+        # a ghost sequence local assigned from the cell with the three rows above: G2's values read the `loc(...)` cell only (the `.` stays refused there)
+        ops = [("ins", 52, ["  var v_s__9: Seq[Int]"], []), ("ins", 56, ["  v_s__9 := sq_one(v_p__0.v_int)"], [])]
+        probs = self.lint("ctest_cellarg_param", ops)
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:58:") and "`.` stands in no value" in p], [p[:240] for p in probs])
+
+    def test_a_lemmas_name_stands_only_in_a_call_g5_read(self):
+        frag = "an occurrence of the lemma `f_lem__0` outside its head stands in a call statement of a method body that G5 read"
+        arg = "sq_cat(sq_one(1), sq_one(2))"
+        self.clean("lemma_seq_len", [])
+        for what, ops, line in (
+                ("a call on the body's opening line", [("set", 61, "{ f_lem__0(sq_one(1))")], 61),
+                ("a call on the body's opening line after a space", [("set", 61, "{  f_lem__0(sq_one(1)) ")], 61),
+                ("a call behind an `assert` on its line", [("set", 64, f"  assert true f_lem__0({arg})")], 64),
+                ("a call behind an `assert` and a semicolon", [("set", 64, f"  assert true; f_lem__0({arg})")], 64),
+                ("a second call on a line", [("set", 64, f"  f_lem__0({arg}); f_lem__0({arg})")], 64),
+                ("the name in a clause", [("ins", 59, ["  requires f_lem__0(sq_one(1)) == 0"], [])], 60),
+                ("the name in a measure", [("set", 60, "  decreases f_lem__0(sq_one(1))")], 60),
+                ("the name as an operand of an assertion", [("set", 63, "  assert sq_len(sq_cat(sq_one(1), sq_one(2))) == f_lem__0(sq_one(1))")], 63),
+                ("the call in the `__wf` method", [("ins", 72, ["  f_lem__0(sq_one(1))"], [])], 73)):
+            with self.subTest(what):
+                self.refused("lemma_seq_len", ops, frag, line)
+        # a call G5 refuses is reported by G5 (with its own message), and the residue reports the line again
+        probs = self.lint("lemma_seq_len", [("set", 64, f"f_lem__0({arg})")])
+        self.assertTrue([p for p in probs if p.startswith("t.vpr:64:") and "is exactly `f_lem__0(<arguments>)` on its line" in p])
+
+    def test_a_pointer_lemma_inside_a_loop_is_clean_and_its_arguments_are_read_there_too(self):
+        self.clean("lemma_pred_loop", [])
+        self.refused("lemma_pred_loop", [("set", 161, "    f_lem__5(v_zz__9)")], "the argument for the pointer `p_n__0` is `null`, a local", 161)
+        self.refused("lemma_pred_loop", [("set", 161, "    f_lem__5(v_d__2, v_d__2)")], "takes 1 arguments, found 2", 161)
+
+
 def lint_ghost(test, ops):
     return test.lint_of("ghost_getter_in_ghost_initializer", ops)
+
+
+class LemmaWideningTests(unittest.TestCase):
+    """Round l2 of M4.5f3 session 4 (the two widenings the orchestrator approved), over the Viper of two C tests (`testdata/part_l/ctest_loop_sum_dispose`, `ctest_nodes_count_values`: mode c23, the
+    encoder's own output of `tests/memory/lemma_loop_sum_dispose.c` and `lemma_nodes_count_values.c`, copied unedited).
+
+    Widening 1, the guard copy of a `pure` application (`pure_guard_copy`): `ctest_loop_sum_dispose` line 100 is `nodes_unroll`'s `ensures`, which holds `sq_in(sq_drop(G, 1), lo, hi) ? pf_seq_sum(sq_drop(G, 1)) : 0`
+    (G the application `(p_n__0 == p_n__0) ? pg_node_values__0(p_n__0) : sq_empty()`): the C application `node_values(n)` shows twice in it, and the encoder writes one row of the `__wf` method for the
+    pair, so the lint counts the application inside the guard's first argument not at all; the `__wf` method holds 8 rows of that guard, lines 327 to 331, 333, 335 and 339.  Line 168 is the older
+    shape `sq_in(old(G), lo, hi) ? pf(old(G)) : 0`.
+
+    Widening 2, the framing row of a ghost statement or a `check` (`ghost_framing_row`): `ctest_nodes_count_values` lines 173 to 177, in the caller `use_count` after the call of a lemma: 173 the held row,
+    174 and 176 the framing rows `assert PRIOR ==> (perm(P(a)) > none)` (the prior holds the guarded unit of `nodes_count(n) >= 0`), 175 the conversion row, 177 the `check`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_l"
+    G = "(p_n__0 == p_n__0) ? pg_node_values__0(p_n__0) : sq_empty()"
+    COPY = f"sq_in(sq_drop({G}, 1), (-2147483648), 2147483647) ? pf_seq_sum__2(sq_drop({G}, 1)) : 0"
+    ROWS = (327, 328, 329, 330, 331, 333, 335, 339)
+    NO_ROW = "has no row `prior ==> p_n__0==p_n__0`"
+    UNIT = "(perm(P_nodes__1(v_n__0)) > none) ? pg_nodes_count__0(v_n__0) : 0"
+    FRAME_A, FRAME_B = 174, 176
+
+    def lint(self, name, ops):
+        text, map_text = ProbeTwinTests.build(self.DATA / f"{name}.vpr", ops)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, ops, fragment, line=None):
+        probs = self.lint(name, ops)
+        hits = [p for p in probs if fragment in p and (line is None or p.startswith(f"t.vpr:{line}:"))]
+        self.assertTrue(hits, (name, ops, fragment, line, [p[:260] for p in probs]))
+
+    def clean(self, name, ops):
+        probs = self.lint(name, ops)
+        self.assertEqual(probs, [], (name, ops, [p[:260] for p in probs]))
+
+    # widening 1
+    def test_the_fixtures_are_clean_and_hold_the_shapes_these_tests_name(self):
+        for name in ("ctest_loop_sum_dispose", "ctest_nodes_count_values"):
+            self.clean(name, [])
+        text = (self.DATA / "ctest_loop_sum_dispose.vpr").read_text().split("\n")
+        self.assertIn(self.COPY, text[99])
+        self.assertEqual([n for n, ln in enumerate(text, start=1) if ln.endswith("==> (p_n__0 == p_n__0)") or ln == "  assert p_n__0 == p_n__0"], list(self.ROWS))
+
+    def test_the_guard_copy_of_a_sequence_expression_is_not_a_second_application(self):
+        # 8 rows stand and 8 are due (the application of the contract's other clauses 6 times, the argument of `pf_seq_sum` twice, the copies none): each deleted row is refused
+        for row in self.ROWS:
+            with self.subTest(row):
+                self.refused("ctest_loop_sum_dispose", [("del", row)], self.NO_ROW, 97)
+
+    def test_a_copy_that_is_not_the_guard_copy_of_the_argument_is_counted(self):
+        sub = lambda old, new: [("sub", 100, old, new)]
+        for what, old, new in (
+                ("the argument of `pf_` differs from the guard's", f"pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"pf_seq_sum__2(sq_drop({self.G}, 2)) : 0"),
+                ("the argument of `pf_` is the application itself", f"pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"pf_seq_sum__2({self.G}) : 0"),
+                ("the call is no `pf_` function", "? pf_seq_sum__2(sq_drop(", "? pg_zz__9(sq_drop("),
+                ("the guard is no `sq_in`", f"sq_in(sq_drop({self.G}, 1), (-2147483648)", f"sq_zz(sq_drop({self.G}, 1), (-2147483648)"),
+                ("the guard's name only ends in `sq_in`", f"sq_in(sq_drop({self.G}, 1), (-2147483648)", f"xsq_in(sq_drop({self.G}, 1), (-2147483648)"),
+                ("the upper bound is no integer", f"sq_drop({self.G}, 1), (-2147483648), 2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)", f"sq_drop({self.G}, 1), (-2147483648), x) ? pf_seq_sum__2(sq_drop({self.G}, 1)"),
+                ("the upper bound is an integer and more", f"sq_drop({self.G}, 1), (-2147483648), 2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)", f"sq_drop({self.G}, 1), (-2147483648), 2147483647 + y) ? pf_seq_sum__2(sq_drop({self.G}, 1)"),
+                ("another condition between the guard and the call", f"2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"2147483647) && true ? pf_seq_sum__2(sq_drop({self.G}, 1)) : 0"),
+                ("the lower bound is no integer", f"sq_drop({self.G}, 1), (-2147483648), 2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)", f"sq_drop({self.G}, 1), y, 2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)"),
+                ("the call takes two arguments", f"pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"pf_seq_sum__2(sq_drop({self.G}, 1), 0) : 0"),
+                ("the call has no `:` after it", f"pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"pf_seq_sum__2(sq_drop({self.G}, 1)) + 0"),
+                ("the guard has two arguments only", f"sq_in(sq_drop({self.G}, 1), (-2147483648), 2147483647) ? pf", f"sq_in(sq_drop({self.G}, 1), 2147483647) ? pf"),
+                ("no condition between the guard and the call", f"2147483647) ? pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"2147483647) && pf_seq_sum__2(sq_drop({self.G}, 1)) : 0")):
+            with self.subTest(what):
+                self.refused("ctest_loop_sum_dispose", sub(old, new), self.NO_ROW, 97)
+
+    def test_the_arguments_of_the_copy_may_differ_in_grouping_parentheses_only(self):
+        self.clean("ctest_loop_sum_dispose", [("sub", 100, f"pf_seq_sum__2(sq_drop({self.G}, 1)) : 0", f"pf_seq_sum__2((sq_drop({self.G}, 1))) : 0")])
+
+    def test_the_older_old_copy_stands(self):
+        text = (self.DATA / "ctest_loop_sum_dispose.vpr").read_text().split("\n")
+        self.assertIn("sq_in(old(", text[167])
+        # `nodes_sum_dispose`'s `ensures` applies the getter once (inside `old`, as the argument of `pf_` and as the guard's copy): its `__wf` method holds one row, line 357, and one is due
+        self.assertEqual(text[356], "  assert p_p__0 == p_p__0")
+        self.refused("ctest_loop_sum_dispose", [("del", 357)], "has no row `prior ==> p_p__0==p_p__0`", 164)
+
+    # widening 2
+    def test_a_framing_row_over_a_guarded_unit_of_a_check_is_the_ghost_rules(self):
+        self.clean("ctest_nodes_count_values", [])
+        text = (self.DATA / "ctest_nodes_count_values.vpr").read_text().split("\n")
+        for row in (self.FRAME_A, self.FRAME_B):
+            self.assertTrue(text[row - 1].endswith("==> (perm(P_nodes__1(v_n__0)) > none)"), row)
+            self.assertIn(self.UNIT, text[row - 1])
+
+    def test_the_conclusion_is_of_an_instance_a_unit_of_the_prior_reads(self):
+        for row in (self.FRAME_A, self.FRAME_B):
+            for what, new in (("another argument", "==> (perm(P_nodes__1(p_n__0)) > none)"), ("another predicate", "==> (perm(P_zz__9(v_n__0)) > none)")):
+                with self.subTest((row, what)):
+                    self.refused("ctest_nodes_count_values", [("sub", row, "==> (perm(P_nodes__1(v_n__0)) > none)", new)], "of an instance that a guarded getter unit of its prior reads", row)
+
+    def test_the_held_row_of_the_unit_stands_in_the_run_above(self):
+        self.refused("ctest_nodes_count_values", [("del", 173)], "the held row `assert perm(P_nodes__1(v_n__0)) > none` stands in the run of `assert` lines right above the statement", 173)
+
+    def test_the_prior_holds_units_and_a_condition_that_reads_nothing_else(self):
+        for what, old, new in (
+                ("a second permission", f"(0 <= ({self.UNIT})) ? 1 : 0) != 0) ==> (perm", f"(0 <= ({self.UNIT})) ? 1 : 0) != 0 && perm(P_nodes__1(v_n__0)) > none) ==> (perm"),
+                ("an `old`", f"(0 <= ({self.UNIT}))", f"(0 <= (old({self.UNIT})))"),
+                ("a cell read", f"(0 <= ({self.UNIT}))", f"(0 <= (loc(block_of(v_n__0), 0).v_int + ({self.UNIT})))"),
+                ("an implication inside the prior", f"(0 <= ({self.UNIT}))", f"(true ==> 0 <= ({self.UNIT}))"),
+                ("a predicate name", f"(0 <= ({self.UNIT}))", f"(0 <= ({self.UNIT}) + P_nodes__1(v_n__0))"),
+                ("a `wildcard`", f"(0 <= ({self.UNIT}))", f"(0 <= ({self.UNIT}) + wildcard)"),
+                ("a `forperm`", f"(0 <= ({self.UNIT}))", f"(0 <= ({self.UNIT}) + forperm)"),
+                ("an `unfolding`", f"(0 <= ({self.UNIT}))", f"(0 <= ({self.UNIT}) + unfolding)"),
+                ("an `acc`", f"(0 <= ({self.UNIT}))", f"(acc(P_nodes__1(v_n__0), write) && 0 <= ({self.UNIT}))")):
+            with self.subTest(what):
+                probs = self.lint("ctest_nodes_count_values", [("sub", self.FRAME_A, old, new)])
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{self.FRAME_A}:") and "its prior holds guarded getter units and a condition that reads no heap" in p], (what, [p[:200] for p in probs]))
+
+    def test_a_unit_of_the_prior_is_g4s_own(self):
+        for what, old, new in (("a guard of another argument", "(perm(P_nodes__1(v_n__0)) > none) ? pg_nodes_count__0(v_n__0) : 0", "(perm(P_nodes__1(p_n__0)) > none) ? pg_nodes_count__0(v_n__0) : 0"),
+                               ("a wrong default", "pg_nodes_count__0(v_n__0) : 0", "pg_nodes_count__0(v_n__0) : 1"),
+                               ("a unit beside an application with the equality guard", "(0 <= (" + "(perm(P_nodes__1(v_n__0)) > none) ? pg_nodes_count__0(v_n__0) : 0)", "(0 <= ((v_n__0 == v_n__0) ? pg_nodes_count__0(v_n__0) : 0) + " + "((perm(P_nodes__1(v_n__0)) > none) ? pg_nodes_count__0(v_n__0) : 0)")):
+            with self.subTest(what):
+                probs = self.lint("ctest_nodes_count_values", [("sub", self.FRAME_A, old, new)])
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{self.FRAME_A}:")], (what, [p[:200] for p in probs]))
+
+    def test_the_map_entry_of_a_framing_row_is_a_permission_failure(self):
+        text, map_text = ProbeTwinTests.build(self.DATA / "ctest_nodes_count_values.vpr", [])
+        for what, repl in (("a check", "assert.failed\tcheck"), ("a conversion", "assert.failed\tconversion"), ("another id", "call.precondition\tpermission")):
+            with self.subTest(what):
+                rows = map_text.split("\n")
+                for k, r in enumerate(rows):
+                    if r.startswith(f"{self.FRAME_A}\t"):
+                        cols = r.split("\t")
+                        cols[1:3] = repl.split("\t")
+                        rows[k] = "\t".join(cols)
+                probs = lv.lint_vpr(text, "\n".join(rows), "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{self.FRAME_A}:") and "its map entry is `assert.failed` with the category `permission`" in p], (what, [p[:200] for p in probs]))
+        rows = [r for r in map_text.split("\n") if not r.startswith(f"{self.FRAME_A}\t")]
+        probs = lv.lint_vpr(text, "\n".join(rows), "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{self.FRAME_A}:") and "its map entry is `assert.failed` with the category `permission`" in p], [p[:200] for p in probs])
+
+    def test_the_ghost_framing_row_stands_in_a_method_with_a_body_that_is_no_wf_method_and_over_a_unit(self):
+        # the same row text as the first line of a `__wf` method's body: the older rules read it (refused there)
+        text = (self.DATA / "ctest_nodes_count_values.vpr").read_text().split("\n")
+        wf = next(n for n, ln in enumerate(text, start=1) if ln.startswith("method f_use_count__4__wf"))
+        body = next(n for n in range(wf, len(text)) if text[n - 1] == "{")
+        probs = self.lint("ctest_nodes_count_values", [("ins", body, [text[self.FRAME_A - 1]], [(1, "assert.failed", "permission", "m")])])
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{body + 1}:")], [p[:200] for p in probs])
+        # a framing row whose prior holds no unit is a loop's older row (a heap-free prior): the rows over a unit are the ghost rule's alone
+        plain = "  assert (0 <= 1) ==> (perm(P_nodes__1(v_n__0)) > none)"
+        probs = self.lint("ctest_nodes_count_values", [("set", self.FRAME_A, plain)])
+        self.assertFalse([p for p in probs if "of an instance that a guarded getter unit" in p], [p[:200] for p in probs])
 
 
 if __name__ == "__main__":

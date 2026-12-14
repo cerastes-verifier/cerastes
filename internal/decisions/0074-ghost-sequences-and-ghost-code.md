@@ -272,7 +272,33 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     to a C compiler); (b) as a statement directly in a block of a function's body, where `fold` stands, loops
     included, never as the unbraced body of an `if`, `else` or loop (another compiler would see an empty body):
     `CERASTES_GHOST(G);`, `G` a declaration of one variable with an initializer (a **ghost local**), an
-    assignment `x = e` to a ghost local, or a call of a lemma. Both macros are nothing to another compiler. Any
+    assignment `x = e` to a ghost local, or a call of a lemma. `CERASTES_GHOST` is nothing to another compiler;
+    **`CERASTES_LEMMA(G)` is, in both readings, a file-scope static assertion of a true constant
+    (`CERASTES_LEMMA_ANCHOR_`: `static_assert(true, "cerastes lemma");` in C++11 and later, whose literal `true` the
+    static-assertion re-check of decision 0024 skips, where `1` became an extra `assert (1 != 0) == true` row in every
+    method; `static_assert(1, ...)` in C23, `_Static_assert` in C11 and C17; the header as a whole needs C23 or C++11),
+    followed under cerastes by `[[cerastes::ghost(G)]];`** (session 4, Audit L's blocking finding and the owner's answer
+    Q-s4-3, 2026-12-14: when the macro and its `;` were nothing to another compiler, tokens written before it,
+    `__attribute__((constructor))`, `[[gnu::constructor]]`, an alignment specifier, a `mode` attribute, bound to the
+    ghost attribute-declaration for cerastes and to the NEXT real declaration natively: a wrong program verified,
+    `internal/pending/m4.5f3/s4/audits/auditor-report-2.md` finding 1; the IL does not record the prefix. With the
+    anchor any prefix binds to the static assertion in both readings, which declares nothing: a harmful prefix is a
+    native compile error, `extern "C"` and `__extension__` change nothing; EDG accepts a prefix on a static assertion
+    silently, so cerastes may verify such a program, which then does not build natively: fail safe. The precise rule,
+    the fork refusing an attribute-declaration of spec-only code that carries anything else, is M5b's.) The property
+    kept: both readings of every macro of `<cerastes.h>` put the same tokens outside `[[...]]` (a harness self-test
+    compares them, `scripts/test_run_tests.py` `LemmaAnchorTests`), but `cerastes_unfolding(P, E)`, an expression whose
+    reading under cerastes adds a left operand of a comma (record 0069 item 9), which binds no prefix (allow-listed in
+    that test with its reason). **The raw spellings** (Audit L2, should-fix 1): a lemma written as the raw
+    `[[cerastes::ghost(G)]];` or as `CERASTES_GHOST(G);` at file scope has no anchor and is accepted (this item's rule
+    names the raw form): its `;` stands in both readings, so a prefix binds to that one declaration in both (the
+    attribute-declaration for cerastes, an empty or attribute declaration natively) and never reaches the next real
+    declaration; a form with the `;` dropped is refused by EDG (#1835, #2470), pinned. What an empty declaration with a
+    prefix means natively is measured for the prefixes Audit L2 tried (`constructor`, `__extension__`, `extern "C"`,
+    OpenMP directives): nothing, or a native error. An attribute-declaration whose attribute another compiler acts on
+    (`[[omp::directive(...)]];`) is accepted by cerastes without a lemma too (older than this record: decision 0011 item
+    7's rule does not reach an attribute-declaration, of which the IL keeps nothing): `internal/notes/m5.md`, M5b's fork
+    work. Any
     other `G` or place is refused (by EDG under item 14, else tag `ghost`).
 14. **The fork series** (branch `cerastes-ghost` from `f0ed5525af`; small commits, each failing on its parent and
     passing on itself, with tests in C23 and C++20 under a test attribute; no `cerastes` string in EDG; merged
@@ -369,7 +395,9 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     the callee of a lemma call the reader accepted, in every place: a `requires`, an `ensures`, a loop invariant, a
     `decreases`, a `check`, a ghost initializer or assignment, a lemma's own contract, a sub-expression of a lemma body's
     statement (until now every node under a registered attribute's argument was exempt there); and the encoder's call
-    reader. (b) **The name is unique over the whole IL**, every routine and every variable outside a function (a local or a parameter of that name only hides the lemma in its own scope, where a call of the lemma is then an EDG error), implicit declarations included:
+    reader. (b) **The name is unique over the whole IL**, every routine and every variable outside a function (a local
+    or a parameter of that name only hides the lemma in its own scope, where a call of the lemma is then an EDG error),
+    implicit declarations included:
     in C23 a call of a lemma before its definition makes EDG declare an implicit real function of that name (a warning
     only), beside the lemma (`pr/s01`, `pr/u01`; in C++ EDG's #20). The fork's name rule is order-dependent there (a
     note for M5b, `internal/notes/m5.md`). Prototypes are refused by EDG in every spelling (#3617, #3618, #3629), so
@@ -387,19 +415,49 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     refusals for locals:** EDG's IL keeps a deduced local's type as the type it deduced and marks only a parameter
     (`il_def.h`: `is_auto_param`), so `auto v = 1;` reads as `int v = 1;`, harmless (the deduced type is read and
     checked like a written one); pinned as accepted. An `auto` parameter stays refused. (f) **Also refused** (not in the
-    list above; fail closed, M8): a lemma inside an `extern "C"` block (found by the linkage-specification block around it: the routine's own linkage reads `C++` there), a GNU attribute on a lemma, a multi-declarator local declaration, an
+    list above; fail closed, M8): a lemma inside an `extern "C"` block (found by the linkage-specification block around
+    it: the routine's own linkage reads `C++` there), a GNU attribute on a lemma, a multi-declarator local declaration,
+    an
     unnamed parameter, a lemma whose contract or body holds an instance of a node predicate cerastes writes (record
     0073; the plan's §1), a parameter or local with a marker (`restrict`, `owning`, `ref_to_uninit`, `must_init`,
     `not_invalidating`). (g) **A lemma's method** keeps the prefix of every function's method (`f_`; item 19: an
     ordinary method), and the lint already refuses `decreases _` on a method with a body (`scripts/lint_viper.py`, its
-    header's rule list), a second net behind (iii) of item 18.
+    header's rule list), a second net behind (iii) of item 18. Its comment line reads `// C/C++ lemma `<name>`` (an
+    ordinary function's `// C/C++ function `<name>``): the lint's positive identification of a lemma's method (Part L's
+    lint, session 4). **As built (session 4; reports in `internal/pending/m4.5f3/s4/reports/`):** VIR:
+    `Function::lemma`, `Stmt::Kind::GhostCall` (its `expr` an ordinary `Call` of the lemma: `calls_in_stmt`,
+    `compute_cycles` and `check_cycles` see it unchanged), `Builder::ghost_call`; `check.cpp`'s `lemma_rules`,
+    `lemma_decl` and `ghost_call` are the backstop of the reader's rules (a pointer argument exactly `Null` or an
+    unmarked pointer `Local`; a lemma callee refused outside a `GhostCall`; a cycle of two lemmas refused); a
+    `GhostCall` whose callee holds an instance makes its loop a predicate loop. Lowering: the lemma's method by the
+    verified-method path (never `decreases_assumed`), its sequence parameters' `requires sq_in`, its body read in
+    annotation mode, the call a method call with one `precondition` row `sq_in(arg, lo, hi)` per sequence argument
+    before the callee's own rows. The reader: `encode.cpp`'s lemma block (signature rules, `lemma_value`,
+    `lemma_call_statement`, `lemma_statement`), `annotation_checks.cpp`'s routine rules (R1 to R9, an unnamed parameter,
+    `extern "C"` through the linkage-specification block), the placed call statement by shape, a ghost statement inside
+    a lemma refused, the reverse sweep's net over every reference to a lemma that is not an accepted call's callee
+    (`check_lemma_references`), the scan of a lemma body's roots and of a lemma call's arguments, the sweep's set of
+    read routines filled where a lemma is accepted. **Accepted beyond the lists (deviations, each pinned):** a lemma
+    whose contract holds the member atom `cerastes_owns(n->value)` of an owning-field node, called where the caller
+    holds the instance cerastes writes (Audit L note 8: verified correctly, its twin fails;
+    `tests/memory/lemma_owning_field_member.c`); `auto` locals (e); `x ?: y` and a compound literal in an argument
+    (annotation expressions). **Listed limits:** a lemma local read only in a `check` draws EDG's discretionary warning
+    #550-D (`set but never used`); some refused forms print their `ghost` error two or three times at one line; R9 (a
+    bodiless lemma in the verified file) is reached by no program (EDG's #3617 and R2 come first: a second net). A
+    sequence operation's row (`_at`, `_drop`, `_take`) in a lemma's contract is reported at the lemma's first line (the
+    `CERASTES_LEMMA(` line: the nodes the sequence macros make inside the outer macro take its position), not at the
+    clause's line as in an ordinary function's contract; the rows of the clause's own tokens are at their lines (the
+    mutation lane, session 4; pinned by `tests/annotations/negative/lemma_ensures_at_end.c`; a fix moves that pin).
 17. **A getter application in a `check` and in ghost code** (lifts `m8.md`'s entry): it may stand in a `check`,
     a ghost initializer or assignment, a lemma's body and a lemma call's argument, over an instance held at that
     point, with the held row at the statement's line.
 18. **Encoding, and why erasing ghost code is sound.** A lemma is a Viper method with its body, verified like a
     function's (contract well-formedness, the leak rows at its end); its call is a method call with the
-    precondition rows at the ghost statement's line. The program another compiler builds is the program without
-    every ghost attribute. The two agree on every run because (i) no code can name a spec-only entity (item 14
+    precondition rows at the ghost statement's line (the rows of an argument expression, as every annotation
+    expression's, at the argument's own C position; Audit L note 4 (b)). The program another compiler builds is the
+    program without
+    every ghost attribute (and with each `CERASTES_LEMMA` read as its static assertion: item 13). The two agree on every
+    run because (i) no code can name a spec-only entity (item 14
     (iv)), so no ghost declaration changes what code means, and ghost code writes only ghost locals; (ii) a lemma
     writes no memory, returns nothing and calls only lemmas; (iii) ghost code terminates: ghost expressions are
     total under their rows, a lemma calls only itself (with a measure, else `missing_decreases`) and earlier

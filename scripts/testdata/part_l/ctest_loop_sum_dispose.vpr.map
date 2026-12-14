@@ -1,0 +1,194 @@
+78	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values`
+79	postcondition.violated	postcondition	tests/memory/lemma_loop_sum_dispose.c	21	3	the sequence `node_values` returns may hold a value outside the range of `int`
+79	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values`
+80	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	21	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	21	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	tests/memory/lemma_loop_sum_dispose.c:19:this is the measure
+88	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum`
+89	postcondition.violated	postcondition	tests/memory/lemma_loop_sum_dispose.c	33	70	`seq_sum` may return a value that its postcondition does not allow	tests/memory/lemma_loop_sum_dispose.c:30:this is the postcondition
+89	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum`
+90	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	33	70	the measure of `seq_sum` may not decrease at a recursive call, or may not be bounded below by zero
+93	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	33	107	the measure of `seq_sum` may not decrease at this call, or may not be bounded below by zero	tests/memory/lemma_loop_sum_dispose.c:31:this is the measure
+98	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll`
+99	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	37	28	internal check: well-formedness of the contract of `nodes_unroll`
+100	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	38	134	internal check: well-formedness of the contract of `nodes_unroll`
+100	postcondition.violated	internal	tests/memory/lemma_loop_sum_dispose.c	38	134	internal check: Silicon's own check of the postcondition of `nodes_unroll`
+101	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	36	1	the measure of `nodes_unroll` may not decrease at a recursive call, or may not be bounded below by zero
+107	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	41	24	unfolds `nodes(n)`, which this function does not hold
+108	unfold.failed	internal	tests/memory/lemma_loop_sum_dispose.c	41	24	internal check: Viper's own unfold of `nodes(n)`
+109	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	42	7	uses `n` after the object it points to may have ended
+111	assert.failed	null-dereference	tests/memory/lemma_loop_sum_dispose.c	43	26	dereferences `n`, which may be null
+112	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	43	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+113	assert.failed	uninitialized	tests/memory/lemma_loop_sum_dispose.c	43	26	`n->next` may be read here before it is given a value
+115	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	43	26	uses `n->next` after the object it points to may have ended
+117	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	44	5	passes `next`, which may point outside the structures this function holds
+118	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	44	5	calls `nodes_unroll`, which needs `nodes(next)`, which this function does not hold
+119	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	44	5	calls `nodes_unroll`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+120	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	44	18	uses `next` after the object it points to may have ended
+121	call.precondition	internal	tests/memory/lemma_loop_sum_dispose.c	44	5	internal check: Silicon's own check of the precondition of `nodes_unroll`
+121	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	44	5	the recursion through this call to `nodes_unroll` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/lemma_loop_sum_dispose.c:36:this is the measure of `nodes_unroll`
+123	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+124	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+125	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+126	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	the liveness cell of a block is at slot -2
+127	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	the lengths of a block
+128	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+129	assert.failed	uninitialized	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+130	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	the range of the value under its flag
+131	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+132	assert.failed	uninitialized	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+133	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	the range of the value under its flag
+134	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)` without holding `nodes(n->next)`
+135	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+136	assert.failed	fold	tests/memory/lemma_loop_sum_dispose.c	46	22	folds `nodes(n)` while `cerastes_seq_len(node_values(n->next)) < 2147483647` may not hold	tests/memory/lemma_loop_sum_dispose.c:26:this is a value clause of `nodes`
+137	fold.failed	internal	tests/memory/lemma_loop_sum_dispose.c	46	22	internal check: Viper's own fold of `nodes(n)`
+138	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	promises `nodes(n)` on return, but this function does not hold it	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+139	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+140	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+141	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+142	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+143	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+144	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+145	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+146	assert.failed	postcondition	tests/memory/lemma_loop_sum_dispose.c	47	1	the postcondition of `nodes_unroll` may not hold	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+148	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	promises `nodes(n)` on return, but this function does not hold it	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+149	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+150	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+151	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+152	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+153	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+154	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+155	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	47	1	the `ensures` of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+156	assert.failed	postcondition	tests/memory/lemma_loop_sum_dispose.c	47	1	the postcondition of `nodes_unroll` may not hold	tests/memory/lemma_loop_sum_dispose.c:38:this is the postcondition
+158	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	47	1	`nodes_unroll` may return while it still owns an allocation that its `ensures` does not hand back
+159	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	47	1	`nodes_unroll` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+160	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	47	1	`nodes_unroll` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+165	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose`
+166	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	50	5	internal check: well-formedness of the contract of `nodes_sum_dispose`
+167	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose`
+167	postcondition.violated	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: Silicon's own check of the postcondition of `nodes_sum_dispose`
+168	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	51	5	internal check: well-formedness of the contract of `nodes_sum_dispose`
+168	postcondition.violated	internal	tests/memory/lemma_loop_sum_dispose.c	51	5	internal check: Silicon's own check of the postcondition of `nodes_sum_dispose`
+177	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	53	20	uses `p` after the object it points to may have ended
+180	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	55	3	passes `n`, which may point outside the structures this function holds
+181	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	55	3	calls `nodes_unroll`, which needs `nodes(n)`, which this function does not hold
+182	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	55	3	calls `nodes_unroll`, which needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation
+183	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	55	31	uses `n` after the object it points to may have ended
+184	call.precondition	internal	tests/memory/lemma_loop_sum_dispose.c	55	3	internal check: Silicon's own check of the precondition of `nodes_unroll`
+184	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	55	3	the recursion through this call to `nodes_unroll` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/lemma_loop_sum_dispose.c:36:this is the measure of `nodes_unroll`
+185	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	56	27	this loop's invariant needs `nodes(n)`, which the function does not hold when the loop begins
+186	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	56	27	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when the loop begins
+187	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	56	126	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+188	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	57	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+190	invariant.not.established	internal	tests/memory/lemma_loop_sum_dispose.c	58	3	internal check: automatic range invariant of `acc`
+190	invariant.not.preserved	internal	tests/memory/lemma_loop_sum_dispose.c	58	3	internal check: automatic range invariant of `acc`
+191	invariant.not.established	internal	tests/memory/lemma_loop_sum_dispose.c	58	3	internal check: the loop keeps `n` well-formed
+191	invariant.not.preserved	internal	tests/memory/lemma_loop_sum_dispose.c	58	3	internal check: the loop keeps `n` well-formed
+192	invariant.not.established	internal	tests/memory/lemma_loop_sum_dispose.c	56	27	internal check: the unit of `nodes(n)` in this loop invariant
+192	invariant.not.preserved	internal	tests/memory/lemma_loop_sum_dispose.c	56	27	internal check: the unit of `nodes(n)` in this loop invariant
+193	invariant.not.established	precondition	tests/memory/lemma_loop_sum_dispose.c	56	114	this loop invariant: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+193	invariant.not.preserved	precondition	tests/memory/lemma_loop_sum_dispose.c	56	114	this loop invariant: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+194	invariant.not.established	overflow	tests/memory/lemma_loop_sum_dispose.c	56	105	signed `long long` addition may overflow
+194	invariant.not.preserved	overflow	tests/memory/lemma_loop_sum_dispose.c	56	105	signed `long long` addition may overflow
+195	invariant.not.established	precondition	tests/memory/lemma_loop_sum_dispose.c	56	141	this loop invariant: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+195	invariant.not.preserved	precondition	tests/memory/lemma_loop_sum_dispose.c	56	141	this loop invariant: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+196	invariant.not.established	invariant-entry	tests/memory/lemma_loop_sum_dispose.c	56	3	this loop invariant may not hold on entry
+196	invariant.not.preserved	invariant-preserved	tests/memory/lemma_loop_sum_dispose.c	56	3	this loop invariant may not be preserved by an iteration
+197	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	57	3	the measure of this loop may not decrease, or may not be bounded below by zero
+199	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	58	10	uses `n` after the object it points to may have ended
+203	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	59	5	passes `n`, which may point outside the structures this function holds
+204	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	59	5	calls `nodes_unroll`, which needs `nodes(n)`, which this function does not hold
+205	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	59	5	calls `nodes_unroll`, which needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation
+206	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	59	33	uses `n` after the object it points to may have ended
+207	call.precondition	internal	tests/memory/lemma_loop_sum_dispose.c	59	5	internal check: Silicon's own check of the precondition of `nodes_unroll`
+207	termination.failed	termination	tests/memory/lemma_loop_sum_dispose.c	59	5	the recursion through this call to `nodes_unroll` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/lemma_loop_sum_dispose.c:36:this is the measure of `nodes_unroll`
+208	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	60	30	unfolds `nodes(n)`, which this function does not hold
+209	unfold.failed	internal	tests/memory/lemma_loop_sum_dispose.c	60	30	internal check: Viper's own unfold of `nodes(n)`
+210	assert.failed	null-dereference	tests/memory/lemma_loop_sum_dispose.c	61	26	dereferences `n`, which may be null
+211	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	61	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+212	assert.failed	uninitialized	tests/memory/lemma_loop_sum_dispose.c	61	26	`n->next` may be read here before it is given a value
+214	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	61	26	uses `n->next` after the object it points to may have ended
+216	assert.failed	null-dereference	tests/memory/lemma_loop_sum_dispose.c	62	13	dereferences `n`, which may be null
+217	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	62	13	reads `n->value` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+218	assert.failed	uninitialized	tests/memory/lemma_loop_sum_dispose.c	62	13	`n->value` may be read here before it is given a value
+219	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	62	9	signed `long long` addition may overflow
+221	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	63	9	passes `n`, which may point outside the structures this function holds
+222	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n`, which may not point to an allocation
+223	assert.failed	invalid-free	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n`, which may already be freed or may not be an allocation (a local, a global or a member)
+224	assert.failed	invalid-free	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n`, which may not be the start of an allocation
+225	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	the liveness cell of a block is at slot -2
+226	assert.failed	invalid-free	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n` while a pointer to it may still be in use elsewhere
+227	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	the lengths of a block
+228	assert.failed	invalid-free	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n` without owning all of it: `n->next` is not owned here
+229	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	the range of the value under its flag
+230	assert.failed	invalid-free	tests/memory/lemma_loop_sum_dispose.c	63	9	frees `n` without owning all of it: `n->value` is not owned here
+231	assert.failed	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	the range of the value under its flag
+232	call.precondition	internal	tests/memory/lemma_loop_sum_dispose.c	63	9	internal check: Silicon's own check of the precondition of `free`
+233	assert.failed	lifetime	tests/memory/lemma_loop_sum_dispose.c	64	9	uses `next` after the object it points to may have ended
+235	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	65	3	this loop's invariant needs `nodes(n)`, which the function does not hold when an iteration ends	tests/memory/lemma_loop_sum_dispose.c:56:this is the loop invariant
+236	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	65	3	this loop's invariant needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	tests/memory/lemma_loop_sum_dispose.c:56:this is the loop invariant
+237	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	56	126	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+238	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	57	50	this loop invariant calls `node_values(n)` without holding `nodes(n)`
+239	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	65	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+240	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	65	3	an iteration of this loop may end while it still holds a second `nodes` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)
+241	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	65	3	an iteration of this loop may end while it still holds a `nodes` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)
+244	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	66	28	unfolds `nodes(n)`, which this function does not hold
+245	unfold.failed	internal	tests/memory/lemma_loop_sum_dispose.c	66	28	internal check: Viper's own unfold of `nodes(n)`
+247	assert.failed	postcondition	tests/memory/lemma_loop_sum_dispose.c	67	3	the postcondition of `nodes_sum_dispose` may not hold	tests/memory/lemma_loop_sum_dispose.c:51:this is the postcondition
+249	assert.failed	missing-return	tests/memory/lemma_loop_sum_dispose.c	68	1	control may reach the end of `nodes_sum_dispose` without returning a value
+251	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	68	1	`nodes_sum_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+252	assert.failed	leak	tests/memory/lemma_loop_sum_dispose.c	68	1	`nodes_sum_dispose` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+258	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+259	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+269	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+270	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+271	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+272	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+273	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+274	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+275	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	17	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+278	assert.failed	null-dereference	tests/memory/lemma_loop_sum_dispose.c	21	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+279	assert.failed	null-dereference	tests/memory/lemma_loop_sum_dispose.c	21	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+289	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+290	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+291	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+292	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	29	25	internal check: well-formedness of the contract of `seq_sum (well-formedness)`
+295	assert.failed	out-of-bounds	tests/memory/lemma_loop_sum_dispose.c	33	76	in `cerastes_seq_at(..., ...)`: the index may be outside the sequence (0 to its length minus one)
+296	assert.failed	out-of-bounds	tests/memory/lemma_loop_sum_dispose.c	33	108	in `cerastes_seq_drop(..., ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+297	assert.failed	precondition	tests/memory/lemma_loop_sum_dispose.c	33	107	the body of `seq_sum`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+298	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	33	98	signed `long long` addition may overflow
+299	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	30	5	negating the smallest value of `int` overflows
+300	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	30	5	signed `int` subtraction may overflow
+301	assert.failed	conversion	tests/memory/lemma_loop_sum_dispose.c	30	5	in `cerastes_seq_len(...)`: the length of the sequence may not fit in `unsigned long`
+302	assert.failed	conversion	tests/memory/lemma_loop_sum_dispose.c	30	80	the value may not fit in `long long` (a conversion to a signed type must be exact)
+303	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	30	78	signed `long long` multiplication may overflow
+304	assert.failed	conversion	tests/memory/lemma_loop_sum_dispose.c	30	5	in `cerastes_seq_len(...)`: the length of the sequence may not fit in `unsigned long`
+305	assert.failed	conversion	tests/memory/lemma_loop_sum_dispose.c	30	145	the value may not fit in `long long` (a conversion to a signed type must be exact)
+306	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	30	143	signed `long long` multiplication may overflow
+318	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+319	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+320	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+321	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+322	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+323	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+324	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	36	1	internal check: well-formedness of the contract of `nodes_unroll (well-formedness)`
+327	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	45	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+328	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	82	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+329	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	118	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+330	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	166	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+331	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	198	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+332	assert.failed	precondition	tests/memory/lemma_loop_sum_dispose.c	38	186	the contract of `nodes_unroll`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+333	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	233	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+334	assert.failed	out-of-bounds	tests/memory/lemma_loop_sum_dispose.c	36	1	in `cerastes_seq_at(node_values(n), ...)`: the index may be outside the sequence (0 to its length minus one)
+335	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	38	280	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+336	assert.failed	out-of-bounds	tests/memory/lemma_loop_sum_dispose.c	36	1	in `cerastes_seq_drop(node_values(n), ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+337	assert.failed	precondition	tests/memory/lemma_loop_sum_dispose.c	38	250	the contract of `nodes_unroll`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+338	assert.failed	overflow	tests/memory/lemma_loop_sum_dispose.c	38	241	signed `long long` addition may overflow
+339	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	39	52	the contract of `nodes_unroll` calls `node_values(n)` without holding `nodes(n)`
+350	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose (well-formedness)`
+351	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose (well-formedness)`
+352	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose (well-formedness)`
+353	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose (well-formedness)`
+354	not.wellformed	internal	tests/memory/lemma_loop_sum_dispose.c	49	11	internal check: well-formedness of the contract of `nodes_sum_dispose (well-formedness)`
+357	assert.failed	permission	tests/memory/lemma_loop_sum_dispose.c	51	68	the contract of `nodes_sum_dispose` calls `node_values(p)` without holding `nodes(p)`
+358	assert.failed	precondition	tests/memory/lemma_loop_sum_dispose.c	51	37	the contract of `nodes_sum_dispose`: the sequence passed to `seq_sum` as `s` may hold a value outside the range of `int`	tests/memory/lemma_loop_sum_dispose.c:29:this is the parameter of `seq_sum`
+363	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

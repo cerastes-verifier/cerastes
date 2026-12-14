@@ -1,0 +1,21 @@
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+48	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `lem`
+49	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `lem`
+49	postcondition.violated	internal	t.c	12	3	internal check: Silicon's own check of the postcondition of `lem`
+54	assert.failed	postcondition	t.c	14	3	the postcondition of `lem` may not hold	t.c:12:this is the postcondition
+67	invariant.not.established	internal	t.c	56	3	internal check: automatic range invariant of `i`
+67	invariant.not.preserved	internal	t.c	56	3	internal check: automatic range invariant of `i`
+68	invariant.not.established	internal	t.c	56	3	internal check: automatic range invariant of `g`
+68	invariant.not.preserved	internal	t.c	56	3	internal check: automatic range invariant of `g`
+69	invariant.not.established	conversion	t.c	28	3	the value may not fit in `unsigned long` (a conversion must be exact)
+69	invariant.not.preserved	conversion	t.c	28	3	the value may not fit in `unsigned long` (a conversion must be exact)
+70	invariant.not.established	invariant-entry	t.c	41	3	this loop invariant may not hold on entry
+70	invariant.not.preserved	invariant-preserved	t.c	41	3	this loop invariant may not be preserved by an iteration
+71	invariant.not.established	overflow	t.c	44	3	signed `int` subtraction may overflow
+71	invariant.not.preserved	overflow	t.c	44	3	signed `int` subtraction may overflow
+72	termination.failed	termination	t.c	45	3	the measure of this loop may not decrease, or may not be bounded below by zero
+74	assert.failed	precondition	t.c	32	3	the sequence passed to `lem` as `a` may hold a value outside the range of `int`	t.c:2:this is the parameter of `lem`
+75	assert.failed	precondition	t.c	32	3	the precondition of `lem` may not hold	t.c:7:this is the requirement of `lem`
+76	call.precondition	internal	t.c	32	3	internal check: Silicon's own check of the precondition of `lem`
+78	assert.failed	overflow	t.c	53	3	signed `int` addition may overflow
+86	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem (well-formedness)`

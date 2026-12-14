@@ -19039,5 +19039,269 @@ int stray(void) { return 0; };
                          "set SEQUENCE_SURFACE_LANDED to match <cerastes.h> (True once the sequence surface is declared)")
 
 
+class LemmaAnchorTests(unittest.TestCase):
+    """Record 0074 item 13 (the owner's Q-s4-3): `CERASTES_LEMMA(G)` is, to every compiler, a file-scope static assertion, so a
+    prefix written before it (`__attribute__((constructor))`, `[[gnu::constructor]]`, an alignment specifier, a `mode`
+    attribute, `[[noreturn]]`, `[[deprecated]]`) binds to the assertion in both readings and never to the next declaration
+    of one reading and not the other: another compiler refuses every harmful prefix, and `extern "C"` and `__extension__`
+    change nothing.  The sibling check holds the property the record names: both readings of every macro of <cerastes.h>
+    put the same tokens outside `[[...]]`.  Each check has a twin run on a weakened header, so the checks cannot pass
+    vacuously (the harness's own twin: a check that cannot fail proves nothing)."""
+
+    compilers = SequenceHeaderPedanticTests.compilers
+
+    TEXT = "#include <cerastes.h>\n{prefix} CERASTES_LEMMA(void lem(int n) CERASTES_REQUIRES(n >= 0) {{ }})\nint next_decl(int x) {{ return x; }}\n"
+    # (label, spelling, languages): each must fail natively, at the lemma's line, in C23 and C++20 with gcc and clang
+    MUST_FAIL = (("constructor", "__attribute__((constructor))", ("c", "c++")),
+                 ("gnu::constructor", "[[gnu::constructor]]", ("c", "c++")),
+                 ("alignas", "alignas(8)", ("c", "c++")),
+                 ("_Alignas", "_Alignas(8)", ("c",)),
+                 ("mode(QI)", "__attribute__((mode(QI)))", ("c", "c++")),
+                 ("noreturn", "[[noreturn]]", ("c", "c++")),
+                 ("deprecated", "[[deprecated]]", ("c", "c++")))
+    # each must compile with no diagnostic: nothing before the macro, `__extension__`, and `extern "C"` in C++
+    MUST_COMPILE = (("none", "", ("c", "c++")),
+                    ("__extension__", "__extension__", ("c", "c++")),
+                    ('extern "C"', 'extern "C"', ("c++",)))
+    LEMMA_LINE = re.compile(r"probe\.cp?p?:2:")
+
+    def modes(self):
+        return (("c", "c23"), ("c++", "c++20"))
+
+    def compile(self, exe, lang, std, text, include_dir=None, werror=True):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / ("probe.cpp" if lang == "c++" else "probe.c")
+            src.write_text(text)
+            cmd = [exe, "-x", lang, f"-std={std}", "-Wall", "-Wextra", "-Wpedantic"] + (["-Werror"] if werror else []) + [
+                "-U__CERASTES__", "-I", str(include_dir or REAL_ROOT / "include"), "-c", "-o", "/dev/null", str(src)]
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+
+    @staticmethod
+    def hard_errors(stderr):
+        """The diagnostics that are errors in their own right: a warning that -Werror turned into an error says `[-Werror=...]`
+        (gcc) or `[-Werror,-W...]` (clang), and a compiler that only warns about a prefix would otherwise count as refusing it."""
+        return [line for line in stderr.splitlines() if re.search(r"\berror:", line) and "-Werror" not in line]
+
+    def prefix_results(self, include_dir=None):
+        """(kind, label, family, lang, run) for every prefix, compiler and language."""
+        out = []
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                exe = cxx if lang == "c++" else cc
+                for kind, table in (("fail", self.MUST_FAIL), ("compile", self.MUST_COMPILE)):
+                    for label, spelling, langs in table:
+                        if lang in langs:
+                            run = self.compile(exe, lang, std, self.TEXT.format(prefix=spelling), include_dir, werror=(kind == "compile"))
+                            out.append((kind, label, family, lang, run))
+        return out
+
+    def test_a_harmful_prefix_is_a_native_compile_error_at_the_lemma(self):
+        seen = set()
+        for kind, label, family, lang, run in self.prefix_results():
+            if kind != "fail":
+                continue
+            seen.add(label)
+            with self.subTest(prefix=label, family=family, lang=lang):
+                # no -Werror here: a prefix a compiler only warns about is built, so it counts as refused only by a hard error
+                self.assertNotEqual(run.returncode, 0, f"`{label}` before CERASTES_LEMMA compiled natively")
+                self.assertTrue(self.hard_errors(run.stderr), f"`{label}`: the compiler only warned:\n{run.stderr}")
+                self.assertRegex(run.stderr, self.LEMMA_LINE, "the refusal is not at the lemma's line")
+        self.assertEqual(seen, {label for label, _, _ in self.MUST_FAIL})
+
+    def test_the_controls_compile_with_no_diagnostic(self):
+        seen = set()
+        for kind, label, family, lang, run in self.prefix_results():
+            if kind != "compile":
+                continue
+            seen.add(label)
+            with self.subTest(prefix=label, family=family, lang=lang):
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stderr, "")
+        self.assertEqual(seen, {label for label, _, _ in self.MUST_COMPILE})
+
+    def weakened_header(self, tail):
+        """A copy of <cerastes.h> with `tail` appended before the closing #endif (a redefinition after the fact: a macro's
+        body is read where it is used, so the redefinition governs every later use)."""
+        text = (REAL_ROOT / "include" / "cerastes.h").read_text()
+        end = "#endif // CERASTES_H"
+        self.assertIn(end, text)
+        return text.replace(end, tail + "\n" + end)
+
+    def test_the_prefix_check_sees_a_header_without_the_anchor(self):
+        # the twin of the check above: with the anchor removed (the macro native expansion empty, as it was before Q-s4-3)
+        # a prefix binds to the next declaration and compiles, so the must-fail check would report it
+        anchorless = self.weakened_header("#undef CERASTES_LEMMA_ANCHOR_\n#define CERASTES_LEMMA_ANCHOR_")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "cerastes.h").write_text(anchorless)
+            results = self.prefix_results(d)
+        compiled = {label for kind, label, family, lang, run in results if kind == "fail" and run.returncode == 0}
+        self.assertTrue({"constructor", "gnu::constructor", "deprecated"} <= compiled,
+                        f"without the anchor only {sorted(compiled)} compile: the prefix check would not notice the loss")
+
+    def test_a_warning_is_not_a_refusal(self):
+        # the twin of the no -Werror rule: a diagnostic a compiler prints as a warning, or that -Werror turned into an error,
+        # is not a hard error; only an `error:` of its own is
+        self.assertEqual(self.hard_errors("probe.c:2:1: warning: attribute ignored [-Wattributes]\n"), [])
+        self.assertEqual(self.hard_errors("probe.c:2:1: error: attribute ignored [-Werror=attributes]\n"), [])
+        self.assertEqual(self.hard_errors("probe.c:2:1: error: attribute ignored [-Werror,-Wignored-attributes]\n"), [])
+        self.assertEqual(len(self.hard_errors("probe.c:2:1: error: an attribute list cannot appear here\n")), 1)
+
+    def test_a_prefix_that_only_warns_is_not_refused(self):
+        # run on a real compiler: `[[likely]]`-style misuse that gcc only warns about without -Werror and refuses with it
+        # must compile without -Werror; the check's compile for must-fail prefixes is that one
+        for family, cc, cxx in self.compilers():
+            run = self.compile(cc, "c", "c23", "[[deprecated]] int f(void) { return 0; }\nint g(void) { return f(); }\n", werror=False)
+            with self.subTest(family=family):
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(self.hard_errors(run.stderr), [])
+                self.assertIn("warning", run.stderr)
+                self.assertNotEqual(self.compile(cc, "c", "c23", "[[deprecated]] int f(void) { return 0; }\nint g(void) { return f(); }\n").returncode, 0)
+
+    # ---- the sibling check -------------------------------------------------------------------------------------------
+
+    TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|[A-Za-z_]\w*|\d[\w.]*|\.\.\.|->|::|\S')
+    # a macro whose two readings are known to put different tokens outside `[[...]]`, with the reason (kept exact: the
+    # check below fails if one of them stops differing, so the list cannot go stale)
+    KNOWN_DIFFERENCES = {
+        "cerastes_unfolding": "decision 0069 item 9: with the front end `(cerastes_unfolding_(P), (e))`, a call the front end "
+                              "reads and never runs; with another compiler `(e)`, so that a getter's body runs as the plain read",
+    }
+    # defined by -D in one reading only (the front end defines it from `__has_c_attribute`), so out of the comparison
+    READING_ONLY = {"CERASTES_ATTRIBUTES_"}
+
+    def macro_names(self, exe, lang, std, include_dir, cerastes_reading):
+        """name -> parameter text of every cerastes macro the header defines in one reading (`None`: object-like)."""
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "probe.c"
+            src.write_text("#include <cerastes.h>\n")
+            run = subprocess.run([exe, "-x", lang, f"-std={std}", "-dM", "-E"] + self.reading_flags(cerastes_reading) +
+                                 ["-I", str(include_dir), str(src)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        names = {}
+        for line in run.stdout.splitlines():
+            m = re.match(r"#define ((?:CERASTES|cerastes)_\w*)(?:\(([^)]*)\))?(?: |$)", line)
+            if m and m.group(1) not in self.READING_ONLY:
+                names[m.group(1)] = m.group(2)
+        return names
+
+    @staticmethod
+    def reading_flags(cerastes_reading):
+        return ["-D__CERASTES__", "-DCERASTES_ATTRIBUTES_=1"] if cerastes_reading else ["-U__CERASTES__"]
+
+    @staticmethod
+    def invocation(name, params):
+        if params is None:
+            return name
+        args = []
+        for i, p in enumerate((q.strip() for q in params.split(",")), 1):
+            args.extend([f"va{i}a", f"va{i}b"] if p == "..." else [f"arg{i}"])
+        return f"{name}({', '.join(args)})"
+
+    def expansions(self, exe, lang, std, include_dir, cerastes_reading, names):
+        """name -> the tokens of its expansion with the arguments of `invocation` (preprocessor output only)."""
+        lines = ["#include <cerastes.h>"]
+        for name, params in sorted(names.items()):
+            lines.append(f"probe_begin_{name} {self.invocation(name, params)} probe_end")
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "probe.c"
+            src.write_text("\n".join(lines) + "\n")
+            run = subprocess.run([exe, "-x", lang, f"-std={std}", "-E", "-P"] + self.reading_flags(cerastes_reading) +
+                                 ["-I", str(include_dir), str(src)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        out = {}
+        for m in re.finditer(r"probe_begin_(\w+)(.*?)\bprobe_end\b", run.stdout, re.DOTALL):
+            out[m.group(1)] = self.TOKEN.findall(m.group(2))
+        self.assertEqual(set(out), set(names), "a macro's expansion was not found in the preprocessor output")
+        return out
+
+    @staticmethod
+    def outside_attributes(tokens):
+        """The tokens outside every `[[...]]`; an attribute-declaration `[[...]];` (the group stands first in its declaration)
+        is dropped with its `;`, which another compiler's reading does not have."""
+        out = []
+        i = 0
+        while i < len(tokens):
+            if tokens[i] == "[" and i + 1 < len(tokens) and tokens[i + 1] == "[":
+                depth = 0
+                while i < len(tokens):
+                    depth += tokens[i] == "["
+                    depth -= tokens[i] == "]"
+                    i += 1
+                    if depth == 0:
+                        break
+                if i < len(tokens) and tokens[i] == ";" and (not out or out[-1] in (";", "}")):
+                    i += 1
+                continue
+            out.append(tokens[i])
+            i += 1
+        return out
+
+    def differences(self, include_dir):
+        """macro -> (native tokens, cerastes-reading tokens outside `[[...]]`) for every macro whose two readings differ,
+        over every ordinary compiler and language of the harness; a macro defined in one reading only is reported too."""
+        diff = {}
+        for family, cc, cxx in self.compilers():
+            for lang, std in self.modes():
+                exe = cxx if lang == "c++" else cc
+                native = self.macro_names(exe, lang, std, include_dir, False)
+                ours = self.macro_names(exe, lang, std, include_dir, True)
+                for name in set(native) ^ set(ours):
+                    diff[name] = ("defined in one reading only", "")
+                names = {n: native[n] for n in native if n in ours}
+                a = self.expansions(exe, lang, std, include_dir, False, names)
+                b = self.expansions(exe, lang, std, include_dir, True, names)
+                for name in names:
+                    left, right = self.outside_attributes(a[name]), self.outside_attributes(b[name])
+                    if left != right:
+                        diff[name] = (" ".join(left), " ".join(right))
+        return diff
+
+    def test_both_readings_of_every_macro_put_the_same_tokens_outside_attributes(self):
+        diff = self.differences(REAL_ROOT / "include")
+        for name, (left, right) in sorted(diff.items()):
+            if name in self.KNOWN_DIFFERENCES:
+                continue
+            self.fail(f"{name} expands differently outside `[[...]]`: native `{left}`, cerastes `{right}`")
+        self.assertEqual(sorted(set(self.KNOWN_DIFFERENCES) - set(diff)), [],
+                         "a known difference no longer differs: remove it from KNOWN_DIFFERENCES")
+
+    def test_the_sibling_check_covers_the_surface(self):
+        # the comparison is over the macros the header defines, not a fixed list: at least these are in it, in both readings
+        for family, cc, cxx in self.compilers():
+            native = self.macro_names(cc, "c", "c23", REAL_ROOT / "include", False)
+            ours = self.macro_names(cc, "c", "c23", REAL_ROOT / "include", True)
+            for name in ("CERASTES_LEMMA", "CERASTES_GHOST", "CERASTES_REQUIRES", "CERASTES_PREDICATE", "cerastes_seq_len",
+                         "cerastes_seq", "cerastes_unfolding", "cerastes_old", "CERASTES_LEMMA_ANCHOR_"):
+                with self.subTest(macro=name, family=family):
+                    self.assertIn(name, native)
+                    self.assertIn(name, ours)
+
+    def test_the_sibling_check_sees_a_native_only_token(self):
+        # the twin: a macro that is `static` in the native reading only differs outside `[[...]]`; so does a macro whose
+        # native reading drops a token the cerastes reading keeps, and one defined in a single reading
+        tail = ("#undef CERASTES_PURE\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_PURE [[cerastes::pure]] inline\n#else\n"
+                "#  define CERASTES_PURE static inline\n#endif\n"
+                "#undef CERASTES_FOLD\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_FOLD(...) [[cerastes::fold(__VA_ARGS__)]]\n#endif\n"
+                "#undef CERASTES_INVARIANT\n#ifdef CERASTES_ATTRIBUTES_\n#  define CERASTES_INVARIANT(...) x [[cerastes::invariant(__VA_ARGS__)]];\n"
+                "#else\n#  define CERASTES_INVARIANT(...) x\n#endif\n")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "cerastes.h").write_text(self.weakened_header(tail))
+            diff = self.differences(d)
+        self.assertIn("CERASTES_PURE", diff)
+        self.assertEqual(diff["CERASTES_PURE"], ("static inline", "inline"))
+        self.assertIn("CERASTES_FOLD", diff)
+        # an attribute-declaration's `;` is dropped only where its group stands first in a declaration, not after `x`
+        self.assertEqual(diff["CERASTES_INVARIANT"], ("x", "x ;"))
+
+    def test_the_sibling_check_ignores_what_is_inside_attributes(self):
+        # the other side: a macro whose readings differ only inside `[[...]]` is not reported (REQUIRES, GHOST), and the
+        # attribute-declaration's own `;` of CERASTES_LEMMA is dropped with its group
+        self.assertEqual(self.outside_attributes(self.TOKEN.findall("[[a::b(x[0])]] int [[c]] y ;")), ["int", "y", ";"])
+        self.assertEqual(self.outside_attributes(self.TOKEN.findall("static_assert(1, \"m\"); [[a::g(f)]];")),
+                         self.TOKEN.findall("static_assert(1, \"m\");"))
+        # a `;` after a group that does not stand first in a declaration stays
+        self.assertEqual(self.outside_attributes(self.TOKEN.findall("int x [[c]] ;")), ["int", "x", ";"])
+
+
 if __name__ == "__main__":
     unittest.main()

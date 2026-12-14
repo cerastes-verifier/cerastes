@@ -17,9 +17,11 @@ namespace cerastes {
 void check_annotations();
 
 // Decision 0074 item 18, the second half of the sweep of ghost code (the first half runs in check_annotations): called by the encoder when it has read every function
-// body, with the spec-only variables and marked statements it read (or refused with a report of its own).  Every spec-only variable and marked statement that stands where
-// the reader reads it and is not in the sets is refused (`ghost`).  `encoded` false: no encoder ran (the run does not verify): nothing was read.
+// body, with the spec-only variables, marked statements and spec-only routines (lemmas) it read (or refused with a report of its own).  Every spec-only variable, marked
+// statement and lemma that stands where the reader reads it and is not in the sets is refused (`ghost`).  `encoded` false: no encoder ran (the run does not verify): nothing
+// was read.
 void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
-                             const std::set<a_statement_ptr>& read_statements, bool encoded);
+                             const std::set<a_statement_ptr>& read_statements,
+                             const std::set<a_routine_ptr>& read_routines, bool encoded);
 
 } // namespace cerastes

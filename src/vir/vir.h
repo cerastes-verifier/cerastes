@@ -786,7 +786,12 @@ struct Stmt
         // always with its initializer, in scope to the end of the Block it is a direct statement of; GhostAssign assigns it.  Both write `var` and nothing else; in a loop a GhostAssign is a write of the
         // loop, like an Assign's (scan_assigned).  Both stand only as a direct statement of a Block (check_program).
         GhostDecl,
-        GhostAssign
+        GhostAssign,
+        // ---- a lemma call (record 0074 items 16 and 18; appended, M4.5f3 Part L) ----
+        // `expr` is an `Expr::Kind::Call` (type void) of a lemma (`Function::lemma`); each argument is an annotation expression of exactly the parameter's type (a pointer argument a `Null` or an unmarked pointer
+        // `Local`).  It stands only as a direct statement of a Block in a verified function (an ordinary function's body or a lemma's).  Lowered as the method call of an ordinary call, with the callee's
+        // `requires` as rows at the statement's line.  `var` is null.
+        GhostCall
     };
     Kind kind {Kind::Block};
     SrcLoc loc;
@@ -1119,6 +1124,10 @@ struct Function
     // no `ensures_`, `decreases_`, `body`, `pure_body` or `trusted_reason`.  Neither verified, trusted nor `pure`: a third kind of function (every site that tells
     // the first two apart has a branch for it).  Instances of it are `Expr::Kind::Instance`.
     bool predicate {false};
+    // Record 0074 items 16 and 18 (M4.5f3 Part L): a LEMMA, a spec-only function: void, parameters of integer, pointer and sequence types, a contract as an ordinary function's, a statement `body` that is all
+    // ghost (Block, If, Decl with an initializer, Check, Fold, Unfold, Return without a value, GhostCall), verified like a function's (so `verified()` holds) and called only by `GhostCall`.  Neither
+    // `pure`, a predicate, trusted, `noreturn` nor `deallocates`.
+    bool lemma {false};
     // Record 0071 item 2 (M4.5f4): the LIST predicate cerastes writes itself for a list node (a structure whose one owning member points to itself): nullable, its nested instance over that member
     // (itself).  Meaningful only when `predicate`.  Its Viper name is `PL_<name>__<id>` (`name` the structure's tag); no message ever prints its `c_name`.  Every consumer that has no rule for it yet
     // refuses it loudly (step A1); the reader builds it before any routine (so no id of an existing program moves).
@@ -1876,6 +1885,8 @@ public:
     // A ghost local's declaration and assignment (record 0074 items 13 (b) and 15; Stmt::Kind::GhostDecl, GhostAssign): `v` is a Var from Function::new_ghost_local, the expression an annotation expression of its type.
     const Stmt* ghost_decl(const Var* v, const Expr* init, SrcLoc loc);
     const Stmt* ghost_assign(const Var* v, const Expr* value, SrcLoc loc);
+    // A lemma call (record 0074 items 16 and 18; Stmt::Kind::GhostCall): `call` is `call(lemma, args, loc)`, the statement's `expr`.
+    const Stmt* ghost_call(const Expr* call, SrcLoc loc);
     // `*addr op= rhs`, `++*addr` and `(*addr)--` as Stores, with the computation and the conversions of compound_assign (below): the
     // stored value is `(T)((C)(*addr) op (C)rhs)` where `*addr` is a Deref sharing the `addr` node.  The pointee must be an Int (anything
     // else is built ill-typed and rejected by check_program).

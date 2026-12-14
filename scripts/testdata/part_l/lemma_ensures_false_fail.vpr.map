@@ -1,0 +1,6 @@
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+48	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `lem`
+49	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `lem`
+49	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `lem`
+54	assert.failed	postcondition	t.c	11	3	the postcondition of `lem` may not hold	t.c:9:this is the postcondition
+60	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem (well-formedness)`

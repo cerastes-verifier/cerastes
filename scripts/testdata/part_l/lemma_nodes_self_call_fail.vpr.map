@@ -1,0 +1,89 @@
+85	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values`
+86	postcondition.violated	postcondition	t.c	42	3	the sequence `node_values` returns may hold a value outside the range of `int`
+86	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values`
+87	termination.failed	termination	t.c	42	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+90	termination.failed	termination	t.c	29	3	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	t.c:25:this is the measure
+95	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values`
+96	postcondition.violated	postcondition	t.c	55	3	the sequence `stack_values` returns may hold a value outside the range of `int`
+96	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values`
+104	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `main`
+104	postcondition.violated	internal	t.c	57	3	internal check: Silicon's own check of the postcondition of `main`
+109	assert.failed	missing-return	t.c	61	3	control may reach the end of `main` without returning a value
+111	assert.failed	leak	t.c	61	3	`main` may return while it still owns an allocation that its `ensures` does not hand back
+112	assert.failed	leak	t.c	61	3	`main` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+113	assert.failed	leak	t.c	61	3	`main` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+118	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `lem`
+119	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `lem`
+120	not.wellformed	internal	t.c	76	3	internal check: well-formedness of the contract of `lem`
+120	postcondition.violated	internal	t.c	76	3	internal check: Silicon's own check of the postcondition of `lem`
+121	termination.failed	termination	t.c	80	3	the measure of `lem` may not decrease at a recursive call, or may not be bounded below by zero
+127	assert.failed	permission	t.c	97	3	unfolds `nodes(n)`, which this function does not hold
+128	unfold.failed	internal	t.c	97	3	internal check: Viper's own unfold of `nodes(n)`
+129	assert.failed	lifetime	t.c	98	3	uses `n` after the object it points to may have ended
+131	assert.failed	null-dereference	t.c	87	3	dereferences `n`, which may be null
+132	assert.failed	permission	t.c	87	3	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+133	assert.failed	uninitialized	t.c	87	3	`n->next` may be read here before it is given a value
+135	assert.failed	lifetime	t.c	87	3	uses `n->next` after the object it points to may have ended
+137	assert.failed	internal	t.c	91	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+138	assert.failed	permission	t.c	91	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+139	assert.failed	permission	t.c	91	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+140	assert.failed	internal	t.c	91	3	the liveness cell of a block is at slot -2
+141	assert.failed	internal	t.c	91	3	the lengths of a block
+142	assert.failed	permission	t.c	91	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+143	assert.failed	uninitialized	t.c	91	3	folds `nodes(n)`, which needs `n->x` to have a value; it may not have one here
+144	assert.failed	internal	t.c	91	3	the range of the value under its flag
+145	assert.failed	permission	t.c	91	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+146	assert.failed	uninitialized	t.c	91	3	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+147	assert.failed	internal	t.c	91	3	the range of the value under its flag
+148	assert.failed	permission	t.c	91	3	folds `nodes(n)` without holding `nodes(n->next)`
+149	assert.failed	permission	t.c	91	3	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+150	fold.failed	internal	t.c	91	3	internal check: Viper's own fold of `nodes(n)`
+151	assert.failed	permission	t.c	83	3	passes `n`, which may point outside the structures this function holds
+152	assert.failed	permission	t.c	83	3	calls `lem`, which needs `nodes(n)`, which this function does not hold
+153	assert.failed	permission	t.c	83	3	calls `lem`, which needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation
+154	assert.failed	lifetime	t.c	82	3	uses `n` after the object it points to may have ended
+155	call.precondition	internal	t.c	83	3	internal check: Silicon's own check of the precondition of `lem`
+155	termination.failed	termination	t.c	83	3	the recursion through this call to `lem` may not terminate: its measure may not decrease, or may not be bounded below by zero	t.c:80:this is the measure of `lem`
+156	assert.failed	permission	t.c	94	3	unfolds `nodes(n)`, which this function does not hold
+157	unfold.failed	internal	t.c	94	3	internal check: Viper's own unfold of `nodes(n)`
+159	assert.failed	internal	t.c	105	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+160	assert.failed	permission	t.c	105	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+161	assert.failed	permission	t.c	105	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+162	assert.failed	internal	t.c	105	3	the liveness cell of a block is at slot -2
+163	assert.failed	internal	t.c	105	3	the lengths of a block
+164	assert.failed	permission	t.c	105	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+165	assert.failed	uninitialized	t.c	105	3	folds `nodes(n)`, which needs `n->x` to have a value; it may not have one here
+166	assert.failed	internal	t.c	105	3	the range of the value under its flag
+167	assert.failed	permission	t.c	105	3	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+168	assert.failed	uninitialized	t.c	105	3	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+169	assert.failed	internal	t.c	105	3	the range of the value under its flag
+170	assert.failed	permission	t.c	105	3	folds `nodes(n)` without holding `nodes(n->next)`
+171	assert.failed	permission	t.c	105	3	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+172	fold.failed	internal	t.c	105	3	internal check: Viper's own fold of `nodes(n)`
+173	assert.failed	permission	t.c	107	3	promises `nodes(a pointer)` on return, but this function does not hold it	t.c:76:this is the postcondition
+174	assert.failed	permission	t.c	107	3	promises `nodes(a pointer)` on return, but this function does not hold the whole liveness cell of its allocation	t.c:76:this is the postcondition
+175	assert.failed	permission	t.c	107	3	the `ensures` of `lem` calls `node_values(n)` without holding `nodes(a pointer)`	t.c:76:this is the postcondition
+176	assert.failed	postcondition	t.c	107	3	the postcondition of `lem` may not hold	t.c:76:this is the postcondition
+178	assert.failed	leak	t.c	107	3	`lem` may return while it still owns an allocation that its `ensures` does not hand back
+179	assert.failed	leak	t.c	107	3	`lem` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+180	assert.failed	leak	t.c	107	3	`lem` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+181	assert.failed	leak	t.c	107	3	`lem` may return while it still holds a `stack`, which owns an allocation that its `ensures` does not hand back
+191	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+192	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+193	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+194	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+195	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+196	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `node_values (well-formedness)`
+199	assert.failed	null-dereference	t.c	32	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+200	assert.failed	null-dereference	t.c	29	3	reads a member under `nodes(a pointer)`, which holds no object when the pointer is null
+210	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+211	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+212	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+213	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+214	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `stack_values (well-formedness)`
+228	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `lem (well-formedness)`
+229	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `lem (well-formedness)`
+230	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `lem (well-formedness)`
+233	assert.failed	permission	t.c	70	3	the contract of `lem` calls `node_values(n)` without holding `nodes(a pointer)`
+234	assert.failed	permission	t.c	72	3	the contract of `lem` calls `node_values(n)` without holding `nodes(a pointer)`
+235	assert.failed	permission	t.c	78	3	the contract of `lem` calls `node_values(n)` without holding `nodes(a pointer)`

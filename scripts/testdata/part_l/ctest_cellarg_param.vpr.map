@@ -1,0 +1,32 @@
+30	not.wellformed	internal	c1.c	2	1	internal check: well-formedness of the contract of `lem`
+31	not.wellformed	internal	c1.c	2	52	internal check: well-formedness of the contract of `lem`
+32	not.wellformed	internal	c1.c	2	77	internal check: well-formedness of the contract of `lem`
+32	postcondition.violated	internal	c1.c	2	77	internal check: Silicon's own check of the postcondition of `lem`
+37	assert.failed	postcondition	c1.c	2	85	the postcondition of `lem` may not hold	c1.c:2:this is the postcondition
+39	assert.failed	postcondition	c1.c	2	85	the postcondition of `lem` may not hold	c1.c:2:this is the postcondition
+45	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	c1.c	4	5	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f`
+48	postcondition.violated	internal	c1.c	3	5	internal check: Silicon's own check of the postcondition of `f`
+49	not.wellformed	internal	c1.c	5	5	internal check: well-formedness of the contract of `f`
+49	postcondition.violated	internal	c1.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+54	assert.failed	null-dereference	c1.c	7	24	dereferences `p`, which may be null
+55	assert.failed	permission	c1.c	7	24	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+56	assert.failed	uninitialized	c1.c	7	24	`*p` may be read here before it is given a value
+57	assert.failed	precondition	c1.c	7	5	the precondition of `lem` may not hold	c1.c:2:this is the requirement of `lem`
+58	call.precondition	internal	c1.c	7	5	internal check: Silicon's own check of the precondition of `lem`
+60	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+61	assert.failed	internal	c1.c	8	5	internal check: WF of a pointer parameter
+62	assert.failed	internal	c1.c	8	5	internal check: a pointer parameter points into its block
+63	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+64	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+65	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+66	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+67	assert.failed	permission	c1.c	8	5	returns without owning `*p`, which its contract promises	c1.c:5:this is the postcondition
+69	assert.failed	missing-return	c1.c	9	1	control may reach the end of `f` without returning a value
+75	not.wellformed	internal	c1.c	2	1	internal check: well-formedness of the contract of `lem (well-formedness)`
+83	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f (well-formedness)`
+84	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f (well-formedness)`
+85	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f (well-formedness)`
+86	not.wellformed	internal	c1.c	3	5	internal check: well-formedness of the contract of `f (well-formedness)`

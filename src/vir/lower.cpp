@@ -3381,6 +3381,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -18292,6 +18293,12 @@ private:
     LV call(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         const Function& callee {*e.callee};
+        if (callee.lemma && !lemma_call_ok_)
+        {
+            // record 0074 items 16 and 18: a lemma is called by a ghost statement alone (check_program refuses every other call of one)
+            internal_error(e.loc, "a call of the lemma `" + callee.c_name +
+                                      "` outside a ghost statement reached lowering (record 0074 item 18)");
+        }
         if (guard != nullptr)
         {
             internal_error(e.loc, "a call in a conditionally evaluated operand reached lowering");
@@ -18366,6 +18373,26 @@ private:
             if (e.args[k]->type.is_struct() && !is_aggregate_value(*e.args[k]))
             {
                 struct_ptr_uses(*e.args[k], args[k], nullptr, {}, full, false);
+            }
+        }
+        // Record 0074 item 4 (Part L): a sequence argument holds only values of its element type (the callee's method `requires` it): one `precondition` row per sequence argument, before the callee's own
+        // clauses, as an application of a `pure` function draws it, so that Silicon's own check of the call's precondition never fires first
+        for (size_t k {0U}; k < e.args.size() && k < callee.params.size(); ++k)
+        {
+            const Type& pt {callee.params[k].type};
+            if (!pt.is_seq())
+            {
+                continue;
+            }
+            if (const E in {sq_in_range(args[k].e, pt, e.loc)})
+            {
+                low::Meta rm {meta("precondition", e.loc,
+                                   "the sequence passed to `" + callee.c_name + "` as `" + callee.params[k].name +
+                                       "` may hold a value outside the range of `" + pt.element->str() + "`")};
+                rm.has_note = true;
+                rm.note_loc = callee.params[k].loc.known() ? callee.params[k].loc : callee.loc;
+                rm.note_text = "this is the parameter of `" + callee.c_name + "`";
+                obl(full, nullptr, {}, in, args[k].dep, std::move(rm), &pre.ex);
             }
         }
         // Record 0061 item 7: the pointers a callee's quantifier subscripts are bound to locals (the quantifier's trigger terms are over a variable): the local of
@@ -20632,7 +20659,33 @@ private:
             case Stmt::Kind::GhostAssign:
                 ghost_stmt(s, out);
                 break;
+            // record 0074 items 16 and 18 (Part L): a lemma call
+            case Stmt::Kind::GhostCall:
+                ghost_call(s, out);
+                break;
         }
+    }
+
+    // A lemma call (record 0074 items 16 and 18): the ordinary call (rows, then the method call), its arguments annotation expressions.  Positive identification: anything else is an internal error and writes nothing
+    void ghost_call(const Stmt& s, std::vector<low::LStmt>& out)
+    {
+        if (s.expr == nullptr || s.expr->kind != Expr::Kind::Call || s.expr->callee == nullptr ||
+            !s.expr->callee->lemma || s.expr->callee->body == nullptr || !s.expr->type.is_void() || fn_.f == nullptr ||
+            !fn_.f->verified() || s.expr->args.size() != s.expr->callee->params.size())
+        {
+            internal_error(s.loc, "a lemma call that check_program refuses reached lowering (record 0074 item 18)");
+            return;
+        }
+        const bool saved_annot {annot_};
+        const bool saved_ghost {ghost_stmt_};
+        const bool saved_ok {lemma_call_ok_};
+        annot_ = true;
+        ghost_stmt_ = true;
+        lemma_call_ok_ = true;
+        full_expr(*s.expr, out, false);
+        annot_ = saved_annot;
+        ghost_stmt_ = saved_ghost;
+        lemma_call_ok_ = saved_ok;
     }
 
     // A ghost local's declaration or assignment (record 0074 items 15 and 18): the rows of the annotation expression (at its nodes' positions, as a `check`'s), then ONE assignment to the Viper local, which
@@ -20741,6 +20794,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -20811,6 +20865,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -20873,6 +20928,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -23279,6 +23335,7 @@ private:
             case Stmt::Kind::Check:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall:       // record 0074 item 16 (Part L)
                 return expr_touches(s->expr); // ExprStmt, Return, Check
         }
         // Never reached: the switch above lists every Stmt::Kind; a kind it lacks is taken to touch memory.
@@ -23334,6 +23391,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -24100,6 +24158,7 @@ private:
             case Stmt::Kind::Check:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 writes_in_expr(s->expr, w);
                 break; // ExprStmt, Return, Check
         }
@@ -31413,6 +31472,7 @@ private:
             case Stmt::Kind::Unfold:
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall: // record 0074 item 16 (Part L)
                 break;
         }
     }
@@ -31884,6 +31944,15 @@ private:
             pure_function(f);
             return;
         }
+        if (f.lemma && (f.body == nullptr || !f.trusted_reason.empty() || !f.ret.is_void() || f.noreturn ||
+                        f.deallocates || f.predicate))
+        {
+            // record 0074 item 18 (Part L): a lemma has a body and returns nothing, and no lemma's method prints `decreases _` (a bodiless method does); check_program refuses each, this is the second net
+            internal_error(
+                f.loc,
+                "a lemma that is bodiless, trusted, returns a value or is not a verified method reached lowering (record 0074 item 18)");
+            return;
+        }
         fn_ = Fn {};
         list_exm_.clear();
         fn_.f = &f;
@@ -31908,7 +31977,8 @@ private:
 
         low::LMethod m;
         m.name = fn_.method;
-        m.comment = "C/C++ function `" + f.c_name + "`";
+        // a lemma's method is marked "C/C++ lemma" (the lint identifies it from this line; its `__wf` method keeps its own comment)
+        m.comment = std::string {f.lemma ? "C/C++ lemma `" : "C/C++ function `"} + f.c_name + "`";
         const FnAtoms& fa {atoms_of(f)};
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -31949,10 +32019,19 @@ private:
             { // a by-value struct: the range of each integer leaf (decision 0044 item 3)
                 if (lv.type.is_seq())
                 {
-                    // record 0074 item 1: only a `pure` function takes a sequence (check_program), and a lemma's parameter is Part E's: no method of A3 has one
-                    internal_error(
-                        f.loc,
-                        "a method with a sequence parameter reached lowering (record 0074 item 1: lemmas are Part E)");
+                    if (!f.lemma)
+                    {
+                        // record 0074 items 1 and 16: only a `pure` function and a lemma take a sequence (check_program); a pure function is no method, so a method that is no lemma never has one (the text is the older case's)
+                        internal_error(
+                            f.loc,
+                            "a method with a sequence parameter reached lowering (record 0074 item 1: lemmas are Part E)");
+                        continue;
+                    }
+                    // a lemma's sequence parameter: its implied `requires`, the element range (record 0074 item 4), as `__wf` assumes it
+                    if (const E in {sq_in_range(lv.var, lv.type, f.loc)})
+                    {
+                        m.requires_.push_back(clause_checks(in, f.loc, false, f.c_name));
+                    }
                     continue;
                 }
                 if (!lv.type.is_int())
@@ -32257,7 +32336,16 @@ private:
         label_depths(*f.body, fn_.scopes.size());
         // the pointer parameters the body assigns: their formal's place is not automatic in a loop (decision 0038 item 3)
         fn_.assigned_params = assigned_params(f);
-        stmt(*f.body, m.body);
+        {
+            // record 0074 item 16: every expression of a lemma's body is an annotation expression, lowered as a `check`'s (rows at its nodes' positions, a getter's held row says "this ghost statement")
+            const bool saved_annot {annot_};
+            const bool saved_ghost {ghost_stmt_};
+            annot_ = f.lemma;
+            ghost_stmt_ = f.lemma;
+            stmt(*f.body, m.body);
+            annot_ = saved_annot;
+            ghost_stmt_ = saved_ghost;
+        }
         // The end of the body: a non-void function must not reach it; a void one returns.
         if (f.noreturn)
         {
@@ -32306,6 +32394,13 @@ private:
         for (const low::LVar& t : fn_.temps)
         {
             m.locals.push_back(t);
+        }
+        if (f.lemma && m.decreases_assumed)
+        {
+            internal_error(
+                f.loc,
+                "a lemma whose method would print `decreases _` reached the end of lowering (record 0074 item 18)");
+            return;
         }
         out_.methods.push_back(std::move(m));
     }
@@ -35139,6 +35234,8 @@ private:
     // `pointer-comparison` row; `annotation()` reads this bit (with `cmode_`) and `binary` gives the ordering that meaning.
     bool annot_ {false};
     bool ghost_stmt_ {false}; // lowering a ghost statement's expression (record 0074 item 15): `apply_who` says so
+    bool lemma_call_ok_ {
+        false}; // lowering the call of a `GhostCall` (record 0074 item 18): the one place `call()` accepts a lemma callee
     // Record 0065 item 7 (question 528): the pointer-difference node that binary() found as the direct operand of an eligible comparison in an annotation; ptr_diff reads it first thing
     const Expr* diff_direct_ {nullptr};
     const Function* cf_ {nullptr};

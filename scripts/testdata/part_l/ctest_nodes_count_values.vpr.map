@@ -1,0 +1,111 @@
+78	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+79	postcondition.violated	postcondition	tests/memory/lemma_nodes_count_values.c	22	3	`nodes_count` may return a value that its postcondition does not allow	tests/memory/lemma_nodes_count_values.c:19:this is the postcondition
+79	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count`
+80	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	22	3	the measure of `nodes_count` may not decrease at a recursive call, or may not be bounded below by zero
+83	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	22	70	the measure of `nodes_count` may not decrease at this call, or may not be bounded below by zero	tests/memory/lemma_nodes_count_values.c:20:this is the measure
+88	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values`
+89	postcondition.violated	postcondition	tests/memory/lemma_nodes_count_values.c	29	3	the sequence `node_values` returns may hold a value outside the range of `int`
+89	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values`
+90	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	29	3	the measure of `node_values` may not decrease at a recursive call, or may not be bounded below by zero
+93	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	29	140	the measure of `node_values` may not decrease at this call, or may not be bounded below by zero	tests/memory/lemma_nodes_count_values.c:27:this is the measure
+98	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length`
+99	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	38	28	internal check: well-formedness of the contract of `nodes_count_is_length`
+100	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	39	110	internal check: well-formedness of the contract of `nodes_count_is_length`
+100	postcondition.violated	internal	tests/memory/lemma_nodes_count_values.c	39	110	internal check: Silicon's own check of the postcondition of `nodes_count_is_length`
+101	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	37	1	the measure of `nodes_count_is_length` may not decrease at a recursive call, or may not be bounded below by zero
+107	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	42	24	unfolds `nodes(n)`, which this function does not hold
+108	unfold.failed	internal	tests/memory/lemma_nodes_count_values.c	42	24	internal check: Viper's own unfold of `nodes(n)`
+109	assert.failed	lifetime	tests/memory/lemma_nodes_count_values.c	43	7	uses `n` after the object it points to may have ended
+111	assert.failed	null-dereference	tests/memory/lemma_nodes_count_values.c	44	26	dereferences `n`, which may be null
+112	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	44	26	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+113	assert.failed	uninitialized	tests/memory/lemma_nodes_count_values.c	44	26	`n->next` may be read here before it is given a value
+115	assert.failed	lifetime	tests/memory/lemma_nodes_count_values.c	44	26	uses `n->next` after the object it points to may have ended
+117	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	45	5	passes `next`, which may point outside the structures this function holds
+118	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	45	5	calls `nodes_count_is_length`, which needs `nodes(next)`, which this function does not hold
+119	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	45	5	calls `nodes_count_is_length`, which needs `nodes(next)`, but this function does not hold the whole liveness cell of its allocation
+120	assert.failed	lifetime	tests/memory/lemma_nodes_count_values.c	45	27	uses `next` after the object it points to may have ended
+121	call.precondition	internal	tests/memory/lemma_nodes_count_values.c	45	5	internal check: Silicon's own check of the precondition of `nodes_count_is_length`
+121	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	45	5	the recursion through this call to `nodes_count_is_length` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/lemma_nodes_count_values.c:37:this is the measure of `nodes_count_is_length`
+123	assert.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+124	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+125	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+126	assert.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	the liveness cell of a block is at slot -2
+127	assert.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	the lengths of a block
+128	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+129	assert.failed	uninitialized	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs `n->next` to have a value; it may not have one here
+130	assert.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	the range of the value under its flag
+131	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs to own the whole allocation `n` points to, without owning it
+132	assert.failed	uninitialized	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs `n->value` to have a value; it may not have one here
+133	assert.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	the range of the value under its flag
+134	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)` without holding `nodes(n->next)`
+135	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)`, which needs `nodes(n->next)`, but this function does not hold the whole liveness cell of its allocation
+136	assert.failed	fold	tests/memory/lemma_nodes_count_values.c	47	22	folds `nodes(n)` while `nodes_count(n->next) < 2147483647` may not hold	tests/memory/lemma_nodes_count_values.c:34:this is a value clause of `nodes`
+137	fold.failed	internal	tests/memory/lemma_nodes_count_values.c	47	22	internal check: Viper's own fold of `nodes(n)`
+138	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	promises `nodes(n)` on return, but this function does not hold it	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+139	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+140	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+141	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+142	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+143	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+144	assert.failed	postcondition	tests/memory/lemma_nodes_count_values.c	48	1	the postcondition of `nodes_count_is_length` may not hold	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+146	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	promises `nodes(n)` on return, but this function does not hold it	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+147	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+148	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+149	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+150	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+151	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	48	1	the `ensures` of `nodes_count_is_length` calls `node_values(n)` without holding `nodes(n)`	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+152	assert.failed	postcondition	tests/memory/lemma_nodes_count_values.c	48	1	the postcondition of `nodes_count_is_length` may not hold	tests/memory/lemma_nodes_count_values.c:39:this is the postcondition
+154	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	48	1	`nodes_count_is_length` may return while it still owns an allocation that its `ensures` does not hand back
+155	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	48	1	`nodes_count_is_length` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+156	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	48	1	`nodes_count_is_length` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+161	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	50	6	internal check: well-formedness of the contract of `use_count`
+162	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	51	5	internal check: well-formedness of the contract of `use_count`
+163	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	52	5	internal check: well-formedness of the contract of `use_count`
+163	postcondition.violated	internal	tests/memory/lemma_nodes_count_values.c	52	5	internal check: Silicon's own check of the postcondition of `use_count`
+168	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	54	3	passes `n`, which may point outside the structures this function holds
+169	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	54	3	calls `nodes_count_is_length`, which needs `nodes(n)`, which this function does not hold
+170	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	54	3	calls `nodes_count_is_length`, which needs `nodes(n)`, but this function does not hold the whole liveness cell of its allocation
+171	assert.failed	lifetime	tests/memory/lemma_nodes_count_values.c	54	40	uses `n` after the object it points to may have ended
+172	call.precondition	internal	tests/memory/lemma_nodes_count_values.c	54	3	internal check: Silicon's own check of the precondition of `nodes_count_is_length`
+172	termination.failed	termination	tests/memory/lemma_nodes_count_values.c	54	3	the recursion through this call to `nodes_count_is_length` may not terminate: its measure may not decrease, or may not be bounded below by zero	tests/memory/lemma_nodes_count_values.c:37:this is the measure of `nodes_count_is_length`
+173	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	55	34	this `check` calls `nodes_count(n)` without holding `nodes(n)`
+174	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	55	52	this `check` calls `nodes_count(n)` without holding `nodes(n)`
+175	assert.failed	conversion	tests/memory/lemma_nodes_count_values.c	55	41	the value may not fit in `unsigned long` (a conversion must be exact)
+176	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	55	87	this `check` calls `node_values(n)` without holding `nodes(n)`
+177	assert.failed	check	tests/memory/lemma_nodes_count_values.c	55	92	this `check` may not hold
+178	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	56	1	promises `nodes(n)` on return, but this function does not hold it	tests/memory/lemma_nodes_count_values.c:52:this is the postcondition
+179	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	56	1	promises `nodes(n)` on return, but this function does not hold the whole liveness cell of its allocation	tests/memory/lemma_nodes_count_values.c:52:this is the postcondition
+181	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	56	1	`use_count` may return while it still owns an allocation that its `ensures` does not hand back
+182	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	56	1	`use_count` may return while it still holds a second `nodes` over the same pointer, which its `ensures` hands back once (an instance of a null pointer too: unfold it)
+183	assert.failed	leak	tests/memory/lemma_nodes_count_values.c	56	1	`use_count` may return while it still holds a `nodes` that its `ensures` does not hand back (an instance of a null pointer too: unfold it)
+193	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+194	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+195	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+196	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+197	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+198	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	17	19	internal check: well-formedness of the contract of `nodes_count (well-formedness)`
+201	assert.failed	null-dereference	tests/memory/lemma_nodes_count_values.c	22	70	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+202	assert.failed	overflow	tests/memory/lemma_nodes_count_values.c	22	57	signed `int` addition may overflow
+213	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+214	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+215	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+216	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+217	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+218	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+219	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+220	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	25	33	internal check: well-formedness of the contract of `node_values (well-formedness)`
+223	assert.failed	null-dereference	tests/memory/lemma_nodes_count_values.c	29	119	reads `n->value` under `nodes(n)`, which holds no object when `n` is null
+224	assert.failed	null-dereference	tests/memory/lemma_nodes_count_values.c	29	140	reads `n->next` under `nodes(n)`, which holds no object when `n` is null
+237	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length (well-formedness)`
+238	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length (well-formedness)`
+239	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length (well-formedness)`
+240	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length (well-formedness)`
+241	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	37	1	internal check: well-formedness of the contract of `nodes_count_is_length (well-formedness)`
+244	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	39	45	the contract of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`
+245	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	39	82	the contract of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`
+246	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	39	106	the contract of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`
+247	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	39	124	the contract of `nodes_count_is_length` calls `nodes_count(n)` without holding `nodes(n)`
+248	assert.failed	conversion	tests/memory/lemma_nodes_count_values.c	39	113	the value may not fit in `unsigned long` (a conversion must be exact)
+249	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	39	159	the contract of `nodes_count_is_length` calls `node_values(n)` without holding `nodes(n)`
+250	assert.failed	permission	tests/memory/lemma_nodes_count_values.c	40	52	the contract of `nodes_count_is_length` calls `node_values(n)` without holding `nodes(n)`
+255	not.wellformed	internal	tests/memory/lemma_nodes_count_values.c	50	6	internal check: well-formedness of the contract of `use_count (well-formedness)`

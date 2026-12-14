@@ -2312,6 +2312,11 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
 ### Ghost code: the registration and the interim refusal (record 0074 items 13, 14 and 18, M4.5f3 Part E: as built)
 - *Registration* (`register_attributes.cpp`): `{"ghost", "(D)", "r|v|s", RAF_NO_FLAGS}`, unconditional (`EDG_SPEC_ONLY_ATTRIBUTES` is a feature-test macro that the pinned fork's own `attribute.h` defines; it is no
   configuration macro). The pin is the series' tip `f6ef17b29e` (branch `cerastes-ghost`). `ghost` is a protected macro name (`is_protected_macro_name`: `CERASTES_GHOST` and `CERASTES_LEMMA` expand to it).
+- *The lemma macro's anchor* (record 0074 item 13, session 4, `include/cerastes.h`): `CERASTES_LEMMA(G)` is `CERASTES_LEMMA_ANCHOR_ [[cerastes::ghost(G)]];` under cerastes and `CERASTES_LEMMA_ANCHOR_` natively, the anchor a
+  file-scope static assertion that always holds (C++11 and later: `static_assert(true, "cerastes lemma");`; C23: `static_assert(1, ...)`; C11/C17: `_Static_assert`; C89/C99: `__extension__ _Static_assert`; before C++11: a typedef of `char[1]`).
+  The C++ condition is the bare literal `true`: decision 0024's static-assertion check is skipped for a bare literal (`static_assert(1, ...)` is `(1 != 0)` in C++, and each lemma program's Viper then holds an
+  `assert (1 != 0) == true` in every method and a map row "static assertion condition as written differs from the front end's"). `CERASTES_LEMMA_ANCHOR_` is protected by the `CERASTES_` prefix (`annotation_macro_changed`).
+  The rest of the header does not compile below C23 or C++11 (the variadic `cerastes_owns(...)`, `noexcept`, `decltype`), with or without the anchor.
 - *What the sweep keys on* (`refuse_ghost_code`, `annotation_checks.cpp`, run at the end of `check_annotations`, so in walk mode and before the encoder): EDG's own predicates of the series, which test for the copy of a
   registered attribute whose signature is `(D)`: `routine_is_spec_only` over every routine of the IL entry walk, `variable_is_spec_only` over every variable (a ghost local's declaration statement is unmarked: the
   variable is what is marked), and `attributes_are_spec_only` over every statement's attribute list (a ghost assignment or call is a marked `stmk_expr`; the `stmk_init` of a ghost local is unmarked and
@@ -2369,6 +2374,26 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
 - *Item 15's jump*: a `goto` or a `case` label that jumps past a ghost local's declaration is refused by the existing rules of `vir::goto_problems` and the switch-body rule (a `GhostDecl` counts as a
   declaration with an initializer; the il-analyst's G8): `unsupported_statement` at the jump, "jumps past the declaration of ...", before any verification.
 
+### Lemmas (record 0074 items 16 to 18, M4.5f3 Part L: the encoder's side, as built; the front end's side is added below when `annotation_checks.cpp` is built)
+
+A lemma is an ordinary named function at file scope that carries the series' copy of the `ghost` attribute (`routine_is_spec_only(r)`, never a name). **It is not `is_spec_routine`** (item 16 (a)): its body is encoded;
+`Encoder::run` sends it through the ordinary path (`check_signature`, `function_of`, `to_verify_`, `encode_body`), and a lemma that is also `pure` or `predicate`, or has a reserved specification name, is refused
+(`ghost`) before the spec-routine branch. What the code does, by function (`encode.cpp`, the block "lemmas" before `annotation_statement`):
+- `function_of`: after `check_signature`, `lemma_signature_rules` (void; a body in the verified file; every parameter named, an integer that is no `bool`/enumeration/bit-precise integer, an object pointer or `cerastes_seq(T)`, unqualified, not an array
+  (`declared_type`), not a reference, address never taken); then `f->lemma = true` before the contract is read. The run loop adds the lemma to `ghost_routines_read_` (the set the sweep of item 18 will check) and refuses a lemma with no body and a lemma whose contract
+  holds a list instance (`vir::holds_list_instance`: M8, record 0073).
+- `encode_body`: a lemma's body is read by `lemma_statement`, a closed switch: `stmk_block` (a compiler-made block is flattened as in code), `stmk_if` (condition: `lemma_value`, annotation mode with `check_clause`, then `as_bool`; each arm is read to a `Block`, so an
+  unbraced arm is a block of one statement), `stmk_decl`/`stmk_init` (`lemma_declaration`, `lemma_local`: one declarator, no attribute, no storage class, an initializer of the local's own type; a pointer local's initializer is a pointer variable,
+  `v->m` of one or the null constant, checked on the IL and again on the built node; `&x` and pointer arithmetic are refused; `b_.decl`, an ordinary `Var`), `stmk_empty` (through `check_attributes_statement`: `check`, `fold`, `unfold`; a `fold`
+  or `unfold` of a list instance is refused), `stmk_expr` (only a lemma call; an assignment, `++`, `--` or any other expression is refused with its own message), `stmk_return` without a value. Every other kind, a `static_assert`, a typedef or a local
+  type declaration, a `CERASTES_GHOST` statement or local, is refused (`ghost`, "... in a lemma's body (record 0074 item 16)"). An `insert_unfolds` of a list node's `unfold` before a statement of a lemma is refused (a lemma holds no list instance).
+- The call, `lemma_call` (from `lemma_statement` for an unmarked call in a lemma, and from `ghost_marked_statement` through `lemma_call_statement` for `CERASTES_GHOST(f(a, ...));` in an ordinary function): the whole statement is an `eok_call` whose
+  operand 0 is an `enk_routine` naming a spec-only routine; the callee's Function comes from `callee_for_call` (so a refused lemma is silent: it reported itself); a lemma calls only itself and a lemma declared before it (`decl_position`); each argument is
+  read by `lemma_value` and must have exactly the parameter's VIR type; a pointer argument is exactly `Null` or an unmarked, non-address-taken pointer `Local` (`lemma_pointer_argument_ok`, built on `instance_call_argument_ok`, narrowed to null: VIR's
+  `ghost_call` takes `Null` only), integer and sequence arguments are free annotation expressions; `edges_[caller].insert(callee)` (so a recursive lemma without `decreases` is `missing_decreases`); the result is `b_.ghost_call(b_.call(f, args, loc), loc)` at the
+  ghost statement's position. `list_derefs_stmt` reads a `GhostCall`'s expression like a `check`'s.
+- `call()` in code mode refuses a lemma callee (`ghost`, "a call of the lemma ... that is not a ghost call statement"), in front of `is_spec_routine`: the encoder's net behind EDG's name rule (#3628) and the front end's reverse sweep.
+
 ### The preprocessor channel (record 0074 item 18, the paragraph "The preprocessor channel", M4.5f3 session 3: as built)
 
 A program whose own files hold `__COUNTER__` or the `_Pragma` operator as an identifier is refused, in every mode, before anything is encoded (`check_preprocessor_operators`, `annotation_checks.cpp`
@@ -2424,7 +2449,7 @@ section R4d, called after `check_macros_in_il`). Tag `preprocessor_state_change`
   operand is refused; glibc's `__ ## f ## _alias` and `__ ## function ## ieee128` keep their identifier operands and are not refused, `ElfW` of `<link.h>` (`_ElfW_1(e,w,t) e##w##t`) is. (2) **an unterminated
   character or string literal token**, any encoding prefix, in an own file or a reachable macro's replacement list (a quote in a skipped group or on an `#error` line counts as every token does; none in the corpus or in
   the pinned headers).  No `##` is needed for the second to fire; each rule has its own pin (`pp_*quote_alone.c`, `pp_formed_quote_relex.c`). Cost: `tests/annotations/pp_char_sep_harmless.c` moved from verified to
-  rejected (a three-operand paste macro with parameter outers is refused whether or not its use is harmless).
+  rejected (a three-operand paste macro with parameter outers is refused whether or not its use is harmless). *Proofs (frozen `r7`)*: `attack.py` 185 cases (the 135 of round 6, seven of them re-expected for the new `CAT3` line, and 50 of round 7: every unterminated left operand alone and through the paste, the formed quote, the shapes of `## p ##`, the exception's controls, the exception's formation attacks), 340 runs, 0 failures (the base fails 82 runs); the fuzz families `lq_counter`, `lq_libcxx`, `fq_counter` (the base misses all 500 live programs of seeds 101 to 103) and `ex_counter`, `ex_libcxx` (the exception: a name formed through empty middle arguments, still refused through the pool) with the older families: about 1650 live programs, 0 missed; regen 10403 files, 10401 identical, only `pp_char_sep_harmless.c` gone and the control `pp_paste_ident_outer_harmless.c` new; every row of `rejections.py` the same but the 18 pinned files.
 - *What stays open* (as of G5 round 5, G6 and round 7): not an identifier-forming route: stringizing (`#x` makes a string literal), `defined`, `__has_include` (they make numbers, which are pieces), a universal character name (read as the
   character it designates; the front end does not accept one for an ASCII character, so this only over-refuses; a stray `\` pasted onto `u005fPragma` gives `\u005fPragma`, which the front end does not read as `_Pragma`: probed,
   `probes5/ucn.cpp`, `ucn2.cpp`). The premise "the front end forms an identifier only from tokens the files and lists hold, by pasting or by lexing a failed paste again, and the scan reads every character of those tokens

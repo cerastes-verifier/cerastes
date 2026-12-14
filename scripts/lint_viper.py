@@ -327,6 +327,21 @@ kinds from the signature, `Int`/`Bool`/`Seq[Int]` only; the callee's `requires`,
 `invariant.not.established` and `invariant.not.preserved`, `internal`, "internal check: automatic range invariant of `<name>`".  A getter in a `check` or a ghost statement (item 17) stands in an `assert` or an assignment of a method body
 as `(perm(P(a)) > none) ? pg(a) : d`, one `perm(P(a)) > none` per instance of the getter over the instance's own argument (a variable), the held row `assert perm(P(a)) > none` in the run of `assert` lines right above the statement,
 the default of the result type, and nothing else on the line that names a predicate, a permission, a getter, `old`, `forperm`, `unfolding`, `acc` or `wildcard`; the older rule of the equality guard (record 0069 item 12) keeps every other line.
+The framing row of such a statement (`ghost_framing_row`, round l2 of session 4) is `assert PRIOR ==> (perm(P(a)) > none)`: a prior of G4's units and a condition that reads no heap, names no other predicate, permission, getter, `old`, `forperm`,
+`unfolding` or `acc` and holds no `==>`, the conclusion the held row of an instance one of its units reads (the held rows in the run above), the map entry `assert.failed` with the category `permission`; a prior without a unit is the older
+rule's (record 0070 item 10).  The definition check counts one `prior ==> G` row of `__wf` per occurrence of a getter application in a contract but the guard copy of a `pure` application (`pure_guard_copy`, round l2): an application inside the first
+argument `X` of `sq_in(X, <integer>, <integer>)` whose conditional is `? pf_<name>(X') : d` with the one argument `X'` of the same text as `X` (grouping parentheses aside), whatever `X` is (`sq_drop(application, 1)`, `old(application)`, the application).
+
+Lemmas (record 0074 items 16 to 19, M4.5f3 Part L; `lemma_methods`, `lint_lemmas`, `lemma_call_problems`).  A lemma's method keeps the prefix `f_` (item 16 (g)), so the lowering writes one comment line right above it,
+`// C/C++ lemma `<name>`` (an ordinary function has `// C/C++ function `<name>``), and the lint reads a lemma's method by that line alone: a comment line of its own at column 0, exactly that text, directly above `method f_<name>__<id>(<formals>)`
+with a body, no result, one line, every formal `p_<name>__<k>: Int`, `Ref` or `Seq[Int]` (a comment that starts `C/C++ lemma` and is not this, or is not above such a method, is refused).  Its `__wf` method is `<the method>__wf` with the very same
+formals.  The bracket gate admits `Seq[Int]` on those two heads and nowhere else of a method (a method with no marker that has a sequence formal is refused there).  L2: a lemma's `requires sq_in(<name>, lo, hi)` names one of its
+`Seq[Int]` formals, a standard C integer range, once per formal; the `__wf` method's is the lemma's own (`lint_wf_sequence_ranges`).  L3: a lemma's body is all ghost (item 18): every assignment writes a local `v_<name>__<k>` or a
+temporary `t__<k>`, a local is assigned once, there is no `while` and no `exhale`, a call is a call of a lemma.  L4: a measure item `sq_len(<name>)` is a lemma's own `Seq[Int]` formal's length and stands on a lemma's method alone (the length of a sequence expression, and a getter's length
+form, are the older rules').  A lemma's sequence formal is a sequence in the value of a ghost local of that lemma's body.  G5: a lemma's call `f_<name>__<id>(args)` has one argument per formal: a ghost value (`ghost_value_problem`) of
+the formal's kind for an integer or a sequence, `null`, a local `v_<name>__<k>` or a temporary `t__<k>` (assigned once in the method, right from `null` or a local, above the call in its block) for a pointer; every call statement of a lemma, however spelled, is G5's (`CallStatement`), and G5 refuses all but `  f_<name>__<id>(args)`, a `__wf` body holds no call; an argument may hold a guarded getter application (G4's unit: the held row in the run of `assert` lines right above the call), and an
+`assert` row of the callee's `requires` that holds a unit beside an application with the equality guard is G4's for the unit and the older rule's for the rest (`lint_ghost_locals`'s third result).  Not built (record 0067 item 3: no
+new R rule): the row `assert sq_in(<argument>, lo, hi)` before a call and the callee's `requires` as `assert` rows (`viper_mutate.py`'s).
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
@@ -6385,7 +6400,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 if not es or any(e.error_id != "assert.failed" or e.category != "permission" for e in es):
                     add(lineno, "the map entry of the pair row with the counted held row is `assert.failed` with the category `permission` (record 0074 item 10)")
             continue
-        gm = PRED_PERM_NONE_GUARDED_RE.match(code)
+        gm = PRED_PERM_NONE_GUARDED_RE.match(code) if lineno not in owned else None  # (an owned line is the ghost framing row `ghost_framing_row` read)
         if gm is not None:
             # the framing row of a getter application in a loop's invariant, under the prior of its clause (record 0070 item 10): `assert prior ==> (perm(P(a)) > none)`, `prior` a condition that reads no heap
             classified.add(lineno)
@@ -8462,6 +8477,32 @@ def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: lis
     return None
 
 
+def pure_guard_copy(code: str, enclosing: list[int]) -> bool:
+    """The guard copy of a `pure` application (record 0074 item 8): an application inside the parenthesis `enclosing[k]` of an `sq_in(X, <integer>, <integer>)` (the open parentheses that enclose the application,
+    innermost first; the two bounds are literals, so the application stands in `X`) that is the condition of `? pf_<name>(X') : d` with the single argument `X'` of the same text as `X` (grouping parentheses
+    ignored).  The copy is not a second occurrence of the application: the encoder writes one framing row for it."""
+    for i in enclosing:
+        if re.search(r"(?<![\w$'.])sq_in\($", code[:i + 1]) is None:
+            continue
+        close = _group_end(code, i)
+        if close < 0:
+            continue
+        parts = _split_commas(code[i + 1:close])
+        if len(parts) != 3 or any(re.fullmatch(r"\(?\s*-?\d+\s*\)?", q.strip()) is None for q in parts[1:]):
+            continue
+        rest = code[close + 1:]
+        gm = re.match(r"\s*\?\s*(?P<pf>[\w$']+)\s*\(", rest)
+        if gm is None or PF_NAME_RE.match(gm.group("pf")) is None:
+            continue
+        pend = _group_end(rest, gm.end() - 1)
+        if pend < 0 or re.match(r"\s*:", rest[pend + 1:]) is None:
+            continue
+        pargs = _split_args(rest[gm.end():pend])
+        if len(pargs) == 1 and norm_viper(pargs[0]) == norm_viper(parts[0]):
+            return True
+    return False
+
+
 def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None], owned: frozenset[int] = frozenset()) -> None:
     """Record 0069 item 12: an application of a getter (`pg_<name>__<id>`) stands where an application of a `pf_` function does, in a method's `requires`, `ensures` or `assert` on the line of
     its keyword, and never in an `invariant`, a `decreases`, a `__wf` method, a function (a getter applies no getter, a `pure` function none) or the prelude; its callee is a `pg_` function of
@@ -8629,17 +8670,10 @@ def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str
                 guard_text = _strip_wrap(code[o + 1:q].strip())
                 gparts = _split_top(guard_text, "&&") if len(instances) > 1 else [guard_text]
                 # one row per OCCURRENCE of an application in the contract (the encoder writes one `prior ==> G` row of `f__wf` for each, record 0069 item 8), except the guard copy of a `pure` application:
-                # `sq_in(X, lo, hi) ? pf(X) : d` shows one C application twice (record 0074 item 8), and its row is the argument copy's, so the copy that stands as the first argument of `sq_in` with
-                # the same text `X` right after `pf_...(` is not counted (`X` is the application, or `old` of it)
-                guard_copy = False
-                om = re.search(r"old\s*$", code[:o]) if under_old else None
-                x_start = om.start() if om is not None else o + 1
-                x_end = end + 1 + (am.end(2) if under_old else am.start(2))
-                if code[:(x_start if under_old else o + 1)].rstrip().endswith("sq_in("):
-                    rest = code[x_end:]
-                    gm = re.match(r"\s*,\s*(?:\(-?\d+\)|-?\d+)\s*,\s*(?:\(-?\d+\)|-?\d+)\s*\)\s*\?\s*(?P<pf>[\w$']+)\s*\(", rest)
-                    if gm is not None and PF_NAME_RE.match(gm.group("pf")) is not None:
-                        guard_copy = norm_viper(rest[gm.end():].lstrip()[:x_end - x_start]) == norm_viper(code[x_start:x_end])
+                # `sq_in(X, lo, hi) ? pf(X) : d` shows one C application twice (record 0074 item 8), and its row is the argument copy's, so an application inside the first argument `X` of an
+                # `sq_in(X, <literal>, <literal>)` whose conditional is `? pf(X') : d` with the single argument `X'` of the same text as `X` is not counted (`X` is whatever the sequence operand is: the
+                # application, `old` of it, `sq_drop(application, 1)`; the first widening of session 4, round l2)
+                guard_copy = pure_guard_copy(code, enclosing)
                 if not guard_copy:
                     contract_guards.setdefault(owner.name, []).extend(norm_viper(_strip_wrap(g.strip())) for g in gparts)
     # the definition check of a contract: a row `prior ==> G` for each guard of the method's contract
@@ -16868,6 +16902,81 @@ def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]],
     return src, decls, problems, mask is not None
 
 
+# ---------------------------------------------------------------------------
+# Part L (record 0074 items 16 to 19, M4.5f3 session 4): a lemma's method, its sequence formals, its body and its call
+# ---------------------------------------------------------------------------
+
+# What tells a lemma's method from an ordinary function's: the one comment line the lowering writes right above the method, `// C/C++ lemma `<name>`` where an ordinary function has `// C/C++ function `<name>``
+# (record 0074 item 16 (g): a lemma's method keeps the prefix `f_`, so nothing else in the text differs).  A lemma's `__wf` method carries no marker: it is `<the lemma's method>__wf`.
+LEMMA_MARKER_RE = re.compile(r"^// C/C\+\+ lemma `(?P<c>[A-Za-z_][A-Za-z0-9_]*)`$")
+LEMMA_MARKER_START_RE = re.compile(r"^\s*//\s*C/C\+\+ lemma")
+_LEMMA_FORMAL = r"p_[A-Za-z_][A-Za-z0-9_]*__[0-9]+: (?:Int|Ref|Seq\[Int\])"
+# the head of a lemma's method: one line, no result, every formal an integer, a pointer or a sequence (record 0074 item 16: a lemma takes nothing else and returns nothing)
+# and, after them, the ghost amounts `amt_<k>: Perm` of a contract with a permission amount (a lemma over a range of cells: the ordinary protocol of a call; `lint_ghost_amounts` reads the actuals)
+_LEMMA_AMOUNT = r"amt_[0-9]+: Perm"
+LEMMA_HEAD_RE = re.compile(rf"^method (?P<n>f_(?P<c>[A-Za-z_][A-Za-z0-9_]*?)__[0-9]+)\((?P<formals>(?:{_LEMMA_FORMAL}(?:, {_LEMMA_FORMAL})*(?:, {_LEMMA_AMOUNT})*)?)\)$")
+EXHALE_WORD_RE = re.compile(r"(?<![\w$'])exhale(?![\w$'])")
+LEMMA_CALL_RE = re.compile(r"^\s+(?P<c>f_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)\((?P<args>.*)\)\s*$")
+# a lemma's body writes locals and temporaries alone (a lemma writes no memory: record 0074 item 18 (ii))
+LEMMA_ASSIGN_RE = re.compile(r"^\s+(?:v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+|t__[0-9]+) := \S")
+LEMMA_POINTER_ARG_RE = re.compile(r"^v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+$")
+
+
+@dataclasses.dataclass(frozen=True)
+class LemmaMethod:
+    decl: Decl
+    marker_line: int
+    formals_text: str
+    formals: tuple[tuple[str, str], ...]  # (name, `Int`, `Ref` or `Seq[Int]`) in parameter order
+
+    @property
+    def seqs(self) -> tuple[str, ...]:
+        return tuple(n for n, t in self.formals if t == "Seq[Int]")
+
+
+def lemma_methods(src: Source, decls: list[Decl]) -> tuple[dict[str, LemmaMethod], list[tuple[int, str]]]:
+    """({method name: its `LemmaMethod`}, problems) of the lemmas of a file: the methods whose line is directly below the marker comment `// C/C++ lemma `<name>`` (positive identification: the marker is a
+    comment line of its own, exactly this text, and the next line is the head of a method with a body, `LEMMA_HEAD_RE`, named `f_<name>__<id>`); any other comment that starts the marker's words, a marker
+    that is not directly above such a method and a marker on a code line are refused."""
+    out: dict[str, LemmaMethod] = {}
+    problems: list[tuple[int, str]] = []
+    by_line = {d.line: d for d in decls}
+    for i, comment in enumerate(src.comments):
+        if not comment or LEMMA_MARKER_START_RE.match(comment) is None:
+            continue
+        lineno = i + 1
+        m = LEMMA_MARKER_RE.match(comment)
+        if src.code[i] != "" or m is None:
+            problems.append((lineno, "a comment that starts `C/C++ lemma` is exactly the comment line `// C/C++ lemma `<name>`` of its own, right above a lemma's method (record 0074 item 16 (g); "
+                                     "the lowering writes it, and the lint reads a lemma's method by it)"))
+            continue
+        d = by_line.get(lineno + 1)
+        hm = LEMMA_HEAD_RE.match(src.code[lineno].strip()) if d is not None and lineno < len(src.code) else None
+        if d is None or d.kind != "method" or hm is None or hm.group("c") != m.group("c"):
+            problems.append((lineno, f"the marker of lemma `{m.group('c')}` stands right above `method f_{m.group('c')}__<id>(<formals>)`, one line with no result, every formal `p_<name>__<k>: Int`, "
+                                     "`Ref` or `Seq[Int]` (record 0074 item 16)"))
+            continue
+        if not d.has_body:
+            problems.append((d.line, f"`method {d.name}`: a lemma has a body (record 0074 item 16)"))
+            continue
+        formals = tuple((f.split(": ")[0], f.split(": ")[1]) for f in hm.group("formals").split(", ")) if hm.group("formals") else ()
+        out[d.name] = LemmaMethod(d, lineno, hm.group("formals"), formals)
+    return out, problems
+
+
+def lemma_wf_head_ok(src: Source, d: Decl, lm: LemmaMethod) -> bool:
+    """Whether `d` is the `__wf` method of the lemma `lm`, with exactly the lemma's formals on one line."""
+    if d.kind != "method" or d.name != lm.decl.name + "__wf":
+        return False
+    head = f"method {d.name}({lm.formals_text}"
+    code = src.code[d.line - 1].strip()
+    if not code.startswith(head):
+        return False
+    # the formals of the method, then the ghost formals of the definition check (`hv_...`, `res`...: `lint_wf_formals` reads their names and types), each `<name>: Int|Bool|Ref|Perm|Seq[Int]`
+    return re.fullmatch(rf"(?:{',' if lm.formals_text else ''}\s*{IDENT}\s*:\s*{_SEQ_T}(?:\s*,\s*{IDENT}\s*:\s*{_SEQ_T})*)?\)", code[len(head):]) is not None
+
+
+
 def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]:
     """The lines where the type `Seq[Int]` is a declared type (SQ2: the shapes D1, D3 and D4, nothing else): the header of a `pf_`/`pg_` function and of its `__wf` method (every formal and the result
     of the types `Int`, `Bool`, `Ref`, `Perm`, `Seq[Int]`), and the line of an `hva_` ghost function of a `domain-ok 0061` domain.  A ghost sequence local (Part G, record 0074 item 19) is
@@ -16882,6 +16991,14 @@ def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]:
             if SEQ_TYPE_RE.search(src.code[lineno - 1]) and SEQ_GHOST_HEAD_RE.match(src.code[lineno - 1]):
                 out.add(lineno)
     out |= ghost_seq_var_lines(src, decls)  # D4 (Part G): the declaration of a ghost sequence local, `ghost_method_top_vars`
+    # D5 (Part L): the head of a lemma's method, and of its `__wf` method with the same formals (`lemma_methods`)
+    lemmas, _lp = lemma_methods(src, decls)
+    for lm in lemmas.values():
+        if SEQ_TYPE_RE.search(src.code[lm.decl.line - 1]):
+            out.add(lm.decl.line)
+        for d in decls:
+            if lemma_wf_head_ok(src, d, lm) and SEQ_TYPE_RE.search(src.code[d.line - 1]):
+                out.add(d.line)
     return out
 
 
@@ -16908,6 +17025,7 @@ def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, 
     an arbitrary integer `requires` of a `__wf` method that no rule compares with the function's contract (`requires false`) is the known, unpinned S9 admission (`internal/notes/s9.md:142`,
     "Unpinned `__wf` lines"): it is older than the sequences and is not narrowed here."""
     pfs = pf_infos(src, decls)
+    lemmas, _lp = lemma_methods(src, decls)
     hva_names = sorted(g for g in ghost_function_types(src, decls) if g.startswith("hva_"))
     # the dispatcher's own test (`classify_quantified_lines`, `hva_re`): a clause is an application fact's only when it APPLIES an `hva_` ghost function declared in the file; a name that only
     # starts with `hva_` is no application (`lint_hva_formal_names` refuses it as a formal)
@@ -16921,6 +17039,8 @@ def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, 
             if m is not None:
                 seqs[m.group(1)] = True
         info = pfs.get(d.name[:-len("__wf")])
+        lemma = lemmas.get(d.name[:-len("__wf")])
+        lemma_have = {norm_viper(t) for k_, _l_, t in clause_texts(src, lemma.decl) if k_ == "requires"} if lemma is not None else set()
         for kw, line, text in clause_texts(src, d):
             if kw != "requires" or (hva_applied is not None and hva_applied.search(text) is not None):
                 continue
@@ -16935,14 +17055,92 @@ def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, 
                 add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` assumes the range of `{name}`, which is no `Seq[Int]` formal of the method (record 0074 item 4)")
             elif (int(lo), int(hi)) not in VIEW_STANDARD_RANGES:
                 add(line, f"`method {d.name}`: the element range [{lo}, {hi}] of `{name}` is no standard C integer range (record 0074 item 4)")
+            elif lemma is not None and lemma_wf_head_ok(src, d, lemma):
+                # Part L: the `__wf` method of a lemma restates the lemma's own `requires sq_in(<formal>, lo, hi)` (record 0074 item 16)
+                if norm_viper(f"sq_in({name}, {lo}, {hi})") not in lemma_have:
+                    add(line, f"`method {d.name}`: `{name}`'s range [{lo}, {hi}] is not the one the lemma `{lemma.decl.name}` states in its own `requires sq_in({name}, ...)` (record 0074 item 16)")
             elif info is None:
-                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` states the range of a sequence of a `pf_` or `pg_` function's definition check alone (record 0074 item 4)")
+                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` states the range of a sequence of a `pf_` or `pg_` function's definition check alone, or of a lemma's `__wf` method (record 0074 items 4 and 16)")
             else:
                 want = norm_viper(f"sq_in(result, {lo}, {hi})") if name == "res" else norm_viper(f"sq_in({name}, {lo}, {hi})")
                 have = {norm_viper(c) for c in (info.ensures if name == "res" else info.requires)}
                 if want not in have:
                     add(line, f"`method {d.name}`: `{name}`'s range [{lo}, {hi}] is not the one `{info.name}` states in its own " +
                               ("`ensures sq_in(result, ...)`" if name == "res" else f"`requires sq_in({name}, ...)`") + " (record 0074 item 4)")
+
+
+def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Part L (record 0074 items 16 to 19): the rules of a lemma's method, each positive identification (`lemma_methods` reads the lemmas by the marker the lowering writes above them).
+
+    * L1, the marker: a comment that starts `C/C++ lemma` is the marker, exactly, right above a lemma's method (`lemma_methods`' own problems).
+    * L2, a lemma's `requires sq_in(<name>, lo, hi)` is the implied element range of a `Seq[Int]` formal of the method: a name that is a formal of that type, a standard C integer range, once per formal.  (That
+      each formal has one is the lowering's row: record 0067's frozen rows.)  No method that is no lemma has a `Seq[Int]` formal (the bracket gate: `seq_declaration_lines`).
+    * L3, a lemma's body is all ghost (record 0074 item 18 (ii) and (iii)): every assignment writes a local `v_<name>__<k>` or a temporary `t__<k>` (no memory, no parameter, no result), it has no `while`, and a call in it
+      is the call of a lemma (itself or another: the order and the recursion are VIR's and the measure's).  A local of a lemma is assigned once: its declaration's initializer (item 16 (c)).
+    * L4, a measure item that is `sq_len(<bare name>)` is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method (item 18 (iii): the measure of a recursion on a sequence); the length of a sequence
+      expression (Part A's `sq_len(sq_drop(...))`), the getter's length form, `sq_len(G ? pg(a) : sq_empty())` (`measure_application_problem`'s) and a `pf_` function's measure are the older rules'."""
+    lemmas, problems = lemma_methods(src, decls)
+    for lineno, why in problems:
+        add(lineno, why)
+    methods = {d.name for d in decls if d.kind == "method"}
+    call_re = CallStatement()
+    # audit LL2, issue 1: a `__wf` method's body (the definition check of a contract) holds no call of a method of the file; `lint_ghost_locals` reads no `__wf` body, and the encoder writes no call there
+    for d in decls:
+        if d.kind == "method" and d.has_body and d.name.endswith("__wf"):
+            for n in range(d.body_line + 1, d.end_line + 1):
+                cm = call_re.match(src.code[n - 1])
+                if cm is not None and cm.group("name") in methods:
+                    add(n, f"a call of `{cm.group('name')}` in the body of `{d.name}`: the definition check of a contract holds no call (record 0074 item 16; audit LL2)")
+    for lm in lemmas.values():
+        d = lm.decl
+        seen: set[str] = set()
+        for kw, line, text in clause_texts(src, d):
+            if kw != "requires":
+                continue
+            m = re.fullmatch(rf"sq_in\(({IDENT}),(-?[0-9]+),(-?[0-9]+)\)", norm_viper(text))
+            if m is None:
+                continue
+            name, lo, hi = m.group(1), int(m.group(2)), int(m.group(3))
+            if name not in lm.seqs:
+                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` assumes the range of `{name}`, which is no `Seq[Int]` formal of the lemma (record 0074 items 4 and 16)")
+            elif (lo, hi) not in VIEW_STANDARD_RANGES:
+                add(line, f"`method {d.name}`: the element range [{lo}, {hi}] of `{name}` is no standard C integer range (record 0074 item 4)")
+            elif name in seen:
+                add(line, f"`method {d.name}`: `requires sq_in({name}, ...)` stands once per sequence formal (record 0074 item 4)")
+            seen.add(name)
+        assigned: dict[str, int] = {}
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = src.code[n - 1]
+            if WHILE_WORD_RE.search(code):
+                add(n, f"`while` in the body of lemma `{d.name}`: a lemma's body has no loop (record 0074 items 16 and 18 (iii))")
+            if EXHALE_WORD_RE.search(code):
+                add(n, f"`exhale` in the body of lemma `{d.name}`: a lemma's body writes no memory and gives no permission away (record 0074 item 18 (ii); audit LL, should-fix 3)")
+            if ":=" in code:
+                am = LEMMA_ASSIGN_RE.match(code)
+                if am is None:
+                    add(n, f"an assignment in the body of lemma `{d.name}` writes a local `v_<name>__<k>` or a temporary `t__<k>` and nothing else: a lemma writes no memory, parameter or result (record 0074 item 18 (ii))")
+                else:
+                    target = code.split(":=", 1)[0].strip()
+                    if target.startswith("v_") and target in assigned:
+                        add(n, f"the local `{target}` of lemma `{d.name}` is assigned once, by its declaration's initializer (line {assigned[target]}; record 0074 item 16 (c))")
+                    assigned.setdefault(target, n)
+            cm = call_re.match(code)
+            if cm is not None and cm.group("name") in methods and cm.group("name") not in lemmas:
+                add(n, f"a call of `{cm.group('name')}` in the body of lemma `{d.name}`: a lemma calls lemmas only (record 0074 item 18 (ii))")
+    measures = decreases_measures(src)
+    for d in decls:
+        if d.kind != "method":
+            continue
+        lm = lemmas.get(d.name)
+        end = d.body_line - 1 if d.has_body else d.end_line
+        for n in range(d.line, max(d.line, end) + 1):
+            if DECREASES_LINE_RE.match(src.code[n - 1]) is None:
+                continue
+            for item in _top_level_items(measures.get(n, "")):
+                im = re.fullmatch(rf"sq_len\(\s*({IDENT})\s*\)", item.strip())
+                if im is not None and (lm is None or im.group(1) not in lm.seqs):
+                    add(n, f"`method {d.name}`: a measure that is the length of a bare name is `decreases sq_len(<`Seq[Int]` formal>)` of a lemma's own method (record 0074 item 18 (iii)); the length of a sequence expression "
+                           "(Part A's measures over `sq_take`, `sq_drop`, ...) and a getter's length form are the older rules'")
 
 
 # ---------------------------------------------------------------------------
@@ -17198,7 +17396,10 @@ def _assert_run_norms(src: Source, lineno: int, exact: bool = False) -> set[str]
     return out
 
 
-def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs: set[str]) -> tuple[str, dict[str, str], list[str]]:
+GHOST_DIRECT_CELL_RE = re.compile(rf"(?<![\w$'.])(?P<x>{_IDENT})\.v_(?P<t>[A-Za-z0-9_$']+)(?![\w$'])")
+
+
+def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs: set[str], direct: bool = False) -> tuple[str, dict[str, str], list[str]]:
     """The cell reads `loc(block_of(X), offset_of(X) + I).v_<t>` of the line `code` (record 0074 item 19: a ghost value is read like a local's, and the encoder writes a cell read as a read row pair): returns (the
     line with each read replaced by a placeholder `__C<k>`, {placeholder: `int`}, the problems).  `X` is a variable of the method, `I` an integer value of the ghost grammar, `<t>` an integer field of `VIEW_INT_RANGES`,
     and the two rows `assert perm(CELL.v_<t>) > none` and `assert CELL.d_<t>` stand, with this very `loc(...)` text (whitespace aside: a grouping parenthesis counts), in the run of `assert` lines right above the statement."""
@@ -17233,6 +17434,24 @@ def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs:
     out = code
     for a, b, ph in reversed(spans):
         out = out[:a] + ph + out[b:]
+    if direct:
+        # a lemma call's argument may read the cell of a pointer variable directly, `X.v_<t>` (the encoder's spelling of `lem(*p)`): `X` a variable of the method, `<t>` an integer field, and the three rows
+        # `assert X != null`, `assert perm(X.v_<t>) > none` and `assert X.d_<t>` in the run of `assert` lines right above the call (`ctest`-free: `probes/cellarg/c1`, `c3`, `c4` of the session)
+        dspans: list[tuple[int, int, str]] = []
+        for m in GHOST_DIRECT_CELL_RE.finditer(out):
+            x, t = m.group("x"), m.group("t")
+            where = f"the cell read `{m.group(0)}` of a lemma call's argument (record 0074 item 19)"
+            if x not in names or t not in VIEW_INT_RANGES:
+                problems.append(f"{where}: it is `X.v_<t>` over a variable `X` of the method and an integer field `<t>`")
+                continue
+            for row in (f"{x} != null", f"perm({x}.v_{t}) > none", f"{x}.d_{t}"):
+                if _squash(row) not in run:
+                    problems.append(f"{where}: the row `assert {row}` stands in the run of `assert` lines right above the call")
+            ph = f"__D{len(dspans)}"
+            units[ph] = "int"
+            dspans.append((m.start(), m.end(), ph))
+        for a, b, ph in reversed(dspans):
+            out = out[:a] + ph + out[b:]
     return out, units, problems
 
 
@@ -17270,12 +17489,13 @@ def ghost_pf_rows_problems(src: Source, lineno: int, rhs: str, pfs: dict[str, Pf
     return out
 
 
-def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str) -> tuple[str, dict[str, str], list[str]] | None:
+def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str, mixed_ok: bool = False,
+                       instances_out: dict[str, frozenset[tuple[str, str]]] | None = None) -> tuple[str, dict[str, str], list[str]] | None:
     """The getter applications of the line `code` of a method's body as `(perm(P(a)) > none) ? pg(a) : d` units (record 0074 item 17), or None when the line holds no application of a `pg_` function
     whose guard starts with `perm(` (the lines of the equality guard are `lint_pg_applications`').  Returns (the line with each unit replaced by a placeholder `__U<k>`, {placeholder: kind}, the problems):
     the application is a `pg_<name>__<id>` function of the file; the guard is one `perm(P(a)) > none` per instance of the getter (joined by `&&`, in the getter's order), `P` the getter's predicate and `a`
     the identifier that the application passes for the instance's formal; every argument is an identifier of the method; the default is the result type's; and for each instance the run of `assert` lines
-    right above the line holds the held row `assert perm(P(a)) > none`."""
+    right above the line holds the held row `assert perm(P(a)) > none`.  `instances_out`, when given, receives for each placeholder the instances (predicate, argument) its unit reads."""
     problems: list[str] = []
     ms = [m for m in PG_ANY_RE.finditer(code)]
     if not ms:
@@ -17299,11 +17519,15 @@ def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int
                 if gs >= 0 and b2[gs + 1:].lstrip().startswith(("perm(", "(perm(")):
                     guarded.append((m, gs, b2[gs + 1:-1]))
                     continue
+        if mixed_ok:
+            continue  # Part L: an `assert` row of a lemma call holds the callee's `requires` over a getter (equality guard) beside the argument's guarded unit: the application with any other guard is left to `lint_pg_applications`
         return None  # a mixed line: an application with any other guard is `lint_pg_applications`'
     names = set(_formal_names(src, d)) | {n for n, _t in method_results(src, d)}
     for ln in range(d.line, d.end_line + 1):
         if (vm := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
             names.add(vm.group(1))
+    if not guarded:
+        return None
     out = code
     units: dict[str, str] = {}
     spans = []
@@ -17348,13 +17572,131 @@ def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int
                 problems.append(f"{where}: the held row `assert perm({pred}({a})) > none` stands in the run of `assert` lines right above the statement")
         ph = f"__U{k}"
         units[ph] = kind
+        if instances_out is not None:
+            instances_out[ph] = frozenset((pred, a) for (pred, _x), a in zip(instances, inst_args))
         spans.append((gs, end + 1 + dm.end(), ph))
     for a, b, ph in reversed(spans):
         out = out[:a] + ph + out[b:]
     return out, units, problems
 
 
-def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> tuple[frozenset[int], frozenset[int]]:
+def ghost_framing_row(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code: str, entries_here: list[MapEntry] | None) -> list[str] | None:
+    """The framing row of a ghost statement or a `check` (record 0074 item 17, the second widening of round l2): `assert PRIOR ==> (perm(P(a)) > none)` of a method's body, the prior of the evaluation guard of a
+    later conjunct that holds the earlier conjunct's getter (`nodes_count(n) >= 0 && nodes_count(n) == len(node_values(n))`).  None when the line is not that row over a prior with a guarded getter unit (the
+    older rules read it: a loop's framing row over the equality guard, record 0070 item 10); else the problems (empty: the line is G4's).  The prior is built of G4's units (`ghost_getter_units`: the held row of
+    each unit's instances stands in the run of `assert` lines above) and nothing that names a predicate, a permission, a getter, `old`, `forperm`, `unfolding` or `acc`, reads no heap and holds no `==>`; the
+    conclusion `perm(P(a)) > none` is of an instance a unit of the prior reads; and the map entry of the row is `assert.failed`, category `permission` (the row of record 0069 item 12)."""
+    fm = PRED_PERM_NONE_GUARDED_RE.match(code)
+    if fm is None:
+        return None
+    prior = fm.group("g")
+    found = ghost_getter_units(src, funcs, d, n, "  assert " + prior, instances_out=(held := {}))
+    if found is None:
+        return None
+    body, units, why = found
+    problems = list(why)
+    where = "the framing row `assert PRIOR ==> (perm(P(a)) > none)` of a ghost statement or a `check` (record 0074 item 17)"
+    if (fm.group("pred"), fm.group("a")) not in {inst for ph in units for inst in held.get(ph, ())}:
+        problems.append(f"{where}: its conclusion `perm({fm.group('pred')}({fm.group('a')})) > none` is of an instance that a guarded getter unit of its prior reads")
+    # (a getter application that is no unit leaves the line to the older rules: `ghost_getter_units` returns None for it, so a `pg_` word is left in `body` never; the word is refused all the same)
+    residue = r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])"
+    if re.search(residue, body) is not None or PRED_WORD_RE.search(body) is not None or "==>" in body or not _heap_free(body):
+        problems.append(f"{where}: its prior holds guarded getter units and a condition that reads no heap and names no other predicate, permission, getter, `old`, `forperm`, `unfolding` or `acc`, and no `==>`")
+    if entries_here is not None and (not entries_here or any(e.error_id != "assert.failed" or e.category != "permission" for e in entries_here)):
+        problems.append(f"{where}: its map entry is `assert.failed` with the category `permission` (record 0069 item 12)")
+    return problems
+
+
+def assert_run_ends_in_lemma_call(src: Source, n: int, lemmas: dict[str, LemmaMethod]) -> bool:
+    """Whether the `assert` line `n` is in the run of `assert` lines whose next line is the call of a lemma's method (record 0074 item 18: the callee's `requires` stand as `assert` rows right above the call, and
+    the callee's clause may apply a getter with the equality guard where the argument's unit stands: a mixed row; anywhere else a mixed `assert` line stays refused)."""
+    k = n
+    while k < len(src.code) and GHOST_ASSERT_RE.match(src.code[k]) is not None:
+        k += 1
+    m = LEMMA_CALL_RE.match(src.code[k]) if k < len(src.code) else None
+    return m is not None and m.group("c") in lemmas
+
+
+def lemma_temp_assigned_above(src: Source, d: Decl, n: int, temp: str) -> bool:
+    """Whether the temporary `temp` of the lemma call on line `n` of the method `d` has exactly one assignment in the whole method body, `temp := null` or `temp := v_<name>__<k>`, on a line above the call
+    and in the call's own block (no `{` opened and left between them: the call protocol of a contract over a range of cells assigns it right before the call; audit LL, should-fix 2)."""
+    stack = [0]
+    opened = 0
+    block_of_line: dict[int, int] = {}
+    for k in range(d.body_line + 1, d.end_line + 1):
+        code = src.code[k - 1]
+        block_of_line[k] = stack[-1]
+        for ch in code:
+            if ch == "{":
+                opened += 1
+                stack.append(opened)
+            elif ch == "}" and len(stack) > 1:
+                stack.pop()
+    assigns = [k for k in range(d.body_line + 1, d.end_line + 1)
+               if ":=" in src.code[k - 1] and re.search(rf"(?<![\w$'.]){temp}(?![\w$'])", src.code[k - 1].split(":=", 1)[0]) is not None]
+    if len(assigns) == 1 and any(re.match(r"\s*(?:label|goto)(?![\w$'])", src.code[k - 1]) for k in range(assigns[0] + 1, n)):
+        return False  # a `label` or a `goto` between the assignment and the call: a jump may skip the assignment (audit LL2, issue 2)
+    return (len(assigns) == 1 and assigns[0] < n and block_of_line[assigns[0]] == block_of_line[n]
+            and re.fullmatch(rf"\s+{temp} := (?:null|v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)", src.code[assigns[0] - 1]) is not None)
+
+
+def lemma_call_problems(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code: str, callee: str, lemmas: dict[str, LemmaMethod], names: set[str], vseqs: set[str],
+                        pfs: dict[str, PfInfo], add: Callable[[int, str], None]) -> tuple[bool, bool]:
+    """G5: the call `callee(args)` of a lemma's method on line `n` of the method `d` (record 0074 items 16 to 19).  Returns (whether the line is owned for the getter rules, whether its `pure` applications
+    have their rows): the arguments are one per formal, each a ghost value of the formal's kind, a pointer's `null` or a local of the method; a guarded getter application stands as G4's unit."""
+    lm = lemmas[callee]
+    where = f"the call of lemma `{callee}` (record 0074 items 16 and 17)"
+    work, units, cproblems = ghost_cell_reads(src, n, code, names, vseqs, direct=True)
+    for w in cproblems:
+        add(n, w)
+    body = work
+    owned = False
+    found = ghost_getter_units(src, funcs, d, n, work)
+    ok = not cproblems
+    if found is not None:
+        body, gunits, why = found
+        units = {**units, **gunits}
+        for w in why:
+            add(n, w)
+        ok = ok and not why
+        owned = not why
+        if re.search(r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])", body) is not None or PRED_WORD_RE.search(body) is not None:
+            owned = False
+            ok = False
+            add(n, f"{where}: an argument with a getter application holds no other predicate, permission, getter, `old`, `forperm`, `unfolding` or `acc`")
+    m = LEMMA_CALL_RE.match(body)
+    if m is None or m.group("c") != callee:
+        add(n, f"{where} is exactly `{callee}(<arguments>)` on its line")
+        return False, False
+    inner = m.group("args")
+    args = _split_args(inner) if inner.strip() else []
+    if len(args) != len(lm.formals):
+        add(n, f"{where} takes {len(lm.formals)} arguments, found {len(args)}")
+        return False, False
+    for (fname, ftype), a in zip(lm.formals, args):
+        if ftype == "Perm":
+            continue  # a ghost amount: the actual is the ordinary protocol's (`lint_ghost_amounts`)
+        if ftype == "Ref":
+            # `null`, a local, or the temporary `t__<k>` that the call protocol of a contract over a range of cells assigns from one of them right above (`t__<k> := v_<name>__<k>`)
+            temp_ok = re.fullmatch(r"t__[0-9]+", a) is not None and lemma_temp_assigned_above(src, d, n, a)
+            if a != "null" and not temp_ok and (LEMMA_POINTER_ARG_RE.match(a) is None or a not in names):
+                add(n, f"{where}: the argument for the pointer `{fname}` is `null`, a local `v_<name>__<k>` of the method or a temporary `t__<k>` assigned from one (record 0069 item 4's rule), found `{_clip_text(a)}`")
+                ok = False
+        else:
+            bad = ghost_value_problem(a, names, vseqs, units, "int" if ftype == "Int" else "seq", pfs)
+            if bad is not None:
+                add(n, f"{where}: the argument for `{fname}`: {bad}")
+                ok = False
+    pf_owned = False
+    if PF_ANY_RE.search(code) is not None and ok:
+        rows = ghost_pf_rows_problems(src, n, LEMMA_CALL_RE.match(code).group("args"), pfs, funcs)
+        for w in rows:
+            add(n, w)
+        pf_owned = not rows
+    return owned, pf_owned
+
+
+def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None]) -> tuple[frozenset[int], frozenset[int], dict[int, str]]:
     """Record 0074 items 13, 15, 17 and 19 (Part G): the ghost locals of the encoder's Viper, read by shape, each accepted only as written.  Returns the lines it owns (a getter application in a ghost statement or a
     `check`: the lines `lint_pg_applications` and `lint_predicates` leave alone).
 
@@ -17366,9 +17708,17 @@ def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | 
       per loop and local, with the map entries `invariant.not.established` and `invariant.not.preserved`, category `internal`, "internal check: automatic range invariant of `<name>`"; an `invariant` that applies
       `sq_in` to a bare name is nothing else.
     * G4, a getter in a ghost statement or a `check` (item 17): the line is an `assert` or an assignment of a method body, every `pg_` application on it is a guarded unit `ghost_getter_units` identifies, and what
-      is left of the line names no predicate and no getter; an assignment's value is also G2's grammar."""
+      is left of the line names no predicate and no getter; an assignment's value is also G2's grammar.
+    * G5 (Part L, record 0074 items 16 to 19), a lemma's call `f_<name>__<id>(args)` in a method body: each argument is a ghost value of the formal's kind (`ghost_value_problem`: an integer or a sequence of the
+      grammar, the sequence formals of a lemma's own method counting as sequences; a pointer formal's argument is `null` or a local `v_<name>__<k>` of the method), an argument may be a guarded getter
+      application (G4's unit, its held row in the run of `assert` lines right above the call), the cell reads and the `pure` applications of an argument have the rows of an assignment's.  And a mixed `assert`
+      line (a guarded unit beside an application with the equality guard: the callee's `requires` over the argument, record 0069 item 12) is G4's for its units and the older rule's for the rest: the third result is
+      `{line: the line with each unit replaced by a placeholder}` for the rules that read such a line."""
     out: set[int] = set()
     pf_out: set[int] = set()
+    views: dict[int, str] = {}
+    g5_accepted: set[int] = set()
+    lemmas, _lp = lemma_methods(src, decls)
     pfs = pf_infos(src, decls)
     funcs = {d.name: d for d in decls if d.kind == "function"}
     by_line: dict[int, list[MapEntry]] = {}
@@ -17385,6 +17735,8 @@ def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | 
             if (vm := re.match(rf"^\s*var\s+({_IDENT})\s*:", src.code[ln - 1])) is not None:
                 names.add(vm.group(1))
         seqset = set(seqs)
+        lm_here = lemmas.get(d.name)
+        vseqs = seqset | (set(lm_here.seqs) if lm_here is not None else set())  # the sequences a ghost value reads: the locals, and a lemma's own sequence formals (record 0074 item 16)
         loops = viper_loops(src, d)
         # G3
         for lp in loops:
@@ -17428,6 +17780,24 @@ def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | 
                     add(n, "a ghost sequence local is assigned by the exact statement `v_<name>__<k> := <value>` (one target, one space each side of `:=`) (record 0074 item 15)")
                     continue
             target_seq = am is not None and am.group("n") in seqset
+            # (audit LL, blocking 1: every call statement of a lemma's method, however it is spelled; G5's own `LEMMA_CALL_RE` then refuses an unindented call, a space before the parenthesis and a call with targets)
+            lcm = CallStatement().match(code) if not is_assert else None  # (audit LL2, issue 3: whatever `am` is: `v_n__0 := f_lem(...)` is a lemma call with a target, refused by G5)
+            if lcm is not None and lcm.group("name") in lemmas:
+                g5_problems: list[int] = []
+                owned, pf_owned = lemma_call_problems(src, funcs, d, n, code, lcm.group("name"), lemmas, names, vseqs, pfs, lambda ln, why: (g5_problems.append(ln), add(ln, why))[1])
+                if not g5_problems:
+                    g5_accepted.add(n)
+                if owned:
+                    out.add(n)
+                if pf_owned:
+                    pf_out.add(n)
+                continue
+            if is_assert and (frame := ghost_framing_row(src, funcs, d, n, code, by_line.get(n, []) if entries is not None else None)) is not None:
+                for w in frame:
+                    add(n, w)
+                if not frame:
+                    out.add(n)
+                continue
             if am is None and not is_assert:
                 continue
             has_pf = am is not None and PF_ANY_RE.search(am.group("rhs")) is not None
@@ -17435,25 +17805,32 @@ def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | 
             units: dict[str, str] = {}
             cproblems: list[str] = []
             if am is not None and (target_seq or has_pf):
-                work, units, cproblems = ghost_cell_reads(src, n, code, names, seqset)
+                work, units, cproblems = ghost_cell_reads(src, n, code, names, vseqs)
                 for w in cproblems:
                     add(n, w)
             body = work
-            found = ghost_getter_units(src, funcs, d, n, work)
+            found = ghost_getter_units(src, funcs, d, n, work, mixed_ok=is_assert and assert_run_ends_in_lemma_call(src, n, lemmas))
             why: list[str] = []
             if found is not None:
                 body, gunits, why = found
                 units = {**units, **gunits}
                 for w in why:
                     add(n, w)
-                if not why:
+                mixed = PG_ANY_RE.search(body) is not None  # Part L: units beside an application with another guard (an `assert` row only)
+                if not why and not mixed:
                     out.add(n)
-                if re.search(r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])", body) is not None or PRED_WORD_RE.search(body) is not None:
+                if mixed:
+                    residue = r"(?<![\w$'])perm\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])"
+                else:
+                    residue = r"(?<![\w$'])(?:perm|pg_[\w$']*)\s*[(\s]|(?<![\w$'])(?:old|forperm|unfolding|acc|wildcard)(?![\w$'])"
+                if re.search(residue, body) is not None or PRED_WORD_RE.search(body) is not None:
                     out.discard(n)
                     add(n, "a line with a getter application in a ghost statement or a `check` holds no other predicate, permission, getter, `old`, `forperm`, `unfolding` or `acc` (record 0074 item 17)")
+                elif mixed and not why:
+                    views[n] = body
             if am is not None and not why and not cproblems and (found is not None or target_seq or has_pf):
                 rhs = GHOST_ASSIGN_RE.match(body).group("rhs")
-                bad = ghost_value_problem(rhs, names, seqset, units, "seq" if target_seq else None, pfs)
+                bad = ghost_value_problem(rhs, names, vseqs, units, "seq" if target_seq else None, pfs)
                 if bad is not None:
                     out.discard(n)
                     add(n, bad)
@@ -17463,7 +17840,15 @@ def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | 
                         add(n, w)
                     if not rows:
                         pf_out.add(n)
-    return frozenset(out), frozenset(pf_out)
+    # the residue (audit LL2, notes 4 and 5): a lemma's method name stands, outside the lines of its own head, only in a call that G5 read and accepted (no other statement, clause, first line of a body, `__wf`
+    # body or text names a lemma's method: `f_<name>__<id>` followed by a word character, or preceded by one, is another name)
+    heads = {d.line for lm in lemmas.values() for d in [lm.decl]}
+    for name in lemmas:
+        word = re.compile(rf"(?<![\w$'.]){re.escape(name)}(?![\w$'])")
+        for n, code in enumerate(src.code, start=1):
+            if n not in heads and n not in g5_accepted and word.search(code):
+                add(n, f"an occurrence of the lemma `{name}` outside its head stands in a call statement of a method body that G5 read: `  {name}(<arguments>)` alone on its line (record 0074 items 16 and 18)")
+    return frozenset(out), frozenset(pf_out), views
 
 
 def seq_surface_problem(rest: str) -> str | None:
@@ -17735,12 +18120,14 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_termination_clauses(src, decls, add, measures)
     lint_pure_functions(src, decls, add)
     entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
-    ghost_lines, ghost_pf_lines = lint_ghost_locals(src, decls, entries_for_ghosts, add)
+    ghost_lines, ghost_pf_lines, ghost_views = lint_ghost_locals(src, decls, entries_for_ghosts, add)
+    view_src = Source([ghost_views.get(k, c) for k, c in enumerate(src.code, start=1)], src.comments) if ghost_views else src
     lint_pf_applications(src, decls, add, ghost_pf_lines)
-    lint_pg_applications(src, decls, add, ghost_lines)
+    lint_pg_applications(view_src, decls, add, ghost_lines)
     lint_getters(src, decls, add)
     lint_wf_formals(src, decls, add)
     lint_wf_sequence_ranges(src, decls, add)
+    lint_lemmas(src, decls, add)
     lint_hva_formal_names(src, decls, add)
     lint_keyword_spacing(src, add)
     lint_inert_functions(src, decls, add)
@@ -17782,7 +18169,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     loop_rows = frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else [])
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
-    predicate_lines = lint_predicates(src, decls, entries_for_predicates, add, ghost_lines)
+    predicate_lines = lint_predicates(view_src, decls, entries_for_predicates, add, ghost_lines)
     lint_predicate_loops(src, decls, entries_for_predicates, add)
     lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)

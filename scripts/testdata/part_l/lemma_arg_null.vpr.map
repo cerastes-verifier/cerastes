@@ -1,0 +1,2 @@
+30	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+44	call.precondition	internal	t.c	10	3	internal check: Silicon's own check of the precondition of `lem`

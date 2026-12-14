@@ -3753,10 +3753,10 @@ void check_in_class_specialization(a_routine_ptr r)
 // is marked), a spec-only routine (a lemma) and a statement that carries the mark (a ghost assignment or call).  The sweep is positive identification in two steps:
 //  1. before the encoder (`refuse_misplaced_ghost_code`, from check_annotations, in every mode): a spec-only variable or marked statement that does not stand as a statement
 //     directly in a braced block of the body of a real function (a statement expression's block, a discarded `if constexpr` branch, a `static` initializer, a `case` value,
-//     an array bound, a `pure` or `predicate` body, a `constexpr` or `consteval` function, a lambda: whatever EDG accepts) is refused; so is every spec-only routine (a lemma:
-//     Part L) and every spec-only variable at file or namespace scope (M8);
-//  2. after the encoder (`sweep_unread_ghost_code`, from verify_encode; with nothing read in a mode that has no encoder): every placed spec-only variable and marked statement
-//     is one the encoder's reader read (or refused with its own report); anything else is refused here.
+//     an array bound, a `pure` or `predicate` body, a `constexpr` or `consteval` function, a lambda: whatever EDG accepts) is refused; so is every spec-only variable at file
+//     or namespace scope (M8), a ghost statement or local inside a lemma, and a lemma whose routine record is no lemma's (Part L, `lemma_shape_refusals`);
+//  2. after the encoder (`sweep_unread_ghost_code`, from verify_encode; with nothing read in a mode that has no encoder): every placed spec-only routine, variable and marked
+//     statement is one the encoder's reader read (or refused with its own report); anything else is refused here.
 // The values (a ghost initializer, the value of a ghost assignment) are annotation expressions: scanned as a `check`'s argument is (a side effect, a throw, a new or delete
 // are `annotation_side_effect`) and exempt from the rule of the specification functions (`pure` functions, getters and sequence operations may be applied there).  A
 // reference to a spec-only routine or variable from any other node of the IL (`check_ghost_references`) is refused, whatever the front end believes.
@@ -3848,8 +3848,6 @@ a_routine_ptr ghost_home(a_statement_ptr s, bool* lemma)
     return r;
 }
 
-const char* const kGhostLemmaText {
-    "lemma functions (\"CERASTES_LEMMA\", \"[[cerastes::ghost(...)]]\" at file scope) are built with M4.5f3 Part L; until then ghost code is refused"};
 const char* const kGhostGlobalText {
     "a ghost variable at file or namespace scope (\"[[cerastes::ghost(...)]]\" outside a function) is not built (decision 0074, \"Not built\": a ghost global; M8)"};
 const char* const kGhostPlaceText {
@@ -3858,8 +3856,8 @@ const char* const kGhostPlaceText {
     "branch of `if constexpr`, a contract, a `pure` or `predicate` function, a `constexpr` or `consteval` function or a lambda: record 0074 item 13 (b))"};
 const char* const kGhostSystemText {
     "ghost code in a system header (nothing outside the program's own code may carry the mark; a `#pragma GCC system_header` header is one: record 0074 item 18)"};
-const char* const kGhostLemmaCallText {
-    "a lemma call (\"CERASTES_GHOST(f(...))\") is built with M4.5f3 Part L (record 0074 item 16); until then ghost code is refused"};
+const char* const kGhostInLemmaText {
+    "a `CERASTES_GHOST` statement or local inside a lemma (a lemma's body is ghost already: write the statement or the local without `CERASTES_GHOST`: record 0074 item 16 (c))"};
 const char* const kGhostShapeText {
     "a ghost statement that is not a simple assignment `g = e` to a ghost local (a compound assignment, `++`, `--` or another expression writes more than the ghost local: record 0074 item 15)"};
 const char* const kGhostUnreadText {
@@ -3889,7 +3887,7 @@ a_source_position ghost_position(const a_source_position& own, an_attribute_ptr 
 enum class GhostFate
 {
     placed,  // a statement of a real function's body: the encoder's reader reads it
-    skipped, // a local of a lemma: the lemma is refused
+    skipped, // a local or a statement of a lemma's body: refused (a lemma's body is ghost already)
     global,  // a variable at file or namespace scope
     system, // a variable or statement written in a system header (a `#pragma GCC system_header` one included): nothing outside the program's own code may carry the mark
     misplaced
@@ -4010,8 +4008,398 @@ void scan_ghost_value(an_expr_node_ptr root, a_routine_ptr owner)
     scan_expression(root, sc);
 }
 
+// ---- Part L: a lemma's routine record, its body's roots and the nets that keep its name out of every other place (record 0074 items 16 to 18) --------------
+//
+// Step 1 decides here, from the IL record alone, everything about a lemma that does not need a type of the VIR (`lemma_shape_refusals`): the routine rules R1 to R9 of
+// the design note, the unnamed parameter and the `extern "C"` block.  A lemma with a refusal is reported once and never read (step 2 does not ask for it); the encoder
+// decides what needs the types and the body (its parameters' and locals' types, the statements, the calls).  Three nets keep a lemma's name out of every other place:
+// EDG's name rule (#3628, code), `check_lemma_references` below (every other place, whatever the encoder does) and the encoder's call reader.
+
+struct LemmaRefusal
+{
+    a_source_position at;
+    std::string text;
+};
+
+std::map<a_routine_ptr, std::vector<LemmaRefusal>> g_lemma_refusals;
+
+// The names of every routine of the IL (implicit declarations included) and of every variable outside a function (file, namespace and class scope): a lemma's name is
+// declared once (item 16 (b)).  A local or a parameter of that name only hides the lemma in its own scope.
+struct LemmaNames
+{
+    bool built {false};
+    std::map<std::string, size_t> routines;
+    std::map<std::string, size_t> variables;
+};
+LemmaNames g_lemma_names;
+
+void build_lemma_names()
+{
+    if (g_lemma_names.built)
+    {
+        return;
+    }
+    g_lemma_names.built = true;
+    for (a_routine_ptr q : g_c.routines)
+    {
+        if (q->source_corresp.name != nullptr)
+        {
+            ++g_lemma_names.routines[q->source_corresp.name];
+        }
+    }
+    for (a_variable_ptr v : g_c.variables)
+    {
+        if (!v->is_parameter && v->source_corresp.name != nullptr)
+        {
+            ++g_lemma_names.variables[v->source_corresp.name];
+        }
+    }
+}
+
+// The braced linkage specifications (`extern "C" { ... }`) of the file scope, from the source sequence: the routine's own linkage reads `C++` inside one.
+struct LinkageBlock
+{
+    a_source_position first;
+    a_source_position last;
+};
+std::vector<LinkageBlock> g_linkage_blocks;
+bool g_linkage_blocks_built {false};
+
+bool position_not_after(const a_source_position& a, const a_source_position& b)
+{
+    return a.seq < b.seq || (a.seq == b.seq && a.column <= b.column);
+}
+
+void build_linkage_blocks()
+{
+    if (g_linkage_blocks_built)
+    {
+        return;
+    }
+    g_linkage_blocks_built = true;
+    if (il_header.primary_scope == nullptr)
+    {
+        return;
+    }
+    for (a_source_sequence_entry_ptr e {il_header.primary_scope->source_sequence_list}; e != nullptr; e = e->next)
+    {
+        if (e->entity.kind == iek_linkage_spec_block && e->entity.ptr != nullptr)
+        {
+            auto b {reinterpret_cast<a_linkage_spec_block_ptr>(e->entity.ptr)};
+            g_linkage_blocks.push_back({b->position, b->end_position});
+        }
+    }
+}
+
+bool in_linkage_block(const a_source_position& p)
+{
+    build_linkage_blocks();
+    if (p.seq == 0U)
+    {
+        return false;
+    }
+    for (const LinkageBlock& b : g_linkage_blocks)
+    {
+        if (position_not_after(b.first, p) && position_not_after(p, b.last))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+const char* lemma_storage_text(a_storage_class sc)
+{
+    switch (sc)
+    {
+        case sc_unspecified:
+            return nullptr;
+        case sc_static:
+            return "`static`";
+        case sc_extern:
+            return "`extern`";
+        default:
+            return "with a storage class";
+    }
+}
+
+std::vector<LemmaRefusal> compute_lemma_refusals(a_routine_ptr r)
+{
+    std::vector<LemmaRefusal> out;
+    const a_source_position at {ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes)};
+    const std::string tail {" (record 0074 item 16)"};
+    auto add = [&](const a_source_position& where, const std::string& text)
+    {
+        out.push_back({where.seq != 0U ? where : at, text + tail});
+    };
+    // R2: nothing outside the program's own code carries the mark.
+    if (ghost_in_system_file(r->source_corresp.decl_position))
+    {
+        out.push_back({at, kGhostSystemText});
+        return out;
+    }
+    // R1: an ordinary named function at file scope, in no namespace.
+    a_scope_ptr ps {r->source_corresp.parent_scope};
+    if (ps == nullptr || ps->kind != sck_file || r->source_corresp.is_class_member || r->is_template_function ||
+        r->assoc_template != nullptr || r->is_prototype_instantiation || r->is_specialized ||
+        r->special_kind != sfk_none || r->is_lambda_body)
+    {
+        add(at,
+            "a lemma that does not stand at file scope in no namespace, or that is a member, a template, an instance, an operator or a lambda (a lemma is an ordinary named function at file scope, in no namespace)");
+        return out;
+    }
+    // R-extern-C (item 16 (f)): found through the linkage-specification block around the lemma.
+    if (in_linkage_block(r->source_corresp.decl_position))
+    {
+        add(at, "a lemma inside a linkage specification block (`extern \"C\" { }`: item 16 (f))");
+    }
+    const char* const name {r->source_corresp.name};
+    if (name != nullptr && std::strcmp(name, "main") == 0)
+    {
+        // R4 (the name is `main`, whatever else declares it)
+        add(at, "a lemma named \"main\"");
+    }
+    else if (name != nullptr)
+    {
+        // R3: the name is declared once, over every routine and every variable outside a function.
+        build_lemma_names();
+        const auto rn {g_lemma_names.routines.find(name)};
+        const auto vn {g_lemma_names.variables.find(name)};
+        if ((rn != g_lemma_names.routines.end() && rn->second > 1U) || vn != g_lemma_names.variables.end())
+        {
+            add(at,
+                std::string("the name \"") + name +
+                    "\" of a lemma is declared by something else in the program (another function or overload, a variable at file, namespace or class scope, or an implicit declaration: a lemma's name is declared once, item 16 (b))");
+        }
+    }
+    // R5: external linkage, not inline, constexpr, consteval, deleted or noreturn.
+    const char* storage {lemma_storage_text(r->declared_storage_class)};
+    if (storage == nullptr && r->storage_class == sc_static)
+    {
+        storage = lemma_storage_text(sc_static);
+    }
+    auto flag = [&](const char* what)
+    {
+        add(at, std::string("a lemma declared ") + what +
+                    " (a lemma has external linkage and is not inline, constexpr, consteval, deleted or noreturn)");
+    };
+    if (storage != nullptr)
+    {
+        flag(storage);
+    }
+    if (r->is_inline)
+    {
+        flag("`inline`");
+    }
+    if (r->is_declared_constexpr || r->is_constexpr)
+    {
+        flag("`constexpr`");
+    }
+    if (r->is_consteval)
+    {
+        flag("`consteval`");
+    }
+    if (r->is_deleted)
+    {
+        flag("`= delete`");
+    }
+    a_type_ptr rt {r->type != nullptr ? skip_typerefs(r->type) : nullptr};
+    a_routine_type_supplement_ptr x {rt != nullptr && rt->kind == tk_routine ? rt->variant.routine.extra_info
+                                                                             : nullptr};
+    if (x == nullptr)
+    {
+        add(at, "a lemma whose type this version cannot read");
+        return out;
+    }
+    if (x->does_not_return)
+    {
+        flag("`_Noreturn` or `[[noreturn]]`");
+    }
+    // R6: no exception specification, trailing return type, default argument, variable argument list or function-try-block.
+    a_scope_ptr bs {body_scope(r)};
+    auto with = [&](const char* what)
+    {
+        add(at, std::string("a lemma with ") + what);
+    };
+    if (x->exception_specification != nullptr || r->never_throws)
+    {
+        with("a `noexcept` specification");
+    }
+    if (x->trailing_return_type)
+    {
+        with("a trailing return type");
+    }
+    for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next)
+    {
+        if (p->has_default_arg)
+        {
+            with("a default argument");
+            break;
+        }
+    }
+    if (x->has_ellipsis)
+    {
+        with("a variable argument list");
+    }
+    if (r->contains_try_block && bs != nullptr && bs->assoc_block != nullptr && bs->assoc_block->kind == stmk_try_block)
+    {
+        with("a function-try-block");
+    }
+    // R7: void.
+    a_type_ptr ret {rt->variant.routine.return_type != nullptr ? skip_typerefs(rt->variant.routine.return_type)
+                                                               : nullptr};
+    if (ret == nullptr || ret->kind != tk_void)
+    {
+        add(at, "a lemma that returns a value (a lemma returns void)");
+    }
+    // R8: the contract clauses and the one ghost mark, on the lemma; nothing on a parameter.
+    size_t ghost_marks {0U};
+    for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+    {
+        if (is_spec_only_attribute(a))
+        {
+            if (++ghost_marks > 1U)
+            {
+                add(a->position,
+                    "an attribute other than a contract clause on a lemma (a second ghost mark: item 16 (f))");
+            }
+            continue;
+        }
+        const Annot k {classify(a)};
+        if (is_registered_cerastes(a) && (k == Annot::requires_ || k == Annot::ensures || k == Annot::decreases))
+        {
+            continue;
+        }
+        add(a->position, "an attribute other than a contract clause on a lemma (item 16 (f))");
+    }
+    for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next)
+    {
+        if (p->attributes != nullptr)
+        {
+            add(p->attributes->position,
+                "an attribute on a parameter of a lemma (a marker or any other attribute: item 16 (f))");
+        }
+    }
+    // R9: a body in the verified file.
+    if (bs == nullptr || bs->assoc_block == nullptr || !in_verified_file(bs->assoc_block->position))
+    {
+        add(at, "a lemma without a body in the verified file");
+        return out;
+    }
+    // R-unnamed (item 16 (f)), and an attribute on a parameter's own variable.
+    for (a_variable_ptr v {bs->variant.routine.parameters}; v != nullptr; v = v->next)
+    {
+        const a_source_position pat {v->source_corresp.decl_position};
+        if (v->source_corresp.name == nullptr || *v->source_corresp.name == '\0')
+        {
+            add(pat, "a lemma parameter without a name (item 16 (f))");
+        }
+        if (v->source_corresp.attributes != nullptr)
+        {
+            add(v->source_corresp.attributes->position,
+                "an attribute on a parameter of a lemma (a marker or any other attribute: item 16 (f))");
+        }
+    }
+    return out;
+}
+
+// The refusals of a spec-only routine's record (empty: the lemma is read), decided once.
+const std::vector<LemmaRefusal>& lemma_shape_refusals(a_routine_ptr r)
+{
+    auto it {g_lemma_refusals.find(r)};
+    if (it == g_lemma_refusals.end())
+    {
+        it = g_lemma_refusals.emplace(r, compute_lemma_refusals(r)).first;
+    }
+    return it->second;
+}
+
+// The statements of a routine's body, every nesting.
+std::vector<a_statement_ptr>* g_statement_sink {nullptr};
+
+void sink_statement(a_statement_ptr s, an_expr_or_stmt_traversal_block_ptr)
+{
+    g_statement_sink->push_back(s);
+}
+
+std::vector<a_statement_ptr> body_statements(a_routine_ptr r)
+{
+    std::vector<a_statement_ptr> out;
+    a_scope_ptr sp {body_scope(r)};
+    if (sp == nullptr || sp->assoc_block == nullptr)
+    {
+        return out;
+    }
+    an_expr_or_stmt_traversal_block tb;
+    clear_expr_or_stmt_traversal_block(&tb);
+    tb.process_statement = sink_statement;
+    tb.shared_expr_budget = budget();
+    std::vector<a_statement_ptr>* saved {g_statement_sink};
+    g_statement_sink = &out;
+    traverse_statement(sp->assoc_block, &tb);
+    g_statement_sink = saved;
+    return out;
+}
+
+// The called-function node of `f(a, ...)` when `e` is the call and `f` a spec-only routine: the shape of a lemma call as a whole statement.  Else null.
+an_expr_node_ptr lemma_callee_node(an_expr_node_ptr e)
+{
+    if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_call)
+    {
+        return nullptr;
+    }
+    an_expr_node_ptr c {e->variant.operation.operands};
+    if (c == nullptr || c->kind != enk_routine || c->variant.routine.ptr == nullptr ||
+        !routine_is_spec_only(c->variant.routine.ptr))
+    {
+        return nullptr;
+    }
+    return c;
+}
+
+// The roots of a lemma's body that are annotation expressions (an `if` condition, a local's initializer, an argument of a lemma call), scanned as a `check`'s argument is:
+// a side effect, a throw or a new or delete is `annotation_side_effect`.  A lemma with a refusal of its record is not read, so not scanned.
+void scan_lemma_roots(a_routine_ptr r)
+{
+    if (!lemma_shape_refusals(r).empty())
+    {
+        return;
+    }
+    for (a_statement_ptr s : body_statements(r))
+    {
+        if (s->kind == stmk_if && s->expr != nullptr && s->expr->kind != enk_condition)
+        {
+            scan_ghost_value(s->expr, r);
+        }
+        else if (s->kind == stmk_decl)
+        {
+            for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
+            {
+                if (en->entity.kind != iek_variable)
+                {
+                    continue;
+                }
+                auto v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+                a_dynamic_init_ptr d {v->init_kind == initk_dynamic ? v->initializer.dynamic : nullptr};
+                if (d != nullptr && d->kind == dik_expression && d->variant.expression != nullptr &&
+                    !variable_is_spec_only(v))
+                {
+                    scan_ghost_value(d->variant.expression, r);
+                }
+            }
+        }
+        else if (s->kind == stmk_expr && lemma_callee_node(s->expr) != nullptr)
+        {
+            for (an_expr_node_ptr a {lemma_callee_node(s->expr)->next}; a != nullptr; a = a->next)
+            {
+                scan_ghost_value(a, r);
+            }
+        }
+    }
+}
+
 // The values of every ghost local and ghost assignment: exempt from the rules of the specification functions and, where the statement is placed, scanned.  Before the
-// bodies are walked.  A spec-only routine's body is exempt too (a lemma: its own parts are Part L's).
+// bodies are walked.  A spec-only routine's body is exempt too (a lemma's: its roots are scanned, `scan_lemma_roots`).
 void mark_ghost_values()
 {
     g_ghost_value_nodes.clear();
@@ -4032,6 +4420,7 @@ void mark_ghost_values()
             {
                 traverse_statement(sp2->assoc_block, &tb);
             }
+            scan_lemma_roots(r); // the roots of a lemma's body are annotation expressions (item 16)
         }
     }
     for (a_variable_ptr v : g_c.ghost_variables)
@@ -4065,7 +4454,16 @@ void mark_ghost_values()
         an_expr_node_ptr peeled {ghost_peel_conversions(value)};
         if (value == nullptr)
         {
-            continue; // not a simple assignment: the encoder's reader refuses it (a lemma call: Part L)
+            // not a simple assignment: the encoder's reader refuses it, or it is a lemma call whose arguments are annotation expressions
+            // (scanned as a ghost initializer is, and as a lemma body's call arguments are: `CERASTES_GHOST(lem(x++))` is `annotation_side_effect`)
+            if (s->kind == stmk_expr && lemma_callee_node(s->expr) != nullptr)
+            {
+                for (an_expr_node_ptr a {lemma_callee_node(s->expr)->next}; a != nullptr; a = a->next)
+                {
+                    scan_ghost_value(a, home);
+                }
+            }
+            continue;
         }
         if (peeled != nullptr && peeled->kind == enk_operation &&
             ghost_writes_first_operand(peeled->variant.operation.kind))
@@ -4081,51 +4479,189 @@ void mark_ghost_values()
     }
 }
 
+// The expression nodes under a ghost statement or variable that step 1 refused: the reverse sweep skips them, so one cause is one error.
+std::set<an_expr_node_ptr> g_refused_nodes;
+
+void note_refused_node(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
+{
+    if (!g_refused_nodes.insert(e).second)
+    {
+        tb->suppress_subtree_walk = TRUE;
+    }
+}
+
+void note_refused_ghost(an_expr_node_ptr root, a_dynamic_init_ptr init)
+{
+    an_expr_or_stmt_traversal_block tb;
+    init_mark_traversal(&tb);
+    tb.process_expr = note_refused_node;
+    if (root != nullptr)
+    {
+        traverse_expr(root, &tb);
+    }
+    if (init != nullptr)
+    {
+        traverse_dynamic_init(init, &tb);
+    }
+}
+
 // Step 1 of the sweep.
 void refuse_misplaced_ghost_code()
 {
+    g_refused_nodes.clear();
     for (a_routine_ptr r : g_c.routines)
     {
         if (routine_is_spec_only(r))
         {
-            report(Diag::ghost, ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes),
-                   {kGhostLemmaText});
+            // a lemma: what its record alone shows (a refused lemma is not read: step 2 does not ask for it)
+            for (const LemmaRefusal& f : lemma_shape_refusals(r))
+            {
+                report(Diag::ghost, f.at, {f.text});
+            }
         }
     }
     for (a_variable_ptr v : g_c.ghost_variables)
     {
         a_routine_ptr home {nullptr};
         const GhostFate f {ghost_fate_of_variable(v, &home)};
-        if (f == GhostFate::global || f == GhostFate::misplaced || f == GhostFate::system)
+        if (f == GhostFate::global || f == GhostFate::misplaced || f == GhostFate::system || f == GhostFate::skipped)
         {
             report(Diag::ghost, ghost_position(v->source_corresp.decl_position, v->source_corresp.attributes),
-                   {f == GhostFate::global   ? kGhostGlobalText
-                    : f == GhostFate::system ? kGhostSystemText
-                                             : kGhostPlaceText});
+                   {f == GhostFate::global    ? kGhostGlobalText
+                    : f == GhostFate::system  ? kGhostSystemText
+                    : f == GhostFate::skipped ? kGhostInLemmaText
+                                              : kGhostPlaceText});
+            note_refused_ghost(nullptr, v->init_kind == initk_dynamic ? v->initializer.dynamic : nullptr);
         }
     }
     for (a_statement_ptr s : g_c.ghost_statements)
     {
         a_routine_ptr home {nullptr};
         const GhostFate f {ghost_fate_of_statement(s, &home)};
-        if (f == GhostFate::misplaced || f == GhostFate::system)
+        if (f == GhostFate::misplaced || f == GhostFate::system || f == GhostFate::skipped)
         {
             report(Diag::ghost, ghost_position(s->position, s->attributes),
-                   {f == GhostFate::system ? kGhostSystemText : kGhostPlaceText});
+                   {f == GhostFate::system    ? kGhostSystemText
+                    : f == GhostFate::skipped ? kGhostInLemmaText
+                                              : kGhostPlaceText});
+            note_refused_ghost(s->expr, nullptr);
         }
         else if (f == GhostFate::placed && ghost_assignment_value(s) == nullptr)
         {
-            // a placed ghost statement that is no simple assignment `g = e`: a lemma call is Part L's, anything else writes more than a ghost local (item 15)
+            // a placed ghost statement that is no simple assignment `g = e`: a call is read by the encoder (a lemma call, or its refusal: item 16), anything else writes more
+            // than a ghost local (item 15)
             const bool call {s->kind == stmk_expr && s->expr != nullptr && s->expr->kind == enk_operation &&
                              s->expr->variant.operation.kind == eok_call};
-            report(Diag::ghost, ghost_position(s->position, s->attributes),
-                   {call ? kGhostLemmaCallText : kGhostShapeText});
+            if (!call)
+            {
+                report(Diag::ghost, ghost_position(s->position, s->attributes), {kGhostShapeText});
+                note_refused_ghost(s->expr, nullptr);
+            }
         }
     }
 }
 
 // The reverse direction (item 18): a reference to a spec-only routine or variable from a node that is no ghost value, no spec-only routine's body and no argument of a
 // registered attribute.  The front end refuses every such name (14 (iv)): this is the backstop behind it, found by entity.
+// A lemma is named in exactly one way (item 16 (a)): as the called function of a lemma call the reader reads, a ghost call statement or a statement of a lemma's body.  Every
+// other node, address or template argument that names a lemma is refused, wherever it stands (a `requires`, an `ensures`, an invariant, a `decreases`, a `check`, a ghost
+// initializer, a lemma's own contract, a sub-expression of a lemma body's statement): no excuse of `g_exempt_nodes` or `g_exempt_constants` reaches it.  A node under a
+// statement or variable step 1 refused is skipped.
+void check_lemma_references()
+{
+    std::set<an_expr_node_ptr> callees;
+    for (a_statement_ptr s : g_c.ghost_statements)
+    {
+        a_routine_ptr home {nullptr};
+        if (ghost_fate_of_statement(s, &home) == GhostFate::placed)
+        {
+            if (an_expr_node_ptr c {lemma_callee_node(s->expr)}; c != nullptr)
+            {
+                callees.insert(c);
+            }
+        }
+    }
+    for (a_routine_ptr r : g_c.routines)
+    {
+        if (!routine_is_spec_only(r))
+        {
+            continue;
+        }
+        for (a_statement_ptr s : body_statements(r))
+        {
+            if (s->kind == stmk_expr)
+            {
+                if (an_expr_node_ptr c {lemma_callee_node(s->expr)}; c != nullptr)
+                {
+                    callees.insert(c);
+                }
+            }
+        }
+    }
+    auto refuse = [](const a_source_position& at, a_routine_ptr lemma)
+    {
+        report(
+            Diag::ghost,
+            at.seq != 0U ? at : ghost_position(lemma->source_corresp.decl_position, lemma->source_corresp.attributes),
+            {"the lemma \"" + rname(lemma) +
+             "\" named anywhere but as the called function of a ghost call statement or of a lemma's statement (record 0074 items 16 (a) and 18)"});
+    };
+    for (an_expr_node_ptr e : g_c.routine_nodes)
+    {
+        a_routine_ptr r {e->variant.routine.ptr};
+        if (r != nullptr && routine_is_spec_only(r) && callees.count(e) == 0U && g_refused_nodes.count(e) == 0U)
+        {
+            refuse(e->position, r);
+        }
+    }
+    // `V<&lem>`: the address of a lemma as a template argument of a class; the use is a variable of that type, else the template.
+    std::map<a_type_ptr, a_routine_ptr> flagged;
+    std::set<a_constant_ptr> claimed;
+    for (a_type_ptr t : g_c.class_instances)
+    {
+        for (a_template_arg_ptr a {t->variant.class_struct_union.extra_info->template_arg_list}; a; a = a->next)
+        {
+            if (a->kind != tak_nontype || a->is_array_bound_of_unknown_type)
+            {
+                continue;
+            }
+            a_routine_ptr r {address_constant_routine(a->variant.constant)};
+            if (r != nullptr && routine_is_spec_only(r))
+            {
+                flagged[t] = r;
+                claimed.insert(a->variant.constant);
+            }
+        }
+    }
+    std::set<a_type_ptr> placed;
+    for (a_variable_ptr v : g_c.all_variables)
+    {
+        a_type_ptr t {class_behind(v->type)};
+        auto it {t != nullptr ? flagged.find(t) : flagged.end()};
+        if (it != flagged.end() && v->source_corresp.decl_position.seq != 0U)
+        {
+            placed.insert(t);
+            refuse(v->source_corresp.decl_position, it->second);
+        }
+    }
+    for (const auto& f : flagged)
+    {
+        if (placed.count(f.first) == 0U)
+        {
+            refuse(f.first->source_corresp.decl_position, f.second);
+        }
+    }
+    // `&lem`, and a lemma as a value: the address constants of every routine, wherever they are used.
+    for (a_constant_ptr c : g_c.address_constants)
+    {
+        a_routine_ptr r {address_constant_routine(c)};
+        if (r != nullptr && routine_is_spec_only(r) && claimed.count(c) == 0U)
+        {
+            refuse(c->source_corresp.decl_position, r);
+        }
+    }
+}
+
 void check_ghost_references()
 {
     auto refuse = [](const an_expr_node_ptr e, const char* what)
@@ -4135,14 +4671,7 @@ void check_ghost_references()
             {std::string("a reference to ") + what +
              " from code that is not ghost code (a spec-only entity is named only by ghost code and by the arguments of a contract, a `check` and a loop invariant: record 0074 item 18)"});
     };
-    for (an_expr_node_ptr e : g_c.routine_nodes)
-    {
-        a_routine_ptr r {e->variant.routine.ptr};
-        if (r != nullptr && routine_is_spec_only(r) && g_exempt_nodes.count(e) == 0U)
-        {
-            refuse(e, "a spec-only function");
-        }
-    }
+    check_lemma_references();
     for (an_expr_node_ptr e : g_c.spec_only_nodes)
     {
         if (g_exempt_nodes.count(e) == 0U)
@@ -4163,8 +4692,18 @@ void refuse_ghost_code()
 
 // Step 2 of the sweep (called from the encoder at its end): the spec-only variables and marked statements that stand where the reader reads them and that it did not read.
 void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
-                             const std::set<a_statement_ptr>& read_statements, bool encoded)
+                             const std::set<a_statement_ptr>& read_statements,
+                             const std::set<a_routine_ptr>& read_routines, bool encoded)
 {
+    for (a_routine_ptr r : g_c.routines)
+    {
+        // a lemma whose record step 1 accepted: the encoder met it (read it, or refused it with a report of its own)
+        if (routine_is_spec_only(r) && lemma_shape_refusals(r).empty() && read_routines.count(r) == 0U)
+        {
+            report(Diag::ghost, ghost_position(r->source_corresp.decl_position, r->source_corresp.attributes),
+                   {encoded ? kGhostUnreadText : kGhostNoVerifyText});
+        }
+    }
     for (a_variable_ptr v : g_c.ghost_variables)
     {
         a_routine_ptr home {nullptr};
@@ -4196,6 +4735,11 @@ void check_annotations()
     g_exempt_constants.clear();
     g_attribute_nodes.clear();
     g_marking_attribute_arguments = false;
+    g_lemma_refusals.clear();
+    g_lemma_names = LemmaNames();
+    g_linkage_blocks.clear();
+    g_linkage_blocks_built = false;
+    g_refused_nodes.clear();
     walk_file_scope_il(collect, nullptr, nullptr, nullptr, nullptr, /*clear_fe_pointers=*/FALSE);
     for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number; ++region)
     {
@@ -4336,7 +4880,8 @@ void check_annotations()
     refuse_ghost_code();
     if (!verify_config().on)
     {
-        sweep_unread_ghost_code({}, {}, /*encoded=*/false); // nothing reads ghost code in a mode that does not verify
+        sweep_unread_ghost_code({}, {}, {},
+                                /*encoded=*/false); // nothing reads ghost code in a mode that does not verify
     }
 }
 

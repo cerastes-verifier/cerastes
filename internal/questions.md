@@ -2285,3 +2285,48 @@ Settled by the orchestrator without the owner, for review (each in the status en
   kept); two tags (`preprocessor_state_change`, `preprocessor_scan_incomplete`); the harness's `// verify-options:`
   accepts `-D`, function-like macros included; a stdin source, already refused, also gets the scan's tag (a harness
   self-test's expected list).
+## M4.5f3 session 4 (2026-12-14)
+
+Answered by the owner in the session (each after a push notification, within minutes):
+- **Handoff §8 question 1 (from session 3). When is the lone-quote route of the preprocessor channel closed?** *The
+  owner:* option (a), a short round at the start of session 4, before Part L. **Handoff §8 question 2. How is a string
+  of unknown length encoded?** *The owner:* option (a), the range with the encoder-supplied length (M4.6's planning).
+- **Q-s4-1. The round-7 rule and its cost** (UNSOUND before it: Audit G7's lone quote re-split an ordinary string
+  through an unchecked paste; probes showed `'ab`, `u8'`, a lone `"` and a quote formed by an earlier unchecked paste do
+  too). *The owner:* refuse `## p ##` (a parameter between two pastes) in own files and reachable macros unless both
+  outer operands are identifiers written in the list; re-expect `tests/annotations/pp_char_sep_harmless.c` (verified to
+  rejected) and the three negative pins' lines; one fix and one re-read, a later route recorded open under Q-s3-8.
+  Built as Commit `3e70c9cc` (record 0074 item 18, "The unchecked paste"); Audit G8 (Fable) clean.
+- **Q-s4-2. Part E's two lemma pins** (`ghost_e_lemma.c`, `ghost_e_lemma_call.c`, which Part L lifts). *The owner:*
+  retire both in Commit 6, as Q-s3-2 did for Part G's.
+- **Q-s4-3. Audit L's blocking finding** (UNSOUND in the uncommitted Part L tree only: a prefix before
+  `CERASTES_LEMMA(...)` bound to the next real declaration natively). *The owner:* the header anchor now: the macro is a
+  file-scope static assertion in both readings, then the ghost attribute under cerastes; the precise fork rule for
+  M5b (record 0074 item 13).
+
+Settled without the owner, for review (the advisor's reading where marked):
+- **The Part L design** (record 0074 item 16 "Settled before Part L's code", (a) to (g); the advisor): a lemma is not a
+  specification function in the encoder's sense, with the reverse sweep's new net (a plan deviation: the plan said
+  "`is_spec_routine` without the exemption in contracts"); the name unique over the IL (implicit declarations
+  included), but a local or parameter of that name is not refused; lemma locals ordinary declarations (one declarator;
+  pointer initializers a variable, a member read or null); no ghost statement in a lemma; every pointer argument a
+  variable or null (VIR: `Null` only), integer and sequence arguments free annotation expressions (the il-analyst's
+  table of `instance_call_rules`, read by Audit L); `auto` locals accepted (struck from the owed list: the IL keeps the
+  deduced type); refused beyond the list: `extern "C"` blocks, GNU attributes on a lemma, multi-declarator locals,
+  unnamed parameters, markers, cerastes-written node predicates; the method prefix `f_` with the marker comment
+  `// C/C++ lemma`.
+- **Accepted beyond the lists, pinned** (the advisor for the first): a lemma whose contract holds the member atom
+  `cerastes_owns(n->value)` of an owning-field node (Audit L note 8); `x ?: y` and a compound literal in a lemma-call
+  argument; the raw `[[cerastes::ghost(G)]];` and a file-scope `CERASTES_GHOST(G);` as lemma spellings (no anchor; the
+  `;` stands in both readings: Audit L2 should-fix 1, recorded in item 13).
+- **Listed limits, fail closed or cosmetic:** EDG's warning #550-D on a lemma local read only in a `check`; refused
+  forms that print their error two or three times at one line; a sequence operation's row in a lemma's contract
+  reported at the lemma's first line (the mutation lane); R9 reached by no program.
+- **The lint's two widenings** (the guard copy over any `pf_` argument text; a framing row whose prior holds guarded
+  units), proposed by the lint-owner, approved by the orchestrator, read by Audit LL.
+- **Pre-existing, noted for M5b:** a file-scope attribute-declaration the IL does not keep (`[[omp::directive(...)]];`
+  verifies; Audit L2 finding 2); EDG's paste rescan accepts `0x1'a'` (Audit G8 note 1); the fork's spec-only name rule
+  is order-dependent in C (implicit declarations).
+- **Outside the plan:** the GCC 15 build fix (`eced8001`: the nightly CI's GCC profile had failed to build since
+  session 3's merge; its fail-fast cancelled the macOS profile, so the preprocessor rule has not yet run on Apple's
+  headers).

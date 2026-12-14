@@ -1,0 +1,36 @@
+31	not.wellformed	internal	c4.c	3	1	internal check: well-formedness of the contract of `lem`
+32	not.wellformed	internal	c4.c	3	51	internal check: well-formedness of the contract of `lem`
+32	postcondition.violated	internal	c4.c	3	51	internal check: Silicon's own check of the postcondition of `lem`
+37	assert.failed	postcondition	c4.c	3	63	the postcondition of `lem` may not hold	c4.c:3:this is the postcondition
+39	assert.failed	postcondition	c4.c	3	63	the postcondition of `lem` may not hold	c4.c:3:this is the postcondition
+41	assert.failed	leak	c4.c	3	63	`lem` may return while it still owns an allocation that its `ensures` does not hand back
+46	not.wellformed	internal	c4.c	4	5	internal check: well-formedness of the contract of `f`
+46	postcondition.violated	internal	c4.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	c4.c	6	20	internal check: Silicon's own check of the precondition of `malloc`
+52	assert.failed	lifetime	c4.c	6	20	uses the pointer after the object it points to may have ended
+54	assert.failed	lifetime	c4.c	7	9	uses `q` after the object it points to may have ended
+59	assert.failed	null-dereference	c4.c	8	24	dereferences `q`, which may be null
+60	assert.failed	permission	c4.c	8	24	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+61	assert.failed	uninitialized	c4.c	8	24	`*q` may be read here before it is given a value
+62	call.precondition	internal	c4.c	8	5	internal check: Silicon's own check of the precondition of `lem`
+63	assert.failed	internal	c4.c	9	9	frees `q`, which may not point to an allocation
+64	assert.failed	invalid-free	c4.c	9	9	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+65	assert.failed	invalid-free	c4.c	9	9	frees `q`, which may not be the start of an allocation
+66	assert.failed	internal	c4.c	9	9	the liveness cell of a block is at slot -2
+67	assert.failed	invalid-free	c4.c	9	9	frees `q` while a pointer to it may still be in use elsewhere
+68	assert.failed	internal	c4.c	9	9	the lengths of a block
+69	assert.failed	invalid-free	c4.c	9	9	frees `q` without owning all of it: `*q` is not owned here
+70	assert.failed	internal	c4.c	9	9	the range of the value under its flag
+71	call.precondition	internal	c4.c	9	9	internal check: Silicon's own check of the precondition of `free`
+74	assert.failed	missing-return	c4.c	11	1	control may reach the end of `f` without returning a value
+76	assert.failed	leak	c4.c	11	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+82	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+82	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+83	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+83	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+89	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+90	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+95	not.wellformed	internal	c4.c	3	1	internal check: well-formedness of the contract of `lem (well-formedness)`
+98	assert.failed	overflow	c4.c	3	56	signed `int` addition may overflow
+103	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+111	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

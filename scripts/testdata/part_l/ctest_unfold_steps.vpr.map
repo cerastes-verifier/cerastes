@@ -1,0 +1,243 @@
+30	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+31	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+32	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+33	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+34	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+35	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+36	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+37	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+38	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+39	postcondition.violated	postcondition	tests/memory/lemma_unfold_steps.c	14	17	`sum_to` may return a value that its postcondition does not allow	tests/memory/lemma_unfold_steps.c:11:this is the postcondition
+39	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to`
+40	termination.failed	termination	tests/memory/lemma_unfold_steps.c	14	17	the measure of `sum_to` may not decrease at a recursive call, or may not be bounded below by zero
+43	termination.failed	termination	tests/memory/lemma_unfold_steps.c	14	29	the measure of `sum_to` may not decrease at this call, or may not be bounded below by zero	tests/memory/lemma_unfold_steps.c:12:this is the measure
+48	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two`
+49	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two`
+50	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+51	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+52	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+53	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+54	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+55	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+56	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+57	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+58	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	18	43	internal check: well-formedness of the contract of `sum_to_two`
+59	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+59	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+60	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+60	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+61	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+61	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+62	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+62	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+63	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+63	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+64	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+64	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+65	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+65	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+66	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+66	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+67	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+67	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+68	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: well-formedness of the contract of `sum_to_two`
+68	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	19	49	internal check: Silicon's own check of the postcondition of `sum_to_two`
+75	assert.failed	internal	tests/memory/lemma_unfold_steps.c	21	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+76	assert.failed	internal	tests/memory/lemma_unfold_steps.c	21	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+77	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	21	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+78	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	21	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+79	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	21	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+80	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	21	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+81	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	21	24	in `sum_to(a, 1)`: reads through `a`, which may be null
+83	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	21	24	in `sum_to(a, 1)`: uses `a` after the object it points to may have ended
+84	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	21	24	in `sum_to(a, 1)`: reads `a` without owning it: the object it points to may have ended
+85	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	21	24	in `sum_to(a, 1)`: reads `a` without owning it: the object it points to may have ended
+86	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	21	24	in `sum_to(a, 1)`: reads an element of `a` before it is given a value
+87	assert.failed	internal	tests/memory/lemma_unfold_steps.c	21	24	internal check: the elements an application reads are values of their type
+88	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	21	24	this ghost statement calls `sum_to`, whose `requires` may not hold	tests/memory/lemma_unfold_steps.c:10:this is the `requires` of `sum_to`
+89	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	21	35	dereferences `a`, which may be null
+90	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	21	35	uses `a` after the object it points to may have ended
+91	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	21	35	reads `a[0]` outside the object `a` points into
+92	assert.failed	permission	tests/memory/lemma_unfold_steps.c	21	35	reads `a[0]` without owning it: the object it points to may have ended
+93	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	21	35	`a[0]` may be read here before it is given a value
+94	assert.failed	check	tests/memory/lemma_unfold_steps.c	21	31	this `check` may not hold
+95	assert.failed	internal	tests/memory/lemma_unfold_steps.c	22	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+96	assert.failed	internal	tests/memory/lemma_unfold_steps.c	22	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+97	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	22	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+98	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	22	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+99	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	22	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+100	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	22	24	this ghost statement calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+101	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	22	24	in `sum_to(a, 2)`: reads through `a`, which may be null
+103	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	22	24	in `sum_to(a, 2)`: uses `a` after the object it points to may have ended
+104	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	22	24	in `sum_to(a, 2)`: reads `a` without owning it: the object it points to may have ended
+105	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	22	24	in `sum_to(a, 2)`: reads `a` without owning it: the object it points to may have ended
+106	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	22	24	in `sum_to(a, 2)`: reads an element of `a` before it is given a value
+107	assert.failed	internal	tests/memory/lemma_unfold_steps.c	22	24	internal check: the elements an application reads are values of their type
+108	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	22	24	this ghost statement calls `sum_to`, whose `requires` may not hold	tests/memory/lemma_unfold_steps.c:10:this is the `requires` of `sum_to`
+109	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	22	46	dereferences `a`, which may be null
+110	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	22	46	uses `a` after the object it points to may have ended
+111	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	22	46	reads `a[0]` outside the object `a` points into
+112	assert.failed	permission	tests/memory/lemma_unfold_steps.c	22	46	reads `a[0]` without owning it: the object it points to may have ended
+113	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	22	46	`a[0]` may be read here before it is given a value
+114	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	22	53	dereferences `a`, which may be null
+115	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	22	53	uses `a` after the object it points to may have ended
+116	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	22	53	reads `a[1]` outside the object `a` points into
+117	assert.failed	permission	tests/memory/lemma_unfold_steps.c	22	53	reads `a[1]` without owning it: the object it points to may have ended
+118	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	22	53	`a[1]` may be read here before it is given a value
+119	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	22	50	signed `long long` addition may overflow
+120	assert.failed	check	tests/memory/lemma_unfold_steps.c	22	31	this `check` may not hold
+121	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+122	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+123	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+124	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+125	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+126	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+127	assert.failed	postcondition	tests/memory/lemma_unfold_steps.c	23	1	the postcondition of `sum_to_two` may not hold	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+129	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+130	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+131	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+132	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+133	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+134	assert.failed	permission	tests/memory/lemma_unfold_steps.c	23	1	returns without the permission to read `a[0..2)` it borrowed	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+135	assert.failed	postcondition	tests/memory/lemma_unfold_steps.c	23	1	the postcondition of `sum_to_two` may not hold	tests/memory/lemma_unfold_steps.c:19:this is the postcondition
+141	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps`
+142	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps`
+143	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps`
+144	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+145	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+146	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+147	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+148	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+149	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+150	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+151	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+152	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+153	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	26	5	internal check: well-formedness of the contract of `use_steps`
+154	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps`
+154	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: Silicon's own check of the postcondition of `use_steps`
+155	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+155	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+156	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+156	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+157	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+157	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+158	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+158	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+159	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+159	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+160	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+160	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+161	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+161	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+162	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+162	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+163	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+163	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+164	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: well-formedness of the contract of `use_steps`
+164	postcondition.violated	internal	tests/memory/lemma_unfold_steps.c	27	5	internal check: Silicon's own check of the postcondition of `use_steps`
+177	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+178	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+179	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+181	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+182	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+183	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+184	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+185	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	29	3	passes `a` to `sum_to_two`, whose parameter `a` needs every element of `a[0..2)` to have a value; it may not have one here
+186	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+187	assert.failed	permission	tests/memory/lemma_unfold_steps.c	29	3	calls `sum_to_two`, which needs to read `a[0..2)`, without the permission to read it
+188	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	29	29	uses `a` after the object it points to may have ended
+189	call.precondition	internal	tests/memory/lemma_unfold_steps.c	29	3	internal check: Silicon's own check of the precondition of `sum_to_two`
+190	assert.failed	internal	tests/memory/lemma_unfold_steps.c	30	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+191	assert.failed	internal	tests/memory/lemma_unfold_steps.c	30	24	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+192	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	30	24	this `check` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+193	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	30	24	this `check` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+194	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	30	24	this `check` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+195	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	30	24	this `check` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+196	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	30	24	in `sum_to(a, 2)`: reads through `a`, which may be null
+198	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	30	24	in `sum_to(a, 2)`: uses `a` after the object it points to may have ended
+199	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	30	24	in `sum_to(a, 2)`: reads `a` without owning it: the object it points to may have ended
+200	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	30	24	in `sum_to(a, 2)`: reads `a` without owning it: the object it points to may have ended
+201	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	30	24	in `sum_to(a, 2)`: reads an element of `a` before it is given a value
+202	assert.failed	internal	tests/memory/lemma_unfold_steps.c	30	24	internal check: the elements an application reads are values of their type
+203	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	30	24	this `check` calls `sum_to`, whose `requires` may not hold	tests/memory/lemma_unfold_steps.c:10:this is the `requires` of `sum_to`
+204	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	30	46	dereferences `a`, which may be null
+205	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	30	46	uses `a` after the object it points to may have ended
+206	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	30	46	reads `a[0]` outside the object `a` points into
+207	assert.failed	permission	tests/memory/lemma_unfold_steps.c	30	46	reads `a[0]` without owning it: the object it points to may have ended
+208	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	30	46	`a[0]` may be read here before it is given a value
+209	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	30	53	dereferences `a`, which may be null
+210	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	30	53	uses `a` after the object it points to may have ended
+211	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	30	53	reads `a[1]` outside the object `a` points into
+212	assert.failed	permission	tests/memory/lemma_unfold_steps.c	30	53	reads `a[1]` without owning it: the object it points to may have ended
+213	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	30	53	`a[1]` may be read here before it is given a value
+214	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	30	50	signed `long long` addition may overflow
+215	assert.failed	check	tests/memory/lemma_unfold_steps.c	30	57	this `check` may not hold
+216	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	31	22	dereferences `a`, which may be null
+217	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	31	22	uses `a` after the object it points to may have ended
+218	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	31	22	reads `a[0]` outside the object `a` points into
+219	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	22	reads `a[0]` without owning it: the object it points to may have ended
+220	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	31	22	`a[0]` may be read here before it is given a value
+221	assert.failed	null-dereference	tests/memory/lemma_unfold_steps.c	31	29	dereferences `a`, which may be null
+222	assert.failed	lifetime	tests/memory/lemma_unfold_steps.c	31	29	uses `a` after the object it points to may have ended
+223	assert.failed	out-of-bounds	tests/memory/lemma_unfold_steps.c	31	29	reads `a[1]` outside the object `a` points into
+224	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	29	reads `a[1]` without owning it: the object it points to may have ended
+225	assert.failed	uninitialized	tests/memory/lemma_unfold_steps.c	31	29	`a[1]` may be read here before it is given a value
+226	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	31	26	signed `long long` addition may overflow
+228	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+229	assert.failed[insufficient.permission]	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+230	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+231	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+232	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+233	assert.failed	permission	tests/memory/lemma_unfold_steps.c	31	3	returns without the permission to read `a[0..n)` it borrowed	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+234	assert.failed	postcondition	tests/memory/lemma_unfold_steps.c	31	3	the postcondition of `use_steps` may not hold	tests/memory/lemma_unfold_steps.c:27:this is the postcondition
+236	assert.failed	missing-return	tests/memory/lemma_unfold_steps.c	32	1	control may reach the end of `use_steps` without returning a value
+247	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+248	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+249	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+250	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+251	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+252	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	9	25	internal check: well-formedness of the contract of `sum_to (well-formedness)`
+255	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	14	35	signed `int` subtraction may overflow
+256	assert.failed	permission	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, which reads `a[0..n - 1)`, without owning it	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+257	assert.failed	internal	tests/memory/lemma_unfold_steps.c	14	29	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+258	assert.failed	internal	tests/memory/lemma_unfold_steps.c	14	29	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+259	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, whose `requires` may not hold	tests/memory/lemma_unfold_steps.c:10:this is the `requires` of `sum_to`
+260	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: `a[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+261	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: `a[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+262	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: `a[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+263	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	14	29	the body of `sum_to` calls `sum_to`, whose `requires` may not hold: `a[0..n - 1)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+264	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	14	46	signed `int` subtraction may overflow
+265	assert.failed	permission	tests/memory/lemma_unfold_steps.c	14	43	in `sum_to`: reads `a[n - 1]`, which its `requires` does not own
+266	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	14	40	signed `long long` addition may overflow
+267	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	11	25	negating the smallest value of `long long` overflows
+268	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	11	39	signed `long long` multiplication may overflow
+269	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	11	69	signed `long long` multiplication may overflow
+280	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+281	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+282	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+283	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+284	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+285	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+286	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+287	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	17	1	internal check: well-formedness of the contract of `sum_to_two (well-formedness)`
+290	assert.failed	permission	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, which reads `a[0..2)`, without owning it	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+291	assert.failed	internal	tests/memory/lemma_unfold_steps.c	19	58	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+292	assert.failed	internal	tests/memory/lemma_unfold_steps.c	19	58	internal check: an argument of the application of `sum_to` is a value of its parameter's type
+293	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, whose `requires` may not hold	tests/memory/lemma_unfold_steps.c:10:this is the `requires` of `sum_to`
+294	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+295	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+296	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+297	assert.failed	precondition	tests/memory/lemma_unfold_steps.c	19	58	the contract of `sum_to_two` calls `sum_to`, whose `requires` may not hold: `a[0..2)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/lemma_unfold_steps.c:10:this is the `reads` of `sum_to`
+298	assert.failed	permission	tests/memory/lemma_unfold_steps.c	19	80	the contract of `sum_to_two` reads `a[0]` without owning it
+299	assert.failed	permission	tests/memory/lemma_unfold_steps.c	19	87	the contract of `sum_to_two` reads `a[1]` without owning it
+300	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	19	84	signed `long long` addition may overflow
+305	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+306	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+307	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+308	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+309	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+310	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+311	not.wellformed	internal	tests/memory/lemma_unfold_steps.c	25	11	internal check: well-formedness of the contract of `use_steps (well-formedness)`
+314	assert.failed	permission	tests/memory/lemma_unfold_steps.c	27	72	the contract of `use_steps` reads `a[0]` without owning it
+315	assert.failed	permission	tests/memory/lemma_unfold_steps.c	27	79	the contract of `use_steps` reads `a[1]` without owning it
+316	assert.failed	overflow	tests/memory/lemma_unfold_steps.c	27	76	signed `long long` addition may overflow

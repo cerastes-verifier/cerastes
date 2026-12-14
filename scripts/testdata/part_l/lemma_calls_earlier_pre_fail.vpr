@@ -1,0 +1,84 @@
+// the same call where the earlier lemma's `requires len(x) == 2` does not follow (`len(x) == 3`): the `precondition` fails at the call in the later lemma
+// expect: error assert:assertion.false @ L65
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ lemma `first`
+method f_first__0(p_x__0: Seq[Int])
+  requires sq_in(p_x__0, (-2147483648), 2147483647)
+  requires sq_len(p_x__0) == 2
+  decreases
+{
+  var v_x__0: Seq[Int]
+  v_x__0 := p_x__0
+  label l_end
+}
+
+// C/C++ lemma `second`
+method f_second__1(p_x__0: Seq[Int])
+  requires sq_in(p_x__0, (-2147483648), 2147483647)
+  requires sq_len(p_x__0) == 3
+  decreases
+{
+  var v_x__0: Seq[Int]
+  v_x__0 := p_x__0
+  assert sq_in(v_x__0, (-2147483648), 2147483647)
+  assert sq_len(v_x__0) == 2
+  f_first__0(v_x__0)
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `first`
+method f_first__0__wf(p_x__0: Seq[Int])
+  requires sq_in(p_x__0, (-2147483648), 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `second`
+method f_second__1__wf(p_x__0: Seq[Int])
+  requires sq_in(p_x__0, (-2147483648), 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

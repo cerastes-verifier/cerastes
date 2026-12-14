@@ -1,0 +1,3 @@
+30	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `lem`
+44	assert.failed	lifetime	t.c	9	3	uses `q` after the object it points to may have ended
+45	call.precondition	internal	t.c	10	3	internal check: Silicon's own check of the precondition of `lem`

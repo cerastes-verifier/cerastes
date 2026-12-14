@@ -212,14 +212,35 @@ __typeof__(sizeof 0) cerastes_seq_len_(cerastes_seq_any_);
 #define cerastes_seq_take(a, n) ((__typeof__(a))cerastes_seq_op_(1, (a), (n)))
 #define cerastes_seq_drop(a, n) ((__typeof__(a))cerastes_seq_op_(2, (a), (n)))
 
+// Ghost code (decision 0074 items 13 to 18).  `CERASTES_LEMMA(G)` expands, under every compiler, to a file-scope static
+// assertion that always holds (the anchor: a prefix written before the macro, such as `__attribute__((constructor))`,
+// `alignas(8)` or `extern "C"`, binds to it in both readings, so it can never reach the next declaration of one reading and
+// not the other), and, under cerastes only, the attribute declaration `[[cerastes::ghost(G)]];` that carries the lemma (the
+// fork series, Part E; read by the back end for ghost locals and assignments, Part G, and for lemmas and their calls, Part
+// L).  The macro carries its own `;` (a `;` left at file scope is a pedantic error to a C compiler).  The anchor is spelled
+// `static_assert` in C++11 and later and in C23, `_Static_assert` in C11 and C17, `__extension__ _Static_assert` in C89 and
+// C99 (gcc and clang), and a typedef of an array of one char before C++11 (a repeated identical typedef is allowed).  The C++ condition
+// is the literal `true`: the verifier checks a static assertion's condition again in every function unless it is that bare literal (decision 0024).
+#if defined(__cplusplus)
+#  if __cplusplus >= 201103L
+#    define CERASTES_LEMMA_ANCHOR_ static_assert(true, "cerastes lemma");
+#  else
+#    define CERASTES_LEMMA_ANCHOR_ typedef char cerastes_lemma_anchor_[1];
+#  endif
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+#  define CERASTES_LEMMA_ANCHOR_ static_assert(1, "cerastes lemma");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#  define CERASTES_LEMMA_ANCHOR_ _Static_assert(1, "cerastes lemma");
+#else
+#  define CERASTES_LEMMA_ANCHOR_ __extension__ _Static_assert(1, "cerastes lemma");
+#endif
+
 #ifdef CERASTES_ATTRIBUTES_
-// Ghost code (decision 0074 items 13 to 18): `CERASTES_LEMMA(G)` carries its own `;` (a `;` left at file scope is a pedantic error to a C
-// compiler); the attribute `cerastes::ghost` takes spec-only code (the fork series, Part E).  Another compiler sees neither macro.
 #  define CERASTES_GHOST(...) [[cerastes::ghost(__VA_ARGS__)]]
-#  define CERASTES_LEMMA(...) [[cerastes::ghost(__VA_ARGS__)]];
+#  define CERASTES_LEMMA(...) CERASTES_LEMMA_ANCHOR_ [[cerastes::ghost(__VA_ARGS__)]];
 #else
 #  define CERASTES_GHOST(...)
-#  define CERASTES_LEMMA(...)
+#  define CERASTES_LEMMA(...) CERASTES_LEMMA_ANCHOR_
 #endif
 
 #endif // CERASTES_H

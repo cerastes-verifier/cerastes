@@ -1,0 +1,191 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// cerastes:trusted-contract allocation of an address-taken local of type int: a fresh one-slot block, the cell uninitialized and the block's liveness token, full permission (decision 0032 item 4)
+method alloc_int() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures ((((lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(r.v_int)) && acc(r.d_int)) && (!r.d_int)) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// C/C++ lemma `locals_of_three_types`
+method f_locals_of_three_types__0(p_x__0: Int, p_p__1: Ref, p_s__2: Seq[Int], amt_0: Perm)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires sq_in(p_s__2, (-2147483648), 2147483647)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  requires ((((((((0 <= p_x__0) ? 1 : 0) != 0) && (((p_x__0 < 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && ((((((((p_p__1 != null) && ((p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1)))))) && (offset_of(p_p__1) < len(block_of(p_p__1)))) && acc(p_p__1.v_int)) && acc(p_p__1.d_int)) && p_p__1.d_int) && (((-2147483648) <= p_p__1.v_int) && (p_p__1.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__1)).lv, amt_0))) && (p_p__1.v_int == p_x__0)) && (((sq_len(p_s__2) == 1) ? 1 : 0) != 0)
+  ensures ((((((((p_p__1 != null) && ((p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1)))))) && (offset_of(p_p__1) < len(block_of(p_p__1)))) && acc(p_p__1.v_int)) && acc(p_p__1.d_int)) && p_p__1.d_int) && (((-2147483648) <= p_p__1.v_int) && (p_p__1.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__1)).lv, amt_0)) && (p_p__1.v_int == p_x__0)
+  decreases
+{
+  var v_x__0: Int
+  var v_p__1: Ref
+  var v_s__2: Seq[Int]
+  var v_y__3: Int
+  var v_q__4: Ref
+  var v_t__5: Seq[Int]
+  v_x__0 := p_x__0
+  v_p__1 := p_p__1
+  v_s__2 := p_s__2
+  assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+  v_y__3 := v_x__0 + 1
+  assert (v_p__1 != null) ==> (perm(lvloc(block_of(v_p__1)).lv) > none)
+  v_q__4 := v_p__1
+  v_t__5 := sq_cat(v_s__2, sq_one(v_y__3))
+  assert (v_q__4 != null) ==> (perm(lvloc(block_of(v_q__4)).lv) > none)
+  if (((v_q__4 != null) ? 1 : 0) != 0) {
+    assert !(((v_x__0 + 1) < (-2147483648)) || (2147483647 < (v_x__0 + 1)))
+    assert ((((((v_y__3 == (v_x__0 + 1)) ? 1 : 0) != 0) && (((sq_len(v_t__5) == 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (v_q__4 != null)
+    assert ((((((v_y__3 == (v_x__0 + 1)) ? 1 : 0) != 0) && (((sq_len(v_t__5) == 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (perm(v_q__4.v_int) > none)
+    assert ((((((v_y__3 == (v_x__0 + 1)) ? 1 : 0) != 0) && (((sq_len(v_t__5) == 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> v_q__4.d_int
+    assert ((((((((v_y__3 == (v_x__0 + 1)) ? 1 : 0) != 0) && (((sq_len(v_t__5) == 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (((v_q__4.v_int == v_x__0) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  }
+  assert p_p__1 != null
+  assert (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  assert offset_of(p_p__1) < len(block_of(p_p__1))
+  assert perm(p_p__1.v_int) == write
+  assert perm(p_p__1.d_int) == write
+  assert p_p__1.d_int
+  assert !((p_p__1.v_int < (-2147483648)) || (2147483647 < p_p__1.v_int))
+  assert perm(lvloc(block_of(p_p__1)).lv) >= amt_0
+  assert p_p__1.v_int == p_x__0
+  goto l_end
+  assert p_p__1 != null
+  assert (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  assert offset_of(p_p__1) < len(block_of(p_p__1))
+  assert perm(p_p__1.v_int) == write
+  assert perm(p_p__1.d_int) == write
+  assert p_p__1.d_int
+  assert !((p_p__1.v_int < (-2147483648)) || (2147483647 < p_p__1.v_int))
+  assert perm(lvloc(block_of(p_p__1)).lv) >= amt_0
+  assert p_p__1.v_int == p_x__0
+  label l_end
+}
+
+// C/C++ function `use_locals`
+method f_use_locals__1() returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures ((res == 5) ? 1 : 0) != 0
+  decreases
+{
+  var v_v__0: Ref
+  var v_pv__1: Ref
+  var v_one__2: Seq[Int]
+  v_v__0 := alloc_int()
+  assert !((perm(v_v__0.v_int) != write) || (perm(v_v__0.d_int) != write))
+  v_v__0.v_int := 5
+  v_v__0.d_int := true
+  v_pv__1 := v_v__0
+  v_one__2 := sq_one(7)
+  assert v_pv__1 != null
+  assert (v_pv__1 == null) || (((v_pv__1 == loc(block_of(v_pv__1), offset_of(v_pv__1))) && (0 <= offset_of(v_pv__1))) && (offset_of(v_pv__1) <= len(block_of(v_pv__1))))
+  assert offset_of(v_pv__1) < len(block_of(v_pv__1))
+  assert perm(v_pv__1.v_int) == write
+  assert perm(v_pv__1.d_int) == write
+  assert v_pv__1.d_int
+  assert !((v_pv__1.v_int < (-2147483648)) || (2147483647 < v_pv__1.v_int))
+  assert perm(lvloc(block_of(v_pv__1)).lv) > none
+  assert none < (perm(lvloc(block_of(v_pv__1)).lv) / 2)
+  assert (perm(lvloc(block_of(v_pv__1)).lv) / 2) < write
+  assert perm(lvloc(block_of(v_pv__1)).lv) >= (perm(lvloc(block_of(v_pv__1)).lv) / 2)
+  assert (v_pv__1 != null) ==> (perm(lvloc(block_of(v_pv__1)).lv) > none)
+  assert sq_in(v_one__2, (-2147483648), 2147483647)
+  assert (((((((0 <= 5) ? 1 : 0) != 0) && (((5 < 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (v_pv__1.v_int == 5)) && (((sq_len(v_one__2) == 1) ? 1 : 0) != 0)
+  f_locals_of_three_types__0(5, v_pv__1, v_one__2, perm(lvloc(block_of(v_pv__1)).lv) / 2)
+  assert v_pv__1 != null
+  assert perm(v_pv__1.v_int) > none
+  assert v_pv__1.d_int
+  res := v_pv__1.v_int
+  assert !(((perm(v_v__0.v_int) != write) || (perm(v_v__0.d_int) != write)) || (perm(lvloc(block_of(v_v__0)).lv) != write))
+  exhale (acc(v_v__0.v_int) && acc(v_v__0.d_int)) && acc(lvloc(block_of(v_v__0)).lv)
+  assert ((res == 5) ? 1 : 0) != 0
+  goto l_end
+  assert !(((perm(v_v__0.v_int) != write) || (perm(v_v__0.d_int) != write)) || (perm(lvloc(block_of(v_v__0)).lv) != write))
+  exhale (acc(v_v__0.v_int) && acc(v_v__0.d_int)) && acc(lvloc(block_of(v_v__0)).lv)
+  assert false
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `locals_of_three_types`
+method f_locals_of_three_types__0__wf(p_x__0: Int, p_p__1: Ref, p_s__2: Seq[Int], amt_0: Perm, hv_1_pre: Int, hv_1_post: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires ((-2147483648) <= p_x__0) && (p_x__0 <= 2147483647)
+  requires (p_p__1 == null) || (((p_p__1 == loc(block_of(p_p__1), offset_of(p_p__1))) && (0 <= offset_of(p_p__1))) && (offset_of(p_p__1) <= len(block_of(p_p__1))))
+  requires sq_in(p_s__2, (-2147483648), 2147483647)
+  requires ((-2147483648) <= hv_1_pre) && (hv_1_pre <= 2147483647)
+  requires ((-2147483648) <= hv_1_post) && (hv_1_post <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `use_locals`
+method f_use_locals__1__wf(res: Int)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

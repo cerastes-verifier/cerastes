@@ -1,0 +1,9 @@
+47	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `first`
+48	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `first`
+58	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `second`
+59	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `second`
+64	assert.failed	precondition	t.c	18	3	the sequence passed to `first` as `x` may hold a value outside the range of `int`	t.c:2:this is the parameter of `first`
+65	assert.failed	precondition	t.c	18	3	the precondition of `first` may not hold	t.c:7:this is the requirement of `first`
+66	call.precondition	internal	t.c	18	3	internal check: Silicon's own check of the precondition of `first`
+72	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `first (well-formedness)`
+80	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `second (well-formedness)`

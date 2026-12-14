@@ -4351,7 +4351,8 @@ private:
     DiagPos position_for(const a_source_position& p) const
     {
         a_source_position q {pos_or(p)};
-        if (!cx_.contract && !cx_.annotation)
+        // A lemma's body is annotation text (the whole lemma is the argument of `CERASTES_LEMMA`): every position in it is the original one (record 0074 item 16).
+        if (!cx_.contract && !cx_.annotation && !(cx_.fn != nullptr && cx_.fn->lemma))
         {
             q.orig_seq = 0U;
             q.orig_column = 0U;
@@ -4708,8 +4709,9 @@ private:
     VType routine_vtype(a_routine_ptr r, a_type_ptr type, bool allow_restrict = false,
                         a_type_qualifier_set extra_quals = 0U, bool is_param = false)
     {
-        if (pure_sig_.count(r) != 0U && is_seq_typed(type))
+        if ((pure_sig_.count(r) != 0U || routine_is_spec_only(r)) && is_seq_typed(type))
         {
+            // a `pure` function being read, and a lemma (record 0074 items 3 and 16; `lemma_signature_rules` judges the rest)
             return seq_vtype(type, extra_quals);
         }
         return signature_vtype(type, allow_restrict, extra_quals, is_param);
@@ -8344,6 +8346,10 @@ private:
     // (`callee_for_call`); creating it here does not by itself make it verified.
     vir::Function* function_of(a_routine_ptr r, bool has_body_here, const a_source_position& at)
     {
+        if (routine_is_spec_only(r))
+        {
+            ghost_routines_read_.insert(r); // record 0074 item 18: met here, read or refused with a report of its own
+        }
         auto it {fns_.find(r)};
         if (it != fns_.end())
         {
@@ -8376,6 +8382,11 @@ private:
             fns_[r] = nullptr;
             return nullptr;
         }
+        if (routine_is_spec_only(r) && !lemma_signature_rules(r, has_body_here, r->source_corresp.decl_position))
+        {
+            fns_[r] = nullptr; // refused with a report: the lemma and its calls are never built
+            return nullptr;
+        }
         VType ret {routine_vtype(r, return_type(r))};
         a_routine_type_supplement_ptr x {routine_supplement(r)};
         const a_source_position decl {lib != nullptr ? lib->decl : r->source_corresp.decl_position};
@@ -8386,11 +8397,25 @@ private:
             if (sp && sp->assoc_block && sp->assoc_block->kind == stmk_block &&
                 sp->assoc_block->variant.block.extra_info)
             {
-                end = loc_of(sp->assoc_block->variant.block.extra_info->final_position);
+                const a_source_position fin {sp->assoc_block->variant.block.extra_info->final_position};
+                if (routine_is_spec_only(r) && fin.seq != 0U)
+                {
+                    // a lemma's closing brace is text of the argument of `CERASTES_LEMMA`: its written line, not the macro's
+                    const DiagPos d {diag_position(fin)};
+                    end.file = d.file;
+                    end.line = static_cast<int>(d.line);
+                    end.column = static_cast<int>(d.col);
+                    diag_positions_.emplace(std::make_tuple(end.file, end.line, end.column), d);
+                }
+                else
+                {
+                    end = loc_of(fin);
+                }
             }
         }
         vir::Function* f {prog_.add_function(rname(r), ret.t, loc_of(decl), end)};
         fns_[r] = f;
+        f->lemma = routine_is_spec_only(r); // record 0074 item 16: its body is all ghost, read by lemma_statement
         f->pure = pure_reading_.count(r) !=
                   0U; // record 0062: a read `pure` function is neither a verified method nor a trusted one
         std::vector<int> restricted;
@@ -8924,6 +8949,10 @@ private:
                 reject(Diag::ensures_on_noreturn, a->position, "");
                 continue;
             }
+            // A lemma's contract attributes are read inside the argument of `CERASTES_LEMMA(...)`, where the front end gives an attribute the position
+            // of the outermost macro; the clause's own line is its expression's (as an ordinary function's attribute stands at its own macro).
+            const a_source_position clause_at {routine_is_spec_only(r) && arg->position.seq != 0U ? arg->position
+                                                                                                  : a->position};
             truth_context(arg); // decision 0023 item 5: `requires(x | 4)`, a clause of `ensures`
             mark_forall_positions(arg, 0);
             // Record 0069 item 4: an instance is a top-level `&&` conjunct of the clause (the nodes that are, and the clause list they stand in)
@@ -9001,7 +9030,7 @@ private:
                 {
                     for (const Expr* part : parts)
                     {
-                        f->requires_.push_back(vir::Clause {part, loc_of(a->position)});
+                        f->requires_.push_back(vir::Clause {part, loc_of(clause_at)});
                     }
                 }
                 continue;
@@ -9010,7 +9039,7 @@ private:
             {
                 continue; // item 3's rules on a read function's contract: reported
             }
-            vir::Clause cl {c, loc_of(a->position)};
+            vir::Clause cl {c, loc_of(clause_at)};
             (k == Annot::requires_ ? f->requires_ : f->ensures_).push_back(cl);
         }
         // record 0073 item 10: the instances of the `requires` list as the clauses made them (before the closure adds its own), for the implied measure
@@ -22211,6 +22240,13 @@ private:
             reject_call_in_annotation(e->position, name);
             return nullptr;
         }
+        if (routine_is_spec_only(callee))
+        {
+            // record 0074 item 16 (a), the third net: a lemma is called by a ghost call statement (lemma_call) and nowhere else
+            reject(Diag::ghost, e->position,
+                   "a call of the lemma \"" + name + "\" that is not a ghost call statement (record 0074 item 16)");
+            return nullptr;
+        }
         if (is_spec_routine(callee))
         {
             reject(Diag::spec_call_in_code, e->position, name);
@@ -28226,6 +28262,8 @@ private:
             // record 0074 item 15: a ghost expression that dereferences a list node needs its `unfold` as a `check`'s does
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
+            // record 0074 item 16: the arguments of a lemma call are ghost expressions too
+            case Stmt::Kind::GhostCall:
                 list_derefs(s->expr, out);
                 return;
             // a write through an address (`v->m = e`: `addr` is the place `MemberAddr(v, m)`), an array fill and an array copy (both addresses are places)
@@ -28362,8 +28400,30 @@ private:
 
     // `fold(P(p))` and `unfold(P(p))` (record 0069 item 6): the instance over a pointer variable that is no parameter's or local's marked pointer and whose address is
     // not taken, as a `Fold` or an `Unfold`.  Anywhere in a function, a loop's body included (record 0070 item 11: a loop that holds one is a predicate loop, `predicate_loop`).
+    // Where a `check`, `fold` or `unfold` statement is reported.  In a lemma's body (the argument of `CERASTES_LEMMA`) the statement's first token is the macro's own text, so
+    // the argument's position (the written text) is the line the programmer wrote.
+    a_source_position statement_position(a_statement_ptr s, an_attribute_ptr a) const
+    {
+        if (cx_.fn != nullptr && cx_.fn->lemma && a != nullptr)
+        {
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr && g.expr->position.seq != 0U)
+                {
+                    return g.expr->position;
+                }
+            }
+            if (a->position.seq != 0U)
+            {
+                return a->position;
+            }
+        }
+        return s->position;
+    }
+
     void fold_statement(an_attribute_ptr a, a_statement_ptr s, Annot k, Out& out)
     {
+        const a_source_position spos {statement_position(s, a)};
         const std::string what {k == Annot::fold ? "fold" : "unfold"};
         an_expr_node_ptr arg {nullptr};
         int exprs {0};
@@ -28394,7 +28454,7 @@ private:
         const std::string name {rname(callee)};
         auto refuse = [&](const std::string& why)
         {
-            reject(Diag::unsupported_statement, s->position,
+            reject(Diag::unsupported_statement, spos,
                    "\"cerastes::" + what + "\" of the predicate \"" + name + "\" " + why + " (decision 0069 item 6)");
         };
         if (cx_.fn == nullptr || cx_.fn->pure || cx_.routine == nullptr)
@@ -28406,7 +28466,7 @@ private:
         if (pf == nullptr)
         {
             // reported at the predicate; recorded, so that the end of the run fails closed if it was not (`check_dropped_clauses`)
-            drop_clause(s->position, "a `fold` or `unfold`");
+            drop_clause(spos, "a `fold` or `unfold`");
             return;
         }
         const auto ops {operands_of(peel_value(arg))};
@@ -28441,7 +28501,7 @@ private:
             p = expr(av);
             if (p == nullptr)
             {
-                drop_clause(s->position, "a `fold` or `unfold`");
+                drop_clause(spos, "a `fold` or `unfold`");
                 return;
             }
             if (p->kind != Expr::Kind::Local || !p->type.is_ptr())
@@ -28452,8 +28512,7 @@ private:
         }
         std::string text {name + "(" + (!p->c_text.empty() ? p->c_text : std::string("?")) + ")"};
         const Expr* inst {b_.instance(pf, p, text, loc_of(arg->position))};
-        out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(s->position))
-                                       : b_.unfold_stmt(inst, loc_of(s->position)));
+        out.push_back(k == Annot::fold ? b_.fold_stmt(inst, loc_of(spos)) : b_.unfold_stmt(inst, loc_of(spos)));
     }
 
     // ---- ghost locals and ghost assignments (record 0074 items 13 (b), 15, 17 and 18; M4.5f3 Part G) --------------------------------------------------------------
@@ -28678,8 +28737,7 @@ private:
         an_expr_node_ptr e {s->expr};
         if (e->kind == enk_operation && e->variant.operation.kind == eok_call)
         {
-            refuse_ghost(at,
-                         "a lemma call (\"CERASTES_GHOST(f(...))\") is built with M4.5f3 Part L (record 0074 item 16)");
+            lemma_call_statement(s, e, out); // record 0074 item 16: Part L
             return;
         }
         if (e->kind != enk_operation || e->variant.operation.kind != eok_assign)
@@ -28739,8 +28797,673 @@ private:
         out.push_back(b_.ghost_assign(it->second, x, loc_of(at)));
     }
 
+    // ---- lemmas (record 0074 items 16 to 18; M4.5f3 Part L) -----------------------------------------------------------------------------------------------------------
+    // A lemma is an ordinary named function at file scope that carries the series' copy of the `ghost` attribute (`routine_is_spec_only`).  Its contract is read as any function's; its body
+    // is ALL ghost and is read here, by positive identification, by `lemma_statement`: blocks, `if`/`else`, declarations of locals with an initializer, `check`, `fold`, `unfold`, calls of
+    // lemmas and `return;`.  Every expression of it is an annotation expression (a `check`'s mode).  The call of a lemma is `CERASTES_GHOST(f(a_1, ...));` in an ordinary function (read by
+    // `ghost_marked_statement`) and an unmarked expression statement in a lemma; both end in `lemma_call`.  The shapes the IL shows are in internal/il-inventory.md ("Lemmas").
+    // The lemmas this reader met (accepted or refused with a report of its own): the sweep of item 18 refuses a spec-only routine the encoder never read.
+    std::set<a_routine_ptr> ghost_routines_read_;
+    // The locals of the lemma being read whose `stmk_init` has not been met yet.
+    std::set<a_variable_ptr> lemma_inited_;
+
+    // The statement kinds named in a refusal.
+    static const char* lemma_kind_text(a_statement_kind k)
+    {
+        switch (k)
+        {
+            case stmk_while:
+                return "a `while` loop";
+            case stmk_end_test_while:
+                return "a `do` loop";
+            case stmk_for:
+                return "a `for` loop";
+            case stmk_range_based_for:
+            case stmk_for_each:
+                return "a range-based `for` loop";
+            case stmk_goto:
+            case stmk_assigned_goto:
+                return "a `goto`";
+            case stmk_label:
+                return "a label";
+            case stmk_switch:
+                return "a `switch`";
+            case stmk_switch_case:
+                return "a `case` label";
+            case stmk_try_block:
+            case stmk_microsoft_try:
+                return "a `try` block";
+            case stmk_asm:
+            case stmk_asm_func_body:
+                return "an `asm` statement";
+            case stmk_constexpr_if:
+            case stmk_if_consteval:
+            case stmk_if_not_consteval:
+                return "an `if constexpr` or `if consteval` statement";
+            case stmk_vla_decl:
+            case stmk_set_vla_size:
+                return "a variable length array";
+            case stmk_coroutine:
+            case stmk_coroutine_return:
+                return "a coroutine statement";
+            default:
+                return "a statement of a kind this version does not read";
+        }
+    }
+
+    void refuse_lemma(const a_source_position& at, const std::string& what)
+    {
+        refuse_ghost(at, what + " (record 0074 item 16)");
+    }
+
+    // The type of a lemma's parameter or local: an integer (no `bool`, enumeration or bit-precise integer), an object pointer or `cerastes_seq(T)`, unqualified, not an array and not a
+    // reference.  `who` names it in the report ("the parameter \"x\"").  False after a report.
+    bool lemma_vtype(a_type_ptr type, a_type_ptr declared, a_type_qualifier_set extra_quals,
+                     const a_source_position& at, const std::string& who, VType* out)
+    {
+        a_type_ptr d {skip_typerefs(declared != nullptr ? declared : type)};
+        if (d != nullptr && d->kind == tk_array)
+        {
+            refuse_lemma(at, who + " of an array type (a lemma takes integers, object pointers and sequences)");
+            return false;
+        }
+        if (type == nullptr || (f_get_type_qualifiers(type, TRUE) | extra_quals) != 0U)
+        {
+            refuse_lemma(
+                at, who + " of a qualified type (`const`, `volatile`, `restrict` or `_Atomic` on a lemma's variable)");
+            return false;
+        }
+        a_type_ptr t {skip_typerefs(type)};
+        if (is_seq_typed(type))
+        {
+            *out = seq_vtype(type);
+            if (!out->ok)
+            {
+                reject_type(*out, at);
+                return false;
+            }
+            return true;
+        }
+        const std::string shown {render_type(t)};
+        if (t->kind == tk_integer && !t->variant.integer.enum_type && !t->variant.integer.bool_type &&
+            t->variant.integer.int_kind != ik_bit_precise && t->variant.integer.int_kind != ik_unsigned_bit_precise)
+        {
+            *out = vtype(type);
+            if (!out->ok)
+            {
+                reject_type(*out, at);
+                return false;
+            }
+            if (out->t.is_int() && !is_enum_type(out->t))
+            {
+                return true;
+            }
+        }
+        else if (t->kind == tk_pointer && !t->variant.pointer.is_reference && t->variant.pointer.type != nullptr &&
+                 skip_typerefs(t->variant.pointer.type)->kind != tk_routine)
+        {
+            *out = vtype(type, true);
+            if (!out->ok)
+            {
+                reject_type(*out, at);
+                return false;
+            }
+            if (out->t.is_ptr())
+            {
+                return true;
+            }
+        }
+        refuse_lemma(
+            at,
+            who + " of the type " + shown +
+                " (a lemma takes integers, not `bool` or an enumeration, object pointers and `cerastes_seq(T)`; every other type is M8)");
+        return false;
+    }
+
+    // The signature of a lemma, before its Function is made (function_of): void, a body in the verified file, and parameters that are named, unqualified integers, object pointers or sequences
+    // whose address is never taken.  False after a report.
+    bool lemma_signature_rules(a_routine_ptr r, bool has_body_here, const a_source_position& at)
+    {
+        bool ok {true};
+        if (!has_body_here)
+        {
+            refuse_lemma(at, "a lemma without a body in the verified file");
+            return false;
+        }
+        a_type_ptr rt {return_type(r) != nullptr ? skip_typerefs(return_type(r)) : nullptr};
+        if (rt == nullptr || rt->kind != tk_void)
+        {
+            refuse_lemma(at, "a lemma that returns a value (a lemma returns void)");
+            ok = false;
+        }
+        a_routine_type_supplement_ptr x {routine_supplement(r)};
+        a_scope_ptr bs {body_scope(r)};
+        a_param_type_ptr pt {x != nullptr ? x->param_type_list : nullptr};
+        for (a_variable_ptr v {bs != nullptr ? bs->variant.routine.parameters : nullptr}; v != nullptr; v = v->next)
+        {
+            const a_source_position pat {v->source_corresp.decl_position.seq != 0U ? v->source_corresp.decl_position
+                                                                                   : at};
+            const char* nm {v->source_corresp.name};
+            if (nm == nullptr || *nm == '\0')
+            {
+                refuse_lemma(pat, "a lemma parameter without a name (record 0074 item 16 (f))");
+                ok = false;
+                if (pt != nullptr)
+                {
+                    pt = pt->next;
+                }
+                continue;
+            }
+            const std::string who {"the parameter \"" + std::string(nm) + "\""};
+            VType vt;
+            if (!lemma_vtype(v->type, pt != nullptr ? pt->declared_type : nullptr, pt != nullptr ? pt->qualifiers : 0U,
+                             pat, who, &vt))
+            {
+                ok = false;
+            }
+            if (pt != nullptr)
+            {
+                pt = pt->next;
+            }
+        }
+        return ok;
+    }
+
+    // A value of a lemma: a condition, a local's initializer or an argument of a lemma call, as an annotation expression (a `check`'s mode).  `want`: its type (null: any, the caller converts).
+    const Expr* lemma_value(an_expr_node_ptr e, a_constant_ptr c, const a_source_position& at, const vir::Type* want,
+                            const char* what)
+    {
+        const bool saved_annotation {cx_.annotation};
+        const bool saved_check {cx_.check_clause};
+        cx_.annotation = true;
+        cx_.check_clause = true;
+        const Expr* x {e != nullptr ? expr(e) : c != nullptr ? constant_initializer(c, at) : nullptr};
+        cx_.check_clause = saved_check;
+        cx_.annotation = saved_annotation;
+        if (x == nullptr)
+        {
+            drop_clause(at, "a value in a lemma"); // reported, or the end of the run fails closed
+            return nullptr;
+        }
+        if (want != nullptr && x->type != *want)
+        {
+            refuse_lemma(at, std::string("a lemma's ") + what + " whose type is not the type of its target");
+            return nullptr;
+        }
+        return x;
+    }
+
+    // The initializer of a lemma's pointer local (record 0074 item 16 (c)): a pointer variable, the member read `v->m` of a pointer variable, or the null constant.  `&x` and pointer arithmetic are M8.
+    bool lemma_pointer_initializer_ok(an_expr_node_ptr e)
+    {
+        an_expr_node_ptr n {peel_generated_conversions(e)};
+        if (n == nullptr)
+        {
+            return false;
+        }
+        if (n->kind == enk_variable)
+        {
+            return true;
+        }
+        if (n->kind == enk_constant)
+        {
+            return true; // read by the annotation reader: only the null constant has a pointer type there (checked on the built node)
+        }
+        if (n->kind == enk_operation && n->variant.operation.kind == eok_points_to_field)
+        {
+            an_expr_node_ptr b {n->variant.operation.operands};
+            b = peel_generated_conversions(b);
+            return b != nullptr && b->kind == enk_variable;
+        }
+        return false;
+    }
+
+    // The built value of a lemma pointer initializer or argument, after the front end's conversions: `Null`, a `Local`, or (initializer only) a member read.
+    static const Expr* lemma_strip(const Expr* x)
+    {
+        while (x != nullptr && (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::ReportAt) && x->a != nullptr)
+        {
+            x = x->a;
+        }
+        return x;
+    }
+
+    // A pointer argument of a lemma call: exactly the null constant or an unmarked pointer variable whose address is not taken (record 0069 item 4's rule, instance_call_argument_ok; VIR's
+    // `ghost_call` takes `Null` only, so a non-null constant is refused here too).
+    bool lemma_pointer_argument_ok(an_expr_node_ptr a, const Expr* x)
+    {
+        const Expr* y {lemma_strip(x)};
+        if (y == nullptr)
+        {
+            return false;
+        }
+        if (y->kind == Expr::Kind::Null)
+        {
+            return true;
+        }
+        return y->kind == Expr::Kind::Local && instance_call_argument_ok(a);
+    }
+
+    // The call `f(a_1, ..., a_m)` of a lemma as a whole statement at `at` (the ghost statement's position, or the lemma's expression statement's).  False after a report.
+    void lemma_call(const a_source_position& at, an_expr_node_ptr e, Out& out)
+    {
+        const std::vector<an_expr_node_ptr> ops {operands_of(e)};
+        if (e->variant.operation.kind != eok_call || ops.empty() || ops[0] == nullptr || ops[0]->kind != enk_routine ||
+            ops[0]->variant.routine.ptr == nullptr)
+        {
+            refuse_lemma(
+                at,
+                "a call that is not the call of a named function (a lemma call is `f(a, ...)`, the whole statement)");
+            return;
+        }
+        a_routine_ptr callee {ops[0]->variant.routine.ptr};
+        const std::string name {rname(callee)};
+        if (!routine_is_spec_only(callee))
+        {
+            refuse_lemma(
+                at,
+                "a call of \"" + name +
+                    "\" in ghost code that is not a call of a lemma (a lemma calls itself and the lemmas defined before it, a ghost statement calls a lemma)");
+            return;
+        }
+        if (cx_.fn != nullptr && cx_.fn->lemma && callee != cx_.routine &&
+            callee->source_corresp.decl_position.seq > cx_.routine->source_corresp.decl_position.seq)
+        {
+            refuse_lemma(at, "a lemma that calls the lemma \"" + name + "\" defined after it (mutual recursion: M8)");
+            return;
+        }
+        vir::Function* f {callee_for_call(callee, at)};
+        if (f == nullptr)
+        {
+            return; // refused with its own report
+        }
+        if (!f->lemma)
+        {
+            refuse_lemma(at, "a call of \"" + name + "\", which is not a lemma this version read");
+            return;
+        }
+        if (ops.size() - 1U != f->params.size())
+        {
+            refuse_lemma(at, "a call whose arguments do not match the declaration of the lemma \"" + name + "\"");
+            return;
+        }
+        std::vector<const Expr*> args;
+        bool ok {true};
+        for (size_t i {1U}; i < ops.size(); ++i)
+        {
+            const vir::Type& pty {f->params[i - 1U].type};
+            const a_source_position aat {ops[i]->position.seq != 0U ? ops[i]->position : at};
+            if (!pty.is_ptr())
+            {
+                // item 16 (d): an argument of the parameter's exact type, not one the compiler converts (`lem(k)` with a `long` k for an `int`)
+                an_expr_node_ptr pe {peel_generated_conversions(ops[i])};
+                if (pe != ops[i] && pe != nullptr && ops[i]->type != nullptr && pe->type != nullptr &&
+                    skip_typerefs(pe->type) != skip_typerefs(ops[i]->type))
+                {
+                    refuse_lemma(aat, "an argument of the call of \"" + name +
+                                          "\" whose type is not the parameter's (item 16 (d): no conversion)");
+                    ok = false;
+                    continue;
+                }
+            }
+            const Expr* a {lemma_value(ops[i], nullptr, aat, &pty, "argument")};
+            if (a == nullptr)
+            {
+                ok = false;
+                continue;
+            }
+            if (pty.is_ptr() && !lemma_pointer_argument_ok(ops[i], a))
+            {
+                refuse_lemma(
+                    aat,
+                    "a pointer argument of the lemma \"" + name +
+                        "\" that is neither the null constant nor a pointer variable whose address is not taken and that no marker names (record 0069 item 4's rule, 0074 item 16 (d))");
+                ok = false;
+                continue;
+            }
+            args.push_back(a);
+        }
+        if (!ok)
+        {
+            return;
+        }
+        if (cx_.routine != nullptr && verified_body(callee) != nullptr)
+        {
+            edges_[cx_.routine].insert(callee); // the call graph (0013): a recursive lemma needs its `decreases`
+        }
+        out.push_back(b_.ghost_call(b_.call(f, std::move(args), loc_of(at)), loc_of(at)));
+    }
+
+    // `CERASTES_GHOST(f(...));` in an ordinary function (reached from ghost_marked_statement).
+    void lemma_call_statement(a_statement_ptr s, an_expr_node_ptr e, Out& out)
+    {
+        if (cx_.fn->lemma)
+        {
+            refuse_lemma(
+                s->position,
+                "a `CERASTES_GHOST` statement inside a lemma (a lemma's body is ghost already: write the call without it)");
+            return;
+        }
+        lemma_call(s->position, e, out);
+    }
+
+    // The locals of a lemma: `T x = e;`, one declarator, an integer, an object pointer or a sequence, an initializer of that type, never assigned (a lemma's body has no write).
+    void lemma_declaration(a_statement_ptr s, Out& out)
+    {
+        const bool alone {s->variant.decl.entities != nullptr && s->variant.decl.entities->next == nullptr};
+        for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
+        {
+            const a_tagged_pointer& t {en->entity};
+            if (t.kind == iek_static_assertion)
+            {
+                a_static_assertion_ptr sa {reinterpret_cast<a_static_assertion_ptr>(t.ptr)};
+                block_sa_seen_.insert(sa);
+                refuse_lemma(sa->position.seq != 0U ? sa->position : s->position,
+                             "a `static_assert` in a lemma's body");
+                continue;
+            }
+            if (t.kind != iek_variable)
+            {
+                refuse_lemma(s->position, t.kind == iek_type
+                                              ? "a type declaration (a typedef or a local type) in a lemma's body"
+                                              : "a declaration in a lemma's body that is not a variable");
+                continue;
+            }
+            a_variable_ptr v {reinterpret_cast<a_variable_ptr>(t.ptr)};
+            lemma_local(s, v, alone, out);
+        }
+    }
+
+    void lemma_local(a_statement_ptr s, a_variable_ptr v, bool alone, Out& out)
+    {
+        const a_source_position at {v->source_corresp.decl_position.seq != 0U ? v->source_corresp.decl_position
+                                                                              : s->position};
+        const a_source_position sat {s->position.seq != 0U ? s->position : at};
+        const char* nm {v->source_corresp.name};
+        const std::string n {nm != nullptr ? nm : "?"};
+        const std::string who {"the local \"" + n + "\""};
+        cx_.rejected_vars.insert(v); // until it is read whole: a later use stays silent after a refusal
+        if (variable_is_spec_only(v))
+        {
+            ghost_vars_read_.insert(v);
+            refuse_lemma(
+                at,
+                "a `CERASTES_GHOST` local inside a lemma (a lemma's body is ghost already: write the declaration without it)");
+            return;
+        }
+        if (v->source_corresp.enclosing_routine != cx_.routine || cx_.fn == nullptr)
+        {
+            refuse_lemma(at, who + " of another function");
+            return;
+        }
+        if (!alone)
+        {
+            refuse_lemma(
+                at,
+                "a declaration of more than one variable in a lemma (one declarator per declaration: record 0074 item 16 (f))");
+            return;
+        }
+        if (v->source_corresp.attributes != nullptr)
+        {
+            refuse_lemma(at, who + " with an attribute");
+            return;
+        }
+        if (v->storage_class != sc_auto || v->declared_storage_class != sc_unspecified || v->is_thread_local ||
+            v->is_constexpr || has_asm_label(v) || v->is_vla || v->has_variably_modified_type)
+        {
+            refuse_lemma(
+                at,
+                who +
+                    " with a storage class, `constexpr` or an asm label (a lemma's local is a plain automatic variable)");
+            return;
+        }
+        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr)
+        {
+            refuse_lemma(at, who + " without an initializer (a lemma's local is declared with its value)");
+            return;
+        }
+        a_dynamic_init_ptr d {v->initializer.dynamic};
+        if (d->variable != v || (d->kind != dik_expression && d->kind != dik_constant))
+        {
+            refuse_lemma(at, who + " with an initializer of a kind this version cannot read");
+            return;
+        }
+        VType vt;
+        if (!lemma_vtype(v->type, v->declared_type, 0U, at, who, &vt))
+        {
+            return;
+        }
+        if (vt.t.is_ptr() && d->kind == dik_expression && !lemma_pointer_initializer_ok(d->variant.expression))
+        {
+            refuse_lemma(
+                at,
+                who +
+                    " of a pointer type whose initializer is not a pointer variable, a member read of one or the null constant (an address `&x` or pointer arithmetic: M8)");
+            return;
+        }
+        vir::Var* var {cx_.fn->new_local(n, vt.t, loc_of(at))};
+        var->c_type_name = vt.name;
+        // The variable is in scope only after its initializer: a use of it there is refused where it is read
+        // ("used in its own initializer", as in an ordinary function), so it is no longer a silent rejected variable while
+        // the initializer is read.
+        cx_.vars[v] = var;
+        cx_.rejected_vars.erase(v);
+        cx_.declaring = v;
+        const Expr* x {lemma_value(d->kind == dik_expression ? d->variant.expression : nullptr,
+                                   d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat, &vt.t,
+                                   "initializer")};
+        cx_.declaring = nullptr;
+        if (x == nullptr)
+        {
+            cx_.rejected_vars.insert(v);
+            return;
+        }
+        if (vt.t.is_ptr())
+        {
+            const Expr* y {lemma_strip(x)};
+            if (y == nullptr ||
+                (y->kind != Expr::Kind::Null && y->kind != Expr::Kind::Local && y->kind != Expr::Kind::Deref))
+            {
+                cx_.rejected_vars.insert(v);
+                refuse_lemma(
+                    at,
+                    who +
+                        " of a pointer type whose initializer is not a pointer variable, a member read of one or the null constant (M8)");
+                return;
+            }
+        }
+        lemma_inited_.insert(v);
+        out.push_back(b_.decl(var, x, loc_of(sat)));
+    }
+
+    // The `stmk_init` of a lemma's local: read at its declaration; here the statement is accounted for.
+    void lemma_init_statement(a_statement_ptr s)
+    {
+        a_dynamic_init_ptr d {s->variant.dynamic_init};
+        a_variable_ptr v {d != nullptr ? d->variable : nullptr};
+        if (v == nullptr || (lemma_inited_.erase(v) == 0U && cx_.rejected_vars.count(v) == 0U))
+        {
+            refuse_lemma(s->position, "an initialization in a lemma's body that no declaration of a local read");
+        }
+    }
+
+    // Item 6's inserted `unfold` of a list node stands before a statement that dereferences one; a lemma holds no list instance, so such a statement is refused (M8).
+    void lemma_unfolds(Out& out, size_t mark, const a_source_position& pos)
+    {
+        const size_t before {out.size()};
+        insert_unfolds(out, mark, pos, /*descend=*/false);
+        if (out.size() != before)
+        {
+            out.erase(out.begin() + static_cast<std::ptrdiff_t>(mark),
+                      out.begin() + static_cast<std::ptrdiff_t>(mark + (out.size() - before)));
+            refuse_lemma(
+                pos,
+                "a statement of a lemma that dereferences a list node (a lemma over a node predicate cerastes writes: M8)");
+        }
+    }
+
+    // A sub-statement of an `if` in a lemma, always a block (an unbraced arm is read as a block of one statement).
+    const Stmt* lemma_sub_statement(a_statement_ptr s, const a_source_position& p)
+    {
+        Out inner;
+        lemma_statement(s, inner);
+        if (inner.size() == 1U && inner[0]->kind == Stmt::Kind::Block && s != nullptr && s->kind == stmk_block &&
+            !s->compiler_generated)
+        {
+            return inner[0];
+        }
+        return block_of(std::move(inner), p);
+    }
+
+    // The position of a lemma's `return`: an explicit one is its own; the compiler's, at the end of the body, is the closing brace (the line a postcondition is reported at),
+    // which in a lemma is text of the argument of `CERASTES_LEMMA` (its original position).
+    a_source_position lemma_return_position(a_statement_ptr s) const
+    {
+        if (s->compiler_generated && cx_.routine != nullptr)
+        {
+            a_scope_ptr sp {body_scope(cx_.routine)};
+            if (sp != nullptr && sp->assoc_block != nullptr && sp->assoc_block->kind == stmk_block &&
+                sp->assoc_block->variant.block.extra_info != nullptr &&
+                sp->assoc_block->variant.block.extra_info->final_position.seq != 0U)
+            {
+                return sp->assoc_block->variant.block.extra_info->final_position;
+            }
+        }
+        return s->position;
+    }
+
+    // One statement of a lemma's body; every kind not listed is refused.
+    void lemma_statement(a_statement_ptr s, Out& out)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        if (s->position.seq != 0U)
+        {
+            cx_.stmt_pos = s->position;
+        }
+        if (attributes_are_spec_only(s->attributes))
+        {
+            ghost_stmts_read_.insert(s);
+            refuse_lemma(
+                s->position,
+                "a `CERASTES_GHOST` statement inside a lemma (a lemma's body is ghost already: write it without `CERASTES_GHOST`)");
+            return;
+        }
+        const size_t mark {out.size()};
+        check_attributes_statement(
+            s, out); // `check`, `fold` and `unfold` are read here; any other cerastes attribute is refused
+        for (size_t i {mark}; i < out.size(); ++i)
+        {
+            const Stmt* c {out[i]};
+            if ((c->kind == Stmt::Kind::Fold || c->kind == Stmt::Kind::Unfold) && c->expr != nullptr &&
+                c->expr->callee != nullptr && vir::is_list_predicate(*c->expr->callee))
+            {
+                out.resize(i);
+                refuse_lemma(
+                    statement_position(s, s->attributes),
+                    "a `fold` or `unfold` of a list instance in a lemma (a node predicate cerastes writes: M8)");
+                break;
+            }
+        }
+        switch (s->kind)
+        {
+            case stmk_empty:
+                return;
+            case stmk_block:
+            {
+                Out inner;
+                for (a_statement_ptr c {s->variant.block.statements}; c != nullptr; c = c->next)
+                {
+                    lemma_statement(c, inner);
+                }
+                if (s->compiler_generated && s->attributes == nullptr)
+                {
+                    for (const Stmt* x : inner)
+                    {
+                        out.push_back(
+                            x); // a block the compiler made (C's around an `if`): its statements stay at this level
+                    }
+                }
+                else
+                {
+                    out.push_back(block_of(std::move(inner), s->position, block_end(s)));
+                }
+                return;
+            }
+            case stmk_decl:
+                lemma_declaration(s, out);
+                return;
+            case stmk_init:
+                lemma_init_statement(s);
+                return;
+            case stmk_expr:
+            {
+                if (s->expr == nullptr)
+                {
+                    refuse_lemma(s->position,
+                                 "an expression statement in a lemma's body that is not a call of a lemma");
+                    return;
+                }
+                if (s->expr->kind == enk_operation && is_writing_operator(s->expr->variant.operation.kind))
+                {
+                    refuse_lemma(s->position,
+                                 "a write in a lemma's body (a lemma writes no memory, parameter or local)");
+                    return;
+                }
+                if (s->expr->kind != enk_operation || s->expr->variant.operation.kind != eok_call)
+                {
+                    refuse_lemma(s->position,
+                                 "an expression statement in a lemma's body that is not a call of a lemma");
+                    return;
+                }
+                const size_t m {out.size()};
+                lemma_call(s->position, s->expr, out);
+                lemma_unfolds(out, m, s->position);
+                return;
+            }
+            case stmk_return:
+                if (s->expr != nullptr)
+                {
+                    refuse_lemma(s->position, "a `return` with a value in a lemma (a lemma returns void)");
+                    return;
+                }
+                out.push_back(b_.return_stmt(nullptr, loc_of(lemma_return_position(s))));
+                return;
+            case stmk_if:
+            {
+                if (s->expr == nullptr || s->expr->kind == enk_condition)
+                {
+                    refuse_lemma(s->position, "an `if` in a lemma whose condition declares a variable");
+                    return;
+                }
+                const Expr* raw {lemma_value(s->expr, nullptr, s->expr->position, nullptr, "condition")};
+                const Expr* c {raw != nullptr ? as_bool(raw, s->expr->position) : nullptr};
+                const Stmt* t {lemma_sub_statement(s->variant.if_stmt.then_statement, s->position)};
+                const Stmt* f {s->variant.if_stmt.else_statement != nullptr
+                                   ? lemma_sub_statement(s->variant.if_stmt.else_statement, s->position)
+                                   : nullptr};
+                if (c != nullptr)
+                {
+                    const size_t m {out.size()};
+                    out.push_back(b_.if_stmt(c, t, f, loc_of(s->position)));
+                    lemma_unfolds(out, m, s->position);
+                }
+                return;
+            }
+            default:
+                refuse_lemma(
+                    s->position,
+                    std::string(lemma_kind_text(s->kind)) +
+                        " in a lemma's body (a lemma's body is blocks, `if`/`else`, locals with an initializer, `fold`, `unfold`, `check`, calls of lemmas and `return;`)");
+                return;
+        }
+    }
+
     void annotation_statement(an_attribute_ptr a, a_statement_ptr s, Out& out)
     {
+        const a_source_position spos {statement_position(s, a)};
         const Annot k {classify(a)};
         if (k == Annot::fold || k == Annot::unfold)
         {
@@ -28749,7 +29472,7 @@ private:
         }
         if (k != Annot::check)
         {
-            reject(Diag::unsupported_statement, s->position,
+            reject(Diag::unsupported_statement, spos,
                    "\"cerastes::" + std::string(a->name ? a->name : "?") + "\" here");
             return;
         }
@@ -28786,12 +29509,12 @@ private:
                 // record 0071 item 6: the `unfold`s of the list nodes the `check` dereferences stand before it
                 std::vector<const vir::Var*> vars;
                 list_derefs(c, vars);
-                for (const Stmt* u : inserted_unfolds(vars, s->position))
+                for (const Stmt* u : inserted_unfolds(vars, spos))
                 {
                     out.push_back(u);
                 }
             }
-            out.push_back(b_.check(c, loc_of(s->position)));
+            out.push_back(b_.check(c, loc_of(spos)));
         }
         else
         {
@@ -34523,7 +35246,32 @@ private:
                 cx_.block_array_typedefs.emplace_back(ty, ty->source_corresp.decl_position);
             }
         }
-        statement(sp->assoc_block, out);
+        if (f->lemma)
+        {
+            lemma_statement(sp->assoc_block,
+                            out); // record 0074 item 16: a lemma's body is read by its own closed reader
+        }
+        else
+        {
+            statement(sp->assoc_block, out);
+        }
+        if (f->lemma && reported_count() == reported_before)
+        {
+            // a lemma's parameter or local is never a memory cell (item 16): the use `&x` is refused where it stands (an initializer, an argument); one whose use the reader
+            // read without a refusal is reported at the variable
+            for (const auto& kv : cx_.vars)
+            {
+                a_variable_ptr lv {kv.first};
+                if (lv->address_taken)
+                {
+                    refuse_lemma(lv->source_corresp.decl_position.seq != 0U ? lv->source_corresp.decl_position
+                                                                            : r->source_corresp.decl_position,
+                                 "the address of the " + std::string(lv->is_parameter ? "parameter" : "local") + " \"" +
+                                     (lv->source_corresp.name != nullptr ? lv->source_corresp.name : "?") +
+                                     "\" is taken (a lemma's parameter or local is never a memory cell)");
+                }
+            }
+        }
         if (reported_count() == reported_before)
         {
             reject_unused_array_typedefs(); // question 302 (decision 0063 item 14)
@@ -34540,6 +35288,12 @@ private:
                          "a ghost local whose initialization was not met (record 0074 item 18)");
         }
         ghost_inited_.clear();
+        for (a_variable_ptr v : lemma_inited_)
+        {
+            refuse_ghost(v->source_corresp.decl_position,
+                         "a lemma's local whose initialization was not met (record 0074 item 18)");
+        }
+        lemma_inited_.clear();
         if (!cx_.literal_pending.empty())
         { // every statement lives in a block that declares its hidden objects: fail closed
             verify_config().out.internal_inconsistency = true;
@@ -37037,9 +37791,15 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     cx_.stmt_pos = p;
     ++struct_depth_; // record 0073 item 2: the predicates of the nodes read in this chain are made when the outermost call returns
     bool ok {true};
+    // a type declared in a lemma's body: the lemma's reader refuses its declaration statement at its own line (record 0074 item 16), so this is silent
+    const bool in_lemma {t->source_corresp.enclosing_routine != nullptr &&
+                         routine_is_spec_only(t->source_corresp.enclosing_routine)};
     auto refuse = [&](const a_source_position& at, const std::string& why)
     {
-        reject(Diag::unsupported_declaration, at, why);
+        if (!in_lemma)
+        {
+            reject(Diag::unsupported_declaration, at, why);
+        }
         ok = false;
     };
     collect_class_features();
@@ -38068,14 +38828,24 @@ void Encoder::run(const IlEntities& ents)
         cx_ = Ctx();
         cx_.routine = r;
         cx_.stmt_pos = decl;
+        // record 0074 item 18: the sweep refuses a spec-only routine this reader never met.  A lemma is met where it is read or refused with a report of its own
+        // (`ghost_routines_read_.insert`): here (a reserved name), in `function_of` and at the refusal of a lemma that is also a specification function.
         reject_asm_label_declaration(r);
         if (check_reserved_library(r))
         {
+            if (routine_is_spec_only(r))
+            {
+                ghost_routines_read_.insert(r);
+            }
             continue;
         }
         lib_trust(r);
         if (reserved_rejected_.count(r) != 0U)
         {
+            if (routine_is_spec_only(r))
+            {
+                ghost_routines_read_.insert(r);
+            }
             continue; // rejected for its reserved name: nothing else about it
         }
         check_routine_attributes(r);
@@ -38152,6 +38922,14 @@ void Encoder::run(const IlEntities& ents)
         }
         if (is_spec_routine(r))
         {
+            if (routine_is_spec_only(r))
+            {
+                ghost_routines_read_.insert(r);
+                reject(
+                    Diag::ghost, decl,
+                    "a lemma that is also a `pure` or `predicate` function or has a reserved specification name (record 0074 item 16)");
+                continue;
+            }
             // specification, never run: its body is not encoded unless it is read (0011 item 4; record 0062 item 2): the checks of every spec routine first
             // (a function they reject is not read further), then a `pure` function with a body that carries a `requires`, an `ensures` or a `decreases` is read
             if (spec_routine_clean(r) && body != nullptr && marked(r, Annot::pure) && carries_pure_contract(r))
@@ -38217,6 +38995,11 @@ void Encoder::run(const IlEntities& ents)
                 sig_at = own;
             }
         }
+        if (routine_is_spec_only(r))
+        {
+            // record 0074 item 18: a lemma whose signature is refused below is refused with a report of its own
+            ghost_routines_read_.insert(r);
+        }
         if (!check_signature(r, sig_at))
         {
             continue;
@@ -38240,10 +39023,22 @@ void Encoder::run(const IlEntities& ents)
                 }
             }
         }
+        if (body == nullptr && routine_is_spec_only(r))
+        {
+            refuse_lemma(decl, "a lemma without a body in the verified file");
+            continue;
+        }
         if (body != nullptr)
         {
-            if (function_of(r, true, decl) != nullptr)
+            if (vir::Function* lf {function_of(r, true, decl)}; lf != nullptr)
             {
+                if (lf->lemma && vir::holds_list_instance(*lf))
+                {
+                    refuse_lemma(
+                        decl,
+                        "a lemma whose contract holds an instance of a node predicate cerastes writes (a list or a tree: M8, record 0073)");
+                    continue;
+                }
                 to_verify_.push_back(r);
                 // Decision 0041 item 4 (P63 A7): the global-namespace `main` receives the globals from `program_start`.  `ns::main` is an ordinary function.
                 a_scope_ptr ps {r->source_corresp.parent_scope};
@@ -38269,7 +39064,7 @@ void Encoder::run(const IlEntities& ents)
     check_block_static_assertions(ents);
     check_dropped_clauses();
     // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused
-    sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, /*encoded=*/true);
+    sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, ghost_routines_read_, /*encoded=*/true);
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function
