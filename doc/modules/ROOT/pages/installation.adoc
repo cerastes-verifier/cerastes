@@ -84,6 +84,22 @@ WSL 2 is the default; `wsl -l -v` shows the version of each distribution.
   A clone on a Windows drive is reached through a slow file system bridge. A
   clone made by Git for Windows also has Windows line endings in the
   submodules' files and text files in place of their symbolic links.
++
+Under WSL 2, the Silicon step (`sbt assembly`) may fail: the script then
+prints the end of `build/silicon-build.log` and stops with
+`Silicon build failed`. This was reported with a clone on a Windows drive
+(https://github.com/cerastes-verifier/cerastes/issues/45[issue 45]), and
+setting `SBT_OPTS` for sbt before running the script again fixed it there:
++
+[source,sh]
+----
+export SBT_OPTS="-Dsbt.server.forcestart=true -Dsbt.io.virtual=false -Dsbt.global.base=/tmp/.sbt -Dsbt.boot.directory=/tmp/.sbt/boot"
+scripts/bootstrap.sh
+----
++
+If you need it, keep the variable set in every shell you build from, for
+example in `~/.bashrc`: `scripts/check.sh` rebuilds Silicon too, when its
+build stamp is out of date.
 
 A CI job does the same on GitHub's Windows Server 2025 runner, as root in a new
 distribution. It builds cerastes with the toolchain of the Linux checks and
