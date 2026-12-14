@@ -91,6 +91,7 @@
 185	invariant.not.established	internal	tests/memory/own_payload_int.c	36	32	internal check: the unit of `the list `c` owns` in this loop invariant
 185	invariant.not.preserved	internal	tests/memory/own_payload_int.c	36	32	internal check: the unit of `the list `c` owns` in this loop invariant
 186	termination.failed	termination	tests/memory/own_payload_int.c	37	3	the list `c` owns may not get shorter in this loop
+186	predicateinstance.no.access	termination	tests/memory/own_payload_int.c	37	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 188	assert.failed	lifetime	tests/memory/own_payload_int.c	37	10	uses `c` after the object it points to may have ended
 193	unfold.failed	internal	tests/memory/own_payload_int.c	38	23	internal check: Viper's own unfold of the list `c` owns
 195	assert.failed	null-dereference	tests/memory/own_payload_int.c	38	26	dereferences `c`, which may be null

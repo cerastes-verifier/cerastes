@@ -143,6 +143,58 @@ class LintCmpTests(unittest.TestCase):
         with mock.patch.dict("os.environ", {}, clear=True):
             self.assertEqual(lintcmp.job_count(None), 1)
 
+    def test_two_lints_that_differ_in_their_run_tests_each_see_their_own(self):
+        """A lint imports `run_tests` from its own directory (its table of Viper error ids is one: `MAP_ERROR_IDS`).  Loading two lints in one process must not give the second the first's module (it used to: the
+        differential of a change to that table judged both lints by the base's)."""
+        sibling = "IDS = {ids!r}\n"
+        lint = ("import run_tests as rt\n"
+                "def lint_vpr(text, map_text, name, map_name):\n"
+                "    return [f\"{name}:1: knows {sorted(rt.IDS)}\"]\n")
+        for d, ids in ((self.base, ("old.id",)), (self.new, ("new.id",))):
+            (d / "run_tests.py").write_text(sibling.format(ids=ids))
+            (d / "lint_viper.py").write_text(lint)
+        sys.modules.pop("run_tests", None)
+        try:
+            lintcmp._LINT_CACHE.clear()
+            base, new = lintcmp.load_lint(str(self.base), "base"), lintcmp.load_lint(str(self.new), "new")
+            self.assertEqual(base.lint_vpr("", "", "f", "m"), ["f:1: knows ['old.id']"])
+            self.assertEqual(new.lint_vpr("", "", "f", "m"), ["f:1: knows ['new.id']"])
+            # the other order, and the module the lints leave behind is none (the next import finds its own sibling)
+            lintcmp._LINT_CACHE.clear()
+            new, base = lintcmp.load_lint(str(self.new), "new2"), lintcmp.load_lint(str(self.base), "base2")
+            self.assertEqual(new.lint_vpr("", "", "f", "m"), ["f:1: knows ['new.id']"])
+            self.assertEqual(base.lint_vpr("", "", "f", "m"), ["f:1: knows ['old.id']"])
+            self.assertNotIn("run_tests", sys.modules)
+            # a `run_tests` that the process already holds (from another directory) is not the lint's either
+            import types
+            foreign = types.ModuleType("run_tests")
+            foreign.IDS = {"foreign.id"}
+            sys.modules["run_tests"] = foreign
+            lintcmp._LINT_CACHE.clear()
+            base = lintcmp.load_lint(str(self.base), "base3")
+            self.assertEqual(base.lint_vpr("", "", "f", "m"), ["f:1: knows ['old.id']"])
+            self.assertIs(sys.modules["run_tests"], foreign)  # the process's own module is back where it was
+            # a sibling that lives in the lint's own directory and is already loaded stays shared (`scripts/lint_mutate.py` loads the lint beside it by this function)
+            (self.new / "helper_mod.py").write_text("X = 1\n")
+            (self.new / "lint_viper.py").write_text("import helper_mod\ndef lint_vpr(t, m, n, mn):\n    return [f'{n}:1: {helper_mod.X}']\n")
+            own = types.ModuleType("helper_mod")
+            own.__file__ = str(self.new / "helper_mod.py")
+            sys.modules["helper_mod"] = own
+            try:
+                lintcmp._LINT_CACHE.clear()
+                new = lintcmp.load_lint(str(self.new), "new3")
+                self.assertIs(sys.modules["helper_mod"], own)
+                self.assertIs(new.helper_mod, own)
+            finally:
+                sys.modules.pop("helper_mod", None)
+            # the tool end to end: the two lints' lines differ, so every file is a line the new lint adds and the base's is gone
+            rc, out = self.run_tool("--base", str(self.base), "--new", str(self.new), str(self.corpus))
+            self.assertIn("new-not-in-base 5", out)
+            self.assertIn("gone 5", out)
+        finally:
+            lintcmp._LINT_CACHE.clear()
+            sys.modules.pop("run_tests", None)
+
     def test_a_missing_lint_or_corpus_is_a_usage_error(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):

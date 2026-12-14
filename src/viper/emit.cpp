@@ -329,7 +329,12 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
                     measure += (i != 0U ? ", " : "") + expr(s.decreases[i], true);
                 }
                 // one line: Silicon reports it at the measure
-                p.line(indent + 1, "decreases " + measure, {s.decreases_check});
+                std::vector<low::Check> measure_checks {s.decreases_check};
+                if (!s.decreases_instance.viper_id.empty())
+                {
+                    measure_checks.push_back(s.decreases_instance);
+                }
+                p.line(indent + 1, "decreases " + measure, measure_checks);
             }
             p.line(indent, "{");
             stmts(p, s.then_body, indent + 1);
@@ -459,6 +464,10 @@ void method(Printer& p, const low::LMethod& m)
         if (!m.decreases_.empty())
         {
             checks.push_back(m.decreases_check);
+            if (!m.decreases_instance.viper_id.empty())
+            {
+                checks.push_back(m.decreases_instance);
+            }
         }
         p.line(1, "decreases" + measure, checks);
     }

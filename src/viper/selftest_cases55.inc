@@ -430,7 +430,8 @@ void define_list_part_c_cases()
     lc("listpc_never_opens", "a loop over a list whose body leaves n: the measure does not get shorter",
        [=](Kit& k)
        {
-           k.fail_only("termination", loop_program_c(k, 2), 1U, 0U);
+           // the measure's line has two rows since record 0074 item 20 (termination.failed, then the instance row): the first is the one that fails
+           k.fail_only("termination", loop_program_c(k, 2), 2U, 0U);
        });
 }
 

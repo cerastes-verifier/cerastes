@@ -40,6 +40,7 @@
 95	invariant.not.established	internal	p.c	14	32	internal check: the unit of `the list `m` owns` in this loop invariant
 95	invariant.not.preserved	internal	p.c	14	32	internal check: the unit of `the list `m` owns` in this loop invariant
 96	termination.failed	termination	p.c	15	3	the list `m` owns may not get shorter in this loop
+96	predicateinstance.no.access	termination	p.c	15	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 98	assert.failed	lifetime	p.c	15	10	uses `m` after the object it points to may have ended
 103	unfold.failed	internal	p.c	16	23	internal check: Viper's own unfold of the list `m` owns
 105	assert.failed	null-dereference	p.c	16	26	dereferences `m`, which may be null
@@ -149,6 +150,7 @@
 254	invariant.not.established	internal	p.c	29	37	internal check: the unit of `the list `next` owns` in this loop invariant
 254	invariant.not.preserved	internal	p.c	29	37	internal check: the unit of `the list `next` owns` in this loop invariant
 255	termination.failed	termination	p.c	30	5	the list `next` owns may not get shorter in this loop
+255	predicateinstance.no.access	termination	p.c	30	5	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 257	assert.failed	lifetime	p.c	30	12	uses `next` after the object it points to may have ended
 262	unfold.failed	internal	p.c	31	22	internal check: Viper's own unfold of the list `next` owns
 264	assert.failed	null-dereference	p.c	31	28	dereferences `next`, which may be null

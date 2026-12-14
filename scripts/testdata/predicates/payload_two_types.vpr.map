@@ -134,6 +134,7 @@
 253	invariant.not.established	internal	tests/memory/own_payload_two_types.c	48	32	internal check: the unit of `the list `e` owns` in this loop invariant
 253	invariant.not.preserved	internal	tests/memory/own_payload_two_types.c	48	32	internal check: the unit of `the list `e` owns` in this loop invariant
 254	termination.failed	termination	tests/memory/own_payload_two_types.c	49	3	the list `e` owns may not get shorter in this loop
+254	predicateinstance.no.access	termination	tests/memory/own_payload_two_types.c	49	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 256	assert.failed	lifetime	tests/memory/own_payload_two_types.c	49	10	uses `e` after the object it points to may have ended
 261	unfold.failed	internal	tests/memory/own_payload_two_types.c	50	27	internal check: Viper's own unfold of the list `e` owns
 263	assert.failed	null-dereference	tests/memory/own_payload_two_types.c	50	30	dereferences `e`, which may be null

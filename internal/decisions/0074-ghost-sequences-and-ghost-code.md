@@ -620,6 +620,40 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     must-fail C test (no known program reaches it), only a hand-made `.vpr` pin in `tests/viper-smoke/` that makes
     Silicon report the error at a loop's line and checks the map. Fail closed either way: an unmapped error stays exit 3,
     never a verification.
+    **As built (session 4, Part M; reports in `internal/pending/m4.5f3/s4/reports/`):** the lowering gives the
+    `decreases` line of a method and of a loop with an instance measure a second check, id `predicateinstance.no.access`
+    (no reason in brackets), category `termination`, the text above, at the measure's C position
+    (`instance_measure_row`, `lower.cpp`); the emitter writes both map rows on that line; the driver knows the message
+    "Accessing predicate instance might fail." as that id and accepts it only with the reason `insufficient.permission`
+    and only by a row of that id (a `termination.failed` row at the same line does not explain it: exit 3 as before);
+    the harness's tables name the same id with the category `termination`. Proofs on the frozen `m1`: every `.vpr`
+    byte-identical; 538 maps gained 782 rows, each on an instance-measure `decreases` line beside its
+    `termination.failed` row with the same C position, and every such line (326 at a method, 460 in a loop) has one, no
+    getter line; the VIR self-test's 26 maps gained 37 rows (the case `listpc_never_opens` now counts two rows at its
+    line: F2) and six new cases; the driver's self-test 15 new checks; the reproducer `P3_both_swapped.c` (now
+    `tests/annotations/negative/decreases_tree_swapped.c`) ends in exit 1 with two `termination` errors where it ended
+    in exit 3: the swapped call's, at the call, and a second one Silicon reports at the measure's line once that check
+    has failed, for the LATER, correct recursive call (Audit M: with the second call removed, or with one error
+    reported, it does not appear; Silicon's message names the caller's own measure under `old`), so the row's text names
+    a cause this witness does not show; the cause it names (the callee's instance missing at the call) is pinned by
+    `tests/viper-smoke/termination_instance_method.vpr`. Any `predicateinstance.no.access` with
+    `insufficient.permission` at an instance-measure `decreases` line is now a `termination` error where it was exit 3,
+    also if an encoder defect caused it: fail closed both ways (records 0071 and 0073 said the id stays `internal`; this
+    item supersedes that for these lines). **The loop form** has no C program that reaches it (P91 (c)); its map row is
+    checked by the VIR self-test case `partm_loop_nodes_dispose` and the driver's self-test, and Silicon's report at a
+    loop's line by the hand-made pin `tests/viper-smoke/termination_instance_loop.vpr` (a `.vpr` pin carries no map).
+    The method-form pin `termination_instance_method.vpr` needs a second recursive call on a consumed instance: a
+    swapped argument alone gives only the ordinary termination error. **Not reachable:** a lemma with an instance
+    measure (item 16 (f) and record 0073 item 10 refuse it first); the lemma shares the method path, so it would get the
+    row.
+    **The lint** (item 19; `scripts/lint_viper.py`, Commit 7) admits the id only on a line that the method-head
+    `decreases PL(p)` rule or a list loop's measure rule accepted, beside exactly one `termination.failed` row: at most
+    one second row, with the same file, line and column, the category `termination`, exactly the text above and no note;
+    it refuses the id by name on every line that is not a check line. The second row is admitted, not required (a
+    dropped row leaves Silicon's error unmapped: the driver's exit 3). Its committed maps
+    (`scripts/testdata/predicates/`, 22 files, 30 rows) gained the rows by splice into the committed rows, and
+    `scripts/testdata/part_m/` holds the six new self-test cases. The differential against the base lint: 14,988 files,
+    0 newly refused; the 786 lines the base refused on `m1` are all "unknown Viper error id".
 21. **Categories:** none new (`out-of-bounds`, `conversion`, `termination`, `precondition`, `postcondition` gain
     texts). **Tags:** `sequence`, `ghost`, `preprocessor_state_change` (each with its `diagnostics.def` line and a
     rejected test) and `preprocessor_scan_incomplete` (reached only by a source read from standard input or an include

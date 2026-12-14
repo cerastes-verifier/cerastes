@@ -182,20 +182,29 @@ MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow
         // permission, ...) is something the encoder did not mean to say (decision 0011 item 11).
         // A marked range row (decision 0059 item 7) is the exception: it is a permission assertion, its failure is the missing permission, and a failed
         // assertion on it is something the encoder did not mean to say; it accepts exactly its expected reason.
+        // The second row of a `decreases` line with an instance measure (decision 0074 item 20): silver's predicateinstance
+        // plugin reports the permission it could not find on the measured instance, id `predicateinstance.no.access`, and
+        // only that reason is the row's failure.  No other row carries the id.
+        const bool instance {e.viper_id == "predicateinstance.no.access"};
         const bool termination {e.viper_id == "termination.failed"};
         const bool marked {!first->expected_reason.empty()};
-        const bool reason_ok {marked
-                                  ? e.reason == first->expected_reason
-                                  : (termination ? (e.reason == "tuple.false" || e.reason == "tuple.condition.false" ||
-                                                    e.reason == "termination.condition.false")
-                                                 : e.reason == "assertion.false")};
+        const bool reason_ok {
+            marked
+                ? e.reason == first->expected_reason
+                : (termination ? (e.reason == "tuple.false" || e.reason == "tuple.condition.false" ||
+                                  e.reason == "termination.condition.false")
+                               : (instance ? e.reason == "insufficient.permission" : e.reason == "assertion.false"))};
         if (!reason_ok)
         {
-            failures.insert("Silicon reported " + e.viper_id + " at line " + std::to_string(e.line) +
-                            " of the program for the reason \"" + e.reason + "\", not " +
-                            (marked ? "the missing permission \"" + first->expected_reason + "\" that the row checks"
-                                    : (termination ? "a termination measure that fails" : "a failed assertion")) +
-                            ": " + e.message);
+            failures.insert(
+                "Silicon reported " + e.viper_id + " at line " + std::to_string(e.line) +
+                " of the program for the reason \"" + e.reason + "\", not " +
+                (marked ? "the missing permission \"" + first->expected_reason + "\" that the row checks"
+                        : (termination
+                               ? "a termination measure that fails"
+                               : (instance ? "the missing permission \"insufficient.permission\" on a measured instance"
+                                           : "a failed assertion"))) +
+                ": " + e.message);
             continue;
         }
         UserError u;

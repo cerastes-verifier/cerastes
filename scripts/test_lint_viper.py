@@ -26665,7 +26665,8 @@ class TreeRecursionRealTests(unittest.TestCase):
         lines, map_text = TreeNodeTests.base("tree_rec_insert.vpr")
         m = TreeRecursionTests.line(lines, self.MEASURE)
         rows = [r.split("\t") for r in map_text.split("\n") if r.strip() and int(r.split("\t", 1)[0]) == m]
-        self.assertEqual([(r[1], r[2]) for r in rows], [("termination.failed", "termination")])
+        # (since record 0074 item 20 the encoder writes the second entry beside the first: both are the measure line's real rows)
+        self.assertEqual([(r[1], r[2]) for r in rows], [("termination.failed", "termination"), ("predicateinstance.no.access", "termination")])
         for what, mt in (("dropped", TreeRecursionTests.entries(map_text, m, "drop")), ("category", TreeRecursionTests.entries(map_text, m, "set", "permission"))):
             with self.subTest(what):
                 probs = [p for p in TreeNodeTests.problems(lines, lines, mt) if p.startswith(f"t.vpr:{m}:")]
@@ -27324,10 +27325,10 @@ class NodeCycleTests(unittest.TestCase):
         mf = self.line(lines, "  decreases PL_folder__0(p_f__0)")
         for n in (mi, mf):
             self.assertEqual([p for p in self.problems(lines, lines, map_text) if p.startswith(f"t.vpr:{n}:")], [])
-        # the map entry of each measure line is `termination.failed` / `termination`
+        # the map entries of each measure line are `termination.failed` / `termination` and, since record 0074 item 20 (M4.5f3 Part M), the second entry `predicateinstance.no.access` / `termination`
         entries = [l.split("\t") for l in map_text.split("\n") if l.strip()]
         for n in (mi, mf):
-            self.assertEqual({(f[1], f[2]) for f in entries if int(f[0]) == n}, {("termination.failed", "termination")})
+            self.assertEqual({(f[1], f[2]) for f in entries if int(f[0]) == n}, {("termination.failed", "termination"), ("predicateinstance.no.access", "termination")})
         cases = (
             ("items_dispose's measure over the OTHER predicate's unit of the same formal", (mi, "  decreases PL_folder__0(p_i__0)"), mi),
             ("folder_dispose's measure over the other predicate", (mf, "  decreases PL_item__1(p_f__0)"), mf),
@@ -30280,6 +30281,23 @@ class LemmaTests(unittest.TestCase):
                 probs = self.lint("ctest_cellarg_param", [("set", 58, "  " + new)])
                 self.assertTrue([p for p in probs if p.startswith("t.vpr:58:") and want in p], (what, [p[:240] for p in probs]))
 
+    def test_the_lints_cell_placeholders_are_no_values_a_program_may_write(self):
+        # Audit M, issue 2: `ghost_cell_reads` hands on a line with each cell read replaced by `__C<k>` (a `loc(...)` cell) or `__D<k>` (a pointer variable's own cell) as an integer value: a program that writes one
+        # itself, declared or not, would pass a name the encoder never writes.  Each spelling is refused with the cell's rows present (the rest of the line is the clean fixture's)
+        frag = "is the lint's own placeholder for a cell read, no name the encoder writes"
+        for what, new in (("a `__D0` beside the direct cell", "f_lem__0(v_p__0.v_int + __D0)"), ("a `__D7` alone", "f_lem__0(__D7)"), ("a `__D0` and no cell read", "f_lem__0(1 + __D0)"),
+                          ("a `__C0` beside the direct cell", "f_lem__0(v_p__0.v_int + __C0)"), ("a `__C12` alone", "f_lem__0(__C12)"),
+                          ("a `__C0` beside a `loc` cell", "f_lem__0(loc(block_of(v_p__0), offset_of(v_p__0) + 0).v_int + __C0)")):
+            with self.subTest(what):
+                probs = self.lint("ctest_cellarg_param", [("set", 58, "  " + new)])
+                self.assertTrue([p for p in probs if p.startswith("t.vpr:58:") and frag in p], (what, [p[:240] for p in probs]))
+        # a declared placeholder is no better (the audit's K2b): the `var` line stays beside the call
+        probs = self.lint("ctest_cellarg_param", [("ins", 52, ["  var __D0: Int"], []), ("set", 58, "  f_lem__0(v_p__0.v_int + __D0)")])
+        self.assertTrue([p for p in probs if frag in p], [p[:240] for p in probs])
+        # the control: names that merely contain the letters stand (`v_p__0` is the fixture's own variable, and the clean call is unchanged)
+        self.clean("ctest_cellarg_param", [])
+        self.clean("ctest_cellarg_param", [("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
+
     def test_the_direct_cell_is_a_lemma_calls_argument_only(self):
         # a ghost sequence local assigned from the cell with the three rows above: G2's values read the `loc(...)` cell only (the `.` stays refused there)
         ops = [("ins", 52, ["  var v_s__9: Seq[Int]"], []), ("ins", 56, ["  v_s__9 := sq_one(v_p__0.v_int)"], [])]
@@ -30348,6 +30366,27 @@ class LemmaWideningTests(unittest.TestCase):
     def clean(self, name, ops):
         probs = self.lint(name, ops)
         self.assertEqual(probs, [], (name, ops, [p[:260] for p in probs]))
+
+    # the getter placeholder (the orchestrator's follow-up to Audit M issue 2: the same class as `__C<k>` and `__D<k>`, see `test_the_lints_cell_placeholders_are_no_values_a_program_may_write`)
+    def test_the_lints_getter_placeholder_is_no_value_a_program_may_write(self):
+        frag = "is the lint's own placeholder for a getter unit, no name the encoder writes"
+        U = self.UNIT
+        for what, ops, line in (
+                ("a `__U0` beside the framing row's unit", [("sub", self.FRAME_A, "(0 <= ((perm", "(__U0 <= ((perm")], self.FRAME_A),
+                ("a `__U0` inside a unit's guard (the guard's argument)", [("sub", self.FRAME_A, "perm(P_nodes__1(v_n__0)) > none) ? pg_nodes_count__0", "perm(P_nodes__1(__U0)) > none) ? pg_nodes_count__0")], self.FRAME_A),
+                ("a `__U1` in the prior of the second framing row", [("sub", self.FRAME_B, "(((0 <= (", "(((__U1 <= (")], self.FRAME_B),
+                ("a `__U7` in the `check`", [("sub", 177, "assert ", "assert (__U7 == __U7) && ")], 177),
+                ("a `__U0` as a lone value of a framing row's prior", [("set", self.FRAME_A, "  assert (__U0 != 0) ==> (perm(P_nodes__1(v_n__0)) > none)")], self.FRAME_A)):
+            with self.subTest(what):
+                probs = self.lint("ctest_nodes_count_values", ops)
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{line}:") and frag in p], (what, [p[:240] for p in probs]))
+        # a placeholder in a line that holds no getter application at all is refused too (the audit's K2b form: a declared local of that name)
+        probs = self.lint("ctest_nodes_count_values", [("ins", self.FRAME_A, ["  var __U0: Int", "  assert __U0 == 0"], [])])
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{self.FRAME_A + 2}:") and frag in p], [p[:240] for p in probs])
+        # the control: the fixture is clean and a name that merely contains the letters is no placeholder
+        self.clean("ctest_nodes_count_values", [])
+        self.assertIsNone(lv.UNIT_PLACEHOLDER_RE.search("x__U0 + v_n__U1 + a.__U2 + __U3x + __Ux"))
+        self.assertIsNotNone(lv.UNIT_PLACEHOLDER_RE.search("(__U12 <= 3)"))
 
     # widening 1
     def test_the_fixtures_are_clean_and_hold_the_shapes_these_tests_name(self):
@@ -30459,6 +30498,227 @@ class LemmaWideningTests(unittest.TestCase):
         plain = "  assert (0 <= 1) ==> (perm(P_nodes__1(v_n__0)) > none)"
         probs = self.lint("ctest_nodes_count_values", [("set", self.FRAME_A, plain)])
         self.assertFalse([p for p in probs if "of an instance that a guarded getter unit" in p], [p[:200] for p in probs])
+
+
+class InstanceMeasureRowTests(unittest.TestCase):
+    """Record 0074 item 20 (M4.5f3 Part M): the `decreases` line of a method's or a loop's instance measure `decreases PL(v)` has a second map entry, `predicateinstance.no.access` (category `termination`,
+    the position of the line's `termination.failed` entry, one text), and no other line has it.  The fixtures (scripts/testdata/part_m) are the VIR self-test's own output of the six Part M cases, copied
+    unedited (see the README there): `partm_method_tree_both` (a method's measure on two methods: lines 62 and 184), `_tree_dispose` (62), `_tree_both_swapped` (63 and 185), `partm_loop_nodes_dispose`
+    (a loop's measure: 106), and the two integer-measure twins (a method's line 9, a loop's line 15), which keep their one row.  The real C programs' Viper with the row is `testdata/predicates`
+    (`tree_rec_insert`, `list_rec_dispose`, `list_loop*`, ...: `test_every_instance_measure_of_a_real_fixture_has_the_second_row`).  The rule is positive identification: the id is admitted
+    on a line that `lint_predicates` accepted as an instance measure (a method's head, a loop's list measure) and the rows there are exactly `instance_measure_rows_problem`'s; a dropped second row is
+    not a refusal (the encoder always writes it, and without it Silicon's error at the measure is an exit 3, never a missed failure)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_m"
+    PIA = "predicateinstance.no.access"
+    TEXT = ("at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend")
+    KIND = "which a `decreases` line cannot produce"
+    ONLY = "which only the `decreases` line of a method's or a loop's instance measure"
+    SHAPE = "a position map line has 7 or 8 tab-separated fields"
+
+    @classmethod
+    def base(cls, name):
+        return (cls.DATA / (name + ".vpr")).read_text(), (cls.DATA / (name + ".vpr.map")).read_text()
+
+    @staticmethod
+    def problems(text, map_text):
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def rows(map_text, n):
+        return [r for r in map_text.split("\n") if r.strip() and int(r.split("\t", 1)[0]) == n]
+
+    @classmethod
+    def with_rows(cls, map_text, n, new_rows):
+        """The map text with the rows of line `n` replaced by `new_rows` (placed where the first old row stood)."""
+        out, done = [], False
+        for r in map_text.split("\n"):
+            if r.strip() and int(r.split("\t", 1)[0]) == n:
+                if not done:
+                    out.extend(new_rows)
+                    done = True
+                continue
+            out.append(r)
+        if not done:
+            out.extend(new_rows)
+        return "\n".join(out)
+
+    @classmethod
+    def pia(cls, n, cat="termination", file="t.c", line="85", col="3", text=None, ident=None, note=None):
+        cols = [str(n), ident or cls.PIA, cat, file, line, col, cls.TEXT if text is None else text]
+        if note is not None:
+            cols.append(note)
+        return "\t".join(cols)
+
+    @staticmethod
+    def line_of(text, needle, nth=1):
+        return [i for i, l in enumerate(text.split("\n"), start=1) if needle in l][nth - 1]
+
+    @staticmethod
+    def edit_line(text, n, new):
+        lines = text.split("\n")
+        lines[n - 1] = new
+        return "\n".join(lines)
+
+    def at(self, text, map_text, fragment, what=""):
+        probs = self.problems(text, map_text)
+        self.assertTrue(any(fragment in p for p in probs), (what, fragment, [p[:260] for p in probs[:4]]))
+
+    FIXTURES = ("partm_method_tree_both", "partm_method_tree_both_swapped", "partm_method_tree_dispose", "partm_loop_nodes_dispose",
+                "partm_method_integer_measure_one_row", "partm_loop_integer_measure_one_row")
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.FIXTURES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.base(name)), [])
+
+    def test_the_fixtures_have_the_rows_the_rules_read(self):
+        # (the pins of the lines the tests below name)
+        for name, lines in (("partm_method_tree_both", (62, 184)), ("partm_method_tree_dispose", (62,)), ("partm_method_tree_both_swapped", (63, 185)), ("partm_loop_nodes_dispose", (106,))):
+            text, mp = self.base(name)
+            for n in lines:
+                self.assertRegex(text.split("\n")[n - 1], r"^\s+decreases PL_(tree|node)__0\((p_t__0|v_n__0)\)$", (name, n))
+                self.assertEqual([r.split("\t")[1] for r in self.rows(mp, n)], ["termination.failed", self.PIA], (name, n))
+                self.assertEqual({r.split("\t")[2] for r in self.rows(mp, n)}, {"termination"})
+                pos = {tuple(r.split("\t")[3:6]) for r in self.rows(mp, n)}
+                self.assertEqual(len(pos), 1, pos)
+                self.assertEqual(self.rows(mp, n)[1].split("\t")[6], self.TEXT)
+        for name, n in (("partm_method_integer_measure_one_row", 9), ("partm_loop_integer_measure_one_row", 15)):
+            text, mp = self.base(name)
+            self.assertRegex(text.split("\n")[n - 1], r"^\s+decreases (p_n__0|3 - v_i__0)$")
+            self.assertEqual([r.split("\t")[1] for r in self.rows(mp, n)], ["termination.failed"])
+
+    def test_a_measure_line_without_the_second_row_is_clean(self):
+        # a dropped second row is no refusal (fail closed in the driver); the same text with the row dropped is every older fixture's
+        for name, n in (("partm_method_tree_both", 62), ("partm_method_tree_both", 184), ("partm_loop_nodes_dispose", 106)):
+            text, mp = self.base(name)
+            only = [self.rows(mp, n)[0]]
+            self.assertEqual(self.problems(text, self.with_rows(mp, n, only)), [], (name, n))
+
+    def instance_mutants(self):
+        """(id, what, text, map, fragment): one change each; the fragment is looked up in the refusals."""
+        out = []
+
+        def add(mid, what, text, mp, frag):
+            out.append((mid, what, text, mp, frag))
+
+        mt, mm = self.base("partm_method_tree_both")
+        lt, lm = self.base("partm_loop_nodes_dispose")
+        it, im = self.base("partm_method_integer_measure_one_row")
+        jt, jm = self.base("partm_loop_integer_measure_one_row")
+        tf = self.rows(mm, 62)[0].split("\t")
+        # the id on the lines that are no instance measure's
+        add("I1", "the second row on a method's integer measure", it, im + "\n" + self.pia(9, line="1"), self.KIND)
+        add("I2", "the second row on a loop's integer measure", jt, jm + "\n" + self.pia(15, line="13"), self.KIND)
+        asrt = self.line_of(mt, "  assert ", 1)
+        add("I3", "the second row on an `assert` line", mt, mm + "\n" + self.pia(asrt), "line cannot produce")
+        call = self.line_of(mt, "f_tree_both__5(", 2)
+        assert mt.split("\n")[call - 1].lstrip().startswith("f_tree_both__5("), mt.split("\n")[call - 1]
+        add("I4", "the second row on a recursive call's line", mt, mm + "\n" + self.pia(call), "line cannot produce")
+        ens = self.line_of(mt, "  ensures", 1)
+        add("I5", "the second row on an `ensures` line", mt, mm + "\n" + self.pia(ens), "line cannot produce")
+        req = self.line_of(mt, "  requires", 1)
+        add("I6", "the second row on a `requires` line", mt, mm + "\n" + self.pia(req), "line cannot produce")
+        var = self.line_of(mt, "  var v_t__0: Ref", 1)
+        add("I7", "the second row on a `var` line (a statement: no check line)", mt, mm + "\n" + self.pia(var), self.ONLY)
+        head = self.line_of(mt, "method f_tree_both__5(")
+        add("I8", "the second row on a method's head line", mt, mm + "\n" + self.pia(head), self.ONLY)
+        empty = next(i for i, l in enumerate(mt.split("\n"), start=1) if l.strip() == "decreases")
+        add("I9", "the second row on an empty `decreases` line (no measure: no check line)", mt, mm + "\n" + self.pia(empty), self.ONLY)
+        trusted = next(i for i, l in enumerate(mt.split("\n"), start=1) if l.strip() == "decreases _")
+        add("I10", "the second row on a trusted `decreases _` line", mt, mm + "\n" + self.pia(trusted), self.ONLY)
+        # the lines the instance rules refuse stay refused and the id does not make them clean
+        add("I11", "the measure over the result (refused by the instance rule), the second row beside", self.edit_line(mt, 62, "  decreases PL_tree__0(res)"), mm, "a predicate name outside the shapes")
+        add("I12", "a second component beside the measure, the second row kept", self.edit_line(mt, 62, "  decreases PL_tree__0(p_t__0), 1"), mm, "a predicate name outside the shapes")
+        add("I13", "the second row on the measure's line over a formal the `requires` does not hold", self.edit_line(mt, 184, "  decreases PL_tree__0(p_u__1), 0 + 0"), mm, "a predicate name outside the shapes")
+        # the rows of the measure's line
+        pia62 = self.rows(mm, 62)[1]
+        f = pia62.split("\t")
+        add("I14", "the second row twice", mt, self.with_rows(mm, 62, self.rows(mm, 62) + [pia62]), "exactly one `termination.failed` entry and at most one `predicateinstance.no.access` entry, and no other")
+        add("I15", "the second row without the `termination.failed` row", mt, self.with_rows(mm, 62, [pia62]), "exactly one `termination.failed` entry and at most one `predicateinstance.no.access` entry, and no other")
+        add("I16", "the `termination.failed` row twice", mt, self.with_rows(mm, 62, self.rows(mm, 62) + [self.rows(mm, 62)[0]]), "exactly one `termination.failed` entry and at most one `predicateinstance.no.access` entry, and no other")
+        add("I17", "a third row of another id on the line", mt, self.with_rows(mm, 62, self.rows(mm, 62) + ["\t".join(["62", "assert.failed"] + f[2:])]), "exactly one `termination.failed` entry and at most one `predicateinstance.no.access` entry, and no other")
+        add("I18", "the second row with the category `permission`", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:2] + ["permission"] + f[3:])]), "entries with the category `termination`")
+        add("I19", "the second row with the category `internal`", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:2] + ["internal"] + f[3:])]), "entries with the category `termination`")
+        add("I20", "the `termination.failed` row with the category `permission`", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0].replace("\ttermination\t", "\tpermission\t", 1), pia62]), "entries with the category `termination`")
+        add("I21", "the second row at another line of the C file", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:4] + [str(int(f[4]) + 1)] + f[5:])]), "at the position of the `termination.failed` entry")
+        add("I22", "the second row at another column", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:5] + [str(int(f[5]) + 1)] + f[6:])]), "at the position of the `termination.failed` entry")
+        add("I23", "the second row in another file", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:3] + ["u.c"] + f[4:])]), "at the position of the `termination.failed` entry")
+        add("I24", "the second row with another text", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:6] + [self.TEXT + "."])]), "with the one text the encoder writes")
+        add("I25", "the second row with a note", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f + ["a note"])]), "with the one text the encoder writes")
+        add("I26", "the second row with the bracket of a marked row", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join([f[0], self.PIA + "[insufficient.permission]"] + f[2:])]), "an expected reason is only on `assert.failed`")
+        add("I27", "the second row with the id misspelled", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join([f[0], self.PIA + "s"] + f[2:])]), "unknown Viper error id")
+        add("I28", "the second row's text empty", mt, self.with_rows(mm, 62, [self.rows(mm, 62)[0], "\t".join(f[:6] + [""])]), "a map entry needs a file and a message")
+        # the loop's rows (the loop rule's own message)
+        lf = self.rows(lm, 106)[1].split("\t")
+        add("L1", "a loop's second row twice", lt, self.with_rows(lm, 106, self.rows(lm, 106) + [self.rows(lm, 106)[1]]), "the map entry of a loop's list measure")
+        add("L2", "a loop's second row with the category `permission`", lt, self.with_rows(lm, 106, [self.rows(lm, 106)[0], "\t".join(lf[:2] + ["permission"] + lf[3:])]), "the map entry of a loop's list measure")
+        add("L3", "a loop's second row at another column", lt, self.with_rows(lm, 106, [self.rows(lm, 106)[0], "\t".join(lf[:5] + [str(int(lf[5]) + 1)] + lf[6:])]), "the map entry of a loop's list measure")
+        add("L4", "a loop's second row with another text", lt, self.with_rows(lm, 106, [self.rows(lm, 106)[0], "\t".join(lf[:6] + ["x"])]), "the map entry of a loop's list measure")
+        add("L5", "a loop's second row alone", lt, self.with_rows(lm, 106, [self.rows(lm, 106)[1]]), "the map entry of a loop's list measure")
+        add("L6", "a loop's measure with a second row, the loop's unit dropped (the list rule's refusal stands)", self.edit_line(lt, 106, "    decreases PL_node__0(v_next__1)"), lm, "the loop's invariant does not hold the unit of")
+        add("L7", "a loop's second row of another id beside the first", lt, self.with_rows(lm, 106, [self.rows(lm, 106)[0], "\t".join([lf[0], "assert.failed"] + lf[2:])]), "the map entry of a loop's list measure")
+        return out
+
+    def test_every_mutant_is_refused_for_its_reason(self):
+        wrong = []
+        for mid, what, text, mp, frag in self.instance_mutants():
+            probs = self.problems(text, mp)
+            if not any(frag in p for p in probs):
+                wrong.append((mid, what, frag, [p[:200] for p in probs[:3]]))
+        self.assertEqual(wrong, [])
+
+    def test_every_mutant_changes_a_clean_fixture(self):
+        clean = {n: self.base(n) for n in self.FIXTURES}
+        for mid, what, text, mp, _frag in self.instance_mutants():
+            self.assertNotIn((text, mp), clean.values(), (mid, what))
+
+    def test_the_mutant_ids_are_distinct(self):
+        ids = [m[0] for m in self.instance_mutants()]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_the_second_row_on_a_getters_measure_is_refused(self):
+        # a Viper function (a getter) has no instance measure's row: its `decreases P(x)` is the getter rule's, and the id stands nowhere else
+        text, mp = (ListPredicateTests.DATA / "pred_rec_getters.vpr").read_text(), (ListPredicateTests.DATA / "pred_rec_getters.vpr.map").read_text()
+        n = self.line_of(text, "  decreases P_nodes__0(p_n__0)")
+        self.assertEqual([r.split("\t")[1] for r in self.rows(mp, n)], ["termination.failed"])
+        self.assertEqual(self.problems(text, mp), [])
+        self.at(text, mp + "\n" + self.pia(n, line="1", col="3"), self.KIND, "a getter's measure")
+
+    def test_the_method_measure_refusals_name_what_the_rule_wanted(self):
+        text, mp = self.base("partm_method_tree_both")
+        bad = self.with_rows(mp, 62, [self.rows(mp, 62)[0], self.pia(62, line="38", col="4")])
+        probs = [p for p in self.problems(text, bad) if p.startswith("t.vpr:62:")]
+        self.assertTrue(any("a `predicateinstance.no.access` entry at the position of the `termination.failed` entry" in p for p in probs), probs)
+
+    def test_the_second_row_on_a_method_measure_the_rule_refuses_is_refused_twice(self):
+        # a measure the instance rule does not accept (over a local) with the real rows: its line is no instance measure's, so the id is refused by the kind rule as well as the default deny
+        text, mp = self.base("partm_method_tree_both")
+        probs = self.problems(self.edit_line(text, 62, "  decreases PL_tree__0(v_t__0)"), mp)
+        self.assertTrue(any("a predicate name outside the shapes" in p for p in probs), probs)
+        self.assertTrue(any(self.KIND in p for p in probs), probs)
+
+    def test_every_instance_measure_of_a_real_fixture_has_the_second_row(self):
+        """F2: each encoder-output fixture of testdata/predicates and part_l whose method or loop holds an instance measure `decreases PL(v)` has both rows on it (regenerated from the encoder, not edited by hand);
+        the one fixture that is hand-assembled (`tree_rec.vpr`, its header says so) is the exception and is listed."""
+        hand_made = {"tree_rec.vpr"}
+        seen = 0
+        for sub in ("predicates", "part_l"):
+            for f in sorted((Path(__file__).resolve().parent / "testdata" / sub).glob("*.vpr")):
+                text, mp = f.read_text(), Path(str(f) + ".map").read_text()
+                kind = None
+                for n, line in enumerate(text.split("\n"), start=1):
+                    m = re.match(r"(method|function|predicate|domain)\b", line)
+                    if m:
+                        kind = m.group(1)
+                    if kind == "method" and re.match(r"^\s*decreases PL_[A-Za-z0-9_]+__[0-9]+\([A-Za-z0-9_]+\)$", line):
+                        ids = [r.split("\t")[1] for r in self.rows(mp, n)]
+                        seen += 1
+                        if f.name in hand_made:
+                            self.assertEqual(ids, ["termination.failed"], (f.name, n))
+                        else:
+                            self.assertEqual(ids, ["termination.failed", self.PIA], (f.name, n))
+        self.assertGreater(seen, 20)
 
 
 if __name__ == "__main__":

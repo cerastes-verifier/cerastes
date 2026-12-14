@@ -49,12 +49,29 @@ def lint_path(spec: str) -> Path:
     raise FileNotFoundError(spec)
 
 
+def _sibling_modules(directory: Path) -> set[str]:
+    """The names a lint in `directory` can import from its own directory: its `.py` files and its packages (not this tool's own)."""
+    names = {p.stem for p in directory.glob("*.py")} | {p.name for p in directory.iterdir() if p.is_dir() and (p / "__init__.py").exists()}
+    return names - {"lintcmp", __name__}
+
+
+def _lives_in(module, directory: Path) -> bool:
+    file = getattr(module, "__file__", None)
+    return file is not None and Path(file).resolve().parent == directory.resolve()
+
+
 def load_lint(spec: str, tag: str):
     """The module of the lint at `spec`, loaded under the name `tag` (the lint's own directory is on sys.path while it loads: it imports its sibling `run_tests`)."""
     path = lint_path(spec).resolve()
     key = f"{tag}:{path}"
     if key in _LINT_CACHE:
         return _LINT_CACHE[key]
+    # the lint imports its siblings by name (`import run_tests as rt`): a module of that name that the process holds from ANOTHER directory (the other lint's, this tool's neighbours) is set aside while the lint
+    # loads, and what the load imports is dropped afterwards, so that each lint holds its own sibling (a pair that differs in `run_tests.py`, e.g. in its table of Viper error ids, was judged by the first
+    # one's) and the process's own modules stay where they are
+    siblings = _sibling_modules(path.parent)
+    aside = {n: sys.modules.pop(n) for n in siblings if n in sys.modules and not _lives_in(sys.modules[n], path.parent)}
+    before = set(sys.modules)
     sys.path.insert(0, str(path.parent))
     try:
         module_spec = importlib.util.spec_from_file_location(f"lintcmp_{tag}", str(path))
@@ -63,6 +80,10 @@ def load_lint(spec: str, tag: str):
         module_spec.loader.exec_module(module)
     finally:
         sys.path.pop(0)
+        for n in siblings:
+            if n not in before and n in sys.modules:
+                del sys.modules[n]
+        sys.modules.update(aside)
     _LINT_CACHE[key] = module
     return module
 

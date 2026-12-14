@@ -1588,6 +1588,7 @@ void define_quantifier_loops();
 #include "selftest_cases62.inc"
 #include "selftest_cases63.inc"
 #include "selftest_cases64.inc"
+#include "selftest_cases65.inc"
 
 namespace {
 
@@ -1650,13 +1651,16 @@ std::vector<MapRow> parse_map(const std::string& text)
 
 const char* harness_category(const std::string& viper_id)
 {
-    static const std::map<std::string, const char*> t {{"assert.failed", "assert"},
-                                                       {"call.precondition", "precondition"},
-                                                       {"postcondition.violated", "postcondition"},
-                                                       {"invariant.not.established", "invariant-entry"},
-                                                       {"invariant.not.preserved", "invariant-preserved"},
-                                                       {"not.wellformed", "wellformedness"},
-                                                       {"termination.failed", "termination"}};
+    static const std::map<std::string, const char*> t {
+        {"assert.failed", "assert"},
+        {"call.precondition", "precondition"},
+        {"postcondition.violated", "postcondition"},
+        {"invariant.not.established", "invariant-entry"},
+        {"invariant.not.preserved", "invariant-preserved"},
+        {"not.wellformed", "wellformedness"},
+        {"termination.failed", "termination"},
+        // record 0074 item 20: the second row of an instance measure's `decreases` line
+        {"predicateinstance.no.access", "termination"}};
     // a marked range row's id is written `<id>[<reason>]` (decision 0059 item 7): the harness category is the id's
     auto it {t.find(viper_id.substr(0U, viper_id.find('[')))};
     return it == t.end() ? nullptr : it->second;
@@ -1756,6 +1760,10 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
             if (open != std::string::npos && r->id.back() == ']')
             {
                 reason = r->id.substr(open + 1U, r->id.size() - open - 2U);
+            }
+            else if (r->id == "predicateinstance.no.access")
+            {
+                reason = "insufficient.permission";
             }
             else if (std::string(hc) == "termination")
             {
@@ -2022,6 +2030,7 @@ int main(int argc, char** argv)
     define_seqb_cases();
     define_ghost_cases();
     define_lemma_cases();
+    define_part_m_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

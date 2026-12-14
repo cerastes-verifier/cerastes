@@ -1,0 +1,27 @@
+// item 20's twin: an integer measure on a method keeps its one row
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ function `down`
+method f_down__0(p_n__0: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires p_n__0 >= 0
+  decreases p_n__0
+{
+  var v_n__0: Int
+  v_n__0 := p_n__0
+  if (v_n__0 > 0) {
+    assert !(((v_n__0 - 1) < (-2147483648)) || (2147483647 < (v_n__0 - 1)))
+    assert (v_n__0 - 1) >= 0
+    f_down__0(v_n__0 - 1)
+  }
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `down`
+method f_down__0__wf(p_n__0: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

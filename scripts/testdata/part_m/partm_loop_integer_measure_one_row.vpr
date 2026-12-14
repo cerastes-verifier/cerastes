@@ -1,0 +1,21 @@
+// item 20's twin: an integer measure on a loop keeps its one row
+// expect: verified
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ function `count`
+method f_count__0()
+  decreases
+{
+  var v_i__0: Int
+  v_i__0 := 0
+  while (v_i__0 < 3)
+    invariant ((-2147483648) <= v_i__0) && (v_i__0 <= 2147483647)
+    invariant (0 <= v_i__0) && (v_i__0 <= 3)
+    invariant ((0 <= v_i__0) && (v_i__0 <= 3)) ==> (!(((3 - v_i__0) < (-2147483648)) || (2147483647 < (3 - v_i__0))))
+    decreases 3 - v_i__0
+  {
+    assert !(((v_i__0 + 1) < (-2147483648)) || (2147483647 < (v_i__0 + 1)))
+    v_i__0 := v_i__0 + 1
+  }
+  label l_end
+}

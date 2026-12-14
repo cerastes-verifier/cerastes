@@ -22,6 +22,7 @@
 69	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: the unit of `the list `n` owns` in this loop invariant
 69	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	16	32	internal check: the unit of `the list `n` owns` in this loop invariant
 70	termination.failed	termination	tests/memory/own_list_loop_detach_all.c	17	3	the list `n` owns may not get shorter in this loop
+70	predicateinstance.no.access	termination	tests/memory/own_list_loop_detach_all.c	17	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 72	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	17	10	uses `n` after the object it points to may have ended
 77	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	18	23	internal check: Viper's own unfold of the list `n` owns
 79	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	18	26	dereferences `n`, which may be null
@@ -129,6 +130,7 @@
 229	invariant.not.established	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: the unit of `the list `n` owns` in this loop invariant
 229	invariant.not.preserved	internal	tests/memory/own_list_loop_detach_all.c	35	32	internal check: the unit of `the list `n` owns` in this loop invariant
 230	termination.failed	termination	tests/memory/own_list_loop_detach_all.c	36	3	the list `n` owns may not get shorter in this loop
+230	predicateinstance.no.access	termination	tests/memory/own_list_loop_detach_all.c	36	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 232	assert.failed	lifetime	tests/memory/own_list_loop_detach_all.c	36	10	uses `n` after the object it points to may have ended
 237	unfold.failed	internal	tests/memory/own_list_loop_detach_all.c	37	23	internal check: Viper's own unfold of the list `n` owns
 239	assert.failed	null-dereference	tests/memory/own_list_loop_detach_all.c	37	26	dereferences `n`, which may be null

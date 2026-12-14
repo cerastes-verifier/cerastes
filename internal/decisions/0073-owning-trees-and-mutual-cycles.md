@@ -128,7 +128,9 @@ each outcome to the branch taken.
     instance measures: each call compares the callee's instance with the caller's entry instance, of another predicate
     or of its own (S59 (m)). No explicit row of 0021 item 4: such a call stands alone, and a fixed point
     before it is an internal error. The unit's rows at the call stand before the plugin's reads, so
-    `predicateinstance.no.access` stays `internal`. A call whose argument the function does not hold reports the
+    `predicateinstance.no.access` stays `internal` (at a call; at a method's or loop's `decreases` line with an instance
+    measure it maps to `termination` since record 0074 item 20, M4.5f3 Part M). A call whose argument the function does
+    not hold reports the
     fold on demand's row alone (S59 (r)); a second call on a subtree that a first call consumed reports that row and
     `termination` at the one call (the fold on demand makes a new instance, which the measure's nested fact does not
     reach): one cause, two errors at one line, as 0071 item 4's separation rows. A twin of a call on an unheld

@@ -161,10 +161,11 @@ table at the end maps each outcome to the branch taken.
     NULL || cerastes_owns_block(v))`, that same instance, alone, is the written form. Viper: `decreases P(v)` on the
     loop. `termination.failed` maps to `termination` at the clause, or at the loop keyword when implied ("the list
     `n` owns may not get shorter in this loop"). The unit's rows at the entry and the back edge stand before the
-    plugin's reads, so `predicateinstance.no.access` is never the only check and stays `internal`. As built (session
-    2): a written list measure whose instance no invariant of the loop holds is refused at the clause,
-    `unsupported_annotation`, home M8 (deviation D2); a written list measure on a `do ... while` meets 0070's refusal
-    of that loop; with two list instances and no `decreases`, `missing_decreases` stands. `invariant_holds_instance`
+    plugin's reads, so `predicateinstance.no.access` is never the only check and stays `internal` (at a
+    `decreases` line with an instance measure it maps to `termination` since record 0074 item 20, M4.5f3 Part M). As
+    built (session 2): a written list measure whose instance no invariant of the loop holds is refused at the clause,
+    `unsupported_annotation`, home M8 (deviation D2); a written list measure on a `do ... while` meets 0070's refusal of
+    that loop; with two list instances and no `decreases`, `missing_decreases` stands. `invariant_holds_instance`
     (the encoder) is not taught the converted spelling: its only caller is a getter's measure, and a getter over a list
     is refused at its contract (item 3); a written list measure is checked against what the invariant's conversion
     built.

@@ -275,7 +275,10 @@ Recursion over a node (record 0073 items 5, 10 and 16, M4.5f5 Part B; `lint_pred
 only, over the method's one result of type `Ref`, in a method with a body, once; the comparison `res != null` is a clause of its own; the leak row's exemption is `x == res` (the rule of the `ensures`
 instances: a parameter's and the result's alike); at the return the fold on demand over `res` is the rule of the fold on demand over any variable of the method.  (2) A method's measure `decreases PL(p)`
 stands in its head, is the head's one `decreases` line (no other component, no arithmetic, no tuple), over a node predicate of the file and a bare formal `p` whose unit (the same predicate, over `p`) a `requires` of the
-method holds, with the map entries `termination.failed`/`termination`; every other `decreases PL(...)` on a method stays under the predicate-name net (the same fragment, with what this rule wanted).  Not
+method holds, with the map entries `termination.failed`/`termination`; every other `decreases PL(...)` on a method stays under the predicate-name net (the same fragment, with what this rule wanted).  Record 0074
+item 20: the `decreases` line of either measure (a method's head, a loop's) may carry a second map entry, `predicateinstance.no.access`/`termination` (Silicon's permission failure on the measured instance),
+at the position of the `termination.failed` entry with the one text the encoder writes (`instance_measure_rows_problem`); no other line of any kind has the id (`KIND_IDS` and a rule of its own for the lines
+that are no check line).  Not
 read: that the method is in a recursion cycle (a measure outside one checks nothing more and costs nothing), and the calls' own `termination.failed` entries (Silicon's check at the call is the cycle's
 check: a call on a subtree that is not nested in the measure, a literal `null` or the node itself, is Silicon's `termination` error, not the lint's).  (3) The call trigger of the loops above.
 
@@ -421,6 +424,13 @@ CLAUSE_END_RE = re.compile(r"^\s*(?:[{}]|(?:assert|requires|ensures|invariant|de
 # a method `ensures` is `not.wellformed` and `postcondition.violated`; a `decreases` line with a measure
 # is `termination.failed` (a loop's measure is where Silicon reports a loop that does not terminate), and a
 # call may also be `termination.failed` (a recursive call whose measure does not decrease, decision 0013).
+# Record 0074 item 20 (M4.5f3 Part M): the `decreases` line of a method's or a loop's instance measure `decreases PL(v)` has a SECOND entry, Silicon's permission failure on the measured
+# instance ("Accessing predicate instance might fail", Silver's `PredicateInstanceErrors`), id `predicateinstance.no.access`, plain (no `[reason]` bracket), the category `termination`, at the
+# measure's own C position (the position of the line's `termination.failed` entry) with this text.  `KIND_IDS["decreases"]` does not hold the id: `INSTANCE_MEASURE_ID` is admitted on a
+# `decreases` line only where `lint_predicates` has accepted an instance measure (a method's head or a loop's list measure: its `instance_measures` out-set), nowhere else.
+INSTANCE_MEASURE_ID = "predicateinstance.no.access"
+INSTANCE_MEASURE_MESSAGE = ("at a recursive call the list or tree this measure counts is open, or is not the one passed on, "
+                            "so the call cannot be shown to descend")
 KIND_IDS = {
     "assert": {"assert.failed"},
     "requires": {"not.wellformed"},
@@ -429,6 +439,25 @@ KIND_IDS = {
     "call": {"call.precondition", "termination.failed"},
     "decreases": {"termination.failed"},
 }
+
+
+def instance_measure_rows_problem(rows: list["MapEntry"]) -> str | None:
+    """Record 0074 item 20: what the map entries of an accepted instance measure's `decreases` line are, or None when they are exactly that: ONE `termination.failed` entry with the category `termination`
+    and, beside it, at most one `predicateinstance.no.access` entry (the encoder writes both; a dropped second row is a fail-closed exit 3, not a hole, so it is no refusal here) with the
+    category `termination`, the file, line and column of the `termination.failed` entry, exactly `INSTANCE_MEASURE_MESSAGE` and no note; no other entry."""
+    first = [e for e in rows if e.error_id == "termination.failed"]
+    second = [e for e in rows if e.error_id == INSTANCE_MEASURE_ID]
+    if len(first) != 1 or len(second) > 1 or len(first) + len(second) != len(rows):
+        return "exactly one `termination.failed` entry and at most one `predicateinstance.no.access` entry, and no other"
+    if any(e.category != "termination" for e in rows):
+        return "entries with the category `termination`"
+    if second:
+        e, f = second[0], first[0]
+        if (e.file, e.line, e.column) != (f.file, f.line, f.column):
+            return "a `predicateinstance.no.access` entry at the position of the `termination.failed` entry (the measure's own)"
+        if e.message != INSTANCE_MEASURE_MESSAGE or e.note is not None:
+            return "a `predicateinstance.no.access` entry with the one text the encoder writes and no note (a `[reason]` bracket is `parse_map`'s refusal: only `assert.failed` has one)"
+    return None
 TOKEN_RE = re.compile(r"[A-Za-z_$][\w$']*|\d+|::|:=|\S")
 # Decision 0062 item 12: the Viper function of a `pure` function is `pf_<name>__<id>`.  The pattern of that name is written here and
 # nowhere else (a change of the `<id>` rule is this line); `PF_ANY_RE` is every application of a name that starts `pf_`.
@@ -6175,8 +6204,11 @@ def lint_list_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 add(d.line, f"the leaf snapshot `{e}` is declared once (`var {e}: Ref`) and assigned in a return tail (record 0071 item 12): {decl_count.get(e, 0)} declarations, {assign_count.get(e, 0)} assignments")
 
 
-def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None], owned: frozenset[int] = frozenset()) -> frozenset[int]:
-    """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them."""
+def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None], owned: frozenset[int] = frozenset(),
+                    instance_measures: set[int] | None = None) -> frozenset[int]:
+    """Record 0069 item 12.  Returns the lines of the predicate bodies and of the leak rows through a predicate, which the free-token rules (`lint_heap_token`) skip: this function reads them.
+    `instance_measures` (an out-set, record 0074 item 20) receives the `decreases` lines it accepted as an instance measure, a method's head `decreases PL(p)` and a loop's list measure: the lines
+    on which the map may carry the second entry `predicateinstance.no.access` (`instance_measure_rows_problem`), and no other."""
     owner: dict[int, Decl] = {}
     for d in decls:
         for ln in range(d.line, (d.end_line or d.line) + 1):
@@ -6217,7 +6249,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
     measure_notes: dict[int, str] = {}
     block_lines = lint_list_blocks(src, decls, shapes, names, by_line, entries, add)
     classified |= block_lines
-    classified |= lint_list_loops(src, decls, shapes, by_line, entries, add)
+    classified |= lint_list_loops(src, decls, shapes, by_line, entries, add, instance_measures)
     lint_list_separation(src, decls, names, add)
     lint_null_fold_runs(src, decls, add)
     contract_instances: dict[tuple[int, str], list[tuple[str, str]]] = {}
@@ -6280,10 +6312,13 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 # (`held` is the bare-name instances of the method's `requires` clauses that passed the clause rules: each is over a formal, so a result, a local, a field or `null` is no measure either)
                 why = (f"over a formal whose unit the method's `requires` holds: no `requires` holds `acc({mm.group('pred')}({mm.group('x')}), write)` (a result, a local, a field or `null` is none; "
                        "a measure over an instance the method does not hold is M8)")
-            elif entries is not None and (not by_line.get(lineno) or any(e.category != "termination" for e in by_line.get(lineno, []))):  # (the error id: `KIND_IDS["decreases"]`, the map-format rule)
-                why = "a line whose map entries are `termination.failed` with the category `termination` (the recursion's note points at the measure)"
+            elif entries is not None and (rows_problem := instance_measure_rows_problem(by_line.get(lineno, []))) is not None:
+                # (the map-format rule reads the ids: `KIND_IDS["decreases"]`, and `INSTANCE_MEASURE_ID` beside it on the lines this rule accepts)
+                why = f"a line whose map has {rows_problem} (the recursion's note points at the measure; record 0074 item 20)"
             if why is None:
                 classified.add(lineno)
+                if instance_measures is not None:
+                    instance_measures.add(lineno)
             else:
                 # not classified: the default deny below refuses the line (the same fragment as for every other form of it), with what this rule wanted
                 measure_notes[lineno] = f" -- a method's measure `decreases PL(p)` is {why} (record 0073 items 10 and 16)"
@@ -7524,7 +7559,7 @@ def body_local_of(src: Source, d: Decl, lp: ViperLoop, v: str) -> bool:
 
 
 def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape], by_line: dict[int, list[MapEntry]], entries: list[MapEntry] | None,
-                    add: Callable[[int, str], None]) -> set[int]:
+                    add: Callable[[int, str], None], instance_measures: set[int] | None = None) -> set[int]:
     """Record 0071 items 6, 8, 9 and 10 INSIDE a `while` (M4.5f4 Part C; each rule by positive identification of what the encoder writes, audit BL SF1: before Part C the forms below were admitted in a loop only
     through record 0070's loop rules).  Returns the lines it has classified (the measure lines).  A loop's unit is `loop_units` (`unit_instances`: exactly the conjuncts the encoder writes; the instance's argument a
     formal, result or local); `(PL, v)` is held by a loop when its invariant holds that unit; `v` is the loop's own when `body_local_of` (the method declares it and mentions it only inside the loop's braces: an
@@ -7536,7 +7571,8 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
         declares, an allocating loop's own node before its inner loop: item 8); or in the tail of a `return` (up to its `goto l_end`, only rows, leaf snapshots and blocks: the return's hand-over, whatever loop it
         leaves, A-2 S3); or over the literal `null` (the empty instance of a call `f(NULL)`: it holds nothing, record 0073 item 6).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
       * a measure `decreases PL(v)` (item 10) is the loop's one `decreases` line, over a declared list predicate and a `v` whose unit the loop's invariant holds, its map entries `termination.failed` with the
-        category `termination` (the clause, or the loop keyword when implied).  The same text anywhere else (a loop that does not hold `v`; a method's head is `lint_predicates`': record 0073 item 16) stays refused: the lines it classifies are
+        category `termination` (the clause, or the loop keyword when implied) and, at most, `predicateinstance.no.access` beside it (record 0074 item 20: `instance_measure_rows_problem`; the line is added
+        to `instance_measures` when all of this holds).  The same text anywhere else (a loop that does not hold `v`; a method's head is `lint_predicates`': record 0073 item 16) stays refused: the lines it classifies are
         only these.
     Leak laundering (audit BL N1): none of these forms moves a leak out of a leak row's reach by itself, because three older rules keep the rows last and alone: (1) only leak rows stand between a method's
     `label l_end` and its closing brace (record 0067 item 15, `lint_leak_row_placement`); (2) at a predicate loop's back edge after the first leak row only leak rows (`lint_predicate_loops`); (3) at an ordinary
@@ -7603,10 +7639,11 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                     add(n, f"`decreases {pred}(...)` is over a list predicate declared in the file (record 0071 item 10): `{pred}` is not one")
                 elif (pred, a) not in held[lp.head]:
                     add(n, f"`decreases {pred}({a})`: the loop's invariant does not hold the unit of `{pred}({a})` (a list measure is the instance a loop holds: record 0071 item 10)")
-                elif entries is not None:
-                    es = by_line.get(n, [])
-                    if not es or any(e.error_id != "termination.failed" or e.category != "termination" for e in es):
-                        add(n, "the map entry of a loop's list measure is `termination.failed` with the category `termination` (record 0071 item 10)")
+                elif entries is not None and (rows_problem := instance_measure_rows_problem(by_line.get(n, []))) is not None:
+                    add(n, f"the map entry of a loop's list measure is `termination.failed` with the category `termination`, and at most one `predicateinstance.no.access` entry beside it: a line whose map has "
+                           f"{rows_problem} (record 0071 item 10, record 0074 item 20)")
+                elif instance_measures is not None:
+                    instance_measures.add(n)
     return done
 
 
@@ -17396,6 +17433,8 @@ def _assert_run_norms(src: Source, lineno: int, exact: bool = False) -> set[str]
     return out
 
 
+UNIT_PLACEHOLDER_RE = re.compile(r"(?<![\w$'.])__U[0-9]+(?![\w$'])")
+CELL_PLACEHOLDER_RE = re.compile(r"(?<![\w$'.])__[CD][0-9]+(?![\w$'])")
 GHOST_DIRECT_CELL_RE = re.compile(rf"(?<![\w$'.])(?P<x>{_IDENT})\.v_(?P<t>[A-Za-z0-9_$']+)(?![\w$'])")
 
 
@@ -17408,6 +17447,10 @@ def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs:
     spans: list[tuple[int, int, str]] = []
     last = -1
     run = _assert_run_norms(src, lineno, exact=True)
+    for m in CELL_PLACEHOLDER_RE.finditer(code):
+        # the placeholders below are the names this function writes into the line it hands on as an integer value: a line that already holds one as a word would pass a name the encoder never writes
+        # (Audit M, issue 2); the line is refused before any substitution
+        problems.append(f"`{m.group(0)}` is the lint's own placeholder for a cell read, no name the encoder writes (record 0074 item 19)")
     for m in GHOST_CELL_RE.finditer(code):
         if m.start() < last:
             continue
@@ -17492,11 +17535,16 @@ def ghost_pf_rows_problems(src: Source, lineno: int, rhs: str, pfs: dict[str, Pf
 def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str, mixed_ok: bool = False,
                        instances_out: dict[str, frozenset[tuple[str, str]]] | None = None) -> tuple[str, dict[str, str], list[str]] | None:
     """The getter applications of the line `code` of a method's body as `(perm(P(a)) > none) ? pg(a) : d` units (record 0074 item 17), or None when the line holds no application of a `pg_` function
-    whose guard starts with `perm(` (the lines of the equality guard are `lint_pg_applications`').  Returns (the line with each unit replaced by a placeholder `__U<k>`, {placeholder: kind}, the problems):
+    whose guard starts with `perm(` (a line that already holds the word `__U<digits>` is refused first, whatever else it holds: that name is the placeholder's, the encoder never writes it) (the lines of the equality guard are `lint_pg_applications`').  Returns (the line with each unit replaced by a placeholder `__U<k>`, {placeholder: kind}, the problems):
     the application is a `pg_<name>__<id>` function of the file; the guard is one `perm(P(a)) > none` per instance of the getter (joined by `&&`, in the getter's order), `P` the getter's predicate and `a`
     the identifier that the application passes for the instance's formal; every argument is an identifier of the method; the default is the result type's; and for each instance the run of `assert` lines
     right above the line holds the held row `assert perm(P(a)) > none`.  `instances_out`, when given, receives for each placeholder the instances (predicate, argument) its unit reads."""
     problems: list[str] = []
+    placeholders = [m.group(0) for m in UNIT_PLACEHOLDER_RE.finditer(code)]
+    if placeholders:
+        # the placeholder below is the name this function writes into the line it hands on as a unit's value: a line that already holds one as a word would pass a name the encoder never writes (Audit M issue 2's
+        # class; the orchestrator's follow-up); the line is refused before any substitution, whether or not it holds a getter application
+        return code, {}, [f"`{w}` is the lint's own placeholder for a getter unit, no name the encoder writes (record 0074 item 17)" for w in placeholders]
     ms = [m for m in PG_ANY_RE.finditer(code)]
     if not ms:
         return None
@@ -18169,7 +18217,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     loop_rows = frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else [])
                           if e.message.startswith(LOOP_LEAK_ROW_MESSAGE))
     entries_for_predicates = parse_map(map_text, "")[0] if map_text is not None else None
-    predicate_lines = lint_predicates(view_src, decls, entries_for_predicates, add, ghost_lines)
+    instance_measure_lines: set[int] = set()
+    predicate_lines = lint_predicates(view_src, decls, entries_for_predicates, add, ghost_lines, instance_measure_lines)
     lint_predicate_loops(src, decls, entries_for_predicates, add)
     lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
@@ -18196,12 +18245,21 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             add(lineno, f"`{kind}` line has no entry in the position map")
             continue
         allowed = KIND_IDS["call" if kind.startswith("call of ") else kind]
+        if kind == "decreases" and lineno in instance_measure_lines:
+            allowed = allowed | {INSTANCE_MEASURE_ID}  # record 0074 item 20: the second entry of an accepted instance measure's line, and of no other
         for e in by_line[lineno]:
             if e.error_id not in allowed:
                 problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for "
                                 f"{name} line {lineno} has the Viper error id `{e.error_id}`, "
                                 f"which a `{kind}` line cannot produce (expected "
                                 + " or ".join(f"`{i}`" for i in sorted(allowed)) + ")")
+    for lineno, group in sorted(by_line.items()):
+        # record 0074 item 20: the lines that are no check line (a statement, a head, a bodiless method's empty `decreases`) are read by no kind above, so the one id this rule adds is refused there by name
+        if lineno not in check_lines:
+            for e in group:
+                if e.error_id == INSTANCE_MEASURE_ID:
+                    problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for {name} line {lineno} has the Viper error id `{INSTANCE_MEASURE_ID}`, which only the "
+                                    "`decreases` line of a method's or a loop's instance measure `decreases PL(v)` has (record 0074 item 20)")
     lint_pf_rows(src, decls, by_line, add, map_name or name + MAP_SUFFIX)
     for lineno in sorted(forperm_lines):
         for e in by_line.get(lineno, []):

@@ -22,6 +22,7 @@
 69	invariant.not.established	internal	c1_consume_null.c	13	32	internal check: the unit of `the list `n` owns` in this loop invariant
 69	invariant.not.preserved	internal	c1_consume_null.c	13	32	internal check: the unit of `the list `n` owns` in this loop invariant
 70	termination.failed	termination	c1_consume_null.c	14	3	the list `n` owns may not get shorter in this loop
+70	predicateinstance.no.access	termination	c1_consume_null.c	14	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 72	assert.failed	lifetime	c1_consume_null.c	14	10	uses `n` after the object it points to may have ended
 77	unfold.failed	internal	c1_consume_null.c	15	23	internal check: Viper's own unfold of the list `n` owns
 79	assert.failed	null-dereference	c1_consume_null.c	15	26	dereferences `n`, which may be null

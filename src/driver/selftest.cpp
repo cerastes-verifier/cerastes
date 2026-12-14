@@ -638,6 +638,75 @@ void test_marked_rows(Checks& c)
     }
 }
 
+// ---- the permission failure on a measured instance (decision 0074 item 20) -----------------------------
+
+void test_instance_measure_row(Checks& c)
+{
+    // P91 (c): silver's predicateinstance plugin, at the `decreases` line of a method with an instance measure
+    const std::string text {"Accessing predicate instance might fail. There might be insufficient permission to "
+                            "access PL_tree__0(p_t__0) (program.vpr@162.13--162.31)"};
+    const SiliconError e {classify_silicon_message(text)};
+    c.eq(e.viper_id, std::string("predicateinstance.no.access"), "the instance error has its id");
+    c.eq(e.reason, std::string("insufficient.permission"), "the instance error has its reason");
+    c.eq(e.category, std::string("termination"), "the instance error has the harness category termination");
+    c.expect(e.file == "program.vpr" && e.line == 162, "the instance error has its position");
+    c.eq(classify_silicon_message("Accessing predicate instance might fail. Assertion x > 0 might not hold. "
+                                  "(program.vpr@162.13--162.31)")
+             .reason,
+         std::string("assertion.false"), "another reason on the instance id is classified as it is");
+    c.eq(classify_silicon_message("Accessing predicate instance might fail. (program.vpr@162.13--162.31)").reason,
+         std::string("unknown"), "the instance id with no reason has the reason unknown");
+
+    std::string problem;
+    const std::vector<MapRow> with_row {parse_position_map(
+        "162\ttermination.failed\ttermination\tt.c\t29\t5\tthe measure may not get smaller\n"
+        "162\tpredicateinstance.no.access\ttermination\tt.c\t29\t5\tthe tree is open at a recursive call\n",
+        &problem)};
+    c.expect(problem.empty() && with_row.size() == 2U, "a decreases line with the second row parses");
+    {
+        SiliconVerdict v;
+        v.errors = {e};
+        const MappedVerdict m {map_errors(v, with_row, "program.vpr")};
+        c.expect(m.failures.empty() && m.errors.size() == 1U, "the instance error maps through the second row");
+        if (m.errors.size() == 1U)
+        {
+            c.eq(render_error(m.errors[0U]),
+                 std::string("t.c:29: error: termination: the tree is open at a recursive call\n"),
+                 "the instance error is a termination error at the measure's C position");
+        }
+    }
+    const std::vector<MapRow> only_termination {parse_position_map(
+        "162\ttermination.failed\ttermination\tt.c\t29\t5\tthe measure may not get smaller\n", &problem)};
+    {
+        SiliconVerdict v;
+        v.errors = {e};
+        const MappedVerdict m {map_errors(v, only_termination, "program.vpr")};
+        c.expect(m.errors.empty() && m.failures.size() == 1U,
+                 "the instance error at a line with only a termination.failed row is a tool failure");
+    }
+    for (const char* reason : {"assertion.false", "tuple.false", "qp.not.injective", "division.by.zero"})
+    {
+        SiliconError other {e};
+        other.reason = reason;
+        SiliconVerdict v;
+        v.errors = {other};
+        const MappedVerdict m {map_errors(v, with_row, "program.vpr")};
+        c.expect(m.errors.empty() && m.failures.size() == 1U,
+                 std::string("the instance id with the reason ") + reason + " is a tool failure");
+    }
+    {
+        // the plugin's id is not accepted at a line that has no row for it, and its reason is not accepted for
+        // the termination.failed id of that line
+        SiliconError other {e};
+        other.viper_id = "termination.failed";
+        SiliconVerdict v;
+        v.errors = {other};
+        const MappedVerdict m {map_errors(v, with_row, "program.vpr")};
+        c.expect(m.errors.empty() && m.failures.size() == 1U,
+                 "insufficient.permission on a termination.failed row is a tool failure");
+    }
+}
+
 // ---- the array type and the element address (decision 0059 items 2 and 4) --------------------------------
 
 void test_array_types(Checks& c)
@@ -1150,6 +1219,7 @@ int run_selftest(const SiliconTools& tools)
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);
+    test_instance_measure_row(c);
     test_emit_plumbing(c);
     test_emit_function(c);
     test_array_types(c);

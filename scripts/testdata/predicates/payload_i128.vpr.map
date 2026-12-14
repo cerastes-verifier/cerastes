@@ -66,6 +66,7 @@
 154	not.wellformed	internal	t.c	29	6	internal check: well-formedness of the contract of `dispose`
 155	not.wellformed	internal	t.c	30	5	internal check: well-formedness of the contract of `dispose`
 156	termination.failed	termination	t.c	29	6	the measure of `dispose`, the list `a` owns, may not get shorter at a recursive call
+156	predicateinstance.no.access	termination	t.c	29	6	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 164	assert.failed	lifetime	t.c	32	7	uses `a` after the object it points to may have ended
 167	unfold.failed	internal	t.c	33	18	internal check: Viper's own unfold of the list `a` owns
 169	assert.failed	null-dereference	t.c	33	21	dereferences `a`, which may be null

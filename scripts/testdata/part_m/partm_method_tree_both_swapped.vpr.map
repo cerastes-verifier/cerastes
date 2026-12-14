@@ -1,0 +1,273 @@
+42	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc`
+42	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `malloc`
+43	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `malloc`
+43	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `malloc`
+49	not.wellformed	internal	t.c	20	3	internal check: well-formedness of the contract of `abort`
+49	postcondition.violated	internal	t.c	20	3	internal check: Silicon's own check of the postcondition of `abort`
+55	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free`
+56	not.wellformed	internal	t.c	29	3	internal check: well-formedness of the contract of `free`
+61	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `tree_dispose`
+62	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `tree_dispose`
+63	termination.failed	termination	t.c	38	3	the measure of `tree_dispose`, the tree `t` owns, may not get smaller at a recursive call
+63	predicateinstance.no.access	termination	t.c	38	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+71	assert.failed	lifetime	t.c	41	3	uses `t` after the object it points to may have ended
+74	unfold.failed	internal	t.c	46	3	internal check: Viper's own unfold of the tree `t` owns
+76	assert.failed	null-dereference	t.c	49	3	dereferences `t`, which may be null
+77	assert.failed	permission	t.c	49	3	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+78	assert.failed	uninitialized	t.c	49	3	`t->left` may be read here before it is given a value
+80	assert.failed	lifetime	t.c	49	3	uses `t->left` after the object it points to may have ended
+82	assert.failed	permission	t.c	52	3	passes `l`, which may point outside the structures this function holds
+84	assert.failed	internal	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+85	assert.failed	permission	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+86	assert.failed	permission	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+87	assert.failed	internal	t.c	52	3	the liveness cell of a block is at slot -2
+88	assert.failed	internal	t.c	52	3	the lengths of a block
+89	assert.failed	permission	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+90	assert.failed	uninitialized	t.c	52	3	calls `tree_dispose`, which needs the tree `l` owns, while `l->x` has no value
+91	assert.failed	internal	t.c	52	3	the range of the value under its flag
+92	assert.failed	permission	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+93	assert.failed	uninitialized	t.c	52	3	calls `tree_dispose`, which needs the tree `l` owns, while `l->left` has no value
+94	assert.failed	internal	t.c	52	3	the range of the value under its flag
+95	assert.failed	permission	t.c	52	3	calls `tree_dispose` without owning the whole allocation `l` points to: `tree_dispose` needs the tree `l` owns, and cerastes folds one node back on demand
+96	assert.failed	uninitialized	t.c	52	3	calls `tree_dispose`, which needs the tree `l` owns, while `l->right` has no value
+97	assert.failed	internal	t.c	52	3	the range of the value under its flag
+99	fold.failed	internal	t.c	52	3	internal check: Viper's own fold of the empty tree that ends the tree `l` owns
+101	assert.failed	permission	t.c	52	3	calls `tree_dispose` without holding the tree `l->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+102	assert.failed	permission	t.c	52	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `l->left` owns points to
+104	fold.failed	internal	t.c	52	3	internal check: Viper's own fold of the empty tree that ends the tree `l` owns
+106	assert.failed	permission	t.c	52	3	calls `tree_dispose` without holding the tree `l->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+107	assert.failed	permission	t.c	52	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `l->right` owns points to
+108	assert.failed	permission	t.c	52	3	calls `tree_dispose` while `l->left` and `l->right` point to the same node
+109	fold.failed	internal	t.c	52	3	internal check: Viper's own fold of the tree `l` owns
+111	assert.failed	permission	t.c	52	3	calls `tree_dispose`, which needs the tree `l` owns, which this function does not hold
+112	assert.failed	permission	t.c	52	3	calls `tree_dispose`, which needs the tree `l` owns, but this function does not hold the whole liveness cell of its allocation
+113	assert.failed	lifetime	t.c	51	3	uses `l` after the object it points to may have ended
+114	call.precondition	internal	t.c	52	3	internal check: Silicon's own check of the precondition of `tree_dispose`
+114	termination.failed	termination	t.c	52	3	the recursion through this call to `tree_dispose` may not terminate: the tree `t` owns may not get smaller	t.c:38:this is the measure of `tree_dispose`
+116	unfold.failed	internal	t.c	56	3	internal check: Viper's own unfold of the tree `t` owns
+118	assert.failed	null-dereference	t.c	59	3	dereferences `t`, which may be null
+119	assert.failed	permission	t.c	59	3	reads `t->right` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+120	assert.failed	uninitialized	t.c	59	3	`t->right` may be read here before it is given a value
+122	assert.failed	lifetime	t.c	59	3	uses `t->right` after the object it points to may have ended
+124	assert.failed	permission	t.c	62	3	passes `r`, which may point outside the structures this function holds
+126	assert.failed	internal	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+127	assert.failed	permission	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+128	assert.failed	permission	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+129	assert.failed	internal	t.c	62	3	the liveness cell of a block is at slot -2
+130	assert.failed	internal	t.c	62	3	the lengths of a block
+131	assert.failed	permission	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+132	assert.failed	uninitialized	t.c	62	3	calls `tree_dispose`, which needs the tree `r` owns, while `r->x` has no value
+133	assert.failed	internal	t.c	62	3	the range of the value under its flag
+134	assert.failed	permission	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+135	assert.failed	uninitialized	t.c	62	3	calls `tree_dispose`, which needs the tree `r` owns, while `r->left` has no value
+136	assert.failed	internal	t.c	62	3	the range of the value under its flag
+137	assert.failed	permission	t.c	62	3	calls `tree_dispose` without owning the whole allocation `r` points to: `tree_dispose` needs the tree `r` owns, and cerastes folds one node back on demand
+138	assert.failed	uninitialized	t.c	62	3	calls `tree_dispose`, which needs the tree `r` owns, while `r->right` has no value
+139	assert.failed	internal	t.c	62	3	the range of the value under its flag
+141	fold.failed	internal	t.c	62	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+143	assert.failed	permission	t.c	62	3	calls `tree_dispose` without holding the tree `r->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+144	assert.failed	permission	t.c	62	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `r->left` owns points to
+146	fold.failed	internal	t.c	62	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+148	assert.failed	permission	t.c	62	3	calls `tree_dispose` without holding the tree `r->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+149	assert.failed	permission	t.c	62	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `r->right` owns points to
+150	assert.failed	permission	t.c	62	3	calls `tree_dispose` while `r->left` and `r->right` point to the same node
+151	fold.failed	internal	t.c	62	3	internal check: Viper's own fold of the tree `r` owns
+153	assert.failed	permission	t.c	62	3	calls `tree_dispose`, which needs the tree `r` owns, which this function does not hold
+154	assert.failed	permission	t.c	62	3	calls `tree_dispose`, which needs the tree `r` owns, but this function does not hold the whole liveness cell of its allocation
+155	assert.failed	lifetime	t.c	61	3	uses `r` after the object it points to may have ended
+156	call.precondition	internal	t.c	62	3	internal check: Silicon's own check of the precondition of `tree_dispose`
+156	termination.failed	termination	t.c	62	3	the recursion through this call to `tree_dispose` may not terminate: the tree `t` owns may not get smaller	t.c:38:this is the measure of `tree_dispose`
+158	unfold.failed	internal	t.c	66	3	internal check: Viper's own unfold of the tree `t` owns
+160	assert.failed	permission	t.c	68	3	passes `t`, which may point outside the structures this function holds
+161	assert.failed	internal	t.c	68	3	frees `t`, which may not point to an allocation
+162	assert.failed	invalid-free	t.c	68	3	frees `t`, which may already be freed or may not be an allocation (a local, a global or a member)
+163	assert.failed	invalid-free	t.c	68	3	frees `t`, which may not be the start of an allocation
+164	assert.failed	internal	t.c	68	3	the liveness cell of a block is at slot -2
+165	assert.failed	invalid-free	t.c	68	3	frees `t` while a pointer to it may still be in use elsewhere
+166	assert.failed	internal	t.c	68	3	the lengths of a block
+167	assert.failed	invalid-free	t.c	68	3	frees `t` without owning all of it: `t->x` is not owned here
+168	assert.failed	internal	t.c	68	3	the range of the value under its flag
+169	assert.failed	invalid-free	t.c	68	3	frees `t` without owning all of it: `t->left` is not owned here
+170	assert.failed	internal	t.c	68	3	the range of the value under its flag
+171	assert.failed	invalid-free	t.c	68	3	frees `t` without owning all of it: `t->right` is not owned here
+172	assert.failed	internal	t.c	68	3	the range of the value under its flag
+173	call.precondition	internal	t.c	68	3	internal check: Silicon's own check of the precondition of `free`
+176	assert.failed	leak	t.c	73	3	`tree_dispose` may return while it still owns an allocation that its `ensures` does not hand back
+177	assert.failed	leak	t.c	73	3	`tree_dispose` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+182	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `tree_both`
+183	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `tree_both`
+184	not.wellformed	internal	t.c	82	3	internal check: well-formedness of the contract of `tree_both`
+185	termination.failed	termination	t.c	85	3	the measure of `tree_both`, the tree `t` owns, may not get smaller at a recursive call
+185	predicateinstance.no.access	termination	t.c	85	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
+195	assert.failed	lifetime	t.c	91	3	uses `t` after the object it points to may have ended
+197	assert.failed	permission	t.c	95	3	passes `u`, which may point outside the structures this function holds
+199	assert.failed	internal	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+200	assert.failed	permission	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+201	assert.failed	permission	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+202	assert.failed	internal	t.c	95	3	the liveness cell of a block is at slot -2
+203	assert.failed	internal	t.c	95	3	the lengths of a block
+204	assert.failed	permission	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+205	assert.failed	uninitialized	t.c	95	3	calls `tree_dispose`, which needs the tree `u` owns, while `u->x` has no value
+206	assert.failed	internal	t.c	95	3	the range of the value under its flag
+207	assert.failed	permission	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+208	assert.failed	uninitialized	t.c	95	3	calls `tree_dispose`, which needs the tree `u` owns, while `u->left` has no value
+209	assert.failed	internal	t.c	95	3	the range of the value under its flag
+210	assert.failed	permission	t.c	95	3	calls `tree_dispose` without owning the whole allocation `u` points to: `tree_dispose` needs the tree `u` owns, and cerastes folds one node back on demand
+211	assert.failed	uninitialized	t.c	95	3	calls `tree_dispose`, which needs the tree `u` owns, while `u->right` has no value
+212	assert.failed	internal	t.c	95	3	the range of the value under its flag
+214	fold.failed	internal	t.c	95	3	internal check: Viper's own fold of the empty tree that ends the tree `u` owns
+216	assert.failed	permission	t.c	95	3	calls `tree_dispose` without holding the tree `u->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+217	assert.failed	permission	t.c	95	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `u->left` owns points to
+219	fold.failed	internal	t.c	95	3	internal check: Viper's own fold of the empty tree that ends the tree `u` owns
+221	assert.failed	permission	t.c	95	3	calls `tree_dispose` without holding the tree `u->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+222	assert.failed	permission	t.c	95	3	calls `tree_dispose`, but this function does not hold the whole liveness cell of the allocation the tree `u->right` owns points to
+223	assert.failed	permission	t.c	95	3	calls `tree_dispose` while `u->left` and `u->right` point to the same node
+224	fold.failed	internal	t.c	95	3	internal check: Viper's own fold of the tree `u` owns
+226	assert.failed	permission	t.c	95	3	calls `tree_dispose`, which needs the tree `u` owns, which this function does not hold
+227	assert.failed	permission	t.c	95	3	calls `tree_dispose`, which needs the tree `u` owns, but this function does not hold the whole liveness cell of its allocation
+228	assert.failed	lifetime	t.c	94	3	uses `u` after the object it points to may have ended
+229	call.precondition	internal	t.c	95	3	internal check: Silicon's own check of the precondition of `tree_dispose`
+229	termination.failed	termination	t.c	95	3	the recursion through this call to `tree_dispose` may not terminate: the tree `t` owns may not get smaller	t.c:38:this is the measure of `tree_dispose`
+232	unfold.failed	internal	t.c	100	3	internal check: Viper's own unfold of the tree `t` owns
+234	assert.failed	null-dereference	t.c	103	3	dereferences `t`, which may be null
+235	assert.failed	permission	t.c	103	3	reads `t->left` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+236	assert.failed	uninitialized	t.c	103	3	`t->left` may be read here before it is given a value
+238	assert.failed	lifetime	t.c	103	3	uses `t->left` after the object it points to may have ended
+240	assert.failed	permission	t.c	90	3	passes `u`, which may point outside the structures this function holds
+241	assert.failed	permission	t.c	90	3	passes `l`, which may point outside the structures this function holds
+243	assert.failed	internal	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+244	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+245	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+246	assert.failed	internal	t.c	90	3	the liveness cell of a block is at slot -2
+247	assert.failed	internal	t.c	90	3	the lengths of a block
+248	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+249	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `u` owns, while `u->x` has no value
+250	assert.failed	internal	t.c	90	3	the range of the value under its flag
+251	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+252	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `u` owns, while `u->left` has no value
+253	assert.failed	internal	t.c	90	3	the range of the value under its flag
+254	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `u` points to: `tree_both` needs the tree `u` owns, and cerastes folds one node back on demand
+255	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `u` owns, while `u->right` has no value
+256	assert.failed	internal	t.c	90	3	the range of the value under its flag
+258	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the empty tree that ends the tree `u` owns
+260	assert.failed	permission	t.c	90	3	calls `tree_both` without holding the tree `u->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+261	assert.failed	permission	t.c	90	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `u->left` owns points to
+263	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the empty tree that ends the tree `u` owns
+265	assert.failed	permission	t.c	90	3	calls `tree_both` without holding the tree `u->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+266	assert.failed	permission	t.c	90	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `u->right` owns points to
+267	assert.failed	permission	t.c	90	3	calls `tree_both` while `u->left` and `u->right` point to the same node
+268	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the tree `u` owns
+271	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the empty tree that stands for the tree `l` owns
+274	assert.failed	internal	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+275	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+276	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+277	assert.failed	internal	t.c	90	3	the liveness cell of a block is at slot -2
+278	assert.failed	internal	t.c	90	3	the lengths of a block
+279	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+280	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `l` owns, while `l->x` has no value
+281	assert.failed	internal	t.c	90	3	the range of the value under its flag
+282	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+283	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `l` owns, while `l->left` has no value
+284	assert.failed	internal	t.c	90	3	the range of the value under its flag
+285	assert.failed	permission	t.c	90	3	calls `tree_both` without owning the whole allocation `l` points to: `tree_both` needs the tree `l` owns, and cerastes folds one node back on demand
+286	assert.failed	uninitialized	t.c	90	3	calls `tree_both`, which needs the tree `l` owns, while `l->right` has no value
+287	assert.failed	internal	t.c	90	3	the range of the value under its flag
+289	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the empty tree that ends the tree `l` owns
+291	assert.failed	permission	t.c	90	3	calls `tree_both` without holding the tree `l->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+292	assert.failed	permission	t.c	90	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `l->left` owns points to
+294	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the empty tree that ends the tree `l` owns
+296	assert.failed	permission	t.c	90	3	calls `tree_both` without holding the tree `l->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+297	assert.failed	permission	t.c	90	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `l->right` owns points to
+298	assert.failed	permission	t.c	90	3	calls `tree_both` while `l->left` and `l->right` point to the same node
+299	fold.failed	internal	t.c	90	3	internal check: Viper's own fold of the tree `l` owns
+301	assert.failed	permission	t.c	90	3	calls `tree_both`, which needs the tree `u` owns, which this function does not hold
+302	assert.failed	permission	t.c	90	3	calls `tree_both`, which needs the tree `u` owns, but this function does not hold the whole liveness cell of its allocation
+303	assert.failed	permission	t.c	90	3	calls `tree_both`, which needs the tree `l` owns, which this function does not hold
+304	assert.failed	permission	t.c	90	3	calls `tree_both`, which needs the tree `l` owns, but this function does not hold the whole liveness cell of its allocation
+305	assert.failed	permission	t.c	90	3	passes the same pointer for the tree `u` owns and the tree `l` owns to `tree_both`, which needs both, but they may be the same object
+306	assert.failed	lifetime	t.c	88	3	uses `u` after the object it points to may have ended
+307	assert.failed	lifetime	t.c	89	3	uses `l` after the object it points to may have ended
+308	call.precondition	internal	t.c	90	3	internal check: Silicon's own check of the precondition of `tree_both`
+308	termination.failed	termination	t.c	90	3	the recursion through this call to `tree_both` may not terminate: the tree `t` owns may not get smaller	t.c:85:this is the measure of `tree_both`
+310	unfold.failed	internal	t.c	108	3	internal check: Viper's own unfold of the tree `t` owns
+312	assert.failed	null-dereference	t.c	111	3	dereferences `t`, which may be null
+313	assert.failed	permission	t.c	111	3	reads `t->right` without owning it: the object it points to may have ended, or `t` may be one past the end of its object
+314	assert.failed	uninitialized	t.c	111	3	`t->right` may be read here before it is given a value
+316	assert.failed	lifetime	t.c	111	3	uses `t->right` after the object it points to may have ended
+318	assert.failed	permission	t.c	115	3	passes `r`, which may point outside the structures this function holds
+319	assert.failed	permission	t.c	115	3	passes a pointer, which may point outside the structures this function holds
+321	assert.failed	internal	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+322	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+323	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+324	assert.failed	internal	t.c	115	3	the liveness cell of a block is at slot -2
+325	assert.failed	internal	t.c	115	3	the lengths of a block
+326	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+327	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `r` owns, while `r->x` has no value
+328	assert.failed	internal	t.c	115	3	the range of the value under its flag
+329	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+330	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `r` owns, while `r->left` has no value
+331	assert.failed	internal	t.c	115	3	the range of the value under its flag
+332	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `r` points to: `tree_both` needs the tree `r` owns, and cerastes folds one node back on demand
+333	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `r` owns, while `r->right` has no value
+334	assert.failed	internal	t.c	115	3	the range of the value under its flag
+336	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+338	assert.failed	permission	t.c	115	3	calls `tree_both` without holding the tree `r->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+339	assert.failed	permission	t.c	115	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `r->left` owns points to
+341	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the empty tree that ends the tree `r` owns
+343	assert.failed	permission	t.c	115	3	calls `tree_both` without holding the tree `r->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+344	assert.failed	permission	t.c	115	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `r->right` owns points to
+345	assert.failed	permission	t.c	115	3	calls `tree_both` while `r->left` and `r->right` point to the same node
+346	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the tree `r` owns
+349	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the empty tree that stands for the tree `NULL` owns
+352	assert.failed	internal	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+353	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+354	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+355	assert.failed	internal	t.c	115	3	the liveness cell of a block is at slot -2
+356	assert.failed	internal	t.c	115	3	the lengths of a block
+357	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+358	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `NULL` owns, while `NULL->x` has no value
+359	assert.failed	internal	t.c	115	3	the range of the value under its flag
+360	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+361	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `NULL` owns, while `NULL->left` has no value
+362	assert.failed	internal	t.c	115	3	the range of the value under its flag
+363	assert.failed	permission	t.c	115	3	calls `tree_both` without owning the whole allocation `NULL` points to: `tree_both` needs the tree `NULL` owns, and cerastes folds one node back on demand
+364	assert.failed	uninitialized	t.c	115	3	calls `tree_both`, which needs the tree `NULL` owns, while `NULL->right` has no value
+365	assert.failed	internal	t.c	115	3	the range of the value under its flag
+367	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
+369	assert.failed	permission	t.c	115	3	calls `tree_both` without holding the tree `NULL->left` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+370	assert.failed	permission	t.c	115	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `NULL->left` owns points to
+372	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the empty tree that ends the tree `NULL` owns
+374	assert.failed	permission	t.c	115	3	calls `tree_both` without holding the tree `NULL->right` owns: cerastes folds one node back, write `CERASTES_FOLD` for the nodes beyond
+375	assert.failed	permission	t.c	115	3	calls `tree_both`, but this function does not hold the whole liveness cell of the allocation the tree `NULL->right` owns points to
+376	assert.failed	permission	t.c	115	3	calls `tree_both` while `NULL->left` and `NULL->right` point to the same node
+377	fold.failed	internal	t.c	115	3	internal check: Viper's own fold of the tree `NULL` owns
+379	assert.failed	permission	t.c	115	3	calls `tree_both`, which needs the tree `r` owns, which this function does not hold
+380	assert.failed	permission	t.c	115	3	calls `tree_both`, which needs the tree `r` owns, but this function does not hold the whole liveness cell of its allocation
+381	assert.failed	permission	t.c	115	3	calls `tree_both`, which needs the tree `NULL` owns, which this function does not hold
+382	assert.failed	permission	t.c	115	3	calls `tree_both`, which needs the tree `NULL` owns, but this function does not hold the whole liveness cell of its allocation
+383	assert.failed	permission	t.c	115	3	passes the same pointer for the tree `r` owns and the tree `NULL` owns to `tree_both`, which needs both, but they may be the same object
+384	assert.failed	lifetime	t.c	113	3	uses `r` after the object it points to may have ended
+385	call.precondition	internal	t.c	115	3	internal check: Silicon's own check of the precondition of `tree_both`
+385	termination.failed	termination	t.c	115	3	the recursion through this call to `tree_both` may not terminate: the tree `t` owns may not get smaller	t.c:85:this is the measure of `tree_both`
+387	unfold.failed	internal	t.c	119	3	internal check: Viper's own unfold of the tree `t` owns
+389	assert.failed	permission	t.c	121	3	passes `t`, which may point outside the structures this function holds
+390	assert.failed	internal	t.c	121	3	frees `t`, which may not point to an allocation
+391	assert.failed	invalid-free	t.c	121	3	frees `t`, which may already be freed or may not be an allocation (a local, a global or a member)
+392	assert.failed	invalid-free	t.c	121	3	frees `t`, which may not be the start of an allocation
+393	assert.failed	internal	t.c	121	3	the liveness cell of a block is at slot -2
+394	assert.failed	invalid-free	t.c	121	3	frees `t` while a pointer to it may still be in use elsewhere
+395	assert.failed	internal	t.c	121	3	the lengths of a block
+396	assert.failed	invalid-free	t.c	121	3	frees `t` without owning all of it: `t->x` is not owned here
+397	assert.failed	internal	t.c	121	3	the range of the value under its flag
+398	assert.failed	invalid-free	t.c	121	3	frees `t` without owning all of it: `t->left` is not owned here
+399	assert.failed	internal	t.c	121	3	the range of the value under its flag
+400	assert.failed	invalid-free	t.c	121	3	frees `t` without owning all of it: `t->right` is not owned here
+401	assert.failed	internal	t.c	121	3	the range of the value under its flag
+402	call.precondition	internal	t.c	121	3	internal check: Silicon's own check of the precondition of `free`
+405	assert.failed	leak	t.c	126	3	`tree_both` may return while it still owns an allocation that its `ensures` does not hand back
+406	assert.failed	leak	t.c	126	3	`tree_both` may return while it still owns a tree of `struct tree`, which its `ensures` does not hand back
+411	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+419	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free (well-formedness)`
+427	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `tree_dispose (well-formedness)`
+435	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `tree_both (well-formedness)`
+436	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `tree_both (well-formedness)`

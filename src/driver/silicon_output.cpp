@@ -30,6 +30,10 @@ const ErrorKind kErrorKinds[] {
     {R"(Function (?:\S+ )?might not terminate\.)", "termination.failed", "termination"},
     {R"(Method might not terminate\.)", "termination.failed", "termination"},
     {R"(Loop might not terminate\.)", "termination.failed", "termination"},
+    // silver's predicateinstance plugin (PredicateInstanceErrors.scala:14-19, `PredicateInstanceNoAccess`): Silicon's
+    // permission failure on the instance a measure reads (record 0074 item 20).  The harness category is the user-facing
+    // one, `termination`: no new category.
+    {R"(Accessing predicate instance might fail\.)", "predicateinstance.no.access", "termination"},
     {R"(Postcondition of \S+ might not hold\.)", "postcondition.violated", "postcondition"},
     {R"(Folding [\s\S]+? might fail\.)", "fold.failed", "fold"},
     {R"(Unfolding [\s\S]+? might fail\.)", "unfold.failed", "unfold"},

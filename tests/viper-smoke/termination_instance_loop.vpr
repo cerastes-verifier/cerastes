@@ -1,0 +1,25 @@
+// expect: error termination:insufficient.permission @ L21
+//
+// Pins scripts/run_tests.py's row for silver's predicate-instance plugin (id predicateinstance.no.access, message
+// "Accessing predicate instance might fail.") to the pinned Silicon, in the shape of the loop form of record 0074
+// item 20 (the owner's answer Q-s1-1: the loop's `decreases` line gets the row too, no C program reaches it): a loop
+// whose measure is a predicate instance that the loop's invariant does not carry.  Silicon copies the measure at the
+// start of the body, has no permission to the instance there, and reports the error at the loop's `decreases` line
+// (reason insufficient.permission).
+field next: Ref
+
+predicate list(x: Ref) {
+  x != null ==> (acc(x.next) && list(x.next))
+}
+
+method uncarried(x: Ref)
+  requires list(x)
+{
+  var y: Ref := x
+  while (y != null)
+    invariant true
+    decreases list(y)
+  {
+    y := null
+  }
+}

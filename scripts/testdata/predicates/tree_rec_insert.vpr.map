@@ -6,6 +6,7 @@
 42	not.wellformed	internal	tests/memory/own_tree_rec_insert.c	18	5	internal check: well-formedness of the contract of `tree_insert`
 42	postcondition.violated	internal	tests/memory/own_tree_rec_insert.c	18	5	internal check: Silicon's own check of the postcondition of `tree_insert`
 43	termination.failed	termination	tests/memory/own_tree_rec_insert.c	16	14	the measure of `tree_insert`, the tree `t` owns, may not get smaller at a recursive call
+43	predicateinstance.no.access	termination	tests/memory/own_tree_rec_insert.c	16	14	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 64	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	20	7	uses `t` after the object it points to may have ended
 66	call.precondition	internal	tests/memory/own_tree_rec_insert.c	21	43	internal check: Silicon's own check of the precondition of `malloc`
 67	assert.failed	lifetime	tests/memory/own_tree_rec_insert.c	21	43	uses the pointer after the object it points to may have ended

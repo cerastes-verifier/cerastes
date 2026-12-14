@@ -66,6 +66,7 @@
 154	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: the unit of `the list `e` owns` in this loop invariant
 154	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	35	32	internal check: the unit of `the list `e` owns` in this loop invariant
 155	termination.failed	termination	tests/memory/own_nodes_shelf.c	36	3	the list `e` owns may not get shorter in this loop
+155	predicateinstance.no.access	termination	tests/memory/own_nodes_shelf.c	36	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 157	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	36	10	uses `e` after the object it points to may have ended
 162	unfold.failed	internal	tests/memory/own_nodes_shelf.c	37	24	internal check: Viper's own unfold of the list `e` owns
 164	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	37	27	dereferences `e`, which may be null
@@ -185,6 +186,7 @@
 346	invariant.not.established	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: the unit of `the nodes `s` owns` in this loop invariant
 346	invariant.not.preserved	internal	tests/memory/own_nodes_shelf.c	59	32	internal check: the unit of `the nodes `s` owns` in this loop invariant
 347	termination.failed	termination	tests/memory/own_nodes_shelf.c	60	3	the nodes `s` owns may not get fewer in this loop
+347	predicateinstance.no.access	termination	tests/memory/own_nodes_shelf.c	60	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 349	assert.failed	lifetime	tests/memory/own_nodes_shelf.c	60	10	uses `s` after the object it points to may have ended
 354	unfold.failed	internal	tests/memory/own_nodes_shelf.c	61	24	internal check: Viper's own unfold of the nodes `s` owns
 356	assert.failed	null-dereference	tests/memory/own_nodes_shelf.c	61	27	dereferences `s`, which may be null

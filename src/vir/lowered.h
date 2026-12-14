@@ -263,6 +263,8 @@ struct LStmt
     std::vector<LInvariant> invariants; // While
     std::vector<E> decreases; // While: the termination measure, one line `decreases e1, e2` (always at least one)
     Check decreases_check;    // While: what a termination.failed at that line means
+    // While, an instance measure only (record 0074 item 20): the second row of the line, for Silicon's predicateinstance.no.access (empty `viper_id`: none)
+    Check decreases_instance;
     std::vector<LStmt> stmts; // Block
 };
 
@@ -318,6 +320,8 @@ struct LMethod
     std::vector<E> decreases_;
     bool decreases_assumed {false};
     Check decreases_check; // the map entry of a non-empty `decreases` line (termination.failed)
+    // an instance measure only (record 0074 item 20): the second row of the line, for Silicon's predicateinstance.no.access (empty `viper_id`: none)
+    Check decreases_instance;
     bool has_body {false};
     std::vector<LVar> locals; // declared at the top of the body
     std::vector<LStmt> body;

@@ -26,6 +26,7 @@
 77	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: the unit of `the list `n` owns` in this loop invariant
 77	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	22	32	internal check: the unit of `the list `n` owns` in this loop invariant
 78	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	23	3	the list `n` owns may not get shorter in this loop
+78	predicateinstance.no.access	termination	tests/memory/negative/own_list_loop_create_free_leak.c	23	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 80	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	23	10	uses `n` after the object it points to may have ended
 85	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	24	23	internal check: Viper's own unfold of the list `n` owns
 87	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	24	26	dereferences `n`, which may be null
@@ -109,6 +110,7 @@
 193	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: the unit of `the list `n` owns` in this loop invariant
 193	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	36	32	internal check: the unit of `the list `n` owns` in this loop invariant
 194	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	37	3	the list `n` owns may not get shorter in this loop
+194	predicateinstance.no.access	termination	tests/memory/negative/own_list_loop_create_free_leak.c	37	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 196	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	37	10	uses `n` after the object it points to may have ended
 201	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	38	23	internal check: Viper's own unfold of the list `n` owns
 203	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	38	26	dereferences `n`, which may be null
@@ -230,6 +232,7 @@
 369	invariant.not.established	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: the unit of `the list `n` owns` in this loop invariant
 369	invariant.not.preserved	internal	tests/memory/negative/own_list_loop_create_free_leak.c	58	32	internal check: the unit of `the list `n` owns` in this loop invariant
 370	termination.failed	termination	tests/memory/negative/own_list_loop_create_free_leak.c	59	3	the list `n` owns may not get shorter in this loop
+370	predicateinstance.no.access	termination	tests/memory/negative/own_list_loop_create_free_leak.c	59	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 372	assert.failed	lifetime	tests/memory/negative/own_list_loop_create_free_leak.c	59	10	uses `n` after the object it points to may have ended
 377	unfold.failed	internal	tests/memory/negative/own_list_loop_create_free_leak.c	60	23	internal check: Viper's own unfold of the list `n` owns
 379	assert.failed	null-dereference	tests/memory/negative/own_list_loop_create_free_leak.c	60	26	dereferences `n`, which may be null

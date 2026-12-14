@@ -39,6 +39,7 @@
 104	invariant.not.established	internal	own_list_loop_nested_alloc.c	31	34	internal check: the unit of `the list `n` owns` in this loop invariant
 104	invariant.not.preserved	internal	own_list_loop_nested_alloc.c	31	34	internal check: the unit of `the list `n` owns` in this loop invariant
 105	termination.failed	termination	own_list_loop_nested_alloc.c	32	5	the list `n` owns may not get shorter in this loop
+105	predicateinstance.no.access	termination	own_list_loop_nested_alloc.c	32	5	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 107	assert.failed	lifetime	own_list_loop_nested_alloc.c	32	12	uses `n` after the object it points to may have ended
 112	unfold.failed	internal	own_list_loop_nested_alloc.c	33	25	internal check: Viper's own unfold of the list `n` owns
 114	assert.failed	null-dereference	own_list_loop_nested_alloc.c	33	28	dereferences `n`, which may be null

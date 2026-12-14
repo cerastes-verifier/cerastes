@@ -3,6 +3,7 @@
 40	not.wellformed	internal	tests/memory/negative/own_tree_rec_loop_call.c	18	5	internal check: well-formedness of the contract of `tree_loop_spin`
 40	postcondition.violated	internal	tests/memory/negative/own_tree_rec_loop_call.c	18	5	internal check: Silicon's own check of the postcondition of `tree_loop_spin`
 41	termination.failed	termination	tests/memory/negative/own_tree_rec_loop_call.c	16	6	the measure of `tree_loop_spin`, the tree `t` owns, may not get smaller at a recursive call
+41	predicateinstance.no.access	termination	tests/memory/negative/own_tree_rec_loop_call.c	16	6	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 48	invariant.not.established	internal	tests/memory/negative/own_tree_rec_loop_call.c	23	3	internal check: automatic range invariant of `i`
 48	invariant.not.preserved	internal	tests/memory/negative/own_tree_rec_loop_call.c	23	3	internal check: automatic range invariant of `i`
 49	invariant.not.established	invariant-entry	tests/memory/negative/own_tree_rec_loop_call.c	21	3	this loop invariant may not hold on entry

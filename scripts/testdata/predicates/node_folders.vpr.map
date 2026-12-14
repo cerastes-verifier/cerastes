@@ -190,6 +190,7 @@
 382	not.wellformed	internal	tests/memory/own_nodes_folders.c	72	6	internal check: well-formedness of the contract of `items_dispose`
 383	not.wellformed	internal	tests/memory/own_nodes_folders.c	73	5	internal check: well-formedness of the contract of `items_dispose`
 384	termination.failed	termination	tests/memory/own_nodes_folders.c	72	6	the measure of `items_dispose`, the nodes `i` owns, may not get fewer at a recursive call
+384	predicateinstance.no.access	termination	tests/memory/own_nodes_folders.c	72	6	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 392	assert.failed	lifetime	tests/memory/own_nodes_folders.c	75	7	uses `i` after the object it points to may have ended
 395	unfold.failed	internal	tests/memory/own_nodes_folders.c	76	5	internal check: Viper's own unfold of the nodes `i` owns
 397	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	76	21	dereferences `i`, which may be null
@@ -270,6 +271,7 @@
 494	not.wellformed	internal	tests/memory/own_nodes_folders.c	82	6	internal check: well-formedness of the contract of `folder_dispose`
 495	not.wellformed	internal	tests/memory/own_nodes_folders.c	70	5	internal check: well-formedness of the contract of `folder_dispose`
 496	termination.failed	termination	tests/memory/own_nodes_folders.c	82	6	the measure of `folder_dispose`, the nodes `f` owns, may not get fewer at a recursive call
+496	predicateinstance.no.access	termination	tests/memory/own_nodes_folders.c	82	6	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 502	assert.failed	lifetime	tests/memory/own_nodes_folders.c	85	7	uses `f` after the object it points to may have ended
 505	unfold.failed	internal	tests/memory/own_nodes_folders.c	86	5	internal check: Viper's own unfold of the nodes `f` owns
 507	assert.failed	null-dereference	tests/memory/own_nodes_folders.c	86	20	dereferences `f`, which may be null

@@ -1011,6 +1011,10 @@ _VIPER_ERRORS = [
     (r"Function (?:\S+ )?might not terminate\.", "termination.failed", "termination"),
     (r"Method might not terminate\.", "termination.failed", "termination"),
     (r"Loop might not terminate\.", "termination.failed", "termination"),
+    # silver's predicate-instance plugin (PredicateInstanceErrors.scala), pinned by
+    # tests/viper-smoke/termination_instance_method.vpr and termination_instance_loop.vpr: the termination
+    # plugin's read of the measured instance at a call or at a loop's head (record 0074 item 20)
+    (r"Accessing predicate instance might fail\.", "predicateinstance.no.access", "termination"),
     (r"Postcondition of \S+ might not hold\.", "postcondition.violated",
      "postcondition"),
     (r"Folding .+? might fail\.", "fold.failed", "fold"),

@@ -1,0 +1,25 @@
+// expect: error termination:insufficient.permission @ L18
+//
+// Pins scripts/run_tests.py's row for silver's predicate-instance plugin (id predicateinstance.no.access, message
+// "Accessing predicate instance might fail.") to the pinned Silicon, in the method form of record 0074 item 20: a
+// method whose measure is a predicate instance, and a recursive call whose own measure instance is not held.  The
+// second call asks for list(x.next), which the first call consumed: Silicon reads the callee's measure at the call,
+// has no permission to it, and reports the error at the method's `decreases` line (reason insufficient.permission).
+// Hand-made: the first design (P3's swapped arguments over a list, as in tests/annotations/negative/decreases_tree_swapped.c)
+// gave only the ordinary termination error here; the C test is the program that reaches the error through the driver.
+field next: Ref
+
+predicate list(x: Ref) {
+  x != null ==> (acc(x.next) && list(x.next))
+}
+
+method twice(x: Ref, y: Ref)
+  requires list(x) && list(y)
+  decreases list(x)
+{
+  if (x != null) {
+    unfold list(x)
+    twice(x.next, y)
+    twice(x.next, y)
+  }
+}

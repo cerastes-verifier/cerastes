@@ -1,0 +1,8 @@
+12	invariant.not.established	internal	t.c	25	3	internal check: automatic range invariant of `i`
+12	invariant.not.preserved	internal	t.c	25	3	internal check: automatic range invariant of `i`
+13	invariant.not.established	invariant-entry	t.c	19	3	this loop invariant may not hold on entry
+13	invariant.not.preserved	invariant-preserved	t.c	19	3	this loop invariant may not be preserved by an iteration
+14	invariant.not.established	overflow	t.c	12	3	signed `int` subtraction may overflow
+14	invariant.not.preserved	overflow	t.c	12	3	signed `int` subtraction may overflow
+15	termination.failed	termination	t.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+17	assert.failed	overflow	t.c	22	3	signed `int` addition may overflow

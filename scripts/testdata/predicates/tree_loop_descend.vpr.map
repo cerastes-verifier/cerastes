@@ -1,6 +1,7 @@
 38	not.wellformed	internal	tests/memory/own_tree_loop_descend_dispose.c	16	6	internal check: well-formedness of the contract of `tree_dispose`
 39	not.wellformed	internal	tests/memory/own_tree_loop_descend_dispose.c	17	5	internal check: well-formedness of the contract of `tree_dispose`
 40	termination.failed	termination	tests/memory/own_tree_loop_descend_dispose.c	16	6	the measure of `tree_dispose`, the tree `t` owns, may not get smaller at a recursive call
+40	predicateinstance.no.access	termination	tests/memory/own_tree_loop_descend_dispose.c	16	6	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 48	assert.failed	lifetime	tests/memory/own_tree_loop_descend_dispose.c	19	7	uses `t` after the object it points to may have ended
 51	unfold.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	20	5	internal check: Viper's own unfold of the tree `t` owns
 53	assert.failed	null-dereference	tests/memory/own_tree_loop_descend_dispose.c	20	19	dereferences `t`, which may be null
@@ -116,6 +117,7 @@
 201	invariant.not.established	internal	tests/memory/own_tree_loop_descend_dispose.c	29	32	internal check: the unit of `the tree `t` owns` in this loop invariant
 201	invariant.not.preserved	internal	tests/memory/own_tree_loop_descend_dispose.c	29	32	internal check: the unit of `the tree `t` owns` in this loop invariant
 202	termination.failed	termination	tests/memory/own_tree_loop_descend_dispose.c	30	3	the tree `t` owns may not get smaller in this loop
+202	predicateinstance.no.access	termination	tests/memory/own_tree_loop_descend_dispose.c	30	3	at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend
 204	assert.failed	lifetime	tests/memory/own_tree_loop_descend_dispose.c	30	10	uses `t` after the object it points to may have ended
 209	unfold.failed	internal	tests/memory/own_tree_loop_descend_dispose.c	31	5	internal check: Viper's own unfold of the tree `t` owns
 211	assert.failed	null-dereference	tests/memory/own_tree_loop_descend_dispose.c	31	19	dereferences `t`, which may be null

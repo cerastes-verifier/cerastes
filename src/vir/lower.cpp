@@ -9831,6 +9831,18 @@ private:
         return n == "tree" ? "smaller" : n == "nodes" ? "fewer" : "shorter";
     }
 
+    // record 0074 item 20: the second map row of the `decreases` line of a method or a loop whose measure is a node instance: Silicon's predicateinstance plugin reports
+    // `predicateinstance.no.access` (reason insufficient.permission) there when, at a recursive call, the measured instance is open or is not the one passed on.  `at` is the measure's C position
+    static low::Check instance_measure_row(const SrcLoc& at)
+    {
+        low::Meta m;
+        m.category = "termination";
+        m.loc = at;
+        m.message = "at a recursive call the list or tree this measure counts is open, or is not the one passed on, "
+                    "so the call cannot be shown to descend";
+        return low::Check {"predicateinstance.no.access", std::move(m)};
+    }
+
     // The Viper predicate of a read predicate (record 0069 item 3, 0070 item 3): the block atom's lines as a method's `requires` writes them (unmarked, `Plain`), over the parameter `p`,
     // WITHOUT the liveness cell, then the nested instance's unit over the link leaf, all under `p != null ==>` when the predicate is nullable.  Driven by the predicate's data (record 0070 item
     // 2): the block is the one its block atom names
@@ -27970,6 +27982,8 @@ private:
         std::string
             list_measure_text; // record 0071 item 10: "the list `n` owns" when the loop's measure is that list instance (record 0073 item 2: "the tree `n` owns" for a tree)
         std::string list_measure_verb;
+        // record 0074 item 20: the loop's measure is a node instance, so its `decreases` line gets the second row
+        bool instance_measure {false};
         // The measure (decision 0013): its own obligations are invariant clauses at the loop head, like the condition's
         // (the measure is evaluated where the condition is, and at the end of each iteration); the measure itself is the
         // loop's `decreases`, one line, which Silicon reports a failure at.
@@ -28001,6 +28015,7 @@ private:
                 w.decreases.push_back(low::fn(method_name(*c.expr->callee), {ma.e}));
                 list_measure_text = instance_text(*c.expr, c.expr->a->c_text);
                 list_measure_verb = smaller_verb(*c.expr->callee);
+                instance_measure = true;
                 continue;
             }
             Full mfull;
@@ -28043,6 +28058,10 @@ private:
             m.message = list_measure_text.empty()
                             ? "the measure of this loop may not decrease, or may not be bounded below by zero"
                             : list_measure_text + " may not get " + list_measure_verb + " in this loop";
+            if (instance_measure)
+            {
+                w.decreases_instance = instance_measure_row(m.loc);
+            }
             w.decreases_check = low::Check {"termination.failed", std::move(m)};
         }
 
@@ -32200,6 +32219,10 @@ private:
                                    " at a recursive call"
                              : "the measure of `" + f.c_name +
                                    "` may not decrease at a recursive call, or may not be bounded below by zero";
+            if (method_instance_measure != nullptr)
+            {
+                m.decreases_instance = instance_measure_row(dm.loc);
+            }
             m.decreases_check = low::Check {"termination.failed", std::move(dm)};
         }
         m.has_body = true;

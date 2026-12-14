@@ -16326,6 +16326,7 @@ CLASSIFY_ERROR_SAMPLES = {
     "quasihavocall.failed": "Quasihavocall might fail.",
     "heuristics.failed": "Applying heuristics failed.",
     "internal": "An internal error occurred.",
+    "predicateinstance.no.access": "Accessing predicate instance might fail.",
 }
 # More than one row of the table has the id termination.failed: every row needs a sample of its own.
 CLASSIFY_EXTRA_ERROR_SAMPLES = (
