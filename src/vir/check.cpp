@@ -7618,6 +7618,8 @@ private:
             case Stmt::Kind::GhostAssign:
                 return false;
         }
+        // Never reached: the switch above lists every Stmt::Kind; a kind it lacks is not a step.
+        return false;
     }
 
     static bool mentions_state(const Expr& e)

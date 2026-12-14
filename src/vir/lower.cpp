@@ -23281,6 +23281,8 @@ private:
             case Stmt::Kind::GhostAssign:
                 return expr_touches(s->expr); // ExprStmt, Return, Check
         }
+        // Never reached: the switch above lists every Stmt::Kind; a kind it lacks is taken to touch memory.
+        return true;
     }
 
     // The `return`s and `goto`s of a statement, and the labels in it (decision 0038 item 3: a `return`, or a `goto` to a label outside the loop).
