@@ -21,6 +21,67 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f3, session 5 (2026-12-15): lemmas without the anchor refused (your answer to question 1), Part D (the pages and the tutorial) committed (Commit 8); the lint's lemma-call rows built and set aside for S9; 5 of 6 (likely 7) sessions used, on plan; the full check green
+
+**Outcome.** `fe215dc8` (rule R10, record 0074 item 13; your answer (a) to question 1): a lemma is read only when its
+`cerastes::ghost` attribute token originates in the replacement text of the header's own `CERASTES_LEMMA` and the
+anchor's static assertion stands at its position; the raw `[[cerastes::ghost(G)]];`, a file-scope
+`CERASTES_GHOST(G);`, a hand-written anchor or assertion and a redefined `static_assert` are refused (`ghost`); a
+program's own macro wrapping `CERASTES_LEMMA` is accepted (the anchor still comes first in both readings); four tests
+re-expected by your answer, 17 new. Audit R10 sound: session 4's witness (`__attribute__((constructor))
+CERASTES_LEMMA(...)`) is now a native compile error in all four compilers. **Commit 8** (`4d5af5ff`, Part D):
+`annotations.adoc` "Ghost sequences" and "Ghost code", the new texts in `error-messages.adoc`, `verifying.adoc`
+"Preprocessor operations that change its state", `ordinary-compilers.adoc` "Ghost code and sequences", `memory.adoc`,
+`dev/soundness.adoc`, the tutorial chapter `tutorial/sequences.adoc` "What a list holds" (VeriFast's `reverse.c`, a
+written step, a ghost local, a lemma) and 24 doc examples. `8f4c7518`: the lint's comparison of the rows above a lemma
+call (handoff §3's first step, Audit MR note 7), built as rule G6, **not committed**: Audit LC found it refused the
+encoder's output for verifying programs in three shapes no test held and left four classes uncompared; the advisor:
+set it aside for S9 rather than a second round (the gap stays fail closed; patch and probes in
+`internal/pending/m4.5f3/s5/lint-g6/`). Started 20:34 New York, R10 at 21:21, Commit 8 at 21:40, the close at
+23:52 (3 h 18 min); start-up reading 144,435 bytes (the plan 48,079, the handoff 16,007, record 0074 80,349); 5 of 6
+sessions, likely 7.
+
+**What you need to do** (handoff §2): merge and push (your push starts the first macOS run of this session's commits;
+CI on `bc7b702e` was still running at the close); answer handoff §8 question 1 (may session 6 move the pin of a
+sequence row's position in a lemma's contract; default: yes, before Part X, if at most an hour); start session 6 (Part
+X, then the row's close); review the questions below.
+
+**Questions** (`internal/questions.md`, "M4.5f3 session 5"): you answered question 1. Settled without you, for review:
+wrappers of `CERASTES_LEMMA` accepted; no must-verify for a prefix EDG accepts and every compiler refuses
+(`[[deprecated]]`); six `twin:` lines retargeted; G6 set aside (the advisor); Audit D's findings taken without a
+re-read; the lemma row-position fix left to you.
+
+**Audits** (`internal/pending/m4.5f3/s5/audits/`, three, all on Fable): R10 sound (notes: a harmful prefix verifies
+and does not build, fail safe; the header's C11, C17 and pre-C++20 anchor spellings are native-only). LC (G6) 0
+blocking, 6 should-fix (three false refusals, three classes of holes, all fail closed): G6 set aside. D (the pages) no
+blocking, 5 should-fix taken (other attribute spellings are refused, not dropped, which corrected a session-3 note;
+the front end's error numbers; four tags; the preprocessor rule's residue; a file-scope attribute-declaration with a
+foreign attribute, older, is accepted and now documented), 7 notes taken but one (the `spec_call_in_code` wording, a
+`src/` change).
+
+**Surprises.** (1) EDG keeps each token's original position (the macro replacement text it came from), which made R10
+a positive identification rather than a "static assertion nearby". (2) G6's proof, "0 newly refused over the corpus",
+covered only the shapes the corpus holds; Audit LC wrote C programs of new shapes and found three false refusals.
+
+**Deviations** (`state/orchestrator-state.md`): D1 no must-verify for the `[[deprecated]]` prefix; D2 (void: item 19's
+G6 paragraph was written after the rule, then withdrawn with G6); D3 Audit D's fixes not re-read; D4 the lint item
+ended uncommitted (set aside for S9), over its one-hour estimate (about 1.5 hours of agent time and one audit); D5 the
+build docs and the doc-example checks run on the drafts before Commit 8 as well as for it. No question-160 correction.
+
+**Tests run:** the baseline; R10's proofs on `frozen/a` (regeneration 10,533 identical and the four re-expected files
+not written; VIR self-test identical; rejections 19 added rows only; walker listings only the four edited headers);
+R10's 25 test files 103 runs passed; Part D's 24 examples 108 runs passed; check-headers 9,236 ok;
+`check_doc_examples.py` (and `--html`) and `build_docs.sh` clean; the pre-flight lint over the 60 `.vpr` of the
+session's new files clean; the mutation lane on the 12 new must-fail files (69 mutants, 0 new unkilled row groups: no
+twin owed). **The full check** at `8f4c7518` on the box (21:56 to 23:44 New York, 48 jobs, the long tier) **GREEN**:
+26,004 passed, 0 failed, 12 skipped (as before); harness self-test 1,341 OK; VIR self-test 4,441 passed; the lint
+10,593 and 4,441 files clean; token table OK; walker oracle 0 failed; docs 545 blocks, 0 problems.
+
+**Cleanup.** The box: our container, bundles and refs removed, the lane clean at `8f4c7518`; zombies 3 at the start
+(not ours, gone by 02:41 UTC), 0 at the close; 341 then 338 GB free. The workstation: the audit worktree, the snapshot
+refs and 2 GB of scratch removed, no process of ours; zombies 3 before and after (the desktop's, days old); 163 GB
+free at the close; the worktrees `m4.5f3-fork` and `m4.5f3-edg` kept for the row.
+
 ## M4.5f3, session 4 (2026-12-14): the preprocessor channel's last route closed (round 7), Part L (lemmas) and Part M (the measure's second row) committed (Commits 6 and 7); 4 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
 
 **Outcome.** `eced8001`: GCC 15 builds again (two exhaustive switches in `src/vir` lacked a return; the nightly CI's

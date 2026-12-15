@@ -1,67 +1,68 @@
-# Handoff after M4.5f3 session 4 (2026-12-14) — the preprocessor channel's round 7, Part L (lemmas) and Part M (the measure's second row) committed; the next session is M4.5f3, session 5, Part D
+# Handoff after M4.5f3 session 5 (2026-12-15) — anchorless lemmas refused (rule R10), Part D (the pages and the tutorial) committed; the next session is M4.5f3, session 6, Part X and the row's close
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**M4.5f3 (Lemmas and ghost sequences), session 4 of six (likely seven), is done:** the lone-quote route of the
-preprocessor channel is closed (round 7, `3e70c9cc`: a macro parameter between two pastes is refused, your Q-s4-1);
-Commit 6 (`879d6f0f`, Part L: lemmas, record 0074 items 16 to 18) and Commit 7 (`17004054`, Part M: item 20) are cut and
-audited on Fable (seven rounds; the last, Audit MR, made the lint refuse a lemma that holds a node predicate,
-`7e7a5e15`); a GCC 15 build fix (`eced8001`) makes the nightly CI build again. **Audit L found that a prefix before
-`CERASTES_LEMMA(...)` bound to the next real declaration natively (a wrong program verified in the uncommitted tree);
-with your Q-s4-3 the macro now expands to a static assertion first in both readings.** **The full check: GREEN at
-`5772b440`** (box, long tier, second run: 25,833 passed, 0 failed; run 1 failed on one test the anchor change broke
-natively, fixed in `5772b440`). The plan: `.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text:
-`internal/decisions/0074-ghost-sequences-and-ghost-code.md` (it wins over the plan; items 13, 16, 18, 19 and 20 were
-amended this session).
+**M4.5f3 (Lemmas and ghost sequences), session 5 of six (likely seven), is done:** your answer to question 1 is built
+(`fe215dc8`, rule R10: a lemma is written `CERASTES_LEMMA(...)` and in no other spelling; Audit R10 sound); Commit 8
+(`4d5af5ff`, Part D: `annotations.adoc` "Ghost sequences" and "Ghost code", the error texts, the preprocessor rule's
+page section, `ordinary-compilers.adoc`, `memory.adoc`, `dev/soundness.adoc`, the tutorial chapter "What a list holds"
+and 24 doc examples; Audit D no blocking, its findings taken); `8f4c7518` (the lint's comparison of the rows above a
+lemma call, built as rule G6, was **set aside for S9** after Audit LC: not committed, the gap fail closed as before;
+the architecture page's macro sentence). **The full check: green at `8f4c7518` on the box (21:56 to 23:44 New York, 48
+jobs, the long tier): 26,004 passed, 0 failed, 12 skipped.** The plan:
+`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`; the rule text:
+`internal/decisions/0074-ghost-sequences-and-ghost-code.md` (it wins over the plan; items 13 and 19 were amended this
+session).
 
 ## 1. State
 
-- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`333bb9f4`) + `eced8001` (the GCC 15 fix),
-  `3e70c9cc` (round 7), `879d6f0f` (Commit 6), `17004054` (Commit 7), `7e7a5e15` (the lint's L5, Audit MR), `5772b440`
-  (the full check's one failure) and the close-out commit. **Not on `main`, not pushed** (§2).
+- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`bc7b702e`) + `fe215dc8` (R10), `4d5af5ff`
+  (Commit 8), `8f4c7518` (G6 set aside, the architecture page) and the close-out commit. **Not on `main`, not pushed**
+  (§2).
 - **EDG** pins `f6ef17b29e` (the fork's `cerastes-ghost` tip, unchanged this session).
-- **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `5772b440` with its build (kept for the next full
-  check; a bundle from a commit it holds); no container of ours on either machine. Kept for the row: the worktrees
-  `m4.5f3-fork` (of the fork clone `~/Documents/compiler`) and `m4.5f3-edg` (removed at the row's close).
-- **What session 4 left in the repository:** the six commits; record 0074 (items 13, 16, 18, 19, 20 amended; records
-  0071 and 0073 point to item 20); `internal/questions.md` ("M4.5f3 session 4"); `internal/notes/` (`m4.5f3.md` "From
-  session 4" for Part D, `m5.md` three M5b items, `s9.md`); the session's reports, briefings, audits, state log and
-  probes under `internal/pending/m4.5f3/s4/` (its README lists them).
+- **Machines.** The box `clang4.cpp.al`: the lane `~/cerastes-e1e2/base` clean at `8f4c7518`; the container
+  `m4.5f3-s5-check`, the bundles and `refs/tmp/m4.5f3-s5*` removed; 0 zombies; 338 GB free. The workstation: the audit
+  worktree `m4.5f3-audit` and `refs/tmp/f3-s5-snap-*` removed, `build/m4.5f3/s5/` cut to its reports (276 KB); 3
+  zombies, all the desktop's (days old); 163 GB free. No container of ours on either machine. Kept for the row: the
+  worktrees `m4.5f3-fork` (of the fork clone `~/Documents/compiler`) and `m4.5f3-edg` (removed at the row's close).
+- **What session 5 left in the repository:** the four commits; record 0074 (items 13 and 19 amended); `internal/questions.md`
+  ("M4.5f3 session 5"); `internal/notes/` (`m4.5f3.md` "From session 5", `s9.md` G6's redesign); the session's reports,
+  briefings, audits, state log, G6's patch and Audit LC's probes under `internal/pending/m4.5f3/s5/` (its README lists
+  them).
 
 ## 2. Owner steps
 
-1. **Merge session 4:** `git -C /home/mborland/Documents/cerastes/cerastes merge m4.5f3` on `main`, then push `main`
-   (not a fast-forward: `main` gained your docs commit `4694816c`, issue #45, after the session began; `git merge-tree`
-   finds no conflict, the two touch different files). **The nightly CI has been red since session 3's merge** (the GCC
-   15 profile failed to build: `eced8001` fixes it); its fail-fast cancelled `macos-27`, so **this push is the first run
-   of the preprocessor rule (session 3) and of the lemma anchor's native tests (`LemmaAnchorTests`) on Apple's headers
-   and compilers**. `LemmaAnchorTests` demands a hard native error for each harmful prefix before a lemma; a compiler
-   that only warns would turn it red with nothing unsound behind it (then the test's expectation needs your word, not
-   the header).
-2. **Start M4.5f3, session 5:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
-   --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 5, from Part D`.
-3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 4") and answer §8 below.
+1. **Merge session 5:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (a
+   fast-forward unless `main` moved), then push `main`. **CI:** session 5's commits have run only on Linux (clang and
+   GCC, the box's full check); the run your push starts is their first on Apple clang (R10's tests, the 24 doc
+   examples, the pages' claim that a prefix before a lemma is a native error). The two runs on `bc7b702e` (push
+   49439487127 and the nightly 49453248428: session 4's tree, with the first Apple clang run of `LemmaAnchorTests` and
+   session 4's GCC 15 build fix `eced8001`) were still running at the close (Windows passed). A red job in any of the
+   three is session 6's first item.
+2. **Start M4.5f3, session 6:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
+   --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 6, from Part X`.
+3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 5") and answer §8 below.
 
 ## 3. The next session's first steps
 
-- **Part D (the plan's §6: Commit 8, the pages and the tutorial for everything built so far):** read the plan's §6,
-  this file, record 0074 (all), `internal/notes/m4.5f3.md` ("From session 3" and "From session 4": the pages' items:
-  the tags `ghost`, `preprocessor_state_change`, `preprocessor_scan_incomplete`; the preprocessor rule incl. round 7's
-  `## p ##` and unterminated-literal refusals; lemmas and their refusals; the lemma anchor (the macro is a static
-  assertion to another compiler); the #550-D warning; the raw spellings; the sequence row's position in a lemma's
-  contract; Part M's new message, in no page yet (Audit M note 6)). Grep `doc/` for every claim that the annotation
-  macros are "nothing" to another compiler (no longer true of `CERASTES_LEMMA`).
-- **First, before Part D (the lint-owner, about an hour):** the lint does not compare the row above a lemma call (the
-  callee's `requires` at the call's arguments) with that `requires`: a wrong, missing or `assert true` row is admitted
-  (Audit MR note 7, `internal/pending/m4.5f3/s4/reports/lint-owner-m2-report-1.md` Task 3; fail closed: Silicon checks
-  the precondition at the call and its row is `internal`). Reuse the ordinary call's rule (record 0062 item 12), with
-  the witness mutants as twins, then a short re-read. Audit MR's other notes: `internal/notes/s9.md`.
-- **Also owed by Part D or a later part:** a fix of the sequence operation's row position in a lemma's contract (record
-  0074 item 16's listed limit; `tests/annotations/negative/lemma_ensures_at_end.c` pins today's line).
-- **Session 6 (7):** Part X (the C++ class, P92 first), the row's close.
+- **CI first:** read the run started by the push of session 5 and the two runs on `bc7b702e` named in §2 step 1 (`gh
+  run list --branch main`); a red macOS or GCC 15 job comes before Part X.
+- **Part X (the plan's §6: the C++ class `cerastes::seq<T>`, record 0074 item 12; Commit 9):** P92 first (the second
+  il-analyst: the IL of `cerastes::seq<int>`, its table decides the shapes the reader reads); edg-backend alone in
+  `src/` (`<cerastes.h>` and the reader; a change to `src/vir` or `src/viper` is a stop); about 35 `.cpp` tests; ten C
+  tests of Parts A and B with `.cpp` twins (the same verdicts and lines); Audit X (60 minutes); the page section (both
+  spellings, operation for operation) in `annotations.adoc` "Ghost sequences". Read the plan's §6, this file, record 0074
+  items 1 to 12, `internal/notes/m4.5f3.md` ("From session 5").
+- **If you answer §8 question 1 (yes):** the sequence row's position in a lemma's contract, before Part X (about an
+  hour: the reader gives the sequence macros' nodes the clause's position; the pin `lemma_ensures_at_end.c` and the page
+  sentence in `error-messages.adoc` "out-of-bounds" move with it).
+- **The row's close (the plan's §6):** record 0074 accepted with its As built section; `plan.md`'s row to Done;
+  `internal/notes/` (`s14.md`, `m4.6.md`, `m8.md`, `m5.md`'s M5b block: the series is in the fork's `cerastes`, the pin
+  is not its tip); both extra worktrees removed; the full check; the close. Part X is the pre-agreed overflow into
+  session 7 if it does not fit.
 
 ## 4. Rules for every session
 
@@ -84,7 +85,7 @@ amended this session).
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
 - **The ensemble:** the orchestrator (Opus at `xhigh`), the soundness-auditor (Fable at `xhigh`, a fresh instance per
-  round; session 4's six rounds all on Fable), Sonnet agents with disjoint files (edg-backend: `src/backend`,
+  round; session 5's three rounds all on Fable), Sonnet agents with disjoint files (edg-backend: `src/backend`,
   `src/driver`, build, `internal/encoding.md`, `internal/il-inventory.md`; il-analyst: `src/vir`, `src/viper`, one
   holder of `lower.cpp` at a time; test-mutator: `tests/`, the doc examples, the harness, `scripts/viper_mutate.py`; the
   lint-owner, a test-mutator instance: the lint). M4.5f3 adds an edg-fork agent (an edg-backend instance) for the EDG
@@ -104,8 +105,8 @@ amended this session).
   owner's); a build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own (it rewrites
   `build/env.sh`); the EDG suites on the box by `internal/notes/side-sessions.md` lines 59 to 125, never beside a box
   full check; never rebase or force-push; no upstream merge in M4.5f3 (question 579); the owner pushes.
-- **Agents' context:** in M4.5f3 sessions 1 to 4 most agents passed 300k tokens within one part (session 4: 24 agent
-  instances, 6 of them auditors): brief a fresh instance from the state file for each new part or each
+- **Agents' context:** in M4.5f3 sessions 1 to 4 most agents passed 300k tokens within one part (session 5: 8 agent
+  instances, 3 of them auditors, none past 260k): brief a fresh instance from the state file for each new part or each
   audit round's fixes rather than resuming.
 - **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary index,
   its audit on an audit worktree (`git worktree add --detach`, `third_party/*` and `build/edg`, `build/tools` symlinked
@@ -125,30 +126,25 @@ amended this session).
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (the forms M4.5f3 sends there: a ghost local of `bool` or enumeration type, `decreases` naming a
-ghost local, a ghost local inside `cerastes_forall`, ghost code in the selected branch of `if constexpr`),
-`internal/notes/s14.md`, `internal/notes/m4.6.md`, `internal/notes/m4.8.md`, `internal/notes/s12.md`,
-`internal/notes/s13.md`, `internal/notes/s9.md` (the lint's open admissions; the guard-copy limit narrowed in session
-4), `internal/notes/m5.md` (M5b: the fork's upstream merge, the B5 option Q, the precise preprocessor rule; **new from
-session 4:** the fork's spec-only name rule is order-dependent in C; EDG's paste rescan takes `0x1'a'` as one pp-number
-(a program no native compiler builds, never a wrong run); attribute-declarations the IL does not keep
-(`[[omp::directive(...)]];` at file scope) and the precise fork rule for a prefix before spec-only code). **New from
-session 4** (`internal/pending/m4.5f3/s4/audits/`, `internal/notes/m4.5f3.md` "From session 4"): the anchorless lemma
-spellings (§8 question 1); a lemma with an instance measure is unreachable (VIR refuses the shape first: fail closed);
-some lemma calls in loops are over-refused (Audit L note 12); EDG's #550-D warning on a lemma local read only in a
-`check`, and repeated errors on one refusal; the sequence row's position in a lemma's contract (pinned by
-`lemma_ensures_at_end.c`); `scripts/lint_viper.py` reads no map entry on a non-check line, except item 20's id. Older:
-session 3's (the reverse sweep reached by no program EDG accepts; the walk mode refuses every placed ghost statement;
-`#ifdef __CERASTES__` a channel by design; the driver's `is_cerastes_name` lacks `ghost`, fail closed), session 2's (two
-second nets of the fork; the fork's `cpfe-cp` debug abort on a statement expression; a ghost attribute from a macro in C
-before C23) and session 1's (a `cerastes_forall` in a type in code; the length row's text; `&cerastes_seq_at` tags).
+`internal/notes/m8.md` (the forms M4.5f3 sends there), `internal/notes/s14.md`, `internal/notes/m4.6.md`,
+`internal/notes/m4.8.md`, `internal/notes/s12.md`, `internal/notes/s13.md`, `internal/notes/s9.md` (the lint's open
+admissions; **new from session 5:** the rows above a lemma call, G6's redesign), `internal/notes/m5.md` (M5b: the fork's
+upstream merge, the B5 option Q, the precise preprocessor rule, the spec-only name rule's order in C, attribute-declarations
+the IL does not keep). **New from session 5** (`internal/notes/m4.5f3.md` "From session 5"): a file-scope
+attribute-declaration with a foreign attribute is accepted (older, M5b; the pages say so); the reserved `cerastes_`
+names are not enforced for a function or a lowercase macro (the page says so); the header's C11, C17 and pre-C++20
+anchor spellings are native-only (no `cerastes verify` mode reads them). Older, unchanged: session 4's (a lemma with an
+instance measure unreachable; some lemma calls in loops over-refused; EDG's #550-D on a lemma local read only in a
+`check`; repeated errors on one refusal; the sequence row's position in a lemma's contract, §8 question 1), session 3's
+(the reverse sweep reached by no program EDG accepts; the walk mode refuses ghost code; `#ifdef __CERASTES__` a channel by
+design), session 2's and session 1's (`internal/notes/m4.5f3.md`).
 
 ## 6. Process notes
 
-`internal/notes/process.md`. Session 4's: [the advisor at each design point paid off: the probes before the round-7
-rule found that the lone-quote refusal alone was not enough; each audit round on the lint found one more place the
-call rule was not dispatched, so the residue rule (every occurrence of a lemma method's name on a line the rule
-accepted) replaced enumeration; keep snapshot-based commits when a later part edits the same files].
+`internal/notes/process.md`. Session 5's: [size an owner question's cost before asking it (the four flipped tests went
+into the question, so the answer covered them); a lint rule proved by "0 newly refused over the corpus" proves only the
+shapes the corpus holds: an audit that writes C programs of new shapes found three false refusals; set aside a rule
+whose audit asks for a redesign rather than patching it inside a one-hour item].
 
 ## 7. Acceptance
 
@@ -156,17 +152,13 @@ Each session's acceptance is in its plan; the results of finished sessions are i
 
 ## 8. Questions for the owner
 
-1. **May a lemma be written without the macro's anchor?** Not shown unsound (no wrong verdict built); the argument is
-   measured, not structural. **Facts:** `CERASTES_LEMMA(G)` now expands to a static assertion and then the ghost
-   attribute, so a prefix binds to the static assertion in both readings (your Q-s4-3). A lemma can also be written
-   raw, `[[cerastes::ghost(void lem(...) { ... })]];`, or with `CERASTES_GHOST(...)` at file scope; these have no
-   anchor, and cerastes accepts them (record 0074 item 13 names the raw form as the rule). Their `;` stands in both
-   readings, so a prefix binds to that one declaration in both: cerastes ignores it, another compiler sees an empty or
-   attribute declaration with that prefix (Audit L2 measured `constructor`, `__extension__`, `extern "C"`, OpenMP
-   directives: a native error or no effect; a form without the `;` is refused). Whether every prefix EDG accepts there
-   means nothing natively is not proved. *Options:* (a) refuse a lemma that is not spelled with `CERASTES_LEMMA` (fail
-   closed; the reader checks the anchor before the lemma; about an hour with its tests, an estimate to probe first:
-   it assumes the reader can see the static assertion beside the attribute-declaration; the raw form stays for ghost
-   statements; recommended); (b) keep them, with the measured argument in the record (today's state); (c) leave it
-   to M5b's fork rule (an attribute-declaration of spec-only code that carries anything else is refused, which closes
-   both spellings). *Default if unanswered:* (a), in session 5 before Part D.
+1. **May session 6 move the pin of a sequence row's position in a lemma's contract?** Fail closed (the error is
+   reported, at the wrong line: the lemma's first line, `CERASTES_LEMMA(`, instead of the clause's), never a wrong
+   verdict. **Facts:** a sequence operation (`cerastes_seq_at`, `_take`, `_drop`) in a lemma's `requires` or `ensures`
+   gets its row at the lemma's first line, because the nodes the sequence macros make inside the outer macro take its
+   position; in an ordinary function's contract the row is at the clause's line. Record 0074 item 16 lists it as a
+   limit; `tests/annotations/negative/lemma_ensures_at_end.c` pins today's line, and `error-messages.adoc`
+   ("out-of-bounds") tells users. Moving the pin changes an `expect:` line outside the plan's Flips, so it needs your
+   word. *Options:* (a) fix it in session 6 before Part X (about an hour, an estimate: the reader gives those nodes the
+   clause's own position; the pin's line and the page sentence move; recommended); (b) leave it to M8 (today's state,
+   documented). *Default if unanswered:* (a), in session 6 before Part X, unless the fix exceeds an hour, then (b).

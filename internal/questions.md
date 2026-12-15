@@ -2336,3 +2336,31 @@ Settled without the owner, for review (the advisor's reading where marked):
 - **Outside the plan:** the GCC 15 build fix (`eced8001`: the nightly CI's GCC profile had failed to build since
   session 3's merge; its fail-fast cancelled the macOS profile, so the preprocessor rule has not yet run on Apple's
   headers).
+
+## M4.5f3 session 5 (2026-12-15)
+
+Answered by the owner in the session (after a push notification, within minutes):
+- **Handoff §8 question 1 (from session 4). May a lemma be written without the macro's anchor?** (not shown unsound;
+  the acceptance rested on measured prefixes). *The owner:* option (a), refuse a lemma not spelled `CERASTES_LEMMA(...)`,
+  the four affected tests re-expected. Built as `fe215dc8` (rule R10: the ghost attribute's token originates in the
+  header's `CERASTES_LEMMA` replacement text and the anchor's static assertion stands at its position; record 0074 item
+  13, "Superseded in session 5"); Audit R10 (Fable) sound.
+
+Settled without the owner, for review (the advisor's reading where marked):
+- **A program's own macro that wraps `CERASTES_LEMMA` is accepted** (the edg-backend's design, the orchestrator's
+  decision): the header's replacement list is the anchor then the attribute with nothing between, so a prefix in or
+  before the wrapper binds to the anchor in both readings; Audit R10 attacked nested wrappers, a wrapper holding a
+  harmful prefix (a native error: fail safe) and a header boundary: sound. `#define true 1` before the macro is
+  accepted too (the same tokens in both readings); a redefined `static_assert` is refused.
+- **No must-verify test of a prefix that EDG accepts and every native compiler refuses** (`[[deprecated]]
+  CERASTES_LEMMA(...)`): it cannot be `native-ok`; the refused hand-written form is pinned.
+- **Six `twin:` lines retargeted** to the new wrapped-lemma tests (a twin target must verify; the two lemma spellings
+  they named are rejections now); expect lines untouched.
+- **The lint's comparison of the rows above a lemma call (Audit MR note 7) set aside for S9** (the advisor): rule G6
+  was built and audited (Audit LC: false refusals of the encoder's output for verifying programs in three shapes no test
+  held, holes in four classes); not committed; the gap stays fail closed as before (`internal/notes/s9.md`).
+- **Audit D's should-fix findings taken on the pages without a re-read** (text corrections taken from the audit's own
+  probes: other attribute spellings are refused, the front end's error numbers, four tags, the preprocessor rule's
+  residue, the file-scope attribute-declaration not checked).
+- **The fix of a sequence row's position in a lemma's contract deferred to the owner** (the advisor: it moves the
+  pin `lemma_ensures_at_end.c`, outside the Flips): handoff §8.
