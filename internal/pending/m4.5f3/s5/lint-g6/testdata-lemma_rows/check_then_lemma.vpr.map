@@ -1,0 +1,54 @@
+5	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl`
+6	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl`
+7	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl`
+8	postcondition.violated	postcondition	check_then_lemma.c	10	17	`dbl` may return a value that its postcondition does not allow	check_then_lemma.c:7:this is the postcondition
+8	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl`
+9	termination.failed	termination	check_then_lemma.c	10	17	the measure of `dbl` may not decrease at a recursive call, or may not be bounded below by zero
+12	termination.failed	termination	check_then_lemma.c	10	30	the measure of `dbl` may not decrease at this call, or may not be bounded below by zero	check_then_lemma.c:8:this is the measure
+17	not.wellformed	internal	check_then_lemma.c	13	1	internal check: well-formedness of the contract of `dbl_is_twice`
+18	not.wellformed	internal	check_then_lemma.c	14	30	internal check: well-formedness of the contract of `dbl_is_twice`
+19	not.wellformed	internal	check_then_lemma.c	15	29	internal check: well-formedness of the contract of `dbl_is_twice`
+19	postcondition.violated	internal	check_then_lemma.c	15	29	internal check: Silicon's own check of the postcondition of `dbl_is_twice`
+20	termination.failed	termination	check_then_lemma.c	13	1	the measure of `dbl_is_twice` may not decrease at a recursive call, or may not be bounded below by zero
+25	assert.failed	overflow	check_then_lemma.c	19	20	signed `int` subtraction may overflow
+26	assert.failed	precondition	check_then_lemma.c	19	5	the precondition of `dbl_is_twice` may not hold	check_then_lemma.c:14:this is the requirement of `dbl_is_twice`
+27	call.precondition	internal	check_then_lemma.c	19	5	internal check: Silicon's own check of the precondition of `dbl_is_twice`
+27	termination.failed	termination	check_then_lemma.c	19	5	the recursion through this call to `dbl_is_twice` may not terminate: its measure may not decrease, or may not be bounded below by zero	check_then_lemma.c:13:this is the measure of `dbl_is_twice`
+29	assert.failed	postcondition	check_then_lemma.c	21	1	the postcondition of `dbl_is_twice` may not hold	check_then_lemma.c:15:this is the postcondition
+31	assert.failed	postcondition	check_then_lemma.c	21	1	the postcondition of `dbl_is_twice` may not hold	check_then_lemma.c:15:this is the postcondition
+37	not.wellformed	internal	check_then_lemma.c	23	5	internal check: well-formedness of the contract of `branchy`
+38	not.wellformed	internal	check_then_lemma.c	24	5	internal check: well-formedness of the contract of `branchy`
+39	not.wellformed	internal	check_then_lemma.c	23	5	internal check: well-formedness of the contract of `branchy`
+39	postcondition.violated	internal	check_then_lemma.c	23	5	internal check: Silicon's own check of the postcondition of `branchy`
+40	not.wellformed	internal	check_then_lemma.c	25	5	internal check: well-formedness of the contract of `branchy`
+40	postcondition.violated	internal	check_then_lemma.c	25	5	internal check: Silicon's own check of the postcondition of `branchy`
+45	assert.failed	check	check_then_lemma.c	27	25	this `check` may not hold
+46	assert.failed	precondition	check_then_lemma.c	28	3	the precondition of `dbl_is_twice` may not hold	check_then_lemma.c:14:this is the requirement of `dbl_is_twice`
+47	call.precondition	internal	check_then_lemma.c	28	3	internal check: Silicon's own check of the precondition of `dbl_is_twice`
+47	termination.failed	termination	check_then_lemma.c	28	3	the recursion through this call to `dbl_is_twice` may not terminate: its measure may not decrease, or may not be bounded below by zero	check_then_lemma.c:13:this is the measure of `dbl_is_twice`
+48	assert.failed	internal	check_then_lemma.c	29	21	internal check: an argument of the application of `dbl` is a value of its parameter's type
+49	assert.failed	precondition	check_then_lemma.c	29	21	this `check` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+50	assert.failed	precondition	check_then_lemma.c	29	21	this `check` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+51	assert.failed	overflow	check_then_lemma.c	29	30	signed `int` multiplication may overflow
+52	assert.failed	check	check_then_lemma.c	29	34	this `check` may not hold
+54	assert.failed	postcondition	check_then_lemma.c	30	3	the postcondition of `branchy` may not hold	check_then_lemma.c:25:this is the postcondition
+56	assert.failed	missing-return	check_then_lemma.c	31	1	control may reach the end of `branchy` without returning a value
+67	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl (well-formedness)`
+68	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl (well-formedness)`
+69	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl (well-formedness)`
+70	not.wellformed	internal	check_then_lemma.c	5	19	internal check: well-formedness of the contract of `dbl (well-formedness)`
+73	assert.failed	overflow	check_then_lemma.c	10	33	signed `int` subtraction may overflow
+74	assert.failed	internal	check_then_lemma.c	10	30	internal check: an argument of the application of `dbl` is a value of its parameter's type
+75	assert.failed	precondition	check_then_lemma.c	10	30	the body of `dbl` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+76	assert.failed	precondition	check_then_lemma.c	10	30	the body of `dbl` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+77	assert.failed	overflow	check_then_lemma.c	10	25	signed `int` addition may overflow
+78	assert.failed	overflow	check_then_lemma.c	7	42	signed `int` multiplication may overflow
+88	not.wellformed	internal	check_then_lemma.c	13	1	internal check: well-formedness of the contract of `dbl_is_twice (well-formedness)`
+89	not.wellformed	internal	check_then_lemma.c	13	1	internal check: well-formedness of the contract of `dbl_is_twice (well-formedness)`
+90	not.wellformed	internal	check_then_lemma.c	13	1	internal check: well-formedness of the contract of `dbl_is_twice (well-formedness)`
+93	assert.failed	internal	check_then_lemma.c	15	25	internal check: an argument of the application of `dbl` is a value of its parameter's type
+94	assert.failed	precondition	check_then_lemma.c	15	25	the contract of `dbl_is_twice` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+95	assert.failed	precondition	check_then_lemma.c	15	25	the contract of `dbl_is_twice` calls `dbl`, whose `requires` may not hold	check_then_lemma.c:6:this is the `requires` of `dbl`
+96	assert.failed	overflow	check_then_lemma.c	15	34	signed `int` multiplication may overflow
+101	not.wellformed	internal	check_then_lemma.c	23	5	internal check: well-formedness of the contract of `branchy (well-formedness)`
+102	not.wellformed	internal	check_then_lemma.c	23	5	internal check: well-formedness of the contract of `branchy (well-formedness)`

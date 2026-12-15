@@ -1,0 +1,383 @@
+diff --git a/scripts/lint_viper.py b/scripts/lint_viper.py
+index c9c6b3b2..471a5611 100644
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -343,8 +343,10 @@ formals.  The bracket gate admits `Seq[Int]` on those two heads and nowhere else
+ temporary `t__<k>`, a local is assigned once, there is no `while` and no `exhale`, a call is a call of a lemma.  L4: a measure item `sq_len(<name>)` is a lemma's own `Seq[Int]` formal's length and stands on a lemma's method alone (the length of a sequence expression, and a getter's length
+ form, are the older rules').  L5: a lemma holds no node predicate (item 16 (f)): the one line of a lemma's method that names a `PL_` predicate is the leak row `assert forperm x: Ref [PL_<name>__<k>(x)] :: x == null`.  A lemma's sequence formal is a sequence in the value of a ghost local of that lemma's body.  G5: a lemma's call `f_<name>__<id>(args)` has one argument per formal: a ghost value (`ghost_value_problem`) of
+ the formal's kind for an integer or a sequence, `null`, a local `v_<name>__<k>` or a temporary `t__<k>` (assigned once in the method, right from `null` or a local, above the call in its block) for a pointer; every call statement of a lemma, however spelled, is G5's (`CallStatement`), and G5 refuses all but `  f_<name>__<id>(args)`, a `__wf` body holds no call; an argument may hold a guarded getter application (G4's unit: the held row in the run of `assert` lines right above the call), and an
+-`assert` row of the callee's `requires` that holds a unit beside an application with the equality guard is G4's for the unit and the older rule's for the rest (`lint_ghost_locals`'s third result).  Not built (record 0067 item 3: no
+-new R rule): the row `assert sq_in(<argument>, lo, hi)` before a call and the callee's `requires` as `assert` rows (`viper_mutate.py`'s).
++`assert` row of the callee's `requires` that holds a unit beside an application with the equality guard is G4's for the unit and the older rule's for the rest (`lint_ghost_locals`'s third result).  G6 (record 0074 items 16 and 19, session 5; `lemma_row_problems`): the callee's `requires` stand at the call's arguments as the rows right above the call: one `sq_in(<argument>, lo, hi)` per sequence formal, then each clause that
++reads no memory and holds no permission, instance, quantifier, getter or `pure` application, the head's own clauses for the formals (a standard range, a pointer's well-formedness, an amount's bounds) aside; a callee of those alone has
++exactly them as the last rows of the run, in order, and a callee with an atom-bearing clause has its `sq_in` rows and the clauses its expressions lower to (`((...) ? 1 : 0) != 0`) in the run, in order.  Not compared: the rows above
++those (a cell's, a pointer's use, an argument's own checks, a `check`'s) and the restated part of a clause that mixes atoms and values.
+ 
+ A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
+ line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
+@@ -17701,6 +17703,129 @@ def lemma_temp_assigned_above(src: Source, d: Decl, n: int, temp: str) -> bool:
+             and re.fullmatch(rf"\s+{temp} := (?:null|v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)", src.code[assigns[0] - 1]) is not None)
+ 
+ 
++LEMMA_ROW_OPAQUE_RE = re.compile(r"(?<![\w$'])(?:unfolding|folding|exists|wildcard|none|write|let)(?![\w$'])|(?<![\w$'.])amt_[0-9]+(?![\w$'])")
++LEMMA_IMPLIED_RANGE_RE = re.compile(r"^(?P<lo>-?[0-9]+)<=(?P<p>[\w$']+)&&(?P=p)<=(?P<hi>-?[0-9]+)$")
++LEMMA_IMPLIED_AMOUNT_RE = re.compile(r"^none<(?P<p>[\w$']+)&&(?P=p)<write$")
++LEMMA_SEQ_RANGE_RE = re.compile(r"^sq_in\((?P<p>[\w$']+),(?P<lo>-?[0-9]+),(?P<hi>-?[0-9]+)\)$")
++
++
++def _wrap_actual(a: str) -> str:
++    """The text of the call's argument `a` as the encoder prints it where the formal stood in a clause: an atom (a name, a field read, an application, optionally with a field) bare, anything else in
++    parentheses (the emitter parenthesizes an operator's operands)."""
++    a = a.strip()
++    if re.fullmatch(r"[\w$']+(?:\.[\w$']+)*", a):
++        return a
++    m = re.match(r"[\w$']+(?:\.[\w$']+)*\(", a)
++    if m is not None and (e := _group_end(a, m.end() - 1)) >= 0 and re.fullmatch(r"(?:\.[\w$']+)?", a[e + 1:]) is not None:
++        return a
++    if a.startswith("(") and _group_end(a, 0) == len(a) - 1:
++        return a
++    return f"({a})"
++
++
++def _substitute_actuals(text: str, actuals: dict[str, str]) -> str:
++    """`text` with each formal of `actuals` replaced by the call's argument as the encoder prints it there: bare where the formal is itself an argument of an application (`sq_in(p, ...)`, `sq_len(p)`:
++    the position needs no parenthesis), else `_wrap_actual`'s (an operator's operand)."""
++    if not actuals:
++        return text
++    pattern = re.compile(r"(?<![\w$'.])(" + "|".join(map(re.escape, sorted(actuals, key=len, reverse=True))) + r")(?![\w$'])")
++
++    def one(m: re.Match[str]) -> str:
++        left = text[:m.start()].rstrip()
++        right = text[m.end():].lstrip()
++        in_arg = ((left.endswith(",") or (left.endswith("(") and len(left) > 1 and (left[-2].isalnum() or left[-2] in "_$'"))) and right[:1] in (",", ")"))
++        a = actuals[m.group(1)].strip()
++        return a if in_arg else _wrap_actual(a)
++
++    return pattern.sub(one, text)
++
++
++def lemma_callee_rows(src: Source, lm: LemmaMethod, args: list[str]) -> tuple[list[tuple[str, str]], bool, list[str]]:
++    """The rows the encoder writes above a call of the lemma `lm` for the callee's `requires` (record 0074 items 16 and 19), each as (the row's text, its whitespace-free form): one `sq_in(<argument>, lo, hi)`
++    per sequence formal, in formal order (the callee's own `requires sq_in(<formal>, lo, hi)` at the argument), then each of the callee's other `requires` clauses that reads no memory and holds no
++    permission, instance, quantifier, getter or `pure` application (a value clause), at the arguments, in the callee's order.  The clauses the head of a lemma's method states for its formals (an
++    integer's standard range, a pointer's well-formedness, an amount's bounds) are no row of a call.  Returns (the rows, whether the callee holds a clause that is none of those: an atom-bearing clause, whose
++    rows are the ordinary call protocol's and are not compared here, the problems)."""
++    problems: list[str] = []
++    ftype = dict(lm.formals)
++    fmap = {name: a for (name, _t), a in zip(lm.formals, args)}
++    seq_rows: dict[str, str] = {}
++    value_rows: list[str] = []
++    opaque = False
++    for kw, _ln, text in clause_texts(src, lm.decl):
++        if kw != "requires":
++            continue
++        norm = norm_viper(text)
++        sm = LEMMA_SEQ_RANGE_RE.match(norm)
++        if sm is not None and ftype.get(sm.group("p")) == "Seq[Int]":
++            if sm.group("p") in seq_rows:
++                problems.append(f"the callee `{lm.decl.name}` states `requires sq_in({sm.group('p')}, ...)` twice")
++            seq_rows[sm.group("p")] = _substitute_actuals(text.strip(), fmap)
++            continue
++        rm = LEMMA_IMPLIED_RANGE_RE.match(norm)
++        if rm is not None and ftype.get(rm.group("p")) == "Int" and (int(rm.group("lo")), int(rm.group("hi"))) in VIEW_STANDARD_RANGES:
++            continue
++        am = LEMMA_IMPLIED_AMOUNT_RE.match(norm)
++        if am is not None and ftype.get(am.group("p")) == "Perm":
++            continue
++        if any(ftype.get(p) == "Ref" and (norm == norm_viper(_view_wf(p)) or (norm.startswith(norm_viper(_view_wf(p)) + "&&") and "len(member(" in norm)) for p in ftype):
++            continue  # a pointer's well-formedness, with a structure pointer's member lengths (record 0065 item 11: its row stands above the callee's, `struct_pointer_rows`)
++        if (HEAP_READ_RE.search(text) is not None or PRED_WORD_RE.search(text) is not None or LEMMA_ROW_OPAQUE_RE.search(text) is not None
++                or re.search(r"(?<![\w$'])(?:acc|perm)(?![\w$'])", text) is not None):
++            opaque = True
++            continue
++        value_rows.append(_substitute_actuals(text.strip(), fmap))
++    if opaque:
++        # an atom-bearing callee: its `requires` hold the atoms' own pure lines (`p != null`, `0 <= n`, `off + n <= len`) as clauses of their own, rows of the ordinary protocol's atoms that a call states in a form
++        # of its own; the clauses a user's expression lowers to (`((...) ? 1 : 0) != 0`) are the value rows, the others are not compared
++        value_rows = [r for r in value_rows if "? 1 : 0)" in r]
++    rows: list[str] = []
++    for name, t in lm.formals:
++        if t == "Seq[Int]":
++            if name not in seq_rows:
++                problems.append(f"the callee `{lm.decl.name}` has no `requires sq_in({name}, lo, hi)` for its sequence formal `{name}`, whose row a call states")
++            else:
++                rows.append(seq_rows[name])
++    rows += value_rows
++    return [(r, _squash(r)) for r in rows], opaque, problems
++
++
++def lemma_row_problems(src: Source, n: int, callee: str, lm: LemmaMethod, args: list[str]) -> list[tuple[int, str]]:
++    """The rows right above the call of the lemma `callee` on line `n`, against the callee's `requires` (record 0074 items 16 and 19; the same reading as `ghost_pf_rows_problems`'s for a `pure` function's
++    application): the lowering writes the callee's rows (`lemma_callee_rows`) as `assert` lines in the run right above the call.  When the callee holds only those rows the last lines of the run are exactly
++    them, in that order (a row that differs, one over another local, `assert true`, a row of a clause the callee does not have, a deleted row and two swapped are refused: at the call, and at each line of the run
++    that stands where a callee row must); a callee with an atom-bearing clause has the ordinary protocol's other rows in the run too, so the callee's rows must stand in it in that order (a subsequence).
++    Returns the (line, problem) pairs."""
++    rows, opaque, why = lemma_callee_rows(src, lm, args)
++    out: list[tuple[int, str]] = [(n, w) for w in why]
++    run: list[tuple[int, str, str]] = []
++    k = n - 1
++    while k >= 1 and GHOST_ASSERT_RE.match(src.code[k - 1]) is not None:
++        text = src.code[k - 1].strip()[len("assert"):]
++        run.append((k, text.strip(), _squash(text)))
++        k -= 1
++    run.reverse()
++    where = f"the rows above the call of lemma `{callee}` (record 0074 items 16 and 19)"
++    m = len(rows)
++    if not opaque:
++        bad = [i for i in range(1, m + 1) if len(run) < i or run[-i][2] != rows[-i][1]]
++        if bad:
++            want = "; ".join(f"`assert {_clip_text(r)}`" for r, _s in rows)
++            out.append((n, f"{where}: the callee's `requires` at the call's arguments stand as the last rows of the run of `assert` lines right above the call, exactly these, in the callee's order: {want}"))
++            for i in bad:
++                if len(run) >= i:
++                    out.append((run[-i][0], f"{where}: this row stands where the callee's `requires` row `assert {_clip_text(rows[-i][0])}` must stand (the last rows of the run, in the callee's order)"))
++        return out
++    pos = 0
++    for r, s in rows:
++        hit = next((j for j in range(pos, len(run)) if run[j][2] == s), None)
++        if hit is None:
++            out.append((n, f"{where}: the callee's `requires` row `assert {_clip_text(r)}` stands in the run of `assert` lines right above the call, after the callee's rows before it"))
++        else:
++            pos = hit + 1
++    return out
++
++
+ def lemma_call_problems(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code: str, callee: str, lemmas: dict[str, LemmaMethod], names: set[str], vseqs: set[str],
+                         pfs: dict[str, PfInfo], add: Callable[[int, str], None]) -> tuple[bool, bool]:
+     """G5: the call `callee(args)` of a lemma's method on line `n` of the method `d` (record 0074 items 16 to 19).  Returns (whether the line is owned for the getter rules, whether its `pure` applications
+@@ -17748,6 +17873,9 @@ def lemma_call_problems(src: Source, funcs: dict[str, Decl], d: Decl, n: int, co
+             if bad is not None:
+                 add(n, f"{where}: the argument for `{fname}`: {bad}")
+                 ok = False
++    for ln, why in lemma_row_problems(src, n, callee, lm, _split_args(LEMMA_CALL_RE.match(code).group("args")) if LEMMA_CALL_RE.match(code) is not None else args):
++        add(ln, why)
++        ok = False
+     pf_owned = False
+     if PF_ANY_RE.search(code) is not None and ok:
+         rows = ghost_pf_rows_problems(src, n, LEMMA_CALL_RE.match(code).group("args"), pfs, funcs)
+diff --git a/scripts/test_lint_viper.py b/scripts/test_lint_viper.py
+index 4fc95b5e..50dede7a 100644
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -30016,8 +30016,11 @@ class LemmaTests(unittest.TestCase):
+     # L2: the implied range
+     def test_a_lemmas_requires_sq_in_is_the_range_of_one_of_its_sequence_formals(self):
+         ok = "  requires sq_in(p_a__0, (-2147483648), 2147483647)"
+-        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-128), 127)"), ("set", 70, "  requires sq_in(p_a__0, (-128), 127)")])
+-        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, 0, 4294967295)"), ("set", 70, "  requires sq_in(p_a__0, 0, 4294967295)")])
++        # (the call's row, 62, states the same range at the argument: the rule G6's)
++        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-128), 127)"), ("set", 70, "  requires sq_in(p_a__0, (-128), 127)"),
++                                     ("set", 62, "  assert sq_in(sq_cat(sq_one(1), sq_one(2)), (-128), 127)")])
++        self.clean("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, 0, 4294967295)"), ("set", 70, "  requires sq_in(p_a__0, 0, 4294967295)"),
++                                     ("set", 62, "  assert sq_in(sq_cat(sq_one(1), sq_one(2)), 0, 4294967295)")])
+         self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_b__9, (-2147483648), 2147483647)")], "is no `Seq[Int]` formal of the lemma", 47)
+         self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, 0, 100)")], "is no standard C integer range", 47)
+         self.refused("lemma_seq_len", [("set", 47, "  requires sq_in(p_a__0, (-2147483648), (-2147483648))")], "is no standard C integer range", 47)
+@@ -30088,7 +30091,9 @@ class LemmaTests(unittest.TestCase):
+                           ("an `old`", "  f_lem__0(old(sq_empty()))"), ("a name that is no local", "  f_lem__0(v_zz__9)"), ("a quantifier", "  f_lem__0((forall x: Int :: x == x) ? sq_empty() : sq_one(1))")):
+             with self.subTest(what):
+                 self.refused("lemma_seq_len", [("set", 64, new)], frag, 64)
+-        self.clean("lemma_seq_len", [("set", 64, "  f_lem__0(sq_drop(sq_cat(sq_one(1), sq_one(2)), 0))")])
++        # (with the rows above it, 62 and 63, at the same argument: the rule G6's)
++        arg = "sq_drop(sq_cat(sq_one(1), sq_one(2)), 0)"
++        self.clean("lemma_seq_len", [("set", 62, f"  assert sq_in({arg}, (-2147483648), 2147483647)"), ("set", 63, f"  assert sq_len({arg}) == 2"), ("set", 64, f"  f_lem__0({arg})")])
+ 
+     def test_a_lemma_calls_pointer_argument_is_null_or_a_local(self):
+         frag = "the argument for the pointer `p_p__0` is `null`, a local"
+@@ -30110,7 +30115,8 @@ class LemmaTests(unittest.TestCase):
+             with self.subTest(what):
+                 self.refused(n, [("set", 159, f"  f_lem__5(v_n__0, {new})")], frag, 159)
+         # inside the prelude's applications, as a ghost assignment's value has it; `null` for the pointer; a trailing comment
+-        self.clean(n, [("set", 159, f"  f_lem__5(v_n__0, sq_cat({unit}, sq_empty()))")])
++        # (the argument's `sq_in` row, line 156, is the rule G6's: it states the range of the very argument)
++        self.clean(n, [("set", 156, f"  assert sq_in(sq_cat({unit}, sq_empty()), (-2147483648), 2147483647)"), ("set", 159, f"  f_lem__5(v_n__0, sq_cat({unit}, sq_empty()))")])
+         self.clean(n, [("set", 159, f"  f_lem__5(null, {unit})")])
+         self.clean(n, [("set", 159, f"  f_lem__5(v_n__0, {unit}) // a comment")])
+         self.refused(n, [("set", 159, f"  f_lem__5(p_n__0, {unit})")], "the argument for the pointer `p_n__0` is `null`, a local", 159)
+@@ -30257,7 +30263,7 @@ class LemmaTests(unittest.TestCase):
+         src_row = lambda name, k: (self.DATA / f"{name}.vpr").read_text().split("\n")[k - 1]
+         self.clean("ctest_cellarg_param", [])
+         self.clean("ctest_cellarg_malloc", [])
+-        self.clean("ctest_cellarg_param", [("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
++        self.clean("ctest_cellarg_param", [("set", 57, "  assert (((v_p__0.v_int + 1) >= 0) ? 1 : 0) != 0"), ("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
+         for name, rows, call, x in (("ctest_cellarg_param", (54, 55, 56), 58, "v_p__0"), ("ctest_cellarg_malloc", (59, 60, 61), 62, "v_q__0")):
+             for row, want in zip(rows, (f"assert {x} != null", f"assert perm({x}.v_int) > none", f"assert {x}.d_int")):
+                 with self.subTest((name, row)):
+@@ -30296,7 +30302,7 @@ class LemmaTests(unittest.TestCase):
+         self.assertTrue([p for p in probs if frag in p], [p[:240] for p in probs])
+         # the control: names that merely contain the letters stand (`v_p__0` is the fixture's own variable, and the clean call is unchanged)
+         self.clean("ctest_cellarg_param", [])
+-        self.clean("ctest_cellarg_param", [("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
++        self.clean("ctest_cellarg_param", [("set", 57, "  assert (((v_p__0.v_int + 1) >= 0) ? 1 : 0) != 0"), ("sub", 58, "f_lem__0(v_p__0.v_int)", "f_lem__0(v_p__0.v_int + 1)")])
+ 
+     def test_the_direct_cell_is_a_lemma_calls_argument_only(self):
+         # a ghost sequence local assigned from the cell with the three rows above: G2's values read the `loc(...)` cell only (the `.` stays refused there)
+@@ -30644,6 +30650,168 @@ class LemmaNodePredicateTests(unittest.TestCase):
+             lv.LEMMA_NODE_PRED_WORD_RE = saved
+ 
+ 
++class LemmaCallRowTests(unittest.TestCase):
++    """Record 0074 items 16 and 19 (M4.5f3 session 5, the lint-owner's task): the rows right above a lemma's call are the callee's `requires` at the call's arguments (`lemma_row_problems`; the rows of the
++    cell of an argument, a pointer's use and the ordinary protocol's other rows stand above them and are the older rules').  Fixtures: `testdata/part_l/` (see its README).  Lines: `ctest_cellarg_param`
++    52 `var v_p__0`, 54 to 56 the cell rows, 57 the callee's row `assert ((v_p__0.v_int >= 0) ? 1 : 0) != 0`, 58 the call; `lemma_calls_earlier` 47 and 48 the callee's `requires` (`sq_in`, `sq_len(p_x__0) == 2`),
++    64 and 65 the rows `assert sq_in(v_x__0, ...)` and `assert sq_len(v_x__0) == 2`, 66 the call; `ctest_locals_three_types` 155 the `sq_in` row, 156 the clause row of the atom-bearing callee, 157 the call;
++    `lemma_arg_reads_consumed_instance` 156 the `sq_in` row of a getter argument, 158 the callee's row, 159 the call."""
++
++    DATA = Path(__file__).resolve().parent / "testdata" / "part_l"
++    ROWS_DATA = Path(__file__).resolve().parent / "testdata" / "lemma_rows"
++    MAP = "t.vpr.map"
++    ROWS = "the rows above the call of lemma"
++    CT = "check_then_lemma"
++    SD = "seq_drop_argument"
++    CP = "ctest_cellarg_param"
++    CE = "lemma_calls_earlier"
++    LT = "ctest_locals_three_types"
++    RC = "lemma_arg_reads_consumed_instance"
++    ROW57 = "  assert ((v_p__0.v_int >= 0) ? 1 : 0) != 0"
++    SQ_IN = "  assert sq_in(v_x__0, (-2147483648), 2147483647)"
++    SQ_LEN = "  assert sq_len(v_x__0) == 2"
++    REQ_LE = ("ins", 48, ["  requires sq_len(p_x__0) <= 100"], [(1, "not.wellformed", "internal", "internal check: well-formedness of the contract of `first`")])
++    ROW_LE = [(1, "assert.failed", "precondition", "the precondition of `first` may not hold")]
++
++    def lint(self, name, ops):
++        data = self.ROWS_DATA if name in (self.CT, self.SD) else self.DATA
++        text, map_text = ProbeTwinTests.build(data / f"{name}.vpr", ops)
++        return lv.lint_vpr(text, map_text, "t.vpr", self.MAP)
++
++    def refused(self, name, ops, lines):
++        probs = self.lint(name, ops)
++        got = sorted({int(p.split(":")[1]) for p in probs if self.ROWS in p})
++        self.assertEqual(got, lines, (name, ops, [p[:200] for p in probs]))
++
++    def clean(self, name, ops):
++        probs = self.lint(name, ops)
++        self.assertEqual(probs, [], (name, ops, [p[:240] for p in probs]))
++
++    @staticmethod
++    def local_q():
++        """Another pointer local `v_q__1 := v_p__0`, declared after `v_p__0` (the lines below shift by two)."""
++        return [("ins", 51, ["  var v_q__1: Ref"], []), ("ins", 52, ["  v_q__1 := v_p__0"], [])]
++
++    def test_the_row_of_a_cell_argument_is_the_callees_requires_at_the_argument(self):
++        # the control: the encoder's own file; and its consistent swap to another pointer local (the encoder's shape for `lem(*q)`)
++        self.clean(self.CP, [])
++        swap = self.local_q() + [("sub", ln, "v_p__0", "v_q__1") for ln in (54, 55, 56, 57, 58)]
++        self.clean(self.CP, swap)
++        for what, ops, lines in (
++                ("another precondition (`>= 5`)", [("set", 57, "  assert ((v_p__0.v_int >= 5) ? 1 : 0) != 0")], [57, 58]),
++                ("the row over a cell of another local than the call's argument", self.local_q() + [("sub", 57, "v_p__0", "v_q__1")], [59, 60]),
++                ("the row over the pointer, not its cell", [("set", 57, "  assert ((v_p__0 >= 0) ? 1 : 0) != 0")], [57, 58]),
++                ("the row deleted", [("del", 57)], [56, 57]),
++                ("`assert true`", [("set", 57, "  assert true")], [57, 58]),
++                ("the row's negation", [("set", 57, "  assert !(((v_p__0.v_int >= 0) ? 1 : 0) != 0)")], [57, 58])):
++            with self.subTest(what):
++                self.refused(self.CP, ops, lines)
++
++    def test_a_row_the_callee_does_not_have_is_refused(self):
++        # a second row above the callee's own (cell rows stay above), and one between the cell rows and it
++        self.refused(self.CP, [("ins", 57, ["  assert v_p__0.v_int >= 0"], [(1, "assert.failed", "precondition", "m")])], [58, 59])
++        self.refused(self.CE, [("ins", 65, ["  assert true"], [])], [65, 66, 67])
++
++    def test_a_sequence_argument_has_its_sq_in_row_with_the_bounds_of_the_formal(self):
++        self.clean(self.CE, [])
++        for what, ops, lines in (
++                ("the `sq_in` row dropped", [("del", 64)], [65]),
++                ("the `sq_in` row over another bound", [("set", 64, "  assert sq_in(v_x__0, 0, 255)")], [64, 66]),
++                ("the `sq_in` row over another sequence", [("set", 64, "  assert sq_in(v_y__0, (-2147483648), 2147483647)")], [64, 66]),
++                ("the `sq_in` row after the clause row", [("set", 64, self.SQ_LEN), ("set", 65, self.SQ_IN)], [64, 65, 66]),
++                ("the clause row over another value", [("set", 65, "  assert sq_len(v_x__0) == 3")], [65, 66]),
++                ("the clause row dropped", [("del", 65)], [64, 65]),
++                ("both rows dropped", [("del", 64), ("del", 65)], [64]),
++                ("`assert true` for the clause row", [("set", 65, "  assert true")], [65, 66])):
++            with self.subTest(what):
++                self.refused(self.CE, ops, lines)
++
++    def test_a_callee_with_two_value_clauses_has_both_rows_in_its_order(self):
++        # the callee `first` states a third `requires sq_len(p_x__0) <= 100`: its rows are the `sq_in` row, `== 2`, `<= 100`, then the call (line 68)
++        add = [self.REQ_LE]
++        self.clean(self.CE, add + [("ins", 65, ["  assert sq_len(v_x__0) <= 100"], self.ROW_LE)])
++        # swapped: `<= 100` before `== 2`
++        self.refused(self.CE, add + [("ins", 64, ["  assert sq_len(v_x__0) <= 100"], self.ROW_LE)], [66, 67, 68])
++        # one dropped
++        self.refused(self.CE, add, [65, 66, 67])
++        # the added row is another clause than the callee's
++        self.refused(self.CE, add + [("ins", 65, ["  assert sq_len(v_x__0) <= 101"], self.ROW_LE)], [67, 68])
++
++    def test_a_callee_without_a_sequence_clause_for_its_formal_is_refused(self):
++        probs = self.lint(self.CE, [("del", 47)])
++        self.assertTrue([p for p in probs if "has no `requires sq_in(p_x__0, lo, hi)`" in p and p.startswith("t.vpr:65:")], [p[:200] for p in probs])
++
++    def test_a_callee_with_atoms_has_its_sq_in_row_in_the_run(self):
++        # the atom-bearing callee `locals_of_three_types` (a pointer, an amount, a clause with atoms): the atoms' rows are the ordinary protocol's; the `sq_in` row of its sequence formal stands in the run
++        self.clean(self.LT, [])
++        self.refused(self.LT, [("del", 155)], [156])
++        self.refused(self.LT, [("sub", 155, "2147483647", "255")], [157])
++        self.refused(self.LT, [("sub", 155, "v_one__2", "v_two__2")], [157])
++        # a getter argument of the instance-holding callee `lem`: the unit stands in the row
++        self.clean(self.RC, [])
++        self.refused(self.RC, [("del", 156)], [158])
++        self.refused(self.RC, [("sub", 156, "2147483647", "255")], [159])
++
++    def test_the_rows_of_an_arithmetic_argument_stand_above_the_callees_and_a_check_row_is_no_clause(self):
++        # `check_then_lemma` (the encoder's own Viper, README): in the lemma `dbl_is_twice`'s body the call `dbl_is_twice(n - 1)` (line 27) has the argument's overflow check (25) and the callee's clause at `(v_n__0 - 1)` (26);
++        # in `branchy` the call (47) follows `CERASTES_CHECK(k >= 0)` (45, a row that is no callee row) and has the callee's clause at `v_k__0` (46)
++        self.clean(self.CT, [])
++        for what, ops, lines in (
++                ("the clause row over another bound", [("sub", 26, "<= 1000", "<= 999")], [26, 27]),
++                ("the clause row over the argument unparenthesized", [("sub", 26, "(v_n__0 - 1)", "v_n__0 - 1")], [26, 27]),
++                ("the clause row over the check's local", [("sub", 26, "(v_n__0 - 1)", "v_n__0")], [26, 27]),
++                ("the clause row deleted (the overflow check stays)", [("del", 26)], [25, 26]),
++                ("the clause row of the second call over another bound", [("sub", 46, "1000", "100")], [46, 47]),
++                ("the clause row of the second call deleted (the check row stays)", [("del", 46)], [45, 46]),
++                ("`assert true` for the clause row of the second call", [("set", 46, "  assert true")], [46, 47])):
++            with self.subTest(what):
++                self.refused(self.CT, ops, lines)
++
++    def test_a_sequence_expression_argument_has_its_row_at_the_expression(self):
++        # `seq_drop_argument` (the encoder's own Viper): `f_anything__0(sq_drop(v_s__1, 1))`, line 68; 65 the check of the `sq_drop`, 66 its `sq_in` row, 67 the callee's `requires 1 == 1`
++        self.clean(self.SD, [])
++        for what, ops, lines in (
++                ("the `sq_in` row over another expression", [("sub", 66, "sq_drop(v_s__1, 1)", "sq_drop(v_s__1, 2)")], [66, 68]),
++                ("the `sq_in` row dropped", [("del", 66)], [65, 67]),
++                ("the clause row over another value", [("set", 67, "  assert 1 == 2")], [67, 68]),
++                ("the clause row dropped", [("del", 67)], [65, 66, 67])):
++            with self.subTest(what):
++                self.refused(self.SD, ops, lines)
++
++    def test_a_value_clause_of_an_atom_bearing_callee_is_a_row_after_the_sequence_row(self):
++        # the callee `locals_of_three_types` states a second user clause `sq_len(s) <= 5` (a clause with no atom: `? 1 : 0` of an expression): its row stands after the `sq_in` row, before the clause with atoms
++        add = ("ins", 79, ["  requires ((sq_len(p_s__2) <= 5) ? 1 : 0) != 0"], [(1, "not.wellformed", "internal", "internal check: well-formedness of the contract of `locals_of_three_types`")])
++        row = "  assert ((sq_len(v_one__2) <= 5) ? 1 : 0) != 0"
++        row_map = [(1, "assert.failed", "precondition", "the precondition of `locals_of_three_types` may not hold")]
++        self.clean(self.LT, [add, ("ins", 155, [row], row_map)])
++        self.refused(self.LT, [add], [158])
++        self.refused(self.LT, [add, ("ins", 154, [row], row_map)], [159])
++        self.refused(self.LT, [add, ("ins", 155, ["  assert ((sq_len(v_one__2) <= 6) ? 1 : 0) != 0"], row_map)], [159])
++
++    def test_a_clause_that_looks_like_the_heads_range_of_another_range_is_a_row(self):
++        # `requires (0 <= p_v__0) && (p_v__0 <= 5)` is no standard C range: a callee row (the encoder lowers a user's comparison with `? 1 : 0`, so it writes no such clause; the lint reads none as the head's)
++        add = ("ins", 31, ["  requires (0 <= p_v__0) && (p_v__0 <= 5)"], [(1, "not.wellformed", "internal", "internal check: well-formedness of the contract of `lem`")])
++        self.refused(self.CP, [add], [57, 58, 59])
++
++    def test_the_rows_of_every_lemma_call_of_the_fixtures_are_the_callees(self):
++        for p in sorted(self.DATA.glob("*.vpr")):
++            with self.subTest(p.name):
++                self.assertEqual([x for x in self.lint(p.name[:-len(".vpr")], []) if self.ROWS in x], [])
++
++    def test_the_callees_pure_clause_is_compared_with_the_nested_argument_text(self):
++        # a callee `requires` restated at an argument that is no atom: the operand is parenthesized (`(a + 1)`), a formal that is itself an argument of an application is bare
++        got = lv._substitute_actuals("((p_v__0 >= 0) ? 1 : 0) != 0", {"p_v__0": "v_p__0.v_int + 1"})
++        self.assertEqual(got, "(((v_p__0.v_int + 1) >= 0) ? 1 : 0) != 0")
++        self.assertEqual(lv._substitute_actuals("sq_in(p_s__0, (-2147483648), 2147483647)", {"p_s__0": "(G) ? a : sq_empty()"}), "sq_in((G) ? a : sq_empty(), (-2147483648), 2147483647)")
++        self.assertEqual(lv._substitute_actuals("sq_len(p_s__0) == 2", {"p_s__0": "sq_cat(a, b)"}), "sq_len(sq_cat(a, b)) == 2")
++        self.assertEqual(lv._substitute_actuals("(p_s__0 == p_s__0)", {"p_s__0": "a"}), "(a == a)")
++        self.assertEqual(lv._wrap_actual("v_p__0.v_int"), "v_p__0.v_int")
++        self.assertEqual(lv._wrap_actual("sq_cat(a, b)"), "sq_cat(a, b)")
++        self.assertEqual(lv._wrap_actual("(-1)"), "(-1)")
++        self.assertEqual(lv._wrap_actual("a + b"), "(a + b)")
++        self.assertEqual(lv._wrap_actual("(a) + (b)"), "((a) + (b))")
++
++
+ class InstanceMeasureRowTests(unittest.TestCase):
+     """Record 0074 item 20 (M4.5f3 Part M): the `decreases` line of a method's or a loop's instance measure `decreases PL(v)` has a second map entry, `predicateinstance.no.access` (category `termination`,
+     the position of the line's `termination.failed` entry, one text), and no other line has it.  The fixtures (scripts/testdata/part_m) are the VIR self-test's own output of the six Part M cases, copied

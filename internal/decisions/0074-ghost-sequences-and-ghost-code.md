@@ -632,7 +632,12 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     end, `assert forperm x: Ref [PL_<p>(x)] :: x == null` (rule L5; item 16 (f): the encoder refuses a lemma that holds
     a node instance); the row above a lemma call that states the callee's `requires` at its arguments is not compared
     with that `requires` (Audit MR note 7: a wrong or missing row is admitted; fail closed, since Silicon checks the
-    precondition at the call itself and the driver refuses its `internal` row; `internal/notes/s9.md`).
+    precondition at the call itself and the driver refuses its `internal` row; `internal/notes/s9.md`). Session 5 built a
+    comparison (rule G6) and set it aside, not committed, after Audit LC: it refused the encoder's output for verifying
+    programs in three shapes no test held (a range atom's temporaries, a range count with a condition, a user clause
+    shaped like a standard range in C++) and left four classes uncompared; its patch, tests and the audit's probes are in
+    `internal/pending/m4.5f3/s5/lint-g6/`, the redesign (identify the callee's rows by their map entry) in
+    `internal/notes/s9.md`.
 20. **The measure's instance at a recursive call** (question 570; `internal/notes/m4.5f.md`, "An unmapped Silicon
     error"). The `decreases` line of a method with an instance measure gains a second row for Silicon's permission
     failure on the measured instance (P91 (c): the id `predicateinstance.no.access`, the reason

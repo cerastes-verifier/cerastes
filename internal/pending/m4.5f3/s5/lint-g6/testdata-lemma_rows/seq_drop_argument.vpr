@@ -1,0 +1,86 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+function sq_empty(): Seq[Int]
+  decreases
+{
+  Seq[Int]()
+}
+function sq_one(x: Int): Seq[Int]
+  decreases
+{
+  Seq(x)
+}
+function sq_len(s: Seq[Int]): Int
+  decreases
+{
+  |s|
+}
+function sq_at(s: Seq[Int], i: Int): Int
+  decreases
+{
+  (((0 <= i) && (i < |s|)) ? s[i] : 0)
+}
+function sq_cat(s: Seq[Int], t: Seq[Int]): Seq[Int]
+  decreases
+{
+  (s ++ t)
+}
+function sq_take(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[..n]
+}
+function sq_drop(s: Seq[Int], n: Int): Seq[Int]
+  decreases
+{
+  s[n..]
+}
+function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
+  decreases
+{
+  forall x: Int :: { x in s } (x in s) ==> ((lo <= x) && (x <= hi))
+}
+
+// C/C++ lemma `anything`
+method f_anything__0(p_t__0: Seq[Int])
+  requires sq_in(p_t__0, (-2147483648), 2147483647)
+  requires 1 == 1
+  decreases
+{
+  var v_t__0: Seq[Int]
+  v_t__0 := p_t__0
+  goto l_end
+  label l_end
+}
+
+// C/C++ function `use_drop`
+method f_use_drop__1(p_k__0: Int)
+  requires ((-2147483648) <= p_k__0) && (p_k__0 <= 2147483647)
+  requires p_k__0 == 0
+  decreases
+{
+  var v_k__0: Int
+  var v_s__1: Seq[Int]
+  v_k__0 := p_k__0
+  v_s__1 := sq_empty()
+  assert !((1 < 0) || (sq_len(v_s__1) < 1))
+  assert sq_in(sq_drop(v_s__1, 1), (-2147483648), 2147483647)
+  assert 1 == 1
+  f_anything__0(sq_drop(v_s__1, 1))
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `anything`
+method f_anything__0__wf(p_t__0: Seq[Int])
+  requires sq_in(p_t__0, (-2147483648), 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `use_drop`
+method f_use_drop__1__wf(p_k__0: Int)
+  requires ((-2147483648) <= p_k__0) && (p_k__0 <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

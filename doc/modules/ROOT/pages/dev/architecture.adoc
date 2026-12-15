@@ -51,8 +51,9 @@ mechanism in EDG, which is why the cerastes series exists on the fork (decisions
 appear, are in {gh}/src/backend/annotation_checks.cpp[`src/backend/annotation_checks.cpp`].
 
 Programs write the annotations through the macros of {gh}/include/cerastes.h[`include/cerastes.h`], which expand to the
-attributes under the cerastes front end and to nothing under any other compiler, so the same file builds
-xref:ordinary-compilers.adoc[with ordinary compilers]. The user-facing meaning is in
+attributes under the cerastes front end and to nothing under any other compiler (`CERASTES_LEMMA` to a file-scope
+static assertion that declares nothing, its anchor: decision {gh}/internal/decisions/0074-ghost-sequences-and-ghost-code.md[0074]
+item 13), so the same file builds xref:ordinary-compilers.adoc[with ordinary compilers]. The user-facing meaning is in
 xref:annotations.adoc[Annotations].
 
 == The back end: from the IL to VIR

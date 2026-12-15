@@ -1,0 +1,10 @@
+45	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	11	1	internal check: well-formedness of the contract of `anything`
+46	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	12	25	internal check: well-formedness of the contract of `anything`
+57	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	16	6	internal check: well-formedness of the contract of `use_drop`
+58	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	17	5	internal check: well-formedness of the contract of `use_drop`
+65	assert.failed	out-of-bounds	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	20	3	in `cerastes_seq_drop(..., ...)`: the count may be negative or larger than the length of the sequence (all but the first n elements)
+66	assert.failed	precondition	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	20	3	the sequence passed to `anything` as `t` may hold a value outside the range of `int`	tests/annotations/negative/lemma_seq_argument_drop_past_end.c:11:this is the parameter of `anything`
+67	assert.failed	precondition	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	20	3	the precondition of `anything` may not hold	tests/annotations/negative/lemma_seq_argument_drop_past_end.c:12:this is the requirement of `anything`
+68	call.precondition	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	20	3	internal check: Silicon's own check of the precondition of `anything`
+74	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	11	1	internal check: well-formedness of the contract of `anything (well-formedness)`
+82	not.wellformed	internal	tests/annotations/negative/lemma_seq_argument_drop_past_end.c	16	6	internal check: well-formedness of the contract of `use_drop (well-formedness)`

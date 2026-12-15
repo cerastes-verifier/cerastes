@@ -1,0 +1,106 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// C/C++ function `dbl` (a `pure` function, record 0062)
+function pf_dbl__0(p_n__0: Int): Int // cerastes:result -2147483648 2147483647
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires 0 <= p_n__0
+  requires p_n__0 <= 1000
+  ensures (((((0 <= result) ? 1 : 0) != 0) && (((result <= (2 * p_n__0)) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  decreases p_n__0
+{
+  (((p_n__0 == 0) ? 1 : 0) != 0) ? 0 : (2 + ((((((-2147483648) <= (p_n__0 - 1)) && ((p_n__0 - 1) <= 2147483647)) && (0 <= (p_n__0 - 1))) && ((p_n__0 - 1) <= 1000)) ? 
+  pf_dbl__0(p_n__0 - 1) : 0))
+}
+
+// C/C++ lemma `dbl_is_twice`
+method f_dbl_is_twice__1(p_n__0: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires (((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  ensures ((((((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)) && (0 <= p_n__0)) && (p_n__0 <= 1000)) ? pf_dbl__0(p_n__0) : 0) == (2 * p_n__0)
+  decreases p_n__0
+{
+  var v_n__0: Int
+  v_n__0 := p_n__0
+  if (((v_n__0 != 0) ? 1 : 0) != 0) {
+    assert !(((v_n__0 - 1) < (-2147483648)) || (2147483647 < (v_n__0 - 1)))
+    assert (((((0 <= (v_n__0 - 1)) ? 1 : 0) != 0) && ((((v_n__0 - 1) <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    f_dbl_is_twice__1(v_n__0 - 1)
+  }
+  assert ((((((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)) && (0 <= p_n__0)) && (p_n__0 <= 1000)) ? pf_dbl__0(p_n__0) : 0) == (2 * p_n__0)
+  goto l_end
+  assert ((((((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)) && (0 <= p_n__0)) && (p_n__0 <= 1000)) ? pf_dbl__0(p_n__0) : 0) == (2 * p_n__0)
+  label l_end
+}
+
+// C/C++ function `branchy`
+method f_branchy__2(p_k__0: Int) returns (res: Int)
+  requires ((-2147483648) <= p_k__0) && (p_k__0 <= 2147483647)
+  requires (((((0 <= p_k__0) ? 1 : 0) != 0) && (((p_k__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures ((res == p_k__0) ? 1 : 0) != 0
+  decreases
+{
+  var v_k__0: Int
+  v_k__0 := p_k__0
+  assert ((v_k__0 >= 0) ? 1 : 0) != 0
+  assert (((((0 <= v_k__0) ? 1 : 0) != 0) && (((v_k__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0
+  f_dbl_is_twice__1(v_k__0)
+  assert ((-2147483648) <= v_k__0) && (v_k__0 <= 2147483647)
+  assert 0 <= v_k__0
+  assert v_k__0 <= 1000
+  assert !(((2 * v_k__0) < (-2147483648)) || (2147483647 < (2 * v_k__0)))
+  assert ((pf_dbl__0(v_k__0) == (2 * v_k__0)) ? 1 : 0) != 0
+  res := v_k__0
+  assert ((res == p_k__0) ? 1 : 0) != 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_pf_dbl__0 {
+  function hva_pf_dbl__0__pf_dbl__0_pre(x0: Int): Int
+}
+
+// well-formedness of the contract of C/C++ function `dbl`
+method pf_dbl__0__wf(p_n__0: Int, res: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  requires ((-2147483648) <= hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1)) && (hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1) <= 2147483647)
+  requires (((((-2147483648) <= (p_n__0 - 1)) && ((p_n__0 - 1) <= 2147483647)) && (0 <= (p_n__0 - 1))) && ((p_n__0 - 1) <= 1000)) ==> ((((((0 <= hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1)) ? 1 : 0) != 0) && (((hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1) <= (2 * (p_n__0 - 1))) ? 1 : 0) != 0)) ? 1 : 0) != 0)
+  decreases
+{
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (!(((p_n__0 == 0) ? 1 : 0) != 0))) ==> (!(((p_n__0 - 1) < (-2147483648)) || (2147483647 < (p_n__0 - 1))))
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (!(((p_n__0 == 0) ? 1 : 0) != 0))) ==> (((-2147483648) <= (p_n__0 - 1)) && ((p_n__0 - 1) <= 2147483647))
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (!(((p_n__0 == 0) ? 1 : 0) != 0))) ==> (0 <= (p_n__0 - 1))
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (!(((p_n__0 == 0) ? 1 : 0) != 0))) ==> ((p_n__0 - 1) <= 1000)
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (!(((p_n__0 == 0) ? 1 : 0) != 0))) ==> (!(((2 + hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1)) < (-2147483648)) || (2147483647 < (2 + hva_pf_dbl__0__pf_dbl__0_pre(p_n__0 - 1)))))
+  assert (((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) && (((0 <= res) ? 1 : 0) != 0)) ==> (!(((2 * p_n__0) < (-2147483648)) || (2147483647 < (2 * p_n__0))))
+}
+
+// cerastes:domain-ok 0061
+domain Hvq_f_dbl_is_twice__1 {
+  function hva_f_dbl_is_twice__1__pf_dbl__0_post(x0: Int): Int
+}
+
+// well-formedness of the contract of C/C++ function `dbl_is_twice`
+method f_dbl_is_twice__1__wf(p_n__0: Int)
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires ((-2147483648) <= hva_f_dbl_is_twice__1__pf_dbl__0_post(p_n__0)) && (hva_f_dbl_is_twice__1__pf_dbl__0_post(p_n__0) <= 2147483647)
+  requires (((((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)) && (0 <= p_n__0)) && (p_n__0 <= 1000)) ==> ((((((0 <= hva_f_dbl_is_twice__1__pf_dbl__0_post(p_n__0)) ? 1 : 0) != 0) && (((hva_f_dbl_is_twice__1__pf_dbl__0_post(p_n__0) <= (2 * p_n__0)) ? 1 : 0) != 0)) ? 1 : 0) != 0)
+  decreases
+{
+  assert ((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647))
+  assert ((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (0 <= p_n__0)
+  assert ((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (p_n__0 <= 1000)
+  assert ((((((0 <= p_n__0) ? 1 : 0) != 0) && (((p_n__0 <= 1000) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((2 * p_n__0) < (-2147483648)) || (2147483647 < (2 * p_n__0))))
+}
+
+// well-formedness of the contract of C/C++ function `branchy`
+method f_branchy__2__wf(p_k__0: Int, res: Int)
+  requires ((-2147483648) <= p_k__0) && (p_k__0 <= 2147483647)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
