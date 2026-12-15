@@ -2281,6 +2281,17 @@ A program that writes no `cerastes_seq` reaches none of it: every branch below s
   Each operand is typed by the reader: a sequence operand by its IL type (`seq_operand`), an index, a count or an element by the IL type being an integer that is no enumeration
   (`seq_integer_operand`; a pointer, a floating-point value, a sequence: `sequence`), and the element of `_of` is converted to `T` by an implicit `Convert` (its `conversion` row).
   `_of(T, e_1..e_n)` is `SeqCat` over `SeqOne`s, `!=` is `Not` over `SeqEq`, `c ? s : t` is `Cond`.
+  *Where a row is reported in a lemma* (`seq_row_loc`, `conversion_loc`, `written_in_extent`; M4.5f3 session 6, the owner's question 1): the whole lemma is the argument of `CERASTES_LEMMA(...)`, so the nodes the sequence
+  macros make inside it stand at that invocation's first line, col 1 (the position of the outermost macro; the header is a system file, so `diag_position` ignores its original position). The rows a node made
+  by a sequence macro carries are the `out-of-bounds` rows of `_at`, `_take`, `_drop`, the `conversion` row of a `cerastes_seq_len` that is not in an exact position (item 6) and the `conversion` of the front end's
+  implicit conversion around such a value (`seq_macro_value`: the indirection of `cerastes_seq_at_`'s result or the call of `cerastes_seq_len_`, under casts); `_of`'s element conversion is at its operand's own position and was
+  never wrong. In a lemma's contract and body (`cx_.fn->lemma`) such a row is given, by the first that exists: (1) the node's own position when it is a token the user wrote inside the lemma; (2) the position of
+  the first operand token the user wrote inside the lemma (`written_anchor`, depth first); (3) in a contract, the position of the clause's expression (`Ctx::clause_at`) when that was written inside the lemma; (4) the
+  node's own position, the lemma's first line. "Written inside the lemma": the original position is in no system file and lies in the lemma's extent (`lemma_extent`: the same file, from the `ghost` attribute's
+  position, which is the `CERASTES_LEMMA(` invocation, to the closing brace's written position), so a token of a user macro's body or of another file is never an anchor. Elsewhere (an ordinary function's contract, body and
+  ghost statement, a getter's value) the outermost macro is the clause's or the statement's own and nothing changes. Rows that stay at the lemma's first line (listed, M8): an operation whose operands are all macro-made
+  (`cerastes_seq_at(cerastes_seq_empty(int), 0)` in a body, or as a whole clause; a `decreases` measure over such operands; a literal count or index has no written position, the front end gives it the macro parameter's) and
+  one whose operands come only from a user macro's body (`#define AT_S0 cerastes_seq_at(s, 0)`).
 - *Where it stands* (`seq_may_stand`): an annotation (`contract`, `loop_clause`, `annotation`) and a `pure` body; ordinary code and the function of a quantifier are
   `sequence` (a value clause and a getter: Part B, below). A sequence as a condition (`clause_bool`) and every conversion of a sequence is `sequence`.
 - *The length* (item 6): `seq_length` builds `SeqLen` with the call's type; `mark_exact_length` sets `len_exact` on a `SeqLen` that is a direct operand of a comparison (`comparison`) or the

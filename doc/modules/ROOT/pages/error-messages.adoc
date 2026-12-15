@@ -1031,9 +1031,11 @@ operation that needs an index or a count, wherever the operation is written: "in
 `+cerastes_seq_at(..., ...)+`: the index may be outside the sequence (0 to its length minus one)" (an
 operand that is a call is spelled out: `+cerastes_seq_at(tbl(), ...)+`), and for
 `cerastes_seq_take` and `cerastes_seq_drop` "the count may be negative or larger than the length of the
-sequence (the first n elements)" and "(all but the first n elements)". An operation in a lemma's
-contract is reported at the line where the lemma begins (`CERASTES_LEMMA(`), not at its clause, until a
-later version.
+sequence (the first n elements)" and "(all but the first n elements)". Inside a lemma
+(xref:annotations.adoc#lemmas[Lemmas]) an operation is reported where its first operand is written in the
+lemma; an operation none of whose operands is written there (each made by a macro, such as
+`cerastes_seq_at(cerastes_seq_empty(int), 0)`, or taken from a macro of your own) is reported at its clause
+of the lemma's contract, or else at the line where the lemma begins (`CERASTES_LEMMA(`).
 
 An access outside an array is undefined behaviour in C and pass:[C++]: it may
 read another object, or crash. An index that is a constant is checked by the

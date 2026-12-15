@@ -239,7 +239,9 @@ private:
         // ... and those not yet reached: read (its array type and its bound, as a constant of the function) at its first use, where the variables its bound
         // names are declared (note_typedef_uses)
         std::set<a_type_ptr> pending_block_typedefs;
-        a_source_position stmt_pos {};      // the statement being encoded, for nodes without a position
+        a_source_position stmt_pos {}; // the statement being encoded, for nodes without a position
+        // the expression's position of the contract clause being encoded (the clause's `arg->position` when its routine is a lemma, else the attribute's); read only by seq_row_loc, in a lemma
+        a_source_position clause_at {};
         a_variable_ptr declaring {nullptr}; // the variable whose initializer is being encoded
         int const_depth {0};                // inside the original expression of a folded constant
         // Decision 0064 item 13 (Part E): the whole argument of a call for a pointer-to-row parameter (`g(m)`, `g(u.m)`, `g(gm)`, `g(c[i])`): the node, and in C the address constant the front
@@ -8909,6 +8911,7 @@ private:
                 }
             }
             cx_.stmt_pos = a->position;
+            cx_.clause_at = a_source_position {};
             cx_.old_depth = 0;
             if (k == Annot::decreases)
             {
@@ -8953,6 +8956,7 @@ private:
             // of the outermost macro; the clause's own line is its expression's (as an ordinary function's attribute stands at its own macro).
             const a_source_position clause_at {routine_is_spec_only(r) && arg->position.seq != 0U ? arg->position
                                                                                                   : a->position};
+            cx_.clause_at = clause_at;
             truth_context(arg); // decision 0023 item 5: `requires(x | 4)`, a clause of `ensures`
             mark_forall_positions(arg, 0);
             // Record 0069 item 4: an instance is a top-level `&&` conjunct of the clause (the nodes that are, and the clause list they stand in)
@@ -22085,7 +22089,7 @@ private:
                    "a conversion whose operand has another type than the IL says");
             return nullptr;
         }
-        const SrcLoc l {loc_of(e->position)};
+        const SrcLoc l {conversion_loc(e, ops[0U])};
         if (to.t.is_bool())
         {
             return from.t.is_bool() ? x : b_.to_bool(x, l);
@@ -24972,7 +24976,7 @@ private:
         {
             return nullptr;
         }
-        return b_.seq_len(a, size.t, "cerastes_seq_len(" + seq_text(a) + ")", loc_of(e->position));
+        return b_.seq_len(a, size.t, "cerastes_seq_len(" + seq_text(a) + ")", seq_row_loc(e, {s}));
     }
 
     // `(cerastes_seq(T))cerastes_seq_new_(0)` (empty), `...new_(1, e_1, ..., e_n)` (of), `(__typeof__(a))cerastes_seq_op_(k, ...)` (concat 0, take 1, drop 2).
@@ -25067,7 +25071,157 @@ private:
         // Record 0074 item 6: a length that is the count of `_take` or `_drop` is exact (only those rows and the total prelude read it).
         mark_exact_length(n);
         const std::string text {std::string(name) + "(" + seq_text(a) + ", " + seq_text(n) + ")"};
-        return code == 1 ? b_.seq_take(a, n, text, l) : b_.seq_drop(a, n, text, l);
+        const SrcLoc rl {seq_row_loc(e, {cops[2U], cops[3U]})};
+        return code == 1 ? b_.seq_take(a, n, text, rl) : b_.seq_drop(a, n, text, rl);
+    }
+
+    // Record 0074 item 16, the position of a row that a node made by a sequence macro carries (the `out-of-bounds` rows of `cerastes_seq_at`, `_take`, `_drop`, the `conversion` row
+    // of `cerastes_seq_len` and the conversions around these values), inside a lemma: its contract and its body.  The whole lemma is the argument of the outer macro
+    // `CERASTES_LEMMA(...)`, so the nodes the sequence macros make inside it (the tokens of their replacement text, which lie in <cerastes.h>) take the position of that outer
+    // invocation, its first line; the user's own tokens (the operands) keep theirs.  In a lemma such a node's row is reported, by the first of these that exists:
+    //   (1) the node's own position when it is a token the user wrote inside the lemma (written_in_extent);
+    //   (2) the position of the first operand token, depth first, that the user wrote inside the lemma;
+    //   (3) in a contract, the position of the clause's expression (Ctx::clause_at) when that was written inside the lemma;
+    //   (4) the node's own position, which for a node of a sequence macro is the lemma's first line (the `CERASTES_LEMMA(` invocation).
+    // A position is "written inside the lemma" when its original position is in no system file (a token written in the program or in a program header, as diag_position counts it)
+    // and it lies in the lemma's extent: the same file and between the lemma's first position (the `ghost` attribute's, the invocation of `CERASTES_LEMMA`) and the position of its
+    // closing brace (`final_position`, as written).  A token of a user macro's body (`#define AT_S0 cerastes_seq_at(s, 0)`, or a macro of another file) is outside it, so it is never
+    // an anchor.  Everything outside a lemma (an ordinary function's contract and body, a ghost statement: there the outermost macro is the statement's own) keeps its own position.
+    static bool written_position(const a_source_position& p)
+    {
+        return p.seq != 0U && p.orig_seq != 0U && !seq_is_in_system_file(p.orig_seq);
+    }
+
+    // The extent of the lemma `r` as diag_position resolves it; `ok` is false when either end is unknown (then no anchor is accepted).
+    struct LemmaExtent
+    {
+        bool ok {false};
+        DiagPos first;
+        DiagPos last;
+    };
+    mutable std::map<a_routine_ptr, LemmaExtent> lemma_extents_;
+
+    const LemmaExtent& lemma_extent(a_routine_ptr r) const
+    {
+        const auto it {lemma_extents_.find(r)};
+        if (it != lemma_extents_.end())
+        {
+            return it->second;
+        }
+        LemmaExtent x;
+        if (r != nullptr)
+        {
+            a_scope_ptr sp {body_scope(r)};
+            for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+            {
+                if (is_spec_only_attribute(a))
+                {
+                    x.first = diag_position(a->position);
+                    break;
+                }
+            }
+            if (sp != nullptr && sp->assoc_block != nullptr && sp->assoc_block->kind == stmk_block &&
+                sp->assoc_block->variant.block.extra_info != nullptr)
+            {
+                x.last = diag_position(sp->assoc_block->variant.block.extra_info->final_position);
+            }
+            x.ok = x.first.known && x.last.known && x.first.file == x.last.file &&
+                   std::make_pair(x.first.seq, x.first.col) <= std::make_pair(x.last.seq, x.last.col);
+        }
+        return lemma_extents_.emplace(r, x).first->second;
+    }
+
+    bool written_in_extent(const a_source_position& p) const
+    {
+        if (!written_position(p))
+        {
+            return false;
+        }
+        const LemmaExtent& x {lemma_extent(cx_.routine)};
+        const DiagPos d {diag_position(p)};
+        return x.ok && d.known && d.file == x.first.file &&
+               std::make_pair(x.first.seq, x.first.col) <= std::make_pair(d.seq, d.col) &&
+               std::make_pair(d.seq, d.col) <= std::make_pair(x.last.seq, x.last.col);
+    }
+
+    const a_source_position* written_anchor(an_expr_node_ptr n, int depth) const
+    {
+        if (n == nullptr || depth > 16)
+        {
+            return nullptr;
+        }
+        if (written_in_extent(n->position))
+        {
+            return &n->position;
+        }
+        if (n->kind != enk_operation)
+        {
+            return nullptr;
+        }
+        for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
+        {
+            if (const a_source_position* a {written_anchor(o, depth + 1)})
+            {
+                return a;
+            }
+        }
+        return nullptr;
+    }
+
+    SrcLoc seq_row_loc(an_expr_node_ptr e, std::initializer_list<an_expr_node_ptr> operands) const
+    {
+        if (cx_.fn != nullptr && cx_.fn->lemma && !written_in_extent(e->position))
+        {
+            for (an_expr_node_ptr o : operands)
+            {
+                if (const a_source_position* a {written_anchor(o, 0)})
+                {
+                    return loc_of(*a);
+                }
+            }
+            // no operand token of the user's own in the lemma (`cerastes_seq_at(cerastes_seq_empty(int), 0)`: the front end gives a literal count or index the position of the
+            // macro parameter in <cerastes.h>): the position of the clause's expression, where the clause's other rows are
+            if (written_in_extent(cx_.clause_at))
+            {
+                return loc_of(cx_.clause_at);
+            }
+        }
+        return loc_of(e->position);
+    }
+
+    // Whether `n`, under implicit conversions, is a node a sequence macro made as a value: the indirection of `cerastes_seq_at`'s result or the call of `cerastes_seq_len_`.
+    static bool seq_macro_value(an_expr_node_ptr n)
+    {
+        for (int depth {0}; n != nullptr && depth < 8; ++depth)
+        {
+            if (n->kind != enk_operation)
+            {
+                return false;
+            }
+            if (n->variant.operation.kind == eok_cast)
+            {
+                if (n->variant.operation.operands == nullptr || n->variant.operation.operands->next != nullptr)
+                {
+                    return false;
+                }
+                n = n->variant.operation.operands;
+                continue;
+            }
+            if (n->variant.operation.kind == eok_indirect)
+            {
+                return seq_at_call(operands_of(n)) != nullptr;
+            }
+            return seq_call_kind(n) == SeqRoutine::len_;
+        }
+        return false;
+    }
+
+    // The position of a conversion's row (`conversion`: the value may not fit): the conversion the front end puts around a sequence macro's value (`cerastes_seq_len(s) - 1`'s operand
+    // `size_t`, the element of `cerastes_seq_at` in an arithmetic with a longer type) stands at the position of its operand, the macro's replacement text; in a lemma it is given the position
+    // of seq_row_loc (the same rule), anywhere else it stands where it is.
+    SrcLoc conversion_loc(an_expr_node_ptr e, an_expr_node_ptr operand) const
+    {
+        return seq_macro_value(operand) ? seq_row_loc(e, {operand}) : loc_of(e->position);
     }
 
     // `*(__typeof__((s)(0)) const *)cerastes_seq_at_((cerastes_seq_any_)(s), i)`: the element `i` of `s`, a value of the element type and never a place (item 2).
@@ -25096,7 +25250,8 @@ private:
         }
         // Record 0074 item 6: a length that is the index of `_at` is exact.
         mark_exact_length(i);
-        return b_.seq_at(a, i, "cerastes_seq_at(" + seq_text(a) + ", " + seq_text(i) + ")", loc_of(e->position));
+        return b_.seq_at(a, i, "cerastes_seq_at(" + seq_text(a) + ", " + seq_text(i) + ")",
+                         seq_row_loc(e, {s, cops[2U]}));
     }
 
     // `s == t`, `s != t`: two sequences of one type.

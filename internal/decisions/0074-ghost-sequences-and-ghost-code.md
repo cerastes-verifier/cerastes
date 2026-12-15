@@ -264,6 +264,49 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     the header's own member (a specialization, a member with a body, a user's own `seq`: refused, `sequence`).
     The reader reads exactly the IL shapes P92's table lists into the same VIR as the C spelling. Items 1 to 11
     and 15 to 17 hold with `cerastes::seq<T>` for `cerastes_seq(T)`.
+    **Revised by P92 and P92b (session 6, before code; "Facts and the branches taken").** (a) **Copies.** The class
+    also declares, and never defines, its copy constructor and copy assignment (`seq(const seq&) noexcept`, `seq&
+    operator=(const seq&) noexcept`: the one place a reference stands in its interface, as C++ requires); no move
+    member and no destructor is declared (the fork refuses a spec-only variable whose class has a non-trivial
+    destructor). With the class empty and its copies implicit (P92's header), EDG folds a copy into an aggregate
+    constant whose only link to its source is a field EDG documents as for its own use (`constant.expr`); with the
+    copy members declared, every copy is a constructor call naming the header's copy constructor and every assignment
+    a call of the header's `operator=` (P92b: 0 folded constants over 174 function bodies, against 76), so the reader
+    never reads that field: **a folded constant of the class type is refused**, as is a move constructor, a reference
+    to the class anywhere but as the copy members' argument, and a user's `operator=`. (b) **The parameters of
+    `operator[]`, `first`, `last` and `subseq`** are member templates over the integer types, so that the index or
+    count reaches the call as written, as it reaches the C operations through `...` (a `size_t` parameter would put a
+    conversion the C spelling has not under every argument). (c) **The element constructor** takes one or more values
+    of the integer types (`bool` and the character types included) and nothing else (no sequence of either spelling,
+    no pointer, no null constant: a constraint over a trait of the header's own, `cerastes::detail_`, since the
+    header includes no standard header); the reader converts each element to `T` with item 2's `conversion` row.
+    **The conversion in** takes exactly `cerastes_seq(T)` (a constrained template, so that no null constant
+    converts: `f(NULL)`, `f(nullptr)`, `f(0)`, `s == nullptr`, `s = 0` and 11 more forms are compile errors in g++,
+    clang++ and EDG alike). `f({})` is the empty sequence. **No constraint on `T` at class level:** `cerastes::seq<bool>`,
+    `cerastes::seq<int*>` and an enumeration compile, and the reader refuses them (`sequence`), as it refuses
+    `cerastes_seq(T)` of those; a qualified element (`cerastes::seq<const int>`) is refused too (`sequence`; no
+    consumer), unlike `cerastes_seq(const int)`, which item 1 reads as `cerastes_seq(int)`. (d) **`back()` and `last(n)`** are read as their C compositions,
+    `_at(s, _len(s) - 1)` and `_drop(s, _len(s) - n)`: the length under a subtraction carries item 6's `conversion`
+    row, and the unsigned subtraction its `overflow` row, which is the row `1 <= size()` (resp. `n <= size()`) of the
+    first draft, under the category `overflow`; `_at`'s and `_drop`'s own rows then hold. A user discharges them as in
+    C, with a stated bound on the length (P92b: with `1 <= len` and `len < 1000000` stated, verified; without the upper
+    bound, the `conversion` row fails). `subseq(i, j)` is `_take(_drop(s, i), j - i)`, its rows those of `_drop`,
+    `_take` and the subtraction `j - i` of `i`'s and `j`'s types. **`subseq(i)`** (one argument; added by the owner in session 6, after the
+    tests showed that item 12's members had no tail without a subtraction of the length: `last(s.size() - 1)` and
+    `subseq(1, s.size())` need a stated bound on the length that `cerastes_seq_drop(s, 1)` does not) is `_drop(s, i)`,
+    from index `i` to the end, with `_drop`'s row `0 <= i <= size()` (as `std::span::subspan(offset)`; `subseq(i, j)`
+    is from `i` to `j`). (e) **The reader's shapes** (P92's table, P92b's
+    for copies; `internal/il-inventory.md`, chapter M4.5f3): the class is an implicit instantiation (`is_specialized`
+    false) whose template is the header's `seq` in namespace `cerastes`; a member or operator use is an
+    `eok_dot_member_call` of a routine that is an uninstantiated-body (`defined` false), unspecialized instance of
+    the header's member; `!=` is `eok_not` over a compiler-generated `operator==` call, and a mixed `c == s` a
+    reversed one (`eval_right_to_left`), read with its operands in source order; a construction, a conversion in and
+    a copy are `dik_constructor` of the header's constructors (in a temporary's `enk_temp_init` where a by-value
+    argument or operand needs one), a call result `dik_class_result_via_ctor`; `cerastes_old_value(g(p))` is the C
+    shape over a class-typed getter; `cerastes::old(...)` of the class binds a reference to a temporary and is refused
+    (`cerastes_old_value` is the spelling in both languages). An ordinary local, a data member, a global, a pointer or
+    reference, `sizeof`, `decltype` of the class in code, and a class derived from it are refused by place, as the C
+    spelling's are, with the tag `sequence` (the reader refused a local and a data member of the class before Part X too, as a structure of a system file, `unsupported_type`, `unsupported_declaration`: P92's wrapper header, a verified file, had hidden those refusals; edg-backend-x report 1). Every message names the C operation the use means (one text per VIR node, as for the C spelling). The class's routines are specification routines: a member call in code is `spec_call_in_code`; `s.c_seq()` as the operand of `_concat`, `_take`, `_drop` or `_at` puts a member call into the macro's `typeof` copy, excused by item 2's positional rule.
 
 **Ghost code (questions 574, 577, 579)**
 
@@ -467,11 +510,30 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     `tests/memory/lemma_owning_field_member.c`); `auto` locals (e); `x ?: y` and a compound literal in an argument
     (annotation expressions). **Listed limits:** a lemma local read only in a `check` draws EDG's discretionary warning
     #550-D (`set but never used`); some refused forms print their `ghost` error two or three times at one line; R9 (a
-    bodiless lemma in the verified file) is reached by no program (EDG's #3617 and R2 come first: a second net). A
-    sequence operation's row (`_at`, `_drop`, `_take`) in a lemma's contract is reported at the lemma's first line (the
-    `CERASTES_LEMMA(` line: the nodes the sequence macros make inside the outer macro take its position), not at the
-    clause's line as in an ordinary function's contract; the rows of the clause's own tokens are at their lines (the
-    mutation lane, session 4; pinned by `tests/annotations/negative/lemma_ensures_at_end.c`; a fix moves that pin).
+    bodiless lemma in the verified file) is reached by no program (EDG's #3617 and R2 come first: a second net).
+    **Fixed in session 6** (the owner's answer to session 5's question 1 and its follow-up; once a listed limit, found by
+    session 4's mutation lane; Audit Q1 and its re-read): a sequence row inside a lemma (the `out-of-bounds` rows of
+    `_at`, `_take`, `_drop`, item 6's `conversion` row of a length, and the conversion of either value to another
+    type), in its contract (a `requires`, an `ensures`, a `decreases`) or its body (a `check`, a lemma local's
+    initializer, a lemma call's argument), was reported at the lemma's first line, because the nodes the sequence
+    macros make inside the outer macro `CERASTES_LEMMA(...)` take that invocation's position. The reader now gives such
+    a row, inside a lemma only, the first of these positions that is **written inside the lemma** (its original
+    position in no system file and within the lemma's extent, from the `CERASTES_LEMMA(` invocation to the body's
+    closing brace in the same file; an unknown extent accepts none): the node's own; the first operand token inside
+    the operation's own parentheses; in a contract, the clause's expression; else the node's own position (the
+    lemma's first line) (`encode.cpp`, `seq_row_loc`, `conversion_loc`). An `_of` element's `conversion` row was at
+    the element already. **Listed limit:** an operation none of whose operands is written inside the lemma (each made
+    by a macro, as `cerastes_seq_at(cerastes_seq_empty(int), 0)`, or taken from the body of a program's own macro or
+    from another file) is reported at its clause in a contract, else (in the body, a clause that is the operation
+    itself, a `decreases` over macro-made operands, a clause from a program's own macro) at the lemma's first line
+    (Audit Q1's `b1.c`, `c1.c`, `c2.c`); a lemma whose closing brace comes from a macro has no extent, so all its
+    rows are at its first line; the extent begins at the outermost macro invocation that holds the lemma, so a
+    `#define` written inside an outer macro's arguments before the lemma (undefined behaviour in C and C++, accepted
+    silently by the front end) can still give a row that line (Audit Q1's re-read, `e4.c`, `e7.c`); a program's own
+    cast macro keeps its row where it was before (`e6.c`). It changes where an error is reported, never a verdict, a row or a `.vpr`
+    text (the maps of 18 existing tests moved; the pin `tests/annotations/negative/lemma_ensures_at_end.c`
+    re-expected from line 11 to line 13 by the owner; the tests `lemma_seq_row_line_*.c` pin each place, the
+    fallbacks and the listed limit).
 17. **A getter application in a `check` and in ghost code** (lifts `m8.md`'s entry): it may stand in a `check`,
     a ghost initializer or assignment, a lemma's body and a lemma call's argument, over an instance held at that
     point, with the held row at the statement's line.
@@ -712,7 +774,8 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
 | S60 (c) item 10 on `reverse.c`'s shape | the user's `fold nodes(m)` with `m` null, the pair row `(n != m) \|\| (n == null)` and the counted row `perm(P_nodes(m)) >= ((n == m) ? 2 * write : write)` at the entry and the back edge, no fold inserted, an `ensures` naming `stack` and not `nodes`, the end leak rows: verifies (5.5 s, load 7 to 8); twins fail once each at their row: `assert false` after the entry rows and after the back-edge rows (the rows are not vacuous), `m := n` with `n` not null at the pair row, one instance held where two are named (`n == m == null`) at the counted row | item 10 as written | 10 |
 | S60 (b) `sum_full.c` whole in emitted form (`s60_b_sum_full.vpr`, built from the emitted `tests/memory/verifast/sum.c` with the count getters replaced by sequence getters) | verifies (6.2 s, load 3): the predicate with the length clause `sq_len(pg_node_values(next)) < INT_MAX`, the getters `node_values` and `stack_values`, `seq_sum` written total (its guard `len == 0 \|\| INT_MAX < len` inside its body, no `requires`), `create_stack`, `nodes_get_sum`, `stack_get_sum`, `stack_push`, `stack_pop`, `stack_dispose` and `main`, each contract's `__wf` and `seq_sum`'s definition check; `seq_sum`'s `ensures` needs the guard `INT_MAX < len \|\| (INT_MIN * len <= r && r <= INT_MAX * len)` (item 6's row "the length fits `size_t`" is not provable unguarded: twin), `main` two written steps (`seq_sum([10]) == 10`, then `seq_sum([20, 10]) == 30`; without them `sum == 30` fails); eleven twins each fail at their row | the port so (Part P), with the guarded `ensures` and the written steps | — |
 | S60 (d) items 15 to 18 (`s60_d_lemmas.vpr`, 5.0 s; `s60_d_lemma_wf.vpr`, 3.2 s) | a recursive lemma over sequences (`seq_sum(a ++ b) == seq_sum(a) + seq_sum(b)`, `decreases` the length of `a`: the recursive call needed, no written step), one over a predicate (`unfold`, a local, the recursive call, `fold`), a predicate loop that calls a lemma before the loop and in each iteration, a ghost local of type `Seq[Int]` assigned in a loop and named in its invariant with a lemma call per iteration (the call needed), and the lemmas' contract `__wf` methods verify; **a lemma with `ensures false` that calls itself with an empty `decreases` fails termination** ("Termination measure might not decrease", at the call's line), and so does `decreases n` with the same argument; an empty body fails its postcondition | as written | 15 to 18 |
-| P92 the IL of `cerastes::seq<int>` | not run (before Part X, session 6) | item 12 stands unrevised | — |
+| P92 the IL of `cerastes::seq<int>` (il-analyst, session 6: `internal/pending/m4.5f3/s6/reports/il-analyst-p92-report-2.md`; a draft header, 13 probe files, `--il_display`, g++ 15.2, clang++ 23, EDG) | every construction a `dik_constructor` naming a header constructor, every member and operator use an `eok_dot_member_call` naming the member (`!=` an `eok_not` over a compiler-generated `==`, a mixed `==` reversed), no null constant converts (18 forms, the three compilers agree); **a copy names no routine**: the class being empty, EDG represents a copy as a plain variable, a temporary, a call result, or an aggregate constant whose source is only in `constant.expr` ("for front end use only", may be NULL), and an assignment as a class-typed `eok_assign`; today's reader accepts a local and a data member of the class unread | outside the table's rows taken literally (a positive identification, but not of every copy by its routine): the advisor (session 6) sent it to a follow-up probe before any outcome was taken | — |
+| P92b P92's follow-up (a fresh il-analyst, session 6: `internal/pending/m4.5f3/s6/reports/il-analyst-p92b-report-1.md`) | with the copy constructor and copy assignment declared and never defined (V1): 0 aggregate constants over 174 function bodies (76 before), every copy a `dik_constructor` of the header's copy constructor, every assignment a call of its `operator=`; a data member alone (V2) removes the folding but a copy still names no routine; move members would add a second routine for a `return`; a declared destructor makes the fork refuse a ghost local; native 16 of 16 for each variant (g++ 15.2 and 16, clang++ 21 and 23, `-O0`/`-O2`); `back()` and `last(n)` as C compositions give the `conversion` and `overflow` rows, discharged by a stated length bound; the real header's class, member and variable templates are exempt from the reader's template refusal (a byte-patched copy of the binary reading the drafted header as the real one) | row 1 literally, with V1's header: item 12 revised ((a) to (e) above); no member becomes a free function | 12 |
 
 ## Consequences
 
