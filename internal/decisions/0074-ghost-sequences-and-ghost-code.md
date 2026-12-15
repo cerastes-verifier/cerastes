@@ -298,7 +298,31 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     OpenMP directives): nothing, or a native error. An attribute-declaration whose attribute another compiler acts on
     (`[[omp::directive(...)]];`) is accepted by cerastes without a lemma too (older than this record: decision 0011 item
     7's rule does not reach an attribute-declaration, of which the IL keeps nothing): `internal/notes/m5.md`, M5b's fork
-    work. Any
+    work. **Superseded in session 5 (the owner's answer to the handoff's question 1, 2026-12-15, option (a); the
+    paragraph above is kept as the history of why): a lemma is written `CERASTES_LEMMA(...)` and in no other spelling.**
+    The reader (rule R10 of the lemma refusals) accepts a lemma only when (i) its `cerastes::ghost` attribute token
+    originates (EDG's original position of the token) in the replacement text of the header's own `CERASTES_LEMMA`
+    macro (the macro record whose file is the real `<cerastes.h>`; a missing record refuses), and (ii) a file-scope
+    static assertion stands at the same position, its own tokens originating in the replacement text of the header's
+    `CERASTES_LEMMA_ANCHOR_`. That replacement text is the anchor followed by the attribute with nothing between, so
+    whatever stands before the invocation binds to the static assertion in both readings; for the same reason a
+    program's own macro that wraps the invocation (`#define L(...) CERASTES_LEMMA(__VA_ARGS__)`, `#define W
+    CERASTES_LEMMA`) is accepted: what its replacement list puts before `CERASTES_LEMMA` precedes the anchor in both
+    readings. Condition (ii) makes the anchor a measured fact rather than a property of the header's text: a program
+    that redefines `static_assert` as a macro gets a static assertion whose tokens originate in its own macro, and is
+    refused. Refused with tag `ghost` at the lemma's position: the raw `[[cerastes::ghost(G)]];` at file scope,
+    `CERASTES_GHOST(G);` at file scope, a hand-written static assertion before a raw attribute (with or without a
+    prefix between them), a hand-written `CERASTES_LEMMA_ANCHOR_` before a raw attribute, a lemma read from another copy
+    of the header. The raw attribute stays a spelling of a ghost STATEMENT (b), where no prefix can stand. Re-expected
+    by the answer (pre-approved by it): `tests/annotations/lemma_raw_spelling.c` and `lemma_file_scope_ghost.c`
+    (verified to rejected) and their twins `negative/lemma_raw_spelling_wrong_ensures.c` and
+    `negative/lemma_file_scope_ghost_wrong_ensures.c` (an error to rejected). Probe:
+    `internal/pending/m4.5f3/s5/reports/edg-backend-report-2.md`; build and proofs: `edg-backend-report-3.md`. **Audit
+    R10** (Fable, `internal/pending/m4.5f3/s5/audits/auditor-report-1.md`): sound, no finding; session 4's witness
+    (`__attribute__((constructor)) CERASTES_LEMMA(...)`) is accepted by cerastes and is a native compile error in all four
+    compilers (fail safe); a `#define true 1` before the macro is accepted (the same tokens in both readings); the
+    header's C11, C17 and pre-C++20 anchor spellings are read by no `cerastes verify` run (C23 and C++20 only) and are
+    native-only. Any
     other `G` or place is refused (by EDG under item 14, else tag `ghost`).
 14. **The fork series** (branch `cerastes-ghost` from `f0ed5525af`; small commits, each failing on its parent and
     passing on itself, with tests in C23 and C++20 under a test attribute; no `cerastes` string in EDG; merged

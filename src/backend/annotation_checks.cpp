@@ -4123,6 +4123,93 @@ const char* lemma_storage_text(a_storage_class sc)
     }
 }
 
+// R10 (record 0074 item 13, session 5): the replacement text of one of the header's own macros, from the macro list of the IL.  The record is the
+// one whose directive stands in the real <cerastes.h> (a definition elsewhere is `annotation_macro_changed`); exactly one is found, else none
+// (fail closed).  `replacement_text_range` is the front end's range of the text after the macro's parameter list.
+struct HeaderMacroRange
+{
+    bool found {false};
+    a_source_position first;
+    a_source_position last;
+};
+
+HeaderMacroRange header_macro_range(const char* name)
+{
+    HeaderMacroRange out;
+    size_t count {0U};
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        if (m->is_undef || m->is_predefined || m->is_command_line_definition || macro_name(m) != name ||
+            physical_path(m->source_corresp.decl_position) != real_cerastes_header())
+        {
+            continue;
+        }
+        ++count;
+        out.first = m->replacement_text_range.start;
+        out.last = m->replacement_text_range.end;
+    }
+    out.found = count == 1U && out.first.seq != 0U && out.last.seq != 0U;
+    return out;
+}
+
+// Whether the ORIGINAL position of `p` (EDG's `orig_seq` and `orig_column`: where the token's text was written, a macro definition's replacement
+// text for a token a macro put there) lies in the range.  A token that is not in a macro expansion has its own position as origin and is no
+// token of any macro's replacement text, so it is never in the range.
+bool origin_in(const a_source_position& p, const HeaderMacroRange& m)
+{
+    if (!m.found || p.orig_seq == 0U || (p.orig_seq == p.seq && p.orig_column == p.column))
+    {
+        return false;
+    }
+    const auto at {std::make_pair(p.orig_seq, p.orig_column)};
+    return std::make_pair(m.first.seq, m.first.column) <= at && at <= std::make_pair(m.last.seq, m.last.column);
+}
+
+// The text of the R10 refusal: a lemma is the argument of the header's `CERASTES_LEMMA`.
+const char* const kLemmaSpellingText {
+    "a lemma that is not written `CERASTES_LEMMA(...)` (its expansion puts a static assertion, the anchor, before the lemma, so that a token written before it binds to the same declaration for every compiler: the raw `[[cerastes::ghost(...)]];`, a file-scope `CERASTES_GHOST(...);` and a hand-written anchor have no such assertion: record 0074 item 13)"};
+
+// Whether the lemma `r` is the argument of an invocation of the header's own `CERASTES_LEMMA` macro: (i) its `cerastes::ghost` attribute token
+// originates in that macro's replacement text, which is the anchor followed by the attribute with nothing between, and (ii) a static assertion of
+// the file scope stands at the attribute's position (the top-level invocation: the same expansion) with its own tokens originating in the replacement
+// text of `CERASTES_LEMMA_ANCHOR_` (so the anchor is a measured fact, not a property of the header's text: a program that makes `static_assert` or
+// `true` a macro of its own has a static assertion whose tokens originate elsewhere).
+bool lemma_written_with_macro(a_routine_ptr r)
+{
+    const HeaderMacroRange lemma {header_macro_range("CERASTES_LEMMA")};
+    const HeaderMacroRange anchor {header_macro_range("CERASTES_LEMMA_ANCHOR_")};
+    if (!lemma.found || !anchor.found)
+    {
+        return false;
+    }
+    an_attribute_ptr ghost {nullptr};
+    for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+    {
+        if (is_spec_only_attribute(a))
+        {
+            ghost = a;
+            break;
+        }
+    }
+    if (ghost == nullptr || !origin_in(ghost->position, lemma) || il_header.primary_scope == nullptr)
+    {
+        return false;
+    }
+    for (a_source_sequence_entry_ptr e {il_header.primary_scope->source_sequence_list}; e != nullptr; e = e->next)
+    {
+        if (e->entity.kind != iek_static_assertion || e->entity.ptr == nullptr)
+        {
+            continue;
+        }
+        const a_source_position& p {reinterpret_cast<a_static_assertion_ptr>(e->entity.ptr)->position};
+        if (p.seq == ghost->position.seq && p.column == ghost->position.column && origin_in(p, anchor))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::vector<LemmaRefusal> compute_lemma_refusals(a_routine_ptr r)
 {
     std::vector<LemmaRefusal> out;
@@ -4147,6 +4234,11 @@ std::vector<LemmaRefusal> compute_lemma_refusals(a_routine_ptr r)
         add(at,
             "a lemma that does not stand at file scope in no namespace, or that is a member, a template, an instance, an operator or a lambda (a lemma is an ordinary named function at file scope, in no namespace)");
         return out;
+    }
+    // R10 (item 13, session 5): the lemma is the argument of the header's own `CERASTES_LEMMA`, whose anchor stands before it.
+    if (!lemma_written_with_macro(r))
+    {
+        out.push_back({at, kLemmaSpellingText});
     }
     // R-extern-C (item 16 (f)): found through the linkage-specification block around the lemma.
     if (in_linkage_block(r->source_corresp.decl_position))

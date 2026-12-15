@@ -226,7 +226,7 @@ yet").
 "file", line N (col. C): warning #NNNN-D: message
 ```
 
-(`-D` marks a discretionary diagnostic and is ignored.) `note` and `remark`
+(`-D` marks a discretionary diagnostic; it is compared like any other: `scripts/run_tests.py` stores the flag (`FeDiag.discretionary`) and never reads it, so an unlisted `#177-D`, `#550-D` or `#951-D` warning needs a `frontend-warning` line.) `note` and `remark`
 lines, and the indented lines that continue a diagnostic (argument lists,
 instantiation contexts), belong to the previous diagnostic and do not count.
 The harness compares the multisets of (tag, line) for errors and for warnings
