@@ -2404,3 +2404,81 @@ Settled without the owner, for review (the advisor's reading where marked):
   text): twins for the length and count conversions, the `last`/`back` subtraction rows and the `subseq` rows; stated
   reasons for the element-range, index and lemma `take` groups (the C spelling's own rows, pinned by Part A's tests):
   `internal/pending/m4.5f3/s6/mutation/owed-1.md` and `owed-2.md` (5 twins; 51 of the 83 covered at the row's consequent, 32 with a reason each: the tool keys a group by the test's whole guarded row, so no twin can close another test's group).
+
+## The planning of M4.6 (2026-12-15): questions 580 to 594
+
+The plan: `.claude/plans/m4-6-chars-and-strings.md`. Every option of every question was fail closed (a form that is
+not built stays refused at its C line). Carried in from M4.5f3 session 4 (2026-12-14, above): a string of unknown
+length is the range with the encoder-supplied length; no wand; a string inside a structure stays refused.
+
+**Answered by the owner in the planning (the question dialog):**
+- **580. `const` objects (question 78): how much does M4.6 build?** Told: the core of M4.6 is about five sessions,
+  not the row's 1 (2); `const` scalars and `const T *` parameters with `reads` are accepted today; refused today,
+  naming M4.6: `const` arrays in any storage, `static const` locals, `const` structure objects and members, `&K`
+  of a `const` global, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers; no port,
+  acceptance item or vlibc function needs them; a literal's own read-only storage is built regardless. *Options:*
+  arrays here and the rest a new flat row S15 (recommended; about one session more); everything to S15; all of
+  question 78 here (two to three sessions more). **The owner: arrays here, the rest S15.** *Where it applies:*
+  record 0075 item 11; `plan.md`'s new row S15; `internal/notes/s15.md`.
+- **581. `main(int argc, char **argv)`: what does M4.6 build?** Told: today it is an ordinary function without the
+  globals' initial state; `argv[i]` is a string behind a pointer in memory, which the chosen encoding cannot
+  describe, so the argument strings are not on offer; no port uses it. *Options:* the entry only (recommended); the
+  entry and the pointer array (`argv[0..argc]` readable, `argv[argc] == NULL`, the strings unreadable; about half
+  a session); not in this row. **The owner: the entry and the pointer array.** *Where it applies:* record 0075 item
+  17, Part M.
+- **582. A `char` buffer on the heap?** Told: `malloc(n * sizeof(char))` is refused naming M4.6, `malloc(n)` and
+  `calloc(n, 1)` naming M8; no port or vlibc function allocates; the row's scope sentence names it. *Options:*
+  build `malloc(n)`, `malloc(n * sizeof(char))` and `calloc(n, 1)` (recommended; about half a session); `malloc`
+  only; not in this row. **The owner: build it.** *Where it applies:* record 0075 item 16, Part H.
+- **583. Can a function write through a string it is given (`void upcase(char *s)`)?** Told: the answer of
+  2026-12-14 was taken from a text that said an in-place writer verifies with two more loop invariants; with a
+  read-only atom such a function cannot be specified without a count parameter; a function that makes a string
+  is specified with range clauses in every option. *Options:* an owned atom whose length is kept (recommended;
+  about half a session); the read-only atom only; an owned atom whose length may change (a ghost result; about
+  one session). **The owner: the owned atom, length kept.** *Where it applies:* record 0075 items 3 and 5
+  (`cerastes_owns_string`); a length that changes is M8.
+- **584. Which `<string.h>` functions get a contract and a verified body?** Told: the row names four; `strcpy` and
+  `memset` can be written with the forms the row builds anyway; `memmove`, `strchr` and its kind, `strcat`,
+  `strncpy`, `strncmp`, `strdup` cannot in this row. *Options:* the four (recommended, by the consumer rule); the
+  four plus `strcpy` and `memset` (about a third of a session). **The owner: the four plus `strcpy` and `memset`.**
+  *Where it applies:* record 0075 items 14 and 15.
+
+**Size, told with the questions:** the row is eight sessions, likely nine, against the 1 (2) of `plan.md` (five for
+the core; the answers above add the rest). "Against depth", rule 3: the overrun is the owner's choice of scope,
+made at the planning.
+
+**Settled by the planner (with the advisor's two reads of the plan), for the owner's review. Each is fail closed:**
+- **585. The ports are renamed.** VeriFast's files define `strlen`, `memcpy` and `memcmp` themselves; once vlibc
+  declares those names with contracts a definition outside a library file is `annotation_reserved_library`, and a
+  native compiler objects to a redefined builtin. The ports define `vf_strlen`, `vf_memcpy`, `vf_memcpy1`,
+  `vf_memcmp`, said in each Adaptation paragraph.
+- **586. Content clauses use `pure` helper functions with bodies in vlibc's header**, under reserved names
+  (`__vlibc_byte_same`, `__vlibc_byte_is`, `__vlibc_bytes_equal`): vlibc's contract text may name only reserved
+  identifiers, and a quantifier as an operand of `==` stays refused (record 0061; M4.8), so `memcmp` and `strcmp`
+  state `(r == 0) == <a recursive pure function>`. Not taken: new built-in `cerastes_` spec functions (on offer if
+  probe P93 (e) refuses a body in the shim).
+- **587. A `void *` byte range is read as plain `char`,** and an argument that points to anything else is refused at
+  the call (M8). Not taken: a view per character type, or per element type (effective types).
+- **588. `restrict` is accepted on a trusted library declaration when every `restrict` parameter is named by an
+  atom** (question 332's case): the atoms then give what `restrict` demands. A user's `restrict` stays refused.
+  Audit V attacks the argument.
+- **589. The length bound is a row of the string atom (`n + 1 <= SIZE_MAX`),** which every caller can prove from
+  what it holds; no fact about a block's length and no new axiom (`spike-str.md` had used a `requires` on the
+  block's length).
+- **590. vlibc's bodies are verified by cerastes's own check** (tests that include the source, at the pinned
+  commit), **not by vlibc's CI: a departure from record 0048**, whose text says "verified in vlibc's CI". vlibc's
+  CI checks out only cerastes's `include/` and builds no verifier; its `CERASTES_COMMIT` moves to a pushed
+  cerastes commit that has the new `<cerastes.h>`, which fixes the push order of the plan's §0. Whether vlibc's
+  CI ever builds cerastes is the vlibc shim side session's.
+- **591. The string atoms stand on parameters only,** and in an `ensures` only to give the same parameter back.
+- **592. `sizeof("abc")`, `static const` scalars and results that point into an argument go to S15; wide and UTF
+  literals to M8.**
+- **593. A `main` with any parameter list but `(int, char **)` is refused** (today it is verified as an ordinary
+  function, which a hosted program's `main` is not).
+- **594. The must-fail twins of vlibc's bodies run through a test-only self-test option of the driver** that reads
+  the test's directory as a vlibc source directory (invariant 2 needs a failing twin, and a faulty copy under
+  `tests/` is otherwise refused as a reserved name before it is verified); the record argues that the option
+  cannot weaken a proof.
+
+**Not decided, left to Step 0's tables** (the plan's §2): the form of a literal's value rows and whether a length
+limit is needed (S61 (b)); `_FORTIFY_SOURCE` (P93 (b)); what macOS's headers do (CI after session 3).

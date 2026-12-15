@@ -1,56 +1,63 @@
-# Handoff after M4.5f3 session 6 (2026-12-15): Part X (the C++ class `cerastes::seq<T>`) committed; the row M4.5f3 closed (record 0074 accepted); next: the planning of M4.6
+# Handoff after the planning of M4.6 (2026-12-15): the plan approved (eight sessions, likely nine); next: M4.6 session 1
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**M4.5f3 (Lemmas and ghost sequences) is done** in six sessions of the planned six (likely seven): record 0074
-accepted with its As built section, `plan.md`'s row 4 done. Session 6: the macOS CI fix (`e072cebf`, `26c2991c`);
-your answers to question 1 and its widening (`a79d01a1`: a sequence row inside a lemma is reported where it is
-written); **Commit 9** (`59ec3976`, Part X: the class `cerastes::seq<T>` with your `subseq(i)`, read into the C
-spelling's VIR; Audits X, X2 and its third round: no wrong verification); the row's close. The full check at
-`59ec3976` passed on the box (26,522 tests, 0 failed; the long tier). The status entry: `internal/status.md`,
-"M4.5f3, session 6".
+**M4.6 Chars and strings is planned:** `.claude/plans/m4-6-chars-and-strings.md` (approved 2026-12-15). It builds the
+string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies, string
+literals and `const` arrays as read-only static storage, vlibc's `<string.h>` (six contracts with verified bodies),
+heap `char` buffers, `main(argc, argv)` as the entry, the ports `strlen.c`, `memcpy.c`, `memcmp.c` and the tutorial
+chapter "Strings". Your answers 580 to 584 set its scope; the rest of question 78 is the new row **S15 `const`
+objects**. The planning changed documents only (`internal/status.md`, "The planning of M4.6").
 
 ## 1. State
 
-- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`16862e67`) + `e072cebf`, `26c2991c`,
-  `a79d01a1`, `59ec3976`, the close-out commit `8677ad35` and its corrections. **Not on `main`, not pushed** (§2).
-- **EDG** pins `f6ef17b29e` (the spec-only series' tip, an ancestor of the fork's pushed `cerastes`, `f60b5cabed`; the
-  upstream merge stays M5b's, `internal/notes/m5.md`). The local branch `cerastes-ghost` stays in `~/Documents/compiler`.
-- **Machines.** The box `clang4.cpp.al`: the lane `~/cerastes-e1e2/base` at `59ec3976`; the container
-  `m4.5f3-s6-check`, the bundle and `refs/tmp/m4.5f3-s6` removed; 0 zombies, 455 GB free; the other containers there
-  are not this session's. The workstation: the worktrees `m4.5f3-audit`, `m4.5f3-edg` and `m4.5f3-fork` removed (the
-  last two pre-approved at the row's close); the snapshot refs and frozen binaries deleted (`build/m4.5f3/s6` 5.5 MB);
-  no process or agent of this session's left; 3 old zombies (gitkraken, speech-dispatcher) are not this session's;
-  168 GB free.
-- **What session 6 left in the repository:** the commits above; record 0074 accepted (item 12 revised by probes P92
-  and P92b and by your `subseq(i)`; item 16's lemma row positions fixed); `internal/questions.md` ("M4.5f3 session 6");
-  `internal/notes/` (`m4.5f3.md` "From session 6", `m8.md` "Added at M4.5f3's close", `s14.md`, `m4.6.md`, `m5.md`);
-  the session's reports, briefings, audits, state log, mutation results and probes under
-  `internal/pending/m4.5f3/s6/`.
+- **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` = `origin/main` (`ba090a85`, session 6's
+  close, which you merged and pushed) + the planning commit. **The planning commit is not on `main` and not pushed**
+  (§2). The branch `m4.6` and its worktree do not exist yet (§2).
+- **CI.** Run 49650195510 on `ba090a85` (your push of session 6: the first run of the class `cerastes::seq<T>` on
+  Apple clang and the older gcc and clang profiles, and of `a79d01a1`) was still in progress when the planning
+  closed. The nightly runs time out at GitHub's 6 hours (question 176: yours).
+- **EDG** pins `f6ef17b29e` (an ancestor of the fork's pushed `cerastes`, `f60b5cabed`; the upstream merge stays
+  M5b's, `internal/notes/m5.md`). M4.6 has no fork work. **vlibc** pins `1636715f` (= its `origin/main`); M4.6's
+  Part V moves it.
+- **Machines.** The planning ran on the workstation only, read-only but for the documents: no build, no test run,
+  no ssh, no container, no process left. The box `clang4.cpp.al` is as session 6 left it (the lane
+  `~/cerastes-e1e2/base` at `59ec3976`).
+- **What the planning left in the repository:** the plan; `plan.md` (M4.6's row at 8 (9), the row S15, the finished
+  sessions' rows moved to `internal/notes/done.md`: 40.7 KB); `internal/notes/m4.6.md` (rewritten: the facts behind
+  the plan), `s15.md` (new), `m8.md` ("Added by the planning of M4.6"), `s14.md`, `README.md`;
+  `internal/questions.md` ("The planning of M4.6": 580 to 594); the status entry.
 
 ## 2. Owner steps
 
-1. **Merge session 6:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main`, then push
-   `main`. **CI:** your push is the first run of the class on Apple clang and the older gcc/clang profiles (every C++20
-   `native-ok` run compiles the new header block) and of `a79d01a1`. CI on `16862e67` (session 5's push, run
-   49542420085): Ubuntu and Windows passed; macOS failed only `lemma_reject_call_malloc.c` (both modes), which
-   `e072cebf` fixes (16,239 passed). The nightly runs time out at GitHub's 6 hours (question 176: yours).
-2. **Start the planning of M4.6 Chars and strings** (`plan.md` row 5; `plan.md`'s "Session protocol"; it decides whether
-   S14, the wand row, runs before it: `internal/notes/m4.6.md`, `s14.md`).
-3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 6").
-4. Optional: two old snapshot refs in the main repository are not this row's (`refs/tmp/e2-s4-frz4`,
-   `refs/tmp/f1-s1-freeze`); delete them if nothing of yours needs them.
+1. **Merge the planning and push:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on
+   `main`, then push `main` (documents only: the Docs job and a PR-tier CI run).
+2. **Start M4.6 session 1:** `git -C /home/mborland/Documents/cerastes/cerastes worktree add .claude/worktrees/m4.6
+   -b m4.6 main`, then `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
+   orchestrator --model opus --effort xhigh`, first message `M4.6, session 1, from Step 0
+   (.claude/plans/m4-6-chars-and-strings.md)`.
+3. **Review** the ten points the planner settled without you (`internal/questions.md`, "The planning of M4.6", 585
+   to 594). The ones that carry the most: 590 (vlibc's bodies are verified by cerastes's own check, not by vlibc's
+   CI: a departure from record 0048), 588 (`restrict` accepted on a trusted library declaration whose `restrict`
+   parameters all have atoms), 587 (a `void *` byte range is plain `char` only).
+4. **Later in the row, the push order** (the plan's §0; each session's handoff says which step is due): cerastes
+   after session 2; then vlibc (its commit names that pushed cerastes commit); then cerastes with the new vlibc
+   pin. macOS's `<string.h>` is seen only in the CI run after that last push.
+5. Optional, when M4.6's worktree exists: the worktree `.claude/worktrees/m4.5f3` and the branch `m4.5f3` are no
+   longer needed once `main` holds the planning commit. Two old snapshot refs in the main repository are not this
+   row's (`refs/tmp/e2-s4-frz4`, `refs/tmp/f1-s1-freeze`).
 
 ## 3. The next session's first steps
 
-- **CI first:** read the run your push starts (`gh run list --branch main`); a red Apple clang or GCC job on a
-  `.cpp` test that names `cerastes::seq` is the class block's, a fix in `include/cerastes.h` (the header's owner).
-- **The planning of M4.6** reads `internal/notes/m4.6.md` (what M4.5f3 built for it: sequences of `char`, a `pure`
-  function from a read range to a sequence, ghost locals and lemmas; the string spike), `s14.md` and record 0074's "Not
-  built" and listed limits.
+- **CI first:** `gh run list --branch main`: run 49650195510 (session 6) and the run of the planning's push. A red
+  Apple clang or GCC job on a `.cpp` test that names `cerastes::seq` is the class block's, a fix in
+  `include/cerastes.h` (the header's owner, edg-backend) before Step 0's baseline is cut.
+- **Then the plan's §0 and §3:** the start-up reading (measured: about 109 KB with this file), Step 0 (the
+  submodules, the bootstrap, the baseline, probes P93, spikes S61), record 0075 filed from the plan's §2 (advisor
+  first), Commit R, Part A.
 
 ## 4. Rules for every session
 
@@ -76,8 +83,9 @@ spelling's VIR; Audits X, X2 and its third round: no wrong verification); the ro
   round; M4.5f3's rounds all on Fable), Sonnet agents with disjoint files (edg-backend: `src/backend`,
   `src/driver`, build, `internal/encoding.md`, `internal/il-inventory.md`; il-analyst: `src/vir`, `src/viper`, one
   holder of `lower.cpp` at a time; test-mutator: `tests/`, the doc examples, the harness, `scripts/viper_mutate.py`; the
-  lint-owner, a test-mutator instance: the lint). A row with fork work adds an edg-fork agent (an edg-backend instance).
-  Only the orchestrator calls the advisor. Agents write reports to `build/<session>/<role>-report-<n>.md` too.
+  lint-owner, a test-mutator instance: the lint). A row with fork work adds an edg-fork agent (an edg-backend instance);
+  M4.6 adds a vlibc-owner (a test-mutator instance: its plan's §7). Only the orchestrator calls the advisor. Agents
+  write reports to `build/<session>/<role>-report-<n>.md` too.
   Replace an agent at about 350k tokens of context, from its state file.
 - **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks
   (a push notification, then the dialog); the 15-minute rule above; the rest at the close, each in full: whether it
@@ -93,9 +101,12 @@ spelling's VIR; Audits X, X2 and its third round: no wrong verification); the ro
   build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own (it rewrites `build/env.sh`); the EDG
   suites on the box by `internal/notes/side-sessions.md` lines 59 to 125, never beside a box full check; never rebase or
   force-push; the upstream merge is M5b's (question 579; `internal/notes/m5.md`); the owner pushes.
-- **Agents' context:** in M4.5f3 most agents passed 300k tokens within one part (session 6: 12 instances, 5 past 300k,
-  one resumed at 449k for a small task): brief a fresh instance from the state file for each new part or each audit
-  round's fixes rather than resuming.
+- **vlibc:** edited only in its working clone `/home/mborland/Documents/cerastes/vlibc` on `main` (the submodule's
+  `local` remote), by the agent the plan names; a build against an unpinned vlibc with `CERASTES_VLIBC_SRC` only in a
+  cerastes worktree of its own; commits local and without attribution; the owner pushes vlibc before a cerastes
+  commit that pins it (`scripts/vlibc_tree.py check`).
+- **Agents' context:** in M4.5f3 most agents passed 300k tokens within one part: brief a fresh instance from the
+  state file for each new part or each audit round's fixes rather than resuming.
 - **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary index,
   its audit on an audit worktree (`git worktree add --detach`, `third_party/*` and `build/edg`, `build/tools` symlinked
   to the main worktree's, the frozen binaries and a `build/env.sh` pointing at them). A lint audit's oracle is the base
@@ -115,28 +126,23 @@ spelling's VIR; Audits X, X2 and its third round: no wrong verification); the ro
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (the forms M4.5f3 sends there, "Added at M4.5f3's close"), `internal/notes/s14.md`,
-`internal/notes/m4.6.md`, `internal/notes/m4.8.md`, `internal/notes/s12.md`, `internal/notes/s13.md`,
-`internal/notes/s9.md` (the lint's open admissions; the rows above a lemma call, G6's redesign), `internal/notes/m5.md`
-(M5b: the fork's upstream merge, the B5 option Q, the precise preprocessor rule, the spec-only name rule's order in C,
-attribute-declarations the IL does not keep; the class relies on the series' trivial-destructor rule).
-**New from session 6** (`internal/notes/m4.5f3.md`, "From session 6"; record 0074 item 12 (f) and item 16): an address
-constant in a lemma's code beside a class variable is refused (a listed limit, M8); a sequence row whose operands are
-none written inside the lemma is reported at its clause or the lemma's first line; the mutation tool keys a group by the
-test's whole guarded row, so twins cannot close another test's group (S9 or M4.8); not determined: whether a use the
-lemma walk cannot see sets EDG's address flag; a program that `#define`s `T`, `F` or `count` before `<cerastes.h>`
-fails to compile (older than the class). Older: session 5's (a foreign attribute-declaration at file scope accepted;
-the reserved `cerastes_` names not enforced for a function or a lowercase macro; the header's C11, C17 and pre-C++20
-anchor spellings native-only), session 4's (a lemma with an instance measure unreachable; some lemma calls in loops
-over-refused; EDG's #550-D on a lemma local read only in a `check`; repeated errors on one refusal), session 3's and
-earlier (`internal/notes/m4.5f3.md`).
+`internal/notes/m8.md` (its last two blocks: "Added at M4.5f3's close", "Added by the planning of M4.6"),
+`internal/notes/s14.md`, `internal/notes/s15.md`, `internal/notes/m4.8.md`, `internal/notes/s12.md`,
+`internal/notes/s13.md`, `internal/notes/s9.md` (the lint's open admissions; the rows above a lemma call, G6's
+redesign), `internal/notes/m5.md` (M5b: the fork's upstream merge and what rides on it), `internal/notes/m4.5f3.md`
+(the gaps of M4.5f3's six sessions: an address constant in a lemma beside a class variable; where a sequence row
+with no operand written in the lemma is reported; the mutation tool's group key; a program that `#define`s `T`,
+`F` or `count` before `<cerastes.h>`; a foreign attribute-declaration at file scope; the reserved `cerastes_` names
+not enforced for a function or a lowercase macro; a lemma with an instance measure; lemma calls in loops
+over-refused). M4.6's own "Not built" list with its homes is its plan's §1.
 
 ## 6. Process notes
 
-`internal/notes/process.md`. Session 6's: [a probe outcome between a plan table's rows goes to a follow-up probe before
-any build (P92 to P92b turned a near miss into a literal positive identification); prove "no existing program changes"
-also for programs outside the corpus a header change can break (one-letter macros before `<cerastes.h>`); a twin cannot
-close another test's mutation group: judge new groups at the row's consequent and write reasons].
+`internal/notes/process.md`. From the planning of M4.6: [an owner's choice made from a text binds the planner to
+that text: the answer of 2026-12-14 had said an in-place writer works, and the first draft's read-only atom
+narrowed it without asking (the advisor's read caught it: question 583); a hand-written spike proves the Viper,
+not the reader: probe today's `cerastes verify` with the draft sources in Step 0 (P93 (f)); a library header that
+another repository's CI compiles fixes a push order, to be planned, not discovered].
 
 ## 7. Acceptance
 
@@ -144,4 +150,5 @@ Each session's acceptance is in its plan; the results of finished sessions are i
 
 ## 8. Questions for the owner
 
-None open. (Every question of session 6 was answered in the session or settled and logged in `internal/questions.md`.)
+None open. (580 to 584 were answered in the planning; 585 to 594 are settled by the planner and logged for your
+review: §2, step 3.)

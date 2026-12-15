@@ -21,6 +21,68 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of M4.6 (2026-12-15; a planning session, documents only): the plan approved (eight sessions, likely nine); questions 580 to 594; the new row S15; no spike run; the handoff, `plan.md` and the notes cleaned to budget; M4.6 session 1 is next
+
+**Outcome.** `.claude/plans/m4-6-chars-and-strings.md` is approved by the owner. M4.6 builds: character storage
+pinned; the string atoms `cerastes_string(s)` and `cerastes_owns_string(s)` over a range whose length the encoder
+supplies (`cerastes_strlen(s)`); string literals and `const` arrays as read-only static storage; vlibc's
+`<string.h>` (`strlen`, `memcpy`, `memcmp`, `strcmp`, `strcpy`, `memset`: contracts, three helper functions in the
+header, verified `vlibc_` bodies; a byte-range shape for `void *`; `restrict` on trusted library declarations; the
+rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the
+ports `strlen.c`, `memcpy.c`, `memcmp.c`; the pages and the tutorial chapter "Strings". Record 0075 is filed by
+session 1 from the plan's §2.
+
+**Sessions against the row.** `plan.md` had M4.6 at 1 (2). The plan is **8 (9)**: about five for the core, the rest
+from the owner's answers 580 to 584 (told with each question; "Against depth", rule 3). No session is used yet.
+
+**What the planning did.** Read the handoff, `plan.md`, the notes of M4.6 and S14, the string spike
+(`internal/pending/m4.5f3/planning/spike-str.md`), `ports.md` section 3 and the records' items; ran two read-only
+surveys of the tree at `ba090a85` (what the code does today for characters, literals, `const` and `main`; vlibc
+and library contracts); took two advisor reads (before drafting; of the draft). **No spike or probe was run**
+(plan mode; the encoding's spike exists): the unspiked pieces are Step 0 tables (P93, S61) with a branch or a stop
+for every outcome. Nothing in `src/`, `tests/` or `scripts/` changed; no build, no test run, no ssh.
+
+**Findings that shaped the plan** (`internal/notes/m4.6.md`): character arrays, ranges and pointer arithmetic are
+accepted today and unpinned (plain `char` shares `signed char`'s cell field); `memcpy` and `memcmp` cannot carry a
+contract today (`void *` outside the two heap shapes is an internal error; glibc's `__restrict`); vlibc's
+contract text may name only reserved identifiers and a quantifier under `==` is refused, so content clauses need
+helper functions in the header; vlibc's CI compiles against a named cerastes commit's `<cerastes.h>` and builds no
+verifier (a push order follows: the plan's §0); a `main` with parameters is an ordinary function today; no
+wrapping cast exists (record 0022 item 7).
+
+**Questions.** Answered by the owner in the planning: **580** (`const` arrays here, the rest the new row S15),
+**581** (`main(argc, argv)`: the entry and the pointer array), **582** (heap `char` buffers built), **583** (an
+owned string atom whose length is kept), **584** (six `<string.h>` functions). Carried in: the owner's answer of
+2026-12-14 (the range with the encoder-supplied length; no wand; S14 stays after M4.6). **Settled by the planner
+with the advisor, for the owner's review: 585 to 594** (`internal/questions.md`, "The planning of M4.6"), all fail
+closed; 590 is a departure from record 0048 (vlibc's bodies verified by cerastes's check, not by vlibc's CI).
+
+**Deviations and surprises.** (1) The plan is 47 KB against the 40 KB budget (its §2 carries a record with five
+subjects; said to the owner before approval, as M4.5f3's 48 KB was). (2) The first draft made the string atom
+read-only; the owner's answer of 2026-12-14 had been taken from a text that said in-place writers work, so the
+owner was asked (583). (3) The advisor's read of the draft added: a literal that is not a value makes no block;
+a Step 0 probe of today's reader with the draft library sources (P93 (f)); the twins of vlibc's bodies (594).
+
+**Documents cleaned** (the planning-session cleanup): `plan.md` 45.0 to 40.7 KB (M4.6's row, the row S15, the
+order table renumbered 1 to 9, the finished sessions' rows and scope sentences moved to
+`internal/notes/done.md`, the change history cut to one paragraph); `internal/handoff.md` rewritten (153 lines);
+`internal/notes/m4.6.md` rewritten from 10.5 to 7.2 KB (the settled alternatives removed; `git show
+ba090a85:internal/notes/m4.6.md` has them), `s15.md` new, `m8.md` and `s14.md` updated, `README.md`'s table.
+
+**The orchestrator's start-up reading, measured:** the plan 47.0 KB, the handoff 13.1, `internal/notes/m4.6.md`
+7.2, `spike-str.md`'s three sections 7.2, record 0041 items 4 and 12 6.7, record 0046 items 3, 4, 6 and 8 11.6,
+record 0047 item 2 7.1, record 0048 items 2 and 5 2.3, record 0060 items 3, 6 and 12 6.3: **about 109 KB** (the
+target is 120).
+
+**Cleanup and state.** The workstation only: two read-only survey agents, both finished; no process, container,
+worktree, ref or scratch file created; no other machine reached. `main` = `origin/main` = `ba090a85` (session 6,
+merged and pushed by the owner; CI run 49650195510 in progress at the close). The planning commit is on `m4.5f3`,
+not on `main`, not pushed.
+
+**The next session's first step** (the handoff's §2 and §3): the owner merges and pushes the planning commit and
+creates the worktree `m4.6`; then `M4.6, session 1, from Step 0 (.claude/plans/m4-6-chars-and-strings.md)`: CI
+first, the start-up reading, Step 0.
+
 ## M4.5f3, session 6 (2026-12-15): Part X (the C++ class `cerastes::seq<T>`) committed (Commit 9); your three answers built; the row closed (record 0074 accepted); 6 of 6 (likely 7) sessions used, on plan; the full check green
 
 **Outcome.** The row is done. `e072cebf` and `26c2991c`: CI's macOS failure fixed (`lemma_reject_call_malloc.c`: macOS
