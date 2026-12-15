@@ -1,0 +1,2 @@
+# test-mutator-x2 state
+2026-12-15 about 15:35 UTC. DONE: report 7 written and handed back (build/m4.5f3/s6/test-mutator-x2-report-7.md): the 28 should-fix files pass on frozen/x5 (86 passed, 0 failed), --check-headers ok (9374), twin: lines removed from the five positives (rejections.py abort fix), new pin seq_class_reject_lemma_local_no_initializer.cpp. Earlier: reports 1 to 6 (85 Part X files pass on x3; doc examples seq_class.cpp and seq_class_back_error.cpp; object_identity constants 32/31). Nothing pending; no processes.

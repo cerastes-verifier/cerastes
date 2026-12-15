@@ -1,6 +1,6 @@
 # 0074 — Ghost sequences and ghost code (M4.5f3)
 
-- **Status:** **proposed** (filed 2026-12-10, M4.5f3 session 1, after P91, FP and S60 (a), (c) and (e), and after the
+- **Status:** **accepted** (2026-12-15, M4.5f3 session 6, with its As built section below; filed 2026-12-10, M4.5f3 session 1, after P91, FP and S60 (a), (c) and (e), and after the
   orchestrator's advisor checkpoint, before code: invariant 6; S60 (b) and (d) added the same day; P92 not yet run),
   written from the plan's §2 (`.claude/plans/m4-5f3-lemmas-and-ghost-sequences.md`, approved by the owner on
   2026-12-10); to be revised only by the decision tables of P91, S60, FP and P92 (below, "Facts and the branches
@@ -793,6 +793,42 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
 | S60 (d) items 15 to 18 (`s60_d_lemmas.vpr`, 5.0 s; `s60_d_lemma_wf.vpr`, 3.2 s) | a recursive lemma over sequences (`seq_sum(a ++ b) == seq_sum(a) + seq_sum(b)`, `decreases` the length of `a`: the recursive call needed, no written step), one over a predicate (`unfold`, a local, the recursive call, `fold`), a predicate loop that calls a lemma before the loop and in each iteration, a ghost local of type `Seq[Int]` assigned in a loop and named in its invariant with a lemma call per iteration (the call needed), and the lemmas' contract `__wf` methods verify; **a lemma with `ensures false` that calls itself with an empty `decreases` fails termination** ("Termination measure might not decrease", at the call's line), and so does `decreases n` with the same argument; an empty body fails its postcondition | as written | 15 to 18 |
 | P92 the IL of `cerastes::seq<int>` (il-analyst, session 6: `internal/pending/m4.5f3/s6/reports/il-analyst-p92-report-2.md`; a draft header, 13 probe files, `--il_display`, g++ 15.2, clang++ 23, EDG) | every construction a `dik_constructor` naming a header constructor, every member and operator use an `eok_dot_member_call` naming the member (`!=` an `eok_not` over a compiler-generated `==`, a mixed `==` reversed), no null constant converts (18 forms, the three compilers agree); **a copy names no routine**: the class being empty, EDG represents a copy as a plain variable, a temporary, a call result, or an aggregate constant whose source is only in `constant.expr` ("for front end use only", may be NULL), and an assignment as a class-typed `eok_assign`; today's reader accepts a local and a data member of the class unread | outside the table's rows taken literally (a positive identification, but not of every copy by its routine): the advisor (session 6) sent it to a follow-up probe before any outcome was taken | — |
 | P92b P92's follow-up (a fresh il-analyst, session 6: `internal/pending/m4.5f3/s6/reports/il-analyst-p92b-report-1.md`) | with the copy constructor and copy assignment declared and never defined (V1): 0 aggregate constants over 174 function bodies (76 before), every copy a `dik_constructor` of the header's copy constructor, every assignment a call of its `operator=`; a data member alone (V2) removes the folding but a copy still names no routine; move members would add a second routine for a `return`; a declared destructor makes the fork refuse a ghost local; native 16 of 16 for each variant (g++ 15.2 and 16, clang++ 21 and 23, `-O0`/`-O2`); `back()` and `last(n)` as C compositions give the `conversion` and `overflow` rows, discharged by a stated length bound; the real header's class, member and variable templates are exempt from the reader's template refusal (a byte-patched copy of the binary reading the drafted header as the real one) | row 1 literally, with V1's header: item 12 revised ((a) to (e) above); no member becomes a free function | 12 |
+
+## As built (sessions 1 to 6: Step 0, Commit R, Parts A, B, P, the fork series, E, G, L, M, D and X; the row's close)
+
+- **Status line.** Items 1 to 21 are built as stated above, with each amendment the status header and the items'
+  own "As built", "Superseded" and "Revised" paragraphs record; every form of the plan's "Not built" is refused at
+  its C line and pinned with its home; every listed limit is pinned as it behaves. No wrong program that verifies is
+  known after the audits of the six sessions (session 1: A1, A, AL and the re-reads A2r, A4r; session 2: B, B2, B3,
+  F, F2, F3, F4, P; session 3: E, G, GL, GL2, G2 to G7; session 4: G8, L, L2, LL, LL2, M, MR; session 5: R10, LC, D;
+  session 6: Q1 and its re-read, X, X2 and its third round), each gap they found closed fail closed or pinned with a home. Reports:
+  `internal/pending/m4.5f3/s1/` to `s6/` (`audits/`).
+- **Commits** (branch `m4.5f3`): `0f3f546a` (this record filed), `9b6f7017` Commit R (every text that named M4.5f3
+  as a home names its real one), `796165d7` Commit 1a (the plumbing), `1a9b4eee` Commit 1 (Part A), `96c7c94d` Commit
+  2 (Part B), `b57c25e8` Commit 3 (Part P: `reverse.c` and `sum_full.c`), `6cbd327f` Commit 4 (Part E: EDG pinned at the
+  series' tip `f6ef17b29e`), `4813b112` Commit 5 (Part G; the preprocessor channel), `d864aa94` (the unchecked paste,
+  the owner's Q-s4-1), `8d59a159` Commit 6 (Part L), `ead06bdc` Commit 7 (Part M), `a6de8fc8` (Audit MR), `fe215dc8`
+  (rule R10: a lemma is written `CERASTES_LEMMA(...)`), `4d5af5ff` Commit 8 (Part D), `a79d01a1` (a sequence row
+  inside a lemma is reported where it is written; item 12 revised by P92 and P92b), `59ec3976` Commit 9 (Part X:
+  the class `cerastes::seq<T>`), and the close; the sessions' fixes between them are in `git log --grep M4.5f3`.
+- **Part X** (Commit 9, session 6): P92 and P92b (above) fixed the header (V1: declared copy members, member-template
+  indices, the constrained element constructor and conversion in, the owner's `subseq(i)`); the reader
+  (`src/backend/seq_class.{h,cpp}`, the identification shared by `encode.cpp`, `annotation_checks.cpp`,
+  `expr_tree.cpp` and `il_query.cpp`) reads the class into the C spelling's VIR with no change to `src/vir` or
+  `src/viper`: every existing `.vpr` and map byte-identical (10,605), the VIR self-test identical, the rejection
+  corpus unchanged in tag and line (its texts: two warnings that cite a line of `<cerastes.h>` moved with the header);
+  ten C tests of Parts A and B rewritten with the class line for line give identical Viper and map rows; 122 `.cpp`
+  tests, two `.c` twins and two doc examples; Audits X, X2 and X2's third round: no wrong verification, their
+  should-fix items taken (item 12 (f) and its listed limit); the mutation lane's new groups closed by five twins and
+  stated reasons (`internal/pending/m4.5f3/s6/mutation/`); the page section "The C++ class" in `annotations.adoc`.
+- **Owner decisions in session 6:** question 1 of session 5's handoff (a sequence row's position in a lemma's
+  contract) built and widened to the body; the one-argument `subseq(i)`. Settled with the advisor: P92's outcome taken
+  only once P92b made it literal (V1); P92's header choices (member-template indices, the integer-only element
+  constructor, the constrained conversion in, no class-level constraint, `{}` as the empty sequence); the
+  header's template parameters renamed (a program's one-letter macros); the mutation lane's closure
+  (`internal/questions.md`, "M4.5f3 session 6").
+- **The row in numbers:** 807 test and example files added (53 of them Viper smoke fixtures, 26 doc examples) and one retired (F3, which git
+  records as a rename), 42 commits; six sessions, the plan's "six, likely seven".
 
 ## Consequences
 

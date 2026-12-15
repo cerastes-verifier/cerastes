@@ -2364,3 +2364,43 @@ Settled without the owner, for review (the advisor's reading where marked):
   residue, the file-scope attribute-declaration not checked).
 - **The fix of a sequence row's position in a lemma's contract deferred to the owner** (the advisor: it moves the
   pin `lemma_ensures_at_end.c`, outside the Flips): handoff §8.
+
+## M4.5f3 session 6 (2026-12-15)
+
+Answered by the owner in the session (the question dialog, each within minutes):
+- **Handoff §8 question 1 (from session 5). May session 6 move the pin of a sequence row's position in a lemma's
+  contract?** (fail closed either way). *The owner:* (a), fix it before Part X. Built as `a79d01a1`; the pin
+  `lemma_ensures_at_end.c` re-expected from line 11 to line 13.
+- **The same fault in a lemma's body: widen the fix?** (fail closed; 13 more existing tests' maps move, no `expect:`
+  line). *The owner:* widen it to the body (`a79d01a1`, with item 6's conversion rows too, which the answer's "every
+  sequence row" covered).
+- **Part X: add a one-argument `s.subseq(i)` (from index `i` to the end)?** (fail closed either way: without it, the
+  class's tail needs a stated bound on the size). *The owner:* add it (record 0074 item 12).
+
+Settled without the owner, for review (the advisor's reading where marked):
+- **P92's outcome taken only after a follow-up probe** (the advisor): P92 found every use positively identifiable but a
+  copy, which EDG folds into an aggregate constant whose source lies only in a field documented as the front end's
+  own; P92b showed that declaring the copy constructor and copy assignment (never defined) makes every copy a call of
+  the header's routine (0 folded constants against 76): row 1 of the plan's table literally, record 0074 item 12 (a).
+- **P92's header choices** (all between fail-closed alternatives; the advisor's condition: a literal row 1): member
+  templates over the integer types for the index and count parameters (no conversion the C spelling lacks); an
+  element constructor over exactly the integer types (`bool` included, accepted as 0 or 1, where `cerastes_seq_of`
+  refuses a `bool`); a constrained conversion in (no null constant converts); no class-level constraint on `T` (the
+  reader refuses `seq<bool>`, `seq<int*>`, an enumeration, and `seq<const int>` too: no consumer); `{}` the empty
+  sequence; messages in the C spelling; the by-place refusals tagged `sequence`; `s.c_seq()` inside the macros'
+  `typeof` copies excused by item 2's positional rule.
+- **`cerastes::old` of a sequence is `sequence`** (the reader's tag kept, its own text), not `unsupported_expression`.
+- **A ghost local and a lemma local of the class need an initializer**, as the C spelling's do (Audit X: the class
+  form was accepted as the empty sequence).
+- **An address constant in a lemma's code beside a class variable stays refused** (Audit X2's third round, a walk-only
+  over-refusal; the plan's rule: a fail-closed finding still open after three rounds is pinned with a home): record
+  0074 item 12 (f)'s listed limit, M8.
+- **The header's template parameters renamed and its new function parameters left unnamed** (the advisor's probe: a
+  program that `#define`s `N`, `I`, `J`, `P`, `U`, `A` or `B` before the header compiled at base and failed with the
+  class); `count` still fails, in the older `owns_range` declaration, as at base.
+- **The macOS CI failure** (`lemma_reject_call_malloc.c`, `warn_unused_result`): the call discarded as `(void)!malloc(4)`
+  (EDG warns through a plain `(void)` cast), and a Linux-only sibling keeps the bare call pinned.
+- **The mutation lane's 83 new unkilled groups** (well-formedness sub-rows of the class tests, new only by their guards'
+  text): twins for the length and count conversions, the `last`/`back` subtraction rows and the `subseq` rows; stated
+  reasons for the element-range, index and lemma `take` groups (the C spelling's own rows, pinned by Part A's tests):
+  `internal/pending/m4.5f3/s6/mutation/owed-1.md` and `owed-2.md` (5 twins; 51 of the 83 covered at the row's consequent, 32 with a reason each: the tool keys a group by the test's whole guarded row, so no twin can close another test's group).

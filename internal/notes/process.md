@@ -273,3 +273,12 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   expansion (the lemma anchor) breaks every test that redefines that macro natively (`seq_macro_define_lemma.c`, the
   full check's one failure): run every test that names the changed macro, not only the part's own files. [M4.5f3
   session 4]
+- **Lessons of M4.5f3 session 6:** (1) a probe outcome between the rows of a plan's table goes to a follow-up probe
+  before any build: P92 found every use of the C++ class identifiable but its copies (an empty class's copies fold into
+  constants whose source only a front-end field keeps), and P92b's header variant (declared copy members) made the
+  identification literal; (2) "no existing program changes" covers only the corpus: a header change can break programs
+  outside it (one-letter macros before `<cerastes.h>` met the new template parameters): probe such names at base and
+  after; (3) a must-fail test can kill only the mutants of its first failing row, and the mutation tool keys a group by
+  the test's whole guarded row, so a twin cannot close another test's group: judge new groups at the row's consequent
+  and write the reasons; (4) an agent resumed past its replacement point for a small task still finished it, but a
+  fresh instance per audit round kept every other agent under 350k. [M4.5f3 session 6]

@@ -1,0 +1,11 @@
+# edg-backend state (session 6), for a fresh instance that takes over Part X's reader
+## Done (reports 1 to 4 in build/m4.5f3/s6/)
+- Task 1 baseline (`base/`, BASELINE-DONE). Task 2: sequence-row positions in a lemma (contract and body), conversion rows, the audit's should-fix 1 (extent rule) and note 6; final binaries `frozen/q1x/` (SHA256 beside; build/cerastes equals them);
+  proof outputs `build/m4.5f3/s6/q1x/`. Changed (uncommitted, the orchestrator commits): `src/backend/encode.cpp` (`seq_row_loc`, `conversion_loc`, `seq_macro_value`, `written_in_extent`, `lemma_extent`, `written_anchor`, `Ctx::clause_at`) and `internal/encoding.md` (bullet "Where a row is reported in a lemma").
+## Not started: Part X's reader (the C++ class `cerastes::seq<T>`, record 0074 item 12)
+Read `build/m4.5f3/s6/il-analyst-p92-report-2.md` first; the orchestrator briefs it. Untracked tests of Part X are already in the tree (`tests/annotations/*seq*_class.cpp`, `tests/memory/*pred_seq_class*.cpp`): regen_vpr reports their c++20 files MISSING until the reader exists (18 files at the last regen).
+Rules (`build/m4.5f3/s6/briefings/common.md`): files `src/backend`, `src/driver`, `include/cerastes.h`, the build, `internal/encoding.md`, `internal/il-inventory.md`; share 6; a change to `src/vir` or `src/viper` is a STOP in Part X; builds only `flock build/m4.5f3/build.lock cmake --build build/cmake`; freeze before test runs; no run_tests.py without asking; reports `edg-backend-report-<k>.md` (next k = 5); scratch `build/m4.5f3/s6/edg-backend/`; format with `. build/env.sh; "$CERASTES_CLANG_FORMAT" -i <files>` (never `scripts/format.sh` without --check).
+Existing sequence reader: `encode.cpp` `seq_shape`, `seq_vtype`, `seq_operation`, `seq_at`, `seq_producer`, `seq_length`, `seq_operand`, `seq_integer_operand`; header macros `include/cerastes.h` lines ~188 to 215.
+## Probing recipe (no Silicon)
+`build/cerastes verify X.c --std=c23 --keep-vpr=P.vpr --cerastes_verify_selftest=silicon_timeout` writes `P.vpr` and `P.vpr.map` (tab-separated: viper line, kind, category, file, line, col, text). Whole suite: `python3 scripts/regen_vpr.py --out <dir> -j 6 --cerastes <frozen>/cerastes` (about 90 s), compare `python3 scripts/vprdiff.py base/vpr <dir>/vpr`.
+## Processes: none running.

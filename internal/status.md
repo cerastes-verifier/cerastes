@@ -21,6 +21,65 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f3, session 6 (2026-12-15): Part X (the C++ class `cerastes::seq<T>`) committed (Commit 9); your three answers built; the row closed (record 0074 accepted); 6 of 6 (likely 7) sessions used, on plan; the full check green
+
+**Outcome.** The row is done. `e072cebf` and `26c2991c`: CI's macOS failure fixed (`lemma_reject_call_malloc.c`: macOS
+declares `malloc` `warn_unused_result` and EDG warns through a `(void)` cast; the call is discarded as `(void)!malloc(4)`,
+and a Linux-only sibling keeps the bare call pinned). `a79d01a1`: your answer (a) to question 1 and its widening: a
+sequence row inside a lemma (contract and body; the out-of-bounds rows, the length's conversion rows) is reported where
+the user wrote it (the first operand token written inside the lemma's extent, else the clause, else the lemma's first
+line); positions only (18 tests' maps moved, the pin `lemma_ensures_at_end.c` re-expected 11 to 13 by you, 26 new
+test files); Audit Q1 and its re-read no blocking. **Commit 9** (`59ec3976`, Part X): `<cerastes.h>` declares the class for
+C++20 (P92 and its follow-up P92b: declared copy members make every copy a call of a header routine, so the reader never
+reads EDG's front-end-only constant field; member templates for indices; your `subseq(i)`; reserved template
+parameter names after a probe found one-letter macros broke the header); the reader (`src/backend/seq_class.{h,cpp}`)
+reads every use into exactly the C spelling's VIR (no `src/vir` or `src/viper` change; every existing `.vpr` and map
+identical; ten C tests rewritten with the class give identical Viper); 122 `.cpp` tests, two doc examples, the page
+section "The C++ class". The close: record 0074 accepted with its As built section; `plan.md`'s row done; the notes for
+S14, M4.6, M5b and M8; the worktrees `m4.5f3-edg` and `m4.5f3-fork` removed. Started 12:40 UTC (07:40 New York), Commit
+9 at 17:04 UTC (12:04 New York), the close at 19:50 UTC (14:50 New York); start-up reading 100,658 bytes (the plan 48,079, the handoff 14,761, record
+0074 items 1 to 12 24,046, the orchestrator file 13,772); 6 of 6 sessions, likely 7: on plan.
+
+**What you need to do** (handoff §2): merge `m4.5f3` into `main` (fast-forward) and push; your push is the first CI run
+of the class on Apple clang and the older gcc/clang profiles (every C++20 `native-ok` run compiles it), and of
+`a79d01a1`; CI on `16862e67` (session 5's push): Ubuntu and Windows passed, macOS failed only `lemma_reject_call_malloc.c` (both modes), which `e072cebf` fixes. Then the planning of M4.6
+(`plan.md` row 5; it decides whether S14 runs first).
+
+**Questions** (`internal/questions.md`, "M4.5f3 session 6"): you answered three (question 1, its widening to the
+body, `subseq(i)`). Settled without you, for review: P92 taken only after P92b (the advisor); P92's header choices; the
+tags of three refusals; a ghost or lemma local of the class needs an initializer; an address constant beside a class
+variable in a lemma pinned as a listed limit after three rounds; the header's parameter names; the macOS fix; the
+mutation lane's closure.
+
+**Audits** (`internal/pending/m4.5f3/s6/audits/`, five, all Fable): Q1 (positions only) and its re-read (the extent
+rule): no blocking. X (81 probes, 59 forms in code, 5 attack classes): no wrong verification; 3 should-fix (a lemma
+body could not use a class variable; a dead `!=` branch and a false inventory row; untested shapes): taken. X2 (140
+probes): the walk fails closed; it over-refused three correct shapes (a field read, `?:` arms, depth): fixed. X2's
+third round (34 more attacks): no blocking; the two new texts pinned; one walk-only over-refusal pinned (listed limit).
+
+**Surprises.** (1) An empty class's copies fold into constants whose source only a front-end field keeps: declaring the
+copy members turned P92's near miss into a literal positive identification. (2) EDG marks a variable's address as
+taken for a member call's object, so lemma bodies over the class needed a walk. (3) The mutation tool keys a group by the
+test's whole guarded row: a twin can never close another test's group (83 "new" groups, 51 covered at the consequent).
+
+**Deviations** (`state/orchestrator-state.md`): question 1 built before Part X and widened (your answers); the
+conversion rows included under "every sequence row"; the edg-backend-x2 resumed at 449k tokens for two texts (over
+the 350k replacement point); 122 `.cpp` tests against the plan's ~35 (twins for each member and each audit finding);
+seven inline `<=` that rendered as an arrow on three pages (older) escaped; `object_identity.py`'s TU counts (stale since
+Part G); the mutation lane closed by consequent and stated reasons, not by the tool's key.
+
+**Expectation corrections** (question 160, each in its header): `pred_seq_class_reject_old.cpp` to `sequence` (my
+ruling, before its run); `seq_class_lemma_reject_reference_use.cpp` (the tag's spelling); before any run, against
+the reader's design: `seq_class_reject_pointer_reference.cpp`, `_member_body.cpp`, `_user_seq.cpp`.
+
+**Tests run:** the baseline; question 1's 23 files (both modes); Part X's 85 files (255 runs) on x3 and 39 more on x5
+and x6, 5 twins, 2 doc examples; the rejection corpus on x5 (3,935 runs, only added tests differ); the lint over x6's
+regeneration (10,731 files) and the VIR self-test (4,441): clean; docs and both doc checks clean; the mutation lane (74
+files, 504 mutants; then 28 files, 291). **The full check** at `59ec3976` on the box (17:05 to 19:32 UTC, 2 h 27 min, 24 jobs, the long
+tier): green: 26,522 tests passed, 0 failed, 12 skipped (native-ok runs: clang 5,182, GCC 5,182); 9,385 headers ok; the harness self-tests OK; the Viper lint 10,738 files clean; the VIR self-test 4,441 passed, lint clean; the token table OK; the walker oracle 136 goldens, 1,924 facts, 0 failed; the docs and both doc checks (547 blocks) clean; `check.sh: all green`.
+
+**Cleanup.** The box (`clang4.cpp.al`): the container `m4.5f3-s6-check` removed, the bundle and `refs/tmp/m4.5f3-s6` deleted, the lane `~/cerastes-e1e2/base` left at `59ec3976`; 0 zombies; 455 GB free; the other containers (drone-*, runner, cerastes-vlibc-shim and -ref, fedora) are not this session's. The workstation: the worktrees `m4.5f3-audit`, `m4.5f3-edg` and `m4.5f3-fork` removed; the snapshot refs `f3-s6-snap-*` deleted; `build/m4.5f3/s6` cut from 9.3 GB to 5.5 MB; no process of this session's running; 3 zombies, 5 to 8 days old (gitkraken, speech-dispatcher), not this session's; 168 GB free; `refs/tmp/e2-s4-frz4` and `refs/tmp/f1-s1-freeze` kept (not this session's).
+
 ## M4.5f3, session 5 (2026-12-15): lemmas without the anchor refused (your answer to question 1), Part D (the pages and the tutorial) committed (Commit 8); the lint's lemma-call rows built and set aside for S9; 5 of 6 (likely 7) sessions used, on plan; the full check green
 
 **Outcome.** `fe215dc8` (rule R10, record 0074 item 13; your answer (a) to question 1): a lemma is read only when its
