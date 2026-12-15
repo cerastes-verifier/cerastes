@@ -25,7 +25,7 @@ amended this session).
 - **EDG** pins `f6ef17b29e` (the fork's `cerastes-ghost` tip, unchanged this session).
 - **Machines.** The box's lane `~/cerastes-e1e2/base` is left at `5772b440` with its build (kept for the next full
   check; a bundle from a commit it holds); no container of ours on either machine. Kept for the row: the worktrees
-  `m4.5f3-fork` and `m4.5f3-edg` (removed at the row's close).
+  `m4.5f3-fork` (of the fork clone `~/Documents/compiler`) and `m4.5f3-edg` (removed at the row's close).
 - **What session 4 left in the repository:** the six commits; record 0074 (items 13, 16, 18, 19, 20 amended; records
   0071 and 0073 point to item 20); `internal/questions.md` ("M4.5f3 session 4"); `internal/notes/` (`m4.5f3.md` "From
   session 4" for Part D, `m5.md` three M5b items, `s9.md`); the session's reports, briefings, audits, state log and
@@ -33,13 +33,14 @@ amended this session).
 
 ## 2. Owner steps
 
-1. **Merge session 4:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.5f3` on `main` (a
-   fast-forward), then push `main`. **The nightly CI has been red since session 3's merge** (the GCC 15 profile failed
-   to build: `eced8001` fixes it); its fail-fast cancelled `macos-27`, so **this push is the first run of the
-   preprocessor rule (session 3) and of the lemma anchor's native tests (`LemmaAnchorTests`) on Apple's headers and
-   compilers**. `LemmaAnchorTests` demands a hard native error for each harmful prefix before a lemma; a compiler that
-   only warns would turn it red with nothing unsound behind it (then the test's expectation needs your word, not the
-   header).
+1. **Merge session 4:** `git -C /home/mborland/Documents/cerastes/cerastes merge m4.5f3` on `main`, then push `main`
+   (not a fast-forward: `main` gained your docs commit `4694816c`, issue #45, after the session began; `git merge-tree`
+   finds no conflict, the two touch different files). **The nightly CI has been red since session 3's merge** (the GCC
+   15 profile failed to build: `eced8001` fixes it); its fail-fast cancelled `macos-27`, so **this push is the first run
+   of the preprocessor rule (session 3) and of the lemma anchor's native tests (`LemmaAnchorTests`) on Apple's headers
+   and compilers**. `LemmaAnchorTests` demands a hard native error for each harmful prefix before a lemma; a compiler
+   that only warns would turn it red with nothing unsound behind it (then the test's expectation needs your word, not
+   the header).
 2. **Start M4.5f3, session 5:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3 && claude
    --agent orchestrator --model opus --effort xhigh`, first message `M4.5f3, session 5, from Part D`.
 3. **Review** the questions settled without you (`internal/questions.md`, "M4.5f3 session 4") and answer §8 below.
