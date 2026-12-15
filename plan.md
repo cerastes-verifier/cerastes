@@ -199,7 +199,8 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1 to 8, M4.5e1f | 1 (2) |
 
-Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc shim session, the EDG
+Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc `<stdlib.h>`
+shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`; before M4.6's session 3), the EDG
 box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
 of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3** (quantifiers over structure members) and
 **M4.5e4** (array shapes), with the question whether new shapes are built on `vir::LeafPath` (question 421; H1 as

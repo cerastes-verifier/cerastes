@@ -2467,9 +2467,13 @@ made at the planning.
   block's length).
 - **590. vlibc's bodies are verified by cerastes's own check** (tests that include the source, at the pinned
   commit), **not by vlibc's CI: a departure from record 0048**, whose text says "verified in vlibc's CI". vlibc's
-  CI checks out only cerastes's `include/` and builds no verifier; its `CERASTES_COMMIT` moves to a pushed
-  cerastes commit that has the new `<cerastes.h>`, which fixes the push order of the plan's §0. Whether vlibc's
-  CI ever builds cerastes is the vlibc shim side session's.
+  CI checks out only cerastes's `include/` and builds no verifier (noted in `internal/notes/side-sessions.md`; no
+  session is scheduled to change that). *Corrected the same day:* the first text here said vlibc's `CERASTES_COMMIT`
+  must move to a pushed cerastes commit with the new `<cerastes.h>`, which would have fixed a push order
+  (cerastes after session 2, then vlibc, then cerastes). That was wrong: to an ordinary compiler every contract
+  macro expands to nothing, so vlibc builds against the `<cerastes.h>` its CI already names; the commit moves only
+  if a vlibc file uses a newer macro (`CERASTES_LEMMA`). The order that remains: vlibc's `main` before a cerastes
+  commit that pins it.
 - **591. The string atoms stand on parameters only,** and in an `ensures` only to give the same parameter back.
 - **592. `sizeof("abc")`, `static const` scalars and results that point into an argument go to S15; wide and UTF
   literals to M8.**
@@ -2482,3 +2486,14 @@ made at the planning.
 
 **Not decided, left to Step 0's tables** (the plan's §2): the form of a literal's value rows and whether a length
 limit is needed (S61 (b)); `_FORTIFY_SOURCE` (P93 (b)); what macOS's headers do (CI after session 3).
+
+**After the approval, the same day:**
+- **595. Can the vlibc parts run beside the cerastes sessions?** (the owner asked, and asked for that part sliced
+  out for a different agent.) Fail closed either way. *Answered by the planner:* the vlibc repository's half can,
+  from now: the six bodies in `src/string.c`, their run tests, the header with draft contracts, checked by vlibc's
+  own `scripts/check.sh`; it needs no cerastes session because an ordinary compiler sees none of the contract
+  text. What cannot: the final contract text (record 0075, after Step 0), the loop annotations and the
+  verification (cerastes with Parts B and V), every cerastes-repository file and the pin. The slice is
+  `.claude/plans/m4-6-vlibc-string.md`; it works on the clone's branch `m4.6-string`, not on vlibc's `main` (the
+  contracts are drafts until cerastes audits them), and Part V's vlibc-owner takes the branch over. The main plan's
+  §0, Step 0 and Part V say so.

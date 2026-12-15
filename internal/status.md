@@ -42,13 +42,9 @@ and library contracts); took two advisor reads (before drafting; of the draft). 
 (plan mode; the encoding's spike exists): the unspiked pieces are Step 0 tables (P93, S61) with a branch or a stop
 for every outcome. Nothing in `src/`, `tests/` or `scripts/` changed; no build, no test run, no ssh.
 
-**Findings that shaped the plan** (`internal/notes/m4.6.md`): character arrays, ranges and pointer arithmetic are
-accepted today and unpinned (plain `char` shares `signed char`'s cell field); `memcpy` and `memcmp` cannot carry a
-contract today (`void *` outside the two heap shapes is an internal error; glibc's `__restrict`); vlibc's
-contract text may name only reserved identifiers and a quantifier under `==` is refused, so content clauses need
-helper functions in the header; vlibc's CI compiles against a named cerastes commit's `<cerastes.h>` and builds no
-verifier (a push order follows: the plan's §0); a `main` with parameters is an ordinary function today; no
-wrapping cast exists (record 0022 item 7).
+**Findings that shaped the plan** are in `internal/notes/m4.6.md` ("What the planning read", "vlibc"): character
+storage is accepted today and unpinned; `memcpy` and `memcmp` cannot carry a contract today (`void *`, `restrict`);
+vlibc's content clauses need helper functions in its header; a `main` with parameters is an ordinary function.
 
 **Questions.** Answered by the owner in the planning: **580** (`const` arrays here, the rest the new row S15),
 **581** (`main(argc, argv)`: the entry and the pointer array), **582** (heap `char` buffers built), **583** (an
@@ -63,21 +59,25 @@ read-only; the owner's answer of 2026-12-14 had been taken from a text that said
 owner was asked (583). (3) The advisor's read of the draft added: a literal that is not a value makes no block;
 a Step 0 probe of today's reader with the draft library sources (P93 (f)); the twins of vlibc's bodies (594).
 
-**Documents cleaned** (the planning-session cleanup): `plan.md` 45.0 to 40.7 KB (M4.6's row, the row S15, the
-order table renumbered 1 to 9, the finished sessions' rows and scope sentences moved to
-`internal/notes/done.md`, the change history cut to one paragraph); `internal/handoff.md` rewritten (153 lines);
-`internal/notes/m4.6.md` rewritten from 10.5 to 7.2 KB (the settled alternatives removed; `git show
-ba090a85:internal/notes/m4.6.md` has them), `s15.md` new, `m8.md` and `s14.md` updated, `README.md`'s table.
-
-**The orchestrator's start-up reading, measured:** the plan 47.0 KB, the handoff 13.1, `internal/notes/m4.6.md`
-7.2, `spike-str.md`'s three sections 7.2, record 0041 items 4 and 12 6.7, record 0046 items 3, 4, 6 and 8 11.6,
-record 0047 item 2 7.1, record 0048 items 2 and 5 2.3, record 0060 items 3, 6 and 12 6.3: **about 109 KB** (the
-target is 120).
+**Documents cleaned** (the planning-session cleanup): `plan.md` 45.0 to 40.7 KB (the finished sessions' rows to
+`internal/notes/done.md`, the order table renumbered 1 to 9); the handoff rewritten; `internal/notes/m4.6.md`
+rewritten (`git show ba090a85:internal/notes/m4.6.md` has the old blocks), `s15.md` new, `m8.md`, `s14.md`.
+**The orchestrator's start-up reading, measured:** the plan 48 KB, the handoff 14, `notes/m4.6.md` 8,
+`spike-str.md`'s three sections 7, the record items the plan names 34: **about 111 KB** (the target is 120).
 
 **Cleanup and state.** The workstation only: two read-only survey agents, both finished; no process, container,
 worktree, ref or scratch file created; no other machine reached. `main` = `origin/main` = `ba090a85` (session 6,
 merged and pushed by the owner; CI run 49650195510 in progress at the close). The planning commit is on `m4.5f3`,
 not on `main`, not pushed.
+
+**After the approval, the same day (a second commit): the vlibc half sliced out, and a correction.** The owner
+asked whether the vlibc parts can run beside the cerastes sessions. They can, for everything an ordinary compiler
+sees (the six bodies, their run tests, the header with draft contracts): `.claude/plans/m4-6-vlibc-string.md`, a
+standalone brief for a side session on the vlibc clone's branch `m4.6-string`; the main plan's §0, Step 0 and Part
+V now take that branch over (question 595). **Correction:** the first plan fixed a push order (cerastes after
+session 2, then vlibc, then cerastes) on the claim that vlibc's CI needs the new `<cerastes.h>`; it does not (the
+contract macros expand to nothing there), so only "vlibc's `main` before the cerastes commit that pins it" remains
+(the plan's §0, question 590's text, the handoff). The plan is now 48 KB; the start-up reading about 111 KB.
 
 **The next session's first step** (the handoff's §2 and §3): the owner merges and pushes the planning commit and
 creates the worktree `m4.6`; then `M4.6, session 1, from Step 0 (.claude/plans/m4-6-chars-and-strings.md)`: CI

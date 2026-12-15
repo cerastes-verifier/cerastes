@@ -133,3 +133,14 @@ cause and fixes the shim; the clang-20 CI profiles then drop their exclusion.
 - **vlibc's text about `realloc` is stale:** vlibc's `stdlib.h` (about lines 40-41 and 68-69) and its `CLAUDE.md` say
   `realloc` gets its contract in M4.5e2. Record 0065 items 23 and 24 moved to M8 by the consumer rule. The next vlibc
   session (or M4.6, which touches vlibc's headers) corrects the text in vlibc's own repository.
+
+## Added by the planning of M4.6 (2026-12-15)
+- **The vlibc `<string.h>` side session** (the owner, 2026-12-15; question 595): the vlibc repository's half of
+  M4.6, `.claude/plans/m4-6-vlibc-string.md`: the six bodies, their run tests and the header with draft contracts,
+  on the vlibc clone's branch `m4.6-string`; any time before M4.6's session 3, whose Part V takes the branch over.
+  It is separate from the `<stdlib.h>` shim session above (question 170), and one owner at a time writes in the
+  clone.
+- **vlibc's CI builds no verifier** (question 590): vlibc's `CLAUDE.md` says its CI will verify the implementations
+  "with the cerastes commit it names" once cerastes can; today it checks out only cerastes's `include/`. M4.6
+  verifies vlibc's bodies in cerastes's own check at the pinned commit. Whether vlibc's CI ever builds cerastes (it
+  would need the EDG fork there) is unscheduled: a question for the owner when it matters.

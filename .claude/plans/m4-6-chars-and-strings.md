@@ -22,8 +22,8 @@ spike is `internal/pending/m4.5f3/planning/spike-str.md`):
 - vlibc's contract text uses only reserved identifiers and `vlibc_<name>` repeats `<name>`'s contract token for
   token; a quantifier as an operand of `==` is refused (record 0061, M4.8): a content clause needs helper
   functions inside vlibc's header. `vlibc_contracts.py` refuses any `#undef` in a shim although records 0030
-  and 0046 planned `#undef`s for `_FORTIFY_SOURCE`. vlibc's CI builds no verifier, and compiles vlibc against
-  the `<cerastes.h>` of a cerastes commit it names (`ci.yml`, `CERASTES_COMMIT`).
+  and 0046 planned `#undef`s for `_FORTIFY_SOURCE`. vlibc's CI builds no verifier; to its ordinary compilers
+  every contract macro expands to nothing, so vlibc's native half needs nothing from this row's sessions.
 - A `main` with parameters is an ordinary function today (no `program_start`). There is no wrapping cast
   (record 0022 item 7), so "compare as `unsigned char`" is written arithmetically.
 
@@ -38,22 +38,26 @@ spike is `internal/pending/m4.5f3/planning/spike-str.md`):
 - **583** a second atom `cerastes_owns_string(s)`: the function may write the characters and gives back a string
   of the same length. A length that changes is M8.
 - **584** six functions get contracts and verified bodies: the row's four, `strcpy` and `memset`.
+- **After the approval (the owner, 2026-12-15): the vlibc repository's half is a side session,**
+  `.claude/plans/m4-6-vlibc-string.md`: the six bodies, their run tests and the header with draft contracts, on
+  the branch `m4.6-string` of the vlibc clone, outside these sessions. Part V takes that branch over (§0, §4).
 
 **Settled by the planner, for the owner's review** (585 to 594, each fail closed, logged the same place): the
 ports are renamed (585); content clauses use reserved-name `pure` helpers with bodies in vlibc's header (586); a
 `void *` byte range is read as plain `char` (587); `restrict` is accepted on a trusted library declaration whose
 `restrict` parameters all have atoms (588); the length bound is a row of the atom, no block-length fact and no
 axiom (589); vlibc's sources are verified by cerastes's own check, not by vlibc's CI, a departure from record
-0048 (590); the atoms stand on parameters only (591); `sizeof("abc")`, `static const` scalars and wide literals
-go to S15 or M8 (592); a `main` with any other parameter list is refused (593); the must-fail twins of vlibc's
-bodies run through a test-only option of the driver (594).
+0048 (590; corrected the same day: no push order follows from it); the atoms stand on parameters only (591);
+`sizeof("abc")`, `static const` scalars and wide literals go to S15 or M8 (592); a `main` with any other
+parameter list is refused (593); the must-fail twins of vlibc's bodies run through a test-only option of the
+driver (594).
 
 Record **0075 (Chars and strings)**, or the next free number, is filed by session 1 from §2 before code
 (invariant 6); from then on the record wins over this plan.
 
 **Size:** seven sessions are laid out in §3 to §6; Parts B and V are each planned larger than one session's ten
 hours since answers 583 and 584, so the row is **eight sessions, likely nine**, against the row's 1 (2) (the owner
-chose the scope knowing the core alone is five). This plan is about 47 KB against the 40 KB budget because §2
+chose the scope knowing the core alone is five). This plan is about 48 KB against the 40 KB budget because §2
 carries a record with five subjects (M4.5f3's plan was 48 KB for three).
 
 ## 0. Start (session 1)
@@ -67,16 +71,19 @@ carries a record with five subjects (M4.5f3's plan was 48 KB for three).
 - **CI first** (handoff §3): read the run the owner's push started before anything else.
 - **Worktree** `.claude/worktrees/m4.6`, branch `m4.6`; no submodules and no build yet (Step 0). Session
   directory `build/m4.6/s<n>`. **EDG:** no fork work; the pin stays `f6ef17b29e`; an EDG change is a stop.
-- **vlibc** is edited in its working clone `/home/mborland/Documents/cerastes/vlibc` on `main` (the submodule's
-  `local` remote: `scripts/vlibc_tree.py`), by the vlibc-owner only, from Part V on; cerastes builds against it
-  with `CERASTES_VLIBC_SRC` in a second cerastes worktree `.claude/worktrees/m4.6-vlibc` (its own `build/`)
-  until the commit is pinned. Commits there are local, without attribution.
-- **The push order** (the owner pushes; each handoff states the step that is due): (1) cerastes after session 2
-  (`<cerastes.h>` with the atoms); (2) vlibc, whose commit moves `CERASTES_COMMIT` to that pushed commit (the
-  vlibc-owner checks `git branch -r --contains`; not pushed yet: the owner is asked at once and Part V goes on
-  locally); (3) cerastes with the new pin. A box lane gets bundles for what is not pushed.
-- **Read at start (about 109 KB, measured; later sessions read record 0075 in place of the records below):** this plan;
-  `internal/handoff.md`; `internal/notes/m4.6.md`; `spike-str.md` sections "S2a", "S2a+" and "Cross-cutting
+- **vlibc.** Its working clone is `/home/mborland/Documents/cerastes/vlibc` (the submodule's `local` remote:
+  `scripts/vlibc_tree.py`). **Until Part V** the side session owns its branch `m4.6-string`
+  (`.claude/plans/m4-6-vlibc-string.md`; its report: the clone's `build/m4.6-string-report.md`) and no agent of
+  these sessions writes in the clone. **From Part V on** the vlibc-owner alone does: it takes the branch as it
+  stands (finished or not; absent: it does that file's work itself), and `main` gets the result by fast-forward.
+  cerastes builds against an unpinned vlibc with `CERASTES_VLIBC_SRC` in a second cerastes worktree
+  `.claude/worktrees/m4.6-vlibc` (its own `build/`). Commits there are local, without attribution.
+- **The push order** (the owner pushes; the handoff states the step that is due): vlibc's `main` first, then
+  cerastes with the new pin (CI fetches the submodule from `origin`). vlibc's `CERASTES_COMMIT` moves only if a
+  vlibc file uses a macro newer than the commit it names (`CERASTES_LEMMA`), and then to a commit already on
+  cerastes's pushed `main`. A box lane gets bundles for what is not pushed.
+- **Read at start (about 111 KB, measured; later sessions read record 0075 in place of the records below):**
+  this plan; `internal/handoff.md`; `internal/notes/m4.6.md`; `spike-str.md` sections "S2a", "S2a+" and "Cross-cutting
   findings"; record 0041 items 4 and 12; record 0046 items 3, 4, 6 and 8; record 0047 item 2; record 0048 items
   2 and 5; record 0060 items 3, 6 and 12. Record 0061 item 3, record 0065 items 13, 14 and 16 to 19, record 0064
   item 19, record 0022 item 7 and `ports.md` section 3 go to the briefings of the agents that need them.
@@ -305,7 +312,7 @@ macOS is seen only in CI).**
 | Probe | Outcome → what is built |
 |---|---|
 | (a) a string literal as an argument, a pointer initializer (local, global), an array initializer (local, global, `static`; exact fit, shorter, longer), `"abc"[i]` with a constant and a variable `i`, adjacent literals, an embedded zero, `u8`, `L`, `u` forms; and where it is no value: `assert`'s expansion, `static_assert`, an attribute argument, `sizeof` | bytes and length positively identifiable at each value site, and each non-value site told from them → items 2, 8 and 10; a use the front end folds to a constant → accepted as that constant; a value site with no identification → that site stays refused, pinned, M8; a non-value site that cannot be told apart → stop |
-| (b) `<string.h>` and `<cstring>` through a draft shim: the six declarations (qualifiers, attributes, asm labels, `noexcept`, inline or fortified bodies, builtin folding of a call on a literal), with and without `_FORTIFY_SOURCE` | plain declarations → item 14 as written; a fortified or macro form active under the driver's options → the driver passes `-D_FORTIFY_SOURCE=0` and a program's own definition of it is refused; only an `#undef` helps → `vlibc_contracts.py` admits `#undef` of exactly the names the shim then declares; an asm label on one of the six → stop and ask |
+| (b) `<string.h>` and `<cstring>` through a draft shim: the six declarations (qualifiers, attributes, asm labels, `noexcept`, inline or fortified bodies, builtin folding of a call on a literal), with and without `_FORTIFY_SOURCE` | plain declarations → item 14 as written; a fortified or macro form active under the driver's options → the driver passes `-D_FORTIFY_SOURCE=0` and a program's own definition of it is refused; a spelling the ordinary compilers need in the shim (a name in parentheses, or an `#undef`: the side session's report, vlibc's CI for macOS) → `vlibc_contracts.py` admits exactly that spelling for exactly the names the shim then declares; an asm label on one of the six → stop and ask |
 | (c) `char *` to `void *` at a call, `void *` to `char *` in a body (C and C++ spellings) | each a conversion node that names both types → items 12 and 15; else stop |
 | (d) `main(int, char **)`, `char *argv[]`, a third parameter | the parameters as ordinary ones → item 17; else stop |
 | (e) a `CERASTES_PURE` function with a body in the shim (0046 item 3's discretionary errors); the three helpers compiled natively in two units of one program under the header check's flags, gcc and clang, C and C++ | accepted, verified and silent → item 14's helpers; refused or a diagnostic no spelling removes → stop and ask (on offer: built-in `cerastes_` spec functions) |
@@ -330,7 +337,9 @@ Hours: Step 0 with P93 and S61 to 4; record 0075 filed by 5; Commit R by 6; Part
 `build/m4.6/s1/base` (`scripts/regen_vpr.py`, the VIR self-test, `scripts/rejections.py`); P93. The second
 il-analyst: S61. test-mutator: the Flips' lists by rule; a grep that no test defines or declares one of the
 twelve names or a `__vlibc_` name; Part A's tests pre-registered. lint-owner: every lint case that asserts a
-rule item 18 changes. The orchestrator files record 0075 when P93 and S61 are in (advisor first).
+rule item 18 changes. The orchestrator files record 0075 when P93 and S61 are in (advisor first). If the side
+session's branch and report are there, P93 (b), (e) and (f) read its header and `src/string.c` as their drafts
+(read-only: `git -C <clone> show m4.6-string:<path>`), and its fortify finding enters (b)'s table.
 
 **Commit R (F1).** Each owner rewords its own files; proof as F1 says; read with Audit A. `plan.md` and the
 notes already name S15.
@@ -375,14 +384,16 @@ alias written between the argument's evaluation and the call); vacuity of each a
 atom's `ensures` without value rows against a callee that also owns the cells through another parameter; the
 owned atom's exit rows against every way to change the length; nothing reads past `sl`. **Audit BL** (60
 minutes, in parallel): hand-written Viper that passes item 18's rules with an `exists`, a second `str_fz` or a
-ghost the encoder never writes. **Commit 2. Split point.** The handoff asks for the push (§0, step 1).
+ghost the encoder never writes. **Commit 2. Split point.**
 
 **Part V: the library (items 12 to 15).** V1: the rules and the header (Commit 3); V2: the sources (Commit 4).
 edg-backend: shape (B) in `recognize_heap_shape` and the call path; item 13 at both `restrict` sites; item 15's
 path rule, the check of a definition against its header's contract and the self-test option; P93 (b)'s branch
-in the driver. il-analyst: only what shape (B) needs in `check.cpp`. vlibc-owner: `include/vlibc/string.h`,
-`src/string.c`, vlibc's `test/`, `ci.yml`'s `CERASTES_COMMIT` and `CLAUDE.md` status, the scripts of item 14,
-`tests/vlibc/trusted_contracts.txt`; commits in the clone; the pin (the orchestrator stages it). test-mutator:
+in the driver. il-analyst: only what shape (B) needs in `check.cpp`. vlibc-owner: takes the side session's
+branch (§0): the header's contracts, helpers and fortify spelling made record 0075's (items 12 to 14, P93 (b)),
+the loop annotations of `src/string.c` written until the six bodies verify, vlibc's own check green, `main`
+fast-forwarded; in cerastes the scripts of item 14 and `tests/vlibc/trusted_contracts.txt`; the pin (the
+orchestrator stages it). test-mutator:
 about 75 files (`tests/vlibc/string_*.c`, `.cpp` twins through `<cstring>`): each function called from an array,
 a range and a string; `memcpy` into an uninitialized array and the port's read after it; `strlen` after
 `strcpy`; `memset` then a read; `memcmp` and `strcmp` used both ways with the helper; overlapping `memcpy` and
@@ -468,8 +479,9 @@ soundness-auditor (Fable at `xhigh`, a fresh instance per round), and Sonnet age
   `viper_mutate.py` runs.
 - **lint-owner** (a test-mutator instance): `scripts/lint_viper.py`, `scripts/viper_tokens/`, their tests and
   testdata.
-- **vlibc-owner** (a test-mutator instance; Part V, and any later fix there): the clone
-  `/home/mborland/Documents/cerastes/vlibc`, the worktree `m4.6-vlibc`, `scripts/vlibc_contracts.py`,
+- **vlibc-owner** (a test-mutator instance; from Part V on, and any later fix there; before it the clone is
+  the side session's): the clone `/home/mborland/Documents/cerastes/vlibc`, the worktree `m4.6-vlibc`,
+  `scripts/vlibc_contracts.py`,
   `scripts/vlibc_tree.py`, `scripts/check_vlibc_headers.sh`, `scripts/test_vlibc_contracts.py`,
   `tests/vlibc/trusted_contracts.txt`.
 Agents never call the advisor, write each report to `build/m4.6/s<n>/<role>-report-<k>.md` too, keep to their
@@ -509,8 +521,8 @@ the work turns up that is not in §1 is pinned at once with M8 or S15 as its hom
 
 Session 1: record 0075 filed; Commits R and 1; the full check green; the cleanup reported per machine; the
 status entry (60 lines at most, the start-up reading measured, sessions used against 8, likely 9) and the
-handoff (250 lines at most). Session 2: Commit 2, the push asked for. Session 3: Commits 3 and 4, vlibc's
-commit, the two pushes asked for. Session 4: Commits 5 and 6. Session 5: Commits 7 and 8. Session 6: Commit 9.
+handoff (250 lines at most). Session 2: Commit 2. Session 3: Commits 3 and 4, vlibc's `main` moved, the two
+pushes asked for. Session 4: Commits 5 and 6. Session 5: Commits 7 and 8. Session 6: Commit 9.
 Session 7: Commit 10; record 0075 accepted; the row closed in `plan.md`; the notes written. Each session the
 overflow rule adds is reported against "8, likely 9"; a tenth is a question to the owner the moment it is
 foreseen.

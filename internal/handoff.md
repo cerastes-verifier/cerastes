@@ -10,7 +10,9 @@ string atoms `cerastes_string` and `cerastes_owns_string` over a range whose len
 literals and `const` arrays as read-only static storage, vlibc's `<string.h>` (six contracts with verified bodies),
 heap `char` buffers, `main(argc, argv)` as the entry, the ports `strlen.c`, `memcpy.c`, `memcmp.c` and the tutorial
 chapter "Strings". Your answers 580 to 584 set its scope; the rest of question 78 is the new row **S15 `const`
-objects**. The planning changed documents only (`internal/status.md`, "The planning of M4.6").
+objects**. The vlibc repository's half is sliced out as a side session that can run now, beside the main sessions:
+`.claude/plans/m4-6-vlibc-string.md`. The planning changed documents only (`internal/status.md`, "The planning of
+M4.6").
 
 ## 1. State
 
@@ -26,10 +28,10 @@ objects**. The planning changed documents only (`internal/status.md`, "The plann
 - **Machines.** The planning ran on the workstation only, read-only but for the documents: no build, no test run,
   no ssh, no container, no process left. The box `clang4.cpp.al` is as session 6 left it (the lane
   `~/cerastes-e1e2/base` at `59ec3976`).
-- **What the planning left in the repository:** the plan; `plan.md` (M4.6's row at 8 (9), the row S15, the finished
-  sessions' rows moved to `internal/notes/done.md`: 40.7 KB); `internal/notes/m4.6.md` (rewritten: the facts behind
-  the plan), `s15.md` (new), `m8.md` ("Added by the planning of M4.6"), `s14.md`, `README.md`;
-  `internal/questions.md` ("The planning of M4.6": 580 to 594); the status entry.
+- **What the planning left in the repository:** the plan and the vlibc side session's brief; `plan.md` (M4.6's row
+  at 8 (9), the row S15, the finished sessions' rows moved to `internal/notes/done.md`: 40.7 KB);
+  `internal/notes/m4.6.md` (rewritten: the facts behind the plan), `s15.md` (new), `m8.md` ("Added by the planning
+  of M4.6"), `s14.md`, `README.md`; `internal/questions.md` ("The planning of M4.6": 580 to 595); the status entry.
 
 ## 2. Owner steps
 
@@ -39,14 +41,21 @@ objects**. The planning changed documents only (`internal/status.md`, "The plann
    -b m4.6 main`, then `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
    orchestrator --model opus --effort xhigh`, first message `M4.6, session 1, from Step 0
    (.claude/plans/m4-6-chars-and-strings.md)`.
-3. **Review** the ten points the planner settled without you (`internal/questions.md`, "The planning of M4.6", 585
-   to 594). The ones that carry the most: 590 (vlibc's bodies are verified by cerastes's own check, not by vlibc's
-   CI: a departure from record 0048), 588 (`restrict` accepted on a trusted library declaration whose `restrict`
-   parameters all have atoms), 587 (a `void *` byte range is plain `char` only).
-4. **Later in the row, the push order** (the plan's §0; each session's handoff says which step is due): cerastes
-   after session 2; then vlibc (its commit names that pushed cerastes commit); then cerastes with the new vlibc
-   pin. macOS's `<string.h>` is seen only in the CI run after that last push.
-5. Optional, when M4.6's worktree exists: the worktree `.claude/worktrees/m4.5f3` and the branch `m4.5f3` are no
+3. **Any time from now, beside the main sessions: the vlibc side session.** `cd
+   /home/mborland/Documents/cerastes/vlibc && claude` (an implementer model is enough), first message `Do the work
+   of ../cerastes/.claude/plans/m4-6-vlibc-string.md` (that path exists once step 1 is done). It works on the
+   clone's branch `m4.6-string`, builds and tests natively, and writes `build/m4.6-string-report.md` there. To see
+   macOS early, push that branch as a pull request to vlibc (its CI runs gcc and clang on macOS). It must be
+   handed over before M4.6 session 3 (Part V takes the branch); if it never runs, Part V does its work. It is not
+   the older `<stdlib.h>` shim session (`internal/notes/side-sessions.md`).
+4. **Review** the points the planner settled without you (`internal/questions.md`, "The planning of M4.6", 585 to
+   595). The ones that carry the most: 590 (vlibc's bodies are verified by cerastes's own check, not by vlibc's
+   CI: a departure from record 0048; its first text claimed a push order that does not exist, corrected there),
+   588 (`restrict` accepted on a trusted library declaration whose `restrict` parameters all have atoms), 587 (a
+   `void *` byte range is plain `char` only).
+5. **Later in the row, the push order** (the plan's §0): after session 3, vlibc's `main` first, then cerastes with
+   the new vlibc pin. The cerastes side of `<string.h>` on macOS is seen only in the CI run after that push.
+6. Optional, when M4.6's worktree exists: the worktree `.claude/worktrees/m4.5f3` and the branch `m4.5f3` are no
    longer needed once `main` holds the planning commit. Two old snapshot refs in the main repository are not this
    row's (`refs/tmp/e2-s4-frz4`, `refs/tmp/f1-s1-freeze`).
 
@@ -55,9 +64,10 @@ objects**. The planning changed documents only (`internal/status.md`, "The plann
 - **CI first:** `gh run list --branch main`: run 49650195510 (session 6) and the run of the planning's push. A red
   Apple clang or GCC job on a `.cpp` test that names `cerastes::seq` is the class block's, a fix in
   `include/cerastes.h` (the header's owner, edg-backend) before Step 0's baseline is cut.
-- **Then the plan's §0 and §3:** the start-up reading (measured: about 109 KB with this file), Step 0 (the
+- **Then the plan's §0 and §3:** the start-up reading (measured: about 111 KB with this file), Step 0 (the
   submodules, the bootstrap, the baseline, probes P93, spikes S61), record 0075 filed from the plan's §2 (advisor
-  first), Commit R, Part A.
+  first), Commit R, Part A. If the vlibc clone has a branch `m4.6-string` and `build/m4.6-string-report.md`, Step
+  0 reads them (the plan's §3); no agent of the session writes in the clone before Part V.
 
 ## 4. Rules for every session
 
@@ -101,10 +111,11 @@ objects**. The planning changed documents only (`internal/status.md`, "The plann
   build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own (it rewrites `build/env.sh`); the EDG
   suites on the box by `internal/notes/side-sessions.md` lines 59 to 125, never beside a box full check; never rebase or
   force-push; the upstream merge is M5b's (question 579; `internal/notes/m5.md`); the owner pushes.
-- **vlibc:** edited only in its working clone `/home/mborland/Documents/cerastes/vlibc` on `main` (the submodule's
-  `local` remote), by the agent the plan names; a build against an unpinned vlibc with `CERASTES_VLIBC_SRC` only in a
-  cerastes worktree of its own; commits local and without attribution; the owner pushes vlibc before a cerastes
-  commit that pins it (`scripts/vlibc_tree.py check`).
+- **vlibc:** edited only in its working clone `/home/mborland/Documents/cerastes/vlibc` (the submodule's `local`
+  remote), by one owner at a time: the side session on its branch `m4.6-string` until M4.6's Part V, the plan's
+  vlibc-owner from then on; a build against an unpinned vlibc with `CERASTES_VLIBC_SRC` only in a cerastes worktree
+  of its own; commits local and without attribution; the owner pushes vlibc before a cerastes commit that pins it
+  (`scripts/vlibc_tree.py check`).
 - **Agents' context:** in M4.5f3 most agents passed 300k tokens within one part: brief a fresh instance from the
   state file for each new part or each audit round's fixes rather than resuming.
 - **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary index,
@@ -141,8 +152,9 @@ over-refused). M4.6's own "Not built" list with its homes is its plan's §1.
 `internal/notes/process.md`. From the planning of M4.6: [an owner's choice made from a text binds the planner to
 that text: the answer of 2026-12-14 had said an in-place writer works, and the first draft's read-only atom
 narrowed it without asking (the advisor's read caught it: question 583); a hand-written spike proves the Viper,
-not the reader: probe today's `cerastes verify` with the draft sources in Step 0 (P93 (f)); a library header that
-another repository's CI compiles fixes a push order, to be planned, not discovered].
+not the reader: probe today's `cerastes verify` with the draft sources in Step 0 (P93 (f)); before a plan fixes
+an order between two repositories, read what the other repository's build really sees (the first plan claimed a
+push order from vlibc's CI that an ordinary compiler's empty contract macros make unnecessary)].
 
 ## 7. Acceptance
 
@@ -150,5 +162,5 @@ Each session's acceptance is in its plan; the results of finished sessions are i
 
 ## 8. Questions for the owner
 
-None open. (580 to 584 were answered in the planning; 585 to 594 are settled by the planner and logged for your
-review: §2, step 3.)
+None open. (580 to 584 were answered in the planning; 585 to 595 are settled by the planner and logged for your
+review: §2, step 4.)
