@@ -1,0 +1,2 @@
+# test-mutator-m report 3 -- 2026-12-14
+Audit M issue 1 fixed: the `Pins:` line of tests/annotations/negative/decreases_tree_swapped.c now states what is observed (the swapped call's termination at L35; once that check fails Silicon reports predicateinstance.no.access at the measure's line for the later, correct call, mapped by item 20's row to termination at L29; the row text's cause pinned by tests/viper-smoke/termination_instance_method.vpr). Expect lines untouched. Re-run (run_tests.py -j 2, that file): 2 passed, 0 failed ([c23], [c++20]). No process left.

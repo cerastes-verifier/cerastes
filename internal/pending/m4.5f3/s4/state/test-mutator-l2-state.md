@@ -1,0 +1,11 @@
+# test-mutator-l2 state (M4.5f3 s4, Part L tests, Task A done)
+Written 2026-12-14. Task A DONE: 41 drafts added (gen_add.py), set = 141 files (17 positives, 29 twins, 95 pins) under build/m4.5f3/s4/test-mutator-l/drafts/; validate.py 0 problems; native checks 0 failures; filelist.md and mv_l.sh regenerated; report test-mutator-l2-report-1.md. Nothing in tests/. No run, no process of mine.
+Files I changed: build/m4.5f3/s4/test-mutator-l/{gen_add.py (new), gen_common.py (prefix per spec), gen_main.py (import gen_add, additions section), drafts/, filelist.md, mv_l.sh, native_failures.txt}.
+Next (Task B, on the orchestrator's word "the Part L build is frozen"): sh build/m4.5f3/s4/test-mutator-l/mv_l.sh; rm tests/annotations/negative/ghost_e_lemma.c and ghost_e_lemma_call.c (owner Q-s4-2: retire both; rm, never git rm); apply D1-D3 (edg-backend-l2 report 1 section 3b) and any reader-message differences to the moved files' expect lines with the reason in each header (question 160); run python3 scripts/run_tests.py -j 5 over exactly the Part L files (ask the orchestrator first: one runner at a time), timed; python3 scripts/run_tests.py --check-headers; report 2 (per file outcome, corrections with reasons, findings: a must-verify that does not verify or must-fail that verifies is a finding, no expectation edit). Retire (rm in tests/, not re-expect) attribute_gnu_trailing.c / name_namespace_variable.cpp / extern_c_block.cpp only if the orchestrator says the reader's Q-C / Q-A / Q-B went the other way.
+To regenerate: cd build/m4.5f3/s4/test-mutator-l && python3 gen_main.py && python3 validate.py.
+
+## Task A2 DONE (2026-12-14)
+Drafts corrected against frozen/l1 (sha 00796955...): 144 files (17 pos, 29 twins, 98 pins), all agree (92/92 verifying runs, 167/167 pin runs by the harness's own comparison). Report: test-mutator-l2-report-2.md. Probe tools: build/m4.5f3/s4/test-mutator-l2/{probe2.py,probe3.py,cmp.py}; generator backups gen_*.py.bak1 in test-mutator-l/. Nothing in tests/. No process running. Next: Task B as above (the file list is now 144 files).
+
+## Task B DONE (2026-12-14)
+144 files moved in, two retired pins rm-ed, run: 773 passed 0 failed (3m20s, -j 5), --check-headers ok. No corrections. Report test-mutator-l2-report-3.md. Nothing running. Files in tests/: tests/annotations/lemma_*, tests/memory/lemma_*, their negative/ files.

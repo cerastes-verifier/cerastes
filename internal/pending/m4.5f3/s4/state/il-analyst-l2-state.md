@@ -1,0 +1,14 @@
+# il-analyst-l2 state (s4)
+- Read: common.md, il-analyst-l2.md, l-vir-form.md (predecessor's plan), record 0074 items 16-18, instance_call_rules / call() in check.cpp, lowering call() in src/vir/lower.cpp (NOTE: lower.cpp is src/vir/lower.cpp, not src/viper).
+- DONE: report 1 (instance_call_rules table) = build/m4.5f3/s4/il-analyst-l2-report-1.md.
+- WAITING: gate. Do not edit src/ until the orchestrator says round 7's frozen build+snapshot are cut; do not build in build/cmake until round 7's runs end (compile-check without linking with gcc15/cmds.txt, -o /dev/null).
+- NEXT after gate: Task 2 step by step per l-vir-form.md (vir.h Function::lemma + Stmt::Kind::GhostCall + Builder::ghost_call; check.cpp lemma_rules/ghost_call/stmt rules/seq gate/call() first rule; lower.cpp function()/call()/ghost_call/15 switch arms; vir.cpp stmt_holds_fold GhostCall edit; selftest_cases64.inc + selftest.cpp include/define). Then regen_vpr/vprdiff vs base, selftest vs base, format --check, GCC15 compile.
+- Files changed: none. Processes: none.
+- 13:42Z gate open for edits (orchestrator msg). Starting Task 2 step 1: vir.h
+- 13:45Z vir.h/vir.cpp/check.cpp edits done and compile (g++-15); next lower.cpp
+- 13:49Z lower.cpp edits compile (g++15, clang21). next: read-check of other function iterators; selftest cases64
+- 13:55Z selftest_cases64.inc written + registered (needs git add -N: done by me with -N); compile-checking
+- 13:58Z private selftest build (il-analyst-l2/mk.sh, obj/cerastes-vir-selftest) 0 problems; formatted my files. Waiting: Silicon runs on lemma_* (gated), vprdiff vs base
+- 14:01Z report 2 (interim) written. Waiting for go-ahead: run_tests on il-analyst-l2/lemma-vpr; regen_vpr/vprdiff vs base/vpr; selftest vs base. Processes: none.
+- 14:01Z go-ahead received: building in build/cmake
+- 14:10Z DONE: build clean, 25/25 lemma programs pass in Silicon, vprdiff only the owner's pp_char_sep_harmless flip, selftest vs base identical, format clean, gcc15/clang clean. Report 2 final. No processes.

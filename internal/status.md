@@ -21,6 +21,72 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.5f3, session 4 (2026-12-14): the preprocessor channel's last route closed (round 7), Part L (lemmas) and Part M (the measure's second row) committed (Commits 6 and 7); 4 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
+
+**Outcome.** `eced8001`: GCC 15 builds again (two exhaustive switches in `src/vir` lacked a return; the nightly CI's
+GCC 15 profile had failed since session 3 and its fail-fast cancelled `macos-27`; outside the plan, D1). `3e70c9cc`
+(round 7, your Q-s4-1): a macro parameter between two pastes (`## p ##`) is refused unless both outer operands are
+identifiers written in the list, and so is any unterminated character or string literal token; the route Audit G7
+found (a wrong program verified through a lone quote) is closed; Audit G8 clean. Commit 6 (`879d6f0f`, Part L, record
+0074 items 16 to 18): lemmas, `CERASTES_LEMMA(...)` and a lemma call as a ghost statement, about 188 new tests (two
+Part E pins retired by your Q-s4-2). **Audit L found that a prefix written before `CERASTES_LEMMA(...)`
+(`__attribute__((constructor))`, `alignas`, ...) bound to the next real declaration natively and to nothing under
+cerastes: a wrong program verified in the uncommitted tree (never committed).** With your Q-s4-3 the macro expands to a
+static assertion first in both readings, so a prefix binds to it in both (item 13 amended: the macro is no longer
+nothing to another compiler). Commit 7 (`17004054`, Part M, item 20): an instance-measure `decreases` line of a method
+or loop carries a second map row (`predicateinstance.no.access`, `termination`); question 570's reproducer ends in exit
+1 with two mapped errors where it ended in exit 3. `7e7a5e15`: the lint refuses a lemma that holds a node predicate
+(Audit MR). `5772b440`: the full check's one failure (below). Started 12:52 UTC (07:52 New York); round 7 at 14:02,
+Commit 6 at 18:48, Commit 7 at 21:33, the close at 01:15 UTC; 4 of 6 sessions, likely 7.
+
+**What you need to do** (handoff §2): merge and push (the first CI run of the preprocessor rule and of the lemma
+anchor's native tests on Apple's headers); answer handoff §8 question 1 (lemmas written without the anchor; default:
+refuse them); start session 5; review the questions below.
+
+**Questions** (`internal/questions.md`, "M4.5f3 session 4"): you answered Q-s4-1, Q-s4-2 and Q-s4-3. Settled with the
+advisor, for your review: Part L's design (a lemma stays out of the encoder's spec-routine table with a reverse-sweep
+net, D2; a pointer argument only null or an unmarked local; the verified-method path); `auto` locals accepted (EDG
+records the deduced type); Audit L note 8 (an owning-field member in a lemma's contract) accepted and pinned (D3); the
+lint's committed maps spliced, not regenerated; item 20's second row admitted, not required, by the lint.
+
+**Audits** (`internal/pending/m4.5f3/s4/audits/`, seven, all on Fable): G8 (round 7) clean; L (Part L) the prefix route
+and three should-fix, fixed; L2 no blocking (the anchorless spellings, §8 q1; an OpenMP attribute-declaration the IL
+does not keep, M5b); LL and LL2 (the lint's lemma rules) one more undispatched call shape each, fixed, then a residue
+rule; M no blocking (the record's account of the reproducer's second error corrected; the lint's own placeholders
+written literally, refused); MR (Commit 7's lint, capped) a lemma holding a node predicate admitted, fixed by rule L5;
+its note 7 (the row above a lemma call not compared with the callee's `requires`, fail closed) is session 5's first
+step. Mutation lane: 334 mutants, 10 tests added.
+
+**Surprises.** (1) Refusing a lone quote did not close round 7's route (`'ab`, `u8'`, a lone `"`, a pasted quote
+re-split a string too): the shape `## p ##` was the rule. (2) An attribute-declaration's prefix is invisible in the IL:
+only the two readings' token streams can be made to agree. (3) The nightly CI had been red three nights, so Apple's
+headers have not met session 3's preprocessor rule yet. (4) The full check's first run failed on a Part A test that
+redefined `CERASTES_LEMMA` to nothing natively: with the anchor that is a `-Werror` redefinition (the test's body now
+redefines it to the anchor; its expect lines unchanged; the pre-flight had run only the lemma files).
+
+**Deviations** (`state/orchestrator-state.md`): D1 the GCC 15 fix; D2 a lemma outside `is_spec_routine`; D3 note 8
+pinned; D4 the anchor; D5 the lint's last Part L narrowings read after Commit 6 (Audit M); D6 Part M's lint read after
+Commit 7 (Audit MR); D7 `listpc_never_opens` counts two rows (F2); D8 item 20's loop form has no must-fail C test (your
+Q-s1-1); D9 two lint self-test assertions moved one row (F2); D10 L5 committed after the full check started; D11 the
+failing test fixed in its body. Question-160 corrections (new tests only): `reports/test-mutator-l*-report-*.md`.
+
+**Tests run:** round 7's proofs (regeneration 10,403 files, 10,401 identical; rejections changed only in Q-s4-1's 18
+files; attack script 185 cases, fuzzers 0 misses); Part L's on `l2b` (865 + 22 passed, harness self-test 1,339 OK);
+Part M's on `m1` (10,539 `.vpr` identical, 538 maps + 782 rows, VIR self-test 4,441 + 1,162, driver self-test 218,
+harness self-test 1,341 OK); the lint (over 10,541 + 4,441 files clean, 2,281 self-tests OK, differential 14,988 files
+0 newly refused); GCC 15 and format clean. **The full check** (box, long tier, 48 jobs): run 1 at `17004054` (16:36 to
+17:56 New York) RED, 25,829 passed, 4 failed (the test above), 12 skipped, later steps not run; run 2 at `5772b440`
+(17:58 to 20:01 New York) GREEN: 25,833 passed, 0 failed, 12 skipped, native-ok clang 4,964
+and GCC 4,964; harness self-test 1,341 OK; the lint over 10,541 + 4,441 files clean; VIR self-test 4,441; token
+table, walker oracle (136 goldens, 1,924 facts) and docs OK.
+
+**Cleanup.** Workstation: the audit worktree, five `refs/tmp/f3-s4-*` refs and 9.4 GB of scratch removed (916 KB of
+notes left in `build/m4.5f3/s4/`); no process of ours; zombies 3 before and after (days old, not ours). Box: the check
+container, two bundles, two `refs/tmp/m4.5f3-s4*` refs and run 1's logs removed (the lane `~/cerastes-e1e2/base` left
+clean at `5772b440`, its green log kept); no process of ours; zombies 0 before and after; 345 GB free.
+
+**Next** (handoff §3): session 5: §8 question 1, the lint's lemma-call row, then Part D (pages and tutorial, Commit 8).
+
 ## M4.5f3, session 3 (2026-12-11): Parts E (the pin move) and G (ghost locals) committed (Commits 4 and 5); an UNSOUND preprocessor channel of every annotation macro found by Audit G, closed route by route over six rounds, one route still open; 3 of 6 (likely 7) sessions used, on plan; the full check GREEN (on the box, long tier, at its second run)
 
 **Outcome.** Commit 4 (`6cbd327f`): EDG pinned at the ghost series' tip `f6ef17b29e`, `cerastes::ghost` registered,

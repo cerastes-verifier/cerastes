@@ -1,0 +1,7 @@
+# test-mutator-mut report 2 (M4.5f3 s4): the 10 drafts moved into tests/ and run
+[R] all. Binaries: build/cerastes sha256 equals frozen/l2b's (checked before the run: one distinct hash).
+- Header change per the orchestrator: tests/annotations/negative/lemma_ensures_at_end.c now starts its Pins line with "Pins today's position: a sequence operation's row in a lemma's contract is reported at the lemma's first line, a listed limit of record 0074 item 16; a fix moves this line." (expect line unchanged, L11).
+- `sh build/m4.5f3/s4/test-mutator-mut/mv_mut.sh` copied the 10 files into tests/ (6 under tests/annotations/negative, 4 under tests/memory/negative: lemma_call_argument_overflow, lemma_dbl_self_call_precondition, lemma_ensures_application_precondition, lemma_ensures_at_end, lemma_ensures_overflow, lemma_seq_argument_drop_past_end; lemma_arg_through_instance_wrong_value, lemma_ensures_getter_not_held, lemma_local_pointer_deref_unheld, lemma_unfolded_leak).
+- ONE `python3 scripts/run_tests.py -j 4` over exactly those 10 files: **64 passed, 0 failed, 0 skipped**, native-ok runs clang 20, GCC 20 (both modes each). No expect line needed a correction (no q160 change). Output: build/m4.5f3/s4/test-mutator-mut/run_tests_10.out.
+- `python3 scripts/run_tests.py --check-headers`: exit 0, 9186 of 9186 headers ok, 0 orphan golden files, 1 skipped (the VeriFast originals directory, as before). Output: check_headers.out.
+- No process of mine is running; nothing committed; the 10 files are untracked in tests/ for the orchestrator to commit.

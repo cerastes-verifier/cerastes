@@ -1,0 +1,5 @@
+# test-mutator-l state (M4.5f3 s4, Part L tests)
+Written 2026-12-14. Task 1 DONE: 100 drafts under build/m4.5f3/s4/test-mutator-l/drafts/ (12 positives, 24 twins, 64 pins), filelist.md, mv_l.sh, report test-mutator-l-report-1.md. Nothing in tests/. Nothing run through cerastes (share 0). No process of mine is running.
+Next (Task 2, on the orchestrator's word): sh build/m4.5f3/s4/test-mutator-l/mv_l.sh; adjust expect lines to the edg-backend's real messages/lines only with the reason in the header (question 160); re-expect tests/annotations/negative/ghost_e_lemma.c and ghost_e_lemma_call.c ONLY if the orchestrator says (their headers say Part L lifts them: that is a Flip owner decision, not mine to edit unasked); run_tests -j<share> over the new files; full test_run_tests.py; --check-headers.
+Files: build/m4.5f3/s4/test-mutator-l/{gen_common.py,gen_pos.py,gen_pins.py,gen_main.py,validate.py,filelist.md,mv_l.sh,native_failures.txt,drafts/}.
+To regenerate: cd build/m4.5f3/s4/test-mutator-l && python3 gen_main.py && python3 validate.py (edit specs in gen_pos.py/gen_pins.py; twins are edits of positives via apply_edits, line counts preserved).

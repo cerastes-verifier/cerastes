@@ -2327,6 +2327,12 @@ Settled without the owner, for review (the advisor's reading where marked):
 - **Pre-existing, noted for M5b:** a file-scope attribute-declaration the IL does not keep (`[[omp::directive(...)]];`
   verifies; Audit L2 finding 2); EDG's paste rescan accepts `0x1'a'` (Audit G8 note 1); the fork's spec-only name rule
   is order-dependent in C (implicit declarations).
+- **Part M** (record 0074 item 20; Commit 7): the lint's committed maps of `scripts/testdata/predicates` gain item
+  20's rows by splice (the encoder's new rows added to the committed rows), not by whole regeneration (a whole map
+  would rename absolute vlibc paths to the regenerating worktree's and reword older rows of the `payload_*` fixtures);
+  the lint admits the second row and does not require it (a dropped row leaves Silicon's error unmapped: the driver's
+  exit 3, fail closed); the lint refuses a line that already holds one of its own placeholders (`__C<k>`, `__D<k>`:
+  Audit M's second finding; `__U<k>` as a precaution).
 - **Outside the plan:** the GCC 15 build fix (`eced8001`: the nightly CI's GCC profile had failed to build since
   session 3's merge; its fail-fast cancelled the macOS profile, so the preprocessor rule has not yet run on Apple's
   headers).

@@ -1,0 +1,17 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/build/m4.5
+          f3/s4/probes/r7/p0_control.c", line 3: warning: multicharacter
+          character literal (potential portability problem)
+  int x = CAT3('
+               ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/build/m4.5
+          f3/s4/probes/r7/p0_control.c", line 3: error: expected a ";"
+  int x = CAT3('
+          ^
+
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/build/m4.5
+          f3/s4/probes/r7/p0_control.c", line 4: error: unrecognized token
+  , , "x' N \" ");
+            ^
+
+2 errors detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.5f3/build/m4.5f3/s4/probes/r7/p0_control.c".

@@ -257,3 +257,18 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   (`refs/tmp/f3-s3-snap-*`) so each re-read reads exactly one round's diff; (4) a stray generated file (an EDG C
   generator's `.int.c`) can land at the worktree root from a probe run without `--no_code_gen`: check `git status`
   before each commit. [M4.5f3 session 3]
+- **From M4.5f3 session 4:** (1) probe before the rule: round 7's first idea (refuse a lone quote) was not enough, and
+  a 20-minute probe set (which re-splits need a paste; quote forms; pasted quotes) found the shape rule that was; (2)
+  a construct whose prefix the IL does not record (an attribute-declaration's) can only be made safe by making the two
+  readings' token streams agree, not by a back-end check: test every annotation macro for the same tokens outside
+  `[[...]]` in both readings; (3) a lint rule that enumerates where a construct may appear is attacked line shape by
+  line shape (Audits LL and LL2 each found one more): add a residue rule (every occurrence of the name on a line no
+  rule accepted is refused); (4) when a later part edits the files of a part not yet committed, set it aside on a ref
+  (`git commit-tree` of the working tree) and re-apply it after the commit (`git apply --3way`); (5) a nightly CI
+  that fails to build hides every later job behind its fail-fast: read the last nightly run at session start; (6) a
+  stray directory named for an option (`./--help/`) can appear from a self-test called with a wrong flag: check `git
+  status` before each commit; (7) `scripts/lintcmp.py` judged two lints with one `run_tests` (a module cache), fixed
+  in Commit 7: a differential whose two sides print the same count is suspect; (8) a header change that alters a macro's native
+  expansion (the lemma anchor) breaks every test that redefines that macro natively (`seq_macro_define_lemma.c`, the
+  full check's one failure): run every test that names the changed macro, not only the part's own files. [M4.5f3
+  session 4]
