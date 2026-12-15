@@ -212,6 +212,101 @@ __typeof__(sizeof 0) cerastes_seq_len_(cerastes_seq_any_);
 #define cerastes_seq_take(a, n) ((__typeof__(a))cerastes_seq_op_(1, (a), (n)))
 #define cerastes_seq_drop(a, n) ((__typeof__(a))cerastes_seq_op_(2, (a), (n)))
 
+// The C++ spelling of a ghost sequence (decision 0074 item 12): `cerastes::seq<T>`, `T` as for `cerastes_seq(T)`.  Every member is declared and
+// never defined, and means the C operation of the same name: the front end reads each by its routine and reads the class as the sequence type, so
+// a function over it compiles to the same Viper as the C spelling.  No sequence is ever evaluated by a compiled program (a `pure` function's body
+// is never called), so only the declarations are needed.  Every parameter and result is a sequence or an integer by value, except in the copy
+// constructor and the copy assignment (they take a reference, as C++ requires): they are declared, never defaulted, so that every copy of a
+// sequence is a call that names a routine of this header, and no move member is declared, so that the copy ones serve every copy.  The element
+// constructor takes integers and nothing else (not a sequence of either spelling, not a pointer, not a null constant) and is `explicit`; the only
+// implicit conversion is from `cerastes_seq(T)`, and the only conversion out is the member `c_seq()`.
+#if defined(__cplusplus) && __cplusplus >= 202002L
+namespace cerastes {
+namespace detail_ {
+template <class cerastes_a_, class cerastes_b_>
+inline constexpr bool same_ = false;
+template <class cerastes_a_>
+inline constexpr bool same_<cerastes_a_, cerastes_a_> = true;
+// the integer types a sequence's element constructor takes (a reserved name: no standard header may be included here)
+template <class cerastes_u_>
+inline constexpr bool integer_ = false;
+template <>
+inline constexpr bool integer_<bool> = true;
+template <>
+inline constexpr bool integer_<char> = true;
+template <>
+inline constexpr bool integer_<signed char> = true;
+template <>
+inline constexpr bool integer_<unsigned char> = true;
+template <>
+inline constexpr bool integer_<wchar_t> = true;
+template <>
+inline constexpr bool integer_<char8_t> = true;
+template <>
+inline constexpr bool integer_<char16_t> = true;
+template <>
+inline constexpr bool integer_<char32_t> = true;
+template <>
+inline constexpr bool integer_<short> = true;
+template <>
+inline constexpr bool integer_<unsigned short> = true;
+template <>
+inline constexpr bool integer_<int> = true;
+template <>
+inline constexpr bool integer_<unsigned> = true;
+template <>
+inline constexpr bool integer_<long> = true;
+template <>
+inline constexpr bool integer_<unsigned long> = true;
+template <>
+inline constexpr bool integer_<long long> = true;
+template <>
+inline constexpr bool integer_<unsigned long long> = true;
+// the type of `cerastes_seq(T)`
+template <class T>
+using c_seq_t_ = T (*)(cerastes_seq_tag_*);
+} // namespace detail_
+
+template <class T>
+class seq
+{
+public:
+    seq() noexcept;
+    seq(const seq&) noexcept;
+    seq& operator=(const seq&) noexcept;
+    template <class... cerastes_u_>
+        requires(sizeof...(cerastes_u_) >= 1 && (detail_::integer_<cerastes_u_> && ...))
+    explicit seq(cerastes_u_...) noexcept;
+    // the one implicit conversion in: exactly `cerastes_seq(T)`, never a null constant (a template parameter deduced from the argument)
+    template <class cerastes_p_>
+        requires(detail_::same_<cerastes_p_, detail_::c_seq_t_<T>>)
+    seq(cerastes_p_) noexcept;
+    detail_::c_seq_t_<T> c_seq() const noexcept;
+    decltype(sizeof 0) size() const noexcept;
+    bool empty() const noexcept;
+    template <class cerastes_i_>
+        requires(detail_::integer_<cerastes_i_>)
+    T operator[](cerastes_i_) const noexcept;
+    T front() const noexcept;
+    T back() const noexcept;
+    template <class cerastes_n_>
+        requires(detail_::integer_<cerastes_n_>)
+    seq first(cerastes_n_) const noexcept;
+    template <class cerastes_n_>
+        requires(detail_::integer_<cerastes_n_>)
+    seq last(cerastes_n_) const noexcept;
+    template <class cerastes_i_>
+        requires(detail_::integer_<cerastes_i_>)
+    seq subseq(cerastes_i_) const noexcept;
+    template <class cerastes_i_, class cerastes_j_>
+        requires(detail_::integer_<cerastes_i_> && detail_::integer_<cerastes_j_>)
+    seq subseq(cerastes_i_, cerastes_j_) const noexcept;
+    seq operator+(seq) const noexcept;
+    bool operator==(seq) const noexcept;
+};
+} // namespace cerastes
+#endif
+
 // Ghost code (decision 0074 items 13 to 18).  `CERASTES_LEMMA(G)` expands, under every compiler, to a file-scope static
 // assertion that always holds (the anchor: a prefix written before the macro, such as `__attribute__((constructor))`,
 // `alignas(8)` or `extern "C"`, binds to it in both readings, so it can never reach the next declaration of one reading and

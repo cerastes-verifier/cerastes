@@ -1,0 +1,8 @@
+# test-mutator-ci report 3 (2026-12-15)
+Outcome: DONE, all seven files pass on the first run; no expect line was corrected after a run.
+Binary [R]: frozen/q1w existed (SHA256 file present, `sha256sum -c` OK); the live build/cerastes (a73ea56e...) and build/cerastes-fe are byte-identical to frozen/q1w's, so I ran the harness on the live build with no redirection (checked by sha256sum right before the run).
+Run [R]: `run_tests.py -j 2` on 7 files: 46 passed, 0 failed, 0 skipped (canaries 4; native-ok clang 14, GCC 14). `--check-headers`: 9243 of 9243 headers ok, 0 orphan golden files.
+(1) tests/annotations/negative/lemma_ensures_at_end.c: `expect: error out-of-bounds @ L13` (the only expect change, the owner's re-expectation); `// <- here` moved from the CERASTES_LEMMA( line to the ENSURES line (L13); header lines 5 and 6 rewritten (line 4, the twin, kept; the file's line count is unchanged); no other line changed.
+(2) New must-fail (all `// mode: c23, c++20`, `native-ok`, one out-of-bounds error at the line written): negative/lemma_seq_row_line_requires.c @ L12 (`CERASTES_REQUIRES(cerastes_seq_at(s, 0) == 1)` on its own line); negative/lemma_seq_row_line_check.c @ L14 (`CERASTES_CHECK(cerastes_seq_at(s, 2) <= INT_MAX);` with `1 <= len(s)`); negative/lemma_seq_row_line_local.c @ L14 (`cerastes_seq(int) t = cerastes_seq_drop(s, 3);` with `1 <= len(s)`, a following `CERASTES_CHECK(0 <= cerastes_seq_len(t))` uses t).
+Twins (new must-verify, `// twin:` points at each): tests/annotations/lemma_seq_row_line_{requires,check,local}_ok.c (requires: an extra first clause `1 <= len(s)`; check/local: `3 <= len(s)`).
+Processes: none left. Files uncommitted.

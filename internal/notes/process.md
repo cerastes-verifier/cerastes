@@ -208,8 +208,9 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   further than its positive needs an `ensures` that holds at the wider exit state, or it fails twice. [e1a]
 - **Every session:** new tool code in the style (`CLAUDE.md`'s conventions, the developer guide's "Code style");
   `scripts/format.sh` before committing; brace initialization, `U` and one declarator per declaration are review rules.
-  A new `.cpp` under `src/` changes `object_identity.py`'s TU-count constants (`EXPECTED_TU_ENTRIES` 30,
-  `EXPECTED_TU_FILES` 29): update them in the same commit, or the tool refuses. [S7]
+  A new `.cpp` under `src/` changes `object_identity.py`'s TU-count constants (`EXPECTED_TU_ENTRIES` 32,
+  `EXPECTED_TU_FILES` 31 since M4.5f3 session 6): update them in the same commit, or the tool refuses (M4.5f3's Part G
+  added `pp_scan.cpp` without it; `check.sh` runs only the tool's self-test, which does not read them). [S7]
 - **Refactors:** `python3 scripts/object_identity.py --before <base>` (and `--tokens none|braces`, `--formatted-by`)
   proves a behaviour-neutral change long before `check.sh`; it compiles only the running platform's code, so a refactor
   of platform code also runs it on the x86-64 box. [S7]

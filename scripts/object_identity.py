@@ -86,10 +86,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
-# The cerastes TUs of build/cmake/compile_commands.json (entries under <root>/src/): 30 entries, 29 files
+# The cerastes TUs of build/cmake/compile_commands.json (entries under <root>/src/): 32 entries, 31 files
 # (src/driver/edg_args.cpp is compiled into both the cerastes and the cerastes-fe target).
-EXPECTED_TU_ENTRIES = 30
-EXPECTED_TU_FILES = 29
+EXPECTED_TU_ENTRIES = 32
+EXPECTED_TU_FILES = 31
 
 # The define whose value is a path of the repository (read by the tool at run time, not a header read): it is not
 # rewritten, so that both sides carry the same string.

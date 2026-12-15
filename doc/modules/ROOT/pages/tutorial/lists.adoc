@@ -82,7 +82,7 @@ lists_nodes_no_fold_error.c:30: note: this is the postcondition
 The length of a list is a getter that applies itself to the next node:
 `n == NULL ? 0 : 1 + nodes_count(n->next)`. It ends, because a list that an instance holds is
 finite; `CERASTES_DECREASES(nodes(n))` says so (it may also be left out). Its `ensures`
-gives its bounds, `0 <= r && r <= INT_MAX`: a caller learns them only from it.
+gives its bounds, `0 \<= r && r \<= INT_MAX`: a caller learns them only from it.
 
 The `1 + ...` is a C `int` addition, and cerastes checks it for overflow. So the predicate
 bounds the rest of the list: `nodes_count(n->next) < INT_MAX` is a comparison in its body,
@@ -132,7 +132,7 @@ include::example$tutorial/lists_pop.c[tag=source]
 lists_pop.c: verified (6 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
 ----
 
-With only `0 <= nodes_count(n)`, the list may be empty, and the read of the first node is
+With only `0 \<= nodes_count(n)`, the list may be empty, and the read of the first node is
 reported:
 
 [source,c]

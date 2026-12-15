@@ -5,6 +5,7 @@
 #include <set>
 
 #include "render.h"
+#include "seq_class.h"
 #include "verify_config.h"
 
 namespace cerastes {
@@ -84,7 +85,9 @@ bool marked(a_routine_ptr r, Annot k)
 
 bool is_spec_routine(a_routine_ptr r)
 {
-    return marked(r, Annot::predicate) || marked(r, Annot::pure) || is_spec_function_name(rname(r));
+    // the members of the header's class `cerastes::seq<T>` are specification routines as the C operations are (record 0074 item 12)
+    return marked(r, Annot::predicate) || marked(r, Annot::pure) || is_spec_function_name(rname(r)) ||
+           seq_class_routine(r) != SeqMember::none;
 }
 
 a_source_file_ptr physical_file(a_seq_number seq)

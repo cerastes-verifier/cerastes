@@ -41,6 +41,7 @@
 #include "options.h"
 #include "pp_scan.h"
 #include "render.h"
+#include "seq_class.h"
 #include "verify_config.h"
 
 namespace cerastes {
@@ -936,6 +937,11 @@ void scan_on_expr(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr tb)
             if (const char* what = side_effect_of(op.kind))
             {
                 scan_report(sc, Diag::annotation_side_effect, e->position, {what});
+            }
+            else if (op.kind == eok_dot_member_call && seq_class_routine(direct_callee(e)) == SeqMember::assign)
+            {
+                // the class's assignment, nested in an annotation (the ghost statement's own is its root and is not scanned)
+                scan_report(sc, Diag::annotation_side_effect, e->position, {"an assignment"});
             }
             // A member named through `this` (implicitly or not) that has the name of a
             // variable the loop declares: the loop's variable cannot be what it names.
@@ -3580,7 +3586,8 @@ bool is_spec_routine_cached(a_routine_ptr r)
         return it->second;
     }
     bool result {marked(r, Annot::predicate) || marked(r, Annot::pure) ||
-                 (is_spec_name(r->source_corresp.name) && is_spec_routine(r)) || is_sequence_header_routine(r)};
+                 (is_spec_name(r->source_corresp.name) && is_spec_routine(r)) || is_sequence_header_routine(r) ||
+                 seq_class_routine(r) != SeqMember::none};
     cache[r] = result;
     return result;
 }
@@ -3944,6 +3951,14 @@ GhostFate ghost_fate_of_statement(a_statement_ptr s, a_routine_ptr* home)
 // `g = e`: the value `e` of a marked statement that is a simple assignment, else null.
 an_expr_node_ptr ghost_assignment_value(a_statement_ptr s)
 {
+    if (s->kind == stmk_expr && s->expr != nullptr)
+    {
+        // record 0074 item 12: the class's `g = e` is `operator=` of the header's class (a compiler-generated indirection of the call): its value, as `eok_assign`'s second operand
+        if (an_expr_node_ptr v {seq_class_assignment_value(s->expr)})
+        {
+            return v;
+        }
+    }
     if (s->kind != stmk_expr || s->expr == nullptr || s->expr->kind != enk_operation ||
         s->expr->variant.operation.kind != eok_assign)
     {
@@ -4449,6 +4464,34 @@ an_expr_node_ptr lemma_callee_node(an_expr_node_ptr e)
     return c;
 }
 
+// The roots of the initializer `d` of a ghost local of type `type` that are annotation expressions, scanned as a `check`'s argument is: the value of `dik_expression`; for the
+// header's class `cerastes::seq<T>` also the value of a call's result (`dik_class_result_via_ctor`) and the arguments of one of its constructors (record 0074 item 12).
+void scan_ghost_init(a_dynamic_init_ptr d, a_type_ptr type, a_routine_ptr owner)
+{
+    if (d == nullptr)
+    {
+        return;
+    }
+    if (d->kind == dik_expression && d->variant.expression != nullptr)
+    {
+        scan_ghost_value(d->variant.expression, owner);
+    }
+    else if (is_seq_class(type))
+    {
+        if (d->kind == dik_class_result_via_ctor && d->variant.expression != nullptr)
+        {
+            scan_ghost_value(d->variant.expression, owner);
+        }
+        else if (d->kind == dik_constructor && is_seq_class_constructor(seq_class_routine(d->variant.constructor.ptr)))
+        {
+            for (an_expr_node_ptr a {d->variant.constructor.args}; a != nullptr; a = a->next)
+            {
+                scan_ghost_value(a, owner);
+            }
+        }
+    }
+}
+
 // The roots of a lemma's body that are annotation expressions (an `if` condition, a local's initializer, an argument of a lemma call), scanned as a `check`'s argument is:
 // a side effect, a throw or a new or delete is `annotation_side_effect`.  A lemma with a refusal of its record is not read, so not scanned.
 void scan_lemma_roots(a_routine_ptr r)
@@ -4473,10 +4516,9 @@ void scan_lemma_roots(a_routine_ptr r)
                 }
                 auto v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
                 a_dynamic_init_ptr d {v->init_kind == initk_dynamic ? v->initializer.dynamic : nullptr};
-                if (d != nullptr && d->kind == dik_expression && d->variant.expression != nullptr &&
-                    !variable_is_spec_only(v))
+                if (d != nullptr && !variable_is_spec_only(v))
                 {
-                    scan_ghost_value(d->variant.expression, r);
+                    scan_ghost_init(d, v->type, r);
                 }
             }
         }
@@ -4524,10 +4566,9 @@ void mark_ghost_values()
         }
         mark_ghost_value(nullptr, d);
         a_routine_ptr home {nullptr};
-        if (ghost_fate_of_variable(v, &home) == GhostFate::placed && d->kind == dik_expression &&
-            d->variant.expression != nullptr)
+        if (ghost_fate_of_variable(v, &home) == GhostFate::placed)
         {
-            scan_ghost_value(d->variant.expression, home);
+            scan_ghost_init(d, v->type, home);
         }
     }
     for (a_statement_ptr s : g_c.ghost_statements)
@@ -4558,7 +4599,7 @@ void mark_ghost_values()
             continue;
         }
         if (peeled != nullptr && peeled->kind == enk_operation &&
-            ghost_writes_first_operand(peeled->variant.operation.kind))
+            (ghost_writes_first_operand(peeled->variant.operation.kind) || seq_class_assignment(peeled)))
         {
             // `g = h = 1`, `g = h++`: a ghost statement writes one ghost local (item 15)
             report(

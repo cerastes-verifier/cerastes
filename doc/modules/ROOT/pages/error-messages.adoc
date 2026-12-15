@@ -370,7 +370,7 @@ The measure must get smaller from one iteration to the next (for a function, fro
 
 A pure function that calls itself is checked the same way: a recursive call whose measure may not decrease, or may be negative, is reported at the call, with a note at the function's measure.
 
-A getter's value as a measure (`CERASTES_DECREASES(nodes_count(n))`, xref:annotations.adoc#predicates-in-loops[Predicates in loops]) is known to be at least zero only through the getter's `ensures`: a getter that does not state `0 <= r` makes the measure reported here, though the loop or the recursion ends. A recursion over a list must call itself on the next node, after the `unfold`: a call on the same node is reported.
+A getter's value as a measure (`CERASTES_DECREASES(nodes_count(n))`, xref:annotations.adoc#predicates-in-loops[Predicates in loops]) is known to be at least zero only through the getter's `ensures`: a getter that does not state `0 \<= r` makes the measure reported here, though the loop or the recursion ends. A recursion over a list must call itself on the next node, after the `unfold`: a call on the same node is reported.
 
 [source,cpp]
 ----

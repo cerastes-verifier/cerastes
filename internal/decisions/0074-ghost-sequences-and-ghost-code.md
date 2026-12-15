@@ -279,7 +279,9 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     conversion the C spelling has not under every argument). (c) **The element constructor** takes one or more values
     of the integer types (`bool` and the character types included) and nothing else (no sequence of either spelling,
     no pointer, no null constant: a constraint over a trait of the header's own, `cerastes::detail_`, since the
-    header includes no standard header); the reader converts each element to `T` with item 2's `conversion` row.
+    header includes no standard header); the reader converts each element to `T` with item 2's `conversion` row (a
+    `bool` element is accepted, as 0 or 1, where the C spelling's `cerastes_seq_of` refuses one: a difference noted
+    at Part X's build, sound either way).
     **The conversion in** takes exactly `cerastes_seq(T)` (a constrained template, so that no null constant
     converts: `f(NULL)`, `f(nullptr)`, `f(0)`, `s == nullptr`, `s = 0` and 11 more forms are compile errors in g++,
     clang++ and EDG alike). `f({})` is the empty sequence. **No constraint on `T` at class level:** `cerastes::seq<bool>`,
@@ -306,7 +308,22 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     shape over a class-typed getter; `cerastes::old(...)` of the class binds a reference to a temporary and is refused
     (`cerastes_old_value` is the spelling in both languages). An ordinary local, a data member, a global, a pointer or
     reference, `sizeof`, `decltype` of the class in code, and a class derived from it are refused by place, as the C
-    spelling's are, with the tag `sequence` (the reader refused a local and a data member of the class before Part X too, as a structure of a system file, `unsupported_type`, `unsupported_declaration`: P92's wrapper header, a verified file, had hidden those refusals; edg-backend-x report 1). Every message names the C operation the use means (one text per VIR node, as for the C spelling). The class's routines are specification routines: a member call in code is `spec_call_in_code`; `s.c_seq()` as the operand of `_concat`, `_take`, `_drop` or `_at` puts a member call into the macro's `typeof` copy, excused by item 2's positional rule.
+    spelling's are, with the tag `sequence` (a reference to the class keeps `unsupported_type`; a member the program
+    gives a body is `unsupported_declaration` there, as any user template is; a construction through a user-specialized
+    constructor is `unsupported_annotation_expression`; the pins `seq_class_reject_*.cpp` hold each) (the reader refused a local and a data member of the class before Part X too, as a structure of a system file, `unsupported_type`, `unsupported_declaration`: P92's wrapper header, a verified file, had hidden those refusals; edg-backend-x report 1). Every message names the C operation the use means (one text per VIR node, as for the C spelling). The class's routines are specification routines: a member call in code is `spec_call_in_code`; `s.c_seq()` as the operand of `_concat`, `_take`, `_drop` or `_at` puts a member call into the macro's `typeof` copy, excused by item 2's positional rule. (f) **In a lemma** (Audits X and X2): EDG marks a
+    variable's address as taken when it is the implicit object of a member call or binds the copy constructor's
+    `const seq&`, and item 16 refuses every lemma variable whose address is taken (a lemma's variable is never a
+    memory cell). A class-typed lemma parameter or local is excused exactly when a walk of the lemma's IL ties every
+    reference to it to one of two bindings: the object of a read-only header member (every member but `operator=`)
+    or the source of the header's copy constructor, read through the compiler's adjustments and through the arms of a
+    conditional standing there; a field operand is a leaf; any other reference, an unknown node or a depth beyond the
+    reader's 1000 keeps the refusal. Such a variable is a value, never a cell. A ghost local or a lemma local of the
+    class needs an initializer, as the C spelling's does (items 13 and 16): `CERASTES_GHOST(cerastes::seq<int> g);` is
+    refused (`ghost`). **Listed limit** (Audit X2's third round; fail closed, M8): the walk reads no other node
+    kind, so an address constant in a lemma's code beside such a variable (`if (p == &garr[1])`, where EDG folds the
+    address into a constant) is refused, at the use, though the same lemma over an integer or in the C spelling is
+    read (`tests/annotations/negative/seq_class_lemma_limit_address_constant.cpp`); a use of the variable the walk
+    cannot tie is refused at that use (`seq_class_lemma_reject_reference_use.cpp`).
 
 **Ghost code (questions 574, 577, 579)**
 

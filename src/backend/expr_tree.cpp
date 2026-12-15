@@ -43,6 +43,7 @@
 #include "il_names.h"
 #include "options.h"
 #include "render.h"
+#include "seq_class.h"
 
 namespace cerastes {
 namespace {
@@ -510,6 +511,38 @@ struct Printer
                 {
                     line(indent, "sizeof... type=" + render_type(e->type) + " @ " + pos);
                     node(sp.variant.expr, indent + 2, depth + 1);
+                }
+                break;
+            }
+            case enk_temp_init:
+            {
+                // record 0074 item 12: exactly a temporary of the header's class `cerastes::seq<T>`, whose initializer is a construction (a constructor of the header), a copy or the
+                // result of a call or of a member (`dik_expression`, `dik_class_result_via_ctor`); every other temporary is a problem, as before
+                a_dynamic_init_ptr d {e->variant.init.dynamic_init};
+                const bool by_expression {d != nullptr && d->variant.expression != nullptr &&
+                                          (d->kind == dik_expression || d->kind == dik_class_result_via_ctor)};
+                const bool by_constructor {d != nullptr && d->kind == dik_constructor &&
+                                           is_seq_class_constructor(seq_class_routine(d->variant.constructor.ptr)) &&
+                                           !d->variant.constructor.is_copy_constructor_with_implied_source &&
+                                           !d->variant.constructor.is_array_copy};
+                if (!is_seq_class(e->type) || (!by_expression && !by_constructor))
+                {
+                    line(indent, std::string("node ") + name_of(static_cast<an_expr_node_kind>(e->kind)) +
+                                     " type=" + render_type(e->type) + " @ " + pos + " (children not printed)");
+                    problem(e->position,
+                            std::string("an expression of kind ") + name_of(static_cast<an_expr_node_kind>(e->kind)));
+                    break;
+                }
+                line(indent, "temp-init type=" + render_type(e->type) + " @ " + pos);
+                if (by_expression)
+                {
+                    node(d->variant.expression, indent + 2, depth + 1);
+                    break;
+                }
+                line(indent + 2, "ctor " + render_name(&d->variant.constructor.ptr->source_corresp, iek_routine));
+                for (an_expr_node_ptr c {d->variant.constructor.args}; c; c = c->next)
+                {
+                    node(c, indent + 4, depth + 1);
                 }
                 break;
             }

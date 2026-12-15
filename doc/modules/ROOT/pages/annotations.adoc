@@ -928,7 +928,7 @@ to nothing else: `cerastes_unfolding(nodes(n), n == NULL ? 0 : 1 + nodes_count(n
 applies itself ends because a list that an instance holds is finite; it may say so with
 `CERASTES_DECREASES(nodes(n))`, the instance it unfolds, or leave the measure implied, and it takes no
 other measure. A getter may have an `ensures` that compares its result with constants
-(`CERASTES_ENSURES(r, 0 <= r && r <= INT_MAX)`), checked at its `return` (`postcondition`): a caller
+(`CERASTES_ENSURES(r, 0 \<= r && r \<= INT_MAX)`), checked at its `return` (`postcondition`): a caller
 learns a getter's bounds only through its `ensures`, so a getter whose value is used in arithmetic or as a
 measure states its bounds. A read of the node where the pointer may be null is `null-dereference`
 ("reads `n->next` under `nodes(n)`, which holds no object when `n` is null").
@@ -1002,7 +1002,7 @@ instance, the same invariant may apply a getter to it (`stack_count(s) == ...`),
 `cerastes_old_value(stack_count(s))`, the value when the function was entered, for a parameter that the
 function never assigns and whose instance its `requires` holds. A loop's `decreases` may be a getter's
 value over an instance of its invariant (`CERASTES_DECREASES(nodes_count(n))`), and a function's over an
-instance of its `requires`; the getter must state `0 <= r` in its `ensures`, or the measure is reported
+instance of its `requires`; the getter must state `0 \<= r` in its `ensures`, or the measure is reported
 (`termination`).
 
 A loop whose invariant holds an instance, or that folds or unfolds, carries its instances and nothing
@@ -1542,7 +1542,7 @@ range of `T` is `conversion`
 
 | `cerastes_seq_at(s, i)`
 | `T`
-| the element at index `i`, counted from 0; `0 <= i < cerastes_seq_len(s)` must hold (`out-of-bounds`)
+| the element at index `i`, counted from 0; `0 \<= i < cerastes_seq_len(s)` must hold (`out-of-bounds`)
 
 | `cerastes_seq_concat(s, t)`
 | the type of `s`
@@ -1550,7 +1550,7 @@ range of `T` is `conversion`
 
 | `cerastes_seq_take(s, n)`
 | the type of `s`
-| the first `n` elements; `0 <= n <= cerastes_seq_len(s)` must hold (`out-of-bounds`)
+| the first `n` elements; `0 \<= n \<= cerastes_seq_len(s)` must hold (`out-of-bounds`)
 
 | `cerastes_seq_drop(s, n)`
 | the type of `s`
@@ -1654,6 +1654,107 @@ instances, and `cerastes_seq_len(g(v))`, for a sequence getter `g` over an insta
 stand in a `check` and in ghost code, over an instance held there (<<ghost-code>>).
 xref:memory.adoc#predicates[Lists] shows a list with its values, and xref:tutorial/sequences.adoc[What a
 list holds] a whole stack.
+
+[#seq-class]
+*The pass:[C++] class.* In pass:[C++]20 and later a sequence may also be written `cerastes::seq<T>`, a class
+template that `<cerastes.h>` declares and never defines: a second spelling of `cerastes_seq(T)`, read into
+exactly what the C spelling is. Everything above holds for it: where it may stand, the exact length, the
+elements' range, pure functions, getters, entry values and measures, ghost locals and lemma parameters
+(<<ghost-code>>). Each member means one C operation, and an error names that C operation:
+
+[cols="3,4,4"]
+|===
+| pass:[C++] | C | What cerastes checks
+
+| `cerastes::seq<T>()`, `cerastes::seq<T>{}`, `{}`
+| `cerastes_seq_empty(T)`
+|
+
+| `cerastes::seq<T>(e1, ..., en)`
+| `cerastes_seq_of(T, e1, ..., en)`
+| each element converted to `T` (`conversion`); the constructor is `explicit` and takes integers only
+
+| `s.size()`
+| `cerastes_seq_len(s)`
+| exact where the C length is exact, else `conversion`
+
+| `s.empty()`
+| `cerastes_seq_len(s) == 0`
+|
+
+| `s[i]`, `s.front()`
+| `cerastes_seq_at(s, i)`, `cerastes_seq_at(s, 0)`
+| `out-of-bounds`
+
+| `s.back()`
+| `cerastes_seq_at(s, cerastes_seq_len(s) - 1)`
+| the length in a subtraction (`conversion`: state an upper bound on the size) and the subtraction itself
+(`overflow` when `s` may be empty)
+
+| `s.first(n)`
+| `cerastes_seq_take(s, n)`
+| `out-of-bounds`
+
+| `s.subseq(i)`
+| `cerastes_seq_drop(s, i)`
+| `out-of-bounds`: the elements from index `i` to the end
+
+| `s.last(n)`
+| `cerastes_seq_drop(s, cerastes_seq_len(s) - n)`
+| as for `back()`: `overflow` when `n` may exceed the size; a count of another type than `size_t` is
+converted to it first (`conversion` when it may be negative)
+
+| `s.subseq(i, j)`
+| `cerastes_seq_take(cerastes_seq_drop(s, i), j - i)`
+| `out-of-bounds` unless `0 \<= i \<= j \<= s.size()`, and the subtraction `j - i`
+
+| `s + t`
+| `cerastes_seq_concat(s, t)`
+|
+
+| `s == t`, `s != t`
+| `s == t`, `s != t`
+|
+
+| a `cerastes_seq(T)` value where a `cerastes::seq<T>` is expected; `s.c_seq()`
+| the same sequence
+|
+|===
+
+[source,cpp]
+----
+include::example$annotations/seq_class.cpp[tag=source]
+----
+
+`back()` and `last(n)` subtract from the size, which no type bounds (*The length is exact*, above), so a
+function that uses them states an upper bound on the size, as the C composition needs, and one on which
+they may reach below index 0 fails at the subtraction:
+
+[source,cpp]
+----
+include::example$annotations/seq_class_back_error.cpp[tag=source]
+----
+
+[source,text]
+----
+seq_class_back_error.cpp:11: error: overflow: unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+----
+
+No null constant converts to a sequence (`f(nullptr)`, `f(0)`, `s == nullptr` are errors of every
+compiler), and the element constructor is `explicit` (`f({1, 2})` is an error; `f({})` is the empty
+sequence). The class is for annotations, pure functions and ghost code only. These are
+`cerastes-sequence`: a `cerastes::seq<T>` in code (an ordinary local, parameter or result, a member, a global,
+behind a pointer, under `sizeof`), an element type a `cerastes_seq` may not have or a qualified one
+(`cerastes::seq<const int>`), a specialization of the class, and `cerastes::old` of a sequence (write
+`cerastes_old_value`). A reference to the class is `cerastes-unsupported_type`; a member you give a body (or
+specialize with one) is `cerastes-unsupported_declaration` where you write it, and its use, as the use of a
+member you specialize without one, `cerastes-sequence`; a
+construction through a constructor you specialized is `cerastes-unsupported_annotation_expression`; a member
+called in code is `cerastes-spec_call_in_code`; a ghost local or a lemma local of the class without an
+initializer is `cerastes-ghost`, as in C; and a class template of your own, even one named `seq`, is
+`cerastes-unsupported_declaration` until pass:[C++] classes (M7). In a lemma a few uses beside a sequence of the
+class are not read yet (an address constant in the lemma's code, `p == &a[1]`): they are `cerastes-ghost`, at
+the use.
 
 *Not yet.* These are rejected (`cerastes-sequence` unless another tag is named), each with a message that
 names when it is planned: a sequence whose elements are not integers; a sequence anywhere but the places

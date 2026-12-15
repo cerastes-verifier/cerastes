@@ -36,10 +36,12 @@
 #include "diagnostics.h"
 #include "edg_il.h"
 #include "emit.h"
+#include "exprutil.h"
 #include "il_names.h"
 #include "il_query.h"
 #include "lower.h"
 #include "render.h"
+#include "seq_class.h"
 #include "verify_config.h"
 #include "vir.h"
 
@@ -545,9 +547,12 @@ private:
     std::vector<vir::StructType*> chain_done_; // every structure accepted since the outermost struct_info began
     bool chain_failed_ {false};
     void finish_struct_chain();
+    // An instance of the header's `cerastes::seq` (a sequence, or a lookalike that is refused) is no structure: every use of it as a value falls to vtype(), the one
+    // gate that refuses it by place (record 0074 item 12; seq_class.h).
     static bool is_struct_kind(a_type_ptr t)
     {
-        return t != nullptr && (t->kind == tk_struct || t->kind == tk_class);
+        return t != nullptr && (t->kind == tk_struct || t->kind == tk_class) &&
+               seq_class_of(t).kind == SeqClassKind::none;
     }
     // The VIR type of an object of struct type `type` (a struct local, a member, a pointee) or a rejection (decision 0043).
     VType struct_vtype(a_type_ptr type)
@@ -926,6 +931,12 @@ private:
         {
             r.diag = e.diag;
             r.silent = e.silent;
+            if (seq_class_of(elem).kind != SeqClassKind::none)
+            {
+                r.name +=
+                    " (an array of the class cerastes::seq<T>: a sequence is a value that stands only as a `pure` function's parameter or result, a lemma's parameter and a ghost local, record 0074 items 3 and 12)";
+                return r;
+            }
             r.name +=
                 " (an element type that is not a bool, an integer, an enumeration or a pointer to an object type)";
             return r;
@@ -4594,14 +4605,23 @@ private:
     // `cerastes_seq(T)` is `__typeof__(T (*)(struct cerastes_seq_tag_ *))`: a pointer to a prototyped function of exactly one parameter, a pointer to the INCOMPLETE
     // structure `cerastes_seq_tag_` that the real <cerastes.h> declares (a user's own structure of that name is another type), returning `element`.  Any other
     // pointer to a function stays what it was.  `shaped` says the shape is the header's; whether `T` is one a sequence may hold is seq_vtype's.
+    // The C++ class `cerastes::seq<T>` (record 0074 item 12) is the other spelling of the same type: `is_class` says which one `shaped` found.
     struct SeqShape
     {
         bool shaped {false};
         a_type_ptr element {nullptr};
+        bool is_class {false};
     };
     static SeqShape seq_shape(a_type_ptr type)
     {
         SeqShape r;
+        if (const SeqClass c {seq_class_of(type)}; c.kind != SeqClassKind::none)
+        {
+            r.shaped = c.kind == SeqClassKind::sequence;
+            r.element = c.element;
+            r.is_class = true;
+            return r;
+        }
         a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
         if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.is_reference ||
             t->variant.pointer.type == nullptr)
@@ -4678,7 +4698,9 @@ private:
             r.name = "<not a sequence>";
             return r;
         }
-        r.name = "cerastes_seq(" + (sh.element != nullptr ? render_type(sh.element) : std::string("?")) + ")";
+        r.name = sh.is_class
+                     ? "cerastes::seq<" + (sh.element != nullptr ? render_type(sh.element) : std::string("?")) + ">"
+                     : "cerastes_seq(" + (sh.element != nullptr ? render_type(sh.element) : std::string("?")) + ")";
         const a_type_qualifier_set q {f_get_type_qualifiers(type, TRUE) | extra_quals};
         if ((q & (TQ_VOLATILE | TQ_C11_ATOMIC | TQ_RESTRICT)) != 0U)
         {
@@ -4700,9 +4722,9 @@ private:
     // The text of a refusal of a sequence type met where the record does not build one (a member, a global, a local, an ordinary function's parameter or result, a pointee).
     static std::string sequence_place_text(const SeqShape& sh)
     {
-        return "a ghost sequence \"cerastes_seq(" +
-               (sh.element != nullptr ? render_type(sh.element) : std::string("?")) +
-               ")\" where only a `pure` function's parameter or result stands one (a member, a global, an ordinary local, an ordinary function's parameter or result, a "
+        const std::string el {sh.element != nullptr ? render_type(sh.element) : std::string("?")};
+        return "a ghost sequence \"" + (sh.is_class ? "cerastes::seq<" + el + ">" : "cerastes_seq(" + el + ")") +
+               "\" where only a `pure` function's parameter or result stands one (a member, a global, an ordinary local, an ordinary function's parameter or result, a "
                "pointee: M8, record 0074 item 3; a lemma's parameter and a ghost local: Parts G and L)";
     }
     // The `pure` functions being read: their signatures may hold sequences (routine_vtype).
@@ -4843,6 +4865,23 @@ private:
             case tk_class:
             case tk_struct:
             case tk_union:
+                if (const SeqClass c {seq_class_of(t)}; c.kind != SeqClassKind::none)
+                {
+                    // record 0074 item 12: the class is a sequence in the places a sequence stands (routine_vtype, the ghost reader) and refused by place everywhere else
+                    r.diag = Diag::sequence;
+                    if (c.kind == SeqClassKind::sequence)
+                    {
+                        SeqShape sh;
+                        sh.element = c.element;
+                        sh.is_class = true;
+                        r.name = sequence_place_text(sh);
+                    }
+                    else
+                    {
+                        r.name = "the class " + render_type(t) + ", " + c.why + " (M8, record 0074 item 12)";
+                    }
+                    return r;
+                }
                 r.diag = Diag::unsupported_declaration;
                 if (t->kind == tk_union)
                 {
@@ -11069,7 +11108,8 @@ private:
         }
         a_type_ptr rt {return_type(r) != nullptr ? skip_typerefs(return_type(r)) : nullptr};
         // record 0074 item 7: a `pure` function may return a sequence (check_signature judges the element type)
-        const bool seq_result {is_seq_typed(return_type(r))};
+        // (a lookalike of the class, a `seq<const int>` for one, is read by check_signature too, which refuses it with the tag `sequence`)
+        const bool seq_result {is_seq_typed(return_type(r)) || seq_class_of(return_type(r)).kind != SeqClassKind::none};
         if (!seq_result && (rt == nullptr || rt->kind != tk_integer))
         {
             // `bool`, the integer types and the enumerations are all `tk_integer` entries
@@ -11210,6 +11250,13 @@ private:
                 }
                 return true;
             case stmk_return:
+                // a function that returns the header's class returns it through a dynamic initialization (`return_dynamic_init`, no `expr`: il_def.h) that is read as the value
+                // of the body (class_return_root; record 0074 item 12)
+                if (s->expr == nullptr && s->variant.return_dynamic_init != nullptr && is_seq_class(return_type(r)))
+                {
+                    *ret = s;
+                    return true;
+                }
                 if (s->expr == nullptr || s->variant.return_dynamic_init != nullptr)
                 {
                     reject_args(Diag::pure_function, at, {name, "its `return` has no value that can be read"});
@@ -11226,6 +11273,49 @@ private:
         }
     }
 
+    // The value of a class-returning body's `return`: the expression of a `dik_expression` or `dik_class_result_via_ctor` initialization as it is, and for a construction or a copy
+    // (`dik_constructor`) a temporary of the result type that holds it (`enk_temp_init`, a node made here), so that the body is read as every body is, as an expression.
+    an_expr_node_ptr class_return_root(a_statement_ptr ret, a_routine_ptr r)
+    {
+        a_dynamic_init_ptr d {ret->variant.return_dynamic_init};
+        if ((d->kind == dik_expression || d->kind == dik_class_result_via_ctor) && d->variant.expression != nullptr)
+        {
+            return d->variant.expression;
+        }
+        pure_nodes_.push_back(an_expr_node {});
+        an_expr_node_ptr n {&pure_nodes_.back()};
+        n->kind = enk_temp_init;
+        n->type = return_type(r);
+        n->position = ret->position;
+        n->variant.init.dynamic_init = d;
+        return n;
+    }
+    std::deque<a_dynamic_init>
+        pure_inits_; // the copies of the class initializations of the bodies read (stable addresses)
+    // A copy of the class initialization `d` whose expressions `clone` copies (its arguments, or its expression).
+    template <class Clone>
+    a_dynamic_init_ptr clone_class_init(a_dynamic_init_ptr d, Clone clone)
+    {
+        pure_inits_.push_back(*d);
+        a_dynamic_init_ptr c {&pure_inits_.back()};
+        if (d->kind == dik_expression || d->kind == dik_class_result_via_ctor)
+        {
+            c->variant.expression = clone(d->variant.expression);
+        }
+        else if (d->kind == dik_constructor)
+        {
+            c->variant.constructor.args = nullptr;
+            an_expr_node_ptr last {nullptr};
+            for (an_expr_node_ptr a {d->variant.constructor.args}; a != nullptr; a = a->next)
+            {
+                an_expr_node_ptr x {clone(a)};
+                (last == nullptr ? c->variant.constructor.args : last->next) = x;
+                last = x;
+            }
+        }
+        return c;
+    }
+
     // A copy of `e` in which every parameter variable is the `enk_param_ref` of its position, the form a contract reads parameters in.
     an_expr_node_ptr clone_pure_expr(an_expr_node_ptr e, const std::map<a_variable_ptr, int>& params)
     {
@@ -11236,7 +11326,16 @@ private:
         pure_nodes_.push_back(*e);
         an_expr_node_ptr n {&pure_nodes_.back()};
         n->next = nullptr;
-        if (e->kind == enk_variable)
+        if (e->kind == enk_temp_init && e->variant.init.dynamic_init != nullptr && is_seq_class(e->type))
+        {
+            // a temporary of the class (a construction, a copy of a parameter, a call's result): its initialization is copied with its expressions (record 0074 item 12)
+            n->variant.init.dynamic_init = clone_class_init(e->variant.init.dynamic_init,
+                                                            [&](an_expr_node_ptr x)
+                                                            {
+                                                                return clone_pure_expr(x, params);
+                                                            });
+        }
+        else if (e->kind == enk_variable)
         {
             if (auto it {params.find(e->variant.variable.ptr)}; it != params.end())
             {
@@ -11269,6 +11368,28 @@ private:
     // The first assignment, increment or decrement in `e` (a call is not one: it is an application or `call_in_annotation`), or null.
     an_expr_node_ptr first_pure_write(an_expr_node_ptr e, int depth)
     {
+        if (e != nullptr && e->kind == enk_temp_init && e->variant.init.dynamic_init != nullptr &&
+            is_seq_class(e->type) && depth <= 1000)
+        {
+            // the expressions a class initialization holds (its arguments, its expression)
+            a_dynamic_init_ptr d {e->variant.init.dynamic_init};
+            if (d->kind == dik_constructor)
+            {
+                for (an_expr_node_ptr a {d->variant.constructor.args}; a != nullptr; a = a->next)
+                {
+                    if (an_expr_node_ptr w {first_pure_write(a, depth + 1)})
+                    {
+                        return w;
+                    }
+                }
+                return nullptr;
+            }
+            if (d->kind == dik_expression || d->kind == dik_class_result_via_ctor)
+            {
+                return first_pure_write(d->variant.expression, depth + 1);
+            }
+            return nullptr; // another kind (a constant, a bitwise copy) holds no expression
+        }
         if (e == nullptr || e->kind != enk_operation || depth > 1000)
         {
             return nullptr;
@@ -11313,7 +11434,7 @@ private:
                 params[v] = k;
             }
         }
-        an_expr_node_ptr e {clone_pure_expr(ret->expr, params)};
+        an_expr_node_ptr e {clone_pure_expr(ret->expr != nullptr ? ret->expr : class_return_root(ret, r), params)};
         // an assignment, `++` or `--` in `E` has the tag it has in an annotation (the front end scans only the annotation's own expression, not a body it calls)
         if (an_expr_node_ptr w {first_pure_write(e, 0)}; w != nullptr)
         {
@@ -12736,7 +12857,15 @@ private:
         pure_nodes_.push_back(*e);
         an_expr_node_ptr n {&pure_nodes_.back()};
         n->next = nullptr;
-        if (e->kind == enk_param_ref)
+        if (e->kind == enk_temp_init && e->variant.init.dynamic_init != nullptr && is_seq_class(e->type))
+        {
+            n->variant.init.dynamic_init = clone_class_init(e->variant.init.dynamic_init,
+                                                            [&](an_expr_node_ptr x)
+                                                            {
+                                                                return clone_renumbered(x, renumber);
+                                                            });
+        }
+        else if (e->kind == enk_param_ref)
         {
             const ParamRef pr {interpret_param_ref(e, cx_.annot, cx_.binder_present)};
             if (pr.kind == ParamRef::Kind::param)
@@ -13133,7 +13262,7 @@ private:
             return refuse("with other than one argument");
         }
         // the argument as the macro passes it: a `bool` or a C++ enumeration under the compiler's promotion to `int` (P87 (c)), peeled once
-        an_expr_node_ptr value {peel_value(peel_one_generated_cast(cops[1U]))};
+        an_expr_node_ptr value {peel_value(class_value_root(peel_one_generated_cast(cops[1U])))};
         const Expr* app {nullptr};
         if (value != nullptr && value->kind == enk_operation && is_call_kind(value->variant.operation.kind))
         {
@@ -13788,10 +13917,57 @@ private:
     }
     // Decision 0024 item 6: the type of a `sizeof`, `_Alignof` or `__datasizeof` operand (the type operand, or the type of the
     // expression operand) is, or contains, an array, a `_BitInt`, a vector or a class instance with a non-type argument.
+    // Whether `t`, through pointers, references and arrays, names an instance of the header's class `cerastes::seq` (record 0074 item 12: the class stands only where item 3 lists).
+    static bool names_seq_class(a_type_ptr t, int depth = 0)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t == nullptr || depth > 16)
+        {
+            return false;
+        }
+        switch (t->kind)
+        {
+            case tk_pointer: // a pointer or a reference
+                return names_seq_class(t->variant.pointer.type, depth + 1);
+            case tk_array:
+                return names_seq_class(t->variant.array.element_type, depth + 1);
+            case tk_ptr_to_member: // the class it belongs to and the type of the member
+                return names_seq_class(t->variant.ptr_to_member.class_of_which_a_member, depth + 1) ||
+                       names_seq_class(t->variant.ptr_to_member.type, depth + 1);
+            case tk_routine: // the result and the parameters
+                if (names_seq_class(t->variant.routine.return_type, depth + 1))
+                {
+                    return true;
+                }
+                if (t->variant.routine.extra_info != nullptr)
+                {
+                    for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next)
+                    {
+                        if (names_seq_class(p->type, depth + 1))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            default:
+                return seq_class_of(t).kind != SeqClassKind::none;
+        }
+    }
     bool reject_computed_sizeof_operand(an_expr_node_ptr node, const a_source_position& at)
     {
         const auto& si {node->variant.sizeof_info};
         a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
+        if (names_seq_class(t))
+        {
+            reject_seq(
+                at,
+                std::string(node->kind == enk_sizeof    ? "`sizeof`"
+                            : node->kind == enk_alignof ? "`alignof`"
+                                                        : "`__datasizeof`") +
+                    " of the class cerastes::seq<T> (the class is a ghost sequence: it stands only as a `pure` function's parameter or result, a lemma's parameter and a ghost local, record 0074 items 3 and 12)");
+            return true;
+        }
         // `sizeof(a)` of an array PARAMETER (decision 0060 item 15; P79 (b)): the constant keeps an `enk_sizeof` over the parameter, whose own type is the adjusted
         // pointer, so the value is the pointer's size; clang and GCC warn without a flag (-Wsizeof-array-argument; `sizeof(a) / sizeof(a[0])` also -Wsizeof-pointer-div)
         if (node->kind == enk_sizeof && !si.is_type && si.variant.expr != nullptr &&
@@ -17445,7 +17621,9 @@ private:
                 {
                     reject_seq(
                         e->position,
-                        "a constant of a sequence type (a null pointer converted to one: M8, record 0074 item 2)");
+                        is_seq_class(e->type)
+                            ? "a folded constant of the class cerastes::seq<T> (the front end folded a copy, which the header's declared copy members prevent: M8, record 0074 item 12 (a))"
+                            : "a constant of a sequence type (a null pointer converted to one: M8, record 0074 item 2)");
                     return nullptr;
                 }
                 return constant(e);
@@ -23852,6 +24030,10 @@ private:
     const Expr* temp_init_value(an_expr_node_ptr e)
     {
         a_dynamic_init_ptr d {e->variant.init.dynamic_init};
+        if (is_seq_class(e->type))
+        {
+            return class_init_value(d, e->type, e->position);
+        }
         if (d != nullptr && d->is_compound_literal &&
             !is_struct_kind(e->type != nullptr ? skip_typerefs(e->type) : nullptr))
         {
@@ -24813,9 +24995,43 @@ private:
         }
         return seq_routine_of(direct_callee(n));
     }
-    // `cerastes_seq_len(s)` (the call of `cerastes_seq_len_` with its one operand converted to `cerastes_seq_any_`): `s`, else null.
+    // The value a class-valued expression stands for, seen through the front end's own wrappers: a compiler-generated lvalue or class-rvalue adjustment, and a temporary
+    // (`enk_temp_init`) of the header's class that holds a call's result or an expression (`dik_class_result_via_ctor`, `dik_expression`): record 0074 item 12.
+    static an_expr_node_ptr class_value_root(an_expr_node_ptr n)
+    {
+        for (int guard {0}; n != nullptr && guard < 8; ++guard)
+        {
+            if (n->kind == enk_temp_init && n->variant.init.dynamic_init != nullptr && is_seq_class(n->type) &&
+                (n->variant.init.dynamic_init->kind == dik_class_result_via_ctor ||
+                 n->variant.init.dynamic_init->kind == dik_expression) &&
+                n->variant.init.dynamic_init->variant.expression != nullptr)
+            {
+                n = n->variant.init.dynamic_init->variant.expression;
+            }
+            else if (n->kind == enk_operation &&
+                     (n->variant.operation.kind == eok_lvalue_adjust ||
+                      n->variant.operation.kind == eok_class_rvalue_adjust) &&
+                     n->compiler_generated && n->variant.operation.operands != nullptr &&
+                     n->variant.operation.operands->next == nullptr)
+            {
+                n = n->variant.operation.operands;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return n;
+    }
+    // `cerastes_seq_len(s)` (the call of `cerastes_seq_len_` with its one operand converted to `cerastes_seq_any_`) or the class's `s.size()`: `s`, else null.
     static an_expr_node_ptr seq_length_operand(an_expr_node_ptr n)
     {
+        if (n != nullptr && n->kind == enk_operation && n->variant.operation.kind == eok_dot_member_call &&
+            seq_class_routine(direct_callee(n)) == SeqMember::size)
+        {
+            const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+            return ops.size() == 2U ? class_value_root(ops[1U]) : nullptr;
+        }
         if (seq_call_kind(n) != SeqRoutine::len_)
         {
             return nullptr;
@@ -24952,6 +25168,50 @@ private:
         return x;
     }
 
+    // ---- the value-level builders of the sequence operations (record 0074 items 2 and 12) --------------------------------------------------------------
+    // Each is the tail of a reader of the C macro's IL (seq_length, seq_at, seq_producer, seq_equality) and of the reader of the C++ class's member (class_member_call): both read
+    // their operands and judge their types, then call the one builder, so that a use of the class makes the VIR of the C spelling (one text per VIR node, the C macro's).
+    const Expr* build_seq_len(const Expr* a, const vir::Type& size_t_type, const SrcLoc& row)
+    {
+        return b_.seq_len(a, size_t_type, "cerastes_seq_len(" + seq_text(a) + ")", row);
+    }
+    const Expr* build_seq_at(const Expr* a, const Expr* i, const SrcLoc& row)
+    {
+        // Record 0074 item 6: a length that is the index of `_at` is exact.
+        mark_exact_length(i);
+        return b_.seq_at(a, i, "cerastes_seq_at(" + seq_text(a) + ", " + seq_text(i) + ")", row);
+    }
+    const Expr* build_seq_empty(const vir::Type& seq_type, const SrcLoc& l)
+    {
+        return b_.seq_empty(seq_type, "cerastes_seq_empty(" + seq_type.element->str() + ")", l);
+    }
+    // One element of `cerastes_seq_of(T, e_1, ..., e_n)`: `x` converted to `T` as an initializer is (a `conversion` row where the value may not fit, item 2, at `at`) and joined to `acc`.
+    const Expr* build_seq_of_step(const Expr* acc, const vir::Type& element, const Expr* x, const SrcLoc& at,
+                                  const SrcLoc& l)
+    {
+        const Expr* ek {x->type == element ? x : b_.convert(element, x, false, at)};
+        const Expr* one {b_.seq_one(ek, "cerastes_seq_of(" + element.str() + ", " + seq_text(x) + ")", l)};
+        return acc == nullptr ? one : b_.seq_concat(acc, one, "cerastes_seq_of(" + element.str() + ", ...)", l);
+    }
+    const Expr* build_seq_concat(const Expr* a, const Expr* b, const SrcLoc& l)
+    {
+        return b_.seq_concat(a, b, "cerastes_seq_concat(" + seq_text(a) + ", " + seq_text(b) + ")", l);
+    }
+    // `cerastes_seq_take` (`take`) or `cerastes_seq_drop` of `a` by the count `n`.
+    const Expr* build_seq_slice(bool take, const Expr* a, const Expr* n, const SrcLoc& row)
+    {
+        // Record 0074 item 6: a length that is the count of `_take` or `_drop` is exact (only those rows and the total prelude read it).
+        mark_exact_length(n);
+        const std::string text {std::string(take ? "cerastes_seq_take" : "cerastes_seq_drop") + "(" + seq_text(a) +
+                                ", " + seq_text(n) + ")"};
+        return take ? b_.seq_take(a, n, text, row) : b_.seq_drop(a, n, text, row);
+    }
+    const Expr* build_seq_eq(const Expr* a, const Expr* b, bool equal, const SrcLoc& l)
+    {
+        const Expr* eq {b_.seq_eq(a, b, seq_text(a) + (equal ? " == " : " != ") + seq_text(b), l)};
+        return equal ? eq : b_.unary(vir::UnaryOp::Not, eq, l);
+    }
+
     // `cerastes_seq_len(s)` (the call of `cerastes_seq_len_`, whose one operand is the conversion of `s` to `cerastes_seq_any_`).  Its type is the call's, `size_t`; where
     // it stands is check_program's rule (item 6: an exact position or under the length's conversion row).
     const Expr* seq_length(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
@@ -24976,7 +25236,7 @@ private:
         {
             return nullptr;
         }
-        return b_.seq_len(a, size.t, "cerastes_seq_len(" + seq_text(a) + ")", seq_row_loc(e, {s}));
+        return build_seq_len(a, size.t, seq_row_loc(e, {s}));
     }
 
     // `(cerastes_seq(T))cerastes_seq_new_(0)` (empty), `...new_(1, e_1, ..., e_n)` (of), `(__typeof__(a))cerastes_seq_op_(k, ...)` (concat 0, take 1, drop 2).
@@ -25004,7 +25264,7 @@ private:
         {
             if (code == 0 && cops.size() == 2U)
             {
-                return b_.seq_empty(rt.t, "cerastes_seq_empty(" + element.str() + ")", l);
+                return build_seq_empty(rt.t, l);
             }
             if (code != 1 || cops.size() < 3U)
             {
@@ -25022,9 +25282,7 @@ private:
                     return nullptr;
                 }
                 // the element is converted to `T` as an initializer is: a `conversion` row where the value may not fit (item 2)
-                const Expr* ek {x->type == element ? x : b_.convert(element, x, false, loc_of(cops[k]->position))};
-                const Expr* one {b_.seq_one(ek, "cerastes_seq_of(" + element.str() + ", " + seq_text(x) + ")", l)};
-                acc = acc == nullptr ? one : b_.seq_concat(acc, one, "cerastes_seq_of(" + element.str() + ", ...)", l);
+                acc = build_seq_of_step(acc, element, x, loc_of(cops[k]->position), l);
             }
             return acc;
         }
@@ -25055,7 +25313,7 @@ private:
                     "`cerastes_seq_concat` of two sequences that are not of one `cerastes_seq(T)` (item 2: both operands and the result are one type)");
                 return nullptr;
             }
-            return b_.seq_concat(a, b, "cerastes_seq_concat(" + seq_text(a) + ", " + seq_text(b) + ")", l);
+            return build_seq_concat(a, b, l);
         }
         const Expr* n {
             seq_integer_operand(cops[3U], code == 1 ? "count of `cerastes_seq_take`" : "count of `cerastes_seq_drop`")};
@@ -25068,11 +25326,7 @@ private:
             reject_seq(e->position, std::string("`") + name + "` whose result type is not its operand's (item 2)");
             return nullptr;
         }
-        // Record 0074 item 6: a length that is the count of `_take` or `_drop` is exact (only those rows and the total prelude read it).
-        mark_exact_length(n);
-        const std::string text {std::string(name) + "(" + seq_text(a) + ", " + seq_text(n) + ")"};
-        const SrcLoc rl {seq_row_loc(e, {cops[2U], cops[3U]})};
-        return code == 1 ? b_.seq_take(a, n, text, rl) : b_.seq_drop(a, n, text, rl);
+        return build_seq_slice(code == 1, a, n, seq_row_loc(e, {cops[2U], cops[3U]}));
     }
 
     // Record 0074 item 16, the position of a row that a node made by a sequence macro carries (the `out-of-bounds` rows of `cerastes_seq_at`, `_take`, `_drop`, the `conversion` row
@@ -25248,10 +25502,7 @@ private:
             reject_seq(e->position, "`cerastes_seq_at` whose type is not the element type of its sequence (item 2)");
             return nullptr;
         }
-        // Record 0074 item 6: a length that is the index of `_at` is exact.
-        mark_exact_length(i);
-        return b_.seq_at(a, i, "cerastes_seq_at(" + seq_text(a) + ", " + seq_text(i) + ")",
-                         seq_row_loc(e, {s, cops[2U]}));
+        return build_seq_at(a, i, seq_row_loc(e, {s, cops[2U]}));
     }
 
     // `s == t`, `s != t`: two sequences of one type.
@@ -25274,8 +25525,7 @@ private:
             return nullptr;
         }
         const SrcLoc l {loc_of(e->position)};
-        const Expr* eq {b_.seq_eq(a, b, seq_text(a) + (equal ? " == " : " != ") + seq_text(b), l)};
-        return logical_result(e, equal ? eq : b_.unary(vir::UnaryOp::Not, eq, l));
+        return logical_result(e, build_seq_eq(a, b, equal, l));
     }
 
     // `c ? s : t` over sequences: the condition is an ordinary condition, the arms are sequences of the type of the whole.
@@ -25315,6 +25565,417 @@ private:
             return nullptr;
         }
         return b_.cond(c, a, d, loc_of(e->position));
+    }
+
+    // ---- the C++ class `cerastes::seq<T>` (record 0074 item 12; M4.5f3 Part X; seq_class.h) ---------------------------------------------------------------
+    // A class-valued IL expression is the sequence it denotes: every copy, conversion in and `c_seq()` is the identity of its operand, a construction is `cerastes_seq_empty(T)` or
+    // `cerastes_seq_of(T, ...)`, a member is the C macro of its name.  Everything is built by the builders above (build_seq_*), so the VIR of a use of the class is the VIR of the
+    // C spelling, texts included (one text per VIR node).  A member or construction that is no shape named here is refused (tag `sequence`).
+    void reject_class(const a_source_position& at, const std::string& what)
+    {
+        reject_seq(at, what + " (record 0074 item 12)");
+    }
+    // The integer type `size_t` the class's `size()` has (`decltype(sizeof 0)`).
+    VType class_size_type(const a_source_position& at)
+    {
+        VType r;
+        value_type(integer_type(static_cast<an_integer_kind>(targ_size_t_int_kind)), at, &r);
+        return r;
+    }
+    // `x` converted to the integer type `to` as the front end converts an operand of an arithmetic operator (item 2's conversion row where the value may not fit), at `l`.
+    const Expr* class_convert(const Expr* x, a_type_ptr to, const a_source_position& at, const SrcLoc& l)
+    {
+        VType t;
+        if (x == nullptr || !value_type(to, at, &t))
+        {
+            return nullptr;
+        }
+        return x->type == t.t ? x : b_.spelled(b_.convert(t.t, x, false, l), t.name);
+    }
+    // The length of `s` as an operand of a subtraction: never an exact one (item 6: the length under a subtraction carries its `conversion` row), so a `SeqLen` that is also the
+    // index or count of `_at`, `_take`, `_drop` is made a second time.
+    const Expr* class_unexact(const Expr* x)
+    {
+        if (x != nullptr && x->kind == Expr::Kind::SeqLen)
+        {
+            return b_.seq_len(x->a, x->type, x->c_text, x->loc);
+        }
+        return x;
+    }
+    // The sequence a class-valued operand is: its type is the class and the VIR type its sequence type.
+    const Expr* class_operand(an_expr_node_ptr n, const char* what)
+    {
+        return seq_operand(n, what);
+    }
+    // The argument `n` of a copy constructor: `eok_reference_to` (compiler generated) over one optional `eok_lvalue_adjust` (compiler generated) over the source.
+    an_expr_node_ptr class_copy_source(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->next != nullptr || n->kind != enk_operation ||
+            n->variant.operation.kind != eok_reference_to || !n->compiler_generated ||
+            n->variant.operation.operands == nullptr || n->variant.operation.operands->next != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr src {n->variant.operation.operands};
+        if (src->kind == enk_operation && src->variant.operation.kind == eok_lvalue_adjust && src->compiler_generated &&
+            src->variant.operation.operands != nullptr && src->variant.operation.operands->next == nullptr)
+        {
+            src = src->variant.operation.operands;
+        }
+        return src;
+    }
+    // An element of the class's element constructor: an integer as `cerastes_seq_of`'s (seq_integer_operand), or a `bool` (the constructor takes the `bool` and character types of
+    // the front end; item 12 (c)), which becomes the element type's 0 or 1.
+    const Expr* class_element_operand(an_expr_node_ptr a, const vir::Type& element)
+    {
+        a_type_ptr t {a->type != nullptr ? skip_typerefs(a->type) : nullptr};
+        if (t != nullptr && t->kind == tk_integer && t->variant.integer.bool_type)
+        {
+            const Expr* x {expr(a)};
+            if (x == nullptr)
+            {
+                return nullptr;
+            }
+            if (!x->type.is_bool())
+            {
+                reject_class(a->position, "an element of the type `bool` that is not read as a `bool`");
+                return nullptr;
+            }
+            return b_.bool_to_int(element, x, loc_of(a->position));
+        }
+        return seq_integer_operand(a, "element of `cerastes_seq_of`");
+    }
+    // The value of the initialization `d` of an object of the class `cls` (a temporary's, a ghost local's, a return's): `at` is its position.
+    const Expr* class_init_value(a_dynamic_init_ptr d, a_type_ptr cls, const a_source_position& at)
+    {
+        if (!seq_may_stand(at))
+        {
+            return nullptr;
+        }
+        const VType rt {seq_vtype(cls)};
+        if (!rt.ok)
+        {
+            reject_type(rt, at);
+            return nullptr;
+        }
+        if (d == nullptr)
+        {
+            reject_class(at, "an initialization of a sequence class that this version cannot read");
+            return nullptr;
+        }
+        if (d->kind == dik_expression || d->kind == dik_class_result_via_ctor)
+        {
+            an_expr_node_ptr x {d->variant.expression};
+            if (x == nullptr)
+            {
+                reject_class(at, "an initialization of a sequence class that this version cannot read");
+                return nullptr;
+            }
+            const Expr* v {class_operand(x, "a sequence initializer")};
+            if (v != nullptr && v->type != rt.t)
+            {
+                reject_class(at, "a sequence initializer of another sequence type");
+                return nullptr;
+            }
+            return v;
+        }
+        if (d->kind != dik_constructor)
+        {
+            reject_class(
+                at,
+                "an initialization of a sequence class of a kind this version cannot read (a constant, a bitwise copy, an aggregate)");
+            return nullptr;
+        }
+        const auto& k {d->variant.constructor};
+        a_type_ptr c {nullptr};
+        const SeqMember m {seq_class_routine(k.ptr, &c)};
+        if (!is_seq_class_constructor(m) || c != skip_typerefs(cls) || k.is_copy_constructor_with_implied_source ||
+            k.is_array_copy)
+        {
+            reject_class(
+                at, "a construction of a sequence class that is no constructor of cerastes::seq<T> in <cerastes.h>");
+            return nullptr;
+        }
+        std::vector<an_expr_node_ptr> args;
+        for (an_expr_node_ptr a {k.args}; a != nullptr; a = a->next)
+        {
+            args.push_back(a);
+        }
+        const SrcLoc l {loc_of(at)};
+        const vir::Type& element {*rt.t.element};
+        switch (m)
+        {
+            case SeqMember::ctor_default:
+                if (!args.empty())
+                {
+                    break;
+                }
+                return build_seq_empty(rt.t, l);
+            case SeqMember::ctor_elements:
+            {
+                if (args.empty())
+                {
+                    break;
+                }
+                const Expr* acc {nullptr};
+                for (an_expr_node_ptr a : args)
+                {
+                    const Expr* x {class_element_operand(a, element)};
+                    if (x == nullptr)
+                    {
+                        return nullptr;
+                    }
+                    acc = build_seq_of_step(acc, element, x, loc_of(a->position), l);
+                }
+                return acc;
+            }
+            case SeqMember::ctor_conversion:
+            {
+                if (args.size() != 1U)
+                {
+                    break;
+                }
+                const Expr* v {class_operand(args[0U], "a conversion of `cerastes_seq(T)` to cerastes::seq<T>")};
+                if (v != nullptr && v->type != rt.t)
+                {
+                    reject_class(at, "a conversion to cerastes::seq<T> of a sequence of another element type");
+                    return nullptr;
+                }
+                return v;
+            }
+            case SeqMember::ctor_copy:
+            {
+                an_expr_node_ptr src {args.size() == 1U ? class_copy_source(args[0U]) : nullptr};
+                if (src == nullptr)
+                {
+                    break;
+                }
+                const Expr* v {class_operand(src, "a copy of a sequence")};
+                if (v != nullptr && v->type != rt.t)
+                {
+                    reject_class(at, "a copy of a sequence of another sequence type");
+                    return nullptr;
+                }
+                return v;
+            }
+            default:
+                break;
+        }
+        reject_class(at,
+                     "a construction of a sequence class whose arguments are no shape of <cerastes.h>'s constructors");
+        return nullptr;
+    }
+    // `a.size()` and the rest: the member call `e` (operands: the routine, the object, the arguments) of the header's class.
+    // (`s != t` is the ordinary `!` over the class's `==`: `--il_display` prints an `eok_not` that is not compiler generated.)
+    const Expr* class_member_call(an_expr_node_ptr e, const std::vector<an_expr_node_ptr>& ops)
+    {
+        a_type_ptr cls {nullptr};
+        const SeqMember m {seq_class_routine(direct_callee(e), &cls)};
+        if (m == SeqMember::none || ops.size() < 2U || cls == nullptr || ops[1U]->type == nullptr ||
+            skip_typerefs(ops[1U]->type) != cls)
+        {
+            reject_class(e->position,
+                         "a member call on cerastes::seq<T> that is no member of the class <cerastes.h> declares");
+            return nullptr;
+        }
+        const size_t argc {ops.size() - 2U};
+        const bool unary_arg {m == SeqMember::subscript || m == SeqMember::first || m == SeqMember::last ||
+                              m == SeqMember::subseq_from || m == SeqMember::plus || m == SeqMember::eq};
+        const size_t want {m == SeqMember::subseq ? 2U : unary_arg ? 1U : 0U};
+        if (argc != want)
+        {
+            reject_class(e->position, "a member call with an unexpected number of arguments");
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        if (m == SeqMember::eq)
+        {
+            // `s == t`; a mixed `t == s` (the object is the class and the argument the converted C value) is a compiler-generated call evaluated right to left, read in source order
+            const bool reversed {e->variant.operation.eval_right_to_left};
+            if (reversed && !e->compiler_generated)
+            {
+                reject_class(e->position,
+                             "an `==` of sequences evaluated right to left that the front end did not write");
+                return nullptr;
+            }
+            an_expr_node_ptr left {reversed ? ops[2U] : ops[1U]};
+            an_expr_node_ptr right {reversed ? ops[1U] : ops[2U]};
+            const Expr* a {class_operand(left, "`==`")};
+            const Expr* b {a != nullptr ? class_operand(right, "`==`") : nullptr};
+            if (a == nullptr || b == nullptr)
+            {
+                return nullptr;
+            }
+            if (a->type != b->type)
+            {
+                reject_seq(e->position, "a comparison of two sequences that are not of one `cerastes_seq(T)` (item 2)");
+                return nullptr;
+            }
+            return logical_result(e, build_seq_eq(a, b, true, l));
+        }
+        const Expr* a {class_operand(ops[1U], m == SeqMember::size ? "`cerastes_seq_len`" : "`cerastes_seq_at`")};
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        const VType rt {seq_vtype(cls)};
+        if (!rt.ok || a->type != rt.t)
+        {
+            reject_class(e->position, "a member call on a sequence of another sequence type");
+            return nullptr;
+        }
+        const vir::Type& element {*rt.t.element};
+        auto result_is_sequence = [&]()
+        {
+            const VType et {seq_vtype(e->type)};
+            if (!et.ok || et.t != rt.t)
+            {
+                reject_class(e->position, "a member whose result is not a sequence of the object's type");
+                return false;
+            }
+            return true;
+        };
+        auto result_is_element = [&]()
+        {
+            VType et;
+            if (!value_type(e->type, e->position, &et) || et.t != element)
+            {
+                reject_seq(e->position,
+                           "`cerastes_seq_at` whose type is not the element type of its sequence (item 2)");
+                return false;
+            }
+            return true;
+        };
+        const VType szt {class_size_type(e->position)};
+        const SrcLoc row {seq_row_loc(e, {ops[1U]})};
+        switch (m)
+        {
+            case SeqMember::c_seq:
+                return a;
+            case SeqMember::size:
+            {
+                VType size;
+                if (!value_type(e->type, e->position, &size) || !size.t.is_int() || size.t.int_type->is_signed ||
+                    is_enum_type(size.t))
+                {
+                    reject_seq(e->position, "a sequence length whose type is not an unsigned integer type (item 6)");
+                    return nullptr;
+                }
+                return build_seq_len(a, size.t, row);
+            }
+            case SeqMember::empty:
+            {
+                // `cerastes_seq_len(s) == 0`: the length is a direct operand of a comparison, so exact (item 6)
+                const Expr* len {build_seq_len(a, szt.t, row)};
+                mark_exact_length(len);
+                return logical_result(e, b_.binary(vir::BinaryOp::Eq, len, b_.int_const(szt.t, "0", l), l));
+            }
+            case SeqMember::subscript:
+            {
+                const Expr* i {seq_integer_operand(ops[2U], "index of `cerastes_seq_at`")};
+                if (i == nullptr || !result_is_element())
+                {
+                    return nullptr;
+                }
+                return build_seq_at(a, i, seq_row_loc(e, {ops[1U], ops[2U]}));
+            }
+            case SeqMember::front:
+            {
+                if (!result_is_element())
+                {
+                    return nullptr;
+                }
+                const vir::IntType* it {prog_.int_type("int", prog_.c_int_bits(), true)};
+                return build_seq_at(a, b_.int_const(vir::Type::integer(it), "0", l), row);
+            }
+            case SeqMember::back:
+            {
+                if (!result_is_element())
+                {
+                    return nullptr;
+                }
+                // `cerastes_seq_at(s, cerastes_seq_len(s) - 1)`: the length under a subtraction carries item 6's `conversion` row and the unsigned subtraction its `overflow` row
+                const Expr* len {build_seq_len(a, szt.t, row)};
+                return build_seq_at(a, b_.binary(vir::BinaryOp::Sub, len, b_.int_const(szt.t, "1", l), l), row);
+            }
+            case SeqMember::first:
+            {
+                const Expr* n {seq_integer_operand(ops[2U], "count of `cerastes_seq_take`")};
+                if (n == nullptr || !result_is_sequence())
+                {
+                    return nullptr;
+                }
+                return build_seq_slice(true, a, n, seq_row_loc(e, {ops[1U], ops[2U]}));
+            }
+            case SeqMember::subseq_from:
+            {
+                const Expr* i {seq_integer_operand(ops[2U], "count of `cerastes_seq_drop`")};
+                if (i == nullptr || !result_is_sequence())
+                {
+                    return nullptr;
+                }
+                return build_seq_slice(false, a, i, seq_row_loc(e, {ops[1U], ops[2U]}));
+            }
+            case SeqMember::last:
+            {
+                // `cerastes_seq_drop(s, cerastes_seq_len(s) - n)`: the difference has the type the usual arithmetic conversions give `size_t` and the count's type
+                const Expr* n {seq_integer_operand(ops[2U], "count of `cerastes_seq_drop`")};
+                if (n == nullptr || !result_is_sequence())
+                {
+                    return nullptr;
+                }
+                a_type_ptr dt {usual_arithmetic_conversions(
+                    integer_type(static_cast<an_integer_kind>(targ_size_t_int_kind)), ops[2U]->type)};
+                const Expr* len {class_convert(build_seq_len(a, szt.t, row), dt, e->position, row)};
+                const Expr* nn {class_convert(n, dt, ops[2U]->position, loc_of(ops[2U]->position))};
+                if (len == nullptr || nn == nullptr)
+                {
+                    return nullptr;
+                }
+                return build_seq_slice(false, a, b_.binary(vir::BinaryOp::Sub, len, nn, l),
+                                       seq_row_loc(e, {ops[1U], ops[2U]}));
+            }
+            case SeqMember::subseq:
+            {
+                // `cerastes_seq_take(cerastes_seq_drop(s, i), j - i)`: the difference has the type of the usual arithmetic conversions of `j` and `i`
+                const Expr* i {seq_integer_operand(ops[2U], "count of `cerastes_seq_drop`")};
+                const Expr* j {i != nullptr ? seq_integer_operand(ops[3U], "count of `cerastes_seq_take`") : nullptr};
+                if (i == nullptr || j == nullptr || !result_is_sequence())
+                {
+                    return nullptr;
+                }
+                const SrcLoc rows {seq_row_loc(e, {ops[1U], ops[2U], ops[3U]})};
+                const Expr* dropped {build_seq_slice(false, a, i, rows)};
+                a_type_ptr dt {usual_arithmetic_conversions(ops[3U]->type, ops[2U]->type)};
+                const Expr* jj {class_convert(j, dt, ops[3U]->position, loc_of(ops[3U]->position))};
+                const Expr* ii {class_convert(class_unexact(i), dt, ops[2U]->position, loc_of(ops[2U]->position))};
+                if (jj == nullptr || ii == nullptr)
+                {
+                    return nullptr;
+                }
+                return build_seq_slice(true, dropped, b_.binary(vir::BinaryOp::Sub, jj, ii, l), rows);
+            }
+            case SeqMember::plus:
+            {
+                const Expr* b {class_operand(ops[2U], "`cerastes_seq_concat`")};
+                if (b == nullptr || !result_is_sequence())
+                {
+                    return nullptr;
+                }
+                if (a->type != b->type)
+                {
+                    reject_seq(
+                        e->position,
+                        "`cerastes_seq_concat` of two sequences that are not of one `cerastes_seq(T)` (item 2: both operands and the result are one type)");
+                    return nullptr;
+                }
+                return build_seq_concat(a, b, l);
+            }
+            default:
+                break;
+        }
+        reject_class(e->position, "a member of cerastes::seq<T> that this version cannot read");
+        return nullptr;
     }
 
     // Whether the operation `e` has a sequence for an operand or a result (a call of the header's routines, of a `pure` function with sequences and the read of a
@@ -25378,6 +26039,37 @@ private:
                 if (is_seq_typed(e->type))
                 {
                     return seq_conditional(e, ops);
+                }
+                break;
+            case eok_dot_member_call:
+                return class_member_call(e, ops);
+            case eok_ref_indirect:
+                // a reference to a sequence: `cerastes::old(g(p))` binds one to a temporary (record 0074 item 12 (e): `cerastes_old_value(g(p))` is the spelling)
+                if (is_seq_class(e->type))
+                {
+                    a_routine_ptr callee {ops.size() == 1U ? direct_callee(ops[0U]) : nullptr};
+                    reject_class(
+                        e->position,
+                        callee != nullptr && callee->source_corresp.name != nullptr &&
+                                std::strcmp(callee->source_corresp.name, "old") == 0
+                            ? "`cerastes::old` of a sequence is not read (it binds a reference to a temporary: write `cerastes_old_value(g(p))`)"
+                            : "a reference to a sequence (a sequence is a value: the class stands only as a parameter, a result and a ghost local)");
+                    return nullptr;
+                }
+                break;
+            case eok_lvalue_adjust:
+            case eok_class_rvalue_adjust:
+                // the front end's own adjustment of an operand of the class: the identity (item 12)
+                if (e->compiler_generated && ops.size() == 1U && is_seq_class(e->type))
+                {
+                    const Expr* x {class_operand(ops[0U], "a sequence")};
+                    const VType rt {seq_vtype(e->type)};
+                    if (x != nullptr && rt.ok && x->type != rt.t)
+                    {
+                        reject_class(e->position, "an adjustment of a sequence of another sequence type");
+                        return nullptr;
+                    }
+                    return x;
                 }
                 break;
             default:
@@ -28747,6 +29439,31 @@ private:
         return x;
     }
 
+    // As ghost_value, for the initialization `d` of a ghost local of the header's class `cerastes::seq<T>` (record 0074 item 12: a construction, a copy, a call's result).
+    const Expr* ghost_class_init(a_dynamic_init_ptr d, a_type_ptr type, const a_source_position& at,
+                                 const vir::Type& want)
+    {
+        const bool saved_annotation {cx_.annotation};
+        const bool saved_check {cx_.check_clause};
+        cx_.annotation = true;
+        cx_.check_clause = true;
+        const Expr* x {class_init_value(d, type, at)};
+        cx_.check_clause = saved_check;
+        cx_.annotation = saved_annotation;
+        if (x == nullptr)
+        {
+            drop_clause(at, "a ghost initializer or assigned value");
+            return nullptr;
+        }
+        if (x->type != want)
+        {
+            reject(Diag::unsupported_expression, at,
+                   "a ghost value whose type is not the type of the ghost local (record 0074 item 15)");
+            return nullptr;
+        }
+        return x;
+    }
+
     // The declaration of a ghost local (a `stmk_decl` whose entity `v` is spec-only): checks the form, declares the VIR variable and, with the initializer the variable holds, the
     // `GhostDecl`.  `alone`: the statement declares nothing else.
     void ghost_declaration(a_statement_ptr s, a_variable_ptr v, bool alone, Out& out)
@@ -28833,7 +29550,10 @@ private:
                     " (a ghost local is an integer, not a `bool` or an enumeration, or a `cerastes_seq(T)`; every other type is M8: record 0074 item 15)");
             return;
         }
-        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr)
+        // The class's `S g;` is a default construction the front end makes for a declaration with no initializer: `has_explicit_initializer` (il_def.h) is false for it, true for
+        // `S g{}`, `S g = S()` and `S g = {}`.  Item 15 asks for the value, as for the C spelling (whose declaration has no object to default-construct).
+        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr ||
+            (is_seq_class(v->type) && !v->has_explicit_initializer))
         {
             refuse_ghost(
                 at, "the ghost local \"" + n +
@@ -28841,7 +29561,10 @@ private:
             return;
         }
         a_dynamic_init_ptr d {v->initializer.dynamic};
-        if (d->variable != v || (d->kind != dik_expression && d->kind != dik_constant))
+        const bool class_local {is_seq_class(v->type)};
+        if (d->variable != v || (class_local ? d->kind != dik_constructor && d->kind != dik_class_result_via_ctor &&
+                                                   d->kind != dik_expression
+                                             : d->kind != dik_expression && d->kind != dik_constant))
         {
             refuse_ghost(at, "the ghost local \"" + n +
                                  "\" with an initializer of a kind this version cannot read (record 0074 item 15)");
@@ -28853,8 +29576,10 @@ private:
         cx_.rejected_vars.erase(v);
         // The variable is in scope only after its initializer: a use of it there is refused where it is read ("used in its own initializer").
         cx_.declaring = v;
-        const Expr* x {ghost_value(d->kind == dik_expression ? d->variant.expression : nullptr,
-                                   d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat, vt.t)};
+        const Expr* x {class_local
+                           ? ghost_class_init(d, v->type, sat, vt.t)
+                           : ghost_value(d->kind == dik_expression ? d->variant.expression : nullptr,
+                                         d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat, vt.t)};
         cx_.declaring = nullptr;
         if (x == nullptr)
         {
@@ -28895,14 +29620,19 @@ private:
             lemma_call_statement(s, e, out); // record 0074 item 16: Part L
             return;
         }
-        if (e->kind != enk_operation || e->variant.operation.kind != eok_assign)
+        // the class's assignment is a call of the header's `operator=` under a compiler-generated indirection (record 0074 item 12): its target and its value are the two operands
+        an_expr_node_ptr class_target {nullptr};
+        const bool class_assignment {seq_class_assignment(e, &class_target)};
+        if (!class_assignment && (e->kind != enk_operation || e->variant.operation.kind != eok_assign))
         {
             refuse_ghost(
                 at,
                 "a ghost statement that is not a simple assignment `g = e` to a ghost local (a compound assignment, `++`, `--` or another expression writes more than the ghost local: record 0074 item 15)");
             return;
         }
-        const std::vector<an_expr_node_ptr> ops {operands_of(e)};
+        const std::vector<an_expr_node_ptr> ops {
+            class_assignment ? std::vector<an_expr_node_ptr> {class_target, seq_class_assignment_value(e)}
+                             : operands_of(e)};
         if (ops.size() != 2U || ops[0] == nullptr || ops[1] == nullptr)
         {
             refuse_ghost(at, "a ghost assignment whose operands this version cannot read (record 0074 item 15)");
@@ -28937,7 +29667,8 @@ private:
         {
             rhs = rhs->variant.operation.operands;
         }
-        if (rhs != nullptr && rhs->kind == enk_operation && is_writing_operator(rhs->variant.operation.kind))
+        if (rhs != nullptr && rhs->kind == enk_operation &&
+            (is_writing_operator(rhs->variant.operation.kind) || seq_class_assignment(rhs)))
         {
             refuse_ghost(
                 rhs->position.seq != 0U ? rhs->position : at,
@@ -29372,13 +30103,18 @@ private:
                     " with a storage class, `constexpr` or an asm label (a lemma's local is a plain automatic variable)");
             return;
         }
-        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr)
+        // `S u;` is the front end's default construction (see ghost_declaration)
+        if (v->init_kind != initk_dynamic || v->initializer.dynamic == nullptr ||
+            (is_seq_class(v->type) && !v->has_explicit_initializer))
         {
             refuse_lemma(at, who + " without an initializer (a lemma's local is declared with its value)");
             return;
         }
         a_dynamic_init_ptr d {v->initializer.dynamic};
-        if (d->variable != v || (d->kind != dik_expression && d->kind != dik_constant))
+        const bool class_local {is_seq_class(v->type)};
+        if (d->variable != v || (class_local ? d->kind != dik_constructor && d->kind != dik_class_result_via_ctor &&
+                                                   d->kind != dik_expression
+                                             : d->kind != dik_expression && d->kind != dik_constant))
         {
             refuse_lemma(at, who + " with an initializer of a kind this version cannot read");
             return;
@@ -29404,9 +30140,10 @@ private:
         cx_.vars[v] = var;
         cx_.rejected_vars.erase(v);
         cx_.declaring = v;
-        const Expr* x {lemma_value(d->kind == dik_expression ? d->variant.expression : nullptr,
-                                   d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat, &vt.t,
-                                   "initializer")};
+        const Expr* x {class_local ? ghost_class_init(d, v->type, sat, vt.t)
+                                   : lemma_value(d->kind == dik_expression ? d->variant.expression : nullptr,
+                                                 d->kind == dik_constant ? d->variant.constant.ptr : nullptr, sat,
+                                                 &vt.t, "initializer")};
         cx_.declaring = nullptr;
         if (x == nullptr)
         {
@@ -29614,6 +30351,317 @@ private:
                         " in a lemma's body (a lemma's body is blocks, `if`/`else`, locals with an initializer, `fold`, `unfold`, `check`, calls of lemmas and `return;`)");
                 return;
         }
+    }
+
+    // ---- a class-typed lemma variable whose address the front end flags (Audit X, should-fix 1; Audit X2) ------------------------------
+    // The front end sets `address_taken` (il_def.h) on a variable that is bound to a reference or to an implicit object: the object of a
+    // member call, the argument `const seq&` of the copy constructor.  A lemma's variable is never a memory cell (record 0074 item 16), so
+    // the sweep at the end of `encode_body` refuses the flag; the class `cerastes::seq<T>` would be unusable in a lemma's body.  The flag
+    // is excused for a class-typed variable exactly when EVERY reference to it in the lemma (the body's statements and expressions, every
+    // attribute argument of the body, of the routine and of its parameters) is one of the two bindings, found by this walk:
+    //   (1) the object operand of an `eok_dot_member_call` of a routine that seq_class_routine identifies as a READ-ONLY member of the header's
+    //       class (every member but `operator=`);
+    //   (2) the source of a `dik_constructor` whose routine seq_class_routine identifies as the header's copy constructor, in the shape
+    //       class_copy_source reads (`eok_reference_to` over one optional `eok_lvalue_adjust`, both compiler generated).
+    // Where a binding stands, the compiler-generated lvalue and class-rvalue adjustments are read through, and an `eok_question` of three
+    // operands stands for its two arms: each arm, read the same way, is the binding (the condition is an ordinary expression).  Any other
+    // reference (an `&x`, a binding to another function's reference, an operand of a kind this walk does not know, a conditional anywhere
+    // else) makes the variable not excused, and so the refusal stays: a flag the walk cannot tie to those bindings is an address taken.
+    struct LemmaUseWalk
+    {
+        a_variable_ptr target {nullptr};
+        bool ok {true};
+        int excused {0};
+        // the first reference or node the walk could not tie (its line, for the refusal's text); seq 0: none
+        a_source_position at {};
+        // that position is a reference to the target (else a node of a kind the walk does not read)
+        bool at_target {false};
+    };
+
+    // the reader's own bound on the depth of an expression (first_pure_write, scan walks): a deeper one is refused, never read partly
+    static constexpr int lemma_walk_depth {1000};
+
+    static void lemma_walk_fail(LemmaUseWalk& w, const a_source_position& at, bool at_target = false)
+    {
+        if (w.ok && at.seq != 0U)
+        {
+            w.at = at;
+            w.at_target = at_target;
+        }
+        w.ok = false;
+    }
+
+    // `n` stands where a binding stands (an object operand, a copy's source): the target there is a binding.
+    void lemma_walk_binding(LemmaUseWalk& w, an_expr_node_ptr n, int depth)
+    {
+        if (!w.ok || n == nullptr)
+        {
+            return;
+        }
+        if (depth > lemma_walk_depth)
+        {
+            lemma_walk_fail(w, n->position);
+            return;
+        }
+        for (int g {0};
+             g < 4 && n != nullptr && n->kind == enk_operation &&
+             (n->variant.operation.kind == eok_lvalue_adjust || n->variant.operation.kind == eok_class_rvalue_adjust) &&
+             n->compiler_generated && n->variant.operation.operands != nullptr &&
+             n->variant.operation.operands->next == nullptr;
+             ++g)
+        {
+            n = n->variant.operation.operands;
+        }
+        if (n == nullptr)
+        {
+            return;
+        }
+        if (n->kind == enk_variable && n->variant.variable.ptr == w.target)
+        {
+            ++w.excused;
+            return;
+        }
+        if (n->kind == enk_operation && n->variant.operation.kind == eok_question)
+        {
+            const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+            if (ops.size() == 3U)
+            {
+                lemma_walk_expr(w, ops[0U], depth + 1);
+                lemma_walk_binding(w, ops[1U], depth + 1);
+                lemma_walk_binding(w, ops[2U], depth + 1);
+                return;
+            }
+        }
+        lemma_walk_expr(w, n, depth + 1);
+    }
+
+    void lemma_walk_expr(LemmaUseWalk& w, an_expr_node_ptr n, int depth)
+    {
+        if (!w.ok || n == nullptr)
+        {
+            return;
+        }
+        if (depth > lemma_walk_depth)
+        {
+            lemma_walk_fail(w, n->position);
+            return;
+        }
+        switch (n->kind)
+        {
+            case enk_variable:
+                if (n->variant.variable.ptr == w.target)
+                {
+                    lemma_walk_fail(w, n->position, true); // a reference that is neither of the two bindings
+                }
+                return;
+            case enk_routine:
+                return;
+            case enk_field:
+                // the field operand of `eok_field` / `eok_points_to_field`: it holds a field and no variable
+                return;
+            case enk_param_ref:
+                // a contract names a parameter by number (expr.c make_param_ref_operand): a node that holds no variable, so it never sets the flag
+                return;
+            case enk_constant:
+                if (n->variant.constant.ptr == nullptr || n->variant.constant.ptr->kind != ck_integer)
+                {
+                    lemma_walk_fail(w, n->position);
+                }
+                return;
+            case enk_temp_init:
+                lemma_walk_init(w, n->variant.init.dynamic_init, n->position, depth + 1);
+                return;
+            case enk_operation:
+            {
+                const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+                size_t first {0U};
+                if (n->variant.operation.kind == eok_dot_member_call && ops.size() >= 2U)
+                {
+                    const SeqMember m {seq_class_routine(direct_callee(n))};
+                    if (m != SeqMember::none && m != SeqMember::assign)
+                    {
+                        // binding (1): the object operand of a read-only member
+                        lemma_walk_binding(w, ops[1U], depth + 1);
+                        lemma_walk_expr(w, ops[0U], depth + 1);
+                        first = 2U;
+                    }
+                }
+                for (size_t i {first}; i < ops.size(); ++i)
+                {
+                    lemma_walk_expr(w, ops[i], depth + 1);
+                }
+                return;
+            }
+            default:
+                lemma_walk_fail(w, n->position); // a kind this walk does not know
+                return;
+        }
+    }
+
+    void lemma_walk_init(LemmaUseWalk& w, a_dynamic_init_ptr d, const a_source_position& at, int depth)
+    {
+        if (!w.ok || d == nullptr)
+        {
+            return;
+        }
+        if (depth > lemma_walk_depth)
+        {
+            lemma_walk_fail(w, at);
+            return;
+        }
+        switch (d->kind)
+        {
+            case dik_expression:
+            case dik_class_result_via_ctor:
+                lemma_walk_expr(w, d->variant.expression, depth + 1);
+                return;
+            case dik_constant:
+                if (d->variant.constant.ptr == nullptr || d->variant.constant.ptr->kind != ck_integer)
+                {
+                    lemma_walk_fail(w, at);
+                }
+                return;
+            case dik_constructor:
+            {
+                const auto& k {d->variant.constructor};
+                if (seq_class_routine(k.ptr) == SeqMember::ctor_copy && k.args != nullptr && k.args->next == nullptr)
+                {
+                    // binding (2): the source of the header's copy constructor
+                    if (an_expr_node_ptr src {class_copy_source(k.args)}; src != nullptr)
+                    {
+                        lemma_walk_binding(w, src, depth + 1);
+                        return;
+                    }
+                }
+                for (an_expr_node_ptr a {k.args}; a != nullptr; a = a->next)
+                {
+                    lemma_walk_expr(w, a, depth + 1);
+                }
+                return;
+            }
+            default:
+                lemma_walk_fail(w, at);
+                return;
+        }
+    }
+
+    void lemma_walk_attributes(LemmaUseWalk& w, an_attribute_ptr list)
+    {
+        for (an_attribute_ptr a {list}; a != nullptr && w.ok; a = a->next)
+        {
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind != AnnotArg::Kind::expression)
+                {
+                    continue;
+                }
+                if (g.expr == nullptr)
+                {
+                    lemma_walk_fail(w, a->position); // an argument this version cannot read as an expression
+                    return;
+                }
+                lemma_walk_expr(w, g.expr, 0);
+            }
+        }
+    }
+
+    void lemma_walk_statement(LemmaUseWalk& w, a_statement_ptr s, int depth)
+    {
+        if (!w.ok || s == nullptr)
+        {
+            return;
+        }
+        if (depth > lemma_walk_depth)
+        {
+            lemma_walk_fail(w, s->position);
+            return;
+        }
+        lemma_walk_attributes(w, s->attributes);
+        switch (s->kind)
+        {
+            case stmk_empty:
+                return;
+            case stmk_block:
+                for (a_statement_ptr c {s->variant.block.statements}; c != nullptr; c = c->next)
+                {
+                    lemma_walk_statement(w, c, depth + 1);
+                }
+                return;
+            case stmk_decl:
+                for (an_il_entity_list_entry_ptr en {s->variant.decl.entities}; en != nullptr; en = en->next)
+                {
+                    if (en->entity.kind != iek_variable)
+                    {
+                        lemma_walk_fail(w, s->position);
+                        return;
+                    }
+                    a_variable_ptr v {reinterpret_cast<a_variable_ptr>(en->entity.ptr)};
+                    if (v->init_kind != initk_dynamic)
+                    {
+                        lemma_walk_fail(w, s->position);
+                        return;
+                    }
+                    lemma_walk_init(w, v->initializer.dynamic, s->position, depth + 1);
+                }
+                return;
+            case stmk_init:
+                lemma_walk_init(w, s->variant.dynamic_init, s->position, depth + 1);
+                return;
+            case stmk_expr:
+            case stmk_return:
+                lemma_walk_expr(w, s->expr, depth + 1);
+                return;
+            case stmk_if:
+                lemma_walk_expr(w, s->expr, depth + 1);
+                lemma_walk_statement(w, s->variant.if_stmt.then_statement, depth + 1);
+                lemma_walk_statement(w, s->variant.if_stmt.else_statement, depth + 1);
+                return;
+            default:
+                lemma_walk_fail(w, s->position);
+                return;
+        }
+    }
+
+    // `v`, a variable of the lemma `r` that the front end flags `address_taken`, is a class-typed one whose every reference is one of the two bindings.  When it is not,
+    // `*where` (if given) is the position of the first reference or node the walk could not tie (seq 0: none).
+    bool lemma_class_variable_excused(a_variable_ptr v, a_routine_ptr r, a_source_position* where = nullptr,
+                                      bool* at_target = nullptr)
+    {
+        if (where != nullptr)
+        {
+            *where = a_source_position {};
+        }
+        if (at_target != nullptr)
+        {
+            *at_target = false;
+        }
+        if (v == nullptr || r == nullptr || !is_seq_class(v->type))
+        {
+            return false;
+        }
+        a_scope_ptr sp {body_scope(r)};
+        if (sp == nullptr || sp->assoc_block == nullptr)
+        {
+            return false;
+        }
+        LemmaUseWalk w;
+        w.target = v;
+        lemma_walk_attributes(w, r->source_corresp.attributes);
+        for (a_variable_ptr p {sp->variant.routine.parameters}; p != nullptr; p = p->next)
+        {
+            lemma_walk_attributes(w, p->source_corresp.attributes);
+        }
+        lemma_walk_statement(w, sp->assoc_block, 0);
+        if (!w.ok && where != nullptr)
+        {
+            *where = w.at;
+        }
+        if (!w.ok && at_target != nullptr)
+        {
+            *at_target = w.at_target;
+        }
+        // at least one binding was seen: a flag with no use in this lemma is not one the walk can tie
+        return w.ok && w.excused > 0;
     }
 
     void annotation_statement(an_attribute_ptr a, a_statement_ptr s, Out& out)
@@ -35378,7 +36426,8 @@ private:
             cx_.vars[p] = const_cast<vir::Var*>(f->param_var(k));
             // Decision 0037 item 4: a parameter whose address is taken is a cell (copied into a one-slot block at entry), a pointer parameter
             // included (decision 0040 item 2).
-            if (p->address_taken)
+            // (a lemma's class-typed parameter whose every reference is a binding of the header's members is no cell: lemma_class_variable_excused)
+            if (p->address_taken && !(f->lemma && lemma_class_variable_excused(p, r)))
             {
                 f->mark_address_taken(f->param_var(k));
             }
@@ -35417,13 +36466,29 @@ private:
             for (const auto& kv : cx_.vars)
             {
                 a_variable_ptr lv {kv.first};
-                if (lv->address_taken)
+                a_source_position use {};
+                bool on_variable {false};
+                if (lv->address_taken && !lemma_class_variable_excused(lv, r, &use, &on_variable))
                 {
+                    const std::string who {std::string(lv->is_parameter ? "parameter" : "local") + " \"" +
+                                           (lv->source_corresp.name != nullptr ? lv->source_corresp.name : "?") + "\""};
+                    if (use.seq != 0U)
+                    {
+                        // a class variable: where the walk stopped is where it is reported (a use of the variable that is not the object of a member of the class or the source
+                        // of its copy constructor, or an expression of a kind the walk does not read in a lemma that has such a variable)
+                        refuse_lemma(
+                            use,
+                            on_variable
+                                ? "the " + who +
+                                      " is used here in a way this version does not read: its address is taken, or the use is not the object of a member of cerastes::seq<T> or the source of its copy constructor (a lemma's parameter or local is never a memory cell)"
+                                : "an expression of a kind this version does not read in a lemma whose " + who +
+                                      " the front end flags as address-taken (a lemma's parameter or local is never a memory cell; the use must be the object of a member of cerastes::seq<T> or the source of its copy constructor)");
+                        continue;
+                    }
                     refuse_lemma(lv->source_corresp.decl_position.seq != 0U ? lv->source_corresp.decl_position
                                                                             : r->source_corresp.decl_position,
-                                 "the address of the " + std::string(lv->is_parameter ? "parameter" : "local") + " \"" +
-                                     (lv->source_corresp.name != nullptr ? lv->source_corresp.name : "?") +
-                                     "\" is taken (a lemma's parameter or local is never a memory cell)");
+                                 "the address of the " + who +
+                                     " is taken (a lemma's parameter or local is never a memory cell)");
                 }
             }
         }
@@ -37916,6 +38981,12 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     StructInfo& si {structs_[t]};
     const a_source_position p {t->source_corresp.decl_position};
     std::string spelled {render_type(t)};
+    if (seq_class_of(t).kind != SeqClassKind::none)
+    {
+        // never a structure (is_struct_kind): a belt and braces for a caller that did not ask (record 0074 item 12)
+        si.name = spelled + " (the class cerastes::seq is a sequence, not a structure)";
+        return si;
+    }
     // P65 H5: `typedef struct { ... } Pt;` has no tag in C23 and the name `Pt` in C++20; both modes name it by the typedef when there is no tag.
     std::string tag {t->source_corresp.name != nullptr ? t->source_corresp.name : ""};
     if (tag.empty() && ents_ != nullptr)
