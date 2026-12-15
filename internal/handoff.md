@@ -9,18 +9,22 @@ settled question) and in git. A session adds nothing here but its own state, ste
 accepted with its As built section, `plan.md`'s row 4 done. Session 6: the macOS CI fix (`e072cebf`, `26c2991c`);
 your answers to question 1 and its widening (`a79d01a1`: a sequence row inside a lemma is reported where it is
 written); **Commit 9** (`59ec3976`, Part X: the class `cerastes::seq<T>` with your `subseq(i)`, read into the C
-spelling's VIR; Audits X, X2 and its third round: no wrong verification); the row's close. The full check at `59ec3976` passed on the box (26,522 tests, 0 failed; the long tier). The status entry:
-`internal/status.md`, "M4.5f3, session 6".
+spelling's VIR; Audits X, X2 and its third round: no wrong verification); the row's close. The full check at
+`59ec3976` passed on the box (26,522 tests, 0 failed; the long tier). The status entry: `internal/status.md`,
+"M4.5f3, session 6".
 
 ## 1. State
 
 - **Git.** Branch `m4.5f3` (worktree `.claude/worktrees/m4.5f3`) = `main` (`16862e67`) + `e072cebf`, `26c2991c`,
-  `a79d01a1`, `59ec3976` and the close-out commit. **Not on `main`, not pushed** (§2).
+  `a79d01a1`, `59ec3976`, the close-out commit `8677ad35` and its corrections. **Not on `main`, not pushed** (§2).
 - **EDG** pins `f6ef17b29e` (the spec-only series' tip, an ancestor of the fork's pushed `cerastes`, `f60b5cabed`; the
   upstream merge stays M5b's, `internal/notes/m5.md`). The local branch `cerastes-ghost` stays in `~/Documents/compiler`.
-- **Machines.** The box `clang4.cpp.al`: the lane `~/cerastes-e1e2/base` at `59ec3976`; the container `m4.5f3-s6-check`, the bundle and `refs/tmp/m4.5f3-s6` removed; 0 zombies, 455 GB free; the other containers there are not this session's. The workstation: the
-  worktrees `m4.5f3-audit`, `m4.5f3-edg` and `m4.5f3-fork` removed (the last two pre-approved at the row's close);
-  the snapshot refs and frozen binaries deleted (`build/m4.5f3/s6` 5.5 MB); no process of this session's; 3 old zombies (gitkraken, speech-dispatcher) are not this session's; 168 GB free.
+- **Machines.** The box `clang4.cpp.al`: the lane `~/cerastes-e1e2/base` at `59ec3976`; the container
+  `m4.5f3-s6-check`, the bundle and `refs/tmp/m4.5f3-s6` removed; 0 zombies, 455 GB free; the other containers there
+  are not this session's. The workstation: the worktrees `m4.5f3-audit`, `m4.5f3-edg` and `m4.5f3-fork` removed (the
+  last two pre-approved at the row's close); the snapshot refs and frozen binaries deleted (`build/m4.5f3/s6` 5.5 MB);
+  no process or agent of this session's left; 3 old zombies (gitkraken, speech-dispatcher) are not this session's;
+  168 GB free.
 - **What session 6 left in the repository:** the commits above; record 0074 accepted (item 12 revised by probes P92
   and P92b and by your `subseq(i)`; item 16's lemma row positions fixed); `internal/questions.md` ("M4.5f3 session 6");
   `internal/notes/` (`m4.5f3.md` "From session 6", `m8.md` "Added at M4.5f3's close", `s14.md`, `m4.6.md`, `m5.md`);

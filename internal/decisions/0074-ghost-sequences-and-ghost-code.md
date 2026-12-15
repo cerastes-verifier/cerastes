@@ -828,7 +828,8 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
   header's template parameters renamed (a program's one-letter macros); the mutation lane's closure
   (`internal/questions.md`, "M4.5f3 session 6").
 - **The row in numbers:** 807 test and example files added (53 of them Viper smoke fixtures, 26 doc examples) and one retired (F3, which git
-  records as a rename), 42 commits; six sessions, the plan's "six, likely seven".
+  records as a rename), 40 commits in this repository (from the planning's `476db9fc` to session 6's close-out
+  corrections, the close-out commits included); six sessions, the plan's "six, likely seven".
 
 ## Consequences
 
