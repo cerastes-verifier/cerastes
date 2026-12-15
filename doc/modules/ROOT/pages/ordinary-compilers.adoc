@@ -17,7 +17,7 @@ looking at a macro: `+__has_cpp_attribute(cerastes::requires)+` (in C23,
 
 * In cerastes's front end each macro expands to the attribute it stands for.
 * Any other compiler gives 0, so the contract and statement macros expand to
-  nothing.
+  nothing, but for `CERASTES_LEMMA` (<<ghost>>).
 
 The front end also defines the macro `+__CERASTES__+`, for your own `+#ifdef+`. You
 never define it in a build, and cerastes refuses to undefine it or define it again,
@@ -134,6 +134,29 @@ that it calls, the build ends in a link error that names a `cerastes::`
 function. Read that error as "specification code is reachable at run time":
 find the call and remove it. A definition that returned `true` would have let
 such a call succeed silently.
+
+[#ghost]
+== Ghost code and sequences
+
+`CERASTES_GHOST(G);` is an empty statement for an ordinary compiler, and `CERASTES_LEMMA(G)` is a
+file-scope static assertion of a true constant, `+static_assert(true, "cerastes lemma");+` in pass:[C++]
+(`+static_assert(1, "cerastes lemma");+` in C23): ghost locals and lemmas
+(xref:annotations.adoc#ghost-code[Ghost code]) are not compiled at all, and they cause no warning. Keep a
+ghost statement inside braces: as the body of an `if` or a loop without braces its empty statement would
+be the whole body, which is why cerastes refuses it there. Write nothing in front of
+`CERASTES_LEMMA(...)`: whatever is written there attaches to the static assertion for every compiler,
+and an attribute or a specifier there (`+__attribute__((constructor))+`, `alignas`, `+[[deprecated]]+`)
+is an error with GCC and clang. cerastes may accept such a prefix, so a program can verify and then not
+build; it never builds a different program than the one verified.
+
+A ghost sequence (xref:annotations.adoc#sequences[Ghost sequences]) compiles wherever `<cerastes.h>`
+does: `cerastes_seq(T)` is a pointer to a function type, and each operation is a call of a function that
+the header declares and never defines. Sequences stand in annotations, in ghost code and in the bodies of
+pure functions, none of which a program runs; a call that reached one would end in a link error that
+names `cerastes_seq_new_` or another of the header's functions, as for the specification functions
+below.
+
+The header as a whole needs C23, or pass:[C++]11 or later.
 
 == Warnings to expect
 

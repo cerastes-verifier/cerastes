@@ -3006,6 +3006,22 @@ so it ends, because a list that an instance holds is finite. The predicate's bod
 with a constant, `nodes_count(n->next) < INT_MAX`, so that the length never overflows, and every `fold`
 checks the comparison (xref:error-messages.adoc#_fold[`fold`]).
 
+A getter may also return the list's values, as a ghost sequence
+(xref:annotations.adoc#sequences[Ghost sequences]): `node_values(n)` is the empty sequence when `n` is null,
+and otherwise `n->value` followed by `node_values(n->next)`. The predicate's body may bound the length
+of the rest, `cerastes_seq_len(node_values(n->next)) < INT_MAX`, as it bounds a count, or compare the
+rest's values with the empty sequence (`==`, `!=`), and a measure may be the length of the values over an
+instance that the loop's invariant or the function's `requires` holds:
+
+[source,c]
+----
+include::example$memory/pred_seq_values.c[tags=predicate;measure]
+----
+
+A contract then says what a function does to the values: a push hands back
+`cerastes_seq_concat(cerastes_seq_of(int, value), cerastes_old_value(stack_values(s)))`, the old values with
+one more in front (xref:tutorial/sequences.adoc[What a list holds]).
+
 A loop may walk a list: its invariant may hold an instance over the walking pointer (`nodes(n)`) and
 apply a getter to it after the instance, its `decreases` may be a getter's value over that instance
 (`nodes_count(n)`), and its body may fold and unfold. Such a loop carries its instances and nothing else:
@@ -3013,11 +3029,14 @@ every pointer variable it uses from outside it is an instance's argument, and it
 and no local in memory (a local whose address is taken, a structure or an array); in `main`, the program
 has no global variable. The function's `requires` may own blocks through its pointer parameters
 (`cerastes_owns_block(p)`, of an object that owns nothing or only lists, <<owning-lists>>): they stay
-outside the loop, which does not use them.
+outside the loop, which does not use them. Two instances of one predicate in the invariant may both be
+null, as two lists that a loop moves nodes between may both be empty (`nodes(n) && nodes(m)`,
+xref:annotations.adoc#predicates-in-loops[Predicates in loops]).
 
 What a predicate over heap objects cannot do yet: a second link with its own instance (a
 tree), a condition other than the null test, a value in the body other than a comparison of a getter's
-value over the link with a constant, an instance beside an ownership annotation in one contract, and a
+value over the link with a constant (or of a sequence getter's value with another or with the empty
+sequence), an instance beside an ownership annotation in one contract, and a
 loop over instances that also uses another owned object (later); and an instance in the contract of a
 function without a body (the contract manifest, planned with the concepts).
 

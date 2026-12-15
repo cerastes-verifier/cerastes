@@ -17,7 +17,8 @@ on the function or statement they belong to, and the mistakes listed under
 <<not-allowed>> are rejected, but `cerastes verify` rejects them where they are named
 (`cerastes-predicate`), and a call in an annotation of anything but `cerastes::old`, a
 specification function, a pure function or an instance of a predicate is
-`cerastes-call_in_annotation`. The rest of this page states what each annotation means,
+`cerastes-call_in_annotation`. It also reads ghost sequences of integers (<<sequences>>) and ghost code:
+ghost locals and lemmas (<<ghost-code>>). The rest of this page states what each annotation means,
 and says where `cerastes verify` does not read it yet.
 ====
 
@@ -29,7 +30,7 @@ code with ordinary compilers].
 
 == Writing annotations
 
-There are nine annotations. You write them with macros from `<cerastes.h>`:
+There are eleven annotations. You write them with macros from `<cerastes.h>`:
 
 [cols="2,3,3"]
 |===
@@ -70,6 +71,14 @@ There are nine annotations. You write them with macros from `<cerastes.h>`:
 | `CERASTES_PREDICATE`, `CERASTES_PURE`
 | first in a function declaration
 | the function is specification, not program
+
+| `CERASTES_GHOST(G);`
+| as a statement
+| ghost code: a ghost local, an assignment to one, or a lemma call (<<ghost-code>>)
+
+| `CERASTES_LEMMA(G)`
+| at file scope
+| a lemma: a function whose call proves its `ensures` (<<lemmas>>)
 |===
 
 Include the header once, with `#include <cerastes.h>`. The first example below
@@ -86,7 +95,8 @@ Each macro expands to a standard attribute in the namespace `cerastes`, for
 example `+[[cerastes::requires(x >= 0)]]+`, when cerastes reads the file. The
 cerastes front end defines the macro `+__CERASTES__+` itself, so you do not, and
 an `+#undef+` or a redefinition of it, on the command line or in the source, is an
-error (`cerastes-cerastes_macro_changed`). For any other compiler the contract macros expand to nothing, so the same file
+error (`cerastes-cerastes_macro_changed`). For any other compiler the contract macros expand to nothing
+(`CERASTES_LEMMA` leaves a static assertion: <<ghost-code>>), so the same file
 builds as before (see xref:ordinary-compilers.adoc[Building annotated code with
 ordinary compilers]). You may write the attribute by hand, guarded in the same
 way:
@@ -102,6 +112,13 @@ The namespace is closed. A name that cerastes does not define, such as
 `<cassert>` expands `assert` as a macro. (That macro is verified too: an
 `assert(e)` is checked like a `check`, but it is code, evaluated at run time;
 see xref:verifying.adoc#assert[Verifying a program].)
+
+cerastes reads its attributes in this spelling only, `+[[cerastes::name(...)]]+`. An attribute written in
+another spelling, `+__attribute__((requires(x > 0)))+` or `+[[__cerastes__::requires(x > 0)]]+`, is refused
+(`cerastes-unrecognized_attribute`: it would be ignored, so what it says would not be checked). Use the macros.
+An attribute-declaration at file scope (an attribute followed by `;` alone, `+[[gnu::constructor]];+`) is not
+checked yet: the front end keeps nothing of it, so cerastes accepts it whatever its attribute
+(xref:verifying.adoc#not-supported[What is not supported yet]).
 
 == Contracts: requires and ensures
 
@@ -921,7 +938,8 @@ hold the getter's instance in that state, from an instance of the same clause li
 call (to its left, or in an earlier clause): in a `requires`, one of the function's `requires`; in an
 `ensures`, one of its `ensures`. Otherwise the call is `permission` ("the contract of `f` calls
 `cell_value(c)` without holding `cell(c)`{empty}"), and so is a caller that calls the function without
-holding it. A getter is checked like any pure function that `cerastes verify` reads
+holding it. A getter's call may also stand in a `check` and in ghost code (<<ghost-locals>>), over an
+instance the function holds there. A getter is checked like any pure function that `cerastes verify` reads
 (<<pure-functions>>): every operation of `E`, at the operation.
 
 A caller knows a value only through the contracts of what it calls: here `main` learns `cell_value(c) == 5`
@@ -1092,7 +1110,7 @@ it is planned:
 * the direct form `cerastes_unfolding` in a contract over a
   predicate with the null test or a nested instance, a read of a pointer member as a value, a getter
   that calls another getter anywhere but on the nested instance, an `unfold` of `NULL` itself (write a
-  variable), a getter's call in a `check` or in a pure function that is not a getter, and an ownership
+  variable), a getter's call in a pure function that is not a getter, and an ownership
   annotation beside an instance in one contract (later);
 * an instance in the contract of a function without a body, under `!`, `||`, `?:` or a condition, a
   fraction of one, and `cerastes_unfolding` anywhere but a getter's body and a contract (later).
@@ -1125,8 +1143,9 @@ A pure function that `cerastes verify` reads:
 
 * is defined in a file that it verifies (a call of a pure function with no body in the program is rejected: the
   contract manifest of a later milestone lifts it);
-* returns `bool`, an integer type or an enumeration, and takes parameters of those types or pointers to them (or
-  to pointers), and, in a getter, pointers to structures that are the arguments of its instances (<<getters>>);
+* returns `bool`, an integer type, an enumeration or a sequence (<<sequences>>), and takes parameters of those
+  types or pointers to them (or to pointers), and, in a getter, pointers to structures that are the arguments of
+  its instances (<<getters>>);
 * has a body that is exactly one `return` statement, around which braces and block-scope static assertions may
   stand (each assertion is checked as in any function);
 * returns an expression that may hold what an annotation may hold, element reads `p[i]` and `*p` through its
@@ -1219,7 +1238,10 @@ qualify your own functions there (this errs on the side of rejecting). C has no
 namespaces, so `<cerastes.h>` also declares the C spellings `cerastes_owns`,
 `cerastes_reads`, `cerastes_live`, `cerastes_owns_range`, `cerastes_reads_range`, `cerastes_forall` and
 `cerastes_old` (a macro), in C and in pass:[C++] alike, and `owns_block` with its C
-spelling `cerastes_owns_block` for allocations. The functions:
+spelling `cerastes_owns_block` for allocations. Every name that begins with `cerastes_` or `CERASTES_`
+is reserved for `<cerastes.h>`: do not declare one of your own. cerastes refuses a macro of every such
+name that begins `CERASTES_` and of every name the header uses (<<_changing_the_cerastes_macro>>); a
+function or a macro of another such name is not detected. The functions:
 
 [cols="2,2,5"]
 |===
@@ -1486,6 +1508,317 @@ meaning:
 
 cerastes does not yet check that the lambda takes one more parameter than there are
 trailing arguments. Writing it correctly is your job today.
+
+[#sequences]
+== Ghost sequences
+
+A contract can say what a list or an array holds as a _ghost sequence_: a finite sequence of integers
+that exists only in annotations, pure functions and ghost code (<<ghost-code>>). No compiled program ever
+evaluates one. `<cerastes.h>` declares the type and its operations, in C and in pass:[C++] alike.
+
+`cerastes_seq(T)` is the type of finite sequences of values of the integer type `T`, character types
+included (`bool` and an enumeration are not element types: `cerastes-sequence`). To every compiler it is
+a pointer to a function type, distinct for each `T`, which is why it may be a parameter, a result or a
+local of specification code and why `==` on it may mean that two sequences are equal. An element type's
+own qualifiers are not part of the sequence: `cerastes_seq(const int)` is `cerastes_seq(int)` (and the front
+end warns, #815-D, that the qualifier is meaningless).
+
+[cols="3,2,4"]
+|===
+| Written | Type | Value, and what cerastes checks
+
+| `cerastes_seq_empty(T)`
+| `cerastes_seq(T)`
+| the empty sequence
+
+| `cerastes_seq_of(T, e1, ..., en)`
+| `cerastes_seq(T)`
+| the sequence of `e1` to `en`, `n` at least 1; each element is converted to `T`, and a value outside the
+range of `T` is `conversion`
+
+| `cerastes_seq_len(s)`
+| `size_t`
+| the number of elements (below)
+
+| `cerastes_seq_at(s, i)`
+| `T`
+| the element at index `i`, counted from 0; `0 <= i < cerastes_seq_len(s)` must hold (`out-of-bounds`)
+
+| `cerastes_seq_concat(s, t)`
+| the type of `s`
+| the elements of `s`, then those of `t`
+
+| `cerastes_seq_take(s, n)`
+| the type of `s`
+| the first `n` elements; `0 <= n <= cerastes_seq_len(s)` must hold (`out-of-bounds`)
+
+| `cerastes_seq_drop(s, n)`
+| the type of `s`
+| all but the first `n` elements; the same bounds (`out-of-bounds`)
+
+| `s == t`, `s != t`
+| `bool` (in C, `int`)
+| equal: the same length, and the same element at every index
+
+| `c ? s : t`
+| the type of `s`
+| `s` when `c` holds, else `t`
+|===
+
+The operands pass through the `...` of functions that `<cerastes.h>` declares and never defines, so a
+compiler checks few of them, and cerastes types each one itself: both operands of
+`cerastes_seq_concat`, both arms of `?:` and both sides of `==` and `!=` are of one sequence type, an
+index or a count is an integer, and every other operator, conversion or use of a sequence (`s + 1`,
+`!s`, `s < t`, a sequence converted to an integer or a pointer, `s == 0`) is `cerastes-sequence`. Two
+operands of different sequence types (`cerastes_seq(int)` and `cerastes_seq(long)` under
+`cerastes_seq_concat`, `==` or `?:`) and a subscript `s[0]` are errors of the front end already (#42 and
+#852). Each check of the table is an error at the operation, in the place where it is written:
+
+[source,c]
+----
+include::example$annotations/seq_operations.c[tag=ops]
+----
+
+[source,c]
+----
+include::example$annotations/seq_at_out_of_bounds_error.c[tag=source]
+----
+
+*Where a sequence may stand.* A sequence expression may be written in the body and the contract of a
+pure function, in a getter's `cerastes_unfolding(P, E)`, in a function's `requires` and `ensures`, in a
+loop invariant, in a `check`, in a `decreases` (as `cerastes_seq_len(E)`) and in ghost code. A sequence
+is the parameter or the result of a pure function, a parameter or a local of a lemma, or a ghost local; it is never
+a parameter, the result or a local of an ordinary function, a member or a global
+(`cerastes-sequence`), and an operation in code is `cerastes-spec_call_in_code`. In a predicate's body
+only two comparisons over a link may stand: `cerastes_seq_len(g(p->next))` with an integer constant, and
+`g(p->next)` with another getter's application on the link or with `cerastes_seq_empty(T)`, by `==` or
+`!=` (xref:memory.adoc#predicates[Lists]).
+
+*The length is exact.* `cerastes_seq_len(s)` has the C type `size_t` but is the mathematical length, which
+no type bounds. As an operand of a comparison, as a measure, and as the index or the count of
+`cerastes_seq_at`, `_take` and `_drop` it is used as it is. Anywhere else (in arithmetic, returned, passed,
+stored or converted to another type) cerastes first checks that it fits `size_t` (`conversion`): state the
+bound where the length comes from. A cast to `size_t` itself leaves the length as it was.
+
+[source,c]
+----
+include::example$annotations/seq_len_conversion_error.c[tag=source]
+----
+
+[source,c]
+----
+include::example$annotations/seq_len_conversion.c[tag=source]
+----
+
+*The elements stay in range.* Every sequence of type `cerastes_seq(T)` holds values of `T` only:
+`cerastes_seq_of` checks each element, and the other operations keep the elements they are given. A pure
+function's sequence parameter carries that range as part of its `requires`, and its sequence result as
+part of its `ensures`, which its body proves; neither needs to be written. (The result's range can fail
+only beside an earlier error: an element of `cerastes_seq_of` that does not fit stays in the sequence, so
+the function's result breaks its range too, "the sequence `f` returns may hold a value outside the range of
+`int`{empty}".)
+
+*Pure functions over sequences.* A pure function (<<pure-functions>>) may take and return sequences. A
+recursive one takes `CERASTES_DECREASES(cerastes_seq_len(s))` over a sequence parameter as its measure, and
+a pure function may build a sequence from the elements of an array it reads:
+
+[source,c]
+----
+include::example$annotations/seq_pure_functions.c[tags=reverse;range]
+----
+
+`cerastes verify` unfolds a recursive function's definition one step at a time, so a `check` at known
+arguments may need a written step for each unfolding (xref:tutorial/sequences.adoc[What a list holds]).
+Where it checks a contract on its own, before any body runs, it knows the value of a pure function's
+application only through the callee's `ensures` and the element range of its result (<<pure-calls>>): an
+operation that needs more, such as an index into a sequence that the callee returns, needs the callee to
+say what it returns.
+
+[source,c]
+----
+include::example$annotations/seq_callee_ensures_error.c[tag=source]
+----
+
+[source,c]
+----
+include::example$annotations/seq_callee_ensures.c[tag=source]
+----
+
+*Getters, entry values and measures.* A getter (<<getters>>) may return a sequence: over a list,
+`node_values(n)` is `n == NULL ? cerastes_seq_empty(int) : cerastes_seq_concat(cerastes_seq_of(int,
+n->value), node_values(n->next))` under the instance. `cerastes_old_value(g(p))` of such a getter is the
+sequence on entry, wherever an integer getter's entry value may stand, and also as the operand of an
+operation or an argument of an application. A loop invariant may hold sequence conjuncts beside its
+instances, and `cerastes_seq_len(g(v))`, for a sequence getter `g` over an instance of the loop's invariant
+(or of a function's `requires`), is a measure where a getter's value is one. A getter's application may also
+stand in a `check` and in ghost code, over an instance held there (<<ghost-code>>).
+xref:memory.adoc#predicates[Lists] shows a list with its values, and xref:tutorial/sequences.adoc[What a
+list holds] a whole stack.
+
+*Not yet.* These are rejected (`cerastes-sequence` unless another tag is named), each with a message that
+names when it is planned: a sequence whose elements are not integers; a sequence anywhere but the places
+above (behind a pointer, in a cast, in memory); in a predicate's body anything but the two comparisons
+above; the direct form `cerastes_unfolding` with a sequence; sets and multisets; an array's contents as a
+sequence; a sequence getter over the nodes cerastes writes for an owning member
+(xref:memory.adoc#owning-lists[A structure that owns more of its own kind]: write the list with a predicate
+of your own). A getter over a predicate that may hold nothing, whose value applies a sequence getter to
+the link and holds no `cerastes_seq_empty` of its own, ends `cerastes verify` with exit status 3 (a tool
+failure, never a verification; write the empty case as `cerastes_seq_empty`).
+
+[#ghost-code]
+== Ghost code
+
+_Ghost code_ is code for the verifier only: a _ghost local_ remembers a value for later annotations, and a
+_lemma_ is a function whose call proves a fact once, so that the annotations after it may use the fact.
+Ghost code is written inside the attribute `+[[cerastes::ghost(G)]]+`, through two macros of
+`<cerastes.h>`, and the cerastes front end makes any use of a name that ghost code declares an error
+outside ghost code and annotations, in every context (`sizeof`, `_Generic`, `decltype`, a template argument
+or a default argument included): the front end's error #3628 (`spec_only_name_in_code`),
+`+variable "g" is spec-only: its name can only be used in spec-only code+`. So no real code can depend on ghost code, and the program another
+compiler builds, which never sees it, does the same as the one `cerastes verify` verified.
+
+[cols="2,3,3"]
+|===
+| Written | cerastes reads | Another compiler reads
+
+| `CERASTES_GHOST(G);` in a block
+| `+[[cerastes::ghost(G)]];+`: `G` is a ghost local, an assignment to one, or a lemma call
+| `;`, an empty statement
+
+| `CERASTES_LEMMA(G)` at file scope
+| `+static_assert(true, "cerastes lemma"); [[cerastes::ghost(G)]];+`: `G` is a lemma
+| `+static_assert(true, "cerastes lemma");+`
+|===
+
+(In C the assertion is `+static_assert(1, "cerastes lemma");+`.) The static assertion is the lemma's
+_anchor_. Anything written in front of `CERASTES_LEMMA(...)` attaches to it in both readings, where it
+declares nothing: without it, an attribute such as `+__attribute__((constructor))+` in front of a lemma
+would attach to the lemma for cerastes and to the next real declaration for another compiler, and the two
+would build different programs. A harmful prefix is a compile error on an anchor. A lemma is therefore
+written `CERASTES_LEMMA(...)` and in no other spelling: `+[[cerastes::ghost(G)]];+` at file scope and
+`CERASTES_GHOST(G);` at file scope are `cerastes-ghost`. A macro of your own that expands to
+`CERASTES_LEMMA(...)` is the macro. A ghost statement may be written as the attribute itself, guarded as
+any hand-written attribute is (<<_writing_annotations>>):
+
+[source,c]
+----
+include::example$annotations/ghost_spelled_out.c[tag=raw]
+----
+
+*Where a ghost statement stands.* `CERASTES_GHOST(G);` stands where `CERASTES_FOLD` may: directly in a
+block of a function's body, a loop's body included. It is never the body of an `if`, an `else` or a loop
+without braces (another compiler would see an empty body there), and never inside a statement expression,
+an unevaluated operand, a `case` label, an array bound, the initializer of a `static` variable or either
+branch of `if constexpr`: each is `cerastes-ghost`, or the front end's error #3621
+(`spec_only_dependent_statement`) for an unbraced body. Ghost code is not allowed in a template (#3620,
+`spec_only_in_template`) or in a `constexpr` or `consteval` function or a lambda (#3622,
+`spec_only_in_constexpr`: constant evaluation would run it).
+
+[#ghost-locals]
+=== Ghost locals
+
+`CERASTES_GHOST(int g = e);` declares the ghost local `g`: one variable, with an initializer, of an integer
+type or a sequence type, with no qualifier and no storage class. It lives to the end of its block.
+`CERASTES_GHOST(g = e);` assigns it. The initializer and an assigned value are annotation expressions (an
+application of a pure function or a getter, `cerastes_old_value`, the operations of a sequence), checked at
+the statement's line; a ghost statement writes its ghost local and nothing else. In a loop, a ghost
+assignment is a write of the loop like a local's, so the loop's invariant says what the loop keeps true of
+it.
+
+[source,c]
+----
+include::example$annotations/ghost_local.c[tag=source]
+----
+
+A ghost local of type `bool` or of an enumeration, a pointer, an array or a structure is `cerastes-ghost`,
+and so is any other statement inside `CERASTES_GHOST` (`pass:[++g]`, `g += 1`, a write to memory or to a real
+variable) and a ghost variable at file scope; a call of a function that is neither a pure function nor a lemma
+is `cerastes-call_in_annotation`, as in any annotation. A getter's
+application may stand in a ghost initializer or assignment and in a `check`, over an instance that the
+function holds at that point (`permission` otherwise):
+
+[source,c]
+----
+include::example$annotations/ghost_getter_check.c[tag=source]
+----
+
+[#lemmas]
+=== Lemmas
+
+A lemma is a function written inside `CERASTES_LEMMA(...)` at file scope. It returns `void`, is defined
+with its body in your own files (the file `cerastes verify` verifies or a header of yours, not a system
+header), in no namespace, and its name is declared nowhere else (no
+prototype, overload, template, member function or operator; a prototype is the front end's error #3618,
+`spec_only_redeclares`). It takes integers, pointers and sequences.
+Its contract is an ordinary function's: `requires`, `ensures`, and a `decreases` when it calls itself
+(`cerastes-missing_decreases` otherwise). Its body is ghost too, and every expression in it is read as an
+annotation expression: it holds `if` and `else`, blocks, declarations of locals with an initializer
+(integers, sequences and pointers, one per declaration, never assigned again; a pointer local is
+initialized from a pointer variable, a pointer member or a null pointer), `CERASTES_FOLD`,
+`CERASTES_UNFOLD`, `CERASTES_CHECK`, calls of itself and of lemmas defined before it, and `return;`.
+Here `dbl` is a pure function, `n == 0 ? 0 : 2 + dbl(n - 1)`, whose `ensures` says only that its value lies
+between 0 and `2 * n`; the lemma proves, by induction on `n`, that it is exactly `2 * n`:
+
+[source,c]
+----
+include::example$annotations/lemma.c[tag=lemma]
+----
+
+A lemma is called by a ghost statement of its own, `CERASTES_GHOST(lem(a, b));`, in a function or in
+another lemma. Each argument is an annotation expression of the parameter's type, and a pointer argument
+is a pointer variable or a null pointer. The call checks the lemma's `requires` at its line
+(`precondition`, with a note at the clause) and gives the caller the lemma's `ensures`; an instance of a
+predicate in the lemma's contract is handed over and back as at any call. A lemma's call is not an
+expression: in a contract, a loop invariant, a `check` or a ghost initializer it is `cerastes-ghost`, and in
+code the front end's error #3628 (the lemma's name is spec-only).
+
+[source,c]
+----
+include::example$annotations/lemma.c[tag=call]
+----
+
+`cerastes verify` verifies a lemma as it verifies a function: its contract, its body against its `ensures`,
+the instances it holds at its end, and the termination of its recursion, and it counts the lemma among the
+functions it verified. Its fact holds because its body proved it, not because it was written, so a lemma
+whose `ensures` does not follow is an error in the lemma:
+
+[source,c]
+----
+include::example$annotations/lemma_wrong_ensures_error.c[tag=source]
+----
+
+[source,c]
+----
+include::example$annotations/lemma_no_decreases_rejected.c[tag=source]
+----
+
+A lemma may unfold and fold a predicate to relate the values of two getters:
+
+[source,c]
+----
+include::example$annotations/lemma_over_predicate.c[tag=lemma]
+----
+
+A loop whose body calls a lemma whose contract holds an instance is a loop over instances
+(<<predicates-in-loops>>). Erasing a lemma is safe because it writes no memory, returns nothing, calls only
+lemmas, and ends (its measure is checked): the program without it computes the same.
+
+*Rejected in a lemma*, each `cerastes-ghost` with the rule in its message, or another of cerastes's
+diagnostics or the front end's error where one comes first (a `volatile` parameter is
+`cerastes-annotation_side_effect`, a reference `cerastes-unsupported_type`): a
+write to memory, to a parameter or to a local; a call of anything but a lemma, and of a lemma defined after
+it; a loop, `goto` or `switch`; a ghost statement inside it; a lemma that is `static`, `inline`,
+`constexpr`, `consteval`, `= delete`, `_Noreturn` or `+[[noreturn]]+`, `noexcept`, with a trailing return
+type, default arguments, a function-try-block, a GNU attribute, inside an `extern "C"` block, or named
+`main`; a parameter or local that is an array, a reference, `volatile`, `bool`, an enumeration, a structure
+or carries a marker (`CERASTES_OWNING`, `restrict`, …); an unnamed parameter; two declarators in one local
+declaration; an `auto` parameter (an `auto` local is read as the type it was given); two lemmas that call
+each other (which cannot be written: a lemma has no prototype); and a lemma whose contract or body holds a list or tree that cerastes writes for an owning
+member (`cerastes_owns_block` of a node).
+
+*Warnings.* A lemma's local that only a `check` reads draws the front end's warning #550-D,
+`+variable "v" was set but never used+`: read it elsewhere too, or ignore the warning. Some refused lemmas print the same
+`cerastes-ghost` error two or three times at one line.
 
 == What cerastes checks, and who reports it
 
@@ -1858,11 +2191,13 @@ The same holds for every name that the annotations depend on. A `+#define+` or `
 anywhere in the translation unit and outside `<cerastes.h>` itself, of one of these is
 `cerastes-annotation_macro_changed`, reported at the directive:
 
-* `cerastes`, an attribute name (`requires`, `ensures`, `invariant`, `check`, `fold`, `unfold`,
-  `predicate`, `pure`, `owning`, `uninit`, `must_init`, `ref_to_uninit`, `not_invalidating`) and a specification-function name (`old`, `owns`, `reads`, `forall`,
-  `owns_range`, `reads_range`) or its C spelling (`cerastes_owns`, `cerastes_reads`, `cerastes_live`, `cerastes_old`,
-  `cerastes_owns_block`, `cerastes_owns_range`, `cerastes_reads_range`, `cerastes_forall`): `+#define ensures requires+`
-  would turn every postcondition into a precondition;
+* `cerastes`, an attribute name (`requires`, `ensures`, `invariant`, `decreases`, `check`, `fold`, `unfold`,
+  `predicate`, `pure`, `ghost`, `owning`, `uninit`, `must_init`, `ref_to_uninit`, `not_invalidating`) and a
+  specification-function name (`old`, `owns`, `reads`, `live`, `forall`, `owns_range`, `reads_range`,
+  `owns_block`) or its C spelling (`cerastes_owns`, `cerastes_reads`, `cerastes_live`, `cerastes_old`,
+  `cerastes_owns_block`, `cerastes_owns_range`, `cerastes_reads_range`, `cerastes_forall`, `cerastes_unfolding`,
+  `cerastes_old_value`), and the names of ghost sequences (`cerastes_seq` and its operations, <<sequences>>):
+  `+#define ensures requires+` would turn every postcondition into a precondition;
 * `+CERASTES_H+` and every `+CERASTES_*+` macro, which are the header's own;
 * every predefined macro of the front end, among them `+__cplusplus+`,
   `+__STDC_VERSION__+`, `+__has_cpp_attribute+` and `+__has_c_attribute+`: the header uses them to
@@ -1922,6 +2257,7 @@ routine. For the contract above, this is the whole listing:
 include::example$annotations/contract.cpp.golden[]
 ----
 
-The listing is a developer view, not a stable interface: use it to see where an
+The listing does not show ghost code yet: a file with a ghost statement or a lemma is refused by
+`--cerastes_walk`. The listing is a developer view, not a stable interface: use it to see where an
 annotation landed and how a name was resolved, for example whether a name in a
 precondition is a parameter or something else.

@@ -1,0 +1,204 @@
+= What a list holds
+:description: Verify what a linked stack in C holds with cerastes: its values as a ghost sequence, a reversal proved in place, a written step, a ghost local and a lemma.
+
+The stack of xref:tutorial/lists.adoc[Predicates and a linked list] could say how many nodes it
+has. This chapter says what it holds: the values in its nodes, in order, as a _ghost sequence_, a
+sequence of integers that exists only in annotations. With it the contracts of a push and a pop say
+exactly what they do, and a function that reverses the stack in place says that the stack ends
+reversed. The program is VeriFast's `reverse.c`. The chapter then shows a fact that needs a written
+step, a _ghost local_ that remembers what a loop has seen, and a _lemma_, a function whose call proves
+a fact the loop needs. xref:annotations.adoc#sequences[Ghost sequences] and
+xref:annotations.adoc#ghost-code[Ghost code] have the rules in full.
+
+== The values of a list
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tag=struct]
+----
+
+`cerastes_seq(int)` is the type of finite sequences of `int` values. `nodes(n)` owns the list, as in
+the earlier chapter, and the getter `node_values(n)` reads its values under the instance: the empty
+sequence for an empty list, and otherwise the first node's value followed by the values of the rest.
+The getter calls itself on the next node only, and its measure is the instance, so it ends.
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tag=values]
+----
+
+A sequence is written with the operations of `<cerastes.h>`: `cerastes_seq_empty(int)`,
+`cerastes_seq_of(int, x, ...)`, `cerastes_seq_concat(s, t)`, `cerastes_seq_len(s)`,
+`cerastes_seq_at(s, i)` (counted from 0), `cerastes_seq_take(s, n)` (the first `n`) and
+`cerastes_seq_drop(s, n)` (all but the first `n`); `==` compares two sequences element by element. No
+program ever computes one: they stand in annotations and in pure functions, which a program never
+calls.
+
+The stack owns its first node through `head`, and its values are the values of that list:
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tag=stack]
+----
+
+== Push and pop
+
+A new stack is empty. A push puts its value in front of the values the stack had on entry,
+`cerastes_old_value(stack_values(s))`, and a pop takes the first one off and returns it:
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tags=create;push;pop]
+----
+
+`stack_pop` needs a stack that is not empty, `0 < cerastes_seq_len(stack_values(s))`. Its `ensures`
+reads `cerastes_seq_at(old, 0)`, an index that must be inside the sequence, and that requirement is
+what makes it so. A pop whose `ensures` forgets that the first value is gone is reported at its
+`return` (line 61 of the whole file), with a note at the clause:
+
+[source,c]
+----
+include::example$tutorial/sequences_pop_wrong_ensures_error.c[tag=pop]
+----
+
+[source,console]
+----
+sequences_pop_wrong_ensures_error.c:61: error: postcondition: the postcondition of `stack_pop` may not hold
+sequences_pop_wrong_ensures_error.c:52: note: this is the postcondition
+----
+
+and a caller that pops more than it pushed is reported at the second call (line 119), with a note at
+the `requires` it does not meet:
+
+[source,c]
+----
+include::example$tutorial/sequences_pop_empty_error.c[tag=main]
+----
+
+[source,console]
+----
+sequences_pop_empty_error.c:119: error: precondition: the precondition of `stack_pop` may not hold
+sequences_pop_empty_error.c:84: note: this is the requirement of `stack_pop`
+----
+
+== Reversing in place
+
+`seq_reverse` is a pure function over sequences. It calls itself on a shorter sequence, and says so
+with the length as its measure. `stack_reverse` turns the nodes around one by one, and its `ensures`
+says that the values end reversed:
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tag=reverse]
+----
+
+The loop moves nodes from the list `n` to the list `m`, so its invariant holds both, `nodes(n) &&
+nodes(m)`; both may be empty, and cerastes allows exactly that for two instances of one predicate of
+your own. The rest of the invariant says what the loop keeps true: the reversed values of the stack on
+entry are the reversed values still to move, followed by the values already moved. Its measure is the
+number of values still to move. When `n` is null, `node_values(n)` is empty, and the invariant becomes
+the `ensures`. No lemma is needed: cerastes proves each step from the definition of `seq_reverse`.
+
+== The whole program
+
+[source,c]
+----
+include::example$tutorial/sequences_stack.c[tags=dispose;main]
+----
+
+`main` learns `result1 == 20` and `result2 == 10` from the contracts of `stack_push` and
+`stack_pop` alone.
+
+[source,console]
+----
+sequences_stack.c: verified (9 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+== A written step
+
+A recursive pure function is unfolded one step at a time. A fact about it at arguments you know may
+need one written step per unfolding: here the sum of `[20, 10]` needs the sum of `[10]` first.
+
+[source,c]
+----
+include::example$tutorial/sequences_sum.c[tags=sum;steps]
+----
+
+`seq_sum` is written total: its length test is inside its body, so it has no `requires`, and its
+`ensures` bounds the sum by the length. Without the first `check`, the second one is not proved:
+
+[source,c]
+----
+include::example$tutorial/sequences_sum_no_step_error.c[tag=steps]
+----
+
+[source,console]
+----
+sequences_sum_no_step_error.c:21: error: check: this `check` may not hold
+----
+
+== A ghost local
+
+A loop invariant can only speak of what the program keeps. A _ghost local_ keeps something for the
+annotations alone: `CERASTES_GHOST(cerastes_seq(int) pre = cerastes_seq_empty(int));` declares the
+sequence `pre`, and `CERASTES_GHOST(pre = ...);` assigns it. Here `pre` records the elements the loop
+has passed:
+
+[source,c]
+----
+include::example$tutorial/sequences_ghost_local.c[tag=source]
+----
+
+Another compiler never sees `pre`: `CERASTES_GHOST(...)` is an empty statement there, and the front end
+refuses any use of `pre` from real code, so the program it builds is the program cerastes verified
+without its ghost code. A ghost statement stands directly in a block, never as the unbraced body of an
+`if` or a loop.
+
+== A lemma
+
+The next loop sums an array and keeps the elements it has added in `pre`, so its invariant can say
+`acc == seq_sum(pre)`. When the loop appends `a[i]` to `pre`, the sum of the longer sequence must be
+the old sum plus `a[i]`: a fact about `seq_sum` of a concatenation, for sequences of any length up to the
+bound its `requires` states (which keeps the sums in range), and unfolding the definition a few times does
+not give it. A _lemma_ proves it once, by induction over the first sequence: its body calls itself on a
+shorter sequence, and its `ensures` is the fact.
+
+[source,c]
+----
+include::example$tutorial/sequences_sum_prefix.c[tags=sum;lemma]
+----
+
+`CERASTES_LEMMA(...)` defines the lemma at file scope. cerastes verifies it as it verifies a function: the
+recursive call gives the fact for the rest of `a`, and the body proves it for `a`. Each iteration of the
+loop calls it with `CERASTES_GHOST(sum_cat(pre, ...));` before `pre` grows, and a written step gives the sum
+of the one new element (the `check`); the invariant follows:
+
+[source,c]
+----
+include::example$tutorial/sequences_sum_prefix.c[tag=loop]
+----
+
+Without the call, the invariant is not kept (line 40 is the invariant):
+
+[source,c]
+----
+include::example$tutorial/sequences_sum_prefix_no_lemma_error.c[tag=loop]
+----
+
+[source,console]
+----
+sequences_sum_prefix_no_lemma_error.c:40: error: invariant-preserved: this loop invariant may not be preserved by an iteration
+----
+
+For another compiler `CERASTES_LEMMA(...)` is a static assertion that always holds, and the lemma is not
+compiled. Write nothing in front of the macro (xref:ordinary-compilers.adoc#ghost[Ghost code and
+sequences]).
+
+== What is next
+
+A predicate's value parameter, a sequence of anything but integers, sets, and the contents of an array
+as a sequence are not supported yet, and neither is a sequence getter over the nodes cerastes writes
+for owning fields (xref:annotations.adoc#sequences[Ghost sequences] lists each). A walk that keeps its
+list in a loop needs a list segment, which a later version adds. The ports of VeriFast's `reverse.c`
+and `sum_full.c` among the tests (`tests/memory/verifast/`) are this chapter's programs with
+VeriFast's own comments beside each change.

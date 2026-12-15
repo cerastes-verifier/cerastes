@@ -13,6 +13,7 @@
 * xref:tutorial/arrays.adoc[Arrays and quantifiers]
 * xref:tutorial/lists.adoc[Predicates and a linked list]
 * xref:tutorial/trees.adoc[A tree that owns its subtrees]
+* xref:tutorial/sequences.adoc[What a list holds]
 
 .Reference
 * xref:annotations.adoc[Annotations]

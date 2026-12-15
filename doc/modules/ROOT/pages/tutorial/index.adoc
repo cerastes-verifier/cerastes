@@ -100,6 +100,9 @@ text says. The messages in the output blocks are copied from a run.
 . xref:tutorial/trees.adoc[A tree that owns its subtrees]: a binary search tree
   walked by recursion, structures that own each other, and a node that owns a
   record.
+. xref:tutorial/sequences.adoc[What a list holds]: a stack's values as a ghost
+  sequence, a reversal proved in place, a written step, a ghost local and a
+  lemma.
 
 List segments and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until

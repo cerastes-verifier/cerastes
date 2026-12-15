@@ -1166,6 +1166,47 @@ run time depends on it. Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
 
+The anchor of a lemma (xref:annotations.adoc#ghost-code[Ghost code]) is a file-scope static assertion
+whose condition is the constant `true` (`1` in C): it holds, and it adds nothing to any function.
+
+[#preprocessor]
+== Preprocessor operations that change its state
+
+cerastes expands the argument of every annotation macro (`CERASTES_CHECK`, `CERASTES_GHOST` and the
+others), and another compiler drops it (xref:ordinary-compilers.adoc[Building annotated code with
+ordinary compilers]). A preprocessor operation whose expansion changes the preprocessor's own state
+would then change the program cerastes reads and not the one that is built: `+__COUNTER__+` counts
+its expansions, and the `_Pragma` operator can redefine a macro for the rest of the file
+(`push_macro`, `pop_macro`) or change packing, names or diagnostics. So a program whose own files (the
+file you verify and every header that is not a system header) hold `+__COUNTER__+` or `_Pragma`
+anywhere, in code, in an annotation or in a macro definition, is rejected with
+`cerastes-preprocessor_state_change`, at the first place that holds it; so is a program that names a
+macro whose expansion reaches either, or that could form either by pasting tokens together. cerastes
+reads the source text and the front end's record of the macros for this, and it errs on the side of
+rejecting:
+
+* a macro parameter between two pastes, `+a ## p ## b+`, unless the tokens on both outer sides are
+  identifiers written in the macro (`+pre ## p ## post+`): with an empty argument the front end does not
+  check the paste that is left;
+* a paste onto a variadic argument (`+x ## __VA_ARGS__+`, a paste onto `+__VA_OPT__+` or a named variadic
+  parameter), the GNU `+, ## __VA_ARGS__+` aside;
+* a character or string literal that is not closed on its line, also in a skipped `+#if 0+` group or an
+  `+#error+` line.
+
+[source,c]
+----
+include::example$verifying/pp_counter_rejected.c[tag=source]
+----
+
+An include chain deeper than 256 files is `cerastes-preprocessor_scan_incomplete` (so is a source that the
+front end alone, `cerastes-fe`, reads from standard input; `cerastes verify` reads regular files only). The
+rule is a scan of the source text, not the preprocessor's own report: that only the token kinds it lists
+can be split again by a paste is probed, not proved (header names and a paste whose left operand is
+`+__VA_OPT__(...)+` are not probed, and a file changed on disk between the front end's read and the scan's
+is not detected). The precise rule, reported by the front end itself, is planned with the front-end work of
+a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
+by design: a program can make the two builds differ on purpose that way, as the header itself does.
+
 [#keep-vpr]
 == Keeping the Viper program
 
@@ -1392,10 +1433,15 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   xref:annotations.adoc#pure-functions[Pure functions] (mutual recursion among them), every
   `cerastes::forall` (write `cerastes_forall`), and the forms and positions of `forall` that
   xref:annotations.adoc#forall[forall] lists as rejected: a quantifier inside another, under `!`, on
-  the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet.
+  the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
+  ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
+  xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
+* *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>.
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,
   `nodiscard`, `deprecated`, `likely`, `unlikely`, `fallthrough` and `noreturn`
-  (some attributes, such as `assume`, would let you state an unchecked fact).
+  (some attributes, such as `assume`, would let you state an unchecked fact). Not yet checked: an
+  attribute-declaration at file scope (`+[[gnu::constructor]];+`, `+[[omp::directive(...)]];+`), of which the
+  front end keeps nothing, is accepted whatever its attribute.
 * *Pragmas:* a `#pragma` the front end does not recognize (among them
   `#pragma clang attribute`, which applies attributes the verifier would not
   see, and `#pragma clang diagnostic` or `#pragma GCC diagnostic`), and the

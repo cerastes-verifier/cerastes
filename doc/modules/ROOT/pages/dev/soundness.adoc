@@ -109,6 +109,24 @@ lengths) and each leaf's type range: assumptions like those of a `+pf_+` functio
 (`lint_getters`). The driver's one accepted Silicon warning is for `+pf_+` names only, so the same warning on a getter is a tool
 failure.
 
+A ghost sequence is a Viper `Seq[Int]` handled only through a fixed prelude of eight total functions
+(`+sq_empty+`, `+sq_one+`, `+sq_len+`, `+sq_at+`, `+sq_cat+`, `+sq_take+`, `+sq_drop+`, `+sq_in+`; decision
+{gh}/internal/decisions/0074-ghost-sequences-and-ghost-code.md[0074], items 5 and 11), which the lint compares
+with its fixed text; every partial operation has an explicit row before it, so Silicon's own sequence checks
+never fire. For a sequence-valued application, the "result's type range" of a well-formedness method is its
+element range, `+sq_in(<ghost>, lo, hi)+`, on the same argument: Silicon's own check of the function's
+implied `+ensures sq_in(result, lo, hi)+` proves it wherever the application is defined (0074 item 4). Ghost
+code adds no assumption: a ghost local is a Viper local, and a lemma is a method with its body, verified like
+any function's (its contract's well-formedness, its `ensures`, its leak rows, its termination; never
+`decreases _`), whose call is a method call (0074 item 18, which also argues why erasing ghost code keeps the
+program another compiler builds the one verified). That argument rests also on the preprocessor rule of
+0074 item 18 ("The preprocessor channel"): a program whose own files can make the preprocessor change its
+state (`+__COUNTER__+`, `_Pragma`, the pastes that can form them) is refused, because cerastes expands every
+annotation macro's argument and another compiler does not. The rule is a scan that over-approximates what the
+preprocessor can form; its premise, that only the token kinds it lists are split again by a paste, is probed and
+not proved (header names, a left operand `+__VA_OPT__(...)+` and a file changed between the two reads are open;
+the precise rule needs the front end to report the operations itself, which is fork work).
+
 == Trusted contracts
 
 Some results rest on a contract that nothing here verifies.

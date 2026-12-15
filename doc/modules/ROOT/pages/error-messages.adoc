@@ -43,7 +43,12 @@ supported yet].
 The rejections of `--strict-owner` (`cerastes-owner_result_unowned` and
 `cerastes-owner_release_unowned`) are described with the option
 (xref:verifying.adoc#strict-owner[The strict ownership mode]), as those of
-`--strict-init` are.
+`--strict-init` are. The rejections of ghost sequences and ghost code
+(`cerastes-sequence`, `cerastes-ghost`) are described with them
+(xref:annotations.adoc#sequences[Ghost sequences], xref:annotations.adoc#ghost-code[Ghost code]), and
+those of the preprocessor rule (`cerastes-preprocessor_state_change`,
+`cerastes-preprocessor_scan_incomplete`) in xref:verifying.adoc#preprocessor[Preprocessor operations
+that change its state].
 
 == precondition
 
@@ -52,6 +57,8 @@ A call may not satisfy a `CERASTES_REQUIRES` clause of the function it calls. It
 The verifier could not show that the arguments meet the callee's precondition on every path that reaches the call. Here `use_half` passes `m`, which may be odd, to `half`, which requires an even number.
 
 A call of a pure function in an annotation (xref:annotations.adoc#pure-calls[Calling a pure function]) is checked against the callee's `requires` where the call stands, and a part of it that may not hold is a `precondition` error at the call, with a note at the callee's clause; in a `check`, a range that the callee reads is checked first, so a count past the end of an array is reported here, as the callee's requirement, not as `out-of-bounds`.
+
+A lemma's call (`CERASTES_GHOST(lem(a));`, xref:annotations.adoc#lemmas[Lemmas]) is checked the same way, at the ghost statement's line. A sequence passed to a pure function or a lemma must hold values of the parameter's element type only, "the sequence passed to `f` as `s` may hold a value outside the range of `int`{empty}"; every operation keeps its elements in range (xref:annotations.adoc#sequences[Ghost sequences]), so no program written with them reaches this message.
 
 [source,cpp]
 ----
@@ -77,7 +84,9 @@ A `CERASTES_ENSURES` clause may not hold when the function returns. It is report
 
 The value the function returns, together with what is known about the parameters, does not imply the clause. In the example the function returns one more than the contract allows.
 
-For a pure function that `cerastes verify` reads (xref:annotations.adoc#pure-functions[Pure functions]), an `ensures` that its returned expression may not satisfy is reported at the function's `return`, with a note at the clause.
+For a pure function that `cerastes verify` reads (xref:annotations.adoc#pure-functions[Pure functions]), an `ensures` that its returned expression may not satisfy is reported at the function's `return`, with a note at the clause. A lemma's `ensures` (xref:annotations.adoc#lemmas[Lemmas]) is reported like a function's, at its `return;` or its closing brace.
+
+A pure function that returns a sequence also ensures that its elements are in the range of their type: "the sequence `f` returns may hold a value outside the range of `int`{empty}" (xref:annotations.adoc#sequences[Ghost sequences]). It is reported only beside a `conversion` error at an element of `cerastes_seq_of` that does not fit, which stays in the sequence: fix that one.
 
 [source,cpp]
 ----
@@ -328,6 +337,8 @@ too, reported at the literal: `'\xff'` converts 255 to `char`
 (xref:integer-semantics.adoc[Integer semantics]). Write the number, or `u8'\xff'`
 in C23.
 
+The length of a sequence, `cerastes_seq_len(s)`, is the number of its elements, which no type bounds. Used as a value of its C type, `size_t` (in arithmetic, returned, passed, stored or converted to another type), it must fit that type: "in `+cerastes_seq_len(...)+`: the length of the sequence may not fit in `unsigned long`{empty}" (the message names the type `size_t` stands for: `unsigned long` on 64-bit Linux and macOS; xref:annotations.adoc#sequences[Ghost sequences]). A comparison, a measure, and the index or count of `cerastes_seq_at`, `_take` and `_drop` use the exact length and are never reported. *How to fix it.* State a bound on the length where the sequence comes from: in the `requires`, or in the `ensures` of the pure function that returns it.
+
 == missing-return
 
 A function that returns a value may reach its closing brace without a `return`. It is reported at the closing brace.
@@ -425,6 +436,8 @@ termination_tree_error.c:16: note: this is the measure of `tree_contains`
 ----
 include::example$error-messages/termination_tree_fixed.c[tag=source]
 ----
+
+A recursion whose measure is a list, a tree or an instance of a predicate may also be reported at its measure (at the function when the measure is implied): "at a recursive call the list or tree this measure counts is open, or is not the one passed on, so the call cannot be shown to descend". It follows an error at a recursive call that hands over the wrong nodes (`tree_both(u, t->left)` where the measure counts the first tree): once that call is reported, a later recursive call's measure cannot be compared either. Fix the call that is reported first, and the error at the measure goes with it. A sequence's length is a measure too (`CERASTES_DECREASES(cerastes_seq_len(s))`, xref:annotations.adoc#sequences[Ghost sequences]), checked like an integer, and so is the length of a sequence getter's value over an instance (`cerastes_seq_len(node_values(n))`).
 
 == noreturn
 
@@ -1012,6 +1025,15 @@ may be outside the array; `f().data[j]` reads an element of the array member,
 whose index may be outside the array. An element read in a contract with an index outside the array its
 atom names is reported as `permission` in the contract instead, as any read the
 contract does not hold.
+
+A ghost sequence (xref:annotations.adoc#sequences[Ghost sequences]) is checked the same way at each
+operation that needs an index or a count, wherever the operation is written: "in
+`+cerastes_seq_at(..., ...)+`: the index may be outside the sequence (0 to its length minus one)" (an
+operand that is a call is spelled out: `+cerastes_seq_at(tbl(), ...)+`), and for
+`cerastes_seq_take` and `cerastes_seq_drop` "the count may be negative or larger than the length of the
+sequence (the first n elements)" and "(all but the first n elements)". An operation in a lemma's
+contract is reported at the line where the lemma begins (`CERASTES_LEMMA(`), not at its clause, until a
+later version.
 
 An access outside an array is undefined behaviour in C and pass:[C++]: it may
 read another object, or crash. An index that is a constant is checked by the
