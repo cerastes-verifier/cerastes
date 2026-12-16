@@ -36,6 +36,20 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
+  --scope contracts, and --scope trusted for the rows a bodyless method assumes):
+  string-bound-dropped   the prologue row `requires (0 <= SL) && ((SL + 1) <= MAX)` dropped
+  string-bound-lt        the row with `<` for `<=`
+  string-bound-max       the row at another maximum (a 32-bit `size_t`'s)
+  string-term-dropped    a terminator row `loc(block_of(P), offset_of(P) + SL).v_F == 0` (requires or ensures) dropped
+  string-term-moved      the terminator at `SL + 1`
+  string-term-ne         the terminator row with `!=` for `==`
+  string-nonzero-dropped a nonzero row `forall k ... ==> (loc(block_of(P), k).v_F != 0)` dropped
+  string-nonzero-reach   the nonzero row up to `SL + 1` (it would say the terminator is not 0)
+  string-nonzero-eq      the nonzero row with `==` for `!=`
+  string-count-short     the first value-permission row of the atom at the count `SL` for `(SL + 1)`
+  string-formal-dropped  the ghost formal dropped from the head
+
   Part C's offset classes (record 0065 item 8; they mutate only the rows of a range atom based at `p + k`, `offset_of(X) + K` with K and N single
   tokens, in every method of the requested scope: run them with --scope contracts, the callees of the self-test are verified methods):
   offset-dropped-hi    the upper bound of one row without its offset (`(offset_of(X) + K) + N` as `offset_of(X) + N`)
@@ -127,13 +141,16 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "loop-frame-offset-dropped", "loop-frame-count-dropped", "loop-sum-offset-dropped", "loop-shape-offset-dropped",
            "tie-true", "tie-root-swapped", "tie-first-offset-dropped", "tie-index-constant-dropped",
            "k-binding-subterm", "k-bound-subterm",
-           "scalar-tie-root-swapped", "scalar-tie-operator", "scalar-tie-tail-nonformal", "scalar-tie-tail-heap")
+           "scalar-tie-root-swapped", "scalar-tie-operator", "scalar-tie-tail-nonformal", "scalar-tie-tail-heap",
+           "string-bound-dropped", "string-bound-lt", "string-bound-max", "string-term-dropped", "string-term-moved", "string-term-ne", "string-nonzero-dropped",
+           "string-nonzero-reach", "string-nonzero-eq", "string-count-short", "string-formal-dropped")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
 TIE_CLASSES = frozenset(CLASSES[CLASSES.index("tie-true"):CLASSES.index("k-binding-subterm")])
 K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("scalar-tie-root-swapped")])
-SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):])
+SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
+STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):])
 CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -735,6 +752,55 @@ def scalar_tie_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant
     return out
 
 
+_STR_HEAD_SL = re.compile(r"(?<![\w$'])sl_([A-Za-z_][\w$']*): Int")
+
+
+def string_mutants(lines: list[str], meth: Method, classes: frozenset[str]) -> list[Mutant]:
+    """Part B's string classes: the rows of the atom of each ghost formal `sl_<stem>` of the method (record 0075 items 3 and 5; the text the lowering writes, `part-b-vir.md` 3.1 and 3.2)."""
+    out: list[Mutant] = []
+    head = lines[meth.line - 1]
+    for stem in _STR_HEAD_SL.findall(head):
+        p, sl = f"p_{stem}", f"sl_{stem}"
+        e = re.escape
+        bound = re.compile(rf"^(\s*)requires \(0 <= {e(sl)}\) && \(\({e(sl)} \+ 1\) <= 18446744073709551615\)$")
+        term = re.compile(rf"^(\s*)(requires|ensures) loc\(block_of\({e(p)}\), offset_of\({e(p)}\) \+ {e(sl)}\)\.v_(schar|uchar) == 0$")
+        nonzero = re.compile(rf"^(\s*)(requires|ensures) forall k: Int :: \{{ loc\(block_of\({e(p)}\), k\) \}} \(\(offset_of\({e(p)}\) <= k\) && \(k < \(offset_of\({e(p)}\) \+ {e(sl)}\)\)\) ==> \(loc\(block_of\({e(p)}\), k\)\.v_(schar|uchar) != 0\)$")
+        count = re.compile(rf"\(offset_of\({e(p)}\) \+ \({e(sl)} \+ 1\)\)")
+        counted = False
+        for n in meth.rows:
+            text = lines[n - 1]
+            if bound.match(text):
+                if "string-bound-dropped" in classes:
+                    out.append(Mutant("string-bound-dropped", n, f"{meth.name}: the bound row of `{sl}` dropped", drops={n}))
+                if "string-bound-lt" in classes:
+                    out.append(Mutant("string-bound-lt", n, f"{meth.name}: the bound row of `{sl}` with `<`", {n: text.replace(") <= 18446744073709551615)", ") < 18446744073709551615)")}))
+                if "string-bound-max" in classes:
+                    out.append(Mutant("string-bound-max", n, f"{meth.name}: the bound row of `{sl}` at 4294967295", {n: text.replace("18446744073709551615", "4294967295")}))
+            elif term.match(text):
+                if "string-term-dropped" in classes:
+                    out.append(Mutant("string-term-dropped", n, f"{meth.name}: a terminator row of `{p}` dropped", drops={n}))
+                if "string-term-moved" in classes:
+                    out.append(Mutant("string-term-moved", n, f"{meth.name}: a terminator row of `{p}` at `{sl} + 1`", {n: text.replace(f"+ {sl})", f"+ ({sl} + 1))", 1)}))
+                if "string-term-ne" in classes:
+                    out.append(Mutant("string-term-ne", n, f"{meth.name}: a terminator row of `{p}` with `!=`", {n: text.replace(" == 0", " != 0")}))
+            elif nonzero.match(text):
+                if "string-nonzero-dropped" in classes:
+                    out.append(Mutant("string-nonzero-dropped", n, f"{meth.name}: a nonzero row of `{p}` dropped", drops={n}))
+                if "string-nonzero-reach" in classes:
+                    out.append(Mutant("string-nonzero-reach", n, f"{meth.name}: a nonzero row of `{p}` up to `{sl} + 1`", {n: text.replace(f"(offset_of({p}) + {sl})", f"(offset_of({p}) + ({sl} + 1))", 1)}))
+                if "string-nonzero-eq" in classes:
+                    out.append(Mutant("string-nonzero-eq", n, f"{meth.name}: a nonzero row of `{p}` with `==`", {n: text.replace(" != 0)", " == 0)")}))
+            elif not counted and text.lstrip().startswith("requires forall") and count.search(text) and ".v_" in text and "acc(" in text:
+                counted = True
+                if "string-count-short" in classes:
+                    out.append(Mutant("string-count-short", n, f"{meth.name}: the value-permission row of `{p}` at the count `{sl}`", {n: count.sub(f"(offset_of({p}) + {sl})", text, 1)}))
+        if "string-formal-dropped" in classes:
+            new = re.sub(rf"\s*{re.escape(sl)}: Int,", "", head, count=1)
+            if new != head:
+                out.append(Mutant("string-formal-dropped", meth.line, f"{meth.name}: the ghost formal `{sl}` dropped from the head", {meth.line: new}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -744,6 +810,9 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
     if classes & OFFSET_CLASSES:
         for meth in in_scope:
             out += offset_mutants(lines, meth, classes)
+    if classes & STRING_CLASSES:
+        for meth in in_scope:
+            out += string_mutants(lines, meth, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

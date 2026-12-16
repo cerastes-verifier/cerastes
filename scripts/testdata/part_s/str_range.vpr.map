@@ -1,0 +1,217 @@
+41	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	postcondition.violated	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+43	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+43	postcondition.violated	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+44	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+44	postcondition.violated	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+45	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+45	postcondition.violated	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+46	not.wellformed	internal	tests/memory/str_call_range_reads.c	37	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+46	postcondition.violated	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+51	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+52	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+53	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+54	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+55	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+56	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+57	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+58	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+59	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+60	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+61	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+62	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+63	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+64	not.wellformed	internal	tests/memory/str_call_range_reads.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+65	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+65	postcondition.violated	internal	tests/memory/str_call_range_reads.c	9	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+66	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+66	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+67	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+67	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+68	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+68	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+69	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+69	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+70	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+70	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+71	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+71	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+72	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+72	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+73	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+73	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+74	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+74	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+75	not.wellformed	internal	tests/memory/str_call_range_reads.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+75	postcondition.violated	internal	tests/memory/str_call_range_reads.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+84	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	16	3	this loop begins without the permission to every element of the range
+85	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	16	3	this loop begins without the permission to every element of the range
+88	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: automatic range invariant of `i`
+88	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: automatic range invariant of `i`
+89	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	tests/memory/str_call_range_reads.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	invariant-entry	tests/memory/str_call_range_reads.c	14	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	tests/memory/str_call_range_reads.c	14	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	overflow	tests/memory/str_call_range_reads.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+96	invariant.not.preserved	overflow	tests/memory/str_call_range_reads.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+97	termination.failed	termination	tests/memory/str_call_range_reads.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+99	assert.failed	null-dereference	tests/memory/str_call_range_reads.c	16	11	dereferences `s`, which may be null
+100	assert.failed	lifetime	tests/memory/str_call_range_reads.c	16	11	uses `s` after the object it points to may have ended
+101	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	16	11	reads `s[i]` outside the object `s` points into
+102	assert.failed	permission	tests/memory/str_call_range_reads.c	16	11	reads `s[i]` without owning it: the object it points to may have ended
+103	assert.failed	uninitialized	tests/memory/str_call_range_reads.c	16	11	`s[i]` may be read here before it is given a value
+107	assert.failed	overflow	tests/memory/str_call_range_reads.c	17	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+109	assert.failed	permission	tests/memory/str_call_range_reads.c	18	3	an iteration of this loop ends without the permission to `*s` that it began with
+110	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+111	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+115	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+116	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+117	assert.failed	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+118	assert.failed	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+119	assert.failed	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+120	assert.failed	permission	tests/memory/str_call_range_reads.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_range_reads.c:11:this is the postcondition
+121	assert.failed	postcondition	tests/memory/str_call_range_reads.c	19	3	the postcondition of `my_strlen` may not hold	tests/memory/str_call_range_reads.c:11:this is the postcondition
+123	assert.failed	missing-return	tests/memory/str_call_range_reads.c	20	1	control may reach the end of `my_strlen` without returning a value
+129	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp`
+130	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp`
+131	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp`
+132	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+133	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+134	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+135	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+136	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+137	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+138	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+139	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+140	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+141	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+142	not.wellformed	internal	tests/memory/str_call_range_reads.c	23	5	internal check: well-formedness of the contract of `rp`
+143	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp`
+143	postcondition.violated	internal	tests/memory/str_call_range_reads.c	22	8	internal check: Silicon's own check of the postcondition of `rp`
+144	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+144	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+145	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+145	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+146	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+146	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+147	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+147	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+148	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+148	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+149	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+149	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+150	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+150	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+151	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+151	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+152	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+152	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+153	not.wellformed	internal	tests/memory/str_call_range_reads.c	24	5	internal check: well-formedness of the contract of `rp`
+153	postcondition.violated	internal	tests/memory/str_call_range_reads.c	24	5	internal check: Silicon's own check of the postcondition of `rp`
+173	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	27	23	searches `buf` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+174	application.precondition	out-of-bounds	tests/memory/str_call_range_reads.c	27	23	the buffer passed as a string is not shown to hold a terminator
+175	assert.failed	internal	tests/memory/str_call_range_reads.c	27	23	internal check: the length passed for `s` of `my_strlen` is in range
+177	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+178	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+179	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+181	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+182	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+183	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+184	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+185	assert.failed	uninitialized	tests/memory/str_call_range_reads.c	27	23	passes `buf` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+186	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+187	assert.failed	permission	tests/memory/str_call_range_reads.c	27	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+188	assert.failed	precondition	tests/memory/str_call_range_reads.c	27	23	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_range_reads.c:10:this is the requirement of `my_strlen`
+189	assert.failed	precondition	tests/memory/str_call_range_reads.c	27	23	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_range_reads.c:10:this is the requirement of `my_strlen`
+190	assert.failed	lifetime	tests/memory/str_call_range_reads.c	27	24	uses `buf` after the object it points to may have ended
+191	call.precondition	internal	tests/memory/str_call_range_reads.c	27	23	internal check: Silicon's own check of the precondition of `my_strlen`
+193	assert.failed	null-dereference	tests/memory/str_call_range_reads.c	28	28	adds to `buf`, which may be null
+194	assert.failed	lifetime	tests/memory/str_call_range_reads.c	28	28	uses `buf` after the object it points to may have ended
+195	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	28	28	forms `buf + 1` before the start or beyond one past the end of the object `buf` points into
+197	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	28	23	searches `buf + 1` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+198	application.precondition	out-of-bounds	tests/memory/str_call_range_reads.c	28	23	the buffer passed as a string is not shown to hold a terminator
+199	assert.failed	internal	tests/memory/str_call_range_reads.c	28	23	internal check: the length passed for `s` of `my_strlen` is in range
+201	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+202	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+203	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+205	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+206	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+207	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+208	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+209	assert.failed	uninitialized	tests/memory/str_call_range_reads.c	28	23	passes `buf + 1` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+210	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+211	assert.failed	permission	tests/memory/str_call_range_reads.c	28	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+212	assert.failed	precondition	tests/memory/str_call_range_reads.c	28	23	passes `buf + 1` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_range_reads.c:10:this is the requirement of `my_strlen`
+213	assert.failed	precondition	tests/memory/str_call_range_reads.c	28	23	passes `buf + 1` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_range_reads.c:10:this is the requirement of `my_strlen`
+214	assert.failed	lifetime	tests/memory/str_call_range_reads.c	28	28	uses `buf + 1` after the object it points to may have ended
+215	call.precondition	internal	tests/memory/str_call_range_reads.c	28	23	internal check: Silicon's own check of the precondition of `my_strlen`
+217	assert.failed	overflow	tests/memory/str_call_range_reads.c	29	30	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+218	assert.failed	check	tests/memory/str_call_range_reads.c	29	39	this `check` may not hold
+220	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+221	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+222	assert.failed	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+223	assert.failed	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+224	assert.failed	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+225	assert.failed	permission	tests/memory/str_call_range_reads.c	31	3	returns without the permission to read `buf[0..m)` it borrowed	tests/memory/str_call_range_reads.c:24:this is the postcondition
+226	assert.failed	postcondition	tests/memory/str_call_range_reads.c	31	3	the postcondition of `rp` may not hold	tests/memory/str_call_range_reads.c:24:this is the postcondition
+228	assert.failed	missing-return	tests/memory/str_call_range_reads.c	32	1	control may reach the end of `rp` without returning a value
+234	not.wellformed	internal	tests/memory/str_call_range_reads.c	34	8	internal check: well-formedness of the contract of `use`
+234	postcondition.violated	internal	tests/memory/str_call_range_reads.c	34	8	internal check: Silicon's own check of the postcondition of `use`
+235	not.wellformed	internal	tests/memory/str_call_range_reads.c	35	5	internal check: well-formedness of the contract of `use`
+235	postcondition.violated	internal	tests/memory/str_call_range_reads.c	35	5	internal check: Silicon's own check of the postcondition of `use`
+247	call.precondition	internal	tests/memory/str_call_range_reads.c	37	8	internal check: Silicon's own check of the allocation of `buf`
+248	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	37	17	writes `buf[0]`, whose index may be outside `buf`
+250	assert.failed	permission	tests/memory/str_call_range_reads.c	37	17	writes `buf[0]` without owning it: a callee may have kept its object
+253	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	37	17	writes `buf[1]`, whose index may be outside `buf`
+255	assert.failed	permission	tests/memory/str_call_range_reads.c	37	17	writes `buf[1]` without owning it: a callee may have kept its object
+258	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	37	17	writes `buf[2]`, whose index may be outside `buf`
+260	assert.failed	permission	tests/memory/str_call_range_reads.c	37	17	writes `buf[2]` without owning it: a callee may have kept its object
+263	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	37	17	writes `buf[3]`, whose index may be outside `buf`
+265	assert.failed	permission	tests/memory/str_call_range_reads.c	37	17	writes `buf[3]` without owning it: a callee may have kept its object
+268	assert.failed	out-of-bounds	tests/memory/str_call_range_reads.c	38	13	forms `&buf[0]` beyond one past the end of `buf`
+271	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+272	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+273	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+275	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+276	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+277	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+278	assert.failed[insufficient.permission]	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+279	assert.failed	uninitialized	tests/memory/str_call_range_reads.c	38	12	passes `buf` to `rp`, whose parameter `buf` needs every element of `buf[0..m)` to have a value; it may not have one here
+280	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+281	assert.failed	permission	tests/memory/str_call_range_reads.c	38	12	calls `rp`, which needs to read `buf[0..4)`, without the permission to read it
+282	assert.failed	precondition	tests/memory/str_call_range_reads.c	38	12	the precondition of `rp` may not hold	tests/memory/str_call_range_reads.c:23:this is the requirement of `rp`
+283	call.precondition	internal	tests/memory/str_call_range_reads.c	38	12	internal check: Silicon's own check of the precondition of `rp`
+285	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_range_reads.c	38	3	the address of an element of `buf` may still be in use when its lifetime ends
+286	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_range_reads.c	38	3	the address of an element of `buf` may still be in use when its lifetime ends
+287	assert.failed	lifetime	tests/memory/str_call_range_reads.c	38	3	the address of `buf` may still be in use when its lifetime ends
+291	assert.failed	postcondition	tests/memory/str_call_range_reads.c	38	3	the postcondition of `use` may not hold	tests/memory/str_call_range_reads.c:35:this is the postcondition
+293	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_range_reads.c	39	1	the address of an element of `buf` may still be in use when its lifetime ends
+294	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_range_reads.c	39	1	the address of an element of `buf` may still be in use when its lifetime ends
+295	assert.failed	lifetime	tests/memory/str_call_range_reads.c	39	1	the address of `buf` may still be in use when its lifetime ends
+299	assert.failed	missing-return	tests/memory/str_call_range_reads.c	39	1	control may reach the end of `use` without returning a value
+305	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+306	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+307	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+308	not.wellformed	internal	tests/memory/str_call_range_reads.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+311	assert.failed	overflow	tests/memory/str_call_range_reads.c	10	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+312	assert.failed	overflow	tests/memory/str_call_range_reads.c	11	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+317	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp (well-formedness)`
+318	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp (well-formedness)`
+319	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp (well-formedness)`
+320	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp (well-formedness)`
+321	not.wellformed	internal	tests/memory/str_call_range_reads.c	22	8	internal check: well-formedness of the contract of `rp (well-formedness)`
+324	assert.failed	overflow	tests/memory/str_call_range_reads.c	23	71	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+325	assert.failed	permission	tests/memory/str_call_range_reads.c	23	68	the contract of `rp` reads `buf[m - 1]` without owning it
+326	assert.failed	overflow	tests/memory/str_call_range_reads.c	24	64	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+331	not.wellformed	internal	tests/memory/str_call_range_reads.c	34	8	internal check: well-formedness of the contract of `use (well-formedness)`

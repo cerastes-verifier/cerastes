@@ -1,0 +1,232 @@
+41	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	postcondition.violated	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+43	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+43	postcondition.violated	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+44	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+44	postcondition.violated	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+45	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+45	postcondition.violated	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+46	not.wellformed	internal	tests/memory/str_call_array.c	25	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+46	postcondition.violated	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+51	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+52	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+53	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+54	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+54	postcondition.violated	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the trusted contract of the initialization of an array of `char`
+55	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+55	postcondition.violated	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the trusted contract of the initialization of an array of `char`
+56	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+56	postcondition.violated	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the trusted contract of the initialization of an array of `char`
+57	not.wellformed	internal	tests/memory/str_call_array.c	34	8	internal check: well-formedness of the trusted contract of the initialization of an array of `char`
+57	postcondition.violated	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the trusted contract of the initialization of an array of `char`
+62	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+63	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+64	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+65	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+66	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+67	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+68	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+69	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+70	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+71	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+72	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+73	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+74	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+75	not.wellformed	internal	tests/memory/str_call_array.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+76	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+76	postcondition.violated	internal	tests/memory/str_call_array.c	9	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+77	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+77	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+78	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+78	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+79	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+79	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+80	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+80	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+81	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+81	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+82	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+82	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+83	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+83	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+84	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+84	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+85	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+85	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+86	not.wellformed	internal	tests/memory/str_call_array.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+86	postcondition.violated	internal	tests/memory/str_call_array.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+95	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	16	3	this loop begins without the permission to every element of the range
+96	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	16	3	this loop begins without the permission to every element of the range
+99	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: automatic range invariant of `i`
+99	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: automatic range invariant of `i`
+100	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	tests/memory/str_call_array.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	invariant-entry	tests/memory/str_call_array.c	14	3	this loop invariant may not hold on entry
+106	invariant.not.preserved	invariant-preserved	tests/memory/str_call_array.c	14	3	this loop invariant may not be preserved by an iteration
+107	invariant.not.established	overflow	tests/memory/str_call_array.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+107	invariant.not.preserved	overflow	tests/memory/str_call_array.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+108	termination.failed	termination	tests/memory/str_call_array.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+110	assert.failed	null-dereference	tests/memory/str_call_array.c	16	11	dereferences `s`, which may be null
+111	assert.failed	lifetime	tests/memory/str_call_array.c	16	11	uses `s` after the object it points to may have ended
+112	assert.failed	out-of-bounds	tests/memory/str_call_array.c	16	11	reads `s[i]` outside the object `s` points into
+113	assert.failed	permission	tests/memory/str_call_array.c	16	11	reads `s[i]` without owning it: the object it points to may have ended
+114	assert.failed	uninitialized	tests/memory/str_call_array.c	16	11	`s[i]` may be read here before it is given a value
+118	assert.failed	overflow	tests/memory/str_call_array.c	17	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+120	assert.failed	permission	tests/memory/str_call_array.c	18	3	an iteration of this loop ends without the permission to `*s` that it began with
+121	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+122	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+126	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+127	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+128	assert.failed	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+129	assert.failed	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+130	assert.failed	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+131	assert.failed	permission	tests/memory/str_call_array.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_array.c:11:this is the postcondition
+132	assert.failed	postcondition	tests/memory/str_call_array.c	19	3	the postcondition of `my_strlen` may not hold	tests/memory/str_call_array.c:11:this is the postcondition
+134	assert.failed	missing-return	tests/memory/str_call_array.c	20	1	control may reach the end of `my_strlen` without returning a value
+140	not.wellformed	internal	tests/memory/str_call_array.c	22	8	internal check: well-formedness of the contract of `from_array`
+140	postcondition.violated	internal	tests/memory/str_call_array.c	22	8	internal check: Silicon's own check of the postcondition of `from_array`
+141	not.wellformed	internal	tests/memory/str_call_array.c	23	5	internal check: well-formedness of the contract of `from_array`
+141	postcondition.violated	internal	tests/memory/str_call_array.c	23	5	internal check: Silicon's own check of the postcondition of `from_array`
+156	call.precondition	internal	tests/memory/str_call_array.c	25	8	internal check: Silicon's own check of the allocation of `buf`
+157	assert.failed	out-of-bounds	tests/memory/str_call_array.c	25	17	writes `buf[0]`, whose index may be outside `buf`
+159	assert.failed	permission	tests/memory/str_call_array.c	25	17	writes `buf[0]` without owning it: a callee may have kept its object
+162	assert.failed	out-of-bounds	tests/memory/str_call_array.c	25	17	writes `buf[1]`, whose index may be outside `buf`
+164	assert.failed	permission	tests/memory/str_call_array.c	25	17	writes `buf[1]` without owning it: a callee may have kept its object
+167	assert.failed	out-of-bounds	tests/memory/str_call_array.c	25	17	writes `buf[2]`, whose index may be outside `buf`
+169	assert.failed	permission	tests/memory/str_call_array.c	25	17	writes `buf[2]` without owning it: a callee may have kept its object
+172	assert.failed	out-of-bounds	tests/memory/str_call_array.c	25	17	writes `buf[3]`, whose index may be outside `buf`
+174	assert.failed	permission	tests/memory/str_call_array.c	25	17	writes `buf[3]` without owning it: a callee may have kept its object
+177	assert.failed	out-of-bounds	tests/memory/str_call_array.c	26	24	forms `&buf[0]` beyond one past the end of `buf`
+179	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	26	23	searches `buf` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+180	application.precondition	out-of-bounds	tests/memory/str_call_array.c	26	23	the buffer passed as a string is not shown to hold a terminator
+181	assert.failed	internal	tests/memory/str_call_array.c	26	23	internal check: the length passed for `s` of `my_strlen` is in range
+183	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+184	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+185	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+187	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+188	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+189	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+190	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+191	assert.failed	uninitialized	tests/memory/str_call_array.c	26	23	passes `buf` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+192	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+193	assert.failed	permission	tests/memory/str_call_array.c	26	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+194	assert.failed	precondition	tests/memory/str_call_array.c	26	23	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+195	assert.failed	precondition	tests/memory/str_call_array.c	26	23	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+196	call.precondition	internal	tests/memory/str_call_array.c	26	23	internal check: Silicon's own check of the precondition of `my_strlen`
+198	assert.failed	out-of-bounds	tests/memory/str_call_array.c	27	10	writes `buf[0]`, whose index may be outside `buf`
+199	assert.failed	conversion	tests/memory/str_call_array.c	27	12	the value may not fit in `char` (a conversion to a signed type must be exact)
+201	assert.failed	permission	tests/memory/str_call_array.c	27	10	writes `buf[0]` without owning it: a callee may have kept its object
+205	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	28	3	the address of an element of `buf` may still be in use when its lifetime ends
+206	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	28	3	the address of an element of `buf` may still be in use when its lifetime ends
+207	assert.failed	lifetime	tests/memory/str_call_array.c	28	3	the address of `buf` may still be in use when its lifetime ends
+211	assert.failed	postcondition	tests/memory/str_call_array.c	28	3	the postcondition of `from_array` may not hold	tests/memory/str_call_array.c:23:this is the postcondition
+213	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	29	1	the address of an element of `buf` may still be in use when its lifetime ends
+214	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	29	1	the address of an element of `buf` may still be in use when its lifetime ends
+215	assert.failed	lifetime	tests/memory/str_call_array.c	29	1	the address of `buf` may still be in use when its lifetime ends
+219	assert.failed	missing-return	tests/memory/str_call_array.c	29	1	control may reach the end of `from_array` without returning a value
+225	not.wellformed	internal	tests/memory/str_call_array.c	31	8	internal check: well-formedness of the contract of `from_longer`
+225	postcondition.violated	internal	tests/memory/str_call_array.c	31	8	internal check: Silicon's own check of the postcondition of `from_longer`
+226	not.wellformed	internal	tests/memory/str_call_array.c	32	5	internal check: well-formedness of the contract of `from_longer`
+226	postcondition.violated	internal	tests/memory/str_call_array.c	32	5	internal check: Silicon's own check of the postcondition of `from_longer`
+239	call.precondition	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the allocation of `buf`
+240	call.precondition	internal	tests/memory/str_call_array.c	34	8	internal check: Silicon's own check of the initialization of `buf`
+241	assert.failed	out-of-bounds	tests/memory/str_call_array.c	34	17	writes `buf[0]`, whose index may be outside `buf`
+243	assert.failed	permission	tests/memory/str_call_array.c	34	17	writes `buf[0]` without owning it: a callee may have kept its object
+246	assert.failed	out-of-bounds	tests/memory/str_call_array.c	34	17	writes `buf[1]`, whose index may be outside `buf`
+248	assert.failed	permission	tests/memory/str_call_array.c	34	17	writes `buf[1]` without owning it: a callee may have kept its object
+251	assert.failed	out-of-bounds	tests/memory/str_call_array.c	34	17	writes `buf[2]`, whose index may be outside `buf`
+253	assert.failed	permission	tests/memory/str_call_array.c	34	17	writes `buf[2]` without owning it: a callee may have kept its object
+256	assert.failed	out-of-bounds	tests/memory/str_call_array.c	34	17	writes `buf[3]`, whose index may be outside `buf`
+258	assert.failed	permission	tests/memory/str_call_array.c	34	17	writes `buf[3]` without owning it: a callee may have kept its object
+261	assert.failed	out-of-bounds	tests/memory/str_call_array.c	35	20	forms `&buf[0]` beyond one past the end of `buf`
+263	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	35	19	searches `buf` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+264	application.precondition	out-of-bounds	tests/memory/str_call_array.c	35	19	the buffer passed as a string is not shown to hold a terminator
+265	assert.failed	internal	tests/memory/str_call_array.c	35	19	internal check: the length passed for `s` of `my_strlen` is in range
+267	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+268	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+269	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+271	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+272	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+273	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+274	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+275	assert.failed	uninitialized	tests/memory/str_call_array.c	35	19	passes `buf` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+276	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+277	assert.failed	permission	tests/memory/str_call_array.c	35	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+278	assert.failed	precondition	tests/memory/str_call_array.c	35	19	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+279	assert.failed	precondition	tests/memory/str_call_array.c	35	19	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+280	call.precondition	internal	tests/memory/str_call_array.c	35	19	internal check: Silicon's own check of the precondition of `my_strlen`
+282	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	35	3	the address of an element of `buf` may still be in use when its lifetime ends
+283	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	35	3	the address of an element of `buf` may still be in use when its lifetime ends
+284	assert.failed	lifetime	tests/memory/str_call_array.c	35	3	the address of `buf` may still be in use when its lifetime ends
+288	assert.failed	postcondition	tests/memory/str_call_array.c	35	3	the postcondition of `from_longer` may not hold	tests/memory/str_call_array.c:32:this is the postcondition
+290	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	36	1	the address of an element of `buf` may still be in use when its lifetime ends
+291	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	36	1	the address of an element of `buf` may still be in use when its lifetime ends
+292	assert.failed	lifetime	tests/memory/str_call_array.c	36	1	the address of `buf` may still be in use when its lifetime ends
+296	assert.failed	missing-return	tests/memory/str_call_array.c	36	1	control may reach the end of `from_longer` without returning a value
+302	not.wellformed	internal	tests/memory/str_call_array.c	38	8	internal check: well-formedness of the contract of `from_list`
+302	postcondition.violated	internal	tests/memory/str_call_array.c	38	8	internal check: Silicon's own check of the postcondition of `from_list`
+303	not.wellformed	internal	tests/memory/str_call_array.c	39	5	internal check: well-formedness of the contract of `from_list`
+303	postcondition.violated	internal	tests/memory/str_call_array.c	39	5	internal check: Silicon's own check of the postcondition of `from_list`
+316	call.precondition	internal	tests/memory/str_call_array.c	41	8	internal check: Silicon's own check of the allocation of `buf`
+317	assert.failed	out-of-bounds	tests/memory/str_call_array.c	41	18	writes `buf[0]`, whose index may be outside `buf`
+318	assert.failed	conversion	tests/memory/str_call_array.c	41	18	the value may not fit in `char` (a conversion to a signed type must be exact)
+320	assert.failed	permission	tests/memory/str_call_array.c	41	18	writes `buf[0]` without owning it: a callee may have kept its object
+323	assert.failed	out-of-bounds	tests/memory/str_call_array.c	41	23	writes `buf[1]`, whose index may be outside `buf`
+324	assert.failed	conversion	tests/memory/str_call_array.c	41	23	the value may not fit in `char` (a conversion to a signed type must be exact)
+326	assert.failed	permission	tests/memory/str_call_array.c	41	23	writes `buf[1]` without owning it: a callee may have kept its object
+329	assert.failed	out-of-bounds	tests/memory/str_call_array.c	41	28	writes `buf[2]`, whose index may be outside `buf`
+330	assert.failed	conversion	tests/memory/str_call_array.c	41	28	the value may not fit in `char` (a conversion to a signed type must be exact)
+332	assert.failed	permission	tests/memory/str_call_array.c	41	28	writes `buf[2]` without owning it: a callee may have kept its object
+335	assert.failed	out-of-bounds	tests/memory/str_call_array.c	41	33	writes `buf[3]`, whose index may be outside `buf`
+336	assert.failed	conversion	tests/memory/str_call_array.c	41	33	the value may not fit in `char` (a conversion to a signed type must be exact)
+338	assert.failed	permission	tests/memory/str_call_array.c	41	33	writes `buf[3]` without owning it: a callee may have kept its object
+341	assert.failed	out-of-bounds	tests/memory/str_call_array.c	42	20	forms `&buf[0]` beyond one past the end of `buf`
+343	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	42	19	searches `buf` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+344	application.precondition	out-of-bounds	tests/memory/str_call_array.c	42	19	the buffer passed as a string is not shown to hold a terminator
+345	assert.failed	internal	tests/memory/str_call_array.c	42	19	internal check: the length passed for `s` of `my_strlen` is in range
+347	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+348	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+349	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+351	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+352	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+353	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+354	assert.failed[insufficient.permission]	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+355	assert.failed	uninitialized	tests/memory/str_call_array.c	42	19	passes `buf` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+356	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+357	assert.failed	permission	tests/memory/str_call_array.c	42	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+358	assert.failed	precondition	tests/memory/str_call_array.c	42	19	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+359	assert.failed	precondition	tests/memory/str_call_array.c	42	19	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_array.c:10:this is the requirement of `my_strlen`
+360	call.precondition	internal	tests/memory/str_call_array.c	42	19	internal check: Silicon's own check of the precondition of `my_strlen`
+362	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	42	3	the address of an element of `buf` may still be in use when its lifetime ends
+363	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	42	3	the address of an element of `buf` may still be in use when its lifetime ends
+364	assert.failed	lifetime	tests/memory/str_call_array.c	42	3	the address of `buf` may still be in use when its lifetime ends
+368	assert.failed	postcondition	tests/memory/str_call_array.c	42	3	the postcondition of `from_list` may not hold	tests/memory/str_call_array.c:39:this is the postcondition
+370	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	43	1	the address of an element of `buf` may still be in use when its lifetime ends
+371	assert.failed[insufficient.permission]	lifetime	tests/memory/str_call_array.c	43	1	the address of an element of `buf` may still be in use when its lifetime ends
+372	assert.failed	lifetime	tests/memory/str_call_array.c	43	1	the address of `buf` may still be in use when its lifetime ends
+376	assert.failed	missing-return	tests/memory/str_call_array.c	43	1	control may reach the end of `from_list` without returning a value
+382	not.wellformed	internal	tests/memory/str_call_array.c	45	5	internal check: well-formedness of the contract of `main`
+382	postcondition.violated	internal	tests/memory/str_call_array.c	45	5	internal check: Silicon's own check of the postcondition of `main`
+387	call.precondition	internal	tests/memory/str_call_array.c	47	24	internal check: Silicon's own check of the precondition of `from_array`
+389	assert.failed	check	tests/memory/str_call_array.c	48	25	this `check` may not hold
+392	assert.failed	missing-return	tests/memory/str_call_array.c	51	1	control may reach the end of `main` without returning a value
+398	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+399	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+400	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+401	not.wellformed	internal	tests/memory/str_call_array.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+404	assert.failed	overflow	tests/memory/str_call_array.c	10	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+405	assert.failed	overflow	tests/memory/str_call_array.c	11	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+410	not.wellformed	internal	tests/memory/str_call_array.c	22	8	internal check: well-formedness of the contract of `from_array (well-formedness)`
+418	not.wellformed	internal	tests/memory/str_call_array.c	31	8	internal check: well-formedness of the contract of `from_longer (well-formedness)`
+426	not.wellformed	internal	tests/memory/str_call_array.c	38	8	internal check: well-formedness of the contract of `from_list (well-formedness)`

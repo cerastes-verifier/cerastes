@@ -9784,3 +9784,10 @@ The header's block (C++20 only) is a class template `cerastes::seq<T>` in namesp
 | `sizeof`, `alignof` | `enk_sizeof` / `enk_alignof` kept under the folded constant: the operand type through pointers and arrays; refused |
 
 Folded `ck_aggregate` constants of the class do not occur with the declared copy members (P92b: 0 over 174 function bodies against 76 with the implicit ones); `expr_node` refuses an `enk_constant` of the class.
+
+## M4.6: the string atoms (record 0075 items 3, 4 and 6; Part B)
+
+| fact | what the IL shows (`--il_display` of `size_t f(const char *s, const char *t) requires cerastes_string(s) && cerastes_reads_range(t, cerastes_strlen(s) + 1)`, C++20; C23 alike) |
+|---|---|
+| an integer constant in arithmetic with a `size_t` operand | EDG does **not** fold the constant to the wider type: `eok_add` (type `unsigned long`) has the operands `eok_call` of `cerastes_strlen` and a compiler-generated `eok_cast` to `unsigned long` over an `enk_constant` of type `int` (`ck_integer` 1). The encoder reads it as `Convert(size_t, Const int 1)`, which `value_preserving` (int to unsigned long) does not strip; `fold_constant_conversion` (`encode.cpp`, only where an operand mentions `cerastes_strlen`) replaces an implicit conversion of a non-negative constant that fits by the constant of the target type, so item 4's count form (`strlen(s) + 1`, `- 1`) is read. Every other program keeps its conversion (and its Viper). |
+| a character type | decided on the EDG type (`edg_character_type`: `tk_integer` through typedefs, `int_kind` `ik_char`, `ik_signed_char` or `ik_unsigned_char`, and none of `enum_type`, `wchar_t_type`, `char8_t_type`, `char16_t_type`, `char32_t_type`, bool): `uint8_t` is a typedef of `unsigned char` and is accepted; C++ `char8_t` is not. The VIR integer type's name is no test: `Program::int_type` interns by bits and signedness, so the first 8-bit unsigned type met names the type. |

@@ -2553,6 +2553,7 @@ private:
                 "a list predicate flag on a function that is no predicate (record 0071 item 2: a defect of the builder)");
         }
         fn_ = &f;
+        str_seen_.clear();
         declared_.clear();
         seen_effects_.clear();
         jump_ids_.clear();
@@ -3248,6 +3249,7 @@ private:
         // decision 0047 item 4: no ghost amount, no partner
         const std::vector<AtomSite> block_sites {contract_block_atoms(f)};
         range_sites(f, sites, block_sites);
+        string_atom_rules(f, sites, block_sites, all);
         struct_range_neighbours(f, sites, block_sites);
         std::set<const Expr*> placed;
         for (const AtomSite& s : sites)
@@ -3544,11 +3546,21 @@ private:
         {
             array_addr_ok_.insert(e.a);
         }
+        if (e.string_atom && ctx == Ctx::Requires && e.a->kind == Expr::Kind::Formal)
+        {
+            str_seen_.insert(
+                e.a->index); // record 0075 item 4: the ghost length stands after its atom (the atom's own count included)
+        }
         expr(*e.a, ctx, false);
         const bool contract_atom {ctx == Ctx::Requires || ctx == Ctx::Ensures};
         const bool saved_count {in_count_};
         in_count_ = in_count_ || contract_atom;
         expr(*e.b, ctx, false);
+        str_count_root(*e.b, "the count of a range permission atom");
+        if (mentions_kind(e.c, Expr::Kind::StrLen))
+        {
+            err(e.c->loc, "`cerastes_strlen` in the offset of a range permission atom (record 0075 item 4: M8)");
+        }
         if (e.c != nullptr)
         {
             // record 0065 item 8 (Part C0): the offset is the atom's third operand; the base stays the bare parameter, so the key is the parameter's as before
@@ -4823,6 +4835,10 @@ private:
             in_count_ = in_count_ || ((ctx == Ctx::Requires || ctx == Ctx::Ensures) && !x->type.is_ptr());
             expr(*x, ctx, false);
             in_count_ = saved_count;
+            if (!x->type.is_ptr())
+            {
+                str_count_root(*x, "a trailing argument of a quantifier");
+            }
             if (reads_heap(*x) || mentions_old(x) || reads_cell(x))
             {
                 err(x->loc,
@@ -6992,6 +7008,10 @@ private:
             case Expr::Kind::SeqEq:
                 seq_node_rules(e, ctx);
                 break;
+            // record 0075 item 4 (rules S6 and S8)
+            case Expr::Kind::StrLen:
+                str_len_node(e, ctx);
+                break;
             case Expr::Kind::AssignE:
                 assign_value(e, ctx);
                 break;
@@ -8545,6 +8565,307 @@ private:
         {
             err(e.loc, "a call of '" + f.c_name + "' with the wrong result type");
         }
+        string_call_rules(e, f);
+    }
+
+    // ---- strings (record 0075 items 3 to 7; M4.6 Part B): the backstop of the encoder's refusals ----
+
+    // `x` without the integer conversions that keep every value
+    static const Expr* strip_widening(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::Convert && x->a != nullptr && x->a->type.is_int() &&
+               x->type.is_int() && x->a->type.int_type != nullptr && x->type.int_type != nullptr &&
+               !x->a->type.int_type->is_enum && !x->type.int_type->is_enum &&
+               dec::value_preserving(*x->type.int_type, *x->a->type.int_type))
+        {
+            x = x->a;
+        }
+        return x;
+    }
+
+    // Rule S7 (record 0075 item 4): the ghost length stands in a range's or a quantifier's count alone or with a constant or an integer parameter added or subtracted.  `root` is the count
+    // (or a trailing argument of a quantifier); it may hold `cerastes_strlen` only in these forms
+    void str_count_root(const Expr& root, const char* what)
+    {
+        if (!mentions_kind(&root, Expr::Kind::StrLen))
+        {
+            return;
+        }
+        const auto is_len = [](const Expr* y)
+        {
+            y = strip_widening(y);
+            return y != nullptr && y->kind == Expr::Kind::StrLen;
+        };
+        const auto is_term = [](const Expr* y)
+        {
+            y = strip_widening(y);
+            return y != nullptr && y->type.is_int() && (y->kind == Expr::Kind::Const || y->kind == Expr::Kind::Formal);
+        };
+        const Expr* x {strip_widening(&root)};
+        bool ok {is_len(x)};
+        if (!ok && x != nullptr && x->kind == Expr::Kind::Binary && x->a != nullptr && x->b != nullptr)
+        {
+            if (x->bop == BinaryOp::Add)
+            {
+                ok = (is_len(x->a) && is_term(x->b)) || (is_term(x->a) && is_len(x->b));
+            }
+            else if (x->bop == BinaryOp::Sub)
+            {
+                ok = is_len(x->a) && is_term(x->b);
+            }
+        }
+        if (!ok)
+        {
+            err(root.loc,
+                std::string("`cerastes_strlen` in ") + what +
+                    " other than alone or with a constant or a parameter added or subtracted (record 0075 item 4: M8)");
+        }
+    }
+
+    // Rules S6 and S8: where `cerastes_strlen(p)` may stand and what it names
+    void str_len_node(const Expr& e, Ctx ctx)
+    {
+        if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || fn_ == nullptr || e.a->index < 0 ||
+            static_cast<size_t>(e.a->index) >= fn_->params.size())
+        {
+            err(e.loc, "`cerastes_strlen` of something other than a parameter (record 0075 item 4)");
+            return;
+        }
+        const int k {e.a->index};
+        if (e.a->type != fn_->params[static_cast<size_t>(k)].type)
+        {
+            err(e.loc, "`cerastes_strlen` of a formal parameter with the wrong type (record 0075 item 4)");
+        }
+        if (!e.type.is_int() || e.type.int_type == nullptr || e.type.int_type->is_signed || e.type.int_type->is_enum)
+        {
+            err(e.loc, "`cerastes_strlen` of a type that is no unsigned integer type (record 0075 item 4)");
+        }
+        const Expr* atom {string_atom_of(*fn_, k)};
+        if (atom == nullptr)
+        {
+            err(e.loc, "`cerastes_strlen` of a parameter whose `requires` holds no string atom (record 0075 item 4)");
+        }
+        else if (atom->b == nullptr || atom->b->type != e.type)
+        {
+            err(e.loc, "`cerastes_strlen` of a type other than its string atom's count (record 0075 item 4)");
+        }
+        if (fn_->pure || fn_->predicate || fn_->lemma || cur_forall_ != nullptr)
+        {
+            err(e.loc,
+                "`cerastes_strlen` in a `pure` function, a predicate, a lemma or the body of a quantifier (record 0075 item 4: M8)");
+        }
+        if (old_depth_ > 0 || in_old_value_)
+        {
+            err(e.loc, "`cerastes_strlen` under `old` (record 0075 item 4: the ghost length is the entry's already)");
+        }
+        const bool contract {ctx == Ctx::Requires || ctx == Ctx::Ensures};
+        const bool annotation {ctx == Ctx::Annot &&
+                               (in_check_ || in_invariant_ || in_loop_measure_ || in_once_invariant_)};
+        if (!contract && !annotation)
+        {
+            err(e.loc,
+                "`cerastes_strlen` in code, a loop condition or C's `assert` (record 0075 item 4: only an annotation names the ghost length)");
+        }
+        if (ctx == Ctx::Requires && str_seen_.count(k) == 0U)
+        {
+            err(e.loc,
+                "`cerastes_strlen` in a `requires` before the string atom of its parameter (record 0075 item 4)");
+        }
+    }
+
+    // Rules S1 to S5: the string atoms of `f`'s contract
+    void string_atom_rules(const Function& f, const std::vector<AtomSite>& sites,
+                           const std::vector<AtomSite>& block_sites, const std::set<const Expr*>& all)
+    {
+        for (const Expr* a : all)
+        {
+            if (a->string_atom && (a->kind != Expr::Kind::Atom || !is_range_atom(a->atom)))
+            {
+                err(a->loc, "a string atom that is not a range permission atom (record 0075 item 3)");
+            }
+        }
+        for (size_t i {0U}; i < sites.size(); ++i)
+        {
+            const AtomSite& s {sites[i]};
+            const Expr& a {*s.atom};
+            if (!a.string_atom)
+            {
+                continue;
+            }
+            const char* who {a.atom == AtomKind::OwnsRange ? "`cerastes_owns_string`" : "`cerastes_string`"};
+            if (f.pure || f.predicate || f.lemma || &f == prog_.entry())
+            {
+                err(a.loc,
+                    std::string(who) +
+                        " in a `pure` function, a predicate, a lemma or the entry function (record 0075 item 3: M8)");
+            }
+            if (!s.guards.empty() || a.implicit_atom || a.c != nullptr)
+            {
+                err(a.loc, std::string(who) + " under a guard, implicit or at an offset (record 0075 item 3: M8)");
+            }
+            // S1: the shape
+            const bool pointer_ok {a.a != nullptr && a.a->kind == Expr::Kind::Formal && a.a->type.is_ptr() &&
+                                   a.a->type.pointee != nullptr && a.a->type.pointee->is_int() &&
+                                   a.a->type.pointee->int_type != nullptr && a.a->type.pointee->int_type->bits == 8 &&
+                                   !a.a->type.pointee->int_type->is_enum};
+            if (!pointer_ok)
+            {
+                err(a.loc,
+                    std::string(who) +
+                        " of something other than a parameter that points to `char`, `signed char` or `unsigned char` (record 0075 item 3)");
+                continue;
+            }
+            const Expr* b {a.b};
+            const bool count_ok {b != nullptr && b->kind == Expr::Kind::Binary && b->bop == BinaryOp::Add &&
+                                 b->a != nullptr && b->b != nullptr && b->a->kind == Expr::Kind::StrLen &&
+                                 b->a->a != nullptr && b->a->a->kind == Expr::Kind::Formal &&
+                                 b->a->a->index == a.a->index && b->b->kind == Expr::Kind::Const &&
+                                 b->b->value == "1" && b->type.is_int() && b->type.int_type != nullptr &&
+                                 !b->type.int_type->is_signed && !b->type.int_type->is_enum && b->a->type == b->type &&
+                                 b->b->type == b->type};
+            if (!count_ok)
+            {
+                err(a.loc,
+                    std::string(who) +
+                        " whose count is not `cerastes_strlen(p) + 1` of one unsigned type (record 0075 item 3)");
+            }
+            const int param {a.a->index};
+            if (param < 0 || static_cast<size_t>(param) >= f.params.size())
+            {
+                err(a.loc, std::string(who) + " of a parameter that does not exist (record 0075 item 3)");
+                continue;
+            }
+            // S3: alone on its parameter
+            for (size_t j {0U}; j < sites.size(); ++j)
+            {
+                const AtomSite& o {sites[j]};
+                if (j == i || atom_place(*o.atom).root != param || !atom_place(*o.atom).valid())
+                {
+                    continue;
+                }
+                // the one other atom a string atom may meet on its parameter is its partner in the other clause list: the same kind of string atom
+                const bool partner {o.in_ensures != s.in_ensures && o.atom->string_atom && o.atom->atom == a.atom};
+                if (!partner)
+                {
+                    err(a.loc,
+                        std::string(who) +
+                            " beside another permission atom on the same parameter, or twice in one clause list (record 0075 item 3: one atom per parameter and no other)");
+                }
+            }
+            for (const AtomSite& o : block_sites)
+            {
+                const PlaceKey ob {atom_place(*o.atom)};
+                if (ob.root == param)
+                {
+                    err(a.loc, std::string(who) + " beside `owns_block` of the same pointer (record 0075 item 3)");
+                }
+            }
+            const Param& pr {f.params[static_cast<size_t>(param)]};
+            if (pr.init != InitMarker::None || pr.not_invalidating || pr.is_restrict)
+            {
+                err(a.loc,
+                    std::string(who) +
+                        " on a parameter with `must_init`, `ref_to_uninit`, `not_invalidating` or `restrict` (record 0075 item 3)");
+            }
+            if (f.body != nullptr)
+            {
+                if (assigned_params(f).count(param) != 0U)
+                {
+                    err(a.loc,
+                        std::string(who) +
+                            " on a parameter the function assigns (record 0075 item 3: the ghost length is the entry string's)");
+                }
+                const Var* copy {f.param_var(param)};
+                if (copy != nullptr && copy->address_taken)
+                {
+                    err(a.loc,
+                        std::string(who) + " on a parameter whose address the function takes (record 0075 item 3)");
+                }
+            }
+        }
+    }
+
+    // Rules S9 and S10: the string arguments of a call
+    void string_call_rules(const Expr& e, const Function& f)
+    {
+        const std::vector<int> sp {string_params(f)};
+        if (e.str_args.size() != sp.size())
+        {
+            err(e.loc, "a call of '" + f.c_name +
+                           "' whose string arguments are not one per string parameter (record 0075 item 6)");
+            return;
+        }
+        for (size_t i {0U}; i < sp.size(); ++i)
+        {
+            const StrArg& a {e.str_args[i]};
+            if (a.param != sp[i] || static_cast<size_t>(a.param) >= e.args.size() ||
+                e.args[static_cast<size_t>(a.param)] == nullptr || a.root == nullptr)
+            {
+                err(e.loc,
+                    "a string argument of '" + f.c_name + "' out of order or without its root (record 0075 item 6)");
+                continue;
+            }
+            const Type& pt {f.params[static_cast<size_t>(a.param)].type};
+            if (!pt.is_ptr() || pt.pointee == nullptr || e.args[static_cast<size_t>(a.param)]->type != pt)
+            {
+                err(e.loc, "a string argument that is not a pointer of the parameter's type (record 0075 item 6)");
+                continue;
+            }
+            const Expr& r {*a.root};
+            switch (a.kind)
+            {
+                case StrRoot::OwnParam:
+                {
+                    if (r.kind != Expr::Kind::Formal || fn_ == nullptr || r.index < 0 ||
+                        static_cast<size_t>(r.index) >= fn_->params.size() ||
+                        string_atom_of(*fn_, r.index) == nullptr || assigned_params(*fn_).count(r.index) != 0U ||
+                        fn_->param_var(r.index) == nullptr || fn_->param_var(r.index)->address_taken ||
+                        fn_->params[static_cast<size_t>(r.index)].type != pt)
+                    {
+                        err(e.loc,
+                            "a string argument whose root is not a string parameter of this function that it never assigns, of the callee's pointer type (record 0075 item 6 (ii))");
+                    }
+                    break;
+                }
+                case StrRoot::Array:
+                {
+                    const Type* elem {
+                        r.kind == Expr::Kind::AddrOf && r.var != nullptr && r.var->type.is_array() ? r.var->type.element
+                        : r.kind == Expr::Kind::GlobalAddr && r.global != nullptr && r.global->type.is_array()
+                            ? r.global->type.element
+                            : nullptr};
+                    if (elem == nullptr || !elem->is_int() || elem->int_type == nullptr || elem->int_type->bits != 8 ||
+                        elem->int_type->is_enum || *elem != *pt.pointee)
+                    {
+                        err(e.loc,
+                            "a string argument whose root is not an array of the callee's character type (record 0075 item 6 (iii))");
+                    }
+                    break;
+                }
+                case StrRoot::RangeParam:
+                {
+                    bool found {false};
+                    if (fn_ != nullptr)
+                    {
+                        for (const AtomSite& s : contract_atoms(*fn_))
+                        {
+                            if (s.atom == &r && !s.in_ensures && s.guards.empty() && is_range_atom(r.atom) &&
+                                !r.string_atom && r.c == nullptr && r.a != nullptr && r.a->kind == Expr::Kind::Formal &&
+                                r.a->type.is_ptr() && r.a->type.pointee != nullptr && *r.a->type.pointee == *pt.pointee)
+                            {
+                                found = true;
+                            }
+                        }
+                    }
+                    if (!found)
+                    {
+                        err(e.loc,
+                            "a string argument whose root is not an unguarded range atom of this function's `requires` over the callee's character type (record 0075 item 6 (iii))");
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     // ---- sequences (record 0074 items 1 to 3, 6 and 11; M4.5f3 Part A3) ----
@@ -9384,6 +9705,10 @@ private:
             case Expr::Kind::OldValue:
                 what = "an old value";
                 break;
+            // record 0075 item 4: the ghost length of a string parameter is not part of a `pure` function's value
+            case Expr::Kind::StrLen:
+                what = "the ghost length of a string";
+                break;
             // record 0074 items 3 and 11: a sequence expression stands in a `pure` body (its operands are walked below); listed so that the deny list names the kinds it admits
             case Expr::Kind::SeqEmpty:
             case Expr::Kind::SeqOne:
@@ -9585,6 +9910,8 @@ private:
     std::vector<const Expr*> expr_path_;
     // Record 0065 items 7 and 8 (Part C0): the count, the offset, the index of an element read or a trailing quantifier argument of a CONTRACT is being checked: the new pointer forms are refused there
     bool in_count_ {false};
+    // record 0075 item 4: the parameters whose string atom the `requires` has already walked (`cerastes_strlen` stands after its atom)
+    std::set<int> str_seen_;
     // the invariant of a `do ... while (0)` loop is asserted once like a `check`: an application there takes the check form (owner, question 284)
     bool in_once_invariant_ {false};
     bool in_check_ {false}; // a `check` statement's expression (not C's `assert`): a quantifier may stand there
@@ -10158,6 +10485,7 @@ private:
         {
             case Expr::Kind::Const:
             case Expr::Kind::Formal:
+            case Expr::Kind::StrLen: // record 0075 item 4: an annotation's term (a leaf)
             case Expr::Kind::Result:
             case Expr::Kind::Atom:
                 break; // an atom is contract-only

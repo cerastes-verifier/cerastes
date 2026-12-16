@@ -2553,7 +2553,7 @@ choice between a sound and an unsound option):
   (`memcpy`, `strcpy` pass 0) and for `__vlibc_bytes_equal`'s own `ensures` over `[i, n)` (a shifted base `a + i` is
   refused under the binder until M4.5e2; record 0075 item 14).
 
-## M4.6 session 2 (2026-12-16): questions 605 and 606 (settled by the orchestrator, for the owner's review)
+## M4.6 session 2 (2026-12-16): questions 605 to 614 (settled by the orchestrator, for the owner's review)
 
 Neither is a choice between a sound and an unsound option; record 0075 item 2 holds both.
 
@@ -2574,3 +2574,38 @@ Neither is a choice between a sound and an unsound option; record 0075 item 2 ho
   the source is read (the initializer's source text must be quoted literals); every macro-produced literal,
   predefined or user (`#define S "abc"` / `char a[] = S;`), is refused at its line naming M8, a listed deviation. A
   later widening to user macros needs a way to tell them apart (a macro defined in a user file); that is M8's.
+- **607. What `cerastes_strlen(p)` may stand in** (record 0075 item 4 said "any other operand is refused"). Read as:
+  the term is an ordinary `size_t` value wherever an annotation expression stands in item 4's clauses (a comparison,
+  arithmetic, an element index such as `s[cerastes_strlen(s)] == 0`, a `pure` application's argument), and "any other
+  operand" is the term's own argument, which must be a parameter whose string atom the `requires` holds. The narrower
+  reading (a count and a comparison only) would have left Part V's `strcmp` and `strcpy` contracts (item 14) without
+  their forms. As a range atom's offset and in `owning(n)`'s count it is refused (M8). Sound: the term is the ghost
+  formal, fixed by the atom's rows.
+- **608. Row P** (Part B design): a marked wildcard read row of the object before each `str_fz_<field>` binding, so a
+  string argument whose array was handed away fails with a mapped `permission` error instead of an unmapped Silicon
+  failure. An added check; nothing assumed.
+- **609. Case (ii)'s ghost** is computed from the bound pointer, `(offset_of(p) + sl_p) - offset_of(t)`, under the row
+  that `t` lies in `p[0 .. sl_p]`: the same number and fact as the record's `sl_p - i` with `0 <= i <= sl_p`, without
+  lowering the index twice.
+- **610. The walking copy is built** (record 0075 item 6 (iv), 0065 item 13's tie): a pointer local whose chain of
+  locals reaches a root through locals never written may itself step (`q++`, `q += i`, ...); any other write in the
+  chain, an address taken, an assigned range parameter, is refused at the call (Audit B note 4, re-read B2). Sound by
+  G1: the call exhales every row of the callee's atom with the ghost of the bound argument, so a wrong root can only
+  fail.
+- **611. A character type is decided on EDG's type** (Audit B should-fix 1): plain `char`, `signed char`, `unsigned
+  char` through typedefs (`uint8_t`, `int8_t`); `char8_t`, `wchar_t`, `char16_t`, `char32_t`, `bool` and enumerations
+  are refused (M8), for a string parameter, `cerastes_strlen`'s operand, a pointer local's root and Part A's string
+  initializer alike. The test by the VIR type's name had depended on declaration order.
+- **612. Placement of a string atom:** a top-level, unguarded conjunct only; a guarded or nested atom, an atom beside
+  another atom or marker on its parameter, an atom in a loop invariant or `check`, are refused (M8); a `requires` atom
+  with no `ensures` partner is accepted, as a range atom is.
+- **613. Question-160 corrections of Part B's new tests** (each with its reason in the file's header; listed in
+  `internal/pending/m4.6/s2/test-mutator-b2-report-1.md`), among them `negative/str_ghost_alias_between.c`, whose program
+  and `expect:` line changed together: the planned `two(buf, zap(buf))` verifies, rightly (passing `buf` reads no cell;
+  the ghost is taken after `zap` returns: Audit B should-fix 3); the must-fail the list meant is a stale length claimed
+  after the write (`check @ L37`), with the positive `str_ghost_arg_write.c` beside it. `str_strlen_walk.c` states a
+  bound (`cerastes_strlen(s) <= 1000`): the pointer-difference idiom needs one under question 589's bound row.
+- **614. A performance limit is pinned, not fixed** (fail closed: a timeout never verifies). A caller with two or three
+  calls whose arguments are two strings over the same arrays takes minutes; the tests split such callers. A verified
+  prelude method for the ghost cut 496 s to 54 s but changes record 0075 item 7, the map id and the lint, so it was not
+  built in Part B; its home is Part V's Step 0 (handoff §8 asks you).

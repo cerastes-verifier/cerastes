@@ -233,7 +233,9 @@ bool is_spec_name(const char* n)
     return n != nullptr &&
            (std::strcmp(n, "old") == 0 || std::strcmp(n, "owns") == 0 || std::strcmp(n, "reads") == 0 ||
             std::strcmp(n, "live") == 0 || std::strcmp(n, "forall") == 0 || std::strcmp(n, "owns_range") == 0 ||
-            std::strcmp(n, "reads_range") == 0 || std::strcmp(n, "owns_block") == 0);
+            std::strcmp(n, "reads_range") == 0 || std::strcmp(n, "owns_block") == 0 ||
+            // record 0075 item 3: `owns_string` only; the bare `string` and `strlen` stay out (an unqualified `strlen(p)` in a template body is ordinary code)
+            std::strcmp(n, "owns_string") == 0);
 }
 
 // Whether `ns` (an alias resolved) is the namespace cerastes declared in the
@@ -1726,6 +1728,8 @@ bool is_protected_macro_name(const std::string& n, const std::set<std::string>& 
         "ref_to_uninit", "must_init", "not_invalidating", "cerastes_owns", "cerastes_reads", "cerastes_live",
         "cerastes_old_", "cerastes_old", "owns_block", "cerastes_owns_block", "cerastes_owns_vlibc_block",
         "cerastes_zeroed", "cerastes_owns_range", "cerastes_reads_range", "cerastes_forall",
+        // record 0075 items 3 and 4
+        "cerastes_string", "cerastes_owns_string", "cerastes_strlen", "owns_string",
         // decision 0069 item 11
         "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
         // decision 0074 item 13 (M4.5f3 Part E): the attribute name `ghost` of `CERASTES_GHOST` and `CERASTES_LEMMA`

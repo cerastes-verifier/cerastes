@@ -1589,6 +1589,7 @@ void define_quantifier_loops();
 #include "selftest_cases63.inc"
 #include "selftest_cases64.inc"
 #include "selftest_cases65.inc"
+#include "selftest_cases66.inc"
 
 namespace {
 
@@ -1654,6 +1655,8 @@ const char* harness_category(const std::string& viper_id)
     static const std::map<std::string, const char*> t {
         {"assert.failed", "assert"},
         {"call.precondition", "precondition"},
+        // record 0075 item 6: the application of `str_fz_<field>` that binds a string argument's ghost length (scripts/run_tests.py's `_VIPER_ERRORS`: "Precondition of function ... might not hold.")
+        {"application.precondition", "precondition"},
         {"postcondition.violated", "postcondition"},
         {"invariant.not.established", "invariant-entry"},
         {"invariant.not.preserved", "invariant-preserved"},
@@ -2031,6 +2034,7 @@ int main(int argc, char** argv)
     define_ghost_cases();
     define_lemma_cases();
     define_part_m_cases();
+    define_str_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

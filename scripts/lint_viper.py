@@ -321,6 +321,13 @@ and the ghost-domain rules read `Seq[Int]`; a `__wf` method's `requires sq_in(<f
 the callee's `ensures sq_in(result, lo, hi)` range (standard); an application inside another's arguments (a sequence) is read as the outer one's.  Not Part A (refused, listed): a sequence getter's value, guard, `ensures` and facts, entry values
 of sequences, the pair row of record 0074 item 10.
 
+Strings (record 0075 items 6, 7 and 18, M4.6 Part B; `string_blocks`, `lint_str_fz_applications`, `application_rows_problem`).  The token table lists `exists` (record 0075 item 18; the entry enters with the first regenerated program that prints the block).  B1: the
+two prelude functions `str_fz_schar` and `str_fz_uchar` (the first zero at or after an index, one per cell field) are declared only by blocks whose raw lines equal `STR_FZ_TEXTS` (no comment, no blank line, once, at the top level); once equal their
+lines are blank to every other rule (their `forall`, `exists`, `wildcard` and recursion), a block that differs by a character is refused whole at its first difference, and any other name `str_fz*` (any declaration kind, a nested declaration, a field of a
+receiver, a name that is not applied) is refused.  B2: the word `exists` stands on no line outside the blanked blocks.  B3: an application `str_fz_<cell>(...)` stands only as the ghost length of a call, `t__<k> := str_fz_<cell>(block_of(R), offset_of(R), E) - offset_of(R)`, alone on
+a line of an ordinary method's body, in a file that holds the block of that name in its fixed text.  B4: the ghost-binding line carries exactly one position-map entry, `application.precondition` (Silicon's "Precondition of function ... might not hold": the
+row "the buffer holds a zero" is `str_fz_<cell>`'s own precondition), the category `out-of-bounds` and the one text `APPLICATION_MESSAGE`, and no other line may carry that id (the other line kinds' own id sets refuse it as before).  At Part B's proof the emitter's text added two forms: the marked `wildcard` row before an application ends in the binding's end or in that end in one pair of parentheses (the printer parenthesizes a bound inside `k < ...`), and a user's C++ `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` prints the text of a terminator row over a `v_` local declared above and a ghost length of the method, which is a plain checked assert and is no atom row.  Audit BL (M4.6 Part B): a row the string rules recognise by normalized text is also the grouping the lowering prints (`str_row_norm`: a `forall` row is one top-level implication, so `X && (Y ==> C)` is no nonzero row); only a row that names a ghost length (`sl_*`, or a temporary a binding line writes) is held to the atom rules, a plain `assert` or clause of a cell against 0 that names none is a user's check; each string argument of a call carries its rows, contiguous above the call (`_string_call_problem`: the binding of the ghost, NEW-P or NEW-Q right above it, NEW-B, NEW-T and NEW-N between it and the call, no branch, label, `goto`, call, heap write or write of the ghost or the pointer between, an own ghost `sl_<stem>` with the pointer `p_<stem>` of the caller); no statement writes an `sl_*` formal.
+
 Ghost locals (record 0074 items 13, 15, 17 and 19, M4.5f3 Part G; `lint_ghost_locals`, `ghost_method_top_vars`, `ghost_value_problem`, `ghost_getter_units`).  A ghost `Int` local is an ordinary local (no rule).  A ghost sequence local
 is `  var v_<name>__<k>: Seq[Int]` in the run of `var` lines at the top of a method with a body (once; a `Seq[Int]` anywhere else is the bracket gate's); an assignment to one is `v_<name>__<k> := <value>`, the value a sequence of the
 grammar of integers, booleans and sequences over the method's variables, the eight `sq_` functions, `c_div`, `c_rem`, `c_udiv`, `c_urem`, the guarded getter applications, the applications of the `pure` functions of the file (arity and
@@ -372,10 +379,10 @@ MAP_SUFFIX = ".map"
 # status 3 (the automatic range invariants of decision 0012 item 8).
 MAP_CATEGORIES = frozenset(rt.DRIVER_CATEGORIES | {"internal"})
 # The Viper error ids Silicon's messages map to (the table of scripts/run_tests.py).
-# `application.precondition` is not one of them: the prelude's functions have no preconditions
-# (encoding.md section 5), so no emitted check can produce it.
-MAP_ERROR_IDS = frozenset(viper_id for _text, viper_id, _cat in rt._VIPER_ERRORS
-                          if viper_id != "application.precondition")
+# `application.precondition` (Silicon's "Precondition of function ... might not hold") is one of them since record 0075 item 6 (iii): the one function with a precondition is the prelude's `str_fz_<cell>` (item 7),
+# and its application is the ghost-binding line of a call.  `KIND_IDS` holds it for no line kind: the one line that may carry it is an accepted binding line (`APPLICATION_ID`, `lint_str_fz_applications`,
+# `application_rows_problem`; item 18).
+MAP_ERROR_IDS = frozenset(viper_id for _text, viper_id, _cat in rt._VIPER_ERRORS)
 # The second column of a map line is `<id>`, or `<id>[<reason>]` on a marked range row (decision 0059 item 7): the only
 # reason the driver accepts on a marked row is `insufficient.permission`, and only `assert.failed` is marked.
 MAP_REASONS = frozenset({"insufficient.permission"})
@@ -16927,16 +16934,542 @@ def seq_block(text: str, src: Source, decls: list[Decl]) -> tuple[list[tuple[int
     return problems, mask, ok
 
 
-def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]], bool]:
-    """(source, declarations, the block's problems, whether the file has a block): the file's lines with the prelude block blanked (`seq_block`), the declarations of what is left."""
+# ---------------------------------------------------------------------------
+# Strings (record 0075 items 7 and 18; M4.6 Part B)
+# ---------------------------------------------------------------------------
+
+# The prelude blocks of the first-zero functions, one per cell field (record 0075 item 7: `str_fz_schar` over `v_schar`, for plain `char` and `signed char`, and `str_fz_uchar` over `v_uchar`), each a
+# function with a fixed text that is printed only in a program with a case (iii) call on its field (item 6): the text of `internal/pending/m4.6/s1/s61/str_fz.vpr` and `str_fz_uchar.vpr` renamed and without the
+# comment line (no comment, no blank line, no trailing space: the layout of `SQ_PRELUDE_TEXT`).  Each block is verified by Silicon once, and it is the one place a word `exists` stands (item 18: the row "some
+# element of `[i, hi)` is 0" is its own precondition, checked where it is applied).  Compared with the text, then exempt from every other rule (`string_blocks`, `masked_source`); a block that differs by one
+# character is refused whole.  `StringFzTests` compares the constants with the S61 fixtures' functions.
+STR_FZ_TEMPLATE = """function str_fz_<c>(B: Block, i: Int, hi: Int): Int
+  requires (0 <= i) && (i < hi) && (hi <= len(B))
+  requires forall k: Int :: { loc(B, k) } ((i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>, wildcard)
+  requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)
+  ensures (i <= result) && (result < hi)
+  ensures loc(B, result).v_<c> == 0
+  ensures forall k: Int :: { loc(B, k) } ((i <= k) && (k < result)) ==> (loc(B, k).v_<c> != 0)
+  decreases hi - i
+{
+  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 1, hi)
+}
+"""
+STR_FZ_CELLS = ("schar", "uchar")
+STR_FZ_TEXTS = {f"str_fz_{c}": STR_FZ_TEMPLATE.replace("<c>", c) for c in STR_FZ_CELLS}
+STR_FZ_BLOCKS = {name: tuple(text.rstrip("\n").split("\n")) for name, text in STR_FZ_TEXTS.items()}
+STR_FZ_IDENT_RE = re.compile(r"(?<![\w$'])str_fz[\w$']*")
+EXISTS_WORD_RE = re.compile(r"(?<![\w$'])exists(?![\w$'])")
+
+
+def string_blocks(text: str, src: Source, decls: list[Decl]) -> tuple[list[tuple[int, str]], list[tuple[int, int]], frozenset[str]]:
+    """(problems, the line ranges of the string prelude blocks to blank, the names of the blocks that equal their fixed text) of a file (record 0075 items 7 and 18; B1).
+
+    A name `str_fz*` is declared only by the two blocks (`STR_FZ_BLOCKS`), once each, at the top level, in the fixed text of its cell field (raw lines: no comment, no blank line, no trailing space): the
+    declarations of a block's name from the first on are checked against the text at the first one's line; a block that differs, a second copy, a `str_fz*` name that is no block's, and a declaration of any
+    other kind with a block's name are refused (a declaration nested in a method or a domain is no top-level declaration: `lint_str_fz_applications` refuses the name there).  A range is blanked for every other rule even when it is refused (the file is refused anyway)."""
+    problems: list[tuple[int, str]] = []
+    masks: list[tuple[int, int]] = []
+    ok_names: set[str] = set()
+    raw = text.split("\n")
+    fz_decls = [d for d in decls if d.name.startswith("str_fz")]
+    for name, lines in STR_FZ_BLOCKS.items():
+        own = [d for d in fz_decls if d.name == name]
+        if not own:
+            continue
+        first = own[0].line
+        n = len(lines)
+        window = raw[first - 1:first - 1 + n]
+        if tuple(window) == lines:
+            masks.append((first, first + n - 1))
+            ok_names.add(name)
+            for d in own[1:]:
+                problems.append((d.line, f"`{d.kind} {d.name}`: the names `str_fz*` are the prelude blocks' alone, each declared once, in its fixed text (record 0075 items 7 and 18)"))
+        else:
+            masks.append((first, max(d.end_line or d.line for d in own)))
+            at = next((first + k for k, (a, b) in enumerate(zip(window, lines)) if a != b), first + min(len(window), n))
+            problems.append((at, f"the prelude block of `{name}` is not its fixed text (record 0075 items 7 and 18): the function as the lint's `STR_FZ_TEXTS` prints it, with no other line in it; the first "
+                                 "difference is here (the block is refused whole: a verified text that differs by a character is a different function, and its `exists` is the one the lint admits)"))
+    for d in fz_decls:
+        if d.name not in STR_FZ_BLOCKS:
+            problems.append((d.line, f"`{d.kind} {d.name}`: the names `str_fz*` are the two prelude blocks' alone ({', '.join(STR_FZ_BLOCKS)}), each declared once, in its fixed text (record 0075 items 7 and 18)"))
+            masks.append((d.line, d.end_line or d.line))
+    return problems, masks, frozenset(ok_names)
+
+
+class PreludeBlocks(NamedTuple):
+    """What `masked_source` found: whether the `sq_` block stands (record 0074 item 19) and which `str_fz_*` blocks stand in their fixed text (record 0075 item 18)."""
+    seq: bool
+    strings: frozenset[str]
+
+
+def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]], PreludeBlocks]:
+    """(source, declarations, the blocks' problems, the blocks that stand): the file's lines with the prelude blocks blanked (`seq_block`, `string_blocks`), the declarations of what is left."""
     src = split_source(text)
     decls = declarations(src)
     problems, mask, _ok = seq_block(text, src, decls)
-    if mask is not None:
-        for k in range(mask[0] - 1, min(mask[1], len(src.code))):
+    str_problems, str_masks, str_ok = string_blocks(text, src, decls)
+    problems = [*problems, *str_problems]
+    masks = ([mask] if mask is not None else []) + str_masks
+    for lo, hi in masks:
+        for k in range(lo - 1, min(hi, len(src.code))):
             src.code[k] = ""
+    if masks:
         decls = declarations(src)
-    return src, decls, problems, mask is not None
+    return src, decls, problems, PreludeBlocks(mask is not None, str_ok)
+
+
+APPLICATION_ID = "application.precondition"
+APPLICATION_CATEGORY = "out-of-bounds"
+APPLICATION_MESSAGE = "the buffer passed as a string is not shown to hold a terminator"
+# the names the binding line may hold (record 0075 item 6 (iii)): a Ref or Int variable (a temporary, a local or a formal of the method); the end of the buffer is a pure integer term over names, literals,
+# `offset_of`, `len` of a block and `+ - *` (a named array's own length, a range atom's count over the entry formals, `offset_of(p) + n`): no heap read, no application, no conditional
+_STR_NAME = r"(?:t__[0-9]+|[vp]_[A-Za-z_][A-Za-z0-9_]*__[0-9]+)"
+STR_FZ_BIND_RE = re.compile(rf"^(?: {{2}})+(?P<lhs>t__[0-9]+) := (?P<f>str_fz_(?:schar|uchar))\(block_of\((?P<r>{_STR_NAME})\), offset_of\((?P=r)\), (?P<e>[^:?.{{}}\[\]]+)\) - offset_of\((?P=r)\)$")
+_STR_END_TOKEN_RE = re.compile(rf"\s*(?:(?P<int>[0-9]+)|(?P<call>offset_of|len)\(|(?P<block>block_of)\(|(?P<gb>GB_[A-Za-z_][A-Za-z0-9_]*)\(\)|(?P<name>{_STR_NAME})|(?P<op>[-+*])|(?P<open>\()|(?P<close>\)))")
+
+
+def str_fz_end_problem(term: str) -> str | None:
+    """Why `term` is not the end of a string buffer (record 0075 item 6 (iii)), else None: a pure integer term, read token by token (an integer, a name, `offset_of(X)`, `len(block_of(X))`, `len(GB_g())`, `+`, `-`, `*`, grouping
+    parentheses), the parentheses balanced, an operand between every two operators and nothing else: no heap read, no application, no conditional."""
+    i, depth, expect_operand = 0, 0, True
+    while i < len(term):
+        m = _STR_END_TOKEN_RE.match(term, i)
+        if m is None:
+            return f"`{term[i:].strip()[:30]}` is no token of an end term"
+        i = m.end()
+        if m.group("int") or m.group("name") or m.group("gb"):
+            if not expect_operand:
+                return "two operands in a row"
+            expect_operand = False
+        elif m.group("op"):
+            if expect_operand and m.group("op") != "-":
+                return "an operator with no operand"
+            expect_operand = True
+        elif m.group("open"):
+            if not expect_operand:
+                return "a parenthesis after an operand"
+            depth += 1
+        elif m.group("call"):
+            if not expect_operand:
+                return "an application after an operand"
+            arg = _STR_ARG_RE[m.group("call")].match(term, i)  # `offset_of(` takes a name, `len(` takes `block_of(name)` or `GB_g()`: the argument is read whole with its parenthesis
+            if arg is None:
+                return f"`{m.group('call')}` of something that is no block or pointer name"
+            i = arg.end()
+            expect_operand = False
+        elif m.group("block"):
+            return "`block_of` outside `len`"
+        elif m.group("close"):
+            if depth == 0 or expect_operand:
+                return "an unbalanced parenthesis"
+            depth -= 1
+    if depth != 0 or expect_operand:
+        return "an incomplete term"
+    return None
+
+
+_STR_ARG_RE = {"offset_of": re.compile(rf"\s*{_STR_NAME}\s*\)"), "len": re.compile(rf"\s*(?:block_of\({_STR_NAME}\)|GB_[A-Za-z_][A-Za-z0-9_]*\(\))\s*\)")}
+
+
+def lint_str_fz_applications(src: Source, decls: list[Decl], blocks: PreludeBlocks, add: Callable[[int, str], None]) -> set[int]:
+    """The accepted ghost-binding lines of a file (record 0075 items 6 (iii) and 18; B3 and B2), and the problems of every other use of a `str_fz*` name and of the word `exists`.
+
+    `exists` (B2): the word stands in no line of the code view; the two prelude blocks are blanked before this runs, so the block is the one place an `exists` is admitted.  An application `str_fz_<cell>(...)` (B3):
+    the block of that name stands in the file in its fixed text, and the application is the right-hand side of one assignment to a temporary, alone on a line of a method with a body that is neither a
+    definition check nor `program_start`, as `t__<k> := str_fz_<cell>(block_of(R), offset_of(R), E) - offset_of(R)` (`R` the bound argument, `E` the end of its buffer: an integer term over names, literals, `offset_of`, `len` and `+ - *`: the callee's `requires` are checked at the call whatever the ghost is, so its value is the encoder's, and Silicon checks it).  Any other use of a `str_fz*` name (a clause, an `assert`, an `invariant`, a
+    call argument, a declaration of any kind, a name that is not applied, a field of a receiver) is refused."""
+    bound: set[int] = set()
+    for lineno, code in enumerate(src.code, start=1):
+        if EXISTS_WORD_RE.search(code):
+            add(lineno, "`exists`: only the two fixed `str_fz_<cell>` prelude blocks may use it (their precondition is the row \"some element of the buffer is 0\" of record 0075 item 6 (iii)), and the lint reads "
+                        "a block by its fixed text; an `exists` anywhere else hides a false claim from the rules that read a `forall` (record 0075 item 18)")
+        owner = next((d for d in decls if d.line <= lineno <= (d.end_line or d.line)), None)
+        for m in STR_FZ_IDENT_RE.finditer(code):
+            word = re.search(r"([\w$']+)\s*$", code[:m.start()])
+            applied = re.match(r"\s*\(", code[m.end():]) is not None
+            if m.group() not in STR_FZ_BLOCKS or not applied or code[:m.start()].endswith(".") or (word is not None and word.group(1) in SQ_DECL_KEYWORDS):
+                add(lineno, f"`{m.group()}`: a name `str_fz*` is one of the two prelude functions {', '.join(STR_FZ_BLOCKS)}, applied, and declared only by its prelude block (record 0075 items 7 and 18)")
+            elif m.group() not in blocks.strings:
+                add(lineno, f"an application of `{m.group()}` in a file with no prelude block of that name in its fixed text (record 0075 item 18)")
+            elif (b := STR_FZ_BIND_RE.match(code)) is None or len(STR_FZ_IDENT_RE.findall(code)) != 1 or b.group("f") != m.group():
+                add(lineno, f"an application of `{m.group()}` stands only as the ghost length of a call, `t__<k> := {m.group()}(block_of(R), offset_of(R), E) - offset_of(R)` alone on a line (record 0075 item 6 (iii), item 18): "
+                            "never in a clause, an `assert`, an `invariant`, a measure or an argument")
+            elif owner is None or owner.kind != "method" or not owner.has_body or owner.name.endswith("__wf") or owner.name == PROGRAM_START or owner.body_line > lineno:
+                add(lineno, f"an application of `{m.group()}` stands in the body of an ordinary method (not a definition check, not `program_start`, not a header or a function): record 0075 item 18")
+            elif (why := str_fz_end_problem(b.group("e"))) is not None:
+                add(lineno, f"the end of the buffer in `{m.group()}`'s binding line is a pure integer term over names, literals, `offset_of`, `len` and `+ - *`: {why} (record 0075 item 6 (iii))")
+            else:
+                bound.add(lineno)
+    return bound
+
+
+def application_rows_problem(rows: list["MapEntry"]) -> str | None:
+    """Record 0075 item 6 (iii), item 18 (B4): what the map entries of an accepted ghost-binding line are, or None when they are exactly the one the encoder writes: ONE `application.precondition` entry,
+    the category `out-of-bounds`, exactly `APPLICATION_MESSAGE` and no note; no other entry."""
+    if len(rows) != 1 or rows[0].error_id != APPLICATION_ID:
+        return "exactly one `application.precondition` entry, and no other (the application of `str_fz_<cell>` is where Silicon reports \"the buffer holds no zero\")"
+    e = rows[0]
+    if e.category != APPLICATION_CATEGORY:
+        return f"an entry with the category `{APPLICATION_CATEGORY}`"
+    if e.message != APPLICATION_MESSAGE or e.note is not None or e.expected_reason:
+        return f"an entry with the one text the encoder writes (`{APPLICATION_MESSAGE}`), no note and no `[reason]` bracket"
+    return None
+
+
+# ---------------------------------------------------------------------------
+# The string atom (record 0075 items 3, 5, 6 and 18; M4.6 Part B: B5 to B7)
+# ---------------------------------------------------------------------------
+
+# The rows a string parameter adds to the range atom's (`part-b-vir.md` sections 3.1 to 3.4), as the lowering writes them, over the pointer formal `P`, its ghost formal `SL` and the cell field `F` (`schar` for `char` and
+# `signed char`, `uchar` for `unsigned char`).  Compared as `norm_viper` text (whitespace and grouping parentheses out), so the emitter's parenthesization is the emitter's own.  `SIZE_MAX` is the 64-bit `size_t`'s maximum:
+# the only target the lint knows.
+STR_SIZE_MAX = "18446744073709551615"
+STR_CELLS = ("schar", "uchar")
+
+
+def str_bound_text(sl: str) -> str:
+    return norm_viper(f"(0 <= {sl}) && (({sl} + 1) <= {STR_SIZE_MAX})")
+
+
+def str_term_text(p: str, sl: str, cell: str) -> str:
+    return norm_viper(f"loc(block_of({p}), offset_of({p}) + {sl}).v_{cell} == 0")
+
+
+def str_nonzero_text(p: str, sl: str, cell: str) -> str:
+    return norm_viper(f"forall k: Int :: {{ loc(block_of({p}), k) }} ((offset_of({p}) <= k) && (k < (offset_of({p}) + {sl}))) ==> (loc(block_of({p}), k).v_{cell} != 0)")
+
+
+def str_valperm_text(p: str, sl: str, cell: str, amount: str | None) -> str:
+    tail = f", {amount}" if amount is not None else ""
+    return norm_viper(f"forall k: Int :: {{ loc(block_of({p}), k) }} ((offset_of({p}) <= k) && (k < (offset_of({p}) + ({sl} + 1)))) ==> acc(loc(block_of({p}), k).v_{cell}{tail})")
+
+
+STR_REGROUPED = "\x00regrouped:"
+
+
+def str_row_norm(raw: str) -> str:
+    """`norm_viper(raw)` of a row the string rules recognise by its normalized text, with `STR_REGROUPED` in front when the row is not the grouping the lowering prints (the audit BL fix, item 1): a `forall` row
+    must be exactly one top-level implication after its trigger, written as the emitter writes it (`one_top_implication`, no wrapping parenthesis).  The bound and terminator rows have no implication: every other
+    grouping of their tokens is ill-typed, so the normalized text names one meaning.  The normalized text has no grouping parentheses, so `forall k :: {T} (A && B) ==> C` and the regrouped `forall k :: {T} A && (B ==> C)` read alike; the marker makes the regrouped row equal to no row of the rules, so
+    it is counted nowhere, consumed nowhere and left to the quantifier rules."""
+    n = norm_viper(raw)
+    if n.startswith("forall"):
+        text = raw.strip()
+        return n if one_top_implication(text) and not text.startswith("(") else STR_REGROUPED + n
+    return n
+
+
+_STR_ID = r"[A-Za-z_$][\w$']*"
+STR_BOUND_RE = re.compile(rf"^0<=(?P<sl>{_STR_ID})&&(?P=sl)\+1<={STR_SIZE_MAX}$")
+STR_TERM_RE = re.compile(rf"^loc\(block_of\((?P<p>{_STR_ID})\),offset_of\((?P=p)\)\+(?P<sl>{_STR_ID})\)\.v_(?P<cell>schar|uchar)==0$")
+STR_NONZERO_RE = re.compile(rf"^forallk:Int::\{{loc\(block_of\((?P<p>{_STR_ID})\),k\)\}}offset_of\((?P=p)\)<=k&&k<offset_of\((?P=p)\)\+(?P<sl>{_STR_ID})==>loc\(block_of\((?P=p)\),k\)\.v_(?P<cell>schar|uchar)!=0$")
+STR_SL_WORD_RE = re.compile(r"(?<![\w$'.])sl_[\w$']*")
+STR_SL_FORMAL_RE = re.compile(r"^\s*(?P<name>sl_(?P<stem>[A-Za-z_][\w$']*))\s*:\s*(?P<type>\S.*?)\s*$")
+STR_ASSERT_RE = re.compile(r"^\s*assert\s+(?P<e>.*?)\s*$")
+# the row that lends the cells to `str_fz_<cell>` (part-b-vir.md NEW-P): the existing marked wildcard row, over exactly the range the application reads
+STR_PERM_ROW_RE = re.compile(rf"^(?: {{2}})+assert forall k: Int :: \{{ loc\(block_of\((?P<t>t__[0-9]+)\), k\) \}} \(\(offset_of\((?P=t)\) <= k\) && \(k < (?P<end>[^:?.{{}}\[\]]+?)\)\) ==> acc\(loc\(block_of\((?P=t)\), k\)\.v_(?P<cell>schar|uchar), wildcard\)$")
+# the ghost length of an own string argument (NEW-GO): `t__g := (offset_of(P) + SL) - offset_of(t__a)`
+STR_OWN_GHOST_RE = re.compile(rf"^(?: {{2}})+(?P<g>t__[0-9]+) := \(offset_of\((?P<p>p_{_STR_ID})\) \+ (?P<sl>sl_{_STR_ID})\) - offset_of\((?P<t>t__[0-9]+)\)$")
+
+
+@dataclasses.dataclass
+class StringRows:
+    """What `lint_string_atoms` accepted: the lines whose `forall` the quantifier rules do not read again (the nonzero rows), the lines whose `wildcard` is admitted (the permission rows of `str_fz` applications), and the
+    binding line each of those is the row of."""
+    skip: set[int] = dataclasses.field(default_factory=set)
+    wildcard: set[int] = dataclasses.field(default_factory=set)
+    perm_rows: dict[int, int] = dataclasses.field(default_factory=dict)
+
+
+def _str_formals(src: Source, d: Decl) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for f in method_formals(src, d):
+        m = re.match(rf"^\s*(?P<n>{_STR_ID})\s*:\s*(?P<t>.+?)\s*$", f)
+        out.append((m.group("n"), m.group("t")) if m else (f.strip(), ""))
+    return out
+
+
+def lint_string_atoms(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> StringRows:
+    """B5 to B7 (record 0075 items 5, 6 and 18): the ghost formal of a string parameter, the rows of its atom, the rows at a return and a call, and the permission row of a `str_fz_<cell>` application.
+
+    B6, the ghost formal: `sl_<stem>: Int` for the pointer formal `p_<stem>: Ref`, once, after every ordinary formal and before the amounts (`part-b-vir.md` 3.1: `p..., sl..., amt...`), in a method and in its `__wf`
+    method (which holds the base's ghost formals) and nowhere else: no result, local, field, function or predicate formal, domain function or label is named `sl_*`.
+    B5, the atom: a method with `sl_<stem>` holds, in its `requires`, exactly once each, the bound row `(0 <= SL) && ((SL + 1) <= SIZE_MAX)`, the range atom's value-permission row over `P` at the count `(SL + 1)` (its amount
+    the method's own `Perm` formal for a read atom, none for an owned one), the terminator row `loc(block_of(P), offset_of(P) + SL).v_F == 0` and the nonzero row `forall k ... ==> loc(block_of(P), k).v_F != 0`; the `ensures`
+    of an owned atom holds the terminator and nonzero rows once each, the `ensures` of a read atom neither (item 5: weaker is the design); the bound row is no `ensures`; a `__wf` method holds the bound row and none of
+    the others.  A row of these shapes in any other place of a method's clauses (a method with no such formal, another pointer, ghost or cell, a second copy) is refused: the rows are assumed in a bodyless method's `ensures`.
+    The asserts: the terminator and nonzero rows at a return are those of an owned atom of the method over its own formals; at a call (`t__a`, `t__g` temporaries) they are followed by the call of a method that takes
+    `t__a` at a pointer formal and `t__g` at its ghost formal.  B7: the call's other rows (the offset row of an own string argument, the range row of `t__g`) are plain `assert`s, never assumed: no rule.
+    B3's permission row: the one `assert forall` over `acc(..., wildcard)` that stands right above its application's binding line, over the same temporary, end and cell: the only `wildcard` of a method body."""
+    out = StringRows()
+    by_name = {d.name: d for d in decls}
+    methods = [d for d in decls if d.kind == "method"]
+    # --- B6: every `sl_` name is a formal of its method, and nothing else
+    formals_of: dict[str, list[tuple[str, str]]] = {d.name: _str_formals(src, d) for d in methods}
+    sl_of: dict[str, list[tuple[str, str]]] = {}  # method -> [(sl name, P name)]
+    for d in methods:
+        fl = formals_of[d.name]
+        sls = [(i, n, t) for i, (n, t) in enumerate(fl) if n.startswith("sl_")]
+        if not sls:
+            continue
+        results = {n for n, _t in method_results(src, d)}
+        base = by_name.get(d.name[:-len("__wf")]) if d.name.endswith("__wf") else None
+        names = []
+        for i, n, t in sls:
+            stem = n[len("sl_"):]
+            p = f"p_{stem}"
+            if t != "Int":
+                add(d.line, f"`method {d.name}`: the ghost length `{n}` of a string parameter is an `Int` formal (record 0075 item 5)")
+            elif not any(fn == p and ft == "Ref" for fn, ft in fl[:i]):
+                add(d.line, f"`method {d.name}`: the ghost formal `{n}` follows no pointer formal `{p}: Ref`: a string parameter `p_<stem>` has the ghost length `sl_<stem>` (record 0075 item 5)")
+            elif names.count(n):
+                add(d.line, f"`method {d.name}`: the ghost formal `{n}` twice")
+            elif base is not None and (base.kind != "method" or n not in {fn for fn, _ft in formals_of.get(base.name, [])}):
+                add(d.line, f"`method {d.name}`: the definition check of a function holds the ghost formals of the function, and `{n}` is none of them (record 0075 item 18)")
+            names.append(n)
+        if d.name.startswith(PROGRAM_START) or d.name.startswith("alloc_") or d.name.startswith("zero_arr_"):
+            add(d.line, f"`method {d.name}`: a ghost length of a string parameter stands only on the methods of C/C++ functions (record 0075 item 18)")
+        first, last = sls[0][0], sls[-1][0]
+        bad = [n for i, (n, t) in enumerate(fl) if (i < first and not n.startswith("p_")) or (first <= i <= last and not n.startswith("sl_"))
+               or (i > last and not (PERM_FORMAL_RE.match(f"{n}: {t}") and re.fullmatch(r"amt_[0-9]+", n)) and not d.name.endswith("__wf"))]
+        if bad:
+            add(d.line, f"`method {d.name}`: the formals of a method with string parameters run `p_<name>...` (pointers and integers), then the ghost lengths `sl_<name>...`, then the amounts `amt_<k>: Perm`; `{bad[0]}` stands out of that order "
+                        "(part-b-vir.md 3.1, record 0075 item 18)")
+        if any(n.startswith("sl_") for n in results):
+            add(d.line, f"`method {d.name}`: a result named `sl_*`: the ghost lengths are formals (record 0075 item 18)")
+        sl_of[d.name] = [(n, f"p_{n[len('sl_'):]}") for _i, n, _t in sls]
+    owner_of: dict[int, Decl] = {}
+    for d in decls:
+        for n in range(d.line, (d.end_line or d.line) + 1):
+            owner_of[n] = d
+    for lineno, code in enumerate(src.code, start=1):
+        for m in STR_SL_WORD_RE.finditer(code):
+            d = owner_of.get(lineno)
+            declared = d is not None and d.kind == "method" and any(n == m.group() for n, _p in sl_of.get(d.name, []))
+            before = re.search(r"([\w$']+)\s*$", code[:m.start()])
+            if not declared or (before is not None and before.group(1) in ("var", "label", "goto", "returns")) or code[:m.start()].endswith("."):
+                if not (d is not None and d.kind == "method" and lineno == d.line and any(n == m.group() for n, _p in formals_of.get(d.name, []))):
+                    add(lineno, f"`{m.group()}`: a name `sl_*` is the ghost length formal of a string parameter of the method it stands in, read there and nowhere else (record 0075 items 5 and 18)")
+    # --- B5: the rows of the header, per method
+    consumed: set[int] = set()
+    for d in methods:
+        clauses = [(kw, ln, str_row_norm(t.strip())) for kw, ln, t in clause_texts(src, d) if kw in ("requires", "ensures")]
+        wf = d.name.endswith("__wf")
+        owned_of: dict[str, bool] = {}
+        owned_back: dict[str, tuple[str, str]] = {}
+        for sl, p in sl_of.get(d.name, []):
+            req = [(ln, t) for kw, ln, t in clauses if kw == "requires"]
+            ens = [(ln, t) for kw, ln, t in clauses if kw == "ensures"]
+            bound = str_bound_text(sl)
+            for kw, group in (("requires", req), ("ensures", ens)):
+                hits = [ln for ln, t in group if t == bound]
+                want = 1 if kw == "requires" else 0
+                if len(hits) != want:
+                    add(hits[0] if hits else d.line, f"`method {d.name}`: `{sl}` has {'exactly one' if want else 'no'} `{kw} (0 <= {sl}) && (({sl} + 1) <= {STR_SIZE_MAX})` row, found {len(hits)} (record 0075 items 3 and 5: the prologue of a string parameter)")
+                consumed.update(hits)
+            if wf:
+                continue
+            cells = [m.group("cell") for ln, t in req if (m := STR_TERM_RE.match(t)) and m.group("p") == p and m.group("sl") == sl]
+            if len(cells) != 1:
+                add(d.line, f"`method {d.name}`: the string `{p}` of ghost length `{sl}` has exactly one terminator row `requires loc(block_of({p}), offset_of({p}) + {sl}).v_<cell> == 0`, found {len(cells)} (record 0075 item 3)")
+                continue
+            cell = cells[0]
+            amounts = [m for m in (re.match(re.escape(str_valperm_text(p, sl, cell, "@@")).replace("@@", r"(?P<a>amt_[0-9]+)") + "$", t) for _ln, t in req) if m]
+            plain = [ln for ln, t in req if t == str_valperm_text(p, sl, cell, None)]
+            if len(amounts) + len(plain) != 1:
+                add(d.line, f"`method {d.name}`: the string `{p}` holds exactly one value-permission row over `[offset_of({p}), offset_of({p}) + ({sl} + 1))` of `v_{cell}`, found {len(amounts) + len(plain)}: the atom is the range at the count `({sl} + 1)` "
+                            "(record 0075 item 5)")
+                continue
+            owned = bool(plain)
+            if amounts and amounts[0].group("a") not in {n for n, t in formals_of[d.name] if t == "Perm"}:
+                add(d.line, f"`method {d.name}`: the permission amount of the string `{p}` is a `Perm` formal of the method")
+            owned_of[p] = owned
+            # the `ensures` atom, when there is one, is the same kind at the same count (the partner rule); only an owned one restates the terminator and the nonzero rows (record 0075 items 3 and 5)
+            ens_owned = [ln for ln, t in ens if t == str_valperm_text(p, sl, cell, None)]
+            ens_read = [ln for ln, t in ens if re.match(re.escape(str_valperm_text(p, sl, cell, "@@")).replace("@@", r"amt_[0-9]+") + "$", t)]
+            if (owned and ens_read) or (not owned and ens_owned) or len(ens_owned) + len(ens_read) > 1:
+                add((ens_owned + ens_read)[0], f"`method {d.name}`: the `ensures` atom of the string `{p}` is the same kind as its `requires` atom (an owned atom is given back owned, a read atom read), once (record 0075 item 3)")
+            gives_back_owned = owned and len(ens_owned) == 1
+            for label, text in (("terminator", str_term_text(p, sl, cell)), ("nonzero", str_nonzero_text(p, sl, cell))):
+                for kw, group in (("requires", req), ("ensures", ens)):
+                    hits = [ln for ln, t in group if t == text]
+                    want = 1 if (kw == "requires" or gives_back_owned) else 0
+                    if len(hits) != want:
+                        add(hits[0] if hits else d.line, f"`method {d.name}`: the {'owned' if owned else 'read'} string `{p}` has {'exactly one' if want else 'no'} {label} row in its `{kw}`, found {len(hits)}"
+                                                        + ("" if want or kw == "requires" else " (record 0075 item 5: a read atom's `ensures` does not restate the value rows; an owned atom restates both, or neither when it gives nothing back)"))
+                    consumed.update(hits)
+                    if label == "nonzero":
+                        out.skip.update(hits)
+            if gives_back_owned:
+                owned_back[p] = (sl, cell)
+        for kw, ln, t in clauses:
+            if ln in consumed:
+                continue
+            regrouped = t.startswith(STR_REGROUPED)
+            m = STR_BOUND_RE.match(t[len(STR_REGROUPED):] if regrouped else t) or STR_TERM_RE.match(t[len(STR_REGROUPED):] if regrouped else t) or STR_NONZERO_RE.match(t[len(STR_REGROUPED):] if regrouped else t)
+            # a row is a string row when it names a ghost length `sl_*` (audit BL item 4: a user's `requires s[i] == 0` over an integer formal is an ordinary clause, read by the other rules)
+            if m is not None and m.group("sl").startswith("sl_"):
+                add(ln, f"`{kw}`: a row of a string atom (the bound, terminator or nonzero row) of no string parameter of `method {d.name}` with this pointer, ghost length and cell, or stated twice"
+                        + (", or regrouped: a `forall` row is one top-level implication, as the lowering prints it" if regrouped else "") + " (record 0075 items 3 and 18)")
+        if not d.has_body:
+            continue
+        # --- the asserts of the body
+        end_ln = d.end_line or d.line
+        ghosts = {m.group("g") for ln in range(d.body_line, end_ln + 1) if (m := STR_OWN_GHOST_RE.match(src.code[ln - 1]))} \
+            | {m.group("lhs") for ln in range(d.body_line, end_ln + 1) if (m := STR_FZ_BIND_RE.match(src.code[ln - 1]))}  # the temporaries a binding line writes as a ghost length
+        for ln in range(d.body_line, end_ln + 1):
+            am = STR_ASSERT_RE.match(src.code[ln - 1])
+            if am is None:
+                continue
+            t = str_row_norm(am.group("e"))
+            regrouped = t.startswith(STR_REGROUPED)
+            m = STR_TERM_RE.match(t[len(STR_REGROUPED):] if regrouped else t) or STR_NONZERO_RE.match(t[len(STR_REGROUPED):] if regrouped else t)
+            if m is None:
+                continue
+            p, sl, cell = m.group("p"), m.group("sl"), m.group("cell")
+            if not (sl.startswith("sl_") or sl in ghosts):
+                continue  # audit BL item 4: a plain `assert` of a cell compared with 0 that names no ghost length (`sl_*`) and no ghost temporary a binding line writes is a user's `check`, held to no string rule
+            if regrouped:
+                add(ln, "an `assert` of a string atom's nonzero row is one top-level implication, as the lowering prints it: this grouping is another row (record 0075 item 18)")
+                continue
+            if STR_NONZERO_RE.match(t):
+                out.skip.add(ln)
+            if owned_back.get(p) == (sl, cell):
+                continue  # a return row (NEW-RT, NEW-RN) of an owned atom of this method, over its own formals
+            if re.fullmatch(r"t__[0-9]+", p) and re.fullmatch(r"t__[0-9]+", sl):
+                if not _string_call_follows(src, decls, d, ln, p, sl, cell):
+                    add(ln, f"a terminator or nonzero row over `{p}` and `{sl}` that no call of a string function follows with `{p}` as the pointer and `{sl}` as its ghost length (record 0075 item 6, part-b-vir.md 3.3)")
+                continue
+            if STR_TERM_RE.match(t) and re.fullmatch(r"v_[A-Za-z_][\w$']*", p) and sl in {n for n, _p in sl_of.get(d.name, [])} \
+                    and any(re.fullmatch(rf"\s+var {re.escape(p)}: Ref", src.code[i - 1]) for i in range(d.body_line, ln)):
+                continue  # a user's `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` (a C++ `==` prints bare): a plain checked assert over a program local of this method and a ghost length of its own, no atom row
+            add(ln, "an `assert` of a string atom's terminator or nonzero row that is neither the return row of an owned string parameter of this method nor the row of a call's temporaries (record 0075 items 3 and 6)")
+        # --- a sl_ formal is immutable: no statement writes one (audit BL note 6)
+        for ln in range(d.body_line, end_ln + 1):
+            code = src.code[ln - 1]
+            if ":=" in code and STR_SL_WORD_RE.search(code.split(":=", 1)[0]):
+                add(ln, "an assignment to a ghost length `sl_*`: a ghost formal of a string parameter is never written (record 0075 items 5 and 18)")
+        # --- B6's call: every string argument carries the rows the lowering writes (NEW-Q, NEW-P, the binding, NEW-B, NEW-T, NEW-N), contiguous above the call
+        method_names = {x.name for x in methods}
+        for ln in range(d.body_line, end_ln + 1):
+            c = CallStatement().match(src.code[ln - 1])
+            if c is None or c.group("name") not in sl_of:
+                continue
+            callee = c.group("name")
+            text = src.code[ln - 1]
+            args = [a.strip() for a in parenthesized_list(text, text.index("(", c.end("name")))]
+            cf = formals_of[callee]
+            if len(args) != len(cf):
+                add(ln, f"the call of `{callee}` has {len(args)} arguments for {len(cf)} formals")
+                continue
+            for sl, p in sl_of[callee]:
+                gi = next((i for i, (n, _t) in enumerate(cf) if n == sl), -1)
+                pi = next((i for i, (n, _t) in enumerate(cf) if n == p), -1)
+                if gi < 0 or pi < 0:
+                    continue  # the callee's head is refused for it above
+                cells = [mm.group("cell") for kw, _l, ct in clause_texts(src, by_name[callee]) if kw == "requires" and (mm := STR_TERM_RE.match(str_row_norm(ct.strip()))) is not None and mm.group("p") == p and mm.group("sl") == sl]
+                why = _string_call_problem(src, d, ln, args[gi], args[pi], cells[0] if len(cells) == 1 else None, sl_of.get(d.name, []), method_names)
+                if why is not None:
+                    add(ln, f"the string argument `{args[pi]}` of the call of `{callee}` (ghost length `{args[gi]}` for `{sl}`): {why} (record 0075 items 6 and 18, part-b-vir.md 3.3)")
+
+    # --- the permission rows of the `str_fz_<cell>` applications
+    for ln, code in enumerate(src.code, start=1):
+        m = STR_PERM_ROW_RE.match(code)
+        if m is None:
+            continue
+        d = owner_of.get(ln)
+        nxt = src.code[ln] if ln < len(src.code) else ""
+        b = STR_FZ_BIND_RE.match(nxt)
+        if d is None or d.kind != "method" or not d.has_body or b is None or b.group("r") != m.group("t") or b.group("f") != f"str_fz_{m.group('cell')}" or m.group("end") not in (b.group("e"), f"({b.group('e')})") \
+                or str_fz_end_problem(m.group("end")) is not None:
+            add(ln, "a `wildcard` row of a body stands only right above the binding line of a `str_fz_<cell>` application, over the same temporary, end and cell (record 0075 item 6 (iii): the cells the first-zero search reads)")
+            continue
+        out.skip.add(ln)
+        out.wildcard.add(ln)
+        out.perm_rows[ln] = ln + 1
+    return out
+
+
+def _string_call_follows(src: Source, decls: list[Decl], d: Decl, line: int, t: str, g: str, cell: str) -> bool:
+    """Whether the next call of a method with a ghost formal after `line` (in the body of `d`) passes `t` at the pointer and `g` at the ghost length of the same parameter, whose atom reads cells of the field `cell`."""
+    methods = {x.name: x for x in decls if x.kind == "method"}
+    for ln in range(line + 1, (d.end_line or d.line) + 1):
+        c = CallStatement().match(src.code[ln - 1])
+        if c is None or c.group("name") not in methods:
+            continue
+        callee = methods[c.group("name")]
+        cf = _str_formals(src, callee)
+        if not any(n.startswith("sl_") for n, _t in cf):
+            continue
+        text = src.code[ln - 1]
+        args = [a.strip() for a in parenthesized_list(text, text.index("(", c.end("name")))]
+        if len(args) != len(cf):
+            return False
+        for i, (n, _t) in enumerate(cf):
+            if n.startswith("sl_") and args[i] == g:
+                j = next((k for k, (fn, _ft) in enumerate(cf) if fn == "p_" + n[len("sl_"):]), -1)
+                terms = [m.group("cell") for kw, _l, text in clause_texts(src, callee) if kw == "requires" and (m := STR_TERM_RE.match(norm_viper(text))) is not None
+                         and m.group("p") == cf[j][0] and m.group("sl") == n] if j >= 0 else []
+                return j >= 0 and args[j] == t and terms == [cell]
+        return False
+    return False
+
+
+def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: str | None, own: list[tuple[str, str]], method_names: set[str]) -> str | None:
+    """Why the string argument (pointer temporary `a`, ghost-length temporary `g`) of the call at `line` of `d` does not carry the rows the lowering writes, or None (audit BL items 2 and 3; part-b-vir.md 3.3).
+
+    Searching up from the call, the lines are the call's row list: `assert` lines and assignments to other temporaries, nothing else (no branch, label, `goto`, call, heap write, `var`; no write of `g` or `a`; a comment or blank line says nothing), until the
+    line that binds `g`, the method's own body being the whole search.  That line is `g := str_fz_<cell>(block_of(a), offset_of(a), E) - offset_of(a)` (case iii; the permission row NEW-P stands right above it, read by the
+    `wildcard` rule) or `g := (offset_of(P) + SL) - offset_of(a)` (case ii) with `SL` the ghost formal of the string parameter `P` of the caller (the same stem) and NEW-Q, `!((offset_of(a) < offset_of(P)) || ((offset_of(P) + SL) < offset_of(a)))`,
+    right above it.  Between the binding and the call stand NEW-B `!((g < 0) || (SIZE_MAX < (g + 1)))`, NEW-T (the terminator row of `g` over `a` and the callee's cell) and NEW-N (the nonzero row, one top-level implication)."""
+    if re.fullmatch(r"t__[0-9]+", g) is None or re.fullmatch(r"t__[0-9]+", a) is None:
+        return "the pointer and the ghost length are temporaries `t__<k>` the lowering bound"
+    rows: set[str] = set()
+    exact: set[str] = set()  # the asserts as written, whitespace out and every parenthesis kept: a negation's grouping (`!(X || Y)` against `(!X) || Y`) is part of the text
+    bind = 0
+    for ln in range(line - 1, d.body_line, -1):
+        code = src.code[ln - 1]
+        lhs = re.match(r"^\s*(t__[0-9]+) := ", code)
+        if lhs is not None and lhs.group(1) == g:
+            bind = ln
+            break
+        if not code.strip():
+            continue  # a comment or a blank line: the code view of it is empty, and it says nothing
+        if STR_ASSERT_RE.match(code):
+            rows.add(str_row_norm(STR_ASSERT_RE.match(code).group("e")))
+            exact.add(re.sub(r"\s+", "", STR_ASSERT_RE.match(code).group("e")))
+            continue
+        c = CallStatement().match(code)
+        if lhs is not None and lhs.group(1) != a and not (c is not None and c.group("name") in method_names):
+            continue
+        return f"line {ln} stands between the binding of the ghost length and the call and is no row of the call (an `assert`, or an assignment to another temporary, is)"
+    if bind == 0:
+        return "no line of this method's body above the call binds the ghost length as the lowering does"
+    code = src.code[bind - 1]
+    if (b := STR_FZ_BIND_RE.match(code)) is not None:
+        if b.group("r") != a:
+            return "the ghost length is bound over another pointer"
+        if STR_PERM_ROW_RE.match(src.code[bind - 2]) is None or (pm := STR_PERM_ROW_RE.match(src.code[bind - 2])).group("t") != a:
+            return "the binding is not right below its permission row NEW-P (the `wildcard` row over the cells the first-zero search reads)"
+        if b.group("f") != f"str_fz_{pm.group('cell')}" or (cell is not None and b.group("f") != f"str_fz_{cell}"):
+            return "the application searches another cell field than the callee's string"
+    elif (o := STR_OWN_GHOST_RE.match(code)) is not None:
+        if o.group("t") != a or (o.group("sl"), o.group("p")) not in own:
+            return "the ghost length is bound over another pointer, or from a ghost length that is not the ghost formal of the string parameter `p` of the caller (the same stem)"
+        pp, ss = o.group("p"), o.group("sl")
+        qm = STR_ASSERT_RE.match(src.code[bind - 2])
+        if qm is None or re.sub(r"\s+", "", qm.group("e")) != re.sub(r"\s+", "", f"!((offset_of({a}) < offset_of({pp})) || ((offset_of({pp}) + {ss}) < offset_of({a})))"):
+            return "the row NEW-Q (the pointer lies within the caller's own string) is not right above the binding"
+    else:
+        return "the ghost length is bound by neither the application of `str_fz_<cell>` nor the caller's own string's end"
+    if cell is None:
+        return "the callee's terminator row names no cell"
+    need = {"NEW-B": re.sub(r"\s+", "", f"!(({g} < 0) || ({STR_SIZE_MAX} < ({g} + 1)))"), "NEW-T": str_term_text(a, g, cell), "NEW-N": str_nonzero_text(a, g, cell)}
+    missing = [name for name, text in need.items() if text not in (exact if name == "NEW-B" else rows)]
+    if missing:
+        return f"the row{'s' if len(missing) > 1 else ''} {', '.join(missing)} {'are' if len(missing) > 1 else 'is'} missing between the binding and the call (bound row, terminator row, nonzero row of the ghost length)"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -17945,7 +18478,7 @@ def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
     `lint_struct_witness`: the comment is well formed; `lint_witness_needs`: every row group that reads a structure type's table has its entry)."""
     problems = _lint_vpr_variants(text, map_text, name, map_name)
-    src, decls, _seq_problems, _has_block = masked_source(text)
+    src, decls, _seq_problems, _blocks = masked_source(text)
     extra: list[str] = []
 
     def add_witness(lineno: int, why: str) -> None:
@@ -17973,7 +18506,7 @@ def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
     receivers of one method (p: T*, q: T9*) are two groups, each cleared by its own table; one receiver whose requires state T's count and whose ensures state T9's is one group that no
     table clears.  A group whose root the type witness names (record 0064 item 17) is explained only by the run that holds the type its entry names (`authoritative`).  A unit with no collision is one run and the problems are that run's, as before."""
     global _ONLY_ALLOC
-    src, decls, _seq_problems, _has_block = masked_source(text)
+    src, decls, _seq_problems, _blocks = masked_source(text)
     variants = _allocation_variants(src, decls)
     if len(variants) < 2:
         return _lint_vpr_once(text, map_text, name, map_name)
@@ -18057,7 +18590,8 @@ def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>",
 def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                    map_name: str | None = None) -> list[str]:
     """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
-    src, decls, seq_problems, has_block = masked_source(text)
+    src, decls, seq_problems, blocks = masked_source(text)
+    has_block = blocks.seq
     problems: list[str] = []
     seq_lines = seq_declaration_lines(src, decls)
     _TYPE_TABLE_CACHE.clear()
@@ -18071,6 +18605,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     for lineno, why in seq_problems:
         add(lineno, why)
+    bound_lines = lint_str_fz_applications(src, decls, blocks, add)
+    string_rows = lint_string_atoms(src, decls, add)
     for lineno in sorted(seq_lines):
         if not has_block:
             add(lineno, "a sequence type `Seq[Int]` in a file with no prelude block of the `sq_` functions (record 0074 items 11 and 19)")
@@ -18217,7 +18753,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_body_index_rows(src, decls, add)
     has_globals, global_facts = lint_globals(src, decls, add)
     quantified = classify_quantified_lines(src, decls)
-    lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
+    lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | string_rows.wildcard | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
     lint_ghost_domain_use(src, decls, ghost_domain_decls, add)
     lint_perm_locals(src, decls, add)
     lint_owner_loop_ghosts(src, decls, add)
@@ -18240,6 +18776,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_loop_row_presence(src, decls, entries_for_predicates, add)
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
+    view_lines |= string_rows.skip  # the nonzero rows and the permission rows of a string atom (`lint_string_atoms` read them)
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
@@ -18266,6 +18803,21 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                                 f"{name} line {lineno} has the Viper error id `{e.error_id}`, "
                                 f"which a `{kind}` line cannot produce (expected "
                                 + " or ".join(f"`{i}`" for i in sorted(allowed)) + ")")
+    for lineno in sorted(bound_lines):
+        # record 0075 items 6 (iii) and 18 (B4): the ghost-binding line of a call carries one `application.precondition` entry, and no other line does
+        if (why := application_rows_problem(by_line.get(lineno, []))) is not None:
+            add(lineno, f"the position map entries of this ghost-binding line are not what the encoder writes: {why}")
+    for lineno in sorted(string_rows.perm_rows):
+        # the permission row of a `str_fz_<cell>` application is the marked wildcard row: `assert.failed[insufficient.permission]`, the category `permission` (part-b-vir.md NEW-P), one entry
+        rows = by_line.get(lineno, [])
+        if len(rows) != 1 or rows[0].error_id != "assert.failed" or rows[0].expected_reason != "insufficient.permission" or rows[0].category != "permission":
+            add(lineno, "the permission row of a `str_fz_<cell>` application is a marked row: exactly one entry, `assert.failed[insufficient.permission]` with the category `permission` (decision 0059 item 7; record 0075 item 6 (iii))")
+    for lineno, group in sorted(by_line.items()):
+        if lineno not in bound_lines:
+            for e in group:
+                if e.error_id == APPLICATION_ID:
+                    problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for {name} line {lineno} has the Viper error id `{APPLICATION_ID}`, which only the ghost-binding line "
+                                    "`t__<k> := str_fz_<cell>(...) - A` of a string argument has (record 0075 items 6 (iii) and 18)")
     for lineno, group in sorted(by_line.items()):
         # record 0074 item 20: the lines that are no check line (a statement, a head, a bodiless method's empty `decreases`) are read by no kind above, so the one id this rule adds is refused there by name
         if lineno not in check_lines:

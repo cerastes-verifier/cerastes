@@ -583,6 +583,18 @@ std::set<int> assigned_params(const Function& f)
     return out;
 }
 
+std::set<int> assigned_vars(const Function& f)
+{
+    std::set<int> assigned;
+    if (f.body == nullptr)
+    {
+        return assigned;
+    }
+    std::set<int> declared;
+    scan_assigned(*f.body, assigned, declared);
+    return assigned;
+}
+
 int Function::add_param(std::string name, Type type, SrcLoc loc)
 {
     const int k {static_cast<int>(params.size())};
@@ -974,6 +986,14 @@ const Expr* Builder::call(const Function* callee, std::vector<const Expr*> args,
     return e;
 }
 
+const Expr* Builder::call(const Function* callee, std::vector<const Expr*> args, SrcLoc loc,
+                          std::vector<StrArg> str_args)
+{
+    Expr* e {const_cast<Expr*>(call(callee, std::move(args), std::move(loc)))};
+    e->str_args = std::move(str_args);
+    return e;
+}
+
 const Expr* Builder::apply(const Function* callee, std::vector<const Expr*> args, std::string text, SrcLoc loc)
 {
     Expr* e {fresh(p_, Expr::Kind::Apply, callee->ret, std::move(loc))};
@@ -1071,6 +1091,41 @@ const Expr* Builder::range_atom(AtomKind kind, const Expr* ptr, const Expr* coun
         e->c_text = std::string(kind == AtomKind::OwnsRange ? "owns_range(" : "reads_range(") + ptr->c_text + ", " +
                     count->c_text + ")";
     }
+    return e;
+}
+
+const Expr* Builder::str_len(const Expr* formal, Type size_t_type, SrcLoc loc)
+{
+    if (formal == nullptr || formal->kind != Expr::Kind::Formal || !size_t_type.is_int())
+    {
+        throw std::logic_error(
+            "Builder::str_len: the operand is a Formal and the type an integer type (record 0075 item 4)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::StrLen, size_t_type, std::move(loc))};
+    e->a = formal;
+    if (!formal->c_text.empty())
+    {
+        e->c_text = "cerastes_strlen(" + formal->c_text + ")";
+    }
+    return e;
+}
+
+const Expr* Builder::string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc)
+{
+    if (!is_range_atom(kind))
+    {
+        throw std::logic_error("Builder::string_atom: the kind is OwnsRange or ReadsRange (record 0075 item 3)");
+    }
+    const Expr* len {str_len(formal, size_t_type, loc)};
+    const Expr* one {int_const(size_t_type, "1", loc)};
+    const Expr* count {binary(BinaryOp::Add, len, one, loc)};
+    const Expr* node {range_atom(kind, formal, count, amount, loc)};
+    Expr* e {const_cast<Expr*>(node)};
+    e->string_atom = true;
+    e->c_text = formal != nullptr && !formal->c_text.empty()
+                    ? std::string(kind == AtomKind::OwnsRange ? "cerastes_owns_string(" : "cerastes_string(") +
+                          formal->c_text + ")"
+                    : std::string();
     return e;
 }
 
@@ -2217,6 +2272,10 @@ bool same_pure_expr(const Expr& a, const Expr& b)
             return a.var != nullptr && a.var == b.var;
         case Expr::Kind::Formal:
             return a.index == b.index;
+        // record 0075 item 4: the ghost length of one parameter is the same term wherever it stands
+        case Expr::Kind::StrLen:
+            return a.a != nullptr && b.a != nullptr && a.a->kind == Expr::Kind::Formal &&
+                   b.a->kind == Expr::Kind::Formal && a.a->index == b.a->index;
         case Expr::Kind::Unary:
             return a.uop == b.uop && same_pure_operand(a.a, b.a);
         case Expr::Kind::Binary:
@@ -2410,8 +2469,9 @@ bool atom_partners(const Expr& a, const Expr& b)
         // record 0065 item 21: a counted site and an uncounted one never partner; two counted ones partner on equal counts
         return (a.b == nullptr) == (b.b == nullptr) && (a.b == nullptr || same_pure_expr(*a.b, *b.b));
     }
-    return !is_range_atom(a.atom) ||
-           (a.b != nullptr && b.b != nullptr && same_pure_expr(*a.b, *b.b) && same_range_offset(a, b));
+    // record 0075 item 3: a string atom never partners a plain range atom of its kind, nor the reverse
+    return !is_range_atom(a.atom) || (a.string_atom == b.string_atom && a.b != nullptr && b.b != nullptr &&
+                                      same_pure_expr(*a.b, *b.b) && same_range_offset(a, b));
 }
 
 bool range_offset_is_zero(const Expr& atom)
@@ -2517,6 +2577,31 @@ std::vector<AtomSite> contract_atoms(const Function& f)
 std::vector<AtomSite> contract_block_atoms(const Function& f)
 {
     return collect_contract_atoms(f, true);
+}
+
+const Expr* string_atom_of(const Function& f, int param)
+{
+    for (const AtomSite& s : contract_atoms(f))
+    {
+        if (!s.in_ensures && is_string_atom(*s.atom) && atom_place(*s.atom).root == param)
+        {
+            return s.atom;
+        }
+    }
+    return nullptr;
+}
+
+std::vector<int> string_params(const Function& f)
+{
+    std::vector<int> out;
+    for (size_t k {0U}; k < f.params.size(); ++k)
+    {
+        if (string_atom_of(f, static_cast<int>(k)) != nullptr)
+        {
+            out.push_back(static_cast<int>(k));
+        }
+    }
+    return out;
 }
 
 namespace {

@@ -1,0 +1,265 @@
+41	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	postcondition.violated	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+43	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+43	postcondition.violated	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+44	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+44	postcondition.violated	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+45	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+45	postcondition.violated	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+46	not.wellformed	internal	tests/memory/str_upcase_caller.c	50	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+46	postcondition.violated	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+51	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase`
+52	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase`
+53	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase`
+54	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+55	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+56	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+57	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+58	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+59	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+60	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+61	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+62	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+63	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+64	not.wellformed	internal	tests/memory/str_upcase_caller.c	20	5	internal check: well-formedness of the contract of `upcase`
+65	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+65	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+66	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+66	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+67	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+67	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+68	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+68	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+69	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+69	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+70	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+70	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+71	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+71	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+72	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+72	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+73	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+73	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+74	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+74	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+75	not.wellformed	internal	tests/memory/str_upcase_caller.c	21	5	internal check: well-formedness of the contract of `upcase`
+75	postcondition.violated	internal	tests/memory/str_upcase_caller.c	21	5	internal check: Silicon's own check of the postcondition of `upcase`
+85	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	26	3	this loop begins without the permission to every element of the range
+86	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	26	3	this loop begins without the permission to every element of the range
+87	assert.failed	permission	tests/memory/str_upcase_caller.c	24	64	in `nonzero_below`: this loop invariant reads `s[k]`, which this loop does not hold	tests/memory/str_upcase_caller.c:11:this is the operation in `nonzero_below`
+88	assert.failed	permission	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads `s[k]`, which this loop does not hold	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+89	assert.failed	permission	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads the entry value of `s[k]`, which no range of the function's `requires` owns	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+92	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: automatic range invariant of `i`
+92	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: automatic range invariant of `i`
+93	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	invariant-entry	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not hold on entry
+98	invariant.not.preserved	invariant-preserved	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not be preserved by an iteration
+99	invariant.not.established	uninitialized	tests/memory/str_upcase_caller.c	24	64	in `nonzero_below`: this loop invariant reads `s[k]` before it is given a value	tests/memory/str_upcase_caller.c:11:this is the operation in `nonzero_below`
+99	invariant.not.preserved	uninitialized	tests/memory/str_upcase_caller.c	24	64	in `nonzero_below`: this loop invariant reads `s[k]` before it is given a value	tests/memory/str_upcase_caller.c:11:this is the operation in `nonzero_below`
+100	invariant.not.established	invariant-entry	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not hold on entry
+100	invariant.not.preserved	invariant-preserved	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not be preserved by an iteration
+101	invariant.not.established	uninitialized	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads `s[k]` before it is given a value	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+101	invariant.not.preserved	uninitialized	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads `s[k]` before it is given a value	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+102	invariant.not.established	uninitialized	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads the entry value of `s[k]`, which the function's `requires` does not initialize	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+102	invariant.not.preserved	uninitialized	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads the entry value of `s[k]`, which the function's `requires` does not initialize	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+103	invariant.not.established	invariant-entry	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not hold on entry
+103	invariant.not.preserved	invariant-preserved	tests/memory/str_upcase_caller.c	24	3	this loop invariant may not be preserved by an iteration
+104	invariant.not.established	overflow	tests/memory/str_upcase_caller.c	25	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+104	invariant.not.preserved	overflow	tests/memory/str_upcase_caller.c	25	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+105	termination.failed	termination	tests/memory/str_upcase_caller.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+107	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	26	11	dereferences `s`, which may be null
+108	assert.failed	lifetime	tests/memory/str_upcase_caller.c	26	11	uses `s` after the object it points to may have ended
+109	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	26	11	reads `s[i]` outside the object `s` points into
+110	assert.failed	permission	tests/memory/str_upcase_caller.c	26	11	reads `s[i]` without owning it: the object it points to may have ended
+111	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	26	11	`s[i]` may be read here before it is given a value
+115	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	27	17	dereferences `s`, which may be null
+116	assert.failed	lifetime	tests/memory/str_upcase_caller.c	27	17	uses `s` after the object it points to may have ended
+117	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	27	17	reads `s[i]` outside the object `s` points into
+118	assert.failed	permission	tests/memory/str_upcase_caller.c	27	17	reads `s[i]` without owning it: the object it points to may have ended
+119	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	27	17	`s[i]` may be read here before it is given a value
+120	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	27	25	dereferences `s`, which may be null
+121	assert.failed	lifetime	tests/memory/str_upcase_caller.c	27	25	uses `s` after the object it points to may have ended
+122	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	27	25	reads `s[i]` outside the object `s` points into
+123	assert.failed	permission	tests/memory/str_upcase_caller.c	27	25	reads `s[i]` without owning it: the object it points to may have ended
+124	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	27	25	`s[i]` may be read here before it is given a value
+126	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	28	12	dereferences `s`, which may be null
+127	assert.failed	lifetime	tests/memory/str_upcase_caller.c	28	12	uses `s` after the object it points to may have ended
+128	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	28	12	writes `s[i]` outside the object `s` points into
+129	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	28	15	dereferences `s`, which may be null
+130	assert.failed	lifetime	tests/memory/str_upcase_caller.c	28	15	uses `s` after the object it points to may have ended
+131	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	28	15	reads `s[i]` outside the object `s` points into
+132	assert.failed	permission	tests/memory/str_upcase_caller.c	28	15	reads `s[i]` without owning it: the object it points to may have ended
+133	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	28	15	`s[i]` may be read here before it is given a value
+134	assert.failed	overflow	tests/memory/str_upcase_caller.c	28	19	signed `int` subtraction may overflow
+135	assert.failed	conversion	tests/memory/str_upcase_caller.c	28	14	the value may not fit in `char` (a conversion to a signed type must be exact)
+137	assert.failed	permission	tests/memory/str_upcase_caller.c	28	12	writes `s[i]` without owning it: the object it points to may have ended
+141	assert.failed	overflow	tests/memory/str_upcase_caller.c	30	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+143	assert.failed	permission	tests/memory/str_upcase_caller.c	31	3	an iteration of this loop ends without the permission to `*s` that it began with
+144	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	31	3	an iteration of this loop ends without the permission to the range that it began with
+145	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	31	3	an iteration of this loop ends without the permission to the range that it began with
+146	assert.failed	permission	tests/memory/str_upcase_caller.c	24	64	in `nonzero_below`: this loop invariant reads `s[k]`, which this loop does not hold	tests/memory/str_upcase_caller.c:11:this is the operation in `nonzero_below`
+147	assert.failed	permission	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads `s[k]`, which this loop does not hold	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+148	assert.failed	permission	tests/memory/str_upcase_caller.c	24	104	in `kept_from`: this loop invariant reads the entry value of `s[k]`, which no range of the function's `requires` owns	tests/memory/str_upcase_caller.c:16:this is the operation in `kept_from`
+151	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+152	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+153	assert.failed	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+154	assert.failed	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+155	assert.failed	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+156	assert.failed	permission	tests/memory/str_upcase_caller.c	32	1	returns without owning the range, which its contract promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+157	assert.failed	postcondition	tests/memory/str_upcase_caller.c	32	1	returns without `s` ending at `cerastes_strlen(s)` in a 0, which `cerastes_owns_string` promises	tests/memory/str_upcase_caller.c:21:this is the postcondition
+158	assert.failed	postcondition	tests/memory/str_upcase_caller.c	32	1	returns after setting an element of `s` before its terminator to 0, which `cerastes_owns_string` promises not to do	tests/memory/str_upcase_caller.c:21:this is the postcondition
+164	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen`
+165	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen`
+166	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen`
+167	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+168	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+169	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+170	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+171	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+172	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+173	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+174	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+175	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+176	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+177	not.wellformed	internal	tests/memory/str_upcase_caller.c	35	5	internal check: well-formedness of the contract of `my_strlen`
+178	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen`
+178	postcondition.violated	internal	tests/memory/str_upcase_caller.c	34	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+179	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+179	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+180	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+180	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+181	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+181	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+182	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+182	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+183	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+183	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+184	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+184	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+185	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+185	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+186	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+186	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+187	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+187	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+188	not.wellformed	internal	tests/memory/str_upcase_caller.c	36	5	internal check: well-formedness of the contract of `my_strlen`
+188	postcondition.violated	internal	tests/memory/str_upcase_caller.c	36	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+197	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	41	3	this loop begins without the permission to every element of the range
+198	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	41	3	this loop begins without the permission to every element of the range
+201	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: automatic range invariant of `i`
+201	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: automatic range invariant of `i`
+202	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+207	invariant.not.established	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+207	invariant.not.preserved	internal	tests/memory/str_upcase_caller.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+208	invariant.not.established	invariant-entry	tests/memory/str_upcase_caller.c	39	3	this loop invariant may not hold on entry
+208	invariant.not.preserved	invariant-preserved	tests/memory/str_upcase_caller.c	39	3	this loop invariant may not be preserved by an iteration
+209	invariant.not.established	overflow	tests/memory/str_upcase_caller.c	40	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+209	invariant.not.preserved	overflow	tests/memory/str_upcase_caller.c	40	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+210	termination.failed	termination	tests/memory/str_upcase_caller.c	40	3	the measure of this loop may not decrease, or may not be bounded below by zero
+212	assert.failed	null-dereference	tests/memory/str_upcase_caller.c	41	11	dereferences `s`, which may be null
+213	assert.failed	lifetime	tests/memory/str_upcase_caller.c	41	11	uses `s` after the object it points to may have ended
+214	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	41	11	reads `s[i]` outside the object `s` points into
+215	assert.failed	permission	tests/memory/str_upcase_caller.c	41	11	reads `s[i]` without owning it: the object it points to may have ended
+216	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	41	11	`s[i]` may be read here before it is given a value
+220	assert.failed	overflow	tests/memory/str_upcase_caller.c	42	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+222	assert.failed	permission	tests/memory/str_upcase_caller.c	43	3	an iteration of this loop ends without the permission to `*s` that it began with
+223	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	43	3	an iteration of this loop ends without the permission to the range that it began with
+224	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	43	3	an iteration of this loop ends without the permission to the range that it began with
+228	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+229	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+230	assert.failed	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+231	assert.failed	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+232	assert.failed	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+233	assert.failed	permission	tests/memory/str_upcase_caller.c	44	3	returns without the permission to read the range it borrowed	tests/memory/str_upcase_caller.c:36:this is the postcondition
+234	assert.failed	postcondition	tests/memory/str_upcase_caller.c	44	3	the postcondition of `my_strlen` may not hold	tests/memory/str_upcase_caller.c:36:this is the postcondition
+236	assert.failed	missing-return	tests/memory/str_upcase_caller.c	45	1	control may reach the end of `my_strlen` without returning a value
+242	not.wellformed	internal	tests/memory/str_upcase_caller.c	47	8	internal check: well-formedness of the contract of `after`
+242	postcondition.violated	internal	tests/memory/str_upcase_caller.c	47	8	internal check: Silicon's own check of the postcondition of `after`
+243	not.wellformed	internal	tests/memory/str_upcase_caller.c	48	5	internal check: well-formedness of the contract of `after`
+243	postcondition.violated	internal	tests/memory/str_upcase_caller.c	48	5	internal check: Silicon's own check of the postcondition of `after`
+261	call.precondition	internal	tests/memory/str_upcase_caller.c	50	8	internal check: Silicon's own check of the allocation of `buf`
+262	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	50	17	writes `buf[0]`, whose index may be outside `buf`
+264	assert.failed	permission	tests/memory/str_upcase_caller.c	50	17	writes `buf[0]` without owning it: a callee may have kept its object
+267	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	50	17	writes `buf[1]`, whose index may be outside `buf`
+269	assert.failed	permission	tests/memory/str_upcase_caller.c	50	17	writes `buf[1]` without owning it: a callee may have kept its object
+272	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	50	17	writes `buf[2]`, whose index may be outside `buf`
+274	assert.failed	permission	tests/memory/str_upcase_caller.c	50	17	writes `buf[2]` without owning it: a callee may have kept its object
+277	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	50	17	writes `buf[3]`, whose index may be outside `buf`
+279	assert.failed	permission	tests/memory/str_upcase_caller.c	50	17	writes `buf[3]` without owning it: a callee may have kept its object
+282	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	51	10	forms `&buf[0]` beyond one past the end of `buf`
+284	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	51	9	searches `buf` for the terminator of the string passed to `upcase` without holding every element up to the end of its buffer: a callee may have kept them
+285	application.precondition	out-of-bounds	tests/memory/str_upcase_caller.c	51	9	the buffer passed as a string is not shown to hold a terminator
+286	assert.failed	internal	tests/memory/str_upcase_caller.c	51	9	internal check: the length passed for `s` of `upcase` is in range
+288	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+289	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+291	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+292	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+293	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+294	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+295	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	51	9	passes `buf` to `upcase`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+296	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+297	assert.failed	permission	tests/memory/str_upcase_caller.c	51	9	calls `upcase`, which needs to own the range the pointer points to, without owning it
+298	assert.failed	precondition	tests/memory/str_upcase_caller.c	51	9	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_upcase_caller.c:20:this is the requirement of `upcase`
+299	assert.failed	precondition	tests/memory/str_upcase_caller.c	51	9	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_upcase_caller.c:20:this is the requirement of `upcase`
+300	call.precondition	internal	tests/memory/str_upcase_caller.c	51	9	internal check: Silicon's own check of the precondition of `upcase`
+301	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	52	21	reads `buf[3]`, whose index may be outside `buf`
+302	assert.failed	permission	tests/memory/str_upcase_caller.c	52	21	reads `buf[3]` without owning it: a callee may have kept its object
+303	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	52	21	`buf[3]` may be read here before it is given a value
+304	assert.failed	check	tests/memory/str_upcase_caller.c	52	30	this `check` may not hold
+305	assert.failed	out-of-bounds	tests/memory/str_upcase_caller.c	53	24	forms `&buf[0]` beyond one past the end of `buf`
+307	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	53	23	searches `buf` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+308	application.precondition	out-of-bounds	tests/memory/str_upcase_caller.c	53	23	the buffer passed as a string is not shown to hold a terminator
+309	assert.failed	internal	tests/memory/str_upcase_caller.c	53	23	internal check: the length passed for `s` of `my_strlen` is in range
+311	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+312	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+313	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+315	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+316	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+317	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+318	assert.failed[insufficient.permission]	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+319	assert.failed	uninitialized	tests/memory/str_upcase_caller.c	53	23	passes `buf` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+320	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+321	assert.failed	permission	tests/memory/str_upcase_caller.c	53	23	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+322	assert.failed	precondition	tests/memory/str_upcase_caller.c	53	23	passes `buf` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_upcase_caller.c:35:this is the requirement of `my_strlen`
+323	assert.failed	precondition	tests/memory/str_upcase_caller.c	53	23	passes `buf` as a string, but an element before its terminator may have been set to 0	tests/memory/str_upcase_caller.c:35:this is the requirement of `my_strlen`
+324	call.precondition	internal	tests/memory/str_upcase_caller.c	53	23	internal check: Silicon's own check of the precondition of `my_strlen`
+326	assert.failed	check	tests/memory/str_upcase_caller.c	54	25	this `check` may not hold
+328	assert.failed[insufficient.permission]	lifetime	tests/memory/str_upcase_caller.c	55	3	the address of an element of `buf` may still be in use when its lifetime ends
+329	assert.failed[insufficient.permission]	lifetime	tests/memory/str_upcase_caller.c	55	3	the address of an element of `buf` may still be in use when its lifetime ends
+330	assert.failed	lifetime	tests/memory/str_upcase_caller.c	55	3	the address of `buf` may still be in use when its lifetime ends
+334	assert.failed	postcondition	tests/memory/str_upcase_caller.c	55	3	the postcondition of `after` may not hold	tests/memory/str_upcase_caller.c:48:this is the postcondition
+336	assert.failed[insufficient.permission]	lifetime	tests/memory/str_upcase_caller.c	56	1	the address of an element of `buf` may still be in use when its lifetime ends
+337	assert.failed[insufficient.permission]	lifetime	tests/memory/str_upcase_caller.c	56	1	the address of an element of `buf` may still be in use when its lifetime ends
+338	assert.failed	lifetime	tests/memory/str_upcase_caller.c	56	1	the address of `buf` may still be in use when its lifetime ends
+342	assert.failed	missing-return	tests/memory/str_upcase_caller.c	56	1	control may reach the end of `after` without returning a value
+348	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase (well-formedness)`
+349	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase (well-formedness)`
+350	not.wellformed	internal	tests/memory/str_upcase_caller.c	19	6	internal check: well-formedness of the contract of `upcase (well-formedness)`
+353	assert.failed	overflow	tests/memory/str_upcase_caller.c	20	43	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+354	assert.failed	overflow	tests/memory/str_upcase_caller.c	21	42	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+359	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+360	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+361	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+362	not.wellformed	internal	tests/memory/str_upcase_caller.c	34	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+365	assert.failed	overflow	tests/memory/str_upcase_caller.c	35	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+366	assert.failed	overflow	tests/memory/str_upcase_caller.c	36	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+371	not.wellformed	internal	tests/memory/str_upcase_caller.c	47	8	internal check: well-formedness of the contract of `after (well-formedness)`

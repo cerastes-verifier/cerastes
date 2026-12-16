@@ -1,0 +1,8 @@
+str_call_array_body.vpr rc=0 7s Silicon finished verification successfully in 6.53s.
+str_call_array_nobody.vpr rc=0 7s Silicon finished verification successfully in 6.21s.
+str_call_global_array_body.vpr rc=0 7s Silicon finished verification successfully in 6.78s.
+str_call_global_array_nobody.vpr rc=0 6s Silicon finished verification successfully in 6.34s.
+c12_body.vpr rc=0 54s Silicon finished verification successfully in 53.16s.
+c12_nobody.vpr rc=0 51s Silicon finished verification successfully in 50.58s.
+c123_body.vpr rc=0 104s Silicon finished verification successfully in 01m:43s.
+c123_nobody.vpr rc=0 108s Silicon finished verification successfully in 01m:48s.

@@ -548,7 +548,9 @@ class AllowListTests(unittest.TestCase):
 
     def test_the_shape_and_the_counts(self) -> None:
         allowed = tc.load_allowed()
-        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (42, 32))
+        # record 0075 item 18 (M4.6 Part B): `kw exists` enters the table in the commit of the first regenerated program that prints a `str_fz_<cell>` block (the corpus test below fails for an
+        # entry nothing uses): 42 keywords before it and 43 after, 32 symbols either way; `StringTokenTests` pins the entry's reason in both states
+        self.assertEqual((len(allowed["kw"]), len(allowed["sym"])), (42 + ("exists" in allowed["kw"]), 32))
         lines = [l for l in tc.ALLOWED_FILE.read_text(encoding="utf-8").split("\n") if l and not l.startswith("#")]
         self.assertEqual(lines, sorted(lines))
         self.assertEqual(len(lines), len(set(lines)))
@@ -664,6 +666,50 @@ class SequenceTokenTests(Case):
         plus = ["L\t1\t1\t1\t2\tsym\t+", "L\t1\t2\t1\t3\tsym\t+", "Z\t2"]
         problems = tc.check_records("f", ["++"], plus, tc.load_allowed())
         self.assertTrue(any("are not Silicon's" in p for p in problems), problems)
+
+
+class StringTokenTests(Case):
+    """Record 0075 item 18 (M4.6 Part B, B2): `kw exists` is the one token the two `str_fz_<cell>` prelude blocks need and no other emitted line uses; its entry lets the blocks through the token check, the
+    lint's text rule confines the word to them (`ExistsConfinementTests`), and the entry's removal refuses the block (as `SequenceTokenTests` pins the `Seq` entries).  The tests run the block with
+    a table that has the entry in memory, and say what the real table does in either state."""
+
+    @staticmethod
+    def blocks() -> str:
+        return "\n".join(line for name in lv.STR_FZ_BLOCKS for line in lv.STR_FZ_BLOCKS[name]) + "\n"
+
+    def with_entry(self) -> dict[str, set[str]]:
+        allowed = tc.load_allowed()
+        return {"kw": allowed["kw"] | {"exists"}, "sym": allowed["sym"]}
+
+    def test_the_blocks_pass_with_the_entry_and_not_without_it(self) -> None:
+        path = self.write(self.blocks())
+        with_entry = tc.check_files([path], lv.code_view, allowed=self.with_entry())[str(path)]
+        self.assertEqual(with_entry, [])
+        without = tc.check_files([path], lv.code_view, allowed={"kw": self.with_entry()["kw"] - {"exists"}, "sym": tc.load_allowed()["sym"]})[str(path)]
+        self.assertTrue(any("`exists` is not in the allow-list" in p for p in without), without)
+        # the other words of the blocks (`wildcard`, `decreases`, `result`, `forall`) were in the table already: only the one entry is the difference
+        self.assertEqual([p for p in without if "is not in the allow-list" in p and "`exists`" not in p], [])
+
+    def test_the_real_table_is_in_one_of_its_two_states(self) -> None:
+        allowed = tc.load_allowed()
+        path = self.write(self.blocks())
+        problems = tc.check_files([path], lv.code_view)[str(path)]
+        if "exists" in allowed["kw"]:
+            self.assertEqual(problems, [])
+        else:
+            self.assertTrue(any("`exists` is not in the allow-list" in p for p in problems), problems)
+
+    def test_exists_is_not_on_the_never_allowed_list_and_the_others_still_are(self) -> None:
+        for kw in ("inhale", "assume", "define", "import", "package", "apply", "quasihavoc", "refute", "Set", "Multiset"):
+            self.assertNotIn(kw, tc.load_allowed()["kw"])
+        # the check is by the entry alone: `exists` with the entry is a word of the lexer, a word without it is refused wherever it stands (the lint's text rule says where it may)
+        path = self.write(with_body("  assert exists k: Int :: true"))
+        refused = tc.check_files([path], lv.code_view)[str(path)]
+        if "exists" not in tc.load_allowed()["kw"]:
+            self.assertTrue(any("`exists` is not in the allow-list" in p for p in refused), refused)
+        text = with_body("  assert exists k: Int :: true")
+        problems = lv.lint_vpr(text, None, "t.vpr")
+        self.assertTrue([p for p in problems if "`exists`: only the two fixed" in p], problems)
 
 
 class ToolTests(Case):

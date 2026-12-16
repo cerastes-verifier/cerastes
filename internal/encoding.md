@@ -1497,6 +1497,36 @@ function pf_tri__0(p_n__0: Int): Int // cerastes:result -2147483648 2147483647
 method pf_tri__0__wf(p_n__0: Int, res: Int)                // the body, the ensures and the measure as obligations (domain Hvq_pf_tri__0 above it, if it applies a function)
 ```
 
+**String atoms and `cerastes_strlen` (M4.6 Part B, record 0075 items 3, 4 and 6; the Viper is the il-analyst's, `src/vir`, `src/viper`).** `<cerastes.h>` declares
+`cerastes_string(...)`, `cerastes_owns_string(...)` and `cerastes_strlen(...)` (C and C++ in `extern "C"`, `noexcept`) and `cerastes::string`, `cerastes::owns_string`, `cerastes::strlen`;
+each is read by routine entity (`declared_in_cerastes_header`), never by its macro text. The five name lists take the three C names and `owns_string`: `SpecFn` (`string_atom`,
+`owns_string_atom`, `strlen_term`), `il_query.cpp` `is_spec_function_name`, `annotation_checks.cpp` `is_protected_macro_name` and `is_spec_name`, `edg_args.cpp` `is_cerastes_name`.
+**`is_spec_name` takes `owns_string` only**: `dependent_spec_callee` makes every unqualified dependent call named like a spec function a spec call, and an ordinary `strlen(p)` in a
+C++ template body would become "specification function called from ordinary code". The tag is `string` (`diagnostics.def`: `"%s (record 0075)"`), one text per refusal, each ending with its home.
+- **The atom** (`spec_string_atom`): an atom of a `requires` over a pointer parameter as written, to `char`, `signed char` or `unsigned char`, never `const` for `owns_string`; `Builder::string_atom`
+  makes the range atom over `sl + 1` elements (`Expr::string_atom`). Refused (tag `string`): in a loop invariant or measure, a `check` or a ghost statement, a function's measure, with other than
+  one argument, under `cerastes_old`, in the contract of a `pure` function, a lemma or a predicate, on a cast, a local, a global, a result, a member, a loaded pointer or an expression, on any
+  other pointee. `finish_strings` (after `finish_atoms`): not a top-level conjunct or under a guard, another atom or a marker on the same parameter (`reads_range`, `owns`, `live`, `owning`,
+  `must_init`, `restrict`, a second string atom), an `ensures` atom that the `requires` does not give the same kind of the same parameter. `finish_atoms` leaves a string atom's placement, twice-ness and
+  partner to it (one report, one tag). A `requires` atom without an `ensures` partner is accepted (the callee keeps the share, as a range atom). `settle_string_params` (after the body, only
+  when nothing was rejected): a string parameter the function assigns or takes the address of is refused at its declaration.
+- **The term** (`spec_strlen`): `cerastes_strlen(s)` is the entry value of the ghost length (`Expr::Kind::StrLen` over the parameter's `Formal`; in a loop invariant, a measure, a `check` or a ghost
+  statement the parameter's local copy is read as that `Formal`), an ordinary `size_t` term in item 4's clauses: after its atom in the `requires` (read in clause order; an `ensures` use is checked
+  against the whole `requires`), in the `ensures`, an invariant, a measure, a `check`, ghost code, an element index, an argument of a `pure` application. As a range atom's count or a quantifier's
+  non-pointer argument only alone or with an integer constant or an integer parameter added or subtracted (`strlen_count_form_ok`; `2 * cerastes_strlen(s)` is refused). Refused: as a range or element
+  atom's offset, in `owning(n)`'s count, under `cerastes_old`, in the contract of a `pure` function, a lemma or a predicate, of anything but a parameter that the `requires` already holds a string
+  atom of. In the body of a `pure` function or a quantifier's function it is the existing "specification function" refusal (decision 0062 item 3).
+- **A call's string argument** (item 6; `string_arguments`, `string_shape`, identified on the VIR argument so that C and C++ look alike; only `ReportAt` is peeled): for each callee parameter that holds a string atom the
+  encoder hands the VIR a `StrArg` (the callee's parameter, a root kind and a root node) and **never an index, an offset or a length** (the lowering binds the argument once and derives the ghost from it):
+  (ii) `OwnParam`: the caller's own string parameter `p`, `p + i`, `&p[i]` (`ElemAddr(Local p)`, forms `Add` or `Subscript`; `p - i` is refused); (iii) `Array`: a named local, global or `static` local
+  array of the callee's character type, with or without an offset (`ElemAddr(AddrOf|GlobalAddr)`), `RangeParam`: a parameter of the caller whose `requires` holds a top-level, unguarded, offset-free
+  `reads_range` or `owns_range`; (iv) a pointer local initialized from one of these (`Ctx::str_roots`, recorded at the declaration in `initializer()`) and whose only later writes are the steps `q++`, `q--`, `q += i`, `q -= i` (a walking copy; `Ctx::str_nonstep` records every other write, an
+  assignment used as a value included) and whose address is never taken (checked after the body by `settle_string_params`, reported at the call). Refused (tag `string`): a string literal or a pointer into one (Part C, item 8), a member array (a string inside a structure: M8), and every
+  other argument ("cerastes cannot tell which buffer holds this string": a loaded or computed pointer, a call's result, a conditional, a cast, null, `p - i`, an address-taken parameter, an unnamed
+  or assigned local, a parameter with no string atom or an unusable range atom). A `const` array and a counted heap block never reach a call in Part B (refused at their declarations); Parts C
+  and H add their cases to `string_shape` and exclude read-only blocks by an explicit flag. Soundness does not rest on this identification: the callee's atom rows and `str_fz`'s own
+  precondition are checked at the call with whatever ghost the lowering supplies, so a wrongly identified root can only fail a correct program.
+
 **Memory prelude** (M4.5b1a; only when the program has a pointer type or a cell, so every other program keeps its
 Viper): `field v_<t>` and `field d_<t>: Bool` per cell type, sorted, and `field lv: Bool`; `// cerastes:domain-ok 0028`
 and `domain Block` with `loc`, `len`, `block_of`, `offset_of`, `member`, `parent_of`, `index_of`, `lvloc` and the four

@@ -85,6 +85,12 @@ std::string formal_name(const Function& f, int k)
     const std::string& n {f.params[static_cast<size_t>(k)].name};
     return "p_" + sanitize(n.empty() ? "arg" : n) + "__" + std::to_string(k);
 }
+// Record 0075 item 5: the ghost formal of a string parameter, `sl_<name>__<k>` (the stem and the index of `formal_name`)
+std::string ghost_len_name(const Function& f, int k)
+{
+    const std::string& n {f.params[static_cast<size_t>(k)].name};
+    return "sl_" + sanitize(n.empty() ? "arg" : n) + "__" + std::to_string(k);
+}
 // A compound literal's hidden local (Var::compound_literal, decision 0044 item 7) is named by the literal's spelling; its Viper name is `v_lit__<id>`.
 std::string local_name(const Var& v)
 {
@@ -878,6 +884,9 @@ struct Env
     // Decision 0044 items 3-4: the leaves of each by-value struct parameter (empty for the others), and of a struct result.
     std::vector<std::vector<E>> formal_leaves;
     std::vector<E> result_leaves;
+    // Record 0075 item 4: the ghost length `cerastes_strlen(p)` of each parameter of a CALLEE (a call's own env: the temporary the call binds it to; null for a parameter with no string
+    // atom).  Empty for the function's own env (contract and body): `StrLen` then lowers to the function's own ghost formal `sl_<p>`.  A callee's env never falls back to it.
+    std::vector<E> ghost_len;
 };
 
 // Decision 0055 item 5: the identity of an owner in memory, one type for every owner the lowering tracks with a held ghost: an owning local (`var`), an owning
@@ -12638,6 +12647,29 @@ private:
             }
         }
         r = low::and_(r, low::acc(live_cell(root), "lv", amount));
+        if (e.string_atom && (!site.in_ensures || owns))
+        {
+            // record 0075 item 3 (rows NEW-L2a and NEW-L2b): the string's terminator is where the ghost length says, and no element below it is 0.  The `requires` of both atoms and the
+            // `ensures` of the owned atom state them (the owned atom promises its caller the characters; the read atom's `ensures` states none: it is weaker and sound)
+            if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || !t.is_int() || t.int_type == nullptr ||
+                t.int_type->bits != 8 || t.int_type->is_enum || site_key(site) < 0 ||
+                static_cast<size_t>(site_key(site)) >= fn_.f->params.size())
+            {
+                internal_error(
+                    e.loc,
+                    "a string atom that is not on a parameter of a character type reached lowering (record 0075 item 3)");
+                return {r, {}};
+            }
+            const E sl {low::var(ghost_len_name(*fn_.f, site_key(site)))};
+            const E zero {low::int_lit("0")};
+            const E term {low::dom("loc", {block_of(root), low::bin(BinOp::Add, off_of(root), sl)})};
+            r = low::and_(r, low::bin(BinOp::Eq, cell_value(term, t), zero));
+            r = low::and_(r, range_quant(root, sl, E(),
+                                         [&](const E& slot)
+                                         {
+                                             return low::bin(BinOp::Ne, cell_value(slot, t), zero);
+                                         }));
+        }
         return {r, {}};
     }
 
@@ -16419,6 +16451,39 @@ private:
             case Expr::Kind::SeqDrop:
             case Expr::Kind::SeqEq:
                 return seq_node(e, env, guard, gdep, full);
+            // record 0075 item 4: the ghost length of a string parameter, an immutable Viper formal of the function (no frame, no snapshot, no row); at a call, the temporary the call bound it to
+            case Expr::Kind::StrLen:
+            {
+                if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || e.a->index < 0 ||
+                    static_cast<size_t>(e.a->index) >=
+                        (env.ghost_len.empty() ? fn_.f->params.size() : env.ghost_len.size()))
+                {
+                    internal_error(
+                        e.loc,
+                        "the ghost length of something other than a parameter reached lowering (record 0075 item 4)");
+                    return {low::int_lit("0"), {}};
+                }
+                const size_t k {static_cast<size_t>(e.a->index)};
+                if (!env.ghost_len.empty())
+                {
+                    if (env.ghost_len[k] == nullptr)
+                    {
+                        internal_error(
+                            e.loc,
+                            "the ghost length of a parameter that holds no string atom, in a call's contract, reached lowering (record 0075 item 4)");
+                        return {low::int_lit("0"), {}};
+                    }
+                    return {env.ghost_len[k], {}};
+                }
+                if (string_atom_of(*fn_.f, static_cast<int>(k)) == nullptr)
+                {
+                    internal_error(
+                        e.loc,
+                        "the ghost length of a parameter that holds no string atom reached lowering (record 0075 item 4)");
+                    return {low::int_lit("0"), {}};
+                }
+                return {low::var(ghost_len_name(*fn_.f, static_cast<int>(k))), {}};
+            }
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
                 // invariant, framed like any (decision 0045 item 12)
@@ -17260,6 +17325,160 @@ private:
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
         };
+        // Record 0075 item 6: the ghost length of one string argument.  The argument is bound to `t` (the root of the callee's string atom, bound by the caller of this lambda), and the ghost
+        // `g` of the callee is a temporary assigned here from the bound value, the caller's own immutable ghost formals and, for a buffer, the application of `str_fz_<field>` (whose
+        // precondition is the row "the buffer holds a terminator").  NOTHING about the ghost is assumed: the callee's atom rows (shape, shares, liveness, the terminator row and the row
+        // "nothing below it is 0", the last two asserted at the end of this function) are exhaled with it.  The encoder says only the shape of the argument (`StrArg`), never a number.
+        auto str_block = [&](const S& x)
+        {
+            const int param {site_key(*x.site)};
+            const StrArg* sa {nullptr};
+            for (const StrArg& a : e.str_args)
+            {
+                if (a.param == param)
+                {
+                    sa = &a;
+                }
+            }
+            if (sa == nullptr || sa->root == nullptr || param < 0 || static_cast<size_t>(param) >= e.args.size() ||
+                static_cast<size_t>(param) >= cenv.ghost_len.size() ||
+                cenv.ghost_len[static_cast<size_t>(param)] == nullptr ||
+                callee.params[static_cast<size_t>(param)].type.pointee == nullptr)
+            {
+                internal_error(e.loc, "a call of `" + callee.c_name +
+                                          "` whose string argument has no shape reached lowering (record 0075 item 6)");
+                return;
+            }
+            const Function& me {*fn_.f};
+            const Expr& root {*sa->root};
+            const std::string gname {cenv.ghost_len[static_cast<size_t>(param)]->text};
+            const E t {x.root};
+            const E ot {low::dom("offset_of", {t})};
+            const std::string what {e.args[static_cast<size_t>(param)]->c_text.empty()
+                                        ? std::string("the argument")
+                                        : "`" + e.args[static_cast<size_t>(param)]->c_text + "`"};
+            const std::string pname {callee.params[static_cast<size_t>(param)].name.empty()
+                                         ? std::string("its string parameter")
+                                         : "`" + callee.params[static_cast<size_t>(param)].name + "`"};
+            E init;
+            bool fz {false};
+            if (sa->kind == StrRoot::OwnParam)
+            {
+                // case (ii): the caller's own string parameter `p`, `p + i` or `&p[i]`: the string runs from the bound value to the end of `p`'s own string, `(offset_of(p) + sl_p) - offset_of(t)`,
+                // and the bound value lies in `[offset_of(p), offset_of(p) + sl_p]` (a row over the evaluated pointer: the index is not lowered a second time)
+                if (root.kind != Expr::Kind::Formal || root.index < 0 ||
+                    static_cast<size_t>(root.index) >= me.params.size() || string_atom_of(me, root.index) == nullptr)
+                {
+                    internal_error(
+                        e.loc,
+                        "a string argument whose root is not a string parameter of the caller reached lowering (record 0075 item 6)");
+                    return;
+                }
+                const E op {low::dom("offset_of", {low::var(formal_name(me, root.index))})};
+                const E end {low::bin(BinOp::Add, op, low::var(ghost_len_name(me, root.index)))};
+                obl(full, nullptr, adep,
+                    low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, ot, op), low::bin(BinOp::Lt, end, ot))), {},
+                    meta("out-of-bounds", e.loc,
+                         "passes " + what + " as a string, but it points outside the string `" +
+                             (me.params[static_cast<size_t>(root.index)].name.empty()
+                                  ? std::string("the parameter")
+                                  : me.params[static_cast<size_t>(root.index)].name) +
+                             "` this function was given (past its terminator or before its start)"),
+                    &pre.ex);
+                init = low::bin(BinOp::Sub, end, ot);
+            }
+            else
+            {
+                // case (iii): a buffer of the caller's: the first zero at or after the bound value below the end of the buffer, from `str_fz_<field>`
+                E end;
+                if (sa->kind == StrRoot::Array)
+                {
+                    E first;
+                    unsigned long long count {0U};
+                    if (root.kind == Expr::Kind::AddrOf && root.var != nullptr && root.var->type.is_array())
+                    {
+                        first = low::var(var_name(*root.var));
+                        count = root.var->type.count;
+                    }
+                    else if (root.kind == Expr::Kind::GlobalAddr && root.global != nullptr &&
+                             root.global->type.is_array())
+                    {
+                        first = global_ref(root.global->id);
+                        count = root.global->type.count;
+                    }
+                    else
+                    {
+                        internal_error(
+                            e.loc,
+                            "a string argument whose array root is no array reached lowering (record 0075 item 6)");
+                        return;
+                    }
+                    end = plus(off_of(first), low::int_lit(std::to_string(count)));
+                }
+                else
+                {
+                    // a range parameter of the caller's contract: its first slot plus its count, over the entry formals
+                    if (root.kind != Expr::Kind::Atom || !is_range_atom(root.atom) || root.string_atom ||
+                        root.a == nullptr || root.a->kind != Expr::Kind::Formal || root.b == nullptr ||
+                        root.c != nullptr || root.a->index < 0 ||
+                        static_cast<size_t>(root.a->index) >= me.params.size())
+                    {
+                        internal_error(
+                            e.loc,
+                            "a string argument whose range root is no range atom of the caller's `requires` reached lowering (record 0075 item 6)");
+                        return;
+                    }
+                    Full cscratch;
+                    const LV cn {lower(*root.b, contract_env(), nullptr, Deps {}, cscratch)};
+                    end = plus(low::dom("offset_of", {low::var(formal_name(me, root.a->index))}), cn.e);
+                }
+                const std::string sfx {use_cell_type(*callee.params[static_cast<size_t>(param)].type.pointee)};
+                if (sfx != "schar" && sfx != "uchar")
+                {
+                    internal_error(
+                        e.loc,
+                        "a string parameter whose cells are not characters reached lowering (record 0075 item 7)");
+                    return;
+                }
+                const std::string fzname {"str_fz_" + sfx};
+                use(fzname);
+                // the wildcard read of every element of `[offset_of(t), end)`, as a marked row of its own: a buffer the caller no longer holds fails here as a permission row
+                // (`str_fz`'s own precondition would otherwise report it with a reason the driver does not map)
+                obl(full, nullptr, adep, low::bool_lit(true), {},
+                    meta("internal", e.loc, "internal check: the marked row of a string argument's buffer"), &pre.ex);
+                {
+                    std::vector<low::LStmt> rows;
+                    emit_marked_row(
+                        rows, range_perm(t, ot, end, "v_" + sfx, low::var("wildcard")),
+                        meta(
+                            "permission", e.loc,
+                            "searches " + what + " for the terminator of the string passed to `" + callee.c_name +
+                                "` without holding every element up to the end of its buffer: a callee may have kept them"));
+                    full.obls.back().stmts = std::move(rows);
+                }
+                init = low::bin(BinOp::Sub, low::fn(fzname, {block_of(t), ot, end}), ot);
+                fz = true;
+            }
+            const E g {cenv.ghost_len[static_cast<size_t>(param)]};
+            obl(full, nullptr, adep, low::bool_lit(true), {},
+                meta("internal", e.loc, "internal check: the length of a string argument bound to a local"), &pre.ex);
+            assign(full.obls.back().stmts, gname, init);
+            if (fz)
+            {
+                full.obls.back().stmts.back().check = low::Check {
+                    "application.precondition",
+                    meta("out-of-bounds", e.loc, "the buffer passed as a string is not shown to hold a terminator")};
+            }
+            // the bound of the ghost, before the callee's count `sl + 1` is formed
+            const std::string hi {dec::range_of(*x.site->atom->b->type.int_type).hi};
+            obl(full, nullptr, adep,
+                low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, g, low::int_lit("0")),
+                                   low::bin(BinOp::Lt, low::int_lit(hi), low::bin(BinOp::Add, g, low::int_lit("1"))))),
+                {},
+                meta("internal", e.loc,
+                     "internal check: the length passed for " + pname + " of `" + callee.c_name + "` is in range"),
+                &pre.ex);
+        };
         // The callee's places reached through loads are read in the caller's current heap (decision 0045 item 6): the contract mode of a call, over the arguments.
         CtxSave call_ctx(*this);
         cmode_ = CMode::Call;
@@ -17297,6 +17516,10 @@ private:
                 const Expr& cn_expr {*x.site->atom->b};
                 const LV cnt {lower(cn_expr, cenv, nullptr, Deps {}, scratch)};
                 x.root = bind(x.root, low::LType::Ref);
+                if (x.site->atom->string_atom)
+                {
+                    str_block(x);
+                }
                 // (a whole global array's count is the literal N: no local for it, decision 0063 item 8)
                 x.count = site_array(*x.site) ? cnt.e : bind(cnt.e, low::LType::Int);
                 // record 0065 item 8: the offset of the callee's atom over the call's arguments, bound to a local with the base and the count (no row's base, bound, count or offset reads the heap, and
@@ -18204,6 +18427,48 @@ private:
             }
             add(ss[i].g, low::bin(BinOp::Ge, live_perm(ss[i].root), total), m);
         }
+        // 5. record 0075 item 6: the callee's string atom also says the terminator is where the ghost length puts it and that nothing below it is 0: both asserted here, with the ghost the call
+        // passes (the callee's own precondition check would otherwise be the only one).  They hold of a buffer by `str_fz_<field>`'s postcondition, and fail for a string whose element was
+        // set to 0 or whose terminator was overwritten
+        for (size_t i {0U}; i < n; ++i)
+        {
+            const S& x {ss[i]};
+            if (!x.site->atom->string_atom || x.synth)
+            {
+                continue;
+            }
+            const int param {site_key(*x.site)};
+            if (param < 0 || static_cast<size_t>(param) >= cenv.ghost_len.size() ||
+                cenv.ghost_len[static_cast<size_t>(param)] == nullptr)
+            {
+                internal_error(e.loc,
+                               "a string argument without its ghost length reached lowering (record 0075 item 6)");
+                continue;
+            }
+            const E g {cenv.ghost_len[static_cast<size_t>(param)]};
+            const E zero {low::int_lit("0")};
+            const std::string what {e.args[static_cast<size_t>(param)]->c_text.empty()
+                                        ? std::string("the argument")
+                                        : "`" + e.args[static_cast<size_t>(param)]->c_text + "`"};
+            auto string_row = [&](E cond, const std::string& why)
+            {
+                low::Meta sm {meta("precondition", e.loc, "passes " + what + " as a string, but " + why)};
+                sm.has_note = true;
+                sm.note_loc = x.site->atom->loc.known() ? x.site->atom->loc : callee.loc;
+                sm.note_text = "this is the requirement of `" + callee.c_name + "`";
+                obl(full, x.g, adep, std::move(cond), {}, std::move(sm), &pre.ex);
+            };
+            const E term {
+                low::dom("loc", {block_of(x.root), low::bin(BinOp::Add, low::dom("offset_of", {x.root}), g)})};
+            string_row(low::bin(BinOp::Eq, cell_value(term, *x.t), zero),
+                       "the element at the end of its length may no longer be 0");
+            string_row(range_quant(x.root, g, E(),
+                                   [&](const E& slot)
+                                   {
+                                       return low::bin(BinOp::Ne, cell_value(slot, *x.t), zero);
+                                   }),
+                       "an element before its terminator may have been set to 0");
+        }
         return amounts;
     }
 
@@ -18349,6 +18614,24 @@ private:
             cenv.formals.push_back(a.leaves.empty() ? a.e : nullptr);
             cenv.formal_dep.push_back(a.dep);
             cenv.formal_leaves.push_back(a.leaves); // a by-value struct argument: its leaves (decision 0044 item 5)
+        }
+        // Record 0075 item 6: the ghost length of each string parameter of the callee is a temporary of this call, named here (before the count temporary the callee's atom binds, which is built
+        // from it) and assigned where call_atoms binds the argument's root; the encoder's `str_args` are one per string parameter, in parameter order (check_program, S9)
+        const std::vector<int> str_params {string_params(callee)};
+        if (str_params.size() != e.str_args.size())
+        {
+            internal_error(
+                e.loc,
+                "a call of `" + callee.c_name +
+                    "` whose string arguments do not match its string parameters reached lowering (record 0075 item 6)");
+        }
+        if (!str_params.empty())
+        {
+            cenv.ghost_len.assign(callee.params.size(), E());
+            for (const int sp : str_params)
+            {
+                cenv.ghost_len[static_cast<size_t>(sp)] = low::var(new_temp(low::LType::Int));
+            }
         }
         // The permissions the callee's atoms need (decision 0037 item 8): explicit, atomic, in order, before the value preconditions, all with the
         // exact set PRE(c) like them.
@@ -18528,6 +18811,11 @@ private:
             {
                 item.args.push_back(ai < bound_args.size() && bound_args[ai] != nullptr ? bound_args[ai] : a.e);
             }
+        }
+        for (const int sp : str_params)
+        {
+            item.args.push_back(cenv.ghost_len[static_cast<size_t>(
+                sp)]); // record 0075 item 6: the ghost lengths, after the user's arguments and before the amounts
         }
         for (const E& a : amounts)
         {
@@ -21116,6 +21404,18 @@ private:
         out.push_back(std::move(g));
     }
 
+    // Record 0075 item 5 (row NEW-L1): the bound of a string parameter's ghost length, `0 <= sl && sl + 1 <= <size_t's maximum>`
+    static E ghost_len_bounds(const Function& f, int k)
+    {
+        const Expr* atom {string_atom_of(f, k)};
+        const std::string hi {atom != nullptr && atom->b != nullptr && atom->b->type.is_int() &&
+                                      atom->b->type.int_type != nullptr
+                                  ? dec::range_of(*atom->b->type.int_type).hi
+                                  : std::string("18446744073709551615")};
+        const E sl {low::var(ghost_len_name(f, k))};
+        return low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), sl),
+                        low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, sl, low::int_lit("1")), low::int_lit(hi)));
+    }
     static E amount_bounds(const std::string& name)
     {
         return low::bin(low::BinOp::And, low::bin(low::BinOp::Lt, low::no_perm(), low::var(name)),
@@ -22549,6 +22849,40 @@ private:
                 total = low::bin(low::BinOp::Add, total, c ? low::ite(c, amt_of(j), none) : amt_of(j));
             }
             row(low::bin(low::BinOp::Ge, live_perm(ptr), total));
+            if (site.atom->string_atom && owns)
+            {
+                // record 0075 item 3 (rows NEW-RT and NEW-RN): the owned string's `ensures` restates both value rows for the same length, so every way out of the function checks that the
+                // terminator is where it was and that no element below it was set to 0
+                const int sp {site_key(site)};
+                if (sp < 0 || static_cast<size_t>(sp) >= f.params.size() || !t.is_int())
+                {
+                    internal_error(
+                        site.atom->loc,
+                        "an owned string atom that is not on a parameter reached lowering (record 0075 item 3)");
+                    continue;
+                }
+                const E sl {low::var(ghost_len_name(f, sp))};
+                const E zero {low::int_lit("0")};
+                const std::string pn {f.params[static_cast<size_t>(sp)].name.empty()
+                                          ? std::string("the parameter")
+                                          : f.params[static_cast<size_t>(sp)].name};
+                const E term {
+                    low::dom("loc", {block_of(ptr), low::bin(low::BinOp::Add, low::dom("offset_of", {ptr}), sl)})};
+                row_as(low::bin(low::BinOp::Eq, cell_value(term, t), zero),
+                       cat_meta("postcondition",
+                                "returns without `" + pn + "` ending at `cerastes_strlen(" + pn +
+                                    ")` in a 0, which `cerastes_owns_string` promises",
+                                k));
+                row_as(range_quant(ptr, sl, E(),
+                                   [&](const E& slot)
+                                   {
+                                       return low::bin(low::BinOp::Ne, cell_value(slot, t), zero);
+                                   }),
+                       cat_meta("postcondition",
+                                "returns after setting an element of `" + pn +
+                                    "` before its terminator to 0, which `cerastes_owns_string` promises not to do",
+                                k));
+            }
         }
     }
 
@@ -31316,6 +31650,7 @@ private:
             case Expr::Kind::Unfolding:
             case Expr::Kind::OldValue:
             case Expr::Kind::Formal:
+            case Expr::Kind::StrLen:
             case Expr::Kind::Old:
             case Expr::Kind::Result:
             case Expr::Kind::Local:
@@ -32006,6 +32341,11 @@ private:
                 m.formals.push_back(low::LVar {lv.name, ltype(lv.type)});
             }
         }
+        for (const int k : string_params(f))
+        {
+            // record 0075 item 5: the ghost length of each string parameter, after every ordinary formal and before the ghost amounts
+            m.formals.push_back(low::LVar {ghost_len_name(f, k), low::LType::Int});
+        }
         for (int k {0}; k < fa.nreq; ++k)
         {
             // the ghost amounts (decision 0037 item 6)
@@ -32059,6 +32399,11 @@ private:
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, f.c_name));
             }
+        }
+        for (const int k : string_params(f))
+        {
+            // record 0075 item 5: `0 <= sl` and `sl + 1 <= SIZE_MAX`, once, before every clause that can name the ghost length
+            m.requires_.push_back(clause_checks(ghost_len_bounds(f, k), f.loc, false, f.c_name));
         }
         for (int k {0}; k < fa.nreq; ++k)
         {
@@ -35101,6 +35446,11 @@ private:
                 m.formals.push_back(low::LVar {lv.name, ltype(lv.type)});
             }
         }
+        for (const int k : string_params(f))
+        {
+            m.formals.push_back(
+                low::LVar {ghost_len_name(f, k), low::LType::Int}); // record 0075 item 5, as the function's own method
+        }
         for (int k {0}; !f.pure && k < fa.nreq;
              ++k) // a `pure` function holds no ghost amount: its atoms are `wildcard` (record 0062 item 6)
         {
@@ -35149,6 +35499,10 @@ private:
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
             }
+        }
+        for (const int k : string_params(f))
+        {
+            m.requires_.push_back(clause_checks(ghost_len_bounds(f, k), f.loc, false, what));
         }
         for (const LeafVar& lv : result_vars(f))
         {

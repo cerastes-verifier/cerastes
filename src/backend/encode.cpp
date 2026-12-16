@@ -398,6 +398,31 @@ private:
             std::string callee_param;
         };
         std::vector<StrictPass> strict_pass;
+        // Record 0075 (M4.6 Part B).  `str_req_seen`: the parameters whose string atom the `requires` has read so far (the term `cerastes_strlen` stands after its atom); `strlen_uses`: the
+        // term read in an `ensures`, checked against the whole `requires` by finish_strings; `str_roots`: the pointer locals whose declaration tied them to a buffer (item 6 (iv)), and
+        // `str_local_uses` the calls that relied on one, settled after the body (the local is never assigned, its address never taken).
+        std::set<int> str_req_seen;
+        struct StrLenUse
+        {
+            int param {0};
+            a_source_position at {};
+            std::string name;
+        };
+        std::vector<StrLenUse> strlen_uses;
+        std::map<const vir::Var*, vir::StrArg> str_roots;
+        struct StrLocalUse
+        {
+            const vir::Var* var {nullptr};
+            a_source_position at {};
+            bool own {
+                true}; // the local the call names (it may step); false: a local its root came through (`r = q`: never written at all)
+        };
+        std::map<const vir::Var*, const vir::Var*>
+            str_parent;                        // a pointer local -> the pointer local its initializer named
+        std::set<const vir::Var*> str_written; // every pointer local written after its declaration, steps included
+        std::vector<StrLocalUse> str_local_uses;
+        std::set<const vir::Var*>
+            str_nonstep; // the locals written other than as a step of themselves (`q++`, `q--`, `q += i`, `q -= i`): a statement `q = q + k`
         // Decision 0052 item 4: the pointer locals marked `[[cerastes::ref_to_uninit]]`.  Under `--strict-init` a call
         // whose result is `ref_to_uninit` is accepted only where its node is in `strict_result_ok` (the value of a
         // marked local's initializer or assignment, a `ref_to_uninit` argument, a marked function's return), which the
@@ -3781,9 +3806,8 @@ private:
                     : "an array initialized from a wide, UTF-8 (`u8`), UTF-16 or UTF-32 string literal, or from a string that is not a literal (M8, decision 0075 item 2)");
             return false;
         }
-        const bool plain {et.is_int() && et.int_type != nullptr && !et.int_type->is_enum && et.int_type->bits == 8 &&
-                          (et.int_type->name == "char" || et.int_type->name == "signed char" ||
-                           et.int_type->name == "unsigned char")};
+        // on the front end's element type, not on the VIR type's interned name (which is the first 8-bit type of that signedness the program met)
+        const bool plain {v == nullptr || edg_array_of_character(v->type)};
         if (!plain)
         {
             reject(
@@ -7421,6 +7445,11 @@ private:
                     " with a count that is not an integer expression over earlier parameters and constants (it reads no memory, decision 0060 item 3)");
             return nullptr;
         }
+        if (has_strlen(cnt))
+        {
+            reject_string(o.pos, head + " with a count that mentions \"cerastes_strlen\" (M8, record 0075 item 4)");
+            return nullptr;
+        }
         spell_formals(cnt);
         if (cnt->c_text.empty())
         {
@@ -9345,6 +9374,7 @@ private:
         apply_owning_globals(f);
         apply_owning_closure(r, f); // decision 0055 item 3
         finish_atoms(f, rejected_.size() != rejected_start);
+        finish_strings(f, rejected_.size() != rejected_start); // record 0075 items 3 and 4
         cx_ = std::move(saved);
     }
 
@@ -10262,7 +10292,8 @@ private:
             a_routine_ptr callee {ops.empty() || ops[0U]->kind != enk_routine ? nullptr : ops[0U]->variant.routine.ptr};
             const SpecFn sf {callee != nullptr ? spec_fn(callee) : SpecFn::none};
             if (sf == SpecFn::owns || sf == SpecFn::reads || sf == SpecFn::live || sf == SpecFn::owns_range ||
-                sf == SpecFn::reads_range || sf == SpecFn::owns_vlibc_block || sf == SpecFn::zeroed)
+                sf == SpecFn::reads_range || sf == SpecFn::owns_vlibc_block || sf == SpecFn::zeroed ||
+                sf == SpecFn::string_atom || sf == SpecFn::owns_string_atom)
             {
                 return fail(
                     "its body is \"" + rname(callee) +
@@ -17903,7 +17934,41 @@ private:
                    "arithmetic on an enumeration value (decision 0018 item 6)");
             return nullptr;
         }
+        if (has_strlen(a) || has_strlen(c))
+        {
+            // Record 0075 item 4: `cerastes_strlen(s) + 1` converts the `int` constant to `size_t` (EDG keeps the conversion); a non-negative constant that fits is the constant of the
+            // wider type, so the count forms of item 4 see `StrLen + Const` (every other program keeps its conversion, so no existing Viper changes).
+            a = fold_constant_conversion(a);
+            c = fold_constant_conversion(c);
+        }
         return finish(e, b_.binary(op, a, c, loc_of(e->position)));
+    }
+
+    // `x` when it is a conversion of an integer constant that is not negative to an integer type that holds it (an implicit one: `cerastes_strlen(s) + 1`), the constant of the target type; else `x`.
+    const Expr* fold_constant_conversion(const Expr* x)
+    {
+        if (x == nullptr || x->kind != Expr::Kind::Convert || x->explicit_cast || x->a == nullptr ||
+            x->a->kind != Expr::Kind::Const || !x->type.is_int() || !x->a->type.is_int() ||
+            x->type.int_type == nullptr || x->type.int_type->is_enum || x->type.int_type->bits > 64 ||
+            x->a->type.int_type == nullptr || x->a->type.int_type->is_enum)
+        {
+            return x;
+        }
+        const std::string& v {x->a->value};
+        if (v.empty() || v.size() > 19U || v.find_first_not_of("0123456789") != std::string::npos)
+        {
+            return x;
+        }
+        const unsigned long long n {std::stoull(v)};
+        const unsigned bits {static_cast<unsigned>(x->type.int_type->bits)};
+        const unsigned long long limit {
+            bits >= 64U ? ~0ULL : (1ULL << (x->type.int_type->is_signed ? bits - 1U : bits)) - 1ULL};
+        const unsigned long long cap {bits >= 64U && x->type.int_type->is_signed ? ~0ULL >> 1U : limit};
+        if (n > cap)
+        {
+            return x;
+        }
+        return b_.int_const(x->type, v, x->loc);
     }
 
     // Whether the operands of a comparison, as written (before the front end's conversion to a composite type), are pointers whose pointee types
@@ -18887,7 +18952,10 @@ private:
         zeroed,
         owns_range, // decision 0060 item 2
         reads_range,
-        forall,      // `cerastes_forall` (record 0061 item 2); `cerastes::forall` is `unsupported`
+        string_atom,      // `cerastes_string(s)` and `cerastes::string(s)` (record 0075 item 3)
+        owns_string_atom, // `cerastes_owns_string(s)` and `cerastes::owns_string(s)`
+        strlen_term,      // `cerastes_strlen(s)` and `cerastes::strlen(s)` (record 0075 item 4)
+        forall,           // `cerastes_forall` (record 0061 item 2); `cerastes::forall` is `unsupported`
         unfolding_c, // `cerastes_unfolding_` (record 0069 items 8 and 9): the first operand of the comma `cerastes_unfolding(P, e)` expands to
         old_value_c // `cerastes_old_value_` (record 0069 item 10): the call under `*(T *)` that `cerastes_old_value(e)` expands to
     };
@@ -18906,7 +18974,9 @@ private:
         if ((n == "cerastes::owns_block" || n == "cerastes_owns_block" || n == "cerastes_owns_vlibc_block" ||
              n == "cerastes_zeroed" || n == "cerastes::owns_range" || n == "cerastes::reads_range" ||
              n == "cerastes_owns_range" || n == "cerastes_reads_range" || n == "cerastes_forall" ||
-             n == "cerastes_unfolding_" || n == "cerastes_old_value_") &&
+             n == "cerastes_unfolding_" || n == "cerastes_old_value_" || n == "cerastes::string" ||
+             n == "cerastes_string" || n == "cerastes::owns_string" || n == "cerastes_owns_string" ||
+             n == "cerastes::strlen" || n == "cerastes_strlen") &&
             !declared_in_cerastes_header(r))
         {
             return SpecFn::none;
@@ -18946,6 +19016,18 @@ private:
         if (n == "cerastes::reads_range" || n == "cerastes_reads_range")
         {
             return SpecFn::reads_range;
+        }
+        if (n == "cerastes::string" || n == "cerastes_string")
+        {
+            return SpecFn::string_atom; // record 0075 item 3
+        }
+        if (n == "cerastes::owns_string" || n == "cerastes_owns_string")
+        {
+            return SpecFn::owns_string_atom;
+        }
+        if (n == "cerastes::strlen" || n == "cerastes_strlen")
+        {
+            return SpecFn::strlen_term; // record 0075 item 4
         }
         if (n == "cerastes_forall")
         {
@@ -19168,6 +19250,12 @@ private:
                 Diag::unsupported_annotation, at,
                 "\"" + what +
                     "\" at an offset that is not an integer expression over parameters and constants (no result, `old` or call: the count's rule, decision 0065 item 8)");
+            return OffsetBase::rejected;
+        }
+        if (has_strlen(ea->b))
+        {
+            reject_string(at, "\"cerastes_strlen\" as the offset of \"" + what +
+                                  "\" (the term is a count, never an offset: M8, record 0075 item 4)");
             return OffsetBase::rejected;
         }
         if (negative_constant_offset(ea->b))
@@ -19496,6 +19584,7 @@ private:
         {
             case Expr::Kind::Const:
             case Expr::Kind::Formal:
+            case Expr::Kind::StrLen: // record 0075 item 4: the forms it may stand in are strlen_count_ok's
                 return true;
             case Expr::Kind::Unary:
             case Expr::Kind::Binary:
@@ -19542,6 +19631,7 @@ private:
         switch (x->kind)
         {
             case Expr::Kind::Formal:
+            case Expr::Kind::StrLen:
                 return x->c_text;
             case Expr::Kind::Convert:
                 return x->explicit_cast ? "" : count_text(x->a, depth + 1);
@@ -19744,6 +19834,10 @@ private:
                     "\" with a count that is not an integer expression over parameters and constants (no result, `old` or call, decision 0060 item 3)");
             return nullptr;
         }
+        if (!strlen_count_ok(cnt, e->position, "a range atom's count"))
+        {
+            return nullptr;
+        }
         spell_formals(cnt);
         if (cnt->c_text.empty())
         {
@@ -19762,6 +19856,779 @@ private:
                                          ", " + cnt->c_text + ")"
                                    : std::string(),
                                e->position);
+    }
+
+    // ---- string atoms, the ghost length and a call's string argument (record 0075 items 3, 4 and 6; M4.6 Part B) ------------------------------------------------------------
+    // Whether the EDG type `t` (typedefs looked through) is `char`, `signed char` or `unsigned char`: decided on the front end's type, never on a VIR name (the VIR interns its integer types by
+    // bits and signedness, so a name depends on which type was met first).  `char8_t`, `wchar_t`, `char16_t`, `char32_t`, `bool`, an enumeration and every other integer are not (record 0075
+    // item 3: M8); `uint8_t` is a typedef of `unsigned char` and is.
+    static bool edg_character_type(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t == nullptr || t->kind != tk_integer || is_bool_type(t) || t->variant.integer.enum_type ||
+            t->variant.integer.wchar_t_type || t->variant.integer.char8_t_type || t->variant.integer.char16_t_type ||
+            t->variant.integer.char32_t_type)
+        {
+            return false;
+        }
+        const an_integer_kind ik {t->variant.integer.int_kind};
+        return ik == ik_char || ik == ik_signed_char || ik == ik_unsigned_char;
+    }
+    // Whether `t` is a pointer (or an array, whose element it is) to a character type in the sense above.
+    static bool edg_pointer_to_character(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        return t != nullptr && t->kind == tk_pointer && edg_character_type(t->variant.pointer.type);
+    }
+    static bool edg_array_of_character(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        return t != nullptr && t->kind == tk_array && edg_character_type(t->variant.array.element_type);
+    }
+    // Whether `x` mentions the term `cerastes_strlen(p)` anywhere.
+    static bool has_strlen(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::StrLen)
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (has_strlen(y))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (has_strlen(y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // `x` without the integer conversions that keep every value (`vir::dec::value_preserving`, the lowering's own test for "no `conversion` row").
+    static const Expr* strlen_strip(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::Convert && x->a != nullptr && x->type.is_int() &&
+               x->a->type.is_int() && x->type.int_type != nullptr && x->a->type.int_type != nullptr &&
+               vir::dec::value_preserving(*x->type.int_type, *x->a->type.int_type))
+        {
+            x = x->a;
+        }
+        return x;
+    }
+    // Record 0075 item 4: a count that mentions `cerastes_strlen` is exactly the term, or the term plus or minus an integer constant or an integer parameter (`x + term` too; `x - term`,
+    // `2 * term`, a sum of two terms and every other form are not).  The shape check.cpp's S7 repeats.
+    static bool strlen_count_form_ok(const Expr* c)
+    {
+        auto operand = [](const Expr* y)
+        {
+            y = strlen_strip(y);
+            return y != nullptr && y->type.is_int() && (y->kind == Expr::Kind::Const || y->kind == Expr::Kind::Formal);
+        };
+        c = strlen_strip(c);
+        if (c == nullptr)
+        {
+            return false;
+        }
+        if (c->kind == Expr::Kind::StrLen)
+        {
+            return true;
+        }
+        if (c->kind != Expr::Kind::Binary || (c->bop != vir::BinaryOp::Add && c->bop != vir::BinaryOp::Sub))
+        {
+            return false;
+        }
+        const Expr* l {strlen_strip(c->a)};
+        const Expr* r {strlen_strip(c->b)};
+        if (l == nullptr || r == nullptr)
+        {
+            return false;
+        }
+        if (l->kind == Expr::Kind::StrLen)
+        {
+            return operand(r);
+        }
+        return c->bop == vir::BinaryOp::Add && r->kind == Expr::Kind::StrLen && operand(l);
+    }
+    // The count of a range atom or the non-pointer argument of a quantifier: when it mentions the term, only the forms above.  False after the report.
+    bool strlen_count_ok(const Expr* count, const a_source_position& at, const std::string& what)
+    {
+        if (!has_strlen(count) || strlen_count_form_ok(count))
+        {
+            return true;
+        }
+        reject(Diag::string, at,
+               "\"cerastes_strlen\" in " + what +
+                   " other than alone or with a constant or a parameter added or subtracted (M8, record 0075 item 4)");
+        return false;
+    }
+    // A write to the local `v` (`statement`: a statement `v = x`, an expression used as a value is none): `q = q + k` and `q = &q[k]` (the form the statement steps build too) keep a pointer local tied to
+    // its buffer (item 6 (iv): a walking copy); every other write is noted for settle_string_params.
+    void note_local_write(const vir::Var* v, const Expr* x, bool statement)
+    {
+        if (v == nullptr || !v->type.is_ptr())
+        {
+            return;
+        }
+        const bool step {statement && x != nullptr && x->kind == Expr::Kind::ElemAddr && x->a != nullptr &&
+                         x->a->kind == Expr::Kind::Local && x->a->var == v};
+        cx_.str_written.insert(v);
+        if (!step)
+        {
+            cx_.str_nonstep.insert(v);
+        }
+    }
+    // A statement step of the pointer local `v` (`v++`, `v--`, `v += i`, `v -= i`): no rewrite, so a call through `v` itself stays tied, but a pointer initialized from `v` is not (str_written).
+    void note_local_step(const vir::Var* v)
+    {
+        if (v != nullptr && v->type.is_ptr())
+        {
+            cx_.str_written.insert(v);
+        }
+    }
+    void reject_string(const a_source_position& at, const std::string& what)
+    {
+        reject(Diag::string, at, what);
+    }
+    // The string atom of `f`'s parameter `param` in the `requires` or `ensures`: spelled for messages.
+    static std::string string_atom_name(const Expr& atom)
+    {
+        return atom.atom == vir::AtomKind::OwnsRange ? "cerastes_owns_string" : "cerastes_string";
+    }
+
+    // `cerastes_string(s)` and `cerastes_owns_string(s)` (and `cerastes::string`, `cerastes::owns_string`) in a function's contract (record 0075 item 3): an atom of a pointer parameter to a
+    // character type, built by `Builder::string_atom` (a range atom over `sl + 1` elements with the two value rows in its lowering).  The checks that need the whole contract are
+    // finish_strings's; the ones that need the body are settle_string_params's.
+    const Expr* spec_string_atom(an_expr_node_ptr e, SpecFn fn, const std::string& name,
+                                 const std::vector<an_expr_node_ptr>& ops)
+    {
+        const bool owns {fn == SpecFn::owns_string_atom};
+        auto refuse = [&](const std::string& what) -> const Expr*
+        {
+            reject_string(e->position, "\"" + name + "\" " + what);
+            return nullptr;
+        };
+        if (!cx_.contract)
+        {
+            if (cx_.loop_clause)
+            {
+                return refuse(
+                    "in a loop invariant or a loop's termination measure (the loop carries the string's range by itself; a string atom stands in a function's contract only: M8, record 0075 item 3)");
+            }
+            return refuse(
+                "in a `check` or a ghost statement (a string atom stands in a function's contract only: M8, record 0075 item 3)");
+        }
+        if (cx_.annot == Annot::decreases)
+        {
+            return refuse("in a termination measure (a measure holds no permission atom: M8, record 0075 item 3)");
+        }
+        if (ops.size() != 2U)
+        {
+            return refuse("with other than one argument (a pointer parameter: record 0075 item 3)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("under \"cerastes_old\" (M8, record 0075 item 3)");
+        }
+        if (cx_.pure_fn != nullptr || (cx_.fn != nullptr && (cx_.fn->pure || cx_.fn->lemma || cx_.fn->predicate)) ||
+            (cx_.routine != nullptr && routine_is_spec_only(cx_.routine)))
+        {
+            return refuse(
+                "in the contract of a `pure` function, a lemma or a predicate (a string atom is a resource of an ordinary function: M8, record 0075 item 3)");
+        }
+        an_expr_node_ptr bn {peel_one_generated_cast(ops[1U])};
+        if (bn != nullptr && bn->kind == enk_operation && bn->variant.operation.kind == eok_cast)
+        {
+            return refuse(
+                "of a cast pointer (a string atom stands on a pointer parameter as written: M8, record 0075 item 3)");
+        }
+        if (bn == nullptr || bn->kind != enk_param_ref || bn->type == nullptr || !has_type_kind(bn->type, tk_pointer))
+        {
+            return refuse(
+                "of something other than a pointer parameter as written (a local, a global, a result, a member, a loaded pointer or an expression: a string atom stands on a parameter only; M8, record 0075 item 3)");
+        }
+        ++cx_.row_use; // a pointer-to-row parameter is read here and refused below (the pointee is no character)
+        const Expr* pf {expr(bn)};
+        --cx_.row_use;
+        if (pf == nullptr)
+        {
+            return nullptr;
+        }
+        if (pf->kind != Expr::Kind::Formal || !pf->type.is_ptr() || pf->type.pointee == nullptr ||
+            !edg_pointer_to_character(bn->type))
+        {
+            return refuse(
+                "of a pointer to something other than \"char\", \"signed char\" or \"unsigned char\" (a wide or UTF character, \"bool\", the other integers, a structure, a pointer: M8, record 0075 item 3)");
+        }
+        if (owns)
+        {
+            a_type_ptr pt {skip_typerefs(bn->type)};
+            if (pt != nullptr && pt->kind == tk_pointer && pt->variant.pointer.type != nullptr &&
+                (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & TQ_CONST) != 0U)
+            {
+                return refuse(
+                    "of a pointer to `const` (a function that only reads the string takes \"cerastes_string\": record 0075 item 3)");
+            }
+        }
+        const VType szt {class_size_type(e->position)};
+        if (!szt.ok)
+        {
+            return nullptr;
+        }
+        spell_formals(pf);
+        const Expr* atom {b_.string_atom(owns ? vir::AtomKind::OwnsRange : vir::AtomKind::ReadsRange, pf, szt.t, -1,
+                                         loc_of(e->position))};
+        atom_pos_[atom] = e->position;
+        if (cx_.annot == Annot::requires_)
+        {
+            cx_.str_req_seen.insert(pf->index);
+        }
+        return atom;
+    }
+
+    // `cerastes_strlen(s)` (record 0075 item 4): the ghost length of a parameter whose string atom the `requires` holds, an ordinary `size_t` term wherever an annotation expression stands
+    // in a clause item 4 lists; the count forms are checked where a count is read (strlen_count_ok), the offset of an atom where it is read (offset_base_form).
+    const Expr* spec_strlen(an_expr_node_ptr e, const std::string& name, const std::vector<an_expr_node_ptr>& ops)
+    {
+        auto refuse = [&](const std::string& what) -> const Expr*
+        {
+            reject_string(e->position, "\"" + name + "\" " + what);
+            // a refused term is no encoded effect: `owning(n)`'s count is read for the `requires` and again for the `ensures`, and the second read reports the same refusal once (one line, one cause)
+            cx_.encoded_effects.erase(e);
+            return nullptr;
+        };
+        if (ops.size() != 2U)
+        {
+            return refuse("with other than one argument (a pointer parameter: record 0075 item 4)");
+        }
+        if (cx_.old_depth > 0)
+        {
+            return refuse("under \"cerastes_old\" (a ghost length is not a place: M8, record 0075 item 4)");
+        }
+        if (cx_.pure_fn != nullptr || (cx_.fn != nullptr && (cx_.fn->pure || cx_.fn->lemma || cx_.fn->predicate)))
+        {
+            return refuse("in the contract of a `pure` function, a lemma or a predicate (M8, record 0075 item 4)");
+        }
+        if (cx_.owning_count)
+        {
+            return refuse("in the count of \"owning\" (M8, record 0075 item 4)");
+        }
+        const std::string operand_text {
+            " of something other than a parameter whose string atom the \"requires\" holds (a local, a global, a result, a member, a pointer without a string atom, an expression: M8, record 0075 item 4)"};
+        an_expr_node_ptr bn {peel_one_generated_cast(ops[1U])};
+        const Expr* pf {nullptr};
+        int idx {-1};
+        if (cx_.contract)
+        {
+            if (bn == nullptr || bn->kind != enk_param_ref || bn->type == nullptr ||
+                !has_type_kind(bn->type, tk_pointer))
+            {
+                return refuse(operand_text.substr(1));
+            }
+            ++cx_.row_use;
+            pf = expr(bn);
+            --cx_.row_use;
+            if (pf == nullptr)
+            {
+                return nullptr;
+            }
+            if (pf->kind == Expr::Kind::Formal)
+            {
+                idx = pf->index;
+            }
+        }
+        else if (bn != nullptr && bn->type != nullptr && has_type_kind(bn->type, tk_pointer))
+        {
+            // a loop invariant, a measure, a `check`, a ghost statement: the parameter is read as its local copy, which is the entry value because the function never assigns it
+            // (settle_string_params), and the ghost length names that value
+            const Expr* x {expr(bn)};
+            if (x == nullptr)
+            {
+                return nullptr;
+            }
+            if (x->kind == Expr::Kind::Local && x->var != nullptr && x->var->is_param_copy &&
+                x->var->param_index >= 0 && !x->var->address_taken && cx_.fn != nullptr)
+            {
+                idx = x->var->param_index;
+                pf = b_.formal(*cx_.fn, idx, x->loc);
+                b_.text(pf, x->var->name);
+            }
+        }
+        if (pf == nullptr || idx < 0 || cx_.fn == nullptr || static_cast<size_t>(idx) >= cx_.fn->params.size() ||
+            !pf->type.is_ptr() || pf->type.pointee == nullptr || bn == nullptr || !edg_pointer_to_character(bn->type))
+        {
+            return refuse(operand_text.substr(1));
+        }
+        if (cx_.contract && cx_.annot == Annot::requires_)
+        {
+            if (cx_.str_req_seen.count(idx) == 0U)
+            {
+                return refuse(
+                    "of a parameter whose string atom does not come before it in the \"requires\" (the term stands after its atom: M8, record 0075 item 4)");
+            }
+        }
+        else if (cx_.contract)
+        {
+            cx_.strlen_uses.push_back(
+                Ctx::StrLenUse {idx, e->position, name}); // against the whole `requires`, in finish_strings
+        }
+        else if (vir::string_atom_of(*cx_.fn, idx) == nullptr)
+        {
+            return refuse(operand_text.substr(1));
+        }
+        const VType szt {class_size_type(e->position)};
+        VType rt;
+        if (!szt.ok || !value_type(e->type, e->position, &rt) || rt.t != szt.t)
+        {
+            reject_string(e->position, "\"" + name + "\" whose type is not `size_t` (record 0075 item 4)");
+            return nullptr;
+        }
+        spell_formals(pf);
+        const Expr* x {b_.str_len(pf, szt.t, loc_of(e->position))};
+        b_.text(x, "cerastes_strlen(" + (pf->c_text.empty() ? std::string("s") : pf->c_text) + ")");
+        return x;
+    }
+
+    // After the contract: the checks that need every clause (record 0075 items 3 and 4).  `earlier_rejection`: a clause was rejected, so a missing partner may be the rejected clause.
+    void finish_strings(vir::Function* f, bool earlier_rejection)
+    {
+        // an atom the reader placed nowhere that a contract may hold it (`||`, `?:`, `!`, an `==>`): finish_atoms leaves string atoms to this function
+        std::set<const Expr*> all;
+        std::function<void(const Expr*)> collect = [&](const Expr* x)
+        {
+            if (x == nullptr)
+            {
+                return;
+            }
+            if (vir::is_string_atom(*x))
+            {
+                all.insert(x);
+            }
+            for (const Expr* y : {x->a, x->b, x->c})
+            {
+                collect(y);
+            }
+            for (const Expr* y : x->args)
+            {
+                collect(y);
+            }
+        };
+        for (const vir::Clause& c : f->requires_)
+        {
+            collect(c.expr);
+        }
+        for (const vir::Clause& c : f->ensures_)
+        {
+            collect(c.expr);
+        }
+        const std::vector<vir::AtomSite> sites {vir::contract_atoms(*f)};
+        const std::vector<vir::AtomSite> block_sites {vir::contract_block_atoms(*f)};
+        auto pos_of = [&](const Expr* atom)
+        {
+            auto it {atom_pos_.find(atom)};
+            return it != atom_pos_.end() ? it->second : cx_.stmt_pos;
+        };
+        auto quoted = [](const Expr& atom)
+        {
+            return "\"" + string_atom_name(atom) + "\"";
+        };
+        std::set<const Expr*> placed;
+        for (const vir::AtomSite& st : sites)
+        {
+            placed.insert(st.atom);
+        }
+        for (const Expr* a : all)
+        {
+            if (placed.count(a) == 0U)
+            {
+                reject_string(
+                    pos_of(a),
+                    quoted(*a) +
+                        " under a guard or in a position other than a top-level conjunct (the ghost length would be unconstrained where the guard fails: M8, record 0075 item 3)");
+            }
+        }
+        for (const vir::AtomSite& st : sites)
+        {
+            if (!vir::is_string_atom(*st.atom) || st.atom->a == nullptr || st.atom->a->kind != Expr::Kind::Formal)
+            {
+                continue;
+            }
+            const int param {st.atom->a->index};
+            if (!st.guards.empty())
+            {
+                reject_string(
+                    pos_of(st.atom),
+                    quoted(*st.atom) +
+                        " under a guard or in a position other than a top-level conjunct (the ghost length would be unconstrained where the guard fails: M8, record 0075 item 3)");
+                continue;
+            }
+            // one atom on the parameter: another atom of any kind (a second string atom of the same list included, in either list unless it is this atom's own partner) or a marker
+            bool beside {false};
+            for (const vir::AtomSite& o : sites)
+            {
+                if (o.atom == st.atom || beside)
+                {
+                    continue;
+                }
+                const vir::PlaceKey k {vir::atom_place(*o.atom)};
+                if (!k.valid() || k.root != param)
+                {
+                    continue;
+                }
+                const bool partner {vir::is_string_atom(*o.atom) && o.atom->atom == st.atom->atom &&
+                                    o.in_ensures != st.in_ensures};
+                if (!partner)
+                {
+                    beside = true;
+                    // reported once, at the later of the two
+                    const bool later {before_pos(pos_of(o.atom), pos_of(st.atom))};
+                    reject_string(
+                        later ? pos_of(st.atom) : pos_of(o.atom),
+                        quoted(*st.atom) +
+                            " beside another atom or marker on the same parameter (\"reads_range\", \"owns\", \"live\", \"owning\", \"must_init\", a second string atom: one atom per parameter, and no other on it: M8, record 0075 item 3)");
+                }
+            }
+            for (const vir::AtomSite& o : block_sites)
+            {
+                if (!beside && vir::atom_place(*o.atom).valid() && vir::atom_place(*o.atom).root == param)
+                {
+                    beside = true;
+                    reject_string(
+                        pos_of(st.atom),
+                        quoted(*st.atom) +
+                            " beside another atom or marker on the same parameter (\"owns_block\": one atom per parameter, and no other on it: M8, record 0075 item 3)");
+                }
+            }
+            if (!beside && static_cast<size_t>(param) < f->params.size())
+            {
+                const vir::Param& pm {f->params[static_cast<size_t>(param)]};
+                if (pm.init != vir::InitMarker::None || pm.not_invalidating || pm.is_restrict)
+                {
+                    reject_string(
+                        pos_of(st.atom),
+                        quoted(*st.atom) +
+                            " beside a marker on the same parameter (\"must_init\", \"ref_to_uninit\", \"not_invalidating\", \"restrict\": one atom per parameter, and no marker on it: M8, record 0075 item 3)");
+                }
+            }
+            // an `ensures` atom gives back the same parameter's atom of the same kind that the `requires` holds
+            if (st.in_ensures && !earlier_rejection)
+            {
+                bool partnered {false};
+                for (const vir::AtomSite& o : sites)
+                {
+                    const vir::PlaceKey k {vir::atom_place(*o.atom)};
+                    partnered = partnered || (!o.in_ensures && vir::is_string_atom(*o.atom) &&
+                                              o.atom->atom == st.atom->atom && k.valid() && k.root == param);
+                }
+                if (!partnered)
+                {
+                    reject_string(
+                        pos_of(st.atom),
+                        quoted(*st.atom) +
+                            " in an \"ensures\" that the \"requires\" does not hold (a string atom in an \"ensures\" gives the same parameter's atom of the same kind back: M8, record 0075 item 3)");
+                }
+            }
+        }
+        // `cerastes_strlen` in an `ensures`: the parameter's string atom is in the `requires` (the `requires` may be written after the `ensures`)
+        if (!earlier_rejection)
+        {
+            for (const Ctx::StrLenUse& u : cx_.strlen_uses)
+            {
+                if (vir::string_atom_of(*f, u.param) == nullptr)
+                {
+                    reject_string(
+                        u.at,
+                        "\"" + u.name +
+                            "\" of something other than a parameter whose string atom the \"requires\" holds (a local, a global, a result, a member, a pointer without a string atom, an expression: M8, record 0075 item 4)");
+                }
+            }
+        }
+    }
+
+    // After the body (`settle_strict_init`'s place, only when nothing was rejected): a parameter with a string atom is never assigned and its address is never taken (the ghost length is the
+    // entry string's, record 0075 item 3), and a pointer local that a call's string argument was tied to is never assigned or address-taken (item 6 (iv)).
+    void settle_string_params(const vir::Function* f)
+    {
+        const std::vector<int> sp {vir::string_params(*f)};
+        const std::set<int> assigned {sp.empty() ? std::set<int>() : vir::assigned_params(*f)};
+        for (const int p : sp)
+        {
+            if (assigned.count(p) != 0U || f->param_var(p)->address_taken)
+            {
+                reject_string(
+                    cx_.routine != nullptr ? cx_.routine->source_corresp.decl_position : cx_.stmt_pos,
+                    "the parameter \"" + f->params[static_cast<size_t>(p)].name +
+                        "\" has a string atom and the function assigns it or takes its address (the ghost length is the entry string's: M8, record 0075 item 3)");
+            }
+        }
+        if (cx_.str_local_uses.empty())
+        {
+            return;
+        }
+        for (const Ctx::StrLocalUse& u : cx_.str_local_uses)
+        {
+            if (u.var->is_param_copy)
+            {
+                // a range parameter used as the root (record 0075 item 6 (iii)): the root is the ENTRY range of the caller's contract, so the parameter, named by the call or the initializer of a local the call
+                // names, is never written other than by a step (`p++`, `p += i`: still inside the entry buffer, and the rows check the offset); `r = p; p++; f(r)` stays tied
+                if (cx_.str_nonstep.count(u.var) != 0U || u.var->address_taken)
+                {
+                    reject_string(
+                        u.at,
+                        "cerastes cannot tell which buffer holds this string: the range parameter \"" + u.var->name +
+                            "\" is assigned other than by `++`, `--`, `+=` or `-=`, or has its address taken (the string is a part of the entry range of the caller's contract only while the parameter is only stepped: M8, record 0075 item 6)");
+                }
+            }
+            else if (!u.own && (cx_.str_written.count(u.var) != 0U || u.var->address_taken))
+            {
+                // a local the argument's root came through (`const char *r = q;`): the root `r` took was `q`'s at that point, so `q` is never written after its declaration, not even stepped
+                reject_string(
+                    u.at,
+                    "cerastes cannot tell which buffer holds this string: the pointer \"" + u.var->name +
+                        "\", from which the argument's pointer was initialized, is assigned after its declaration or has its address taken (a pointer local is tied to a buffer only through pointers that are never written: M8, record 0075 item 6)");
+            }
+            else if (u.own && (cx_.str_nonstep.count(u.var) != 0U || u.var->address_taken))
+            {
+                reject_string(
+                    u.at,
+                    "cerastes cannot tell which buffer holds this string: the pointer \"" + u.var->name +
+                        "\" is assigned after its declaration other than by `++`, `--`, `+=` or `-=`, or has its address taken (a pointer local is tied to the buffer it was initialized from while it is only stepped: M8, record 0075 item 6)");
+            }
+        }
+    }
+
+    // ---- item 6: a call's string argument ------------------------------------------------------------------------------------------------------------------------------
+    struct StrShape
+    {
+        bool ok {false};
+        vir::StrArg arg;
+        std::string why; // the reason when !ok (the text after "cerastes cannot tell which buffer holds this string")
+        bool member {false};
+        const vir::Var* local {nullptr}; // the pointer local the root came through (item 6 (iv))
+    };
+    // A string literal, or a pointer into one at a constant offset, as an argument (P93 (a)): an `enk_constant` whose constant is a `ck_string`, or a `ck_address` of kind `abk_constant`
+    // that names one.  Tested on the IL, before the argument is read (the reader refuses an address of a literal with another tag).
+    static bool is_string_literal_argument(an_expr_node_ptr n)
+    {
+        n = peel_generated_conversions(peel_value(n));
+        if (n == nullptr || n->kind != enk_constant || n->variant.constant.ptr == nullptr)
+        {
+            return false;
+        }
+        a_constant_ptr c {n->variant.constant.ptr};
+        if (c->kind == ck_string)
+        {
+            return true;
+        }
+        return c->kind == ck_address && c->variant.address.kind == abk_constant &&
+               c->variant.address.variant.constant != nullptr && c->variant.address.variant.constant->kind == ck_string;
+    }
+    // The root of the string argument `a` (a VIR argument as built; only `ReportAt` is peeled): positive identification of the shapes of record 0075 item 6 that Part B builds.  `pointee` is the callee
+    // parameter's pointee (the character type the root must have).  The root is handed to the VIR (`StrArg`), never an index, an offset or a length: the lowering derives them from the bound argument.
+    StrShape string_shape(const Expr* a, const vir::Type& pointee)
+    {
+        StrShape r;
+        while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+        {
+            a = a->a;
+        }
+        if (a == nullptr || cx_.fn == nullptr)
+        {
+            r.why = "the argument is not a pointer value";
+            return r;
+        }
+        const Expr* base {a};
+        if (a->kind == Expr::Kind::ElemAddr)
+        {
+            if (a->elem_form == vir::ElemForm::Sub)
+            {
+                r.why = "`p - i` is not a position inside a string";
+                return r;
+            }
+            base = a->a;
+        }
+        if (base == nullptr)
+        {
+            r.why = "the argument is not a pointer value";
+            return r;
+        }
+        auto element_ok = [&](const vir::Type* et)
+        {
+            // `pointee` is the callee's string parameter's pointee, a character type by the EDG type at its atom (A4); an argument converts to the parameter's type without a cast only from the same
+            // front-end type (a `char8_t` array cannot become a `const unsigned char *`), so the VIR types being equal is the test
+            return et != nullptr && et->is_int() && !et->int_type->is_enum && *et == pointee;
+        };
+        if (base->kind == Expr::Kind::Local && base->var != nullptr)
+        {
+            const vir::Var* v {base->var};
+            if (v->is_param_copy)
+            {
+                if (v->address_taken || v->param_index < 0)
+                {
+                    r.why = "the parameter's address is taken";
+                    return r;
+                }
+                const int pi {v->param_index};
+                if (const Expr* sa {vir::string_atom_of(*cx_.fn, pi)}; sa != nullptr)
+                {
+                    if (!element_ok(sa->a != nullptr ? sa->a->type.pointee : nullptr))
+                    {
+                        r.why = "the parameter's character type is not the callee's";
+                        return r;
+                    }
+                    r.ok = true;
+                    r.arg.kind = vir::StrRoot::OwnParam;
+                    r.arg.root = b_.formal(*cx_.fn, pi, base->loc);
+                    return r;
+                }
+                // a range parameter of the caller's contract: a top-level, unguarded, offset-free range atom of the `requires` over this parameter
+                const Expr* found {nullptr};
+                bool other {false};
+                for (const vir::AtomSite& st : vir::contract_atoms(*cx_.fn))
+                {
+                    if (st.in_ensures || !vir::is_range_atom(st.atom->atom) || st.atom->a == nullptr ||
+                        st.atom->a->kind != Expr::Kind::Formal || st.atom->a->index != pi)
+                    {
+                        continue;
+                    }
+                    if (!st.guards.empty() || !vir::range_offset_is_zero(*st.atom))
+                    {
+                        other = true;
+                        continue;
+                    }
+                    found = st.atom;
+                }
+                if (found == nullptr)
+                {
+                    r.why = other ? "the range atom of the parameter is guarded or has an offset"
+                                  : "the parameter has neither a string atom nor a range atom in the `requires`";
+                    return r;
+                }
+                if (!element_ok(found->a->type.pointee))
+                {
+                    r.why = "the parameter's character type is not the callee's";
+                    return r;
+                }
+                r.ok = true;
+                r.arg.kind = vir::StrRoot::RangeParam;
+                r.arg.root = found;
+                r.local =
+                    v; // the parameter's copy: the root is the ENTRY range, so a call is settled against the parameter's writes (settle_string_params)
+                return r;
+            }
+            // a pointer local tied to a root where it was declared (item 6 (iv)), never assigned (settle_string_params)
+            auto it {cx_.str_roots.find(v)};
+            if (it == cx_.str_roots.end())
+            {
+                r.why =
+                    "the pointer \"" + v->name + "\" has no declared root (it is not initialized from a named buffer)";
+                return r;
+            }
+            r.ok = true;
+            r.arg = it->second;
+            r.local = v;
+            return r;
+        }
+        if (a->kind == Expr::Kind::ElemAddr && base->kind == Expr::Kind::AddrOf && base->var != nullptr &&
+            base->var->type.is_array())
+        {
+            if (!element_ok(base->var->type.element))
+            {
+                r.why = "the array's element is not the callee's character type (an array of arrays, or another type)";
+                return r;
+            }
+            if (base->var->compound_literal)
+            {
+                r.why = "a compound literal";
+                return r;
+            }
+            r.ok = true;
+            r.arg.kind = vir::StrRoot::Array;
+            r.arg.root = base;
+            return r;
+        }
+        if (a->kind == Expr::Kind::ElemAddr && base->kind == Expr::Kind::GlobalAddr && base->global != nullptr &&
+            base->global->type.is_array())
+        {
+            if (!element_ok(base->global->type.element))
+            {
+                r.why = "the array's element is not the callee's character type (an array of arrays, or another type)";
+                return r;
+            }
+            r.ok = true;
+            r.arg.kind = vir::StrRoot::Array;
+            r.arg.root = base;
+            return r;
+        }
+        if (a->kind == Expr::Kind::ElemAddr && base->kind == Expr::Kind::MemberAddr)
+        {
+            r.member = true;
+            return r;
+        }
+        r.why =
+            "the argument is a loaded or computed pointer, a call's result, a conditional, a cast or a null pointer";
+        return r;
+    }
+    // The string arguments of a call (record 0075 item 6): one entry per parameter of `f` that holds a string atom, in parameter order; false after a report.  `ops` the IL operands of the call
+    // (operand 0 the routine), `args` the VIR arguments as built.
+    bool string_arguments(const vir::Function* f, const std::vector<an_expr_node_ptr>& ops,
+                          const std::vector<const Expr*>& args, std::vector<vir::StrArg>* out)
+    {
+        bool ok {true};
+        for (const int k : vir::string_params(*f))
+        {
+            const size_t ki {static_cast<size_t>(k)};
+            if (ki >= args.size() || ki + 1U >= ops.size())
+            {
+                reject(Diag::internal_inconsistency, cx_.stmt_pos, "a string argument without its parameter");
+                return false;
+            }
+            const a_source_position at {ops[ki + 1U]->position};
+            const vir::Type* pointee {f->params[ki].type.is_ptr() ? f->params[ki].type.pointee : nullptr};
+            if (pointee == nullptr)
+            {
+                reject(Diag::internal_inconsistency, at, "a string parameter that is no pointer");
+                return false;
+            }
+            const StrShape sh {string_shape(args[ki], *pointee)};
+            if (sh.member)
+            {
+                reject_string(
+                    at,
+                    "a string held in a structure's member array passed as a string (a string inside a structure: M8, record 0075 item 6)");
+                ok = false;
+                continue;
+            }
+            if (!sh.ok)
+            {
+                reject_string(
+                    at,
+                    "cerastes cannot tell which buffer holds this string: " + sh.why +
+                        " (the argument is not the caller's own string parameter, a named array, a range parameter of the caller's contract or a pointer local tied to one of them: M8, record 0075 item 6)");
+                ok = false;
+                continue;
+            }
+            vir::StrArg sa {sh.arg};
+            sa.param = k;
+            if (sh.local != nullptr)
+            {
+                cx_.str_local_uses.push_back(Ctx::StrLocalUse {sh.local, at, true});
+                for (auto it {cx_.str_parent.find(sh.local)}; it != cx_.str_parent.end();
+                     it = cx_.str_parent.find(it->second))
+                {
+                    cx_.str_local_uses.push_back(Ctx::StrLocalUse {it->second, at, false});
+                }
+            }
+            out->push_back(sa);
+        }
+        return ok;
     }
 
     // Decision 0064 item 15: whether the place address `x` of an atom is an array member (the address of one, a pointer to an array type) or a structure with an array
@@ -21508,6 +22375,10 @@ private:
                     return nullptr;
                 }
             }
+            if (!pm.type.is_ptr() && !strlen_count_ok(x, written->position, "an argument of a quantifier"))
+            {
+                return nullptr;
+            }
             if (mentions_old(x) || vir::reads_heap(*x) || index_reads_memory(x))
             {
                 reject(
@@ -21794,7 +22665,7 @@ private:
         };
         for (const Expr* a : all)
         {
-            if (placed.count(a) == 0U)
+            if (placed.count(a) == 0U && !vir::is_string_atom(*a)) // a string atom's placement is finish_strings's
             {
                 reject(
                     Diag::unsupported_annotation, pos_of(a),
@@ -21857,6 +22728,10 @@ private:
                 const_cast<Expr*>(st.atom)->amount = static_cast<int>(req.size());
                 for (const vir::AtomSite* o : req)
                 {
+                    if (vir::is_string_atom(*st.atom) || vir::is_string_atom(*o->atom))
+                    {
+                        continue; // finish_strings: one atom per parameter, record 0075 item 3
+                    }
                     if (vir::is_range_atom(st.atom->atom))
                     {
                         // record 0060 item 3: the same kind on one parameter twice (the partner would be ambiguous)
@@ -21945,7 +22820,7 @@ private:
                 for (const vir::AtomSite* o : req)
                 {
                     if (o->atom->atom == st.atom->atom && range_param(*o->atom) >= 0 &&
-                        range_param(*o->atom) == range_param(*st.atom))
+                        range_param(*o->atom) == range_param(*st.atom) && o->atom->string_atom == st.atom->string_atom)
                     {
                         same_param = true;
                         if (kPointerArithmeticAnnotations &&
@@ -21965,9 +22840,9 @@ private:
                         }
                     }
                 }
-                if (rp < 0 && earlier_rejection)
+                if (rp < 0 && (earlier_rejection || vir::is_string_atom(*st.atom)))
                 {
-                    continue; // a clause of the contract was rejected: its atom may be the partner that is missing (one report, not a cascade)
+                    continue; // a clause of the contract was rejected: its atom may be the partner that is missing (one report, not a cascade); a string atom's partner is finish_strings's
                 }
                 if (rp < 0)
                 {
@@ -22103,6 +22978,10 @@ private:
                     continue;
                 }
                 const vir::AtomSite& o {sites[j]};
+                if (vir::is_string_atom(*sites[i].atom) || vir::is_string_atom(*o.atom))
+                {
+                    continue; // finish_strings: one atom per parameter, record 0075 item 3
+                }
                 const bool o_range {vir::is_range_atom(o.atom->atom)};
                 if (o_range ? (range_param(*o.atom) != rpi || o.atom->atom == sites[i].atom->atom)
                             : !(vir::atom_place(*o.atom).valid() && vir::atom_place(*o.atom).root == rpi))
@@ -22605,6 +23484,16 @@ private:
             {
                 return forall_namespace(e, name, ops);
             }
+            if (cx_.forall == nullptr && qf == SpecFn::strlen_term)
+            {
+                return spec_strlen(e, name, ops); // record 0075 item 4: the body of a `pure` function was refused above
+            }
+            if (cx_.forall == nullptr && (qf == SpecFn::string_atom || qf == SpecFn::owns_string_atom))
+            {
+                return spec_string_atom(
+                    e, qf, name,
+                    ops); // record 0075 item 3: in a `check` or a loop's clause it is refused with its own text
+            }
             if (cx_.forall != nullptr && qf != SpecFn::none)
             {
                 // record 0061 items 4 and 8: the body of a quantifier's function holds values and reads, never an atom; `cerastes_old` under the binder is read
@@ -22760,6 +23649,15 @@ private:
                                         ? cx_.row_arg->variant.constant.ptr
                                         : nullptr;
             }
+            // record 0075 item 6 (i): a string literal for a string parameter is Part C's (item 8); tested on the IL, before the argument is read
+            if (vir::string_atom_of(*f, static_cast<int>(i - 1U)) != nullptr && is_string_literal_argument(ops[i]))
+            {
+                reject_string(
+                    ops[i]->position,
+                    "a string literal passed as a string (record 0075 item 8: string literals are read-only static storage, Part C of M4.6)");
+                ok = false;
+                continue;
+            }
             // decision 0044 item 5: a struct argument passes its leaves
             const Expr* a {pty.is_struct() ? struct_value(ops[i], pty) : expr(ops[i])};
             cx_.row_arg = nullptr;
@@ -22805,7 +23703,14 @@ private:
             reject_strict_uninit_result(f, e->position);
             return nullptr;
         }
-        const Expr* c {b_.call(f, std::move(args), loc_of(e->position))};
+        // record 0075 item 6: the root of each string argument (the lowering derives the ghost length from the bound argument and the root)
+        std::vector<vir::StrArg> str_args;
+        if (!vir::string_params(*f).empty() && !string_arguments(f, ops, args, &str_args))
+        {
+            return nullptr;
+        }
+        const Expr* c {str_args.empty() ? b_.call(f, std::move(args), loc_of(e->position))
+                                        : b_.call(f, std::move(args), loc_of(e->position), std::move(str_args))};
         VType nt {signature_vtype(e->type)};
         if (!nt.ok || nt.t != f->ret)
         {
@@ -31665,6 +32570,20 @@ private:
             return;
         }
         check_marked_source(var, x, at);
+        // record 0075 item 6 (iv): a pointer local initialized from a buffer the call shapes name is tied to that buffer (a call relying on it is settled after the body: never assigned)
+        if (var->type.is_ptr() && var->type.pointee != nullptr && v != nullptr && edg_pointer_to_character(v->type) &&
+            !var->is_param_copy && !var->owning && !var->ref_to_uninit && !var->compound_literal)
+        {
+            if (const StrShape sh {string_shape(x, *var->type.pointee)}; sh.ok)
+            {
+                cx_.str_roots[var] = sh.arg;
+                if (sh.local != nullptr)
+                {
+                    cx_.str_parent[var] =
+                        sh.local; // initialized from another tied pointer local: the root is that local's at this point
+                }
+            }
+        }
         flush_pending_decls(
             out); // record 0073 item 11: the locals of the call's arguments `v->m` stand before the declaration
         out.push_back(b_.decl(var, x, loc_of(at)));
@@ -34177,6 +35096,9 @@ private:
         }
         else
         {
+            note_local_write(
+                a.v, nullptr,
+                false); // an assignment used as a value is no step of a walking pointer (record 0075 item 6 (iv))
             r = k == eok_assign     ? b_.assign_expr(a.v, a.x, l)
                 : is_incdec_kind(k) ? b_.inc_dec_expr(a.v, a.increment, post, l)
                                     : b_.compound_assign_expr(a.v, a.op, a.x, l);
@@ -34698,14 +35620,19 @@ private:
                     cx_.arg_subst.clear();
                     if (k == eok_assign)
                     {
+                        note_local_write(
+                            a.v, a.x,
+                            true); // `q++`, `q--`, `q += i`, `q -= i` below are steps of a pointer (the Builders' pointer arm), never a rewrite
                         out.push_back(b_.assign(a.v, a.x, l));
                     }
                     else if (is_incdec_kind(k))
                     {
+                        note_local_step(a.v);
                         out.push_back(b_.inc_dec(a.v, a.increment, l));
                     }
                     else
                     {
+                        note_local_step(a.v);
                         out.push_back(b_.compound_assign(a.v, a.op, a.x, l));
                     }
                     return;
@@ -36773,6 +37700,7 @@ private:
             report_sequence_problems(f);
             settle_strict_init(f);
             settle_old_value_params(f);
+            settle_string_params(f); // record 0075 items 3 and 6
         }
         cx_ = Ctx();
     }

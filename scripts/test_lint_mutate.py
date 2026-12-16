@@ -804,5 +804,94 @@ class ScalarTieClassTests(unittest.TestCase):
         self.assertEqual(blind, 1, out.getvalue())
 
 
+
+class StringClassTests(unittest.TestCase):
+    """Part B's string classes (record 0075 items 3, 5 and 18; scripts/testdata/part_s holds the emitter's own text (Part B's regeneration, c23) of the read atom, the owned atom and the calls of item 6): each class generates the mutants it says on the rows of a string atom and on nothing else, and the real lint refuses every one (a twin of the lint's rules B5 and B6: weaken a rule and the last
+    test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_s"
+    CLASSES = sorted(lm.STRING_CLASSES)
+
+    def lines(self, name="str_offset.vpr"):
+        return (self.DATA / name).read_text().split("\n")
+
+    def muts(self, cls, name="str_offset.vpr"):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), "contracts") if m.cls == cls]
+
+    def test_the_classes_are_the_eleven_of_part_b(self):
+        self.assertEqual(len(self.CLASSES), 11)
+        self.assertTrue(lm.STRING_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.STRING_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES | lm.TIE_CLASSES | lm.K_CLASSES | lm.SCALAR_TIE_CLASSES))
+
+    def test_each_class_generates_its_mutants_on_the_rows_of_a_string_atom_only(self):
+        # str_offset.vpr: my_strlen, pass, tail, skip1, tail_addr take a string (five methods) and each definition check (`__wf`) holds the ghost formal and the bound row; str_array.vpr and str_range.vpr: one string method (two bound rows
+        # with its `__wf`); str_owned.vpr: upcase and my_strlen (the owned atom restates both rows)
+        read = {"string-bound-dropped": 10, "string-bound-lt": 10, "string-bound-max": 10, "string-term-dropped": 5, "string-term-moved": 5, "string-term-ne": 5, "string-nonzero-dropped": 5,
+                "string-nonzero-reach": 5, "string-nonzero-eq": 5, "string-count-short": 5, "string-formal-dropped": 10}
+        one = {"string-bound-dropped": 2, "string-bound-lt": 2, "string-bound-max": 2, "string-term-dropped": 1, "string-term-moved": 1, "string-term-ne": 1, "string-nonzero-dropped": 1,
+               "string-nonzero-reach": 1, "string-nonzero-eq": 1, "string-count-short": 1, "string-formal-dropped": 2}
+        want = {"str_offset.vpr": read, "str_array.vpr": one, "str_range.vpr": one,
+                "str_owned.vpr": {"string-bound-dropped": 4, "string-bound-lt": 4, "string-bound-max": 4, "string-term-dropped": 3, "string-term-moved": 3, "string-term-ne": 3, "string-nonzero-dropped": 3,
+                                  "string-nonzero-reach": 3, "string-nonzero-eq": 3, "string-count-short": 2, "string-formal-dropped": 4}}
+        for name, per in want.items():
+            for cls, n in per.items():
+                with self.subTest(file=name, cls=cls):
+                    self.assertEqual(len(self.muts(cls, name)), n)
+        plain = [l for l in self.lines() if "sl_" not in l]
+        self.assertEqual(lm.generate(plain, lm.STRING_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines()
+        (n, text), = self.muts("string-bound-lt")[0].edits.items()
+        self.assertEqual(text, lines[n - 1].replace(") <= 18446744073709551615)", ") < 18446744073709551615)", 1))
+        (n, text), = self.muts("string-term-moved")[0].edits.items()
+        self.assertEqual(text, lines[n - 1].replace("+ sl_s__0)", "+ (sl_s__0 + 1))", 1))
+        (n, text), = self.muts("string-nonzero-eq")[0].edits.items()
+        self.assertEqual(text, lines[n - 1].replace(" != 0)", " == 0)"))
+        (n, text), = self.muts("string-count-short")[0].edits.items()
+        self.assertEqual(text, lines[n - 1].replace("(offset_of(p_s__0) + (sl_s__0 + 1))", "(offset_of(p_s__0) + sl_s__0)", 1))
+        head, = [m for m in self.muts("string-formal-dropped") if m.line == 29]
+        (n, text), = head.edits.items()
+        self.assertEqual(text, "method f_my_strlen__0(p_s__0: Ref, amt_0: Perm) returns (res: Int)")
+        drop = self.muts("string-nonzero-dropped")
+        self.assertTrue(all(len(m.drops) == 1 and not m.edits for m in drop))
+        # the terminator and nonzero rows of an owned atom's `ensures` are mutated as the `requires` ones are
+        owned = self.muts("string-term-dropped", "str_owned.vpr")
+        self.assertEqual(sorted(self.lines("str_owned.vpr")[next(iter(m.drops)) - 1].split()[0] for m in owned), ["ensures", "requires", "requires"])
+
+    def test_the_real_lint_refuses_every_string_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in ("str_offset.vpr", "str_array.vpr", "str_range.vpr", "str_owned.vpr"):
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}{suffix}").write_text((self.DATA / f"{name}{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+    def test_every_regrouped_row_of_the_string_fixtures_is_refused(self):
+        # audit BL item 1/5: `clause-regrouped` (`Q :: {T} (X && Y) ==> C` as `Q :: {T} X && (Y ==> C)`) over the emitter's own string programs, every contract row: 0 clean mutants (the string rows
+        # were the six clean ones of the audit's run); the control `clause-regrouped-equiv` is never counted
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in ("str_offset.vpr", "str_array.vpr", "str_range.vpr", "str_owned.vpr"):
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}{suffix}").write_text((self.DATA / f"{name}{suffix}").read_text())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", "clause-regrouped", "--expect-refused", "clause-regrouped", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", "clause-regrouped", "--expect-refused", "clause-regrouped", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        self.assertTrue(any(len(m.edits) == 1 for m in lm.generate(self.lines("str_owned.vpr"), frozenset({"clause-regrouped"}), "contracts")))
+
 if __name__ == "__main__":
     unittest.main()

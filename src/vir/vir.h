@@ -454,6 +454,28 @@ enum class ElemForm
     Sub
 };
 
+struct Expr;
+
+// Record 0075 item 6 (M4.6 Part B): what the encoder tells the lowering of a call's string argument, one `StrArg` per parameter of the callee that holds a string atom in its `requires`.
+// The encoder hands over a shape and a root, never an index, an offset or a length: the lowering binds the argument once and derives the ghost length from the bound value, the
+// caller's own immutable ghost formals and the heap at the call, and checks every row of the callee's atom with it (nothing about the ghost is assumed).
+//  OwnParam:   `root` is `Formal(j)` of the CALLER's own string parameter j (case (ii): `p`, `p + i`, `&p[i]`)
+//  Array:      `root` is `AddrOf(var)` of an array variable, or `GlobalAddr(g)` of an array global (a `static` local's included) of a character type (case (iii))
+//  RangeParam: `root` is the caller's `requires` range atom node (Kind::Atom, ReadsRange or OwnsRange, not a string atom, no offset), a range parameter (case (iii))
+enum class StrRoot
+{
+    OwnParam,
+    Array,
+    RangeParam
+};
+
+struct StrArg
+{
+    int param {-1}; // the callee's parameter index (the one its string atom is on)
+    StrRoot kind {StrRoot::OwnParam};
+    const Expr* root {nullptr};
+};
+
 struct Expr
 {
     enum class Kind
@@ -651,7 +673,11 @@ struct Expr
         // as SeqTake: all but the first `b`.
         SeqDrop,
         // `a`, `b`: sequences of one type; a Bool: `a == b` as sequences.
-        SeqEq
+        SeqEq,
+        // Record 0075 item 4 (M4.6 Part B): `cerastes_strlen(p)`.  `a` is a `Formal` (the ENTRY value of a pointer parameter whose `requires` holds a string atom, in every position:
+        // the ghost length is the entry string's and `p` is never assigned); `type` is size_t's integer type; reads no memory; carries size_t's range by the atom's bound row (no
+        // `conversion` row).  c_text: "cerastes_strlen(p)" (messages).  check_program admits it only in the positions of record 0075 item 4 (rules S6 to S8).
+        StrLen
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -705,6 +731,11 @@ struct Expr
     // ("the length fits `size_t`") for it, and check_program verifies the position positively (an exact length anywhere else is an error).  False (every other node, and every
     // length the reader does not place): the lowering writes the row, so a wrong `false` is a false alarm, never an unsound verification.
     bool len_exact {false};
+    // Atom of kind OwnsRange or ReadsRange only (record 0075 items 3 and 5): `cerastes_owns_string(p)` / `cerastes_string(p)`.  `a` the pointer `Formal`, `b` exactly
+    // `Binary(Add, StrLen(a), Const "1")` of size_t's type, `c` null (Builder::string_atom).  Inside the body the atom IS the range `(p, sl + 1)` for every rule of records 0060, 0061 and 0065
+    bool string_atom {false};
+    // Call only (record 0075 item 6): one entry per parameter of the callee that holds a string atom in its `requires` (`string_params`), in parameter order; empty for a call of any other function
+    std::vector<StrArg> str_args;
 };
 
 // ---- statements ------------------------------------------------------------------------------------------------
@@ -1361,6 +1392,15 @@ void scan_assigned(const Stmt& s, std::set<int>& assigned, std::set<int>& declar
 // The indices of `f`'s pointer parameters that the body assigns (their formal's place is not automatic in a loop, decision 0038 item 3;
 // `--strict-init`'s "passed on unchanged", decision 0042 item 7).  Empty for a function without a body.
 std::set<int> assigned_params(const Function& f);
+// Record 0075 (M4.6 Part B): whether `e` is a string atom; the `requires` string atom on parameter `param` of `f` (null: none); the parameters of `f` that hold one, ascending (each owns a ghost
+// formal `sl_<p>` in Viper); the ids of the Vars `f`'s body writes (an AssignE or an assignment statement; the set `assigned_params` filters)
+inline bool is_string_atom(const Expr& e)
+{
+    return e.kind == Expr::Kind::Atom && e.string_atom;
+}
+const Expr* string_atom_of(const Function& f, int param);
+std::vector<int> string_params(const Function& f);
+std::set<int> assigned_vars(const Function& f);
 
 // ---- permissions in contracts (decision 0037 items 5-7) ---------------------------------------------------------------
 
@@ -1754,6 +1794,8 @@ public:
     const Expr* to_bool(const Expr* a, SrcLoc loc);                       // a != 0
     const Expr* bool_to_int(Type to_int_type, const Expr* a, SrcLoc loc); // a ? 1 : 0
     const Expr* call(const Function* callee, std::vector<const Expr*> args, SrcLoc loc);
+    // Record 0075 item 6: a call of a function that holds a string atom in its `requires`; `str_args` has exactly one entry per `string_params(*callee)`, in parameter order (check_program, S9).
+    const Expr* call(const Function* callee, std::vector<const Expr*> args, SrcLoc loc, std::vector<StrArg> str_args);
     // An application of the read `pure` function `callee` (record 0062 item 5): type = callee->ret, `text` the site's spelling (`sum_to(a, n)`) for messages.
     const Expr* apply(const Function* callee, std::vector<const Expr*> args, std::string text, SrcLoc loc);
     // `note` says what the obligation's own position is ("in the default argument", "in the macro"); empty: the default.
@@ -1777,6 +1819,12 @@ public:
     // Record 0065 item 8: `offset` (an integer expression, null = absent = zero) is the atom's third operand `c`; a constant 0 is dropped to absent (so `p + 0` is `p`, byte for byte); with a non-zero one the encoder spells the atom's `c_text`.
     const Expr* range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc,
                            const Expr* offset = nullptr);
+    // Record 0075 item 4: `cerastes_strlen(p)`: `formal` is a `Formal` of a pointer parameter, `size_t_type` the integer type of size_t.  Kind StrLen, type `size_t_type`; the encoder sets c_text.
+    const Expr* str_len(const Expr* formal, Type size_t_type, SrcLoc loc);
+    // Record 0075 item 3: the string atom `cerastes_owns_string(p)` (kind OwnsRange) or `cerastes_string(p)` (ReadsRange) on the pointer `Formal` `formal`: a range atom with `string_atom` set,
+    // `b` = `Binary(Add, StrLen(formal), Const "1")` of `size_t_type`, `c` null; `amount` numbered as range_atom() (the requires atoms 0, 1, ..., an ensures atom the number of the requires
+    // atom it returns).  c_text "cerastes_string(p)" / "cerastes_owns_string(p)" when `formal` has a spelling.
+    const Expr* string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc);
 
     // Pointers (decision 0032).  `ptr_type` is a Ptr type from Program::pointer_to.
     const Expr* null_const(Type ptr_type, SrcLoc loc);

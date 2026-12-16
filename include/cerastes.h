@@ -125,6 +125,11 @@ bool cerastes_owns_vlibc_block(...) noexcept;
 bool cerastes_zeroed(...) noexcept;
 bool cerastes_owns_range(...) noexcept;
 bool cerastes_reads_range(...) noexcept;
+// String atoms and the ghost length (record 0075 items 3 and 4): `cerastes_string(s)` and `cerastes_owns_string(s)` are atoms of a function's contract over a
+// pointer parameter to a character type, `cerastes_strlen(s)` is a term of type `size_t`; the front end reads each by its routine and none is ever called.
+bool cerastes_string(...) noexcept;
+bool cerastes_owns_string(...) noexcept;
+decltype(sizeof 0) cerastes_strlen(...) noexcept;
 bool cerastes_forall(...) noexcept;
 const void* cerastes_old_(const void*) noexcept;
 bool cerastes_unfolding_(bool) noexcept;
@@ -139,6 +144,9 @@ _Bool cerastes_owns_vlibc_block(...);
 _Bool cerastes_zeroed(...);
 _Bool cerastes_owns_range(...);
 _Bool cerastes_reads_range(...);
+_Bool cerastes_string(...);
+_Bool cerastes_owns_string(...);
+__typeof__(sizeof 0) cerastes_strlen(...);
 _Bool cerastes_forall(...);
 const void* cerastes_old_(const void*);
 _Bool cerastes_unfolding_(_Bool);
@@ -182,6 +190,13 @@ bool owns_range(const T* first, decltype(sizeof 0) count) noexcept;
 // reads_range(p, n): the read fraction of the elements p[0..n) (decision 0060 item 2), owns_range's signature.
 template <class T>
 bool reads_range(const T* first, decltype(sizeof 0) count) noexcept;
+// string(s), owns_string(s), strlen(s): the string atoms and the ghost length of record 0075 items 3 and 4 (`cerastes_string(s)` and its siblings, C++ spelling).
+template <class T>
+bool string(const T* s) noexcept;
+template <class T>
+bool owns_string(T* s) noexcept;
+template <class T>
+decltype(sizeof 0) strlen(const T* s) noexcept;
 } // namespace cerastes
 #endif
 

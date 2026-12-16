@@ -276,7 +276,10 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
     switch (s.kind)
     {
         case K::Assign:
-            p.line(indent, s.name + " := " + expr(s.expr, true));
+            // record 0075 item 6: the binding of a string argument's ghost length is the application of `str_fz_<field>`, whose precondition failure the position map names
+            // (`application.precondition`); every other assignment carries no check, as before
+            p.line(indent, s.name + " := " + expr(s.expr, true),
+                   s.check.viper_id.empty() ? std::vector<low::Check> {} : std::vector<low::Check> {s.check});
             break;
         case K::Assert:
             p.line(indent, "assert " + expr(s.expr, true), {s.check});

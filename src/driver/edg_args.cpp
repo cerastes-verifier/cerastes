@@ -112,6 +112,8 @@ bool is_cerastes_name(std::string_view n)
     static constexpr std::string_view names[] {
         "cerastes", "requires", "ensures", "invariant", "check", "fold", "unfold", "predicate", "pure", "old", "owns",
         "reads", "forall", "owns_range", "reads_range", "owns_block", "CERASTES_H", "cerastes_forall",
+        // record 0075 items 3 and 4: the string atoms and the ghost length (the bare `string` and `strlen` are ordinary names)
+        "cerastes_string", "cerastes_owns_string", "cerastes_strlen", "owns_string",
         // decision 0069 item 11: the two header macros and their functions
         "cerastes_unfolding", "cerastes_unfolding_", "cerastes_old_value", "cerastes_old_value_",
         // decision 0074 items 1 and 2 (`CERASTES_GHOST` and `CERASTES_LEMMA` are protected by their prefix)

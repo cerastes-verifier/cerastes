@@ -1,0 +1,363 @@
+30	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+31	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+32	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+33	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+34	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+35	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+36	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+37	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+38	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+39	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+40	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+41	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+42	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+43	not.wellformed	internal	tests/memory/str_call_offset.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+44	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen`
+44	postcondition.violated	internal	tests/memory/str_call_offset.c	9	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+45	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+45	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+46	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+46	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+47	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+47	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+48	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+48	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+49	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+49	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+50	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+50	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+51	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+51	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+52	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+52	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+53	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+53	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+54	not.wellformed	internal	tests/memory/str_call_offset.c	11	5	internal check: well-formedness of the contract of `my_strlen`
+54	postcondition.violated	internal	tests/memory/str_call_offset.c	11	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+63	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	16	3	this loop begins without the permission to every element of the range
+64	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	16	3	this loop begins without the permission to every element of the range
+67	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: automatic range invariant of `i`
+67	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: automatic range invariant of `i`
+68	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	tests/memory/str_call_offset.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	invariant-entry	tests/memory/str_call_offset.c	14	3	this loop invariant may not hold on entry
+74	invariant.not.preserved	invariant-preserved	tests/memory/str_call_offset.c	14	3	this loop invariant may not be preserved by an iteration
+75	invariant.not.established	overflow	tests/memory/str_call_offset.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+75	invariant.not.preserved	overflow	tests/memory/str_call_offset.c	15	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+76	termination.failed	termination	tests/memory/str_call_offset.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+78	assert.failed	null-dereference	tests/memory/str_call_offset.c	16	11	dereferences `s`, which may be null
+79	assert.failed	lifetime	tests/memory/str_call_offset.c	16	11	uses `s` after the object it points to may have ended
+80	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	16	11	reads `s[i]` outside the object `s` points into
+81	assert.failed	permission	tests/memory/str_call_offset.c	16	11	reads `s[i]` without owning it: the object it points to may have ended
+82	assert.failed	uninitialized	tests/memory/str_call_offset.c	16	11	`s[i]` may be read here before it is given a value
+86	assert.failed	overflow	tests/memory/str_call_offset.c	17	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+88	assert.failed	permission	tests/memory/str_call_offset.c	18	3	an iteration of this loop ends without the permission to `*s` that it began with
+89	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+90	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	18	3	an iteration of this loop ends without the permission to the range that it began with
+94	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+95	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+96	assert.failed	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+97	assert.failed	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+98	assert.failed	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+99	assert.failed	permission	tests/memory/str_call_offset.c	19	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:11:this is the postcondition
+100	assert.failed	postcondition	tests/memory/str_call_offset.c	19	3	the postcondition of `my_strlen` may not hold	tests/memory/str_call_offset.c:11:this is the postcondition
+102	assert.failed	missing-return	tests/memory/str_call_offset.c	20	1	control may reach the end of `my_strlen` without returning a value
+108	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass`
+109	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass`
+110	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass`
+111	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+112	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+113	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+114	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+115	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+116	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+117	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+118	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+119	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+120	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+121	not.wellformed	internal	tests/memory/str_call_offset.c	23	5	internal check: well-formedness of the contract of `pass`
+122	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass`
+122	postcondition.violated	internal	tests/memory/str_call_offset.c	22	8	internal check: Silicon's own check of the postcondition of `pass`
+123	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+123	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+124	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+124	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+125	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+125	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+126	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+126	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+127	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+127	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+128	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+128	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+129	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+129	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+130	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+130	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+131	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+131	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+132	not.wellformed	internal	tests/memory/str_call_offset.c	24	5	internal check: well-formedness of the contract of `pass`
+132	postcondition.violated	internal	tests/memory/str_call_offset.c	24	5	internal check: Silicon's own check of the postcondition of `pass`
+143	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	26	19	passes `s` as a string, but it points outside the string `s` this function was given (past its terminator or before its start)
+145	assert.failed	internal	tests/memory/str_call_offset.c	26	19	internal check: the length passed for `s` of `my_strlen` is in range
+147	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+148	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+149	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+151	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+152	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+153	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+154	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+155	assert.failed	uninitialized	tests/memory/str_call_offset.c	26	19	passes `s` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+156	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+157	assert.failed	permission	tests/memory/str_call_offset.c	26	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+158	assert.failed	precondition	tests/memory/str_call_offset.c	26	19	passes `s` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+159	assert.failed	precondition	tests/memory/str_call_offset.c	26	19	passes `s` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+160	assert.failed	lifetime	tests/memory/str_call_offset.c	26	20	uses `s` after the object it points to may have ended
+161	call.precondition	internal	tests/memory/str_call_offset.c	26	19	internal check: Silicon's own check of the precondition of `my_strlen`
+163	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+164	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+165	assert.failed	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+166	assert.failed	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+167	assert.failed	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+168	assert.failed	permission	tests/memory/str_call_offset.c	26	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:24:this is the postcondition
+169	assert.failed	postcondition	tests/memory/str_call_offset.c	26	3	the postcondition of `pass` may not hold	tests/memory/str_call_offset.c:24:this is the postcondition
+171	assert.failed	missing-return	tests/memory/str_call_offset.c	27	1	control may reach the end of `pass` without returning a value
+177	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail`
+178	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail`
+179	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail`
+180	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail`
+181	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+182	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+183	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+184	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+185	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+186	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+187	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+188	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+189	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+190	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+191	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+192	not.wellformed	internal	tests/memory/str_call_offset.c	30	5	internal check: well-formedness of the contract of `tail`
+193	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail`
+193	postcondition.violated	internal	tests/memory/str_call_offset.c	29	8	internal check: Silicon's own check of the postcondition of `tail`
+194	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+194	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+195	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+195	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+196	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+196	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+197	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+197	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+198	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+198	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+199	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+199	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+200	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+200	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+201	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+201	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+202	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+202	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+203	not.wellformed	internal	tests/memory/str_call_offset.c	31	5	internal check: well-formedness of the contract of `tail`
+203	postcondition.violated	internal	tests/memory/str_call_offset.c	31	5	internal check: Silicon's own check of the postcondition of `tail`
+215	assert.failed	null-dereference	tests/memory/str_call_offset.c	33	22	adds to `s`, which may be null
+216	assert.failed	lifetime	tests/memory/str_call_offset.c	33	22	uses `s` after the object it points to may have ended
+217	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	33	22	forms `s + i` before the start or beyond one past the end of the object `s` points into
+219	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	33	19	passes `s + i` as a string, but it points outside the string `s` this function was given (past its terminator or before its start)
+221	assert.failed	internal	tests/memory/str_call_offset.c	33	19	internal check: the length passed for `s` of `my_strlen` is in range
+223	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+224	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+225	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+227	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+228	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+229	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+230	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+231	assert.failed	uninitialized	tests/memory/str_call_offset.c	33	19	passes `s + i` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+232	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+233	assert.failed	permission	tests/memory/str_call_offset.c	33	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+234	assert.failed	precondition	tests/memory/str_call_offset.c	33	19	passes `s + i` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+235	assert.failed	precondition	tests/memory/str_call_offset.c	33	19	passes `s + i` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+236	assert.failed	lifetime	tests/memory/str_call_offset.c	33	22	uses `s + i` after the object it points to may have ended
+237	call.precondition	internal	tests/memory/str_call_offset.c	33	19	internal check: Silicon's own check of the precondition of `my_strlen`
+239	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+240	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+241	assert.failed	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+242	assert.failed	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+243	assert.failed	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+244	assert.failed	permission	tests/memory/str_call_offset.c	33	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:31:this is the postcondition
+245	assert.failed	postcondition	tests/memory/str_call_offset.c	33	3	the postcondition of `tail` may not hold	tests/memory/str_call_offset.c:31:this is the postcondition
+247	assert.failed	missing-return	tests/memory/str_call_offset.c	34	1	control may reach the end of `tail` without returning a value
+253	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1`
+254	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1`
+255	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1`
+256	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+257	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+258	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+259	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+260	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+261	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+262	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+263	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+264	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+265	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+266	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+267	not.wellformed	internal	tests/memory/str_call_offset.c	37	5	internal check: well-formedness of the contract of `skip1`
+268	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1`
+268	postcondition.violated	internal	tests/memory/str_call_offset.c	36	8	internal check: Silicon's own check of the postcondition of `skip1`
+269	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+269	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+270	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+270	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+271	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+271	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+272	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+272	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+273	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+273	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+274	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+274	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+275	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+275	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+276	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+276	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+277	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+277	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+278	not.wellformed	internal	tests/memory/str_call_offset.c	38	5	internal check: well-formedness of the contract of `skip1`
+278	postcondition.violated	internal	tests/memory/str_call_offset.c	38	5	internal check: Silicon's own check of the postcondition of `skip1`
+288	assert.failed	null-dereference	tests/memory/str_call_offset.c	40	22	forms `&s[1]`, but `s` may be null
+289	assert.failed	lifetime	tests/memory/str_call_offset.c	40	22	uses `s` after the object it points to may have ended
+290	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	40	22	forms `&s[1]` beyond one past the end of the object `s` points into
+292	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	40	19	passes `&s[1]` as a string, but it points outside the string `s` this function was given (past its terminator or before its start)
+294	assert.failed	internal	tests/memory/str_call_offset.c	40	19	internal check: the length passed for `s` of `my_strlen` is in range
+296	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+297	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+298	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+300	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+301	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+302	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+303	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+304	assert.failed	uninitialized	tests/memory/str_call_offset.c	40	19	passes `&s[1]` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+305	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+306	assert.failed	permission	tests/memory/str_call_offset.c	40	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+307	assert.failed	precondition	tests/memory/str_call_offset.c	40	19	passes `&s[1]` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+308	assert.failed	precondition	tests/memory/str_call_offset.c	40	19	passes `&s[1]` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+309	assert.failed	lifetime	tests/memory/str_call_offset.c	40	22	uses `&s[1]` after the object it points to may have ended
+310	call.precondition	internal	tests/memory/str_call_offset.c	40	19	internal check: Silicon's own check of the precondition of `my_strlen`
+312	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+313	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+314	assert.failed	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+315	assert.failed	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+316	assert.failed	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+317	assert.failed	permission	tests/memory/str_call_offset.c	40	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:38:this is the postcondition
+318	assert.failed	postcondition	tests/memory/str_call_offset.c	40	3	the postcondition of `skip1` may not hold	tests/memory/str_call_offset.c:38:this is the postcondition
+320	assert.failed	missing-return	tests/memory/str_call_offset.c	41	1	control may reach the end of `skip1` without returning a value
+326	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr`
+327	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr`
+328	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr`
+329	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr`
+330	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+331	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+332	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+333	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+334	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+335	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+336	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+337	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+338	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+339	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+340	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+341	not.wellformed	internal	tests/memory/str_call_offset.c	44	5	internal check: well-formedness of the contract of `tail_addr`
+342	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr`
+342	postcondition.violated	internal	tests/memory/str_call_offset.c	43	8	internal check: Silicon's own check of the postcondition of `tail_addr`
+343	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+343	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+344	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+344	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+345	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+345	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+346	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+346	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+347	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+347	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+348	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+348	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+349	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+349	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+350	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+350	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+351	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+351	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+352	not.wellformed	internal	tests/memory/str_call_offset.c	45	5	internal check: well-formedness of the contract of `tail_addr`
+352	postcondition.violated	internal	tests/memory/str_call_offset.c	45	5	internal check: Silicon's own check of the postcondition of `tail_addr`
+364	assert.failed	null-dereference	tests/memory/str_call_offset.c	47	22	forms `&s[i]`, but `s` may be null
+365	assert.failed	lifetime	tests/memory/str_call_offset.c	47	22	uses `s` after the object it points to may have ended
+366	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	47	22	forms `&s[i]` beyond one past the end of the object `s` points into
+368	assert.failed	out-of-bounds	tests/memory/str_call_offset.c	47	19	passes `&s[i]` as a string, but it points outside the string `s` this function was given (past its terminator or before its start)
+370	assert.failed	internal	tests/memory/str_call_offset.c	47	19	internal check: the length passed for `s` of `my_strlen` is in range
+372	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+373	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+374	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+376	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+377	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+378	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+379	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+380	assert.failed	uninitialized	tests/memory/str_call_offset.c	47	19	passes `&s[i]` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+381	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+382	assert.failed	permission	tests/memory/str_call_offset.c	47	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+383	assert.failed	precondition	tests/memory/str_call_offset.c	47	19	passes `&s[i]` as a string, but the element at the end of its length may no longer be 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+384	assert.failed	precondition	tests/memory/str_call_offset.c	47	19	passes `&s[i]` as a string, but an element before its terminator may have been set to 0	tests/memory/str_call_offset.c:10:this is the requirement of `my_strlen`
+385	assert.failed	lifetime	tests/memory/str_call_offset.c	47	22	uses `&s[i]` after the object it points to may have ended
+386	call.precondition	internal	tests/memory/str_call_offset.c	47	19	internal check: Silicon's own check of the precondition of `my_strlen`
+388	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+389	assert.failed[insufficient.permission]	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+390	assert.failed	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+391	assert.failed	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+392	assert.failed	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+393	assert.failed	permission	tests/memory/str_call_offset.c	47	3	returns without the permission to read the range it borrowed	tests/memory/str_call_offset.c:45:this is the postcondition
+394	assert.failed	postcondition	tests/memory/str_call_offset.c	47	3	the postcondition of `tail_addr` may not hold	tests/memory/str_call_offset.c:45:this is the postcondition
+396	assert.failed	missing-return	tests/memory/str_call_offset.c	48	1	control may reach the end of `tail_addr` without returning a value
+402	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+403	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+404	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+405	not.wellformed	internal	tests/memory/str_call_offset.c	9	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+408	assert.failed	overflow	tests/memory/str_call_offset.c	10	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+409	assert.failed	overflow	tests/memory/str_call_offset.c	11	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+414	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass (well-formedness)`
+415	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass (well-formedness)`
+416	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass (well-formedness)`
+417	not.wellformed	internal	tests/memory/str_call_offset.c	22	8	internal check: well-formedness of the contract of `pass (well-formedness)`
+420	assert.failed	overflow	tests/memory/str_call_offset.c	23	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+421	assert.failed	overflow	tests/memory/str_call_offset.c	24	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+426	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail (well-formedness)`
+427	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail (well-formedness)`
+428	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail (well-formedness)`
+429	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail (well-formedness)`
+430	not.wellformed	internal	tests/memory/str_call_offset.c	29	8	internal check: well-formedness of the contract of `tail (well-formedness)`
+433	assert.failed	overflow	tests/memory/str_call_offset.c	30	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+434	assert.failed	overflow	tests/memory/str_call_offset.c	31	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+435	assert.failed	overflow	tests/memory/str_call_offset.c	31	71	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+440	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1 (well-formedness)`
+441	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1 (well-formedness)`
+442	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1 (well-formedness)`
+443	not.wellformed	internal	tests/memory/str_call_offset.c	36	8	internal check: well-formedness of the contract of `skip1 (well-formedness)`
+446	assert.failed	overflow	tests/memory/str_call_offset.c	37	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+447	assert.failed	overflow	tests/memory/str_call_offset.c	38	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+448	assert.failed	overflow	tests/memory/str_call_offset.c	38	71	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+453	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr (well-formedness)`
+454	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr (well-formedness)`
+455	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr (well-formedness)`
+456	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr (well-formedness)`
+457	not.wellformed	internal	tests/memory/str_call_offset.c	43	8	internal check: well-formedness of the contract of `tail_addr (well-formedness)`
+460	assert.failed	overflow	tests/memory/str_call_offset.c	44	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+461	assert.failed	overflow	tests/memory/str_call_offset.c	45	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+462	assert.failed	overflow	tests/memory/str_call_offset.c	45	71	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)

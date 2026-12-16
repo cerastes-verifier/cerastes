@@ -421,14 +421,14 @@ class MapFormatTests(unittest.TestCase):
             _, problems = self.parse([self.ENTRY[0], error_id] + self.ENTRY[2:])
             self.assertEqual(problems, [], error_id)
 
-    def test_application_precondition_is_not_an_id_of_the_map(self):
-        # the prelude's functions have no preconditions: no emitted check can produce it
-        self.assertNotIn("application.precondition", lv.MAP_ERROR_IDS)
-        entries, problems = self.parse([self.ENTRY[0], "application.precondition"]
-                                       + self.ENTRY[2:])
-        self.assertEqual(entries, [])
-        self.assertEqual(len(problems), 1)
-        self.assertIn("unknown Viper error id `application.precondition`", problems[0])
+    def test_application_precondition_is_an_id_of_the_map_that_one_line_kind_may_carry(self):
+        # record 0075 item 6 (iii): the one prelude function with a precondition is `str_fz_<cell>`; its application is the ghost-binding line of a call, the one line that may carry the id
+        # (`StringFzTests` pins that line kind, its category and its text, and that no other line, a `requires` line included, carries it)
+        self.assertIn("application.precondition", lv.MAP_ERROR_IDS)
+        entries, problems = self.parse([self.ENTRY[0], "application.precondition"] + self.ENTRY[2:])
+        self.assertEqual(problems, [])
+        self.assertEqual([e.error_id for e in entries], ["application.precondition"])
+        self.assertNotIn("application.precondition", {i for ids in lv.KIND_IDS.values() for i in ids})
 
     def test_malformed_entries(self):
         bad = {
@@ -2348,6 +2348,10 @@ class MemoryModelTests(unittest.TestCase):
                     text = self.axiom_line(name)
                     self.assertIn(old, text)
                     probs = self.strict(self.fixture(texts={name: text.replace(old, new)}))
+                    if new == "exists":
+                        # record 0075 item 18 (B2): the word `exists` is refused wherever it stands outside the fixed `str_fz_<cell>` blocks, beside the axiom's own two problems
+                        self.assertEqual(len([p for p in probs if "`exists`: only the two fixed" in p]), 1, probs)
+                        probs = [p for p in probs if "`exists`: only the two fixed" not in p]
                     self.assertEqual(len(probs), 2, probs)
                     self.assertIn(f"`axiom {name}` is not the text of decision", probs[0])
 
@@ -30875,6 +30879,1216 @@ class InstanceMeasureRowTests(unittest.TestCase):
                         else:
                             self.assertEqual(ids, ["termination.failed", self.PIA], (f.name, n))
         self.assertGreater(seen, 20)
+
+
+class StringFzTests(unittest.TestCase):
+    """Record 0075 item 18 (M4.6 Part B; B1 to B4): the two `str_fz_<cell>` prelude blocks are compared with their fixed texts and then exempt from every other rule; the word `exists` stands only in them (B2);
+    an application of one is the ghost-binding line `t__<k> := str_fz_<cell>(block_of(R), A, E) - A` of a call, in an ordinary method's body, and nowhere else (B3), and the one map entry of such a line is
+    `application.precondition` with the category `out-of-bounds` and its one text (B4); no other line may carry that id.  Every twin changes one thing of the clean program and names the line it must be refused at."""
+
+    CELLS = ("schar", "uchar")
+    BLOCK = {c: list(lv.STR_FZ_BLOCKS[f"str_fz_{c}"]) for c in CELLS}
+    BIND = "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), offset_of(p_s__0) + 4) - offset_of(p_s__0)"
+    BLOCK_FRAGMENT = "is not its fixed text"
+    NAMES_FRAGMENT = "the names `str_fz*` are the"
+    USE_FRAGMENT = "a name `str_fz*` is one of the two prelude functions"
+    EXISTS_FRAGMENT = "`exists`: only the two fixed"
+
+    @classmethod
+    def bind(cls, cell="schar", text=None):
+        return Row(text or cls.BIND.replace("str_fz_schar", f"str_fz_{cell}"), (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY))
+
+    @classmethod
+    def method(cls, cell="schar", bind=None):
+        return ["method m__1(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var t__5: Int", bind if bind is not None else cls.bind(cell), "  res := t__5", "}"]
+
+    @classmethod
+    def program(cls, cells=("schar",), method=None):
+        out = []
+        for c in cells:
+            out += cls.BLOCK[c]
+        return [*out, *(method if method is not None else cls.method(cells[0]))]
+
+    @staticmethod
+    def problems(lines, message=lv.APPLICATION_MESSAGE):
+        text, map_text = build_rows(lines, wf_stubs=False)
+        map_text = re.sub(r"(application\.precondition\tout-of-bounds\tt\.c\t[0-9]+\t[0-9]+\t)message of line [0-9]+", lambda m: m.group(1) + message, map_text)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused(self, lines, fragment, at_line=None, label="", message=lv.APPLICATION_MESSAGE):
+        probs = self.problems(lines, message)
+        hit = [p for p in probs if fragment in p and (at_line is None or p.startswith(f"t.vpr:{at_line}:"))]
+        self.assertTrue(hit, (label, fragment, at_line, [p[:220] for p in probs]))
+        return probs
+
+    def refused_one_of(self, lines, fragments, at_line, label=""):
+        probs = self.problems(lines)
+        hit = [p for p in probs if any(f in p for f in fragments) and p.startswith(f"t.vpr:{at_line}:")]
+        self.assertTrue(hit, (label, fragments, at_line, [p[:220] for p in probs]))
+
+    def line_of(self, lines, fragment):
+        hits = [i for i, l in enumerate(lines) if fragment in (l if isinstance(l, str) else l.text)]
+        self.assertEqual(len(hits), 1, (fragment, hits))
+        return hits[0] + 1
+
+    # --- the clean program and the constants
+    def test_the_clean_programs_are_clean_under_every_rule(self):
+        self.assertEqual(self.problems(self.program()), [])
+        self.assertEqual(self.problems(self.program(("uchar",))), [])
+        both = [*self.BLOCK["schar"], *self.BLOCK["uchar"], "method m__1(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var t__5: Int", "  var t__6: Int", self.bind("schar"),
+                Row(self.BIND.replace("t__5", "t__6").replace("str_fz_schar", "str_fz_uchar"), (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)), "  res := t__5 + t__6", "}"]
+        self.assertEqual(self.problems(both), [])
+
+    def test_the_constants_are_the_texts_of_the_s61_functions_renamed(self):
+        self.assertEqual(tuple(lv.STR_FZ_BLOCKS), ("str_fz_schar", "str_fz_uchar"))
+        for c in self.CELLS:
+            text = lv.STR_FZ_TEXTS[f"str_fz_{c}"]
+            self.assertEqual(len(lv.STR_FZ_BLOCKS[f"str_fz_{c}"]), 11)
+            self.assertEqual(text.count("exists"), 1)
+            self.assertNotIn("//", text)
+            self.assertFalse(any(l != l.rstrip() or not l for l in lv.STR_FZ_BLOCKS[f"str_fz_{c}"]))
+            self.assertEqual(text.count(f"v_{c}"), 5)
+            self.assertEqual(text.count(f"str_fz_{c}"), 2)
+        # the fixtures of S61 (a) are the spike's text: each block is theirs with the comment line taken off (when the saved session inputs are there) and the text a regeneration prints, when one exists
+        saved = REPO_DIR / "internal/pending/m4.6/s1/s61"
+        for name, path in (("str_fz_schar", saved / "str_fz.vpr"), ("str_fz_uchar", saved / "str_fz_uchar.vpr")):
+            if not path.is_file():
+                continue
+            lines = [l for l in path.read_text(encoding="utf-8").split("\n") if l and not l.startswith("//")]
+            lines = [l.replace("str_fz(", "str_fz_schar(").replace("function str_fz_uchar", "function str_fz_uchar") if name == "str_fz_schar" else l for l in lines]
+            self.assertEqual(tuple(lines), lv.STR_FZ_BLOCKS[name], str(path))
+        for p in sorted((REPO_DIR / "build/vpr").rglob("str_*.vpr")):  # the emitter's own output (optional: the lint itself compares every regenerated file's block)
+            lines = p.read_text(encoding="utf-8").split("\n")
+            for name, block in lv.STR_FZ_BLOCKS.items():
+                first = next((i for i, l in enumerate(lines) if l.startswith(f"function {name}(")), None)
+                if first is not None:
+                    self.assertEqual(tuple(lines[first:first + len(block)]), block, str(p))
+
+    # --- B1: the blocks are their fixed text, once, at the top level
+    def with_block(self, block, cell="schar"):
+        return [*block, *self.method(cell)]
+
+    def test_each_edit_of_a_block_is_refused_at_its_first_difference(self):
+        for cell in self.CELLS:
+            base = list(self.BLOCK[cell])
+            cases = {}
+            for k in range(len(base)):
+                cases[f"delete line {k + 1}"] = base[:k] + base[k + 1:]
+                cases[f"duplicate line {k + 1}"] = base[:k + 1] + base[k:]
+                if k + 1 < len(base):
+                    cases[f"swap lines {k + 1} and {k + 2}"] = base[:k] + [base[k + 1], base[k]] + base[k + 2:]
+                cases[f"a comment on line {k + 1}"] = base[:k] + [base[k] + " // x"] + base[k + 1:]
+                cases[f"a trailing space on line {k + 1}"] = base[:k] + [base[k] + " "] + base[k + 1:]
+                if k > 0:
+                    cases[f"a blank line before line {k + 1}"] = base[:k] + [""] + base[k:]
+            for label, block in cases.items():
+                if tuple(block[:len(base)]) == tuple(base):
+                    continue  # the 11 lines are the text (a line repeated at the end is a line after the block, not an edit of it)
+                with self.subTest(cell=cell, edit=label):
+                    first = next((i for i, (a, b) in enumerate(zip(block, base)) if a != b), min(len(block), len(base)))
+                    probs = self.problems(self.with_block(block, cell))
+                    # an edit of the head line moves the block's start (the first declaration of the name), so the difference is reported there: at the first difference otherwise
+                    if first >= 1:
+                        self.assertTrue([p for p in probs if self.BLOCK_FRAGMENT in p and p.startswith(f"t.vpr:{first + 1}:")], (first + 1, [p[:160] for p in probs]))
+                    else:
+                        # the head line is the block's key: with no head the clauses are no declaration, and the word `exists` or the unread application is what refuses the file
+                        self.assertTrue([p for p in probs if self.BLOCK_FRAGMENT in p or self.EXISTS_FRAGMENT in p or "no prelude block of that name" in p], [p[:160] for p in probs])
+
+    def test_each_token_edit_of_a_block_is_refused(self):
+        edits = [
+            ("requires (0 <= i) && (i < hi) && (hi <= len(B))", "requires (0 <= i) && (i <= hi) && (hi <= len(B))"),
+            ("requires (0 <= i) && (i < hi) && (hi <= len(B))", "requires (0 <= i) && (i < hi)"),
+            ("requires (0 <= i) && (i < hi) && (hi <= len(B))", "requires (0 <= i) && (i < hi) || (hi <= len(B))"),
+            ("(i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>, wildcard)", "(i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>, write)"),
+            ("(i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>, wildcard)", "(i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>)"),
+            ("(i <= k) && (k < hi)) ==> acc(loc(B, k).v_<c>, wildcard)", "(i <= k) && (k <= hi)) ==> acc(loc(B, k).v_<c>, wildcard)"),
+            ("requires forall k: Int :: { loc(B, k) } ((i <= k)", "requires forall k: Int :: ((i <= k)"),
+            ("requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)", "requires forall k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)"),
+            ("requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)", "requires true"),
+            ("requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)", "requires exists k: Int :: { loc(B, k) } (i <= k) && (k <= hi) && (loc(B, k).v_<c> == 0)"),
+            ("requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> == 0)", "requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_<c> != 1)"),
+            ("ensures (i <= result) && (result < hi)", "ensures (i <= result) && (result <= hi)"),
+            ("ensures (i <= result) && (result < hi)", "ensures (i < result) && (result < hi)"),
+            ("ensures loc(B, result).v_<c> == 0", "ensures loc(B, result).v_<c> != 0"),
+            ("ensures loc(B, result).v_<c> == 0", "ensures true"),
+            ("(k < result)) ==> (loc(B, k).v_<c> != 0)", "(k <= result)) ==> (loc(B, k).v_<c> != 0)"),
+            ("(k < result)) ==> (loc(B, k).v_<c> != 0)", "(k < result)) ==> (loc(B, k).v_<c> == 0)"),
+            ("(k < result)) ==> (loc(B, k).v_<c> != 0)", "(k < result)) && (loc(B, k).v_<c> != 0)"),
+            ("  decreases hi - i", "  decreases hi"),
+            ("  decreases hi - i", "  decreases"),
+            ("  decreases hi - i", "  decreases i - hi"),
+            ("  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 1, hi)", "  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i, hi)"),
+            ("  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 1, hi)", "  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 2, hi)"),
+            ("  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 1, hi)", "  (loc(B, i).v_<c> == 0) ? hi : str_fz_<c>(B, i + 1, hi)"),
+            ("  (loc(B, i).v_<c> == 0) ? i : str_fz_<c>(B, i + 1, hi)", "  0"),
+            ("function str_fz_<c>(B: Block, i: Int, hi: Int): Int", "function str_fz_<c>(B: Block, i: Int, hi: Int): Bool"),
+            ("function str_fz_<c>(B: Block, i: Int, hi: Int): Int", "function str_fz_<c>(B: Block, i: Int, hi: Int, j: Int): Int"),
+        ]
+        for cell in self.CELLS:
+            base = list(self.BLOCK[cell])
+            for old, new in edits:
+                old, new = old.replace("<c>", cell), new.replace("<c>", cell)
+                with self.subTest(cell=cell, old=old, new=new):
+                    hits = [i for i, l in enumerate(base) if old in l]
+                    self.assertEqual(len(hits), 1, old)
+                    block = base[:hits[0]] + [base[hits[0]].replace(old, new)] + base[hits[0] + 1:]
+                    self.refused(self.with_block(block, cell), self.BLOCK_FRAGMENT, hits[0] + 1)
+
+    def test_the_other_cells_field_in_a_block_is_refused(self):
+        # the schar block over `v_uchar` (and the reverse): a function that reads the wrong cell's field is another function
+        for cell, other in (("schar", "uchar"), ("uchar", "schar")):
+            with self.subTest(cell=cell):
+                block = [l.replace(f"v_{cell}", f"v_{other}") for l in self.BLOCK[cell]]
+                self.refused(self.with_block(block, cell), self.BLOCK_FRAGMENT, 3)
+                swapped = self.BLOCK[other]  # a block that is the other's text under this name
+                renamed = [swapped[0].replace(f"str_fz_{other}", f"str_fz_{cell}"), *swapped[1:]]
+                self.refused(self.with_block(renamed, cell), self.BLOCK_FRAGMENT)
+
+    def test_added_clauses_and_bodies_of_a_block_are_refused(self):
+        base = list(self.BLOCK["schar"])
+        for label, extra in (("requires false", "  requires false"), ("ensures false", "  ensures false"), ("a measure", "  decreases s"), ("an axiom", "  axiom a { true }"),
+                             ("an inhale", "  inhale false"), ("a tagged inhale", "  inhale false // cerastes:inhale-ok trusted"), ("a trusted tag", "  // cerastes:trusted-contract x"),
+                             ("an exists", "  requires exists k: Int :: true")):
+            with self.subTest(extra=label):
+                block = base[:1] + [extra] + base[1:]
+                self.refused(self.with_block(block), self.BLOCK_FRAGMENT, 2)
+        copy = base[:]
+        for label, block, fragment, at_line in (("a second copy", base + base, self.NAMES_FRAGMENT, 12),
+                                                 ("the block split by another function", base[:5] + ["function g_other__1(): Int", "  decreases", "{", "  0", "}"] + base[5:], self.BLOCK_FRAGMENT, 6),
+                                                 ("a block of another name", [l.replace("str_fz_schar", "str_fz_char") for l in copy], self.NAMES_FRAGMENT, 1),
+                                                 ("the bare name", [l.replace("str_fz_schar", "str_fz") for l in copy], self.NAMES_FRAGMENT, 1),
+                                                 ("a pf_-shaped name", [l.replace("str_fz_schar", "pf_str_fz__1") for l in copy], None, None)):
+            with self.subTest(case=label):
+                probs = self.problems(self.with_block(block))
+                if at_line is None:
+                    self.assertTrue(probs, label)
+                else:
+                    self.assertTrue([p for p in probs if fragment in p and p.startswith(f"t.vpr:{at_line}:")], (label, [p[:200] for p in probs]))
+
+    def test_a_block_is_exempt_from_the_other_rules_once_it_is_its_text(self):
+        # its forall (decision 0059), its `exists`, its `wildcard` (decision 0061 item 6), its measure and its recursion raise nothing; the same text one character off raises the refusal alone
+        for cell in self.CELLS:
+            self.assertEqual(self.problems(self.program((cell,))), [])
+            probs = self.problems(self.with_block([l.replace("(i <= k)", "(i < k)", 1) for l in self.BLOCK[cell]], cell))
+            self.assertEqual([p[:60] for p in probs if self.BLOCK_FRAGMENT not in p and "no prelude block of that name" not in p and "which only the ghost-binding line" not in p], [], probs)
+
+    def test_a_map_entry_on_a_block_is_refused(self):
+        text, map_text = build_rows(self.program(), wf_stubs=False)
+        map_text = re.sub(r"(application\.precondition\tout-of-bounds\tt\.c\t[0-9]+\t[0-9]+\t)message of line [0-9]+", lambda m: m.group(1) + lv.APPLICATION_MESSAGE, map_text)
+        for id_, cat in (("assert.failed", "check"), (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)):
+            with self.subTest(id=id_):
+                entry = "\t".join(["2", id_, cat, "t.c", "1", "1", "m"])
+                probs = lv.lint_vpr(text, map_text + entry + "\n", "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith("t.vpr.map:") or "t.vpr:2:" in p], probs)
+
+    def test_a_blocks_position_does_not_matter(self):
+        block, method = self.BLOCK["schar"], self.method()
+        extra = ["method m__2() returns (res: Int)", "  decreases", "{", "  res := 0", "}"]
+        for lines in ([*method, *block], [*extra, *block, *method], [*method, *extra, *block], [*block, *extra, *method]):
+            self.assertEqual(self.problems(lines), [])
+
+    def test_both_blocks_in_either_order_and_beside_the_sequence_block(self):
+        method = ["method m__1(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var t__5: Int", "  var t__6: Int", self.bind("schar"),
+                  Row(self.BIND.replace("t__5", "t__6").replace("str_fz_schar", "str_fz_uchar"), (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)), "  res := t__5 + t__6", "}"]
+        seq = RECORD_0074_PRELUDE.rstrip("\n").split("\n")
+        for blocks in ([*self.BLOCK["schar"], *self.BLOCK["uchar"]], [*self.BLOCK["uchar"], *self.BLOCK["schar"]], [*seq, *self.BLOCK["schar"], *self.BLOCK["uchar"]],
+                       [*self.BLOCK["schar"], *seq, *self.BLOCK["uchar"]], [*self.BLOCK["schar"], *self.BLOCK["uchar"], *seq]):
+            self.assertEqual(self.problems([*blocks, *method]), [])
+        # a corrupted block beside a good one: the good one's refusal does not hide it, and the good one is still read
+        bad = [l.replace("(i <= k)", "(i < k)", 1) for l in self.BLOCK["uchar"]]
+        probs = self.problems([*self.BLOCK["schar"], *bad, *method])
+        self.assertTrue([p for p in probs if self.BLOCK_FRAGMENT in p], probs)
+        self.assertTrue([p for p in probs if "in a file with no prelude block of that name" in p], probs)
+
+    # --- the names: declared only by the blocks, applied only as a binding line
+    def test_a_str_fz_name_outside_the_blocks_is_refused(self):
+        program = self.program()
+        n = len(program)
+        cases = {
+            "a method": ("method str_fz_schar(s: Int) returns (r: Int)", self.NAMES_FRAGMENT),
+            "a second function": ("function str_fz_schar(s: Int): Int", self.NAMES_FRAGMENT),
+            "a predicate": ("predicate str_fz_schar(p: Ref)", self.NAMES_FRAGMENT),
+            "a field": ("field str_fz_schar: Int", self.NAMES_FRAGMENT),
+            "a domain": ("domain str_fz_schar {", self.NAMES_FRAGMENT),
+            "a third name": ("function str_fz_evil(): Int", self.NAMES_FRAGMENT),
+            "the bare name": ("function str_fz(): Int", self.NAMES_FRAGMENT),
+            "a prefix of the other cell": ("function str_fz_scharx(): Int", self.NAMES_FRAGMENT),
+        }
+        for label, (decl, why) in cases.items():
+            with self.subTest(case=label):
+                self.refused([*program, decl, "  decreases", "{", "}"], why, n + 1, label)
+        applied = {
+            "a variable": "  var str_fz_schar: Int := 0",
+            "a name that is not applied": "  res := str_fz_schar",
+            "a third name applied": "  res := str_fz_evil(n)",
+            "a field of a receiver": "  res := n.str_fz_schar(n)",
+            "a name with a suffix": "  res := str_fz_schar2(n)",
+            "a name that is only a prefix": "  res := str_fz_(n)",
+        }
+        for label, stmt in applied.items():
+            with self.subTest(case=label):
+                lines = at(program, "  res := t__5", Check(stmt, A, "check"))
+                self.refused(lines, self.USE_FRAGMENT, self.line_of(lines, stmt))
+
+    def test_a_block_declared_in_a_domain_or_a_body_is_refused(self):
+        domain = ["// cerastes:domain-ok 0028", "domain Block {", "  function str_fz_schar(b: Block, i: Int, hi: Int): Int", "}"]
+        lines = [*self.program(), *domain]
+        self.refused(lines, self.USE_FRAGMENT, self.line_of(lines, "  function str_fz_schar(b: Block"))
+        body = [*self.BLOCK["schar"][:0], *self.method()]
+        body = at(body, "  var t__5: Int", "  function str_fz_schar(b: Block, i: Int, hi: Int): Int")
+        self.refused(body, self.USE_FRAGMENT, self.line_of(body, "  function str_fz_schar(b: Block"))
+
+    def test_an_application_with_no_block_is_refused(self):
+        lines = self.method()
+        n = self.line_of(lines, "str_fz_schar(")
+        self.refused(lines, "an application of `str_fz_schar` in a file with no prelude block of that name", n)
+        # the block of the other cell is no block of this name
+        self.refused(self.program(("uchar",), self.method("schar")), "an application of `str_fz_schar` in a file with no prelude block of that name")
+        self.assertEqual(self.problems(["method m__3() returns (res: Int)", "  decreases", "{", "  res := 0", "}"]), [])  # a file with no string argument is untouched
+
+    # --- B3: the binding line
+    def test_a_binding_line_of_another_shape_is_refused(self):
+        block = self.BLOCK["schar"]
+        cases = {
+            "one argument": "  t__5 := str_fz_schar(block_of(p_s__0)) - offset_of(p_s__0)",
+            "two arguments": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0)) - offset_of(p_s__0)",
+            "four arguments": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4, 4) - offset_of(p_s__0)",
+            "the subtrahend dropped": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4)",
+            "the block of a heap read": "  t__5 := str_fz_schar(block_of(p_s__0), loc(block_of(p_s__0), 0).v_schar, 4) - offset_of(p_s__0)",
+            "the end a heap read": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), loc(block_of(p_s__0), 0).v_schar) - offset_of(p_s__0)",
+            "a bare block argument": "  t__5 := str_fz_schar(p_s__0, offset_of(p_s__0), 4) - offset_of(p_s__0)",
+            "a nested application": "  t__5 := str_fz_schar(block_of(p_s__0), str_fz_schar(block_of(p_s__0), 0, 4), 4) - offset_of(p_s__0)",
+            "two applications": "  t__5 := str_fz_schar(block_of(p_s__0), 0, 4) - str_fz_schar(block_of(p_s__0), 0, 4)",
+            "a field as the target": "  p_s__0.v_schar := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)",
+            "a local that is no temporary": "  v_x__0 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)",
+            "a statement after it": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0); res := 0",
+            "a conditional": "  t__5 := (true ? str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) : 0) - offset_of(p_s__0)",
+            "a call argument": "  res := f_g__0(str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4))",
+            "a plain expression": "  res := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4)",
+            "an odd indentation": "   t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)",
+            "no indentation": "t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)",
+        }
+        for label, stmt in cases.items():
+            with self.subTest(case=label):
+                lines = [*block, *self.method(bind=Row(stmt, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)))]
+                self.refused_one_of(lines, ("an application of `str_fz_schar` stands only as the ghost length of a call", "the end of the buffer in `str_fz_schar`'s binding line"), self.line_of(lines, stmt), label)
+        subtracted = {
+            "the subtrahend changed": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0) - 1",
+            "another offset subtracted": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__1)",
+            "zero subtracted": "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - 0",
+        }
+        for label, stmt in subtracted.items():
+            with self.subTest(case=label):
+                lines = [*block, *self.method(bind=Row(stmt, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)))]
+                self.refused_one_of(lines, ("an application of `str_fz_schar` stands only as the ghost length of a call",), self.line_of(lines, stmt), label)
+
+    def test_an_application_in_a_position_that_is_no_binding_is_refused(self):
+        block = self.BLOCK["schar"]
+        app = "str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4)"
+        why = "an application of `str_fz_schar` stands only as the ghost length of a call"
+        # in a clause, an assert, an invariant, a measure, a getter, a domain's axiom: never a binding line
+        bodied = lambda extra, where="  var t__5: Int": at(self.program(), where, extra)
+        for label, stmt in (("an assert", Check(f"  assert {app} == 0", A, "check")), ("an inhale-free assume-like assert", Check(f"  assert {app} >= 0 ==> true", A, "check"))):
+            with self.subTest(case=label):
+                lines = bodied(stmt)
+                self.refused(lines, why, self.line_of(lines, stmt.text))
+        for label, clause, kind in (("a requires of a bodied method", f"  requires {app} == 0", WF), ("an ensures of a bodied method", f"  ensures {app} == 0", P)):
+            with self.subTest(case=label):
+                method = self.method()
+                method = at(method, "method m__1(p_s__0: Ref) returns (res: Int)", Check(clause, kind, "internal" if kind == WF else "postcondition"))
+                lines = [*block, *method]
+                self.refused(lines, why, self.line_of(lines, clause))
+        bodyless = ["// cerastes:trusted-contract t", "method m__2(p_s__0: Ref) returns (res: Int)", Check(f"  ensures res == {app}", P, "postcondition"), "  decreases _"]
+        lines = [*self.program(), *bodyless]
+        self.refused(lines, why, self.line_of(lines, f"  ensures res == {app}"))
+        invariant = ["method m__3(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var i: Int := 0", "  while (i < 3)", Check(f"    invariant {app} >= 0", INV, "invariant-preserved"),
+                     Check("    decreases 3 - i", "termination.failed", "termination"), "  {", "    i := i + 1", "  }", "}"]
+        lines = [*self.program(), *invariant]
+        self.refused(lines, why, self.line_of(lines, f"    invariant {app} >= 0"))
+        measure = f"  decreases {app}"
+        lines = [*self.program(), "method m__4(p_s__0: Ref) returns (res: Int)", Check(measure, "termination.failed", "termination"), "{", "}"]
+        self.refused(lines, why, self.line_of(lines, measure))
+        pf = ["function g_inert__2(p: Ref): Int", "  decreases", "{", f"  {app}", "}"]
+        lines = [*self.program(), *pf]
+        self.refused(lines, why, self.line_of(lines, f"  {app}"))
+
+    def test_a_binding_line_in_a_method_that_is_not_ordinary_is_refused(self):
+        why = "stands in the body of an ordinary method"
+        wf = ["method pf_x__1__wf(p_s__0: Ref)", "  decreases", "{", "  var t__5: Int", self.bind(), "}"]
+        lines = [*self.program(), *wf]
+        self.refused(lines, why, self.line_of(lines, self.BIND) if False else len(self.program()) + 5)
+        ps = ["method program_start()", "  decreases", "{", "  var t__5: Int", self.bind(), "}"]
+        lines = [*self.program(), *ps]
+        self.refused(lines, why, len(self.program()) + 5)
+        header = ["method m__5(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var t__5: Int", "}"]
+        # a binding line between a method's header and its body is no body line
+        lines = [*self.program(), "method m__6(p_s__0: Ref) returns (res: Int)", self.bind().__class__(self.BIND, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)), "  decreases", "{", "}"]
+        self.refused(lines, "an application of `str_fz_schar`", len(self.program()) + 2)
+        del header
+
+    def test_the_binding_may_be_any_of_the_listed_integer_terms(self):
+        cases = ("  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)",
+                 "  t__5 := str_fz_schar(block_of(t__4), offset_of(t__4), offset_of(p_buf__0) + p_m__1) - offset_of(t__4)",
+                 "  t__5 := str_fz_schar(block_of(t__4), offset_of(t__4), len(block_of(t__4))) - offset_of(t__4)",
+                 "  t__5 := str_fz_schar(block_of(t__4), offset_of(t__4), len(GB_g())) - offset_of(t__4)",
+                 "  t__5 := str_fz_schar(block_of(t__4), offset_of(t__4), (offset_of(p_a__0) + (p_n__1 * 2)) - 1) - offset_of(t__4)",
+                 "  t__5 := str_fz_uchar(block_of(t__4), offset_of(t__4), 4) - offset_of(t__4)")
+        for stmt in cases:
+            with self.subTest(stmt=stmt):
+                cell = "uchar" if "str_fz_uchar" in stmt else "schar"
+                self.assertEqual(self.problems([*self.BLOCK[cell], *self.method(cell, bind=Row(stmt, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)))]), [], stmt)
+
+    def test_a_binding_line_in_a_nested_block_is_one_too(self):
+        # a call under an `if` or in a loop body is a statement of a deeper block: the line is indented by more (and an even number of) spaces
+        method = ["method m__1(p_s__0: Ref) returns (res: Int)", "  decreases", "{", "  var t__5: Int", "  if (true) {", self.bind(text="    t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), 4) - offset_of(p_s__0)"),
+                  "    res := t__5", "  }", "}"]
+        self.assertEqual(self.problems([*self.BLOCK["schar"], *method]), [])
+
+    def test_an_end_term_that_is_not_a_pure_integer_term_is_refused(self):
+        prefix, suffix = "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0), ", ") - offset_of(p_s__0)"
+        for label, end in (("a heap read", "loc(block_of(p_s__0), 0).v_schar"), ("a field", "p_s__0.v_schar"), ("an application", "f_g__0(3)"), ("a function of the prelude", "c_abs(3)"),
+                           ("a conditional", "(true ? 1 : 2)"), ("a division", "4 \\ 2"), ("a block", "block_of(p_s__0)"), ("len of a pointer", "len(p_s__0)"), ("offset_of of a literal", "offset_of(4)"),
+                           ("a dangling operator", "4 +"), ("two operands", "4 4"), ("an unbalanced parenthesis", "(4"), ("a second application", "str_fz_schar(block_of(p_s__0), 0, 4)"), ("a quantifier", "forall k: Int :: true"),
+                           ("a let", "(let y == (1) in y)"), ("an empty term", "")):
+            with self.subTest(case=label):
+                stmt = prefix + end + suffix
+                lines = [*self.BLOCK["schar"], *self.method(bind=Row(stmt, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)))]
+                probs = self.problems(lines)
+                n = self.line_of(lines, "  t__5 := str_fz_schar")
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") and ("an application of `str_fz_schar` stands only as" in p or "the end of the buffer in" in p)], (label, [p[:200] for p in probs]))
+        # the first two arguments name one pointer: a different offset or a different block is no binding line
+        for label, stmt in (("another block", "  t__5 := str_fz_schar(block_of(p_s__1), offset_of(p_s__0), 4) - offset_of(p_s__0)"), ("another offset", "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__1), 4) - offset_of(p_s__0)"),
+                            ("an offset added", "  t__5 := str_fz_schar(block_of(p_s__0), offset_of(p_s__0) + 1, 4) - offset_of(p_s__0)"), ("the offset a literal", "  t__5 := str_fz_schar(block_of(p_s__0), 0, 4) - offset_of(p_s__0)")):
+            with self.subTest(case=label):
+                lines = [*self.BLOCK["schar"], *self.method(bind=Row(stmt, (lv.APPLICATION_ID, lv.APPLICATION_CATEGORY)))]
+                self.refused(lines, "an application of `str_fz_schar` stands only as the ghost length of a call", self.line_of(lines, stmt), label)
+
+    # --- B4: the map entry of the binding line
+    def test_the_binding_lines_entry_is_exactly_the_one_the_encoder_writes(self):
+        program = self.program()
+        n = self.line_of(program, "t__5 := str_fz_schar")
+        text, map_text = build_rows(program, wf_stubs=False)
+        good = "\t".join([str(n), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE])
+        self.assertEqual(lv.lint_vpr(text, good + "\n", "t.vpr", "t.vpr.map"), [])
+        wrong = {
+            "the category": "\t".join([str(n), lv.APPLICATION_ID, "precondition", "t.c", "106", "5", lv.APPLICATION_MESSAGE]),
+            "the category overflow": "\t".join([str(n), lv.APPLICATION_ID, "overflow", "t.c", "106", "5", lv.APPLICATION_MESSAGE]),
+            "the message": "\t".join([str(n), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "106", "5", "the buffer holds no terminator"]),
+            "a note": "\t".join([str(n), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE, "a note"]),
+            "a reason": "\t".join([str(n), lv.APPLICATION_ID + "[insufficient.permission]", lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE]),
+            "the id": "\t".join([str(n), "assert.failed", lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE]),
+            "a second id": good + "\n" + "\t".join([str(n), "assert.failed", "check", "t.c", "106", "5", "m"]),
+            "a second entry": good + "\n" + good,
+        }
+        for label, entry in wrong.items():
+            with self.subTest(case=label):
+                probs = lv.lint_vpr(text, entry + "\n", "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") or p.startswith("t.vpr.map:")], (label, probs))
+        # no entry at all: the line is the binding of a check whose failure the driver could not place
+        probs = lv.lint_vpr(text, "", "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:")], probs)
+
+    def test_the_id_stands_on_no_other_line(self):
+        program = self.program()
+        text, map_text = build_rows(program, wf_stubs=False)
+        n = self.line_of(program, "t__5 := str_fz_schar")
+        good = "\t".join([str(n), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE])
+        for target in range(1, len(program) + 1):
+            if target == n:
+                continue
+            with self.subTest(line=target, code=program[target - 1] if isinstance(program[target - 1], str) else program[target - 1].text):
+                extra = "\t".join([str(target), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "107", "5", lv.APPLICATION_MESSAGE])
+                probs = lv.lint_vpr(text, good + "\n" + extra + "\n", "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith("t.vpr.map:")], (target, probs))
+        # an ordinary program has no binding line: the id is unknown to every line
+        plain = ["method m__3() returns (res: Int)", "  decreases", "{", "  res := 0", "}"]
+        t2, _ = build_rows(plain, wf_stubs=False)
+        probs = lv.lint_vpr(t2, "\t".join(["4", lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "1", "1", lv.APPLICATION_MESSAGE]) + "\n", "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if "which only the ghost-binding line" in p], probs)
+        # the id of a `requires`, a `call` and an `assert` is refused by the line kinds' own rule as before
+        for kind_line in ("  requires true", "  assert true"):
+            with self.subTest(kind=kind_line):
+                lines = at(self.program(), "  var t__5: Int", Check(kind_line, A, "check"))
+                t3, m3 = build_rows(lines, wf_stubs=False)
+                k = self.line_of(lines, kind_line)
+                bad = "\t".join([str(k), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "108", "5", lv.APPLICATION_MESSAGE])
+                good3 = "\t".join([str(n + 1), lv.APPLICATION_ID, lv.APPLICATION_CATEGORY, "t.c", "106", "5", lv.APPLICATION_MESSAGE])
+                probs = lv.lint_vpr(t3, good3 + "\n" + bad + "\n", "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith("t.vpr.map:") or p.startswith(f"t.vpr:{k}:")], probs)
+
+
+class ExistsConfinementTests(unittest.TestCase):
+    """Record 0075 item 18 (B2): the word `exists` is admitted only inside the two fixed `str_fz_<cell>` blocks.  The token table lists it (`kw exists`, `test_viper_tokens.py`) so that the block can be
+    printed; no text rule of the lint refused it before this one, so every position of a clean program has its twin."""
+
+    FRAGMENT = "`exists`: only the two fixed"
+    CLAIM = "exists k: Int :: false"
+
+    def problems(self, lines):
+        text, map_text = build_rows(lines, wf_stubs=False)
+        return lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+
+    def refused_at(self, lines, stmt, label=""):
+        hits = [i + 1 for i, l in enumerate(lines) if stmt in (l if isinstance(l, str) else l.text)]
+        self.assertEqual(len(hits), 1, (label, stmt, hits))
+        probs = self.problems(lines)
+        self.assertTrue([p for p in probs if self.FRAGMENT in p and p.startswith(f"t.vpr:{hits[0]}:")], (label, [p[:200] for p in probs]))
+
+    def test_the_word_in_each_position_is_refused(self):
+        claim = self.CLAIM
+        body = lambda extra: ["method m__1(n: Int) returns (res: Int)", Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal"), "  decreases", "{", "  res := n", extra, "}"]
+        cases = {
+            "an assert": body(Check(f"  assert {claim}", A, "check")),
+            "an assert in a let": body(Check(f"  assert (let y == (n) in {claim})", A, "check")),
+            "a requires of a method with a body": ["method m__1(n: Int) returns (res: Int)", Check(f"  requires {claim}", WF, "internal"), "  decreases", "{", "  res := n", "}"],
+            "an ensures of a method with a body": ["method m__1(n: Int) returns (res: Int)", Check(f"  ensures {claim}", P, "postcondition"), "  decreases", "{", "  res := n", "}"],
+            "a requires of a bodyless method": ["// cerastes:trusted-contract t", "method m__1(n: Int) returns (res: Int)", Check(f"  requires {claim}", WF, "internal"), "  decreases _"],
+            "an ensures of a bodyless method": ["// cerastes:trusted-contract t", "method m__1(n: Int) returns (res: Int)", Check(f"  ensures {claim}", P, "postcondition"), "  decreases _"],
+            "an invariant": ["method m__1(n: Int) returns (res: Int)", "  decreases", "{", "  var i: Int := 0", "  while (i < 3)", Check(f"    invariant {claim}", INV, "invariant-preserved"),
+                             Check("    decreases 3 - i", "termination.failed", "termination"), "  {", "    i := i + 1", "  }", "}"],
+            "a requires of a definition check": ["method m__1__wf(n: Int)", Check(f"  requires {claim}", WF, "internal"), "  decreases", "{", "}"],
+            "a statement of program_start": ["method program_start()", f"  ensures {claim}", "  decreases _"],
+            "a function body": ["function g_f__1(n: Int): Bool", "  decreases", "{", f"  {claim}", "}"],
+            "a predicate": ["predicate P_x(p: Ref) {", f"  {claim}", "}"],
+            "an axiom": ["domain Block {", "  // cerastes:axiom-ok 0033", f"  axiom a_x {{ {claim} }}", "}"],
+            "a field of a receiver": ["method m__1(n: Ref) returns (res: Int)", "  decreases", "{", "  res := n.exists", "}"],
+            "a variable named exists": ["method m__1(n: Int) returns (res: Int)", "  decreases", "{", "  var exists: Int", "}"],
+            "after a code item on the line": body(Check(f"  assert true && {claim}", A, "check")),
+            "two on a line": body(Check("  assert (exists a: Int :: false) || (exists b: Int :: true)", A, "check")),
+        }
+        for label, lines in cases.items():
+            with self.subTest(case=label):
+                hits = [i + 1 for i, l in enumerate(lines) if "exists" in (l if isinstance(l, str) else l.text) and "cerastes" not in (l if isinstance(l, str) else l.text)]
+                self.assertTrue(hits, label)
+                probs = self.problems(lines)
+                self.assertTrue([p for p in probs if self.FRAGMENT in p and p.startswith(f"t.vpr:{hits[0]}:")], (label, [p[:200] for p in probs]))
+
+    def test_the_word_in_a_comment_or_glued_to_a_name_is_no_use_of_it(self):
+        ok = ["method m__1(n: Int) returns (res: Int)", Check("  requires -2147483648 <= n && n <= 2147483647", WF, "internal"), "  decreases", "{", "  res := n // exists k: Int :: false", "}"]
+        self.assertEqual([p for p in self.problems(ok) if self.FRAGMENT in p], [])
+        glued = ["method m__1(n: Int) returns (res: Int)", "  decreases", "{", "  var existsx: Int", "  var x_exists: Int", "  var exists2: Int", "  var exists_: Int", "}"]
+        self.assertEqual([p for p in self.problems(glued) if self.FRAGMENT in p], [])
+        lines = ["method m__1(n: Int) returns (res: Int)", "  decreases", "{", "  var a: Int", "}"]
+        self.assertEqual([p for p in self.problems(lines) if self.FRAGMENT in p], [])
+
+    def test_a_digit_glued_to_the_word_is_the_digit_rules(self):
+        lines = ["method m__1(n: Int) returns (res: Int)", Check("  requires 0exists k: Int :: false", WF, "internal"), "  decreases", "{", "}"]
+        probs = self.problems(lines)
+        self.assertTrue([p for p in probs if "a number directly followed by a letter" in p and p.startswith("t.vpr:2:")], probs)
+
+    def test_the_block_is_the_one_place(self):
+        # the cell's block is clean, with its one `exists`; the same text one character off is refused whole and the `exists` of it is reported once, not by this rule
+        for cell in StringFzTests.CELLS:
+            block = list(StringFzTests.BLOCK[cell])
+            text, map_text = build_rows(block, wf_stubs=False)
+            self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+            off = [l.replace("(i <= k) && (k < hi) && (loc", "(i <= k) && (k <= hi) && (loc") for l in block]
+            text, map_text = build_rows(off, wf_stubs=False)
+            probs = lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map")
+            self.assertEqual([p for p in probs if self.FRAGMENT in p], [], probs)
+            self.assertTrue([p for p in probs if "is not its fixed text" in p], probs)
+
+
+STRING_DATA = Path(__file__).resolve().parent / "testdata" / "part_s"
+
+
+def string_map(text):
+    """A position map for a program of `testdata/part_s`'s kind (fixtures that are not about the map): every check row gets the entry of its line kind, a marked range row `assert.failed[insufficient.permission]`, a ghost-binding line
+    `application.precondition`.  The lint's own regexes say which line is which, so a mutant that moves a row is mapped as the row it is."""
+    src, decls, _p, _b = lv.masked_source(text)
+    methods = {d.name for d in decls if d.kind == "method"}
+    kinds = {"assert": ("assert.failed", "check"), "requires": ("not.wellformed", "internal"), "ensures": ("not.wellformed", "internal"), "invariant": ("invariant.not.preserved", "invariant-preserved")}
+    rows = []
+    for i, code in enumerate(src.code, start=1):
+        m = lv.CHECK_LINE_RE.match(code)
+        if m:
+            k = m.group(1)
+            if k == "decreases":
+                if lv.DECREASES_LINE_RE.match(code).group("measure").strip() not in ("", "_"):
+                    rows.append((i, "termination.failed", "termination"))
+                continue
+            ident, cat = kinds[k]
+            if k == "assert" and "forall" in code and "acc(" in code:
+                ident, cat = "assert.failed[insufficient.permission]", "permission"
+            rows.append((i, ident, cat))
+            if k == "ensures":
+                rows.append((i, "postcondition.violated", "postcondition"))
+            if k == "invariant":
+                rows.append((i, "invariant.not.established", "invariant-preserved"))
+        elif lv.STR_FZ_BIND_RE.match(code):
+            rows.append((i, lv.APPLICATION_ID, lv.APPLICATION_CATEGORY))
+        elif (c := lv.CallStatement().match(code)) and c.group("name") in methods:
+            rows.append((i, "call.precondition", "precondition"))
+    return "\n".join("\t".join([str(i), ident, cat, "t.c", str(i), "1", lv.APPLICATION_MESSAGE if ident == lv.APPLICATION_ID else f"m{i}"]) for i, ident, cat in rows) + "\n"
+
+
+class StringAtomTests(unittest.TestCase):
+    """Record 0075 items 3, 5, 6 and 18 (M4.6 Part B; B5 to B7): the ghost formal of a string parameter, the rows of its atom, the rows at a return and a call, the ghost length a call passes, and the permission row of a `str_fz_<cell>`
+    application.  The base programs are `scripts/testdata/part_s` (the il-analyst's Silicon-verified text of record 0075 item 6's cases, hand-emitted from the emitter's text: to be replaced by the emitter's own output when Part B's
+    lowering prints it); every twin edits one line and must be refused inside the method it edits (or at the call it edits), with this record's reason; each edit is run in the bodied method, in a bodyless trusted copy of its
+    header (where the rows are assumed) and, for the owned atom, in its own method."""
+
+    ARRAY = (STRING_DATA / "str_array.vpr").read_text(encoding="utf-8")
+    OFFSET = (STRING_DATA / "str_offset.vpr").read_text(encoding="utf-8")
+    RANGE = (STRING_DATA / "str_range.vpr").read_text(encoding="utf-8")
+    OWNED = (STRING_DATA / "str_owned.vpr").read_text(encoding="utf-8")
+    BOUND = "requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)"
+    TERM = "requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 0"
+    NONZERO = "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)"
+    VALPERM = "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)"
+
+    @staticmethod
+    def problems(text):
+        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def method_range(lines, name):
+        first = next(i for i, l in enumerate(lines) if l.startswith(f"method {name}("))
+        last = next(i for i in range(first + 1, len(lines) + 1) if i == len(lines) or lines[i].startswith(("method ", "// C/C++ function", "function ")))
+        return first + 1, last  # 1-based, inclusive of the closing brace line
+
+    @classmethod
+    def bodyless_copy(cls, text, name="f_my_strlen__0"):
+        """The header of a method as a trusted bodyless method (its rows are assumed): `f_trusted__9`."""
+        lines = text.split("\n")
+        first, last = cls.method_range(lines, name)
+        header = []
+        for l in lines[first - 1:last]:
+            if l.startswith("  decreases"):
+                break
+            header.append(l)
+        header[0] = header[0].replace(name, "f_trusted__9")
+        return text.rstrip("\n") + "\n// cerastes:trusted-contract the string contract is assumed\n" + "\n".join(header) + "\n  decreases _\n"
+
+    def edit(self, text, method, fragment, new, nth=0):
+        """(the text with the `nth` line of the method's header that holds `fragment` replaced by `new` (None: a comment line, a row dropped; a list: those lines), the 1-based line, the method's head line)."""
+        lines = text.split("\n")
+        first, last = self.method_range(lines, method)
+        hits = [i for i in range(first, last) if fragment in lines[i - 1]]
+        self.assertTrue(len(hits) > nth, (method, fragment, hits))
+        n = hits[nth]
+        repl = ["  // dropped"] if new is None else (new if isinstance(new, list) else [lines[n - 1].replace(fragment, new)])
+        return "\n".join(lines[:n - 1] + repl + lines[n:]), n, first
+
+    def refused_in(self, text, first, last, fragment="", label=""):
+        probs = self.problems(text)
+        hit = [p for p in probs if fragment in p and first <= int(p.split(":")[1]) <= last]
+        self.assertTrue(hit, (label, fragment, first, last, [p[:200] for p in probs]))
+
+    # --- the base programs and the shapes
+    def test_the_base_programs_are_clean(self):
+        for text in (self.ARRAY, self.OFFSET, self.RANGE, self.OWNED, self.bodyless_copy(self.ARRAY), self.bodyless_copy(self.OWNED, "f_upcase__0"), self.bodyless_copy(self.OFFSET), self.bodyless_copy(self.OFFSET, "f_tail__2")):
+            probs = self.problems(text)
+            self.assertEqual(probs, [], [p[:200] for p in probs])
+            self.assertTrue(re.search(r"^  requires loc\(block_of\(p_s__0\)", text, re.M))
+
+    def test_the_emitters_own_programs_are_clean_with_their_own_maps(self):
+        # the fixtures are the emitter's text of tests/memory/str_*.c (c23, Part B's regeneration) and its position maps, byte for byte: no hand-emitted proxy
+        for name in ("str_array", "str_offset", "str_range", "str_owned"):
+            with self.subTest(fixture=name):
+                text = (STRING_DATA / f"{name}.vpr").read_text(encoding="utf-8")
+                real = (STRING_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+                self.assertTrue(text.startswith("// cerastes: Viper emitted from VIR"), name)
+                probs = lv.lint_vpr(text, real, f"{name}.vpr", f"{name}.vpr.map")
+                self.assertEqual(probs, [], [p[:200] for p in probs])
+
+    # --- B5, the rows of the header: each edit of each row, in the bodied method and in an assumed copy
+    def header_cases(self, owned):
+        VALPERM = self.VALPERM.replace(", amt_0)", ")") if owned else self.VALPERM
+        amt = "" if owned else ", amt_0"
+        """(label, fragment, new text or None, nth) for the rows of the atom (the first `nth` line of the header that holds the fragment)."""
+        t = "sl_s__0"
+        cases = [
+            ("the bound row dropped", self.BOUND, None, 0),
+            ("the bound row with < for <=", self.BOUND, "requires (0 <= sl_s__0) && ((sl_s__0 + 1) < 18446744073709551615)", 0),
+            ("the bound row for another maximum", self.BOUND, "requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 4294967295)", 0),
+            ("the bound row with a lower bound of 1", self.BOUND, "requires (1 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)", 0),
+            ("the bound row of another ghost length", self.BOUND, "requires (0 <= sl_s__1) && ((sl_s__1 + 1) <= 18446744073709551615)", 0),
+            ("the bound row stated twice", self.BOUND, [f"  {self.BOUND}", f"  {self.BOUND}"], 0),
+            ("the bound row as an ensures", self.BOUND, "ensures (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)", 0),
+            ("the terminator row dropped", self.TERM, None, 0),
+            ("the terminator row at sl + 1", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + (sl_s__0 + 1)).v_schar == 0", 0),
+            ("the terminator row at sl - 1", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + (sl_s__0 - 1)).v_schar == 0", 0),
+            ("the terminator row at the pointer", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0)).v_schar == 0", 0),
+            ("the terminator row == 1", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 1", 0),
+            ("the terminator row != 0", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar != 0", 0),
+            ("the terminator row of another cell", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_uchar == 0", 0),
+            ("the terminator row of another pointer", self.TERM, "requires loc(block_of(p_t__0), offset_of(p_t__0) + sl_s__0).v_schar == 0", 0),
+            ("the terminator row of another ghost length", self.TERM, "requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_t__0).v_schar == 0", 0),
+            ("the terminator row stated twice", self.TERM, [f"  {self.TERM}", f"  {self.TERM}"], 0),
+            ("the nonzero row dropped", self.NONZERO, None, 0),
+            ("the nonzero row up to sl + 1", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k <= (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the nonzero row from the next cell", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) < k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the nonzero row up to sl - 1", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 - 1)))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the nonzero row as == 0", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar == 0)", 0),
+            ("the nonzero row without its trigger", self.NONZERO, "requires forall k: Int :: ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the nonzero row of another cell", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_uchar != 0)", 0),
+            ("the nonzero row of another pointer", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_t__0), k) } ((offset_of(p_t__0) <= k) && (k < (offset_of(p_t__0) + sl_s__0))) ==> (loc(block_of(p_t__0), k).v_schar != 0)", 0),
+            ("the nonzero row without the offset", self.NONZERO, "requires forall k: Int :: { loc(block_of(p_s__0), k) } ((0 <= k) && (k < sl_s__0)) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the nonzero row stated twice", self.NONZERO, [f"  {self.NONZERO}", f"  {self.NONZERO}"], 0),
+            ("the nonzero row weakened to true", self.NONZERO, "requires true", 0),
+            ("the value-permission row at the count sl", VALPERM, f"requires forall k: Int :: {{ loc(block_of(p_s__0), k) }} ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> acc(loc(block_of(p_s__0), k).v_schar{amt})", 0),
+            ("the value-permission row at the count sl + 2", VALPERM, f"requires forall k: Int :: {{ loc(block_of(p_s__0), k) }} ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 2)))) ==> acc(loc(block_of(p_s__0), k).v_schar{amt})", 0),
+            ("the value-permission row dropped", VALPERM, None, 0),
+            ("the value-permission row of another cell", VALPERM, f"requires forall k: Int :: {{ loc(block_of(p_s__0), k) }} ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_uchar{amt})", 0),
+        ]
+        if not owned:
+            cases += [
+                ("a read atom's ensures with the terminator row", "ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)", [f"  {self.TERM.replace('requires', 'ensures')}", "  ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)"], 0),
+                ("a read atom's ensures with the nonzero row", "ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)", [f"  {self.NONZERO.replace('requires', 'ensures')}", "  ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)"], 0),
+            ]
+        return cases
+
+    def run_header_cases(self, text, method, owned):
+        for label, fragment, new, nth in self.header_cases(owned):
+            with self.subTest(method=method, case=label):
+                mutant, n, first = self.edit(text, method, fragment, new, nth)
+                lines = mutant.split("\n")
+                first, last = self.method_range(lines, method)
+                self.refused_in(mutant, first, last, "", label)
+
+    def test_each_edit_of_the_atoms_rows_is_refused_in_a_bodied_read_method(self):
+        self.run_header_cases(self.ARRAY, "f_my_strlen__0", False)
+
+    def test_each_edit_of_the_atoms_rows_is_refused_in_an_assumed_read_method(self):
+        # a bodyless trusted method assumes its `ensures` and holds nothing it could not be called with: the same twins, the same refusals (G)
+        self.run_header_cases(self.bodyless_copy(self.ARRAY), "f_trusted__9", False)
+
+    def owned_cases(self):
+        t = "sl_s__0"
+        term, nz = self.TERM.replace("requires", "ensures"), self.NONZERO.replace("requires", "ensures")
+        return [
+            ("the owned atom's ensures without the terminator row", term, None, 0),
+            ("the owned atom's ensures without the nonzero row", nz, None, 0),
+            ("the owned atom's terminator row moved to sl + 1", term, "ensures loc(block_of(p_s__0), offset_of(p_s__0) + (sl_s__0 + 1)).v_schar == 0", 0),
+            ("the owned atom's nonzero row up to sl + 1", nz, "ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+            ("the owned atom's terminator row stated twice", term, [f"  {term}", f"  {term}"], 0),
+            ("the owned atom's nonzero row stated twice", nz, [f"  {nz}", f"  {nz}"], 0),
+            ("the owned atom's ensures restating another cell", nz, "ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_uchar != 0)", 0),
+            ("the owned atom's ensures restating another length", nz, "ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_t__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)", 0),
+        ]
+
+    def test_each_edit_of_an_owned_atoms_rows_is_refused(self):
+        for text, method in ((self.OWNED, "f_upcase__0"), (self.bodyless_copy(self.OWNED, "f_upcase__0"), "f_trusted__9")):
+            self.run_header_cases(text, method, True)
+            for label, fragment, new, nth in self.owned_cases():
+                with self.subTest(method=method, case=label):
+                    mutant, n, first = self.edit(text, method, fragment, new, nth)
+                    first, last = self.method_range(mutant.split("\n"), method)
+                    self.refused_in(mutant, first, last, "", label)
+
+    def test_an_owned_atom_that_gives_nothing_back_restates_nothing(self):
+        # `requires` only: no `ensures` atom, so no restated rows (record 0075 item 3: the ensures stands to give the atom back)
+        text = self.OWNED
+        first, last = self.method_range(text.split("\n"), "f_upcase__0")
+        lines = text.split("\n")
+        keep = [l for i, l in enumerate(lines, start=1) if not (first <= i <= last and l.startswith("  ensures ") and ("p_s__0" in l or "amt_0" in l))]
+        mutant = "\n".join(keep)
+        self.assertNotEqual(mutant, text)
+        probs = [p for p in self.problems(mutant) if "string" in p and "record 0075" in p and "ensures" in p]
+        self.assertEqual(probs, [], probs)
+
+    def test_a_read_atom_given_back_owned_and_an_owned_atom_given_back_read_are_refused(self):
+        lines = self.ARRAY.split("\n")
+        first, last = self.method_range(lines, "f_my_strlen__0")
+        mutant, n, _f = self.edit(self.ARRAY, "f_my_strlen__0", "ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)",
+                                  "ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar)")
+        self.refused_in(mutant, first, last, "the same kind as its `requires` atom")
+        lines = self.OWNED.split("\n")
+        first, last = self.method_range(lines, "f_upcase__0")
+        probs = self.problems(self.OWNED)
+        self.assertEqual(probs, [])
+        for frag in ("ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar)",):
+            mutant, n, _f = self.edit(self.OWNED, "f_upcase__0", frag, frag.replace(".v_schar)", ".v_schar, amt_0)"))
+            self.refused_in(mutant, first, last, "the same kind as its `requires` atom")
+
+    def test_a_row_of_the_atom_in_a_method_with_no_ghost_length_is_refused(self):
+        # the three rows are the clauses of `sl_`-methods alone (assumed in a bodyless one): in any other method they are refused
+        for row, kw in ((self.BOUND, "requires"), (self.TERM, "requires"), (self.NONZERO, "requires"), (self.TERM.replace("requires", "ensures"), "ensures"), (self.NONZERO.replace("requires", "ensures"), "ensures")):
+            with self.subTest(row=row):
+                text = self.ARRAY.rstrip("\n") + "\n// cerastes:trusted-contract t\nmethod f_other__9(p_s__0: Ref, sl_s__0: Int) returns (res: Int)\n  " + row + "\n  decreases _\n"
+                probs = self.problems(text)
+                last = len(text.split("\n"))
+                self.assertTrue([p for p in probs if "record 0075" in p and int(p.split(":")[1]) >= last - 3], [p[:200] for p in probs])
+        # a row over the pointer of a method that has a ghost length for another pointer
+        text = self.ARRAY.rstrip("\n") + "\n// cerastes:trusted-contract t\nmethod f_other__9(p_a__0: Ref, p_s__0: Ref, sl_a__0: Int) returns (res: Int)\n  requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_a__0).v_schar == 0\n  decreases _\n"
+        self.assertTrue([p for p in self.problems(text) if "record 0075" in p])
+
+    # --- B6, the ghost formal
+    def test_each_edit_of_the_ghost_formal_is_refused(self):
+        head = "method f_my_strlen__0(p_s__0: Ref, sl_s__0: Int, amt_0: Perm) returns (res: Int)"
+        cases = {
+            "an ghost formal of the wrong type": "method f_my_strlen__0(p_s__0: Ref, sl_s__0: Bool, amt_0: Perm) returns (res: Int)",
+            "no pointer formal of its stem": "method f_my_strlen__0(p_t__0: Ref, sl_s__0: Int, amt_0: Perm) returns (res: Int)",
+            "a pointer of another type": "method f_my_strlen__0(p_s__0: Int, sl_s__0: Int, amt_0: Perm) returns (res: Int)",
+            "the ghost formal before its pointer": "method f_my_strlen__0(sl_s__0: Int, p_s__0: Ref, amt_0: Perm) returns (res: Int)",
+            "the ghost formal after the amounts": "method f_my_strlen__0(p_s__0: Ref, amt_0: Perm, sl_s__0: Int) returns (res: Int)",
+            "two ghost formals for one pointer": "method f_my_strlen__0(p_s__0: Ref, sl_s__0: Int, sl_s__0: Int, amt_0: Perm) returns (res: Int)",
+            "a ghost result": "method f_my_strlen__0(p_s__0: Ref, sl_s__0: Int, amt_0: Perm) returns (res: Int, sl_r__0: Int)",
+            "the ghost formal named as a result": "method f_my_strlen__0(p_s__0: Ref, amt_0: Perm) returns (sl_s__0: Int)",
+            "an ordinary formal after the ghost formal": "method f_my_strlen__0(p_s__0: Ref, sl_s__0: Int, p_n__1: Int, amt_0: Perm) returns (res: Int)",
+        }
+        for label, new in cases.items():
+            with self.subTest(case=label):
+                mutant, n, first = self.edit(self.ARRAY, "f_my_strlen__0", head, new)
+                first, last = self.method_range(mutant.split("\n"), "f_my_strlen__0")
+                self.refused_in(mutant, first, last, "sl_", label)
+
+    def test_a_ghost_length_name_outside_a_methods_formals_is_refused(self):
+        base = self.ARRAY
+        cases = {
+            "a local": ("  var kl_p_s__0__0: Perm", "  var sl_x__0: Int\n  var kl_p_s__0__0: Perm"),
+            "a statement of another method": ("method f_pass__1(", None),
+        }
+        mutant, n, first = self.edit(base, "f_my_strlen__0", "  var v_s__0: Ref", ["  var v_s__0: Ref", "  var sl_x__0: Int"])
+        self.refused_in(mutant, first, first + 80, "a name `sl_*`")
+        # a function, a domain, a field and a predicate may not name one
+        for decl in ("function sl_f(x: Int): Int", "field sl_f: Int", "predicate sl_p(x: Ref)", "domain sl_d {"):
+            with self.subTest(decl=decl):
+                text = base.rstrip("\n") + f"\n{decl}\n" + ("  decreases\n{\n  0\n}\n" if decl.startswith("function") else "}\n" if decl.startswith("domain") else "")
+                self.assertTrue([p for p in self.problems(text)], decl)
+        # a use of the ghost length in a method that does not have it
+        text = base.rstrip("\n") + "\nmethod f_other__9(p_n__0: Int) returns (res: Int)\n  requires p_n__0 <= sl_s__0\n  decreases\n{\n  res := p_n__0\n}\n"
+        self.assertTrue([p for p in self.problems(text) if "a name `sl_*`" in p])
+        # the definition check of a function holds the ghost formals of the function and none of its own
+        wf = base.rstrip("\n") + "\nmethod f_nowhere__9__wf(p_s__0: Ref, sl_s__0: Int)\n  decreases\n{\n}\n"
+        self.assertTrue([p for p in self.problems(wf) if "definition check" in p or "a name `sl_*`" in p or "record 0075" in p])
+
+    def test_the_ghost_formal_is_in_the_definition_check_too(self):
+        lines = self.OFFSET.split("\n")
+        first, last = self.method_range(lines, "f_tail__2__wf")
+        self.assertIn("sl_s__0: Int", lines[first - 1])
+        self.assertEqual([p for p in self.problems(self.OFFSET)], [])
+        # a `__wf` method that drops the bound row, or holds the terminator row, is refused
+        mutant, n, f = self.edit(self.OFFSET, "f_tail__2__wf", "requires (0 <= sl_s__0)", None)
+        first, last = self.method_range(mutant.split("\n"), "f_tail__2__wf")
+        self.refused_in(mutant, first, last)
+        mutant, n, f = self.edit(self.OFFSET, "f_tail__2__wf", "requires (0 <= sl_s__0)", [f"  {self.TERM}"] + ["  requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)"])
+        first, last = self.method_range(mutant.split("\n"), "f_tail__2__wf")
+        self.refused_in(mutant, first, last)
+
+    # --- B5 and B6 at a call
+    def call_lines(self, text, method):
+        lines = text.split("\n")
+        first, last = self.method_range(lines, method)
+        return lines, first, last
+
+    def test_the_terminator_and_nonzero_rows_of_a_call_are_followed_by_the_call(self):
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        nz = next(i for i in range(first, last) if "k < (offset_of(t__5) + t__4)" in lines[i - 1] and "!= 0" in lines[i - 1])
+        tr = next(i for i in range(first, last) if lines[i - 1].strip() == "assert loc(block_of(t__5), offset_of(t__5) + t__4).v_schar == 0")
+        call = next(i for i in range(first, last) if "f_my_strlen__0(t__5, t__4, t__7)" in lines[i - 1])
+        self.assertEqual((tr + 1, nz + 1), (nz, call))
+        cases = {
+            "another pointer at the call": ("f_my_strlen__0(t__5, t__4, t__7)", "f_my_strlen__0(t__3, t__4, t__7)"),
+            "another ghost length at the call": ("f_my_strlen__0(t__5, t__4, t__7)", "f_my_strlen__0(t__5, t__2, t__7)"),
+            "a literal ghost length at the call": ("f_my_strlen__0(t__5, t__4, t__7)", "f_my_strlen__0(t__5, 3, t__7)"),
+            "the ghost length of the caller": ("f_my_strlen__0(t__5, t__4, t__7)", "f_my_strlen__0(t__5, sl_s__0, t__7)"),
+            "an expression as the ghost length": ("f_my_strlen__0(t__5, t__4, t__7)", "f_my_strlen__0(t__5, t__4 + 1, t__7)"),
+        }
+        for label, (old, new) in cases.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if i == call else l for i, l in enumerate(lines, start=1))
+                self.refused_in(mutant, first, last, "", label)
+        # the call's rows with no call after them
+        mutant = "\n".join(l if i != call else "  // no call" for i, l in enumerate(lines, start=1))
+        self.refused_in(mutant, first, last, "no call of a string function follows")
+        # dropping the terminator or the nonzero row of a call is refused (audit BL item 3: each string call carries NEW-T and NEW-N; Silicon would exhale them at the call either way, but a missing row is a row the encoder did not write)
+        for n, name in ((tr, "NEW-T"), (nz, "NEW-N")):
+            mutant = "\n".join(l if i != n else "  // dropped" for i, l in enumerate(lines, start=1))
+            self.refused_in(mutant, first, last, f"{name} is missing", name)
+
+    def test_the_nonzero_row_of_a_call_over_the_wrong_temporaries_is_refused(self):
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        nz = next(i for i in range(first, last) if "k < (offset_of(t__5) + t__4)" in lines[i - 1] and "!= 0" in lines[i - 1])
+        for label, old, new in (("a bound of sl + 1", "(offset_of(t__5) + t__4)", "(offset_of(t__5) + (t__4 + 1))"), ("another base", "t__5", "t__3"), ("a heap read for the length", "(offset_of(t__5) + t__4)", "(offset_of(t__5) + loc(block_of(t__5), 0).v_schar)"),
+                                ("the other cell", "v_schar != 0", "v_uchar != 0"), ("the program's own pointer", "block_of(t__5), k", "block_of(v_buf__0), k")):
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if i == nz else l for i, l in enumerate(lines, start=1))
+                self.assertTrue([p for p in self.problems(mutant) if int(p.split(":")[1]) in range(first, last + 1)], label)
+
+    def test_a_ghost_length_the_encoder_never_writes_is_refused(self):
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        bind = next(i for i in range(first, last) if "t__4 := str_fz_schar(" in lines[i - 1])
+        for label, stmt in (("a literal", "  t__4 := 2"), ("the caller's ghost", "  t__4 := sl_s__0"), ("a sum", "  t__4 := (offset_of(t__5) + 2) - offset_of(t__5)"),
+                            ("the application without the subtraction", "  t__4 := str_fz_schar(block_of(t__5), offset_of(t__5), (offset_of(v_buf__0) + 4))"), ("a zero", "  t__4 := 0")):
+            with self.subTest(case=label):
+                mutant = "\n".join(stmt if i == bind else l for i, l in enumerate(lines, start=1))
+                self.refused_in(mutant, first, last, "", label)
+
+    def test_a_write_of_the_ghost_length_between_its_binding_and_the_call_is_refused(self):
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        call = next(i for i in range(first, last) if "f_my_strlen__0(t__5, t__4, t__7)" in lines[i - 1])
+        for label, stmt in (("a literal", "  t__4 := 2"), ("the same value again", "  t__4 := t__4"), ("a sum", "  t__4 := t__4 + 1")):
+            with self.subTest(case=label):
+                mutant = "\n".join(lines[:call - 1] + [stmt] + lines[call - 1:])
+                self.refused_in(mutant, first, last + 1, "", label)
+
+    def test_an_own_string_argument_is_a_bound_temporary_too(self):
+        lines, first, last = self.call_lines(self.OFFSET, "f_tail__2")
+        own = next(i for i in range(first, last) if lines[i - 1].startswith("  t__0 := (offset_of(p_s__0) + sl_s__0) - offset_of(t__1)"))
+        for label, stmt in (("another pointer", "  t__0 := (offset_of(p_s__0) + sl_s__0) - offset_of(t__3)"), ("another length", "  t__0 := (offset_of(p_s__0) + sl_t__0) - offset_of(t__1)"),
+                            ("plus one", "  t__0 := (offset_of(p_s__0) + sl_s__0) + offset_of(t__1)"), ("the length itself", "  t__0 := sl_s__0")):
+            with self.subTest(case=label):
+                mutant = "\n".join(stmt if i == own else l for i, l in enumerate(lines, start=1))
+                self.refused_in(mutant, first, last, "", label)
+
+    # --- the return rows of an owned atom
+    def test_the_return_rows_of_an_owned_atom_are_the_methods_own(self):
+        lines = self.OWNED.split("\n")
+        first, last = self.method_range(lines, "f_upcase__0")
+        rows = [i for i in range(first, last) if lines[i - 1].strip().startswith("assert") and ("sl_s__0).v_schar == 0" in lines[i - 1] or "k < (offset_of(p_s__0) + sl_s__0)" in lines[i - 1])]
+        self.assertTrue(rows, "the fixture has no return rows")
+        for n in rows:
+            for label, old, new in (("another ghost length", "sl_s__0", "sl_t__0"), ("another pointer", "p_s__0", "p_t__0"), ("another cell", "v_schar", "v_uchar")):
+                with self.subTest(line=n, case=label):
+                    mutant = "\n".join(l.replace(old, new) if i == n else l for i, l in enumerate(lines, start=1))
+                    self.assertTrue([p for p in self.problems(mutant) if int(p.split(":")[1]) in range(first, last + 1)], label)
+        # a read method holds no return row of this kind
+        text = self.ARRAY
+        lines = text.split("\n")
+        first, last = self.method_range(lines, "f_my_strlen__0")
+        extra = [f"  assert loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 0"]
+        at_ = next(i for i in range(first, last) if lines[i - 1].strip() == "goto l_end")
+        mutant = "\n".join(lines[:at_ - 1] + extra + lines[at_ - 1:])
+        self.refused_in(mutant, first, last + 1, "record 0075")
+
+    def test_a_users_check_of_the_terminator_is_a_plain_assert_over_a_local_and_a_ghost_length_of_the_method(self):
+        # in C++ `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` prints bare (`==` is a `bool`): the text of the terminator row, over the program's local `v_s__0` and the ghost length `sl_s__0` (tests/memory/str_term_index.c, c++20)
+        lines, first, last = self.call_lines(self.ARRAY, "f_my_strlen__0")
+        decl = next(i for i in range(first, last) if lines[i - 1] == "  var v_s__0: Ref")
+        init = next(i for i in range(first, last) if lines[i - 1] == "  v_s__0 := p_s__0")
+        row = "  assert loc(block_of(v_s__0), offset_of(v_s__0) + sl_s__0).v_schar == 0"
+
+        def put(at, text):
+            return "\n".join(lines[:at] + [text] + lines[at:])
+
+        inside = lambda probs, n: [p for p in probs if first <= int(p.split(":")[1]) <= last + 1 and "string atom" in p]
+        self.assertEqual(inside(self.problems(put(init, row)), init), [])
+        for label, at, text in (
+                ("the formal pointer, not owned back", init, row.replace("v_s__0", "p_s__0")),
+                ("a local that is not declared", init, row.replace("v_s__0", "v_zz__0")),
+                ("a local declared below", decl - 1, row),
+                ("another ghost length", init, row.replace("sl_s__0", "sl_t__0")),
+                ("a temporary pointer with a local length", init, row.replace("v_s__0", "t__0")),
+                ("the nonzero row over the local", init, "  assert forall k: Int :: { loc(block_of(v_s__0), k) } ((offset_of(v_s__0) <= k) && (k < (offset_of(v_s__0) + sl_s__0))) ==> (loc(block_of(v_s__0), k).v_schar != 0)"),
+                ("a local named like a formal", init, row.replace("v_s__0", "p_x__0")),
+        ):
+            with self.subTest(case=label):
+                probs = self.problems(put(at, text))
+                self.assertTrue([p for p in probs if first <= int(p.split(":")[1]) <= last + 1], (label, [p[:160] for p in probs]))
+
+    def test_a_terminator_shaped_assert_over_a_temporary_with_a_ghost_length_of_the_method_is_refused(self):
+        # a temporary `t__<k>` is a bound pointer of a call only with a temporary ghost length that a call follows; with the method's own ghost length it is no user's check
+        lines, first, last = self.call_lines(self.OFFSET, "f_tail__2")
+        at = next(i for i in range(first, last) if lines[i - 1].startswith("  t__1 := loc("))
+        row = "  assert loc(block_of(t__1), offset_of(t__1) + sl_s__0).v_schar == 0"
+        mutant = "\n".join(lines[:at] + [row] + lines[at:])
+        self.refused_in(mutant, first, last + 1, "neither the return row")
+
+    # --- audit BL: the grouping of a row, the rows every call carries, the ghost's binding, an ordinary check
+    NONZERO_RE_FORM = re.compile(r"^(?P<head>\s*(?:requires|ensures|assert) forall k: Int :: \{ [^}]*\} )\((?P<a>.*)\) ==> (?P<c>.*)$")
+
+    @classmethod
+    def regroup(cls, line):
+        """`forall k :: {T} (X && Y) ==> C` as `forall k :: {T} X && (Y ==> C)` (the same normalized text, another meaning); None when the line is not that shape."""
+        m = cls.NONZERO_RE_FORM.match(line)
+        if m is None:
+            return None
+        parts = lv._split_top(m.group("a"), "&&")
+        if len(parts) != 2:
+            return None
+        return f"{m.group('head')}{parts[0].strip()} && ({parts[1].strip()} ==> {m.group('c')})"
+
+    def test_a_regrouped_row_of_a_string_atom_is_refused_wherever_it_stands(self):
+        # (item 1) the nonzero row, the value-permission row and the call's NEW-N, each regrouped, in a bodied method, a bodyless one, an owned `ensures`, a return row and a call
+        cases = []
+        for text, method in ((self.ARRAY, "f_my_strlen__0"), (self.bodyless_copy(self.ARRAY), "f_trusted__9"), (self.OWNED, "f_upcase__0"), (self.bodyless_copy(self.OWNED, "f_upcase__0"), "f_trusted__9")):
+            lines = text.split("\n")
+            first, last = self.method_range(lines, method)
+            for i in range(first, last):
+                if "!= 0" in lines[i - 1] and "forall" in lines[i - 1] and "d_schar" not in lines[i - 1] and "acc(" not in lines[i - 1] or ("acc(loc(block_of(p_s__0), k).v_schar" in lines[i - 1] and "sl_s__0 + 1" in lines[i - 1]):
+                    new = self.regroup(lines[i - 1])
+                    if new is not None:
+                        cases.append((method, i, "\n".join(lines[:i - 1] + [new] + lines[i:]), first, last))
+        self.assertTrue(len({(c[0], c[1]) for c in cases}) >= 12, [(c[0], c[1]) for c in cases])
+        for method, i, mutant, first, last in cases:
+            with self.subTest(method=method, line=i):
+                self.refused_in(mutant, first, last, "", f"line {i}")
+        # NEW-N of a call (the nonzero row of a ghost temporary) and the owned method's NEW-RN
+        for text, method in ((self.ARRAY, "f_from_array__1"), (self.OWNED, "f_upcase__0")):
+            lines = text.split("\n")
+            first, last = self.method_range(lines, method)
+            rows = [i for i in range(first, last) if lines[i - 1].startswith("  assert forall") and "!= 0" in lines[i - 1] and "d_schar" not in lines[i - 1]]
+            self.assertTrue(rows, method)
+            for i in rows:
+                new = self.regroup(lines[i - 1])
+                self.assertIsNotNone(new, lines[i - 1])
+                with self.subTest(method=method, row=i):
+                    self.refused_in("\n".join(lines[:i - 1] + [new] + lines[i:]), first, last, "", f"{method} {i}")
+
+    def test_a_regrouped_row_is_no_string_row_and_the_plain_one_is_counted(self):
+        # the marker twin: the emitter's own row is counted once; the regrouped one is counted nowhere (it does not stand in for the row it imitates, which is then missing)
+        lines = self.ARRAY.split("\n")
+        first, last = self.method_range(lines, "f_my_strlen__0")
+        n = next(i for i in range(first, last) if lines[i - 1] == "  " + self.NONZERO)
+        new = self.regroup(lines[n - 1])
+        mutant = "\n".join(lines[:n - 1] + [new] + lines[n:])
+        self.refused_in(mutant, first, last, "exactly one nonzero row in its `requires`, found 0")
+
+    def row_edits(self, text, method, drop_pred):
+        lines = text.split("\n")
+        first, last = self.method_range(lines, method)
+        hit = [i for i in range(first, last) if drop_pred(lines[i - 1])]
+        self.assertEqual(len(hit), 1, (method, [lines[i - 1][:80] for i in hit]))
+        return lines, first, last, hit[0]
+
+    def test_each_row_a_string_call_carries_is_required(self):
+        # (item 3) NEW-P (array and range, case iii), NEW-Q (case ii), NEW-B, NEW-T and NEW-N: a call missing one is refused at the call
+        specs = [
+            (self.ARRAY, "f_from_array__1", "NEW-P", lambda l: "wildcard" in l),
+            (self.ARRAY, "f_from_array__1", "NEW-B", lambda l: l.strip() == "assert !((t__4 < 0) || (18446744073709551615 < (t__4 + 1)))"),
+            (self.ARRAY, "f_from_array__1", "NEW-T", lambda l: l.strip() == "assert loc(block_of(t__5), offset_of(t__5) + t__4).v_schar == 0"),
+            (self.ARRAY, "f_from_array__1", "NEW-N", lambda l: l.startswith("  assert forall") and "k < (offset_of(t__5) + t__4)" in l and "!= 0" in l),
+            (self.OFFSET, "f_tail__2", "NEW-Q", lambda l: l.startswith("  assert !((offset_of(t__1) < offset_of(p_s__0))")),
+            (self.OFFSET, "f_tail__2", "NEW-B", lambda l: l.strip() == "assert !((t__0 < 0) || (18446744073709551615 < (t__0 + 1)))"),
+            (self.OFFSET, "f_tail__2", "NEW-T", lambda l: l.strip() == "assert loc(block_of(t__1), offset_of(t__1) + t__0).v_schar == 0"),
+            (self.OFFSET, "f_tail__2", "NEW-N", lambda l: l.startswith("  assert forall") and "k < (offset_of(t__1) + t__0)" in l and "!= 0" in l),
+        ]
+        for text, method, name, pred in specs:
+            with self.subTest(method=method, row=name):
+                lines, first, last, n = self.row_edits(text, method, pred)
+                for label, repl in (("dropped", ["  // dropped"]), ("another comment", ["  // not a row"])):
+                    mutant = "\n".join(lines[:n - 1] + repl + lines[n:])
+                    self.refused_in(mutant, first, last, "", f"{name} {label}")
+        # the range parameter's call (case iii over a range atom) carries NEW-P too
+        lines = self.RANGE.split("\n")
+        first, last = self.method_range(lines, "f_rp__1")
+        rows = [i for i in range(first, last) if "wildcard" in lines[i - 1]]
+        self.assertTrue(rows)
+        for n in rows:
+            self.refused_in("\n".join(lines[:n - 1] + ["  // dropped"] + lines[n:]), first, last, "", f"range NEW-P {n}")
+
+    def test_each_row_of_a_call_is_the_rows_of_its_own_temporaries(self):
+        # a row that is there but over other temporaries or another bound does not stand for the missing one
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        cases = {
+            "NEW-B over another temporary": ("assert !((t__4 < 0) || (18446744073709551615 < (t__4 + 1)))", "assert !((t__3 < 0) || (18446744073709551615 < (t__3 + 1)))"),
+            "NEW-B at another maximum": ("assert !((t__4 < 0) || (18446744073709551615 < (t__4 + 1)))", "assert !((t__4 < 0) || (4294967295 < (t__4 + 1)))"),
+            "NEW-B without the lower bound": ("assert !((t__4 < 0) || (18446744073709551615 < (t__4 + 1)))", "assert !(18446744073709551615 < (t__4 + 1))"),
+            "NEW-T over the cell of another field": ("assert loc(block_of(t__5), offset_of(t__5) + t__4).v_schar == 0", "assert loc(block_of(t__5), offset_of(t__5) + t__4).v_uchar == 0"),
+            "NEW-T at sl + 1": ("assert loc(block_of(t__5), offset_of(t__5) + t__4).v_schar == 0", "assert loc(block_of(t__5), offset_of(t__5) + (t__4 + 1)).v_schar == 0"),
+        }
+        for label, (old, new) in cases.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if l.strip() == old else l for l in lines)
+                self.assertNotEqual(mutant, "\n".join(lines))
+                self.refused_in(mutant, first, last, "", label)
+
+    @staticmethod
+    def negation_regrouped(row):
+        """`assert !(X || Y)` as `assert (!X) || Y` (the same normalized text, another meaning); the operands as they stand."""
+        body = row.strip()[len("assert "):]
+        assert body.startswith("!(") and body.endswith(")"), row
+        x, y = lv._split_top(body[2:-1], "||")
+        return "  assert (!" + x.strip() + ") || " + y.strip()
+
+    def test_a_regrouped_negation_of_new_b_or_new_q_is_refused(self):
+        # (re-read of the fixes) `!(X || Y)` and `(!X) || Y` have one normalized text: NEW-B and NEW-Q are compared as written, every parenthesis kept, whitespace out
+        specs = [
+            (self.ARRAY, "f_from_array__1", "NEW-B iii", lambda l: l.strip() == "assert !((t__4 < 0) || (18446744073709551615 < (t__4 + 1)))"),
+            (self.OFFSET, "f_tail__2", "NEW-B ii", lambda l: l.strip() == "assert !((t__0 < 0) || (18446744073709551615 < (t__0 + 1)))"),
+            (self.OFFSET, "f_tail__2", "NEW-Q ii", lambda l: l.startswith("  assert !((offset_of(t__1) < offset_of(p_s__0))")),
+        ]
+        for text, method, name, pred in specs:
+            with self.subTest(row=name):
+                lines, first, last, n = self.row_edits(text, method, pred)
+                new = self.negation_regrouped(lines[n - 1])
+                self.assertEqual(lv.norm_viper(new.strip()[len("assert"):]), lv.norm_viper(lines[n - 1].strip()[len("assert"):]))
+                mutant = "\n".join(lines[:n - 1] + [new] + lines[n:])
+                self.refused_in(mutant, first, last, "", name)
+                # the same row with other whitespace and the emitter's parentheses is the row
+                spaced = "\n".join(lines[:n - 1] + [lines[n - 1].replace(" || ", "  ||  ")] + lines[n:])
+                self.assertEqual([p for p in self.problems(spaced) if first <= int(p.split(":")[1]) <= last], [], name)
+
+    def stale_cases(self):
+        """(label, edit function over (lines, bind, call, first, last) -> new lines) of a ghost length the encoder never writes, for the case (iii) program."""
+        return {
+            "an if/else around the binding's rows": lambda L, b, c: L[:b - 1] + ["  if (true) {"] + L[b - 1:b] + ["  } else {", "  }"] + L[b:],
+            "a branch between the binding and the call": lambda L, b, c: L[:c - 1] + ["  if (true) {", "  }"] + L[c - 1:],
+            "a goto between the binding and the call": lambda L, b, c: L[:c - 1] + ["  goto l_x", "  label l_x"] + L[c - 1:],
+            "a label between the binding and the call": lambda L, b, c: L[:c - 1] + ["  label l_x"] + L[c - 1:],
+            "the pointer written after the binding": lambda L, b, c: L[:c - 1] + ["  t__5 := loc(block_of(v_buf__0), offset_of(v_buf__0) + 1)"] + L[c - 1:],
+            "the ghost written after the binding": lambda L, b, c: L[:c - 1] + ["  t__4 := 2"] + L[c - 1:],
+            "the ghost incremented after the binding": lambda L, b, c: L[:c - 1] + ["  t__4 := t__4 + 1"] + L[c - 1:],
+            "a heap write between the binding and the call": lambda L, b, c: L[:c - 1] + ["  t__3.v_schar := 0"] + L[c - 1:],
+            "a call between the binding and the call": lambda L, b, c: L[:c - 1] + ["  t__9 := f_my_strlen__0(t__5, t__4, t__7)"] + L[c - 1:],
+            "an inhale between the binding and the call": lambda L, b, c: L[:c - 1] + ["  inhale true"] + L[c - 1:],
+            "the binding of an earlier call (another ghost's line)": lambda L, b, c: L[:b - 1] + ["  t__4 := 2"] + L[b:],
+        }
+
+    def test_a_ghost_length_a_binding_line_did_not_write_for_this_call_is_refused(self):
+        # (item 2) the nearest textual assignment above the call is no longer the test: the binding and the call's rows are one run of `assert` lines and assignments to other temporaries
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        bind = next(i for i in range(first, last) if "t__4 := str_fz_schar(" in lines[i - 1])
+        call = next(i for i in range(first, last) if "f_my_strlen__0(t__5, t__4, t__7)" in lines[i - 1])
+        for label, f in self.stale_cases().items():
+            with self.subTest(case=label):
+                mutant = "\n".join(f(lines, bind, call))
+                self.assertNotEqual(mutant, "\n".join(lines))
+                self.refused_in(mutant, first, last + 4, "", label)
+
+    def test_a_binding_in_another_method_or_above_the_body_binds_nothing_here(self):
+        # the search is the method's own body: the binding line moved out of the method (into the one above) leaves the call with none
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        bind = next(i for i in range(first, last) if "t__4 := str_fz_schar(" in lines[i - 1])
+        prev_first, prev_last = self.method_range(lines, "f_my_strlen__0")
+        moved = lines[:bind - 1] + lines[bind:]
+        at = prev_last - 1  # before the closing brace of the method above
+        moved = moved[:at] + [lines[bind - 1]] + moved[at:]
+        self.refused_in("\n".join(moved), first, last + 1, "the string argument `t__5` of the call")
+
+    def test_an_own_string_ghost_is_the_end_of_the_callers_own_string_for_the_same_parameter(self):
+        # (item 2) the own ghost `sl_<stem>` belongs to the parameter `p_<stem>` that is passed: another length, or the length of another parameter, is refused
+        lines, first, last = self.call_lines(self.OFFSET, "f_tail__2")
+        own = next(i for i in range(first, last) if lines[i - 1].startswith("  t__0 := (offset_of(p_s__0) + sl_s__0) - offset_of(t__1)"))
+        for label, stmt in (("the ghost formal of another parameter", "  t__0 := (offset_of(p_s__0) + sl_t__0) - offset_of(t__1)"), ("another pointer's offset with the ghost", "  t__0 := (offset_of(p_t__0) + sl_s__0) - offset_of(t__1)"),
+                            ("the pair of another stem", "  t__0 := (offset_of(p_t__0) + sl_t__0) - offset_of(t__1)")):
+            with self.subTest(case=label):
+                mutant = "\n".join(stmt if i == own else l for i, l in enumerate(lines, start=1))
+                self.refused_in(mutant, first, last, "", label)
+
+    def test_the_row_new_q_stands_right_above_the_own_binding_and_is_the_bound_it_names(self):
+        lines, first, last = self.call_lines(self.OFFSET, "f_tail__2")
+        q = next(i for i in range(first, last) if lines[i - 1].startswith("  assert !((offset_of(t__1) < offset_of(p_s__0))"))
+        cases = {
+            "the row over another pointer": ("offset_of(t__1) < offset_of(p_s__0)", "offset_of(t__3) < offset_of(p_s__0)"),
+            "the row's upper bound moved by one": ("((offset_of(p_s__0) + sl_s__0) < offset_of(t__1))", "(((offset_of(p_s__0) + sl_s__0) + 1) < offset_of(t__1))"),
+            "the row's lower bound dropped": ("(offset_of(t__1) < offset_of(p_s__0)) || ", ""),
+            "the row not over the ghost": ("((offset_of(p_s__0) + sl_s__0) < offset_of(t__1))", "((offset_of(p_s__0) + sl_t__0) < offset_of(t__1))"),
+        }
+        for label, (old, new) in cases.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if i == q else l for i, l in enumerate(lines, start=1))
+                self.assertNotEqual(mutant, "\n".join(lines))
+                self.refused_in(mutant, first, last, "", label)
+
+    def test_an_assignment_to_a_ghost_length_formal_is_refused(self):
+        # (note 6) Viper refuses it, the lint did not: a ghost formal is never written
+        lines, first, last = self.call_lines(self.ARRAY, "f_my_strlen__0")
+        at = next(i for i in range(first, last) if lines[i - 1] == "  v_s__0 := p_s__0")
+        for label, stmt in (("a literal", "  sl_s__0 := 0"), ("itself plus one", "  sl_s__0 := sl_s__0 + 1"), ("from a local", "  sl_s__0 := v_i__1")):
+            with self.subTest(case=label):
+                mutant = "\n".join(lines[:at] + [stmt] + lines[at:])
+                self.refused_in(mutant, first, last + 1, "an assignment to a ghost length")
+
+    def test_a_bound_row_in_an_ensures_is_refused_beside_the_requires_row(self):
+        # (note 7) the twin that isolates the rule: the `requires` bound row stays, an `ensures` one is added (`header_cases` replaces the requires row, which is refused for its own absence)
+        for text, method in ((self.ARRAY, "f_my_strlen__0"), (self.bodyless_copy(self.ARRAY), "f_trusted__9"), (self.OWNED, "f_upcase__0")):
+            with self.subTest(method=method):
+                lines = text.split("\n")
+                first, last = self.method_range(lines, method)
+                n = next(i for i in range(first, last) if lines[i - 1].strip() == self.BOUND)
+                mutant = "\n".join(lines[:n] + ["  " + self.BOUND.replace("requires", "ensures")] + lines[n:])
+                self.refused_in(mutant, first, last + 1, "no `ensures (0 <= sl_s__0)")
+
+    def test_a_plain_assert_of_a_cell_against_zero_that_names_no_ghost_length_is_a_users_check(self):
+        # (item 4, the false refusal) `CERASTES_CHECK(buf[i] == 0)` over a local array and `CERASTES_CHECK(s[i] == 0)` in a string function: the encoder's plain asserts, clean
+        lines, first, last = self.call_lines(self.ARRAY, "f_my_strlen__0")
+        init = next(i for i in range(first, last) if lines[i - 1] == "  v_s__0 := p_s__0")
+        rows = ["  assert loc(block_of(v_s__0), offset_of(v_s__0) + v_i__1).v_schar == 0", "  assert loc(block_of(v_s__0), offset_of(v_s__0) + p_i__9).v_schar == 0", "  assert loc(block_of(p_s__0), offset_of(p_s__0) + v_i__1).v_schar == 0",
+                "  assert loc(block_of(v_s__0), offset_of(v_s__0) + v_i__1).v_schar != 0"]
+        for row in rows:
+            with self.subTest(row=row):
+                mutant = "\n".join(lines[:init] + [row] + lines[init:])
+                self.assertEqual([p for p in self.problems(mutant) if first <= int(p.split(":")[1]) <= last + 1 and "string" in p], [], row)
+        # in a method with no string at all, over a local array
+        lines2, f2, l2 = self.call_lines(self.ARRAY, "f_from_array__1")
+        at = next(i for i in range(f2, l2) if lines2[i - 1].startswith("  v_buf__0 := alloc_arr_schar"))
+        row = "  assert loc(block_of(v_buf__0), offset_of(v_buf__0) + v_n__1).v_schar == 0"
+        mutant = "\n".join(lines2[:at] + [row] + lines2[at:])
+        self.assertEqual([p for p in self.problems(mutant) if "string atom" in p], [])
+        # a user's `requires` of a cell at an integer formal of a trusted method is an ordinary clause too
+        text = self.ARRAY.rstrip("\n") + "\n// cerastes:trusted-contract t\nmethod f_other__9(p_s__0: Ref, p_i__1: Int) returns (res: Int)\n  requires loc(block_of(p_s__0), offset_of(p_s__0) + p_i__1).v_schar == 0\n  decreases _\n"
+        self.assertEqual([p for p in self.problems(text) if "string atom" in p], [])
+        # what names a ghost length stays a string row: the same assert over `sl_s__0` (not owned back), over a temporary a binding line writes, or in a clause
+        for label, row in (("the method's ghost length over the formal", "  assert loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 0"),
+                           ("a ghost temporary over a local", "  assert loc(block_of(v_s__0), offset_of(v_s__0) + t__4).v_schar == 0")):
+            with self.subTest(case=label):
+                if "t__4" in row:
+                    lines3, f3, l3 = self.call_lines(self.ARRAY, "f_from_array__1")
+                    at = next(i for i in range(f3, l3) if "t__4 := str_fz_schar(" in lines3[i - 1])
+                    mutant = "\n".join(lines3[:at] + [row] + lines3[at:])
+                    self.refused_in(mutant, f3, l3 + 1, "neither the return row")
+                else:
+                    mutant = "\n".join(lines[:init] + [row] + lines[init:])
+                    self.refused_in(mutant, first, last + 1, "neither the return row")
+
+    # --- B3's permission row
+    def test_the_permission_row_of_an_application_is_its_own_row(self):
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        row = next(i for i in range(first, last) if "wildcard" in lines[i - 1])
+        bind = row + 1
+        self.assertIn("t__4 := str_fz_schar(", lines[bind - 1])
+        self.assertEqual(self.problems(self.ARRAY), [])
+        cases = {
+            "another temporary": lambda l, i: l.replace("block_of(t__5), k", "block_of(t__3), k") if i == row else l,
+            "another end": lambda l, i: l.replace("(offset_of(v_buf__0) + 4)", "(offset_of(v_buf__0) + 5)") if i == row else l,
+            "another cell": lambda l, i: l.replace("v_schar, wildcard", "v_uchar, wildcard") if i == row else l,
+            "a row of the value perm field with wildcard far from its application": lambda l, i: "  // moved" if i == row else (l + "\n" + lines[row - 1] if i == bind + 1 else l),
+            "the offset dropped": lambda l, i: l.replace("(offset_of(t__5) <= k)", "(0 <= k)") if i == row else l,
+        }
+        for label, f in cases.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(f(l, i) for i, l in enumerate(lines, start=1))
+                self.assertTrue([p for p in self.problems(mutant) if int(p.split(":")[1]) in range(first, last + 3)], label)
+        # a wildcard row with no application at all
+        stray = "  assert forall k: Int :: { loc(block_of(t__5), k) } ((offset_of(t__5) <= k) && (k < 4)) ==> acc(loc(block_of(t__5), k).v_schar, wildcard)"
+        mutant = "\n".join(lines[:bind - 1] + [stray] + lines[bind - 1:])
+        self.assertTrue([p for p in self.problems(mutant)], "a second permission row")
+
+    def test_the_end_of_the_permission_row_is_the_bindings_end_with_at_most_the_one_pair_of_parentheses_the_printer_adds(self):
+        # the emitter prints the end bare in the binding (`offset_of(v_buf__0) + 4`) and as the operand of `<` in the row (`(offset_of(v_buf__0) + 4)`): both are one term; any other pair is another end
+        lines, first, last = self.call_lines(self.ARRAY, "f_from_array__1")
+        row = next(i for i in range(first, last) if "wildcard" in lines[i - 1])
+        bind = row + 1
+        self.assertIn("(k < (offset_of(v_buf__0) + 4))", lines[row - 1])
+        self.assertIn(", offset_of(t__5), offset_of(v_buf__0) + 4) - offset_of(t__5)", lines[bind - 1])
+        clean = {
+            "the binding with the pair too": (bind, "offset_of(v_buf__0) + 4) - offset_of(t__5)", "(offset_of(v_buf__0) + 4)) - offset_of(t__5)"),
+            "the row without its pair": (row, "(k < (offset_of(v_buf__0) + 4))", "(k < offset_of(v_buf__0) + 4)"),
+        }
+        for label, (n, old, new) in clean.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if i == n else l for i, l in enumerate(lines, start=1))
+                self.assertNotEqual(mutant, "\n".join(lines))
+                self.assertEqual([p for p in self.problems(mutant) if int(p.split(":")[1]) in range(first, last + 1)], [], label)
+        refused = {
+            "the binding's end alone changed": (bind, "offset_of(v_buf__0) + 4) - offset_of(t__5)", "offset_of(v_buf__0) + 5) - offset_of(t__5)"),
+            "two pairs on the row": (row, "(k < (offset_of(v_buf__0) + 4))", "(k < ((offset_of(v_buf__0) + 4)))"),
+            "a pair around a part on the row": (row, "(k < (offset_of(v_buf__0) + 4))", "(k < ((offset_of(v_buf__0)) + 4))"),
+            "an unbalanced end": (row, "(k < (offset_of(v_buf__0) + 4))", "(k < (offset_of(v_buf__0) + 4)"),
+        }
+        for label, (n, old, new) in refused.items():
+            with self.subTest(case=label):
+                mutant = "\n".join(l.replace(old, new) if i == n else l for i, l in enumerate(lines, start=1))
+                self.assertNotEqual(mutant, "\n".join(lines))
+                self.assertTrue([p for p in self.problems(mutant) if int(p.split(":")[1]) in range(first, last + 3)], label)
+
+    def test_the_permission_rows_map_entry_is_the_marked_one(self):
+        text = self.ARRAY
+        first, last = self.method_range(text.split("\n"), "f_from_array__1")
+        row = next(i for i, l in enumerate(text.split("\n"), start=1) if first <= i <= last and "wildcard" in l)
+        good = string_map(text)
+        self.assertEqual(lv.lint_vpr(text, good, "t.vpr", "t.vpr.map"), [])
+        lines = good.split("\n")
+        for label, repl in (("no mark", lambda f: [f[0], "assert.failed", f[2]] + f[3:]), ("another category", lambda f: [f[0], f[1], "check"] + f[3:]),
+                            ("another id", lambda f: [f[0], "assert.failed[insufficient.permission]".replace("assert.failed", "call.precondition"), f[2]] + f[3:])):
+            with self.subTest(case=label):
+                bad = "\n".join("\t".join(repl(l.split("\t"))) if l.startswith(f"{row}\t") else l for l in lines)
+                self.assertTrue(lv.lint_vpr(text, bad, "t.vpr", "t.vpr.map"), label)
+        dropped = "\n".join(l for l in lines if not l.startswith(f"{row}\t"))
+        self.assertTrue(lv.lint_vpr(text, dropped, "t.vpr", "t.vpr.map"))
 
 
 if __name__ == "__main__":

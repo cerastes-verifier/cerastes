@@ -1,0 +1,4 @@
+trc_body.vpr rc=0 94s Silicon finished verification successfully in 01m:33s.
+trc_nobody.vpr rc=0 63s Silicon finished verification successfully in 01m:01s.
+trc_orig.vpr rc=124 400s 
+c12_orig.vpr rc=0 496s Silicon finished verification successfully in 08m:15s.

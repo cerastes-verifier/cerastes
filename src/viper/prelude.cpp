@@ -280,6 +280,20 @@ function sq_in(s: Seq[Int], lo: Int, hi: Int): Bool
 )";
 }
 
+static std::string str_fz_text(const std::string& field)
+{
+    // exactly the text of S61 (a)'s `str_fz.vpr` with the function and the cell field renamed (record 0075 item 7); `exists` stands here and nowhere else (item 18)
+    const std::string v {"loc(B, k).v_" + field};
+    return "function str_fz_" + field + "(B: Block, i: Int, hi: Int): Int\n" +
+           "  requires (0 <= i) && (i < hi) && (hi <= len(B))\n" +
+           "  requires forall k: Int :: { loc(B, k) } ((i <= k) && (k < hi)) ==> acc(" + v + ", wildcard)\n" +
+           "  requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (" + v + " == 0)\n" +
+           "  ensures (i <= result) && (result < hi)\n" + "  ensures loc(B, result)." + "v_" + field + " == 0\n" +
+           "  ensures forall k: Int :: { loc(B, k) } ((i <= k) && (k < result)) ==> (" + v + " != 0)\n" +
+           "  decreases hi - i\n" + "{\n" + "  (loc(B, i).v_" + field + " == 0) ? i : str_fz_" + field +
+           "(B, i + 1, hi)\n" + "}\n";
+}
+
 std::string prelude_text(const std::set<std::string>& used, bool empty_decreases)
 {
     const std::set<std::string> all {prelude_closure(used)};
@@ -390,6 +404,16 @@ std::string prelude_text(const std::set<std::string>& used, bool empty_decreases
     if (all.count("sq_") != 0U)
     {
         t += sequence_prelude_text();
+    }
+    // The string functions (record 0075 item 7), one block per cell field, each printed only in a program that has a case (iii) call on that field: no `decreases` of the prelude's
+    // (`empty_decreases` does not touch them: each has its own measure), no comment line, no blank line
+    if (all.count("str_fz_schar") != 0U)
+    {
+        t += str_fz_text("schar");
+    }
+    if (all.count("str_fz_uchar") != 0U)
+    {
+        t += str_fz_text("uchar");
     }
     return t;
 }

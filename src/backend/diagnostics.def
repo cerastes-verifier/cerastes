@@ -158,6 +158,10 @@ CERASTES_DIAG(sequence, error,
 // argument names the form and the rule.
 CERASTES_DIAG(ghost, error,
               "%s (decision 0074)")
+// A string atom, the term `cerastes_strlen(s)` or a call's string argument (record 0075 items 3, 4 and 6) in a form the record does not build: the message names the form, the
+// rule and its home.
+CERASTES_DIAG(string, error,
+              "%s (record 0075)")
 // A `predicate` that a contract, a `fold`, an `unfold` or a `cerastes_unfolding` names and that cannot be read as a resource (decisions 0069 and 0070, item 1): the first argument
 // is the predicate, the second the rule it breaks (with the home of the form it uses and the record that makes it a rule).
 CERASTES_DIAG(predicate, error,

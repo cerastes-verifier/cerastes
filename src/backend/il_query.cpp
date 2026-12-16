@@ -63,6 +63,9 @@ bool is_spec_function_name(const std::string& n)
            n == "cerastes_owns_block" || n == "cerastes_zeroed" ||
            // decision 0060 item 2
            n == "cerastes_owns_range" || n == "cerastes_reads_range" ||
+           // record 0075 items 3 and 4: the string atoms and the ghost length
+           n == "cerastes_string" || n == "cerastes_owns_string" || n == "cerastes_strlen" || n == "cerastes::string" ||
+           n == "cerastes::owns_string" || n == "cerastes::strlen" ||
            // decision 0052 item 7
            n == "cerastes_owns_vlibc_block" ||
            // decision 0061 item 2

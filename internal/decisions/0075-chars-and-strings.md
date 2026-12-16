@@ -155,6 +155,63 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    case (iii) call on its field: the least index at or after `i` below `hi` whose cell is 0; it requires a wildcard
    read of `[i, hi)` and that such a cell exists (`spike-str.md`, "S2a+"; S61 (a), the texts in
    `internal/pending/m4.6/s1/s61/str_fz.vpr` and `str_fz_uchar.vpr`, to be renamed). No axiom and no `inhale`.
+   **As built (session 2, Part B; the design `internal/pending/m4.6/s2/part-b-vir.md` and `part-b-encoder.md`, the
+   orchestrator's decisions, Audits B and BL).** Items 3 to 7 hold with these readings and narrowings, each fail
+   closed:
+   - *Placement (item 3).* An atom is a top-level, unguarded conjunct of a `requires` (and, to give it back, of an
+     `ensures`); a guarded or nested atom, an atom beside any other atom or marker on its parameter (`must_init`,
+     `restrict`, `owns_block`), an atom in a loop invariant or a `check`, a predicate, a lemma or a `pure` function, and
+     an atom over a parameter the function assigns or whose address it takes are refused (tag `string`; M8). A
+     `requires` atom with no `ensures` partner is accepted, as a range atom is (the caller does not get it back). The
+     character type is decided on EDG's type, through typedefs: plain `char`, `signed char`, `unsigned char` (so
+     `uint8_t`); `char8_t`, `wchar_t`, `char16_t`, `char32_t`, `bool` and enumerations are refused (Audit B: a test by
+     the VIR type's name depended on declaration order; Part A's string initializer uses the same test).
+   - *The term (item 4).* `cerastes_strlen(p)` is an ordinary `size_t`-valued term wherever an annotation expression
+     may stand in item 4's clauses: an operand of a comparison or arithmetic, an element index, an argument of a `pure`
+     application. Item 4's "any other operand" is the term's own argument, which must be a parameter whose string atom
+     the function's `requires` holds. As a range's or quantifier's count it stands alone or with a constant or a
+     parameter added or subtracted (a parameter whose type does not widen into `size_t`, a signed `int`, is refused);
+     as a range atom's offset or in `owning(n)`'s count it is refused (M8). EDG keeps a constant beside the term as an
+     implicit conversion to `size_t` (`internal/il-inventory.md`, "M4.6: the string atoms"); the encoder folds such a
+     conversion of a non-negative constant that fits into the constant (`fold_constant_conversion`; it cannot change a
+     value).
+   - *In Viper (item 5).* The ghost formal `sl_<p>` follows every ordinary formal and precedes the ghost amounts; the
+     bound row `0 <= sl && sl + 1 <= SIZE_MAX` is a `requires` row of the method and of its `__wf` method (NEW-L1),
+     asserted at each call (NEW-B), never assumed by a caller.
+   - *At a call (item 6).* The encoder hands the lowering only the argument's shape and root, never an index, offset or
+     length; the lowering binds the argument once and derives the ghost from the bound pointer, the caller's formals and
+     the heap at the call (one state), and exhales every row of the callee's atom with that ghost, so a mis-identified
+     root can only make a correct program fail (Audit B decision point 1). Case (ii)'s ghost is `(offset_of(p) + sl_p)
+     - offset_of(t)` under the row that `t` lies in `p[0 .. sl_p]` (NEW-Q, `out-of-bounds`): the same number and fact
+     as `sl_p - i` with `0 <= i && i <= sl_p`. Case (iii) adds a marked wildcard read row of the object before the
+     `str_fz_<field>` application (NEW-P, `permission`), so that an object handed away fails with a mapped error.
+     The rows NEW-T and NEW-N restate the callee's terminator and nothing-below rows at the call. Case (iv) holds for a
+     pointer local whose initializer chain of locals reaches a root through locals never written; the local named at
+     the call may step (`q++`, `q--`, `q += i`, `q -= i`, `q = q + k`: the walking copy of record 0065 item 13); any
+     other write anywhere in the chain is refused at the call. A range parameter used as a root, directly or as a
+     local's initializer, may step but not be assigned otherwise or have its address taken (re-read B2's should-fix:
+     an assigned copy is refused at the call, not left to fail in the rows). Not built here, refused at the call naming their part:
+     a string literal (Part C), a read-only block and a `const` array (Part C), a counted character block (Part H); for
+     good (M8): a member array (a string inside a structure), a compound literal, `p - i`, a guarded or offset range
+     root, a local with no declared root, an element type that is not the callee's.
+   - *The lint (item 18).* Rules B1 to B7 of `internal/pending/m4.6/s2/lint-owner-report-1.md`, with two widenings at
+     the proof (the permission row's end in the printer's parentheses; a user's `check` of the terminator over a
+     declared local and a ghost formal of the method, a plain `assert`) and Audit BL's fixes
+     (`internal/pending/m4.6/s2/auditor-report-4.md`): every string row the lint recognises is exactly one top-level
+     implication (a regrouped nonzero row on a bodyless callee had let a must-fail test verify), the ghost passed at a
+     call is the temporary bound immediately above it in the same block, an own ghost belongs to the same parameter as
+     the pointer passed, no `sl_` formal is assigned, every string call carries its rows (NEW-B, NEW-T, NEW-N; NEW-Q;
+     NEW-P; NEW-B and NEW-Q compared as written, re-read BL2), and a plain `assert` that names no ghost is an ordinary
+     `check`. Not yet: a string call that shares a full expression with another call (`my_strlen(b) + two()`) is
+     refused by the lint though it verifies (fail closed for the project's tests only; no test has the shape); Part V,
+     whose `strcmp` callers write it, owns the fix (`internal/pending/m4.6/s2/auditor-report-6.md`, should-fix 2). `kw exists` enters the token table with
+     the first program that prints a `str_fz` block.
+   - *A performance limit (pinned, fail closed).* A caller with two or three calls whose arguments are two strings over
+     the same arrays can take minutes in Silicon (one call on one array is about 10 to 20 s); the variants that finish
+     are those without `str_fz`'s quantified read precondition (`internal/pending/m4.6/s2/il-analyst-b3-report-2.md`).
+     A verified prelude method in place of the function cut two calls from 496 s to 54 s but not to linear
+     (`il-analyst-b3-report-3.md`); it changes item 7, the map id and the lint, so it is not built in Part B. The tests
+     split such callers; the home of the fix is Part V's Step 0 (`strcmp`'s callers are its consumer; handoff §8).
 
 **Read-only static storage (Part C)**
 
