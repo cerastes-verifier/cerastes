@@ -77,8 +77,9 @@ edg-backend #1 and the lint-owner 301k).
 **Cleanup.** Workstation: the audit worktree, `refs/tmp/m4.6-s1-r`/`-r2`, the bundle, the scratchpad and
 `build/m4.6/s1/` removed (3.4 G to 384 K); no process or container of ours; zombies 1 before and after, not ours;
 disk 167 G free before, 171 G after. Box: container `m4.6-s1-check` (`--init`), its bundle and `refs/tmp/m4.6-s1`
-removed; lane `~/cerastes-e1e2/base` left at `d27523d1` with the check's log; no process of ours; zombies of ours 0
-before and after (another user's run had up to 12); disk 435 G used before and after; 60 older bundles kept (§2).
+removed; lane `~/cerastes-e1e2/base` left at `d27523d1` with the check's log and its build tree (6.4 G, older than
+the session); no process of ours; zombies of ours 0 before and after (a run not this session's had up to 12 while
+it ran); disk 399 G used at the start, 435 G at the close, while others' containers ran; 60 older bundles kept (§2).
 
 **First step of session 2:** `gh run list --branch main`; then the plan's §3 Part A from the briefings saved in
 `internal/pending/m4.6/s1/briefings/` (handoff §3).

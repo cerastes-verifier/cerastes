@@ -38,8 +38,9 @@ now expects 9 sessions (the plan said 8, likely 9); a tenth is not foreseen yet.
 - **Machines.** The workstation: the worktree's build (`build/cmake`, `build/edg`, `build/tools`, `build/env.sh`,
   the bootstrap of session 1 at `b646f329`'s pins) stays for session 2; `build/m4.6/` holds only `build.lock`; no
   process, container, snapshot ref or audit worktree of session 1 is left. The box `clang4.cpp.al`: the lane
-  `~/cerastes-e1e2/base` is at `d27523d1`, clean, with the check's log (`build/m46s1-check.log`); no container or
-  process of session 1 is left.
+  `~/cerastes-e1e2/base` is at `d27523d1`, clean, with the check's log (`build/m46s1-check.log`) and its build
+  tree (`build/`, 6.4 G, older than session 1, kept as earlier sessions kept it: the recipe bootstraps into it with
+  `--build-only`); no container or process of session 1 is left.
 - **What session 1 left:** record 0075 (filed: P93's and S61's facts, the owner's answers 596 and 597 in items 17
   and 14, item 1's exception F1, item 2's byte mapping and too-long refusal, the found deviations in "Not built");
   `internal/questions.md` ("M4.6 session 1": 596 and 597, and 598 to 604 for your review); `internal/notes/m4.6.md`
@@ -82,6 +83,10 @@ now expects 9 sessions (the plan said 8, likely 9); a tenth is not foreseen yet.
   briefings (`edg-backend-3.md`, `il-analyst-a.md`, `test-mutator-2.md`), `part-a-tests.md`, and only as the
   briefings cite them: `edg-backend-report-3.md` (P93; F1), `test-mutator-report-1.md` and `-2.md` (the Flips' lists
   and the decisions U1 to U5), `lint-owner-report-1.md` (Part B's lint).
+- **Paths in the saved briefings:** they name session 1's scratch, `build/m4.6/s1/`, which is deleted. Read every
+  input path `build/m4.6/s1/X` as `internal/pending/m4.6/s1/X` (`briefings/`, the reports, the state files,
+  `p93/f/min/`, `s61/`; `test-mutator/part-a-tests.md` is `part-a-tests.md`), and write every output under
+  `build/m4.6/s2/`; the proofs compare against session 2's own baseline (`base/rej-out`), not `commit-r/`.
 - **Then:** the baseline at the branch tip (`regen_vpr.py`, the VIR self-test, `rejections.py`, `rejtexts.py`) into
   `build/m4.6/s2/base`; Part A as the plan's §3 and the three briefings say (renumber their report paths to
   `build/m4.6/s2/`; their content stands: item 2 at `encode.cpp`'s string-initializer sites, `--diag_error=1828` in
