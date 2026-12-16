@@ -3530,6 +3530,9 @@ private:
         a_constant_ptr c {nullptr};
         an_expr_node_ptr e {nullptr};
         a_source_position at {};
+        // Decision 0075 item 2: a byte of a string literal that initializes the array (`c` and `e` null): `text` is its value as the element type's decimal text
+        bool lit {false};
+        std::string text;
     };
 
     // An array designator `[i] = v` in an initializer list (decision 0059 item 3; audit round 1, B1 and B2): outside templates a designator keeps only EDG's folded
@@ -3617,10 +3620,217 @@ private:
         return ok;
     }
 
+    // The 1-based CHARACTER column `col` (EDG counts a UTF-8 sequence as one) of `line` as a byte offset; the line's size when it is past the end.
+    static size_t column_offset(const std::string& line, unsigned long col)
+    {
+        size_t at {0U};
+        for (unsigned long c {1U}; c < col && at < line.size(); ++c)
+        {
+            ++at;
+            while (at < line.size() && (static_cast<unsigned char>(line[at]) & 0xC0U) == 0x80U)
+            {
+                ++at;
+            }
+        }
+        return at;
+    }
+
+    // Decision 0075 item 2: whether the source text of the initializer `r` (`initializer_range`, il_def.h:11760: from the `=`, `(` or `{` through the last token, inclusive) is exactly string
+    // literals written out as quoted text, so that no macro produced any of it and no parenthesis wraps it.  EDG marks `__TIME__`, `__DATE__`, `__TIMESTAMP__`, `__FILE__`, `__BASE_FILE__`,
+    // `__FILE_NAME__` and `__VERSION__` as ordinary string literals, and their bytes are facts of the translation environment, not of the program; a user macro's literal and a literal
+    // that is a macro argument have the same constant as a written one, and a static-storage constant carries no position of its own.  The text is read from the physical file and must be
+    // (the whole range, nothing else, no comment): `=` then one or more `"..."` (adjacent literals, white space between), or `= {` literals `}`; in C++ also `(` literals `)` and `{` literals `}`
+    // (direct initialization).  A prefix (`L`, `u8`), an identifier, a parenthesis after `=`, a comment, a line splice or a text that cannot be read: false (fail closed).
+    static bool initializer_is_written_literals(const a_source_range& r)
+    {
+        std::string path1;
+        std::string path2;
+        unsigned long line1 {0U};
+        unsigned long line2 {0U};
+        std::vector<std::string> lines;
+        if (!physical_place(r.start.seq, &path1, &line1) || !physical_place(r.end.seq, &path2, &line2) ||
+            path1 != path2 || line1 == 0U || line2 < line1 || !file_lines(path1, &lines) || line2 > lines.size() ||
+            r.start.column == 0U || r.end.column == 0U)
+        {
+            return false;
+        }
+        std::string text;
+        for (unsigned long l {line1}; l <= line2; ++l)
+        {
+            const std::string& ln {lines[l - 1U]};
+            const size_t b {l == line1 ? column_offset(ln, r.start.column) : 0U};
+            size_t e {ln.size()};
+            if (l == line2)
+            {
+                e = column_offset(ln, r.end.column);
+                // the end column is the last character, inclusive: step over that character's bytes
+                if (e < ln.size())
+                {
+                    ++e;
+                    while (e < ln.size() && (static_cast<unsigned char>(ln[e]) & 0xC0U) == 0x80U)
+                    {
+                        ++e;
+                    }
+                }
+            }
+            if (b > e)
+            {
+                return false;
+            }
+            text += ln.substr(b, e - b);
+            if (l != line2)
+            {
+                text += '\n';
+            }
+        }
+        size_t i {0U};
+        auto blank = [&]()
+        {
+            while (i < text.size() && (text[i] == ' ' || text[i] == '\t' || text[i] == '\n'))
+            {
+                ++i;
+            }
+        };
+        if (text.empty())
+        {
+            return false;
+        }
+        char close {'\0'};
+        if (text[i] == '=')
+        {
+            ++i;
+            blank();
+            if (i < text.size() && text[i] == '{')
+            {
+                close = '}';
+                ++i;
+                blank();
+            }
+        }
+        else if (text[i] == '{')
+        {
+            close = '}';
+            ++i;
+            blank();
+        }
+        else if (text[i] == '(')
+        {
+            close = ')';
+            ++i;
+            blank();
+        }
+        else
+        {
+            return false;
+        }
+        size_t literals {0U};
+        while (i < text.size() && text[i] == '"')
+        {
+            ++i;
+            while (i < text.size() && text[i] != '"')
+            {
+                if (text[i] == '\n')
+                {
+                    return false;
+                }
+                // a backslash takes the next character (a line splice is no escape: it is refused)
+                i += text[i] == '\\' ? 2U : 1U;
+            }
+            if (i >= text.size())
+            {
+                return false;
+            }
+            ++i;
+            ++literals;
+            blank();
+        }
+        if (literals == 0U)
+        {
+            return false;
+        }
+        if (close != '\0')
+        {
+            if (i >= text.size() || text[i] != close)
+            {
+                return false;
+            }
+            ++i;
+        }
+        return i == text.size();
+    }
+
+    // Decision 0075 item 2: the elements `char s[N] = "abc"` writes, as the braced list of the literal's bytes would: element k is byte k of the constant (its length counts the
+    // terminator when it fits, and any embedded zero: `ck_string`, il_def.h:5055), read as the element type's value (EDG holds the bytes unsigned: a byte of 128 or more is that
+    // value minus 256 for plain `char` and `signed char`); the elements the constant does not reach are zero (the caller's fill).  Positively identified: (1) an ORDINARY, non-raw
+    // string literal (`literal_kind` exactly SCLK_ORDINARY_STRING_LITERAL, `character_kind` chk_char: a wide, UTF-16, UTF-32, `u8` (C++ `char8_t`, and C23's, whose type is `char [N]`),
+    // raw, `__func__`-like or `#embed` constant is another kind) (2) WRITTEN out in the source as quoted text (no macro produced any part of it, no parenthesis wraps it:
+    // `initializer_is_written_literals`), initializing (3) an array whose element is `char`, `signed char` or `unsigned char`, (4) no longer than the array
+    // (C: the front end cut a longer one with warning #1828, which the driver makes an error; C++ refuses it).  Anything else is refused at `at` with its home.  False after a rejection.
+    bool string_array_elems(a_variable_ptr v, const vir::Type& et, unsigned long long count, a_constant_ptr str,
+                            std::vector<ArrElem>& out, const a_source_position& at)
+    {
+        const a_source_position sp {str->source_corresp.decl_position.seq != 0U ? str->source_corresp.decl_position
+                                                                                : at};
+        const int kind {str->variant.string.literal_kind};
+        if (str->character_kind != chk_char || kind != SCLK_ORDINARY_STRING_LITERAL)
+        {
+            reject(
+                Diag::unsupported_declaration, at,
+                (kind & SCLK_RAW_STRING_LITERAL) != 0
+                    ? "an array initialized from a raw string literal (M8, decision 0075 item 2)"
+                    : "an array initialized from a wide, UTF-8 (`u8`), UTF-16 or UTF-32 string literal, or from a string that is not a literal (M8, decision 0075 item 2)");
+            return false;
+        }
+        const bool plain {et.is_int() && et.int_type != nullptr && !et.int_type->is_enum && et.int_type->bits == 8 &&
+                          (et.int_type->name == "char" || et.int_type->name == "signed char" ||
+                           et.int_type->name == "unsigned char")};
+        if (!plain)
+        {
+            reject(
+                Diag::unsupported_declaration, at,
+                "an array of this element type initialized from a string literal (M8, decision 0075 item 2: the element is `char`, `signed char` or `unsigned char`)");
+            return false;
+        }
+        if (v == nullptr || !initializer_is_written_literals(v->initializer_range))
+        {
+            reject(
+                Diag::unsupported_declaration, at,
+                "an array initialized from a string literal that a macro produces, or from a parenthesized one (a macro's bytes may be a fact of the translation environment, as __DATE__, __TIME__, __FILE__ and __VERSION__ are; write the literal itself, braces around it are allowed; M8, decision 0075 item 2)");
+            return false;
+        }
+        const unsigned long long length {static_cast<unsigned long long>(str->variant.string.length)};
+        if (length > count || (length != 0U && str->variant.string.value == nullptr))
+        {
+            reject(
+                Diag::unsupported_declaration, at,
+                "a string literal longer than the array it initializes (its excess characters are dropped; decision 0075 item 2)");
+            return false;
+        }
+        for (unsigned long long k {0U}; k < length; ++k)
+        {
+            int v {static_cast<unsigned char>(str->variant.string.value[k])};
+            if (et.int_type->is_signed && v >= 128)
+            {
+                v -= 256;
+            }
+            ArrElem el;
+            el.index = k;
+            el.at = sp;
+            el.lit = true;
+            el.text = std::to_string(v);
+            out.push_back(std::move(el));
+        }
+        return true;
+    }
+
     const Expr* array_element_value(const vir::Type& et, const ArrElem& el)
     {
         const Expr* x {nullptr};
-        if (el.e != nullptr)
+        if (el.lit)
+        {
+            x = value_literal(et, el.text, el.at);
+        }
+        else if (el.e != nullptr)
         {
             allow_enum_conversion(el.e); // decision 0018 item 6 (iii)
             x = expr(el.e);
@@ -3692,16 +3902,21 @@ private:
         {
             return;
         }
-        if (agg->kind != ck_aggregate)
+        const bool from_string {agg->kind == ck_string};
+        if (agg->kind != ck_aggregate && !from_string)
         {
-            reject(Diag::unsupported_declaration, at,
-                   agg->kind == ck_string ? "an array initialized from a string literal (M4.6, decision 0059 item 1)"
-                                          : "an array initializer that is not a braced list");
+            reject(Diag::unsupported_declaration, at, "an array initializer that is not a braced list");
             return;
         }
-        if (agg->explicit_parentheses_on_aggregate)
+        if (!from_string && agg->explicit_parentheses_on_aggregate)
         {
             reject(Diag::unsupported_declaration, at, "an array initialized with parentheses (M7)");
+            return;
+        }
+        if (from_string && (et.is_struct() || et.is_array()))
+        {
+            reject(Diag::unsupported_declaration, at,
+                   "an array of structures or of arrays initialized from a string literal (M8, decision 0075 item 2)");
             return;
         }
         if (et.is_struct())
@@ -3715,7 +3930,9 @@ private:
             return;
         }
         std::vector<ArrElem> elems;
-        if (!collect_array_elems(count, agg, elems, at))
+        // a string literal is the braced list of its bytes (decision 0075 item 2): the elements are constants, written in order, the rest zero
+        if (from_string ? !string_array_elems(v, et, count, agg, elems, at)
+                        : !collect_array_elems(count, agg, elems, at))
         {
             return;
         }
@@ -16424,6 +16641,14 @@ private:
             return false;
         };
         leaf.loc = loc_of(el.at);
+        if (el.lit)
+        {
+            // a byte of a string literal (decision 0075 item 2): its value is the element type's, built by string_array_elems
+            leaf.kind = vir::GlobalInit::Value;
+            leaf.init = value_literal(et, el.text, el.at);
+            leaf.value = maybe_perturb(et, el.text);
+            return true;
+        }
         if (el.e != nullptr || el.c == nullptr)
         {
             return refuse("an initializer element that is not a constant (dynamic initialization)");
@@ -16671,7 +16896,8 @@ private:
         {
             if (c->kind == ck_string)
             {
-                return refuse("an array initialized from a string literal (M4.6, decision 0063 item 1)");
+                return refuse(
+                    "an array of structures or of arrays initialized from a string literal (M8, decision 0075 item 2)");
             }
             if (c->kind != ck_aggregate)
             {
@@ -16751,7 +16977,8 @@ private:
         {
             if (c->kind == ck_string)
             {
-                return refuse("an array initialized from a string literal (M4.6, decision 0063 item 1)");
+                return refuse(
+                    "an array of structures or of arrays initialized from a string literal (M8, decision 0075 item 2)");
             }
             if (c->kind != ck_aggregate)
             {
@@ -16849,19 +17076,17 @@ private:
         std::vector<ArrElem> elems;
         if (c != nullptr)
         {
-            if (c->kind == ck_string)
-            {
-                return refuse("an array initialized from a string literal (M4.6, decision 0063 item 1)");
-            }
-            if (c->kind != ck_aggregate)
+            if (c->kind != ck_aggregate && c->kind != ck_string)
             {
                 return refuse("an array initializer that is not a braced list");
             }
-            if (c->explicit_parentheses_on_aggregate)
+            if (c->kind == ck_aggregate && c->explicit_parentheses_on_aggregate)
             {
                 return refuse("an array initialized with parentheses (M7)");
             }
-            if (!collect_array_elems(count, c, elems, p))
+            // a string literal is the braced list of its bytes (decision 0075 item 2)
+            if (c->kind == ck_string ? !string_array_elems(v, et, count, c, elems, p)
+                                     : !collect_array_elems(count, c, elems, p))
             {
                 rejected_globals_.insert(v);
                 return false;
@@ -20971,7 +21196,26 @@ private:
             forall_class_order(x, id, out);
         }
     }
-    // In a loop invariant or a `check`, arithmetic (a binary operator that is no comparison or logical connective, a unary operator or a conversion) over a read of a class other than
+    // Record 0075 item 1's exception (F1): a conversion that keeps every value (`vir::dec::value_preserving(to, from)`: the target type's range contains the operand type's, the
+    // condition under which the lowering emits no `conversion` row and lowers the conversion to its operand, `lower.cpp` `convert`) whose operand is itself a plain element read of
+    // a pointer argument at an index `forall_classes_in` counts (`b[k]`, `b[k + 1]`): C's promotion of a character or `short` element to `int`.  The operand must be the read node
+    // itself: a conversion of a conversion, of arithmetic or of anything else is not this shape.  The same rule as `check.cpp`'s `forall_widened_read`.
+    static bool forall_widened_read(const Expr* e, int id)
+    {
+        if (e == nullptr || e->kind != Expr::Kind::Convert || e->a == nullptr || !e->type.is_int() ||
+            !e->a->type.is_int() || e->type.int_type == nullptr || e->a->type.int_type == nullptr ||
+            !vir::dec::value_preserving(*e->type.int_type, *e->a->type.int_type))
+        {
+            return false;
+        }
+        const Expr* r {e->a};
+        long long c {0};
+        return r->kind == Expr::Kind::Deref && r->a != nullptr && r->a->kind == Expr::Kind::ElemAddr &&
+               r->a->a != nullptr && r->a->a->kind == Expr::Kind::ForallArg && mentions_bound(r->a->b, id) &&
+               forall_index_form(r->a->b, id, &c);
+    }
+    // In a loop invariant or a `check`, arithmetic (a binary operator that is no comparison or logical connective, a unary operator or a conversion that is not a value-preserving
+    // one of a plain read, `forall_widened_read`) over a read of a class other than
     // the first (question 261: the obligation of the arithmetic is a row of the first class's view, which would read the other class's slot before its own rows; M8).
     // Comparisons of plain reads and arithmetic on the first class's reads alone are accepted.  True when `e` holds such arithmetic.
     static bool forall_later_class_arithmetic(const Expr* e, int id, const std::pair<int, long long>& first)
@@ -20989,8 +21233,8 @@ private:
         }
         else if (e->kind == Expr::Kind::Unary || e->kind == Expr::Kind::Convert)
         {
-            arithmetic =
-                true; // as check.cpp: a unary operator (`!` included) or a conversion over one other class's read
+            // as check.cpp: a unary operator (`!` included) or a conversion over one other class's read, but for a value-preserving conversion of a plain read (F1)
+            arithmetic = !forall_widened_read(e, id);
         }
         if (arithmetic)
         {

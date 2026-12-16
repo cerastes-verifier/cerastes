@@ -1,0 +1,43 @@
+# test-mutator report 2 (M4.6 session 2, Part A): the first run, the mutation lane, and the Audit-A additions (written, not run)
+
+Outcome (all [R], from `build/m4.6/s2/test-mutator/run-rest.log`, `mut.jsonl`, `owed.md`):
+- **First run on `frozen/a/bin` (sha256 47ae304a...): all 74 files pass after three fixes of my own test bodies. No `expect:` line was corrected** (no question-160 header note anywhere; every guessed tag held: `unsupported_declaration`, `unsupported_expression`, `unsupported_annotation`, `excess_characters_in_literal_ignored`, `char_subscripts`, and the both-errors lines for range accesses). 4 files (P18, P01, P09, P16) first, then 70 in one `-j 5` run: 208 passed, 6 failed (all in 3 files), then the 3 fixed files re-run: 14 passed.
+- **All item-1 forms verify**: plain/signed/unsigned char arrays (local, global, static local, member), ranges, pointer arithmetic, quantifiers (loop-invariant two-class copy loop, check, contracts), `size_t` counts, `cerastes_seq` of the three types, string-initialized arrays, F1 (two-class char forall in invariant and check). No form of item 1 failed to verify.
+- **F2:** `tests/memory/negative/array_reject_string_array.c` deleted with `rm` after `char_strinit_local.c` (P18) verified in both modes; P18 covers its form (`char s[] = "abc"` local). `--check-headers` after: 9458 ok for the tree at that moment (the later count shows 31 bad headers, all in Part B's `str_*` tests of another agent, none in `char_*`).
+- **Mutation:** 920 valid mutants over the 34 `expect: error` tests of mine (67 .vpr), 0 invalid: 635 survivors ("same"), 285 killed. 69 groups are new and unkilled; **55 are the char-cell instance of a base shape** (same row with `v_int` for `v_schar`/`v_uchar`), see below; 14 are other. Not closed yet: the decision is the orchestrator's.
+
+## Findings
+1. **`'\xff'` as a plain-char value** (`char a[1] = {'\xff'};`, `CHECK('\xff' == -1)`): `conversion` error "the value may not fit in `char`" in both modes. Audit A says this is decision 0024 item 5 (pinned by `tests/scalar/negative/char_literal_*.c`), fail closed; my rewrite stands: `char_plain_is_signed.c` and `char_plain_is_255.c` now use `{-1}`. The originals are in `build/m4.6/s2/test-mutator/finding/`. The string-literal form `"\xff"` (item 2) verifies (`char_strinit_high_byte.c`).
+2. Nothing else; no Silicon timeout, no internal error.
+
+## Fixes of my own test bodies (not `expect:` lines; the verdict lines are unchanged except where said)
+- `char_array_local.c` and `char_strinit_static_local.c`: `main` returned a sum of three calls in one expression: `unsequenced_calls` (decision 0021, the orchestrator's message); now separate statements (P01 re-run: pass; P20 passed in the big run after the fix).
+- `char_plain_is_signed.c` (L11, L19) and `negative/char_plain_is_255.c` (L11): the `'\xff'` constant (finding 1); `{-1}` now; the twin's expect line moved with the body (generated: still the check line).
+- `negative/char_array_global_index_high.c`: `return get_s(0) + 1;` overflowed (the result is unconstrained): `int a = get_s(0); return a - a;`.
+
+## Results per file (the harness prints no per-file time; totals: 4 files 37 s + 18 s, 70 files 4 min 57 s at `-j 5` on the frozen binaries, wall)
+All 74 PASS in c23 and c++20 where both are declared (the C-only and C++-only files in their one mode) and every positive passes `native-ok` with clang and GCC. (The files are the list in `build/m4.6/s2/test-mutator/written.txt`, first 74 lines; the 23 positives are `tests/memory/char_*.c`.)
+
+## Mutation (private `--vpr-dir build/m4.6/s2/test-mutator/mvpr`, `viper_mutate.py --jobs 5`, about 21 min)
+| class | mutants | survivors | killed |
+|---|---|---|---|
+| assert-dropped | 259 | 225 | 34 |
+| exhale-dropped | 78 | 78 | 0 |
+| clause-dropped | 10 | 4 | 6 |
+| conjunct-dropped | 58 | 55 | 3 |
+| bound-widened | 377 | 176 | 201 |
+| amount-raised | 24 | 14 | 10 |
+| guard-true | 114 | 49 | 65 |
+`--from-results mut.jsonl --new-vs build/m4.6/s2/base/vpr --owed owed.md`: 236 groups, 121 unkilled, **68 new** (53 old, M4.8's list). Reading of the 68 [I, from `mut.jsonl`]: 55 become a shape that exists in `base/vpr` once the cell field `v_schar`/`v_uchar`/`d_schar`/`d_uchar` is read as `v_T`/`d_T`: the rows of the range atom, the element access, the exhales at scope exit and the quantifier of an int range, instantiated at a character cell: Part A emits no row of a new kind (record 0075 item 1: "encodes nothing new"), so a survivor there is the int case's survivor (M4.8's list), not a new owed twin. The other 14 groups (listed with rows by `owed.md`; each has `v_uchar`/`v_schar` constants or a longer shape): the type-range conjunct (`0 <= v_uchar <= 255`, `-128 <= v_schar <= 127`) of the range atom's assert at a call or return, the three-element sum's overflow range in `char_array_local_wrong_sum.c`, the unsigned-char difference in `char_forall_two_ranges_short.c`, the two-class quantifier's guard and bounds in `char_forall_copy_check_differs.c`/`char_forall_fill_wrong_value.c`, the member structure's address rows. [I] The type-range conjunct can fail only if a cell holds an out-of-range value, which the checked stores (decision 0022) prevent: redundant by construction; the others are the int shapes with different constants. I did not write twins for them; say if you want any closed. Files: `owed.md`, `mut.jsonl`, `mut.log`, `owed.log`.
+
+## New files (Audit A; WRITTEN, NOT RUN: wait for `frozen/a2`)
+22 files, the generator is `gen_extra.py` (total written: 96; `written.txt`). Headers valid (`--check-headers`: none of the `char_*` in the bad list); the 4 new positives compile clean with clang and GCC (the C++ one in C++20 only); every `@ L` equals its `// <- here` line.
+- (A) B1 pins in `tests/memory/negative/`, all `rejected`, tag **guessed `cerastes-unsupported_declaration` until `edg-backend-report-4.md` exists** (it did not when I finished): `char_reject_macro_time.c`, `_date.c`, `_timestamp.c`, `_file.c`, `_version.c` (locals), `char_reject_macro_stamp_global.c` (`static char stamp[] = __DATE__ " " __TIME__;`), `char_reject_macro_user.c` (`#define S "abc"`, `char a[] = S;`).
+- (B) F1 isolation: `char_reject_forall_later_single_sign.c` (`const unsigned *a`, `const signed char *b`, `a[k] == b[k]`, copy-loop invariant), `char_reject_forall_later_single_narrow.c` (`const int *a`, `const long *b`, `a[k] == (int)b[k]`), both `rejected cerastes-unsupported_annotation`; twin `char_forall_copy_check_mixed_sign.c` (`error check`: `signed char {-1,1}` against `unsigned char {255,1}`); positive `tests/memory/char_forall_widen_loop.c` (int range against unsigned char and signed char ranges, copy-loop invariants) with twin `char_forall_widen_loop_wrong.c` (`invariant-preserved`: stores `src[i] + 256` for negatives).
+- (C) `tests/memory/char_strinit_braced.c` (`char s[] = {"abc"};`, `signed char t[6] = {"ab"}`, `unsigned char u[4] = {"\xff"}`, a global; C and C++) with twin `char_strinit_braced_wrong_byte.c`; `tests/memory/char_strinit_typedef.c` (`byte_t b[] = "ab"`, `ubyte_t`, a typedef'd array `word_t`) with twin `char_strinit_typedef_wrong_byte.c`; `tests/memory/char_strinit_cxx_forms.cpp` (`char t[4]("ab")`, `char u[8]{"x\xffz"}`, C++20; verified by the audit's probe on frozen/a; **if report 4 refuses them, it becomes a pin**) with twin `char_strinit_cxx_forms_wrong_byte.cpp`; pin `char_reject_paren_init.c` (`char s[] = ("abc");` both modes, tag guessed `cerastes-unsupported_declaration`: fill from report 4).
+- (D) `char_reject_too_long_static_c.c` (C only, three `rejected bad_initializer_type` lines: global `char g[2] = "abc"`, static global `unsigned char h[1] = "ab"`, static local `signed char s[3] = "abcd"`: EDG's #144 in static storage), `char_reject_too_long_braced.c` (C only, `{"abc"}` into `char s[2]`: `excess_characters_in_literal_ignored`), `char_reject_too_long_cxx.cpp` (C++20, `char s[2] = "abc"`: `bad_initializer_type`). Tags from `ec_bad_initializer_type` and the audit's probes `g_long.c`, `s_braced_long.c` [I until the run].
+
+## Open points
+- Fill the B1 and paren tags/lines from report 4 before the run (the lines are the declarations). The new files need the same private env with `frozen/a2` paths (`test-mutator/env.sh` has the `frozen/a` paths; I will re-point it).
+- Mutation survivors above: your call (the data are in `owed.md`).
+- Processes: none left running (checked with `ps`). Files changed: `tests/memory/char_*.c` (23 + 3 new positives), `tests/memory/negative/char_*.{c,cpp}`, deleted `tests/memory/negative/array_reject_string_array.c`; scratch under `build/m4.6/s2/test-mutator/`.

@@ -4650,8 +4650,25 @@ private:
             forall_first_class(q, x, out, found);
         }
     }
+    // Record 0075 item 1's exception (F1): a conversion that keeps every value (`dec::value_preserving`, the condition under which the lowering emits no `conversion` row and lowers the
+    // conversion to its operand) whose operand is itself a plain element read of a pointer argument at an index `forall_classes_in` counts (`b[k]`, `b[k + 1]`): C's promotion of a
+    // character or `short` element to `int`.  The operand must be the read node: a conversion of a conversion, of arithmetic or of a `ReportAt` is not this shape.
+    bool forall_widened_read(const Expr& q, const Expr& e) const
+    {
+        if (e.kind != Expr::Kind::Convert || e.a == nullptr || !e.type.is_int() || !e.a->type.is_int() ||
+            e.type.int_type == nullptr || e.a->type.int_type == nullptr ||
+            !dec::value_preserving(*e.type.int_type, *e.a->type.int_type))
+        {
+            return false;
+        }
+        const Expr& r {*e.a};
+        long long c {0};
+        return r.kind == Expr::Kind::Deref && r.a != nullptr && r.a->kind == Expr::Kind::ElemAddr &&
+               r.a->a != nullptr && r.a->a->kind == Expr::Kind::ForallArg && mentions_bound(r.a->b, q.bound_id) &&
+               forall_index_form(r.a->b, q.bound_id, &c);
+    }
     // `loop_site` (a loop invariant or a `check`, question 261): the obligations of arithmetic are rows of the first class's binder, so arithmetic over the read of any other class
-    // is refused there (contracts route each obligation to its class by its ghost applications).
+    // is refused there (contracts route each obligation to its class by its ghost applications); a value-preserving conversion of a plain read is not arithmetic (`forall_widened_read`).
     void forall_multi_class(const Expr& q, const Expr* e, bool loop_site = false)
     {
         if (e == nullptr)
@@ -4708,7 +4725,7 @@ private:
                 {
                     why = "a computation over the reads of two classes";
                 }
-                else if (other_class())
+                else if (other_class() && !forall_widened_read(q, *e))
                 {
                     why =
                         "a computation over the read of a class other than the first, in a loop invariant or a `check`";

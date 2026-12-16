@@ -2552,3 +2552,25 @@ choice between a sound and an unsound option):
 - **604. `__vlibc_byte_same` takes a lower bound,** `__vlibc_byte_same(k, a, b, i, n)`: one helper for the contracts
   (`memcpy`, `strcpy` pass 0) and for `__vlibc_bytes_equal`'s own `ensures` over `[i, n)` (a shifted base `a + i` is
   refused under the binder until M4.5e2; record 0075 item 14).
+
+## M4.6 session 2 (2026-12-16): questions 605 and 606 (settled by the orchestrator, for the owner's review)
+
+Neither is a choice between a sound and an unsound option; record 0075 item 2 holds both.
+
+- **605. A string's byte of 128 or more, and record 0024 item 5.** Item 2 reads byte `0xff` of a written literal into
+  a plain `char` or `signed char` array element as -1 (the array's object representation on a target whose plain
+  `char` is signed: the native value). Record 0024 item 5 makes the character constant `'\xff'` a `conversion` error
+  (C defines its value through a conversion of the code into `char`, which cerastes checks: record 0022). Audit A
+  (should-fix 2) found the two readings side by side without a word in the record. Options: (1) keep both, the
+  departure stated in the record (sound; `char s[] = "\xff";` verifies with `s[0] == -1`, `char c = '\xff';` stays a
+  `conversion` error); (2) refuse a byte of 128 or more into plain `char` and `signed char` in a string initializer
+  too (fail closed, consistent with 0024 item 5; `unsigned char` keeps 255). **Settled: (1)**, written into record
+  0075 item 2; both give gcc's and clang's value, and the string form has tests on both readings
+  (`tests/memory/char_strinit_high_byte.c` and its twin).
+- **606. A string initializer that a macro produces.** Audit A's blocking B1: `__DATE__`, `__TIME__`,
+  `__TIMESTAMP__`, `__FILE__`, `__BASE_FILE__`, `__FILE_NAME__` and `__VERSION__` are ordinary literals in EDG's IL
+  with bytes of cerastes's own translation, so `char t[] = __TIME__;` verified facts false in the compiled program.
+  EDG's IL does not tell a predefined macro from a user macro. **Settled (fail closed):** only a literal written in
+  the source is read (the initializer's source text must be quoted literals); every macro-produced literal,
+  predefined or user (`#define S "abc"` / `char a[] = S;`), is refused at its line naming M8, a listed deviation. A
+  later widening to user macros needs a way to tell them apart (a macro defined in a user file); that is M8's.

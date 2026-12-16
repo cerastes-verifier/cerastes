@@ -567,11 +567,14 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // C: #1162 (`int a[3] = {1, 2, 3, 4};`: excess initializers are ignored) is only a warning in EDG's C mode, and the IL then has no trace of the
     // dropped elements (P78 F3), so verifying would silently prove another program.  clang (`-Wexcess-initializers`) and GCC warn by default; C++ has
     // the hard error #146 (decision 0059 item 3).
+    // C: #1828 (`char s[2] = "abc";`: string literal too long, excess characters ignored) is only a warning in EDG's C mode, and the constant is already cut to
+    // the array's length, so verifying would silently prove another program.  gcc warns with no option (clang with -Wexcess-initializers); C++ has the hard
+    // error #144.  The same rule as #1162 above and record 0020 item 5's union rule (record 0075 item 2).
     // #138 (`register` on an array, or `&` of a `register` variable: EDG's C mode only warns) would let a block-scope `register int a[3]` or `&r` reach the encoder,
     // where the object is a block whose address escapes; a C constraint violation (C23 6.5.3.2p1, 6.3.2.1p3), an error in clang and GCC (decision 0059, audit round 2).
     if (c_mode)
     {
-        edg.push_back("--diag_error=42,144,167,513,1162,138");
+        edg.push_back("--diag_error=42,144,167,513,1162,1828,138");
     }
     else
     {

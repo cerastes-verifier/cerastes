@@ -1186,6 +1186,210 @@ void define_quantifier_loops()
            // the framing asserted at entry holds (the range below i = 0 is empty); the one at the back edge fails
            k.fail_only("permission", q->loc, 2U, 1U);
        });
+
+    // ---- record 0075 item 1's exception (M4.6 Part A, F1): a value-preserving conversion of a later class's element read in a loop invariant or a `check` ----
+    // C's integer promotion of a `signed char` or `unsigned char` element to `int` is a `Convert` with no `conversion` row that lowers to the plain read (lower.cpp `convert`, dec::value_preserving), so
+    // the quantifier is the one an `int` element gives; check.cpp's `forall_multi_class` accepts exactly that shape.  Every other conversion of a later class's read (a row: a narrowing, a sign change; a
+    // conversion of a conversion), and every unary operator over it, keeps the refusal.
+    auto Nt = [](Kit& k, Type t, const char* v)
+    {
+        return k.b.text(k.num(t, v), v);
+    };
+    // forall wsame(a, b, n): !(0 <= j && j < n) || (to) a[j] == (to) b[j]: both reads of element type `et` converted to `to` (a promotion when `to` is int)
+    auto wsame = [=](Kit& k, int id, Type et, Type to, const Expr* a, const Expr* b, const Expr* n)
+    {
+        return mkq(k, id, "wsame", {a, b, n}, {k.ptr(et), k.ptr(et), k.i32},
+                   [&](const Expr* j, const std::vector<const Expr*>& x)
+                   {
+                       return k.lor(k.lnot(in_range(k, j, x[2])),
+                                    k.eq(k.cv(to, brd(k, x[0], j)), k.cv(to, brd(k, x[1], j))));
+                   });
+    };
+    // void f() { T a[3]; T b[3]; a[j] = v, b[j] = v (b[2] = 0 when `bad`); check(forall wsame(a, b, 3)); }
+    const auto wcheck = [=](Kit& k, Type et, Type to, const char* v, bool bad) -> const Stmt*
+    {
+        Function* f {k.fn("f", k.vd)};
+        Var* a {arr(k, f, "a", et, 3U)};
+        Var* b {arr(k, f, "b", et, 3U)};
+        const Stmt* c {k.chk(wsame(k, 0, et, to, k.addr(a), k.addr(b), N(k, "3")))};
+        std::vector<const Stmt*> st {k.decl(a, nullptr), k.decl(b, nullptr)};
+        const char* idx[3] {"0", "1", "2"};
+        for (int j {0}; j < 3; ++j)
+        {
+            st.push_back(awr(k, a, N(k, idx[j]), Nt(k, et, v)));
+            st.push_back(awr(k, b, N(k, idx[j]), Nt(k, et, bad && j == 2 ? "0" : v)));
+        }
+        st.push_back(c);
+        f->body = k.blkc(std::move(st));
+        k.done(f);
+        return c;
+    };
+    // void f() { T a[3]; T b[3]; int i = 0; while (i < 3) inv 0 <= i <= 3 && forall wsame(a, b, i) decreases 3 - i { a[i] = v; b[i] = v (0 when `bad`); i++; } }
+    const auto wloop = [=](Kit& k, Type et, Type to, const char* v, bool bad, SrcLoc* clause = nullptr)
+    {
+        Function* f {k.fn("f", k.vd)};
+        Var* a {arr(k, f, "a", et, 3U)};
+        Var* b {arr(k, f, "b", et, 3U)};
+        Var* i {k.local(f, "i", k.i32)};
+        const Clause user {k.cl(wsame(k, 0, et, to, k.addr(a), k.addr(b), k.v(i)))};
+        const Stmt* lp {
+            k.whl(k.lt(k.v(i), N(k, "3")), {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, "3")))), user},
+                  {k.cl(k.sub(N(k, "3"), k.v(i)))},
+                  k.blkc({awr(k, a, k.v(i), Nt(k, et, v)), awr(k, b, k.v(i), Nt(k, et, bad ? "0" : v)), inc(k, i)}))};
+        f->body = k.blkc({k.decl(a, nullptr), k.decl(b, nullptr), k.decl(i, N(k, "0")), lp});
+        k.done(f);
+        if (clause != nullptr)
+        {
+            *clause = user.loc;
+        }
+    };
+    lcv("fql_widen_check_schar",
+        "check(forall (int) a[j] == (int) b[j]) over two `signed char` arrays: the later class's read under C's promotion is no computation (record 0075 item 1), the fact holds",
+        [=](Kit& k)
+        {
+            wcheck(k, k.i8, k.i32, "5", false);
+            vac_fn(k);
+        });
+    lc("fql_widen_check_schar_differs", "the same with b[2] = 0: the fact fails (check)",
+       [=](Kit& k)
+       {
+           k.fail("check", wcheck(k, k.i8, k.i32, "5", true)->loc);
+       });
+    lcv("fql_widen_check_uchar", "the same over two `unsigned char` arrays (value 200: the conversion to int keeps it)",
+        [=](Kit& k)
+        {
+            wcheck(k, k.u8, k.i32, "200", false);
+            vac_fn(k);
+        });
+    lc("fql_widen_check_uchar_differs", "the same with b[2] = 0: the fact fails (check)",
+       [=](Kit& k)
+       {
+           k.fail("check", wcheck(k, k.u8, k.i32, "200", true)->loc);
+       });
+    lcv("fql_widen_check_short", "the same over two `short` arrays",
+        [=](Kit& k)
+        {
+            wcheck(k, k.i16, k.i32, "300", false);
+            vac_fn(k);
+        });
+    lcv("fql_widen_loop_schar",
+        "a loop whose invariant is forall (int) a[j] == (int) b[j] for j < i over two `signed char` arrays: the second class under the promotion, held at entry and kept",
+        [=](Kit& k)
+        {
+            wloop(k, k.i8, k.i32, "5", false);
+            vac_fn(k);
+        });
+    lc("fql_widen_loop_schar_differs",
+       "the body stores 0 into b[i]: the clause is not preserved (invariant-preserved at the clause)",
+       [=](Kit& k)
+       {
+           SrcLoc clause;
+           wloop(k, k.i8, k.i32, "5", true, &clause);
+           k.fail("invariant-preserved", clause);
+       });
+    lcv("fql_widen_loop_uchar", "the same loop over two `unsigned char` arrays (value 200)",
+        [=](Kit& k)
+        {
+            wloop(k, k.u8, k.i32, "200", false);
+            vac_fn(k);
+        });
+    lc("fql_widen_loop_uchar_differs",
+       "the body stores 0 into b[i]: the clause is not preserved (invariant-preserved at the clause)",
+       [=](Kit& k)
+       {
+           SrcLoc clause;
+           wloop(k, k.u8, k.i32, "200", true, &clause);
+           k.fail("invariant-preserved", clause);
+       });
+    lcv("fql_widen_loop_short_to_long",
+        "the same over two `short` arrays converted to `long` (a value-preserving conversion that is not a promotion to int)",
+        [=](Kit& k)
+        {
+            wloop(k, k.i16, k.i64, "300", false);
+            vac_fn(k);
+        });
+    // the refusals: kind 0 a narrowing of an `int` read to `signed char` (a `conversion` row), 1 a sign change of a `signed char` read to `unsigned int` (a row), 2 a unary minus over the promoted read,
+    // 3 a conversion of a conversion (`signed char` to `int` to `long`: the operand is not the read)
+    auto wrej = [=](Kit& k, int kind, const Expr* a, const Expr* b, const Expr* n)
+    {
+        const Type et {kind == 0 ? k.i32 : k.i8};
+        const Type to {kind == 0 ? k.i8 : (kind == 1 ? k.u32 : (kind == 2 ? k.i32 : k.i64))};
+        return mkq(k, 0, "wrej", {a, b, n}, {k.ptr(et), k.ptr(et), k.i32},
+                   [&](const Expr* j, const std::vector<const Expr*>& x)
+                   {
+                       const auto rd = [&](const Expr* p)
+                       {
+                           const Expr* r {brd(k, p, j)};
+                           return kind == 3 ? k.cv(to, k.cv(k.i32, r)) : k.cv(to, r);
+                       };
+                       const Expr* rhs {rd(x[1])};
+                       if (kind == 2)
+                       {
+                           rhs = k.neg(rhs);
+                       }
+                       return k.lor(k.lnot(in_range(k, j, x[2])), k.eq(rd(x[0]), rhs));
+                   });
+    };
+    const auto wrej_prog = [=](Kit& k, int kind, bool loop)
+    {
+        const Type et {kind == 0 ? k.i32 : k.i8};
+        Function* f {k.fn("f", k.vd)};
+        Var* a {arr(k, f, "a", et, 3U)};
+        Var* b {arr(k, f, "b", et, 3U)};
+        if (!loop)
+        {
+            f->body =
+                k.blkc({k.decl(a, nullptr), k.decl(b, nullptr), k.chk(wrej(k, kind, k.addr(a), k.addr(b), N(k, "3")))});
+        }
+        else
+        {
+            Var* i {k.local(f, "i", k.i32)};
+            const Stmt* lp {k.whl(k.lt(k.v(i), N(k, "3")), {k.cl(wrej(k, kind, k.addr(a), k.addr(b), k.v(i)))},
+                                  {k.cl(k.sub(N(k, "3"), k.v(i)))}, k.blkc({inc(k, i)}))};
+            f->body = k.blkc({k.decl(a, nullptr), k.decl(b, nullptr), k.decl(i, N(k, "0")), lp});
+        }
+        k.done(f);
+    };
+    rc("fql_rej_widen_narrow_check", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 0, false);
+       });
+    rc("fql_rej_widen_narrow_loop", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 0, true);
+       });
+    rc("fql_rej_widen_signchange_check", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 1, false);
+       });
+    rc("fql_rej_widen_signchange_loop", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 1, true);
+       });
+    rc("fql_rej_widen_neg_check", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 2, false);
+       });
+    rc("fql_rej_widen_neg_loop", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 2, true);
+       });
+    rc("fql_rej_widen_chain_check", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 3, false);
+       });
+    rc("fql_rej_widen_chain_loop", "a class other than the first",
+       [=](Kit& k)
+       {
+           wrej_prog(k, 3, true);
+       });
 }
 
 } // namespace

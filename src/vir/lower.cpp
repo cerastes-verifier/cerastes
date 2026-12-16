@@ -17108,7 +17108,7 @@ private:
         LV a {lower(*e.a, env, guard, gdep, full)};
         const IntType& s {*e.a->type.int_type};
         const IntType& t {*e.type.int_type};
-        if (dec::contains(dec::range_of(t), dec::range_of(s)))
+        if (dec::value_preserving(t, s))
         {
             return a; // every source value is a target value
         }

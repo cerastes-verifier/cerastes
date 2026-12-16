@@ -147,6 +147,13 @@ inline bool contains(const Range& outer, const Range& inner)
     return cmp(outer.lo, inner.lo) <= 0 && cmp(inner.hi, outer.hi) <= 0;
 }
 
+// Whether a conversion from `from` to `to` keeps every value (every source value is a target value): the condition under which the lowering emits no `conversion` row and lowers the conversion to its
+// operand (`lower.cpp`, `convert`), and the one `check.cpp`'s `forall_multi_class` uses for record 0075 item 1's exception (a character or `short` element promoted to `int`)
+inline bool value_preserving(const IntType& to, const IntType& from)
+{
+    return contains(range_of(to), range_of(from));
+}
+
 inline bool in_range(const std::string& v, const Range& r)
 {
     return cmp(r.lo, v) <= 0 && cmp(v, r.hi) <= 0;

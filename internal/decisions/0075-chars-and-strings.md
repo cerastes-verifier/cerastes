@@ -5,7 +5,8 @@
   approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
   the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter
   `tests/viper-smoke/memory/s61_*.vpr` with the part that builds each form) and by the audits (A; B, BL; V; C, CL; P;
-  H; M; D). From its filing on, this record wins over the plan. Two S61 outcomes fell outside the plan's tables;
+  H; M; D). From its filing on, this record wins over the plan. **Part A is built** (session 2, Commit 1): items 1 and 2 as amended by Audit A
+  (`internal/pending/m4.6/s2/auditor-report-1.md`, blocking B1 fixed and re-read: `auditor-report-2.md`). Two S61 outcomes fell outside the plan's tables;
   the owner answered both at the filing (2026-12-16): **596** (item 17: the load of `argv[i]` through `ARGV_LIVE`)
   and **597** (item 14: a `cerastes_forall` under `!` in a read `pure` function's `ensures`, built in Part V). Owner
   decisions
@@ -69,7 +70,11 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    computation
    are rows of the first class's binder (`check.cpp`, `forall_multi_class`); such a conversion has no obligation
    (no `conversion` row) and lowers to the plain read, so the quantifier is the one 0061 item 3 builds for an `int`
-   element (`tests/memory/forall_copy_loop.c`). Every other conversion, and every arithmetic or unary operator over
+   element (`tests/memory/forall_copy_loop.c`). The conversion must stand directly over the plain element read: a
+   conversion of a conversion stays refused (session 2), on both sides; the predicate is `vir::dec::value_preserving`
+   (`src/vir/dec.h`), the lowering's own test for "no `conversion` row", shared by `encode.cpp`'s
+   `forall_widened_read`, `check.cpp`'s twin and `lower.cpp`'s `convert` (an enumeration target counts when its range
+   contains the operand's, as in the lowering). Every other conversion, and every arithmetic or unary operator over
    a later class's read, stays refused there (question 261), in `encode.cpp`'s rule
    (`forall_later_class_arithmetic`) and in `check.cpp`'s twin alike. A plain `char` index stays refused
    (`char_subscripts`).
@@ -82,7 +87,26 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    (no compiler warns below `-Wextra`) and has no terminator; a literal **longer** than the array (`char s[2] =
    "abc"`: EDG cuts it with warning #1828, gcc warns with no option, C++ refuses it) is refused at its line (record
    0020 item 5's union rule: the driver makes #1828 an error). Wide, UTF-16/32 and C++ `u8` literals stay refused
-   (M8).
+   (M8); so do, by the consumer rule (session 2, listed deviations), a C23 `u8` literal and a C++ raw string literal
+   initializing a character array: only an ordinary, non-raw literal (`literal_kind` exactly the ordinary kind,
+   `character_kind` `chk_char`) is read. **Only a literal written in the source** (Audit A, session 2, blocking B1): the
+   predefined macros `__DATE__`, `__TIME__`, `__TIMESTAMP__`, `__FILE__`, `__BASE_FILE__`, `__FILE_NAME__` and
+   `__VERSION__` give EDG's ordinary literals whose bytes are facts of cerastes's own translation (the clock, the path
+   as invoked, EDG's emulated compiler) and differ from the compiled program's, so a program verified facts false
+   under gcc and clang. EDG's IL does not tell a predefined macro from a user macro (P93 (a) after the fact:
+   `internal/pending/m4.6/s2/edg-backend-report-4.md`), so the encoder accepts a string initializer only when the source
+   text of the variable's `initializer_range`, read from the file, is exactly written quoted literals: `= "…" "…"`
+   (adjacent literals, whitespace between), `= {"…"}` (the standard's optional braces), and in C++ the
+   direct-initializations `("…")` and `{"…"}`; every literal a macro produces (predefined or user), a parenthesized
+   `= ("…")`, a comment, a line splice or an unreadable file is refused at the variable's line
+   (`unsupported_declaration`, M8; a listed deviation; a comment, a form feed or a vertical tab between the
+   tokens is a false refusal). A typedef of a character
+   type is the character type. The bytes of a written literal are read as the element type's values, a byte of 128 or
+   more into plain `char` or `signed char` as that value minus 256: the array's object representation on a target
+   whose plain `char` is signed (C23 6.4.5, 6.7.10), the native value. This departs deliberately from record 0024 item
+   5, which makes a character **constant** `'\xff'` a `conversion` error (its value is C's conversion of the code
+   into `char`, which cerastes checks: record 0022); both readings give the native value, and neither is unsound
+   (question 605, for the owner's review).
 
 **The string atoms (Part B)**
 
@@ -299,7 +323,9 @@ length the encoder supplies at each call, **string literals** and `const` arrays
   compound literal initialized from a string literal (Commit R); `__func__` and `__PRETTY_FUNCTION__` read as a
   value by the program's own code (P93 (a), F6: an implicit `static const char[]` local with no written initializer,
   not item 11's `const` array). `assert`'s expansion, which names one of them, stays the non-value site P93 (a)
-  tells apart, accepted as today.
+  tells apart, accepted as today. Found in session 2 (Part A): by the consumer
+  rule, a C23 `u8` literal and a C++ raw string literal initializing a character array; by Audit A's B1, a string
+  initializer that a macro produces (predefined or user) or that is parenthesized (`= ("abc")`).
 - **S15:** `const` structure objects and members, `const` array members and compound literals, a `const` array of
   structures, pointers or rows (ruling 352), `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a
   `const` place, `free` of or an allocation cast to a pointer to `const`, pointer conversions that change
