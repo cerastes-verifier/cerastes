@@ -11,11 +11,12 @@ read-only storage, vlibc's `<string.h>`, heap `char` buffers, `main(argc, argv)`
 tutorial chapter "Strings". **Session 2** committed **Part A** (Commit 1, `7f1b1e35`: character cells pinned by tests,
 an array initialized from a string literal, item 1's exception F1) and **Part B** (Commit 2, `f6d265da`: the atoms
 `cerastes_string` and `cerastes_owns_string`, the term `cerastes_strlen`, the encoder-supplied ghost at a call, the
-`str_fz` prelude blocks, the lint's string rules). Three audit rounds (A, B, BL) and three re-reads; two blocking
-findings were fixed and re-read before their commits (Audit A: literals from `__DATE__`, `__TIME__`, `__FILE__`,
-`__VERSION__` were readable, so a program could verify facts false in the compiled program; Audit BL: a regrouped row
-passed the lint, which guards against a lowering bug). No audit found a wrong program that verifies at either commit. One fail-closed limit is pinned for you
-(§8: a caller with several two-string calls is slow). **2 of 9 sessions used; the row still expects 9.**
+`str_fz` prelude blocks, the lint's string rules). Three audit rounds (A, B, BL) and four re-reads; five blocking
+findings, each fixed and re-read before its commit (Audit A, one: literals from `__DATE__`, `__TIME__`, `__FILE__`,
+`__VERSION__` were readable, so a program could verify facts false in the compiled program; Audit BL, three, and its
+re-read, one: gaps in the lint, which guards against a lowering bug: a regrouped row, a ghost no binding wrote, dropped
+call rows, a regrouped negation in rows NEW-B and NEW-Q). After the fixes no audit found a wrong program that verifies
+at either commit. One fail-closed limit is pinned for you (§8: a caller with several two-string calls is slow). **2 of 9 sessions used; the row still expects 9.**
 
 ## 1. State
 
@@ -31,8 +32,10 @@ passed the lint, which guards against a lowering bug). No audit found a wrong pr
 - **Machines.** The box (`matt@clang4.cpp.al`): no container or process of the session left (the check's
   `m4.6-s2-check` removed), 0 zombies before and after, 392G free; the lane `~/cerastes-e1e2/base` stays, detached at
   `f6d265da` with its build directory, for the next full check. This workstation: no process of the session left; the
-  snapshot refs `refs/tmp/m4.6-s2-*` and the 6.2 GB of scratch in `build/m4.6/s2/` deleted (a `build/m4.6/s2/` path in
-  a saved briefing is now under `internal/pending/m4.6/s2/`); the row's worktree `.claude/worktrees/m4.6` stays.
+  snapshot refs `refs/tmp/m4.6-s2-*` and the 6.2 GB of scratch in `build/m4.6/s2/` deleted (a report, Part B's design
+  files and the briefings named by a saved briefing under `build/m4.6/s2/` are now under `internal/pending/m4.6/s2/`;
+  the frozen binaries, the regeneration directories and the agents' state files were deleted, not moved); no container
+  of the session (two exited containers from October are not the session's); the row's worktree stays.
 - **What session 2 left:** record 0075 amended (Part A as built: items 1, 2; Part B as built after item 7, with the
   performance limit); `internal/questions.md` ("M4.6 session 2": 605 to 614, for your review); `internal/notes/m4.6.md`
   ("Session 2": facts for Parts C, H, V); `internal/pending/m4.6/s2/` (the audits, Part B's design, the lint and proof

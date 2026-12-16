@@ -50,7 +50,8 @@ initializing a character array (the consumer rule), a macro-produced or parenthe
 Two test-mutator instances worked at once on disjoint files (Part A's runs, Part B's list); every large part's agents
 were replaced per phase (design, build, proof) because design alone used 280k to 430k tokens. Test counts above the
 plan's "about" (Part A 96 for 50; Part B 165 for 90), from the audits' gaps. The lint's refusal of a string call that
-shares a full expression with another call is left to Part V (no test has the shape).
+shares a full expression with another call is left to Part V (no test has the shape). Runs outside the plan's budget:
+the diagnosis of the performance limit and the spike of a prelude method (`il-analyst-b3-report-2.md`, `-3.md`).
 
 **Expectation corrections** (question 160, each in its file's header): Part A none (three test-body bugs fixed before
 the run); Part B, listed in `internal/pending/m4.6/s2/test-mutator-b2-report-1.md` and `-b3-report-1.md`, among them
