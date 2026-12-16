@@ -2497,3 +2497,30 @@ limit is needed (S61 (b)); `_FORTIFY_SOURCE` (P93 (b)); what macOS's headers do 
   `.claude/plans/m4-6-vlibc-string.md`; it works on the clone's branch `m4.6-string`, not on vlibc's `main` (the
   contracts are drafts until cerastes audits them), and Part V's vlibc-owner takes the branch over. The main plan's
   §0, Step 0 and Part V say so.
+
+## M4.6 session 1 (2026-12-16): questions 596 and 597 (answered by the owner)
+
+Both came from S61 outcomes outside the plan's tables (`internal/pending/m4.6/s1/il-analyst-s61-report-1.md`); the
+advisor sent both to the owner (stop rules of the plan's §9); asked with a push notification and the question dialog
+at about 00:07 UTC; both answered at once. Record 0075 items 14 and 17 hold the rules.
+
+- **596. How is a load of `argv[i]` treated?** (every option sound; the first relaxes a check.) As item 17 was
+  written, `p = argv[i]` fails the load row of a loaded pointer (`(t != null) ==> perm(lvloc(block_of(t)).lv) >
+  none`): nothing holds the liveness of `argv[i]`'s block, so the planned loop counting non-null `argv[i]` could not
+  verify, against question 581. Options: (1) an uninterpreted `ARGV_LIVE(block)` with no axiom, ensured by
+  `program_start` for each `argv[k]`'s block, and a disjunct of the load row in programs with this entry only
+  (verified in S61, 2.9 s; `argv[i][j]` still `permission`), built only after its soundness argument is written in
+  the record and read by the auditor; (2) item 17 as written (fail closed; the loop a must-fail pin); (3) refuse a
+  load of `argv[i]` at its C line (fail closed, M8). A quantified liveness share per `argv[i]` is not injective in
+  Silicon. **Answer (owner): (1), `ARGV_LIVE`.** The argument is in record 0075 item 17; the auditor reads it before
+  Part M's code (session 6).
+- **597. Which form for the contracts of vlibc's `memcmp` and `strcmp`?** (no option makes a wrong program verify.)
+  Their bodies verify (13.5 s, 17.2 s) only when the recursive helper `__vlibc_bytes_equal` carries two `ensures` of
+  its own: `!r || cerastes_forall(...)` (accepted today, verifies in 4.9 s: `build/m4.6/s1/edg-backend-report-5.md`)
+  and the converse, which needs a `cerastes_forall` under `!` or `==` (refused today, 0061 item 1, M4.8, question
+  249). 0074 item 16's lemma route did not finish in 590 s (the plan's 120 s rule). Options: (1) lift that one form
+  for a read `pure` function's `ensures`, with its own record text, tests and audit round in Part V (an estimated
+  half session); (2) weaker contracts in today's forms (fail closed: `strcmp(s, s) == 0` would not verify); (3) a
+  second lemma spike at Part V's start. **Answer (owner): (1).** Record 0075 item 14: a `cerastes_forall` under `!`,
+  as the right operand of `||`, in a read `pure` function's `ensures` and nowhere else; `r == cerastes_forall(...)`
+  stays refused.

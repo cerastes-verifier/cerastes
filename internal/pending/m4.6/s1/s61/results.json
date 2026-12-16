@@ -1,0 +1,783 @@
+{
+ "s61_a_caller_noterm_fail.vpr": {
+  "name": "s61_a_caller_noterm_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    176,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.8,
+  "rc": 0
+ },
+ "s61_a_caller_offset_past_fail.vpr": {
+  "name": "s61_a_caller_offset_past_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    150,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.5,
+  "rc": 0
+ },
+ "s61_a_caller_range_m1_fail.vpr": {
+  "name": "s61_a_caller_range_m1_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    161,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.8,
+  "rc": 0
+ },
+ "s61_a_caller_vacuity_fail.vpr": {
+  "name": "s61_a_caller_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    209,
+    "assert:assertion.false"
+   ],
+   [
+    275,
+    "assert:assertion.false"
+   ],
+   [
+    348,
+    "assert:assertion.false"
+   ],
+   [
+    430,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.3,
+  "rc": 0
+ },
+ "s61_a_caller_wrongghost_fail.vpr": {
+  "name": "s61_a_caller_wrongghost_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    190,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.6,
+  "rc": 0
+ },
+ "s61_a_caller_wronglen_fail.vpr": {
+  "name": "s61_a_caller_wronglen_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    194,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.1,
+  "rc": 0
+ },
+ "s61_a_callers.vpr": {
+  "name": "s61_a_callers.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 5.5,
+  "rc": 0
+ },
+ "s61_a_callers_uchar.vpr": {
+  "name": "s61_a_callers_uchar.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 4.5,
+  "rc": 0
+ },
+ "s61_a_strlen.vpr": {
+  "name": "s61_a_strlen.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_a_strlen_uchar.vpr": {
+  "name": "s61_a_strlen_uchar.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_a_strlen_vacuity_fail.vpr": {
+  "name": "s61_a_strlen_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    104,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.8,
+  "rc": 0
+ },
+ "s61_a_strlen_wronglen_fail.vpr": {
+  "name": "s61_a_strlen_wronglen_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    103,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_a_upcase.vpr": {
+  "name": "s61_a_upcase.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 3.0,
+  "rc": 0
+ },
+ "s61_a_upcase_caller.vpr": {
+  "name": "s61_a_upcase_caller.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 5.2,
+  "rc": 0
+ },
+ "s61_a_upcase_caller_vacuity_fail.vpr": {
+  "name": "s61_a_upcase_caller_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    324,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.1,
+  "rc": 0
+ },
+ "s61_a_upcase_caller_wronglen_fail.vpr": {
+  "name": "s61_a_upcase_caller_wronglen_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    315,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.0,
+  "rc": 0
+ },
+ "s61_a_upcase_term_fail.vpr": {
+  "name": "s61_a_upcase_term_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    127,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.2,
+  "rc": 0
+ },
+ "s61_a_upcase_vacuity_fail.vpr": {
+  "name": "s61_a_upcase_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    123,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.1,
+  "rc": 0
+ },
+ "s61_a_upcase_zero_fail.vpr": {
+  "name": "s61_a_upcase_zero_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    78,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 3.1,
+  "rc": 0
+ },
+ "s61_b_chain.vpr": {
+  "name": "s61_b_chain.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 4.1,
+  "rc": 0
+ },
+ "s61_b_chain_embedded_zero_fail.vpr": {
+  "name": "s61_b_chain_embedded_zero_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    202,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.8,
+  "rc": 0
+ },
+ "s61_b_chain_vacuity_fail.vpr": {
+  "name": "s61_b_chain_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    283,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 4.2,
+  "rc": 0
+ },
+ "s61_b_chain_wronglen_fail.vpr": {
+  "name": "s61_b_chain_wronglen_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    208,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.9,
+  "rc": 0
+ },
+ "s61_b_highbyte.vpr": {
+  "name": "s61_b_highbyte.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 3.7,
+  "rc": 0
+ },
+ "s61_b_highbyte_vacuity_fail.vpr": {
+  "name": "s61_b_highbyte_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    248,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.7,
+  "rc": 0
+ },
+ "s61_b_index.vpr": {
+  "name": "s61_b_index.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 4.1,
+  "rc": 0
+ },
+ "s61_b_index_loose_fail.vpr": {
+  "name": "s61_b_index_loose_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    191,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 4.3,
+  "rc": 0
+ },
+ "s61_b_overlap.vpr": {
+  "name": "s61_b_overlap.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 3.1,
+  "rc": 0
+ },
+ "s61_b_overlap_eq_fail.vpr": {
+  "name": "s61_b_overlap_eq_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    115,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.2,
+  "rc": 0
+ },
+ "s61_b_overlap_ne_fail.vpr": {
+  "name": "s61_b_overlap_ne_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    115,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.2,
+  "rc": 0
+ },
+ "s61_b_overlap_vacuity_fail.vpr": {
+  "name": "s61_b_overlap_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    118,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_b_scale16.vpr": {
+  "name": "s61_b_scale16.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 4.1,
+  "rc": 0
+ },
+ "s61_b_scale256.vpr": {
+  "name": "s61_b_scale256.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 16.6,
+  "rc": 0
+ },
+ "s61_b_scale64.vpr": {
+  "name": "s61_b_scale64.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 5.2,
+  "rc": 0
+ },
+ "s61_b_scale64_zero_fail.vpr": {
+  "name": "s61_b_scale64_zero_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    355,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.0,
+  "rc": 0
+ },
+ "s61_b_table.vpr": {
+  "name": "s61_b_table.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 2.5,
+  "rc": 0
+ },
+ "s61_b_table_claim_fail.vpr": {
+  "name": "s61_b_table_claim_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    94,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.6,
+  "rc": 0
+ },
+ "s61_b_table_loose_fail.vpr": {
+  "name": "s61_b_table_loose_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    87,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.6,
+  "rc": 0
+ },
+ "s61_b_table_vacuity_fail.vpr": {
+  "name": "s61_b_table_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    112,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.6,
+  "rc": 0
+ },
+ "s61_b_write_fail.vpr": {
+  "name": "s61_b_write_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    115,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.4,
+  "rc": 0
+ },
+ "s61_c_memcmp.vpr": {
+  "name": "s61_c_memcmp.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 13.5,
+  "rc": 0
+ },
+ "s61_c_memcmp_noeq_fail.vpr": {
+  "name": "s61_c_memcmp_noeq_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    141,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 6.4,
+  "rc": 0
+ },
+ "s61_c_memcmp_vacuity_fail.vpr": {
+  "name": "s61_c_memcmp_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    213,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 10.1,
+  "rc": 0
+ },
+ "s61_c_memcpy.vpr": {
+  "name": "s61_c_memcpy.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 4.5,
+  "rc": 0
+ },
+ "s61_c_memcpy_test.vpr": {
+  "name": "s61_c_memcpy_test.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 7.0,
+  "rc": 0
+ },
+ "s61_c_memcpy_test_vacuity_fail.vpr": {
+  "name": "s61_c_memcpy_test_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    275,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 7.1,
+  "rc": 0
+ },
+ "s61_c_memcpy_test_wrong_fail.vpr": {
+  "name": "s61_c_memcpy_test_wrong_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    262,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 11.6,
+  "rc": 0
+ },
+ "s61_c_memcpy_vacuity_fail.vpr": {
+  "name": "s61_c_memcpy_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    152,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 4.3,
+  "rc": 0
+ },
+ "s61_c_memcpy_zero_fail.vpr": {
+  "name": "s61_c_memcpy_zero_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    112,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 5.4,
+  "rc": 0
+ },
+ "s61_c_memset.vpr": {
+  "name": "s61_c_memset.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 3.6,
+  "rc": 0
+ },
+ "s61_c_memset_off_fail.vpr": {
+  "name": "s61_c_memset_off_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    102,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 3.8,
+  "rc": 0
+ },
+ "s61_c_memset_vacuity_fail.vpr": {
+  "name": "s61_c_memset_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    129,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.5,
+  "rc": 0
+ },
+ "s61_c_strcmp.vpr": {
+  "name": "s61_c_strcmp.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 17.2,
+  "rc": 0
+ },
+ "s61_c_strcmp_noeq_fail.vpr": {
+  "name": "s61_c_strcmp_noeq_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    143,
+    "invariant-preserved:assertion.false"
+   ],
+   [
+    144,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 9.2,
+  "rc": 0
+ },
+ "s61_c_strcmp_vacuity_fail.vpr": {
+  "name": "s61_c_strcmp_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    219,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 96.9,
+  "rc": 0
+ },
+ "s61_c_strcpy.vpr": {
+  "name": "s61_c_strcpy.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 5.9,
+  "rc": 0
+ },
+ "s61_c_strcpy_nonzero_fail.vpr": {
+  "name": "s61_c_strcpy_nonzero_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    167,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 7.0,
+  "rc": 0
+ },
+ "s61_c_strcpy_strlen.vpr": {
+  "name": "s61_c_strcpy_strlen.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 16.8,
+  "rc": 0
+ },
+ "s61_c_strcpy_strlen_nohint_fail.vpr": {
+  "name": "s61_c_strcpy_strlen_nohint_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    358,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 46.2,
+  "rc": 0
+ },
+ "s61_c_strcpy_strlen_vacuity_fail.vpr": {
+  "name": "s61_c_strcpy_strlen_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    396,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 17.1,
+  "rc": 0
+ },
+ "s61_c_strcpy_strlen_wrong_fail.vpr": {
+  "name": "s61_c_strcpy_strlen_wrong_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    382,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 22.2,
+  "rc": 0
+ },
+ "s61_c_strcpy_vacuity_fail.vpr": {
+  "name": "s61_c_strcpy_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    169,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 5.5,
+  "rc": 0
+ },
+ "s61_d_calloc_strlen.vpr": {
+  "name": "s61_d_calloc_strlen.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 3.7,
+  "rc": 0
+ },
+ "s61_d_calloc_strlen_vacuity_fail.vpr": {
+  "name": "s61_d_calloc_strlen_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    213,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.7,
+  "rc": 0
+ },
+ "s61_d_calloc_strlen_wrong_fail.vpr": {
+  "name": "s61_d_calloc_strlen_wrong_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    189,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 3.4,
+  "rc": 0
+ },
+ "s61_d_malloc_strlen_fail.vpr": {
+  "name": "s61_d_malloc_strlen_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    170,
+    "assert:assertion.false"
+   ],
+   [
+    181,
+    "assert:assertion.false"
+   ],
+   [
+    188,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 4.0,
+  "rc": 0
+ },
+ "s61_e_main_argvlive.vpr": {
+  "name": "s61_e_main_argvlive.vpr",
+  "ok": true,
+  "errors": [],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_e_main_argvlive_nonnull_fail.vpr": {
+  "name": "s61_e_main_argvlive_nonnull_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    81,
+    "invariant-preserved:assertion.false"
+   ]
+  ],
+  "wall": 3.0,
+  "rc": 0
+ },
+ "s61_e_main_argvlive_read_fail.vpr": {
+  "name": "s61_e_main_argvlive_read_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    112,
+    "assert:assertion.false"
+   ],
+   [
+    113,
+    "assert:assertion.false"
+   ],
+   [
+    114,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_e_main_argvlive_vacuity_fail.vpr": {
+  "name": "s61_e_main_argvlive_vacuity_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    105,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.9,
+  "rc": 0
+ },
+ "s61_e_main_loadrow_fail.vpr": {
+  "name": "s61_e_main_loadrow_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    89,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 2.8,
+  "rc": 0
+ },
+ "s61_c_memset_range_fail.vpr": {
+  "name": "s61_c_memset_range_fail.vpr",
+  "ok": false,
+  "errors": [
+   [
+    126,
+    "assert:assertion.false"
+   ]
+  ],
+  "wall": 4.1,
+  "rc": 0
+ }
+}

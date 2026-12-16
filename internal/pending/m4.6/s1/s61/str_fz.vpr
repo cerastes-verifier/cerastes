@@ -1,0 +1,12 @@
+// the first zero (record 0075 item 7): the least index at or after i below hi whose cell is 0; one fixed text, printed only in a program with a case (iii) call
+function str_fz(B: Block, i: Int, hi: Int): Int
+  requires (0 <= i) && (i < hi) && (hi <= len(B))
+  requires forall k: Int :: { loc(B, k) } ((i <= k) && (k < hi)) ==> acc(loc(B, k).v_schar, wildcard)
+  requires exists k: Int :: { loc(B, k) } (i <= k) && (k < hi) && (loc(B, k).v_schar == 0)
+  ensures (i <= result) && (result < hi)
+  ensures loc(B, result).v_schar == 0
+  ensures forall k: Int :: { loc(B, k) } ((i <= k) && (k < result)) ==> (loc(B, k).v_schar != 0)
+  decreases hi - i
+{
+  (loc(B, i).v_schar == 0) ? i : str_fz(B, i + 1, hi)
+}

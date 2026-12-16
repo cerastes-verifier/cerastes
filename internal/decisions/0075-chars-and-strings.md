@@ -1,0 +1,337 @@
+# 0075 — Chars and strings (M4.6)
+
+- **Status:** **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
+  checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-6-chars-and-strings.md`,
+  approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
+  the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter
+  `tests/viper-smoke/memory/s61_*.vpr` with the part that builds each form) and by the audits (A; B, BL; V; C, CL; P;
+  H; M; D). From its filing on, this record wins over the plan. Two S61 outcomes fell outside the plan's tables;
+  the owner answered both at the filing (2026-12-16): **596** (item 17: the load of `argv[i]` through `ARGV_LIVE`)
+  and **597** (item 14: a `cerastes_forall` under `!` in a read `pure` function's `ensures`, built in Part V). Owner
+  decisions
+  (`internal/questions.md`, the block "The planning of M4.6"; every option of every question was fail closed):
+  - **2026-12-14 (M4.5f3 session 4):** a string of unknown length is a range with a length the encoder supplies
+    (`internal/pending/m4.5f3/planning/spike-str.md`, S2a+); no magic wand (S14 stays after this row); a string
+    inside a structure stays refused.
+  - **580:** `const` arrays are built here on the literal's storage (item 11); the rest of question 78 is the flat
+    row S15 (`internal/notes/s15.md`).
+  - **581:** `main(int argc, char **argv)` is the entry and `argv[0..argc]` is readable as pointers; the argument
+    strings are not readable (M8) (item 17).
+  - **582:** heap `char` buffers: `malloc(n)`, `malloc(n * sizeof(char))`, `calloc(n, 1)` (item 16).
+  - **583:** a second atom `cerastes_owns_string(s)`: the function may write the characters and gives back a string
+    of the same length; a length that changes is M8 (items 3, 5).
+  - **584:** six functions get contracts and verified bodies: `strlen`, `memcpy`, `memcmp`, `strcmp`, `strcpy`,
+    `memset` (items 14, 15).
+  - Settled by the planner, for the owner's review (585 to 595): the ports renamed `vf_<name>`; content clauses
+    through reserved-name `pure` helpers in vlibc's header; a `void *` byte range read as plain `char`; `restrict`
+    accepted on a trusted library declaration whose `restrict` parameters all have atoms; the length bound a row of
+    the atom (no block-length fact, no axiom); vlibc's sources verified by cerastes's own check (a departure from
+    record 0048's "in vlibc's CI"); the atoms on parameters only; `sizeof("abc")`, `static const` scalars and wide
+    literals to S15 or M8; any other `main` parameter list refused; the must-fail twins of vlibc's bodies through a
+    test-only option of the driver; the vlibc repository's half as a side session.
+- **Amends** 0061 items 1 and 3 (a value-preserving conversion of a later class's read in a loop invariant, item 1;
+  a `cerastes_forall` under `!` in a read `pure` function's `ensures`, item 14, question 597); 0059 item 1 and 0063
+  items 1 and 12 (an array
+  initialized from a string literal, item 2); 0060 item 3
+  (`cerastes_strlen` as a count, item 4); 0041 items 4 and 12 (read-only blocks in `program_start`, the implicit read
+  atom, items 8, 9, 11; the entry's parameters, item 17); 0028 item 5 (`main(argc, argv)`, item 17); 0047 item 2 (a
+  third contract shape (B), item 12); 0064 item 19 and question 332 (`restrict` on a trusted library declaration,
+  item 13); 0046 item 10 (`_FORTIFY_SOURCE`, item 14); 0048 item 5 (vlibc's own sources, item 15); 0065 items 16 to
+  19 (a counted block of characters, item 16); 0067 items 1 and 17 (the lint, item 18). New tags `string` and
+  `byte_range`; no new category.
+
+## Context
+
+C strings could not be verified: a function that takes a `const char *` and reads to the terminator has no length
+parameter, and every range rule of records 0060 to 0065 needs one. Literals were refused wherever they were a value,
+`const` arrays in every storage, a counted allocation of characters, and `main`'s parameters were an ordinary
+function's. vlibc had no `<string.h>`, and a vlibc routine whose signature mentions `void *` could only be an
+allocation or a deallocation. The planning's spike (`internal/pending/m4.5f3/planning/spike-str.md`) compared a
+recursive predicate with a magic wand (S1), a quantified range with a ghost length (S2a), the same with the ghost
+supplied by the encoder from a first-zero function (S2a+), a range over the rest of the block (S2b) and a wand over
+a range (S3); the owner chose S2a+ on 2026-12-14. This record gives cerastes **string atoms** over a range whose
+length the encoder supplies at each call, **string literals** and `const` arrays as read-only static storage,
+**vlibc's `<string.h>`** with six contracts and verified bodies, heap character buffers and the entry's arguments.
+
+## Decision
+
+**Characters (Part A)**
+
+1. **Character cells.** `char`, `signed char` and `unsigned char` as the element of an array (local, global,
+   `static`, member), of a range atom, of pointer arithmetic and of a quantifier's reads are records 0059 to 0065's
+   rules unchanged; plain `char` is signed on every supported target and shares `signed char`'s cell. A `size_t` or
+   other unsigned count of a range, a quantifier or a measure is 0060 item 3's rule unchanged. Part A pins each with
+   a twin and encodes nothing new, with one exception P93 (f) found (F1): **in a loop invariant or a `check`, a
+   value-preserving integer conversion of a later read class's element** (one whose target type's range contains
+   the operand type's: C's integer promotion of a character or `short` element to `int` is the case met) **is not
+   a computation** for 0061 item 3's rule (question 261; this amends the clause of 0061 item 1's table that lists
+   "a `char` element compared through C's promotion" as refused). That rule exists because the obligations of a
+   computation
+   are rows of the first class's binder (`check.cpp`, `forall_multi_class`); such a conversion has no obligation
+   (no `conversion` row) and lowers to the plain read, so the quantifier is the one 0061 item 3 builds for an `int`
+   element (`tests/memory/forall_copy_loop.c`). Every other conversion, and every arithmetic or unary operator over
+   a later class's read, stays refused there (question 261), in `encode.cpp`'s rule
+   (`forall_later_class_arithmetic`) and in `check.cpp`'s twin alike. A plain `char` index stays refused
+   (`char_subscripts`).
+2. **An array initialized from a string literal:** `char s[] = "abc";` and `char s[N] = "abc";` for a local, a
+   global and a `static` local of the three character types are the braced list of the literal's bytes, the
+   terminator when it fits (C) and zeros after it (0059 item 4, 0063's initializers). The bytes come from the
+   constant's `ck_string` value and length (P93 (a): the length counts an embedded zero; adjacent literals are one
+   constant), read as the element type's values: EDG holds them unsigned, so for plain `char` and `signed char` a
+   byte of 128 or more is that value minus 256. In C, `char s[3] = "abc"` (no room for the terminator) is accepted
+   (no compiler warns below `-Wextra`) and has no terminator; a literal **longer** than the array (`char s[2] =
+   "abc"`: EDG cuts it with warning #1828, gcc warns with no option, C++ refuses it) is refused at its line (record
+   0020 item 5's union rule: the driver makes #1828 an error). Wide, UTF-16/32 and C++ `u8` literals stay refused
+   (M8).
+
+**The string atoms (Part B)**
+
+3. **`cerastes_string(s)`** (`<cerastes.h>`; `cerastes::string(s)` in C++) is an atom of a function's `requires`,
+   over a pointer parameter `s` to a character type that the function never assigns; in the `ensures` it stands only
+   to give the same parameter's atom back. It says: there is a length `n`, **the function's ghost length of `s`**,
+   with `0 <= n`, `n + 1 <= SIZE_MAX`, the function reads `s[0..n]` (exactly `cerastes_reads_range(s, n + 1)`: a
+   read share, the flags, the block's liveness), `s[n] == 0`, and no `s[k]` below `n` is 0.
+   **`cerastes_owns_string(s)`** (question 583; `s` not a pointer to `const`) is the same with
+   `cerastes_owns_range(s, n + 1)`, and its `ensures` form **restates both value rows for the same `n`**: the
+   function proves the terminator is where it was and that it stored no zero before it. One atom per parameter, and
+   no other atom on that parameter.
+4. **`cerastes_strlen(s)`** is an annotation term of type `size_t`: the ghost length of a parameter whose string atom
+   the function's `requires` holds. It stands after that atom in the `requires`, in the `ensures` (the entry's value,
+   which item 3 keeps), a loop invariant, a `check`, a measure, ghost code, and as a range's or a quantifier's count
+   alone or with a constant or parameter added or subtracted (amends 0060 item 3). It carries `size_t`'s range by the
+   atom's bound row. Any other operand is refused (tag `string`).
+5. **In Viper** each string parameter adds one ghost formal `sl_<p>: Int`; the atom is the rows of `spike-str.md`
+   "S2a" with the bound row in place of the spike's block-length `requires` (question 589: no block-length fact, no
+   axiom). Inside the function the atom **is** the range `(s, sl + 1)` for every rule of records 0060, 0061 and 0065:
+   element reads and writes, loop places, quantifiers (0065 item 14's `cerastes_old` form included), a range lent to
+   a callee. The read atom's `ensures` gives back the permissions and the liveness and does not restate the two value
+   rows (sound: it is weaker, and the caller keeps a share of every cell; `spike-str.md`, cross-cutting finding 2);
+   the owned atom's restates them, and they are all its caller learns about the characters.
+6. **At a call**, for each string parameter the encoder supplies the ghost from the shape of the argument `e`
+   (array-to-pointer and qualification conversions peeled); the user writes nothing:
+   (i) a string literal, or a pointer into one at a constant offset: the constant length from there;
+   (ii) the caller's own string parameter `p`: `sl_p`; `p + i` or `&p[i]`: `sl_p - i` with the row
+   `0 <= i && i <= sl_p`;
+   (iii) a named array, a range parameter of the caller's contract, a read-only block (items 8 and 11) or the owner
+   of a counted heap block, with or without an offset: `str_fz(B, off(e), end) - off(e)`, `end` that object's end.
+   The row "some element of `e[0 .. end)` is 0" is `str_fz`'s own precondition, checked at its application on the
+   line that binds the ghost (no separate `assert` and no `exists` outside the block, item 18; map id
+   `application.precondition`, category `out-of-bounds`: "the buffer passed as a string is not shown to hold a
+   terminator"). Silicon proves it only when the proof holds a ground term of the zero cell (a store, a read or a
+   `check` that names it): a local array filled by stores, a `calloc` block's zero line and a range parameter with
+   `buf[m - 1] == 0` do; a zero known only through a quantified fact (after `strcpy` or `memset`) needs the user's
+   `CERASTES_CHECK(dst[k] == 0)` (S61 (a), (c), (d)). Part V decides whether `strcpy`'s `ensures` restates
+   `dst[cerastes_strlen(src)] == 0` as a ground row so that its callers need no `check`;
+   (iv) a pointer local that record 0065 item 13 ties to one of these, or one initialized from one of them and never
+   assigned: its root's rule at the local's offset.
+   Any other argument is refused at the call (`string`: "cerastes cannot tell which buffer holds this string"), M8.
+   The share lent is the range call's (0060 item 6); the owned atom needs `write`.
+7. **`str_fz(B, i, hi)`**, a prelude function with a fixed text, one block per cell field: `str_fz_schar` over
+   `v_schar` (plain `char` and `signed char`) and `str_fz_uchar` over `v_uchar`, each printed only in a program with a
+   case (iii) call on its field: the least index at or after `i` below `hi` whose cell is 0; it requires a wildcard
+   read of `[i, hi)` and that such a cell exists (`spike-str.md`, "S2a+"; S61 (a), the texts in
+   `internal/pending/m4.6/s1/s61/str_fz.vpr` and `str_fz_uchar.vpr`, to be renamed). No axiom and no `inhale`.
+
+**Read-only static storage (Part C)**
+
+8. **A string literal read as a value is an object** of static storage that no program may write. Only a literal at
+   one of item 10's places makes a block; a literal in an `assert`'s expansion (record 0015), a `static_assert`
+   message, an attribute's argument or an unevaluated operand makes none, and a program with only those keeps its
+   Viper. Each distinct byte content is one **literal block**: a pointer constant `LIT_<k>` at an unknown offset of
+   an unknown static block, long enough for its bytes and terminator (C23 6.4.5: two literals may share or overlap
+   storage, so nothing about their addresses is provable beyond what their contents force). `program_start` hands
+   the program the share `write / (L + 1)` of each of its cells and of its liveness, `L` the number of literal
+   blocks, and nothing ever hands out more: any overlap stays consistent, and a write through any pointer into a
+   literal is `permission` ("writes to a string literal"). The block's pure facts travel as 0041 item 4's global
+   facts do (hypotheses the caller discharges, never axioms).
+9. **Who holds it** (0041 item 12's implicit atom, as a read). A function whose body or annotations name a read-only
+   block holds an implicit read atom on it in its `requires` and `ensures`, and so does every function that reaches
+   one through the encoder's call edges; `main` holds them from `program_start`. The atom carries the block's
+   **bytes** (value rows, their form by S61 (b)), so every holder knows what the literal says. A missed edge is
+   `permission` at the call, never a proof. A `pure` function, a predicate or a lemma that names a read-only block is
+   refused (M8).
+10. **Where a literal may stand:** as an argument for a string parameter (item 6 (i)) or a read range (the literal's
+    extent); as the initializer or assigned value of a pointer local to a character type; subscripted, with the
+    bound row (the front end folds no subscript of a literal, `"abc"[1]` included: P93 (a)); compared with a null
+    constant. A value site is positively identified (P93 (a)): an `enk_constant` whose constant is a `ck_string` of
+    an ordinary literal, or a `ck_address` of kind `abk_constant` that points at one, in an expression tree the
+    encoder walks; the non-value sites never reach that walk (an `assert`'s expansion is matched whole by the
+    system-assert matcher, a `static_assert` message is a field of its entity, an attribute's argument is an
+    `aak_constant`). As any other pointer value it is a constant `Ref` whose holder knows
+    nothing more (a literal read back from memory or returned by a callee is not readable there: `permission`, fail
+    closed; M8).
+11. **`const` arrays** (question 580). An array whose elements are `const` integers or characters, with an
+    initializer: (a) **a local** is an ordinary local array, as a `const` scalar local is an ordinary cell today (a
+    write is the front end's error; a laundering conversion is refused by 0040 item 2); (b) **a global or a `static`
+    local** is a read-only block: a `GB_` block as 0063's (unique: a declared object is distinct from every other),
+    its cells held at `write / 2` from `program_start`, with item 9's implicit atom and value rows; its initializer
+    is a braced constant list or a string literal. It is subscripted, measured by `sizeof` and decays to a pointer to
+    `const` for a read range or a string parameter. Everything else `const`: S15.
+
+**The library (Part V)**
+
+12. **A byte-range routine** (amends 0047 item 2: shape (B) beside (A) and (D)). A routine trusted from vlibc whose
+    signature mentions `void *` and whose contract names every `void *` parameter in exactly one range atom is read
+    with each such parameter as a pointer to plain `char`, in its atoms, its quantifier and helper arguments and in
+    `__r == __p` for a `void *` result. At a call each such argument is an expression of type pointer to plain `char`
+    before its conversion to `void *`; any other pointee is refused at the call (tag `byte_range`), M8. The call is
+    then an ordinary call (no typed view); a `void *` result is discarded or converted back to a pointer to plain
+    `char`. In such a contract a helper's argument may also be the **explicit cast** of a `void *` parameter to a
+    pointer to plain `char` with the parameter's own qualifiers (`(const char *)__s1`): C++ needs it (EDG error
+    #167 on `const void *` to `const char *`; P93 (f), F3) and C accepts it; it reads as that parameter, and no other
+    cast is accepted there. Any other contract on such a routine stays the internal error.
+13. **`restrict` on a trusted library declaration** (settles question 332 for this case; amends 0064 item 19), in
+    C's spelling and in the C++ headers' `__restrict`. A `restrict`-qualified pointer parameter of a routine trusted
+    from vlibc is accepted when every such parameter is named by an atom of the contract. What `restrict` demands of
+    the caller then follows from the atoms: the routine modifies only memory an owning atom gives it, and no other
+    atom of the same call can cover memory that one atom owns. A user's declaration or definition with `restrict`
+    stays refused (M8).
+14. **vlibc's `<string.h>`** (the shim `include/vlibc/string.h`, built as `stdlib.h` is). Contracts, each with its
+    tag: `memcpy(dest, src, n)`: `owns_range(dest, n)` with `must_init`, `reads_range(src, n)`; the same back,
+    `cerastes_forall(__vlibc_byte_same, dest, src, n)` and `__r == dest`. `memset(s, c, n)`: `owns_range(s, n)` with
+    `must_init` and `c` in the range a character can take back (S61 (c)); it back, `cerastes_forall(__vlibc_byte_is,
+    s, c, n)` and `__r == s`. `memcmp(s1, s2, n)`: both read; both back and `(__r == 0) == __vlibc_bytes_equal(s1, s2,
+    0, n)`. `strlen(s)`: `cerastes_string(s)`; it back and `__r == cerastes_strlen(s)`. `strcmp(s1, s2)`: both
+    strings; both back and `(__r == 0) == (cerastes_strlen(s1) == cerastes_strlen(s2) && __vlibc_bytes_equal(s1, s2,
+    0, cerastes_strlen(s1)))`. `strcpy(dst, src)`: `cerastes_string(src)`, `owns_range(dst, cerastes_strlen(src) +
+    1)` with `must_init`; both back, `cerastes_forall(__vlibc_byte_same, dst, src, cerastes_strlen(src) + 1)` and
+    `__r == dst`. The helpers are `CERASTES_PURE` functions with bodies in the shim under reserved names
+    (`__vlibc_byte_same(k, a, b, n)`, `__vlibc_byte_is(k, s, c, n)`; `__vlibc_bytes_equal(a, b, i, n)`, recursive
+    from the front, measure `n - i`), verified like user code (0046 item 3; P93 (e): accepted and silent in both
+    modes; `inline`, which `CERASTES_PURE` gives an ordinary compiler, is enough for the header because no native
+    program calls a helper). The six `vlibc_<name>` repeat the contracts (0048 item 2). **Spelling and
+    fortification** (P93 (b)): glibc declares none of the six with an asm label or a redirect; the shim declares
+    `memcpy`, `memset` and `strcpy` with their names in parentheses (`void *(memcpy)(…)`), which macOS's
+    `<secure/_string.h>` needs when it makes them function-like macros, and `vlibc_contracts.py` admits exactly that
+    spelling for exactly those names. No driver change: the driver already refuses `-D_FORTIFY_SOURCE` and
+    `-D__OPTIMIZE__` (reserved identifiers), and a program that defines both itself gets glibc's fortified inline
+    bodies, whose calls are `call_without_contract` (fail closed; pinned). macOS is first seen in CI after Part V.
+    `vlibc_contracts.py`, `check_vlibc_headers.sh` and `tests/vlibc/trusted_contracts.txt` follow.
+    **The helper's own contract (question 597; S61 (c)).** The six bodies verify, and `strcmp`'s guarded clause is
+    well formed (the helper takes one length), but `memcmp`'s and `strcmp`'s bodies verify (13.5 s, 17.2 s) only when
+    `__vlibc_bytes_equal` carries two `ensures` of its own, proved by its own recursion: `!r ||
+    cerastes_forall(__vlibc_byte_same, a, b, i, n)` (the result implies every byte of `[i, n)` is the same; accepted
+    today and verified in 4.9 s, `build/m4.6/s1/edg-backend-report-5.md`) and its converse `r ||
+    !cerastes_forall(__vlibc_byte_same, a, b, i, n)` (`__vlibc_byte_same` takes the lower bound `i`). 0074 item 16's
+    lemma route did not finish in 590 s and the loop-invariant route in 110 s (the plan's 120 s rule); no lemma is
+    written. The owner's answer (597): **a `cerastes_forall` under `!`, as the right operand of `||`, is accepted in a
+    read `pure` function's `ensures` and nowhere else** (amends 0061 item 1's M4.8 row, question 249, for that one
+    position; every other position stays refused with its pin, `r == cerastes_forall(...)` included). Part V builds it
+    before the helper, with its own record text (the lowering of the negated quantifier, its well-formedness rows, its
+    class rows under 0061 item 6), a must-verify and a must-fail test per row, pins for the positions still refused,
+    and its own audit round. A recursive lemma over ranges lends half its amounts in its recursive call (S61: with
+    the full amounts the cell values are lost).
+15. **vlibc's own sources** (settles 0048 item 5). A file under `<vlibc>/src/` is a **vlibc source file**: it is
+    verified like user code (C23 only: libvlibc is compiled as C), and in it, and nowhere else, the definition of a
+    reserved `vlibc_<name>` is accepted and verified against the contract of its declaration in vlibc's header. The
+    definition of a byte-range routine reads its `void *` parameters as item 12 does, and there a `void *` parameter
+    converts once to a pointer to plain `char` and to nothing else. `src/string.c` defines the six functions in index
+    form over plain `char`; `memcmp` and `strcmp` order by the unsigned value, written arithmetically (record 0022
+    item 7). They are verified by cerastes's own check (tests under `tests/vlibc/` that include the source), at the
+    pinned commit (question 590). **Must-fail twins** (invariant 2): a copy of each body with one seeded fault under
+    `tests/vlibc/negative/`, run through a self-test option of the driver that reads the test's own directory as a
+    vlibc source directory (as `silicon_timeout` is one); the option cannot weaken a proof (a definition is still
+    checked against the header's contract, and every other unit trusts only that contract).
+
+**The heap (Part H), the entry (Part M)**
+
+16. **A counted block of characters** (lifts 0065's `char` row; amends its items 16 to 19 as narrowed). `malloc(n)`,
+    `malloc(n * sizeof(T))`, `calloc(n, 1)` and `calloc(n, sizeof(T))`, `T` a character type, whose result
+    initializes or is assigned to a pointer to `T`: the n-slot block of 0065 with a character element; `calloc` adds
+    the zero line (every element initialized to 0, one quantified row). `free`, loops and borrows as for an `int`
+    block; the block is a range for calls (item 6 (iii)). `malloc(n)` for any other target: M8.
+17. **`main(int argc, char **argv)`** (and `char *argv[]`; amends 0041 item 4 and 0028 item 5). It is the entry.
+    `program_start` takes both and ensures, after the globals' rows: `0 <= argc`; a read share of `argv[0 .. argc]`
+    with its flags and liveness (C does not say the array may be written); `argv[argc] == NULL`; each `argv[i]` below
+    `argc` is a well-formed non-null pointer. Nothing is said or held about what `argv[i]` points to: `argv[i][j]` is
+    `permission` ("the argument strings are not modelled"). A `main` with any other parameter list is refused
+    (`unsupported_declaration`). A `requires` on `main` and a call of it stay refused.
+    **The load of `argv[i]` (question 596; S61 (e)).** Without more, a load of `argv[i]` into a pointer fails the
+    load row of a loaded pointer, `(t != null) ==> perm(lvloc(block_of(t)).lv) > none` (`permission`): nothing holds
+    the liveness of the block `argv[i]` points to, against question 581's answer. The owner's answer (596): an
+    uninterpreted **`function ARGV_LIVE(b: Block): Bool`** in `domain Block` (no axiom; printed only in a program with
+    this entry); one more `ensures` row of `program_start`, `forall k :: offset_of(argv) <= k < offset_of(argv) + argc
+    ==> ARGV_LIVE(block_of(argv[k]))`, a value row of the array carried like its others; and the disjunct `||
+    ARGV_LIVE(block_of(t))` in the load row of a loaded pointer, in a program with this entry only (every other
+    program's Viper stays byte-identical). It grants no permission: `argv[i][j]` stays `permission` (S61
+    `s61_e_main_argvlive`, 2.9 s, and its twins). Not usable: a quantified liveness share per `argv[i]` (Silicon:
+    "might not be injective"). **Soundness argument.** The load row exists so that a program never holds a pointer
+    into storage whose lifetime has ended (C23 6.2.4 (2): such a pointer's value is indeterminate). The disjunct
+    weakens it only for blocks of which `ARGV_LIVE` holds. `ARGV_LIVE` has no axiom and no body, so the only source of
+    the fact is `program_start`'s `ensures`, which the lint pins row by row and no other method may state; it holds
+    exactly of the blocks of the strings `argv[0 .. argc)` point to at startup. Those strings "retain their
+    last-stored values between program startup and program termination" (C23 5.1.2.3.2 (2); C17 5.1.2.2.1 (2)), so
+    their storage lives
+    in every state of the program; no program can end it, because a `free` needs the whole block's permission and
+    nothing grants any. The fact is stateless and therefore true in every later state, which a liveness fact about
+    any other block would not be. Because `ARGV_LIVE` is uninterpreted, the disjunct is proved only when it holds in
+    every reading of it, the one where it is true of the argument blocks alone among them, which is the reading every
+    real execution gives; so it is never proved of a heap, local or freed block a real execution could load. A
+    pointer equal to `argv[i]` plus an offset stays inside that block (the place rows
+    are unchanged). The argument is read by the auditor before Part M's code (session 6), with the lint rows that pin
+    `ARGV_LIVE` to `program_start` and the load row.
+
+**The lint, categories, tags**
+
+18. **The lint** (record 0067). The `str_fz` blocks (item 7: one per cell field) are fixed prelude blocks and the
+    only place an `exists` is admitted (item 6 (iii)'s row is their precondition);
+    `LIT_<k>` constants, the read-only facts and `program_start`'s new rows (literal blocks, read-only `GB_` rows at
+    their share, the entry's argument rows) are pinned row by row as its global rows are; a string parameter's ghost
+    formal and rows, a shape (B) method and a vlibc helper are an ordinary formal's, method's and function's. Every
+    new rule is positive identification with its mutation battery.
+19. **Categories:** none new (`out-of-bounds` and `permission` gain texts). **Tags:** `string`, `byte_range` (each
+    with its `diagnostics.def` line and a rejected test). **Facts:** P93, S61.
+
+**Not built** (each refused at its C line and pinned; the plan's §1):
+- **M8 (with the string in a structure):** a string behind a pointer in memory (a member, `CERASTES_OWNING char
+  *name`; an element of an array of pointers; `argv[i]`'s characters); a string atom on anything but a parameter (a
+  local, a global, a result: `strdup`); an atom in an `ensures` that the `requires` does not hold; a string whose
+  length changes; an atom in a `pure` function, a predicate or a lemma; a string argument whose buffer the encoder
+  cannot name (item 6).
+- **M8:** every `<string.h>` function but the six; a byte-range argument that does not point to plain `char`; access
+  to another object through a character type (0028 item 1: M7); `restrict` anywhere else; wide and UTF literals and
+  their element types; the sign of `memcmp`'s and `strcmp`'s non-zero result; `malloc(n)` for a non-character
+  target; `envp`. Found in session 1, not in the plan's §1 (listed deviations, refused and pinned): an array
+  compound literal initialized from a string literal (Commit R); `__func__` and `__PRETTY_FUNCTION__` read as a
+  value by the program's own code (P93 (a), F6: an implicit `static const char[]` local with no written initializer,
+  not item 11's `const` array). `assert`'s expansion, which names one of them, stays the non-value site P93 (a)
+  tells apart, accepted as today.
+- **S15:** `const` structure objects and members, `const` array members and compound literals, a `const` array of
+  structures, pointers or rows (ruling 352), `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a
+  `const` place, `free` of or an allocation cast to a pointer to `const`, pointer conversions that change
+  qualifiers and a result that points into an argument (`strchr`, `memchr`, `strstr`), `sizeof("abc")`.
+
+## Facts and the branches taken
+
+**P93** (edg-backend, 2026-12-15, `build/m4.6/s1/edg-backend-report-3.md`; `--il_display` and today's `cerastes
+verify` at `b646f329`, C23 and C++20, Linux; the drafts were the vlibc side session's header and `src/string.c` at
+`m4.6-string` `c0b172f`, read only).
+
+| Probe | Found | Branch taken |
+|---|---|---|
+| (a) literals | every value site identifiable (`ck_string`: `length` with the terminator and any embedded zero, unsigned `value` bytes, `literal_kind`, `character_kind`; an argument or a pointer initializer is a `ck_address` `abk_constant` to it); each non-value site told apart by IL position; `"abc"[1]` not folded; C cuts a too-long initializer with warning #1828 | items 2, 8, 10 as written, with item 2's byte mapping and too-long refusal and item 10's identification text |
+| (b) `<string.h>`, `<cstring>` | the six plain, no asm label or redirect; fortified bodies only when a program defines `_FORTIFY_SOURCE` and `__OPTIMIZE__` itself (the driver refuses both as `-D`), then `call_without_contract`; macOS needs `(memcpy)`, `(memset)`, `(strcpy)` (the side session's finding) | item 14 as written, no driver change, the parenthesized spelling admitted |
+| (c) conversions | each of `char *`↔`void *` (C implicit and cast, C++ implicit, cast and `static_cast`) is an `eok_cast` naming both types | items 12 and 15 as written |
+| (d) `main` | `(int, char **)`, `(int, char *[])`, a third parameter and `(int)` are ordinary methods today, none the entry | item 17 as written |
+| (e) helpers in the shim | accepted, encoded (`pf___vlibc_bytes_equal__0` and its `__wf`; `byte_same`, `byte_is` inlined by `cerastes_forall`) and verified silently, C23 and C++20; native: `inline` enough unless a native program calls a helper | item 14's helpers as written |
+| (f) the draft through today's driver | refusals: `recognize_heap_shape`'s internal error for `void *` routines, `void *` types, `restrict`, the reserved-name definitions (items 12, 13, 15) and `vlibc_contracts.py` (item 14); plus F1 (a two-class character `forall` in a loop invariant: item 1's exception) and F3 (C++ needs a cast in the helper argument: item 12's cast); `size_t` counts, the measure `n - i`, the unsigned comparison and plain `char` arithmetic all accepted | items 12 to 15 as written, with items 1 and 12 amended |
+
+**S61** (the second il-analyst, 2026-12-15, `internal/pending/m4.6/s1/il-analyst-s61-report-1.md`; Silicon at the
+pins, one run at a time; 72 fixtures in `internal/pending/m4.6/s1/s61/fixtures/`, each with its `// expect:` line).
+The fixtures are **hand-emitted** in the style of today's output (the encoder cannot print the atoms yet), without
+0061 item 6's class rows, with no position map and not linted: the times are measurements, not guarantees.
+
+| Spike | Found | Branch taken |
+|---|---|---|
+| (a) atoms | `strlen` 2.9 s (spike 3.0), five callers 5.5 s (3.9 to 4.4), `upcase` under the owned atom 3.0 s (2.7), the `unsigned char` variants verify; every twin fails at its row (a stored zero, a moved terminator, no terminator, a wrong length or ghost, an offset past the length, vacuity); the case (iii) row needs a ground term of the zero cell; `str_fz`'s text depends on the cell field | items 3 to 7 as written, the owned atom built (583's first option); item 6 (iii)'s ground-term note; item 7 one block per field |
+| (b) read-only storage | `main` → `f` → `g` over a 13-byte literal 4.1 s; 16, 64, 256 bytes 4.1, 5.2, 16.6 s with one value row per byte; `"abc"` beside `"bc"`: `p + 1 == q` and `!=` both fail; a write fails `permission`; a `const` table read at a variable index 2.5 s; `"Hello, world!"[i]` verifies; a byte `b >= 128` of plain `char` is the cell value `b - 256` | items 8 to 11 as written; no quantified fallback, no per-block method, no listed limit; `LIT_<k>` a `function LIT_k(): Ref` in `domain Block` with no axiom, its facts the first `ensures` of `program_start` and the first `requires` of each holder, its read atom at `write / (L + 1)` |
+| (c) the library | `memcpy` 4.5 s (its invariant needs 0042's flag row), `memset` 3.6 s for every `c` in -128 .. 255, `strcpy` 5.9 s, `memcmp` 13.5 s, `strcmp` 17.2 s, `ports.md`'s `test()` 7.0 s, `strlen` after `strcpy` 16.8 s with the user's `check` (46 s and a failure without it); `strcmp`'s guarded clause well formed; `memcmp` and `strcmp` only with the helper's two-way `ensures` (lemmas > 590 s, invariant > 110 s) | item 14 with question 597's form (Part V); no lemma in `src/string.c` |
+| (d) the heap | a `calloc(n, 1)` block with the zero row, `strlen` of it (0), `free`: 3.7 s; without the zero line it fails | item 16 as written (582's first option) |
+| (e) the entry | item 17's rows verify but for the load of `argv[i]` (the load row); with `ARGV_LIVE` the loop verifies (2.9 s) and `argv[0][0]` fails `permission`; a quantified liveness share is not injective | item 17 with question 596's `ARGV_LIVE` |
+
+Two failing twins are slow (`s61_c_strcmp_vacuity_fail` 97 s, `s61_c_strcpy_strlen_nohint_fail` 46 s): the
+test-mutator gives them a timeout line or leaves them out when the fixtures enter the tests.
+
+## Consequences
+
+(Written at the row's close.)

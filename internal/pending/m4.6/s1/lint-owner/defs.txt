@@ -1,0 +1,534 @@
+444:def instance_measure_rows_problem(rows: list["MapEntry"]) -> str | None: 
+483:class Source: 
+488:def split_source(text: str) -> Source: 
+523:class Decl: 
+532:def declarations(src: Source) -> list[Decl]: 
+586:class MapEntry: 
+601:def parse_map(text: str, name: str) -> tuple[list[MapEntry], list[str]]: 
+657:class CallStatement: 
+677:def decreases_measures(src: Source) -> dict[int, str]: 
+706:def xor_mask_function_ok(name: str) -> bool: 
+711:def bit_range_ensures_lines(src: Source, decls: list[Decl]) -> set[int]: 
+737:def xor_mask_range_ensures_line(src: Source, d: Decl) -> set[int]: 
+767:def lint_remainders(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+800:def tag_above(src: Source, line: int, tag_re: re.Pattern): 
+811:def record_exists(record: str | None) -> bool: 
+818:def block_close_line(src: Source, d: Decl) -> int: 
+847:def lint_domain(src: Source, d: Decl, add: Callable[[int, str], None]) -> bool: 
+863:def axiom_text(src: Source, lineno: int) -> str: 
+875:def tagged_axiom_lines(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> set[int]: 
+922:def alloc_contract(suffix: str) -> list[str]: 
+939:def parse_struct_chain(text: str, root: str = "r") -> tuple[int, ...] | None: 
+952:def parse_struct_member(text: str, root: str = "r") -> tuple[int, ...] | None: 
+961:def struct_wf_lens_problem(parts: list[str], root: str, counts: dict[tuple[int, ...], int] | None = None, 
+1007:def aggregate_member_rows(middle: list[str], at: int, q1: dict[str, str], key: tuple[int, ...], n: int, d
+1073:def matrix_member_rows(middle: list[str], at: int, q1: dict[str, str], key: tuple[int, ...], n: int, decl
+1110:def struct_allocation_problem(src: Source, d: Decl, suffix: str, shape_out: dict | None = None) -> str | 
+1290:def lint_allocations(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+1325:def norm_viper(text: str) -> str: 
+1357:def parse_block_row(text: str) -> dict[str, str] | None: 
+1375:def load_root(b: str, roots: set[str]) -> tuple[str, str] | None: 
+1402:def block_term(b: str, gbs: set[str], roots: set[str], loads: bool = False) -> tuple[str, str, tuple[int,
+1426:def zero_literal(fields: dict[str, str], suffix: str) -> str | None: 
+1433:def global_facts_atoms(names: list[str], lens: dict[str, int] | None = None) -> list[str]: 
+1440:def clause_texts(src: Source, d: Decl) -> list[tuple[str, int, str]]: 
+1456:def first_statement(src: Source, d: Decl) -> tuple[str, int]: 
+1465:def _own_int_range(suffix: str, lo: int, hi: int) -> bool: 
+1475:def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str, 
+1511:def struct_row(row: str, fields: dict[str, str], 
+1555:def slot_text(g: str, chain: tuple[int, ...]) -> str: 
+1562:def struct_facts_atoms(g: str, leaves: list[tuple[tuple[int, ...], str, str | None]], arrays: dict[tuple[
+1573:def global_facts_atoms_of(names: list[str], structs: dict[str, list[tuple[tuple[int, ...], str, str | Non
+1583:def struct_array_counts(src: Source, decls: list[Decl]) -> dict[str, dict[tuple[int, ...], int]]: 
+1606:def _alloc_selected(d: Decl) -> bool: 
+1611:def scalar_array_members(src: Source, decls: list[Decl]) -> dict[tuple[int, ...], tuple[int, str]]: 
+1646:def array_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, str], gbs
+1775:def one_top_implication(text: str) -> bool: 
+1789:def parse_slot_row(text: str) -> dict[str, str] | None: 
+1805:def parse_block_leaf_row(text: str) -> dict[str, str] | None: 
+1828:def leaf_receiver(slot: str, leaf: tuple[int, ...], index: str = "0") -> str: 
+1837:def element_leaves(keys: list[tuple[int, ...]]) -> list[tuple[int, ...]]: 
+1843:def aggregate_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, str],
+1961:def _is_sarr_lens(pq: dict) -> bool: 
+1970:def parse_sarr_row(text: str, g: str, block: str | None = None) -> dict | None: 
+2009:def sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, str], coun
+2182:def _member_sarr_lens(key: tuple[int, ...], q0: dict[str, str]) -> bool: 
+2191:def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, str
+2355:def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, list[str
+2364:def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, li
+2652:def method_header_text(src: Source, d: Decl) -> str: 
+2663:def parenthesized_list(text: str, start: int) -> list[str]: 
+2684:def method_formals(src: Source, d: Decl) -> list[str]: 
+2696:def method_results(src: Source, d: Decl) -> list[tuple[str, str]]: 
+2707:def perm_result_rows(src: Source, d: Decl, o: str) -> tuple[list[int], int]: 
+2723:def perm_result_has_row(src: Source, d: Decl, o: str) -> bool: 
+2729:def lint_ghost_amounts(src: Source, decls: list[Decl], add: Callable[[int, str], None], 
+2788:def perm_local_names(src: Source, d: Decl) -> set[str]: 
+2800:def _statement_rhs(code: str, start: int) -> str: 
+2814:def _strip_outer_parens(text: str) -> str: 
+2827:def _perm_divisor(text: str) -> tuple[str, int] | None: 
+2843:def _split_conditional(text: str) -> tuple[str, str, str] | None: 
+2873:def _sq(text: str) -> str: 
+2880:def _min_leaves(e: str, formals: frozenset[str]) -> list[str] | None: 
+2903:def _site_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None
+2952:def _agg_slot_base(cell: str) -> str | None: 
+2962:def _first_slot_leaf(cell: str, slot: str) -> bool: 
+2976:def _struct_range_minimum_ok(leaves: list[str], slot: str, big: str, formals: frozenset[str]) -> bool: 
+2994:def _range_amount_inner(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = Non
+3038:def _range_amount_slot_ok(leaves: list[str], slot: str, big: str, formals: frozenset[str]) -> bool: 
+3049:def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None 
+3061:def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None, 
+3112:def while_loops(src: Source, d: Decl): 
+3182:def ref_read_ok(text: str, conditional: bool) -> bool: 
+3221:def lint_ghost_refs(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3311:def perm_call_target_ok(src: Source, by_name: dict[str, Decl], code: str, start: int, end: int, rhs: str)
+3334:def member_bound_slots(src: Source, d: Decl) -> dict[str, str]: 
+3354:def _offset_amount_windows(src: Source, d: Decl, by_name: dict[str, Decl]) -> list[tuple[int, int, str, s
+3384:def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3447:def lint_owner_loop_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3483:def _nospace(text: str) -> str: 
+3487:def lint_loop_entry_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3597:def _plain_assignments_at(src: Source, d: Decl, name: str) -> list[tuple[int, str]]: 
+3607:def _plain_assignments(src: Source, d: Decl, name: str) -> list[str]: 
+3612:def _enclosing_loop_start(src: Source, d: Decl, lineno: int) -> int | None: 
+3633:def _abp_tie_invariants(src: Source, d: Decl, name: str) -> set[str]: 
+3646:def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3702:def lint_carrier_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+3770:def leaf_cell_owner(c: str) -> tuple[str, str, tuple[int, ...]] | None: 
+3786:def leaf_ghost_name(root: str, path: tuple[int, ...]) -> str: 
+3790:def owner_assignment_ok(g: str, rhs: str) -> bool: 
+3817:def guarded_update_form(g: str, rhs: str) -> tuple[str, str, str] | None: 
+3826:def leaf_root_address(lo: tuple[str, str, tuple[int, ...]]) -> str: 
+3833:def guarded_update_problem(src: Source, lineno: int, g: str, form: tuple[str, str, str]) -> str | None: 
+3862:def program_start_shapes(src: Source, start: Decl | None) -> dict[str, set[tuple[tuple[int, ...], str]]]:
+3878:def exemption_term_problem(ghost: tuple[str, tuple[int, ...] | None], loc_text: str) -> bool: 
+3887:def ghost_cell_text(ghost: tuple[str, tuple[int, ...] | None]) -> str: 
+3893:def temp_entry_problem(src: Source, lineno: int, t: str, g: str) -> str | None: 
+3936:def operands_of_nonnull(n: str) -> list[str]: 
+3956:def lint_leaf_carry(src: Source, decls: list[Decl], ghosts: dict[str, tuple[str, tuple[int, ...] | None]]
+4011:def lint_leaf_entry_snapshot(src: Source, decls: list[Decl], ghosts: dict[str, tuple[str, tuple[int, ...]
+4106:def lint_exemption_ghosts(src: Source, decls: list[Decl], ghosts: dict[str, tuple[str, tuple[int, ...] | 
+4169:def lint_owning_global_tags(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+4352:def is_ending_row(src: Source, lineno: int) -> bool: 
+4361:def strip_perm_calls(text: str) -> str: 
+4397:def _group_end(text: str, start: int) -> int: 
+4410:def _strip_wrap(text: str) -> str: 
+4417:def _split_top(text: str, op: str) -> list[str]: 
+4435:def _flatten_and(text: str) -> list[str]: 
+4449:def _view_wf(x: str) -> str: 
+4453:def _chain_cell(chain: tuple[int, ...], root: str) -> str: 
+4460:def _lens_members(parts: list[str], root: str, counts: dict[tuple[int, ...], int] | None = None) -> tuple
+4472:def _leaf_kind(t: str) -> str: 
+4482:def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str]], has_globals: bool = F
+4785:def _array_view_rows(root: str, hi: str, suffix: str) -> list[str]: 
+4794:def array_view_candidate(src: Source, d: Decl, routine: str) -> bool: 
+4803:def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str]], has_globals: bo
+4886:def lint_views(src: Source, decls: list[Decl], add: Callable[[int, str], None], has_globals: bool = False
+4930:def _flatten_or(text: str) -> list[str]: 
+4942:def _and_leaves(text: str) -> list[str]: 
+4954:def token_term_pointer(loc_text: str) -> str | None: 
+4963:def has_offset_zero(conjuncts: list[str], pointer: str) -> bool: 
+4981:def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | None: 
+5009:def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None: 
+5056:def _left_nested_terms() -> str: 
+5118:def is_list_pred(name: str) -> bool: 
+5123:def pred_arg_root(pred: str, arg: str) -> str | None: 
+5139:def list_exemption_terms(ex: str) -> list[str] | None: 
+5152:def exemption_tail(pred: str, ex: str) -> tuple[str | None, str | None]: 
+5167:def snapshot_tail_end(src: Source, d: Decl, ln: int) -> int | None: 
+5181:def snapshot_assignments(src: Source, d: Decl) -> list[tuple[int, str, str, int | None]]: 
+5193:def list_snapshots(src: Source, d: Decl) -> dict[str, tuple[int, str]]: 
+5215:def _weak_at_top(text: str) -> bool: 
+5228:def and_chain(text: str) -> list[str] | None: 
+5250:def _pred_leaf_range_ok(t: str, lo: int, hi: int) -> bool: 
+5267:class Nested(NamedTuple): 
+5276:class PredShape: 
+5290:def own_link_types(sh: PredShape) -> frozenset[str]: 
+5296:def own_link_field(sh: PredShape, field: str) -> bool: 
+5301:def pointee_link_field(shapes: dict[str, PredShape], pred: str, field: str) -> bool: 
+5311:def sole_nested(sh: PredShape) -> Nested | None: 
+5317:def _pred_guard(body: str) -> tuple[bool, str] | str: 
+5337:def _split_cmp(norm: str) -> tuple[str, str, str] | None: 
+5364:def _clause_operand(text: str, name: str = PG_NAME) -> tuple[str, ...] | None: 
+5381:def parse_value_clause(c: str, name: str = PG_NAME) -> tuple[tuple[str, ...], str, tuple[str, ...]] | Non
+5390:def _pred_value_clause_problem(c: str, q: str, arg: str, getters: dict[str, tuple[tuple[str, ...], str]] 
+5426:def pred_shape_of(body: str) -> PredShape | None: 
+5450:def _ptr_wf_text(v: str) -> str: 
+5454:def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]: 
+5472:def node_predicate_problem(shapes: dict[str, PredShape], name: str) -> str | None: 
+5496:def cycle_problem(shapes: dict[str, PredShape], name: str) -> str | None: 
+5514:def link_table_problem(shapes: dict[str, PredShape], name: str) -> str | None: 
+5554:def _payload_entries(leaves: list[str]) -> dict[int, re.Match]: 
+5560:def _payload_clause_problem(root: str, t: str, clause: str) -> tuple[str | None, int]: 
+5599:def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None, 
+5803:def _clip_text(s: str, n: int = 90) -> str: 
+5811:def fold_value_row(code: str) -> tuple[str | None, str, str, str, tuple[tuple[str, ...], str, tuple[str, 
+5837:def getter_table(src: Source, decls: list[Decl]) -> dict[str, tuple[tuple[str, ...], str]]: 
+5842:def acc_duplicate(chains: list[list[str] | None]) -> str | None: 
+5862:def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool: 
+5897:def guarded_null_fold(src: Source, n: int) -> tuple[str, str] | None: 
+5911:def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape], names: Callable[[Decl]
+6097:def lint_list_separation(src: Source, decls: list[Decl], names: Callable[[Decl], tuple[set[str], set[str]
+6136:def lint_null_fold_runs(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+6175:def lint_list_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+6207:def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, s
+6747:def lint_leak_row_placement(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: f
+6809:def lint_leak_row_presence(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[
+6895:def granting_methods(src: Source, decls: list[Decl]) -> set[str]: 
+6906:def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[
+7007:def method_blocks(src: Source, d: Decl) -> dict[int, int]: 
+7022:def unit_instances(rest: str, shapes: dict[str, PredShape]) -> list[tuple[str, str]] | None: 
+7049:def loop_units(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> list[tuple[str, st
+7060:def loop_decreases_lines(src: Source, d: Decl, loop: ViperLoop) -> list[int]: 
+7064:def skip_block(src: Source, n: int) -> int: 
+7076:def loop_has_fold(src: Source, d: Decl, loop: ViperLoop) -> bool: 
+7098:def predicate_unit_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]: 
+7113:def holder_methods(src: Source) -> frozenset[str]: 
+7132:def loop_calls_holder(src: Source, loop: ViperLoop) -> bool: 
+7143:def is_predicate_loop(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> bool: 
+7152:def loop_row_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]: 
+7167:def _run_back(src: Source, end: int, floor: int) -> list[int]: 
+7183:def _app_args(src: Source, funcs: dict[str, Decl], code: str) -> list[tuple[int, str, list[tuple[str, str
+7213:def measure_application_problem(src: Source, decls: list[Decl], funcs: dict[str, Decl], owner: Decl, line
+7276:def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[i
+7528:def return_tail_reaches_end(src: Source, d: Decl, start: int) -> bool: 
+7546:def body_local_of(src: Source, d: Decl, lp: ViperLoop, v: str) -> bool: 
+7561:def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape], by_line: dict[int, list
+7656:def _enclosing_heads(loops: list[ViperLoop], n: int) -> tuple[int, ...]: 
+7661:def leaf_place_snapshots(src: Source, d: Decl, shapes: dict[str, PredShape]) -> tuple[dict[str, str], lis
+7734:def lint_leaf_places(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+7820:def predicate_shapes(src: Source, decls: list[Decl]) -> dict[str, PredShape]: 
+7831:def pred_leaf_table(src: Source, d: Decl, shapes: dict[str, PredShape] | None = None, getters: dict[str, 
+7852:def _leaf_over(root: str, leaf: str) -> str: 
+7860:def _getter_ensures_problem(text: str, ret: str) -> str | None: 
+7888:def _enclosing_call(head: str) -> tuple[str, int]: 
+7905:def _guarded_unit_problem(e: str, start: int, end: int, x: str, default: str) -> str | None: 
+7932:def _wf_exact(text: str, x: str) -> bool: 
+7943:def _range_of(text: str, v: str) -> tuple[int, int] | None: 
+7956:def pred_leaf_ranges(src: Source, d: Decl) -> dict[str, tuple[str, tuple[int, int] | None]]: 
+7978:def _seq_value_ok(e: str, x: str, nullable: bool) -> bool: 
+8079:def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+8395:def lint_keyword_spacing(src: Source, add: Callable[[int, str], None]) -> None: 
+8405:def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+8463:def pg_wildcard_rows(src: Source, decls: list[Decl]) -> frozenset[int]: 
+8477:def getter_instances(src: Source, d: Decl) -> list[tuple[str, str]]: 
+8486:def contract_instance_pointers(src: Source, d: Decl, lists: tuple[str, ...] = ("requires", "ensures")) ->
+8497:def getter_guard_problem(guard: str, instances: list[tuple[str, str]], args: list[str], pointer_ok: Calla
+8517:def pure_guard_copy(code: str, enclosing: list[int]) -> bool: 
+8543:def lint_pg_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None], owned: frozense
+8738:def lint_heap_token(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset
+8832:def _double_negation(body: str) -> bool: 
+8842:def lint_marked_kept_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+8875:def _guard_parts(consequent: str) -> list[str]: 
+8882:def _assert_row(code: str) -> tuple[str, list[str]] | None: 
+8893:def lint_not_invalidating_rows(src: Source, decls: list[Decl], entries: list["MapEntry"], 
+8961:def _arr_quantified(body: str, r: str = "r") -> str: 
+8965:def array_alloc_clauses(t: str) -> list[tuple[str, str]]: 
+8978:def array_zero_clauses(t: str, zero: str) -> list[tuple[str, str]]: 
+8994:def array_copy_clauses(t: str) -> list[tuple[str, str]]: 
+9017:def _exact(text: str) -> str: 
+9023:def _clause_split_exact(code: str) -> tuple[str, str] | None: 
+9028:def _clause_split(code: str) -> tuple[str, str] | None: 
+9033:def array_allocation_problem(src: Source, d: Decl, field_types: dict[str, str]) -> str | None: 
+9114:def agg_row_exact(chain: tuple[int, ...], role: tuple[str, str], arr_m: int | None, mat_c: int | None, ze
+9135:def agg_lens_nested_parts(raw: str) -> tuple[list[str], dict[int, tuple[int, int]], str | None]: 
+9169:def aggregate_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, str]) -> tuple[str 
+9337:def array_field_types(src: Source) -> dict[str, str]: 
+9346:def is_pinned_array_copy(src: Source, d: Decl) -> bool: 
+9353:def lint_array_allocations(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+9387:def _aggregate_leaf_rows(src: Source, d: Decl) -> list[tuple[int, str, str, tuple[int, ...], str, str, st
+9414:def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+9556:def lint_range_length_facts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+9602:def array_copy_call_problem(src: Source, d: Decl, n: int, t: str, args: list[str]) -> str | None: 
+9643:def lint_array_copy_calls(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+9686:def row_array_spelling(name: str, field_types: dict[str, str]) -> tuple[str, list[int]] | str: 
+9714:def _row_places(bounds: list[int], b: list[str]) -> list[str]: 
+9721:def _row_quantifier(b: list[str], bounds: list[int], level: int, trigger: str, body: str) -> str: 
+9729:def row_array_clauses(alloc: bool, t: str, bounds: list[int], zero: str, nested: bool = False) -> list[tu
+9760:def canonical_binders(text: str) -> tuple[str | None, str]: 
+9779:def canonical_inner_binder(text: str) -> tuple[str | None, str]: 
+9798:def row_array_problem(src: Source, d: Decl, alloc: bool, field_types: dict[str, str]) -> tuple[str | None
+9849:class IndexRow: 
+9862:def parse_index_receiver(text: str) -> tuple[str, str, list[tuple[int, str]]] | None: 
+9876:def parse_index_row(text: str) -> IndexRow | None: 
+9924:def index_leaf_key(ir: IndexRow) -> tuple[tuple[int, int], ...]: 
+9937:def index_acc(ir: IndexRow) -> tuple[str, str | None] | None: 
+9943:def index_row_shape(ir: IndexRow) -> tuple[str, str, str] | None: 
+9977:def row_allocs(src: Source, d: Decl, decls: list[Decl]) -> dict[str, tuple[int, str, list[int], str]]: 
+9998:def agg_row_allocs(src: Source, d: Decl, decls: list[Decl]) -> dict[str, tuple[int, str, dict[tuple[tuple
+10025:def agg_place_problem(ir: IndexRow, agg: tuple[int, str, dict[tuple[tuple[int, int], ...], str]]) -> tup
+10039:def global_matrix_places(src: Source, d: Decl, shapes: dict[str, tuple[int, int, str]], 
+10069:def matrix_member_shapes(src: Source, decls: list[Decl]) -> dict[str, dict[tuple[int, ...], tuple[int, i
+10097:def member_matrix_places(src: Source, d: Decl, shapes: dict[str, dict[tuple[int, ...], tuple[int, int, s
+10129:def member_sarr_places(src: Source, d: Decl, decls: list[Decl]) -> dict[str, tuple[int, str, dict[tuple[
+10166:def member_sarr_global_leaves(src: Source, decls: list[Decl]) -> dict[tuple[str, tuple[int, ...]], tuple
+10211:def member_sarr_global_places(src: Source, d: Decl, leaves: dict[tuple[str, tuple[int, ...]], tuple[int,
+10237:def index_row_problem(kind: str, guard: str | None, plain: bool, ir: IndexRow, perm_formals: frozenset[s
+10329:def index_groups(src: Source, d: Decl) -> set[tuple[str, str, str, str]]: 
+10344:def _block_key(ir: IndexRow, upto: int, lit: int) -> tuple: 
+10350:def lint_index_length_facts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+10424:def parse_gb_index_row(text: str) -> dict | None: 
+10467:def matrix_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, str], g
+10581:def _pseudo_name(g: str, key: int | tuple[int, ...]) -> str: 
+10586:def _pseudo_member_text(text: str, g: str, key: int | tuple[int, ...]) -> str: 
+10598:def matrix_member_global_group(clauses: list[tuple[str, int, str]], i: int, end: int, fields: dict[str, 
+10640:def matrix_global_shapes(src: Source, decls: list[Decl]) -> dict[str, tuple[int, int, str]]: 
+10667:def matrix_block_named(text: str, shapes: dict[str, tuple[int, int, str]]) -> str | None: 
+10675:def matrix_place_names(src: Source, d: Decl, decls: list[Decl], shapes: dict[str, tuple[int, int, str]],
+10714:def matrix_member_global_shapes(src: Source, decls: list[Decl]) -> dict[tuple[str, int], tuple[int, int,
+10739:def gb_matrix_row_problem(kind: str, guard: str | None, body: str, shapes: dict[str, tuple[int, int, str
+10777:def sarr_global_shapes(src: Source, decls: list[Decl]) -> dict[str, tuple[int, dict[int, tuple[int, str]
+10797:def sarr_global_leaves(src: Source, decls: list[Decl]) -> dict[str, tuple[int, dict[tuple[tuple[int, int
+10831:def sarr_global_places(src: Source, d: Decl, leaves: dict[str, tuple[int, dict[tuple[tuple[int, int], ..
+10855:def _sarr_lens_matches(bq: dict, shape: tuple[int, dict[int, tuple[int, str]]]) -> bool: 
+10865:def gb_sarr_row_problem(kind: str, guard: str | None, body: str, shapes: dict[str, tuple[int, dict[int, 
+10894:def _matrix_cons_problem(kind: str, cell: str, cons: str, t: str, what: str, perm_formals: frozenset[str
+10920:def matrix_member_block_flat_problem(body: str, clause_texts_norm: list[str], pairs_ok: Callable[[int, i
+10938:def member_matrix_row_problem(kind: str, guard: str | None, body: str, roots: set[str], gbs: set[str], c
+11002:def member_sarr_row_problem(kind: str, guard: str | None, body: str, roots: set[str], gbs: set[str], cla
+11081:def _squash(text: str) -> str: 
+11085:def _without_getter_applications(text: str) -> str: 
+11111:def _heap_free(text: str) -> bool: 
+11115:def parse_range_quantifier_full(text: str): 
+11147:def parse_range_quantifier(text: str): 
+11153:def parse_leaf_row(text: str): 
+11186:def _row_acc(q) -> tuple[str, str | None] | None: 
+11191:def split_guard(rest: str) -> tuple[str | None, str | None]: 
+11208:def _std_type_range(cons: str, cell: str, t: str) -> bool: 
+11256:def lint_block_length_facts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+11320:def element_array_members(src: Source, decls: list[Decl]) -> tuple[dict[tuple[tuple[int, ...], tuple[int
+11343:def _slot_member_key(slot: str) -> tuple[int, ...] | None: 
+11350:def _elem_array_count_ok(slot: str, leaf: tuple[int, ...], count: int) -> bool: 
+11356:def _matrix_pair_ok(k: int, n: int, m: int, suffix: str | None = None) -> bool: 
+11360:def nested_row_length_fact(part: str, slot: str) -> tuple[int, int, int] | str: 
+11378:def range_lens_members(cons: str, slot: str, matrix: tuple[int, int] | None = None, scalar_arrays: bool 
+11445:def range_lens_counts(cons: str, slot: str, nested: bool = False) -> dict[tuple[int, ...], int]: 
+11460:def range_lens_nested(cons: str, slot: str) -> dict[tuple[int, ...], tuple[int, int]]: 
+11467:def nested_block_key(member: int) -> tuple: 
+11472:def member_chain(b: str) -> tuple[str, list[int]] | None: 
+11492:def chain_prefix_blocks(root: str, steps: list[int]) -> list[str]: 
+11500:def chain_facts_ok(b: str, has_one: Callable[[str], bool]) -> bool: 
+11510:def block_member_index(b: str) -> int | None: 
+11516:def range_lens_problem(cons: str, cell: str, matrix: tuple[int, int] | None = None, scalar_arrays: bool 
+11521:def _mentions_name(text: str, name: str) -> bool: 
+11526:def struct_lens_conjuncts_problem(lens: list[str], v: str) -> str | None: 
+11569:def _is_struct_wf_guarded_lens(text: str, p: str) -> bool: 
+11587:def wf_guarded_rows(src: Source, d: Decl) -> dict[tuple[str, str], set[str]]: 
+11600:def block_clause_problem(kw: str, rest: str, gbs: set[str], arrays: dict[str, int], roots: set[str], len
+11684:def struct_wf_member_array_row(rest: str, expect_v: str | None = None) -> str | None: 
+11715:def wf_store_assert_problem(rest: str) -> str | None: 
+11741:def _is_struct_lens_quantifier(text: str) -> bool: 
+11757:def _is_struct_wf_member_array_row(text: str) -> bool: 
+11761:def struct_wf_prior_problem(rest: str) -> str | None: 
+11789:def _canonical_load(text: str) -> bool: 
+11804:def _canonical_null_test(conjunct: str) -> bool: 
+11827:def _guard_has_only_null_tests(guard: str) -> bool: 
+11845:def _offset_k_expression(k: str) -> bool: 
+11852:def _offset_k_substitute(k: str, formals: list[str], args: list[str]) -> str | None: 
+11877:def _parens_balanced(text: str) -> bool: 
+11886:def _offset_range_bounds_problem(x: str, k: str, low: str, high: str) -> str | None: 
+11916:def _offset_row_facts(src: Source, md: Decl) -> tuple[list[dict], dict[str, set[tuple[str, str]]]]: 
+11958:def offset_row_problem(facts: tuple[list[dict], dict[str, set[tuple[str, str]]]], kind: str, lineno: int
+11996:def _offset_callee_ranges(src: Source, callee: Decl, formal_names: list[str]) -> list[tuple[int, str, st
+12009:def _offset_call_shape_re(a: str) -> re.Pattern[str]: 
+12021:def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+12136:def _equalities(line: str) -> list[tuple[str, str, int, int]]: 
+12158:def _offset_loop_ranges(src: Source, d: Decl) -> dict[str, dict[tuple[str, str], str]]: 
+12171:def _offset_loop_ranges_text(ranges: dict[tuple[str, str], str] | set[tuple[str, str]]) -> str: 
+12178:def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[str, str], str]) -> str: 
+12210:def lint_offset_loops(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+12297:def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str], 
+12379:def array_global_counts(src: Source, decls: list[Decl]) -> dict[str, int]: 
+12403:def array_global_fields(src: Source, decls: list[Decl]) -> dict[str, str | None]: 
+12421:def method_len_facts(src: Source, d: Decl) -> dict[str, set[int]]: 
+12441:def member_array_counts(counts: dict[str, dict[tuple[int, ...], int]]) -> dict[tuple[int, ...], set[int]
+12457:def _elem_leaf_block_counts(rhs: str, single: dict[str, str], roots: set[str], gbs: set[str]) -> set[int
+12484:def bound_locals(src: Source, d: Decl, decls: list[Decl], gbs: set[str], arrays: dict[str, int], 
+12612:def lint_copy_source_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+12644:def _block_type_range(cons: str, cell: str, t: str) -> bool: 
+12655:def block_row_problem(kw: str, guard: str | None, q: dict[str, str], gbs: set[str], arrays: dict[str, in
+12724:def _range_acc(consequent: str, k: str, b: str, cell: str | None = None) -> tuple[str, str | None] | Non
+12737:def marked_row_shape(code: str) -> bool: 
+12765:def amount_snapshots(src: Source, d: Decl) -> dict[str, tuple[str, str]]: 
+12785:def _held_prefix(extra: list[str], amounts: dict[str, tuple[str, str]]) -> tuple[list[tuple[str, str]], 
+12802:def _own_first_slot_range(q, amounts: dict[str, tuple[str, str]]) -> str | None: 
+12814:def leaf_is_none(q) -> bool: 
+12819:def _loop_conjunct(q, perm_formals: frozenset[str] = frozenset(), amounts: dict[str, tuple[str, str]] | 
+12931:def _split_commas(text: str) -> list[str]: 
+12947:def parse_quantifier(text: str): 
+12977:def quantifier_problem(q, ghosts: frozenset[str] | None) -> str | None: 
+13034:def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[str]], body: str, ghosts:
+13105:def carries_type_range(body: str, names: list[str]) -> bool: 
+13124:def computed_loc_problem(text: str, names: list[str], ghosts: frozenset[str] = frozenset()) -> bool: 
+13148:def wildcard_row_problem(q) -> str | None: 
+13173:def _guard_problem(kind: str, guard: str | None) -> str | None: 
+13185:def loop_prior_verdict(kind: str, rest: str, loop_clauses: frozenset[str]) -> tuple[bool, str, bool] | N
+13230:def contract_line_verdict(kind: str, rest: str, loop_clauses: frozenset[str] = frozenset()) -> tuple[boo
+13255:def _plain_condition_problem(text: str) -> str | None: 
+13262:class RangeAtom: 
+13277:class PfInfo: 
+13293:class WfContext: 
+13315:def _formal_names(src: Source, d: Decl) -> list[str]: 
+13324:def method_atoms(src: Source, d: Decl) -> list[RangeAtom]: 
+13369:def method_offset_atoms(src: Source, d: Decl) -> list[RangeAtom]: 
+13398:def _guard_conjuncts(guard: str | None) -> list[str] | None: 
+13408:def _expected_guard(*atoms: RangeAtom) -> list[str]: 
+13416:def _keep_atom_guard(atom: RangeAtom, state: str) -> set[str]: 
+13432:def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) -> str | None: 
+13463:def _keep_offset_interval(p: str, s: str, antecedent: str) -> tuple[str, str] | None: 
+13482:def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None: 
+13630:def nb_not_equal(qbody: str, a: str, b: str, s: str) -> bool: 
+13634:def _flatten_and_keeping_quantifiers(text: str, whole: Callable[[str], bool] | None = None) -> list[str]
+13651:def wf_assert_verdict(rest: str, ghosts: frozenset[str]) -> str | None: 
+13700:def ghost_domains(src: Source, decls: list[Decl]) -> dict[str, Decl]: 
+13711:def ghost_domain_functions(src: Source, d: Decl) -> list[tuple[int, str]]: 
+13721:def ghost_function_types(src: Source, decls: list[Decl]) -> dict[str, str]: 
+13732:def lint_ghost_domain(src: Source, d: Decl, add: Callable[[int, str], None]) -> None: 
+13766:def ghost_signature(src: Source, lineno: int) -> tuple[list[str], str]: 
+13773:def hva_callee(fn: str, method: str, pfs: dict[str, PfInfo]) -> tuple[str, str] | None: 
+13784:def hva_function_problem(src: Source, fn: str, method: str, signature: tuple[list[str], str], pfs: dict[
+13799:def lint_ghost_domain_use(src: Source, decls: list[Decl], domains: dict[str, Decl], add: Callable[[int, 
+13846:class QuantifiedLines: 
+13855:def _brace_net(code: str) -> int: 
+13859:def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]: 
+13925:def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross: bool = False, exprs: bo
+13940:def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, s
+13986:def pf_body_quantifier_problem(src: Source, d: Decl, pfs: dict[str, PfInfo], code: str) -> str | None: 
+13996:def call_row_site_counts(src: Source, d: Decl, lineno: int, decls: list[Decl]) -> dict[str, set[str]]: 
+14032:def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines: 
+14117:def user_wildcard_row(code: str) -> bool: 
+14134:def method_locals(src: Source, d: Decl, regex: re.Pattern[str]) -> set[str]: 
+14144:def method_all_len_facts(src: Source, d: Decl) -> dict[str, set[int]]: 
+14163:def wea_snapshots(src: Source, d: Decl) -> tuple[dict[str, tuple[str, int]], list[tuple[int, str]]]: 
+14195:def bound_block_of(src: Source, d: Decl, local: str) -> str | None: 
+14208:def wea_tie_problem(guard: str | None, b: str, n: int, cons_is_flag: bool, info: dict[str, tuple[str, in
+14229:def carrier_row_problem(kw: str, guard: str | None, q: dict[str, str], gbs: set[str], arrays: dict[str, 
+14248:def enclosing_conditions(src: Source, d: Decl, lineno: int) -> list[str | None]: 
+14265:def array_view_suffixes(src: Source, decls: list[Decl]) -> set[str]: 
+14284:def null_guarded_source(src: Source, d: Decl, x: str) -> str | None: 
+14299:def whole_block_row_x(q) -> str | None: 
+14311:def whole_block_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, lineno: int, marked: bo
+14373:def bound_row_guard_problem(src: Source, d: Decl, local: str, lineno: int) -> str | None: 
+14417:class ViperLoop: 
+14425:def viper_loops(src: Source, d: Decl) -> list[ViperLoop]: 
+14460:def loop_place_ghosts(src: Source, d: Decl) -> dict[str, tuple[str, str, str | None, int]]: 
+14487:def loop_part_bounds(src: Source, d: Decl) -> dict[str, list[tuple[int, str | None]]]: 
+14503:def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[ViperLoop], ghosts: dict[s
+14554:def _ghost_before_loops(line: int, name: str, loop: ViperLoop, loops: list[ViperLoop]) -> bool: 
+14565:def _loop_of_invariant(loops: list[ViperLoop], lineno: int) -> ViperLoop | None: 
+14572:def loop_place_conjunct_problem(src: Source, d: Decl, guard: str | None, q, lineno: int, suffixes: set[s
+14658:def loop_place_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, lineno: int, suffixes: s
+14697:def _block_equality(conjunct: str) -> bool: 
+14703:def _na_conjunct(conjunct: str) -> bool: 
+14721:def _row_block_guard(src: Source, lineno: int) -> str | None: 
+14736:def _guard_set(guard: str | None, skip_na: bool) -> frozenset[str] | None: 
+14747:def written_part_shape(q: dict[str, str]) -> tuple[str, ...] | None: 
+14771:def written_part_partners(src: Source, d: Decl, gbs: set[str], arrays: dict[str, int], roots: set[str], 
+14793:def written_part_kept(q: dict[str, str]) -> tuple[str, str] | None: 
+14801:def written_part_kept_problem(guard: str | None, q: dict[str, str], kept: tuple[str, str], gbs: set[str]
+14823:def written_part_row_problem(src: Source, d: Decl, lineno: int, ending: bool, guard: str | None, q: dict
+14863:def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[
+15363:def pf_signature(src: Source, d: Decl) -> tuple[tuple[tuple[str, str], ...], str]: 
+15386:def _memory_free_conjuncts(text: str) -> list[str]: 
+15398:def _pf_atom(text: str, params: dict[str, str]) -> tuple[str, str, str] | None: 
+15419:def pf_infos(src: Source, decls: list[Decl]) -> dict[str, PfInfo]: 
+15461:def decreases_line_set(src: Source) -> set[int]: 
+15475:def _pf_applications(text: str) -> list[tuple[str, int, int]]: 
+15484:def _pf_body_text(src: Source, d: Decl) -> list[tuple[int, str]]: 
+15498:def prelude_function_name(name: str) -> bool: 
+15504:def lint_inert_functions(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15525:def lint_pf_wf_methods(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15535:def lint_pf_result_tags(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15545:def lint_prelude_closure(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15582:def lint_prelude_decreases(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15597:def pf_requires_problems(src: Source, decls: list[Decl]) -> dict[int, tuple[str | None, bool]]: 
+15720:def lint_pf_requires(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> dict[int, tuple
+15729:def lint_pure_functions(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+15813:def lint_pf_applications(src: Source, decls: list[Decl], add: Callable[[int, str], None], owned: frozens
+15847:def _split_args(text: str) -> list[str]: 
+15851:def _hva_applications(text: str) -> list[tuple[str, list[str], str]]: 
+15864:def _hva_outermost(text: str) -> tuple[list[tuple[str, list[str], str]], list[tuple[str, list[str], str]
+15887:def _substitute(text: str, mapping: dict[str, str]) -> str: 
+15894:def _conjunct_set(text: str) -> list[str]: 
+15902:def _callee_quantifier(qtext: str, info: PfInfo, args_raw: list[str], ctx: WfContext, state: str) -> str
+15937:def getter_nested_wf(src: Source, decls: list[Decl], getter: Decl | None) -> dict | None: 
+15957:def getter_wf_value_line(text: str, wg: dict) -> bool: 
+15979:def hva_fact_problem(rest: str, ctx: WfContext) -> str | None: 
+16153:def hva_seq_fact_problem(body: str, app: str, callee: str, info: PfInfo) -> str | None: 
+16174:def hva_getter_fact_problem(body: str, guard: str | None, apps: list[tuple[str, list[str], str]], callee
+16202:def hva_line_problem(kind: str, rest: str, code: str, ctx: WfContext, ghosts: frozenset[str]) -> str | N
+16218:def lint_pf_rows(src: Source, decls: list[Decl], by_line: dict[int, list[MapEntry]], add: Callable[[int,
+16269:def _count_source_decl(d: Decl) -> bool: 
+16274:def _len_member_facts(norm: str, everywhere: bool = False) -> list[tuple[int, int]]: 
+16280:def _len_member_fact_terms(norm: str, everywhere: bool = False) -> list[tuple[int, int, str]]: 
+16311:def lint_contract_length_counts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None
+16353:def lint_body_index_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+16410:def lint_body_global_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+16438:def lint_integer_range_consistency(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> N
+16462:def lint_duplicate_quantified_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -
+16485:def _load_tables(src: Source, decls: list[Decl]) -> None: 
+16501:def _table_snapshot() -> dict[str, object]: 
+16505:def _restore_tables(snapshot: dict[str, object]) -> None: 
+16509:def _table_state() -> dict[str, object]: 
+16515:def _restore_table_state(state: dict[str, object]) -> None: 
+16522:def _tables_of_type(src: Source, decls: list[Decl], t: str) -> dict[str, object]: 
+16549:def witness_on_line(src: Source, lineno: int) -> list[str] | None: 
+16556:def struct_alloc_types(decls: list[Decl]) -> set[str]: 
+16561:def witness_entries(src: Source, d: Decl) -> list[tuple[str, str]]: 
+16567:def witness_global_types(src: Source, decls: list[Decl]) -> dict[str, str]: 
+16579:def witness_roots(src: Source, d: Decl) -> set[str]: 
+16593:def lint_struct_witness(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+16627:def witness_type_of(src: Source, decls: list[Decl], gb_types: dict[str, str], decl_name: str, root: str)
+16646:def _is_type_table_source(name: str) -> bool: 
+16653:def _ablated_texts(text: str, decls: list[Decl]) -> list[str]: 
+16669:def _strip_acc_calls(code: str) -> str: 
+16686:def loads_a_pointer(code: str) -> bool: 
+16698:def witness_groups(src: Source, decls: list[Decl]) -> dict[tuple[str, str], list[int]]: 
+16720:def lint_witness_needs(text: str, map_text: str | None, name: str, map_name: str | None, src: Source, de
+16760:def _allocation_variants(src: Source, decls: list[Decl]) -> list[frozenset[str]]: 
+16781:def _balanced_first_argument(text: str, start: int) -> str: 
+16797:def _receiver_of_line(code: str) -> str: 
+16888:def seq_block(text: str, src: Source, decls: list[Decl]) -> tuple[list[tuple[int, str]], tuple[int, int]
+16930:def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]], bool]: 
+16968:class LemmaMethod: 
+16979:def lemma_methods(src: Source, decls: list[Decl]) -> tuple[dict[str, LemmaMethod], list[tuple[int, str]]
+17009:def lemma_wf_head_ok(src: Source, d: Decl, lm: LemmaMethod) -> bool: 
+17022:def seq_declaration_lines(src: Source, decls: list[Decl]) -> set[int]: 
+17047:def lint_hva_formal_names(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+17062:def lint_wf_sequence_ranges(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+17114:def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+17217:class _GhostSyntax(Exception): 
+17221:def ghost_method_top_vars(src: Source, d: Decl) -> tuple[dict[str, int], list[int]]: 
+17243:def ghost_seq_var_lines(src: Source, decls: list[Decl]) -> set[int]: 
+17251:def _ghost_tokens(text: str) -> list[tuple[str, str]]: 
+17265:def ghost_value_problem(rhs: str, names: set[str], seqs: set[str], units: dict[str, str], want: str | No
+17437:def _assert_run_norms(src: Source, lineno: int, exact: bool = False) -> set[str]: 
+17454:def ghost_cell_reads(src: Source, lineno: int, code: str, names: set[str], seqs: set[str], direct: bool 
+17514:def ghost_pf_rows_problems(src: Source, lineno: int, rhs: str, pfs: dict[str, PfInfo], funcs: dict[str, 
+17548:def ghost_getter_units(src: Source, funcs: dict[str, Decl], d: Decl, lineno: int, code: str, mixed_ok: b
+17644:def ghost_framing_row(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code: str, entries_here: lis
+17671:def assert_run_ends_in_lemma_call(src: Source, n: int, lemmas: dict[str, LemmaMethod]) -> bool: 
+17681:def lemma_temp_assigned_above(src: Source, d: Decl, n: int, temp: str) -> bool: 
+17704:def lemma_call_problems(src: Source, funcs: dict[str, Decl], d: Decl, n: int, code: str, callee: str, le
+17760:def lint_ghost_locals(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int
+17915:def seq_surface_problem(rest: str) -> str | None: 
+17933:def seq_membership_problem(code: str) -> str | None: 
+17943:def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>", 
+17966:def _lint_vpr_variants(text: str, map_text: str | None, name: str = "<vpr>", 
+18057:def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>", 
+18297:def _top_level_items(measure: str) -> list[str]: 
+18314:def loop_body_line(src: Source, lineno: int, column: int) -> int: 
+18329:def lint_termination_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None], 
+18371:def lint_jumps(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None: 
+18430:def lint_flags(src: Source, add: Callable[[int, str], None]) -> None: 
+18494:def block_nesting(body: list[tuple[str, int]]): 
+18519:def trusted_tag(src: Source, line: int): 
+18534:class LintUsageError(Exception): 
+18538:def verify_tests_expect_viper(root: Path | None = None) -> bool: 
+18556:def read_manifest(directory: Path) -> tuple[list[str] | None, str | None, list[str]]: 
+18582:def lint_directory(directory: Path, expect_viper: Callable[[], bool] | None = None 
+18626:def read_raw(path: Path) -> str: 
+18637:def code_view(text: str) -> list[str]: 
+18642:def token_check_files(paths: list[Path]) -> tuple[dict[str, list[str]], str | None]: 
+18654:def lint_file(path: Path, tokens: dict[str, list[str]] | None = None, tokens_error: str | None = None, 
+18679:def main(argv: list[str] | None = None) -> int: 
