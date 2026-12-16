@@ -189,7 +189,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **8 (9)**, planned 2026-12-15 (`.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584), against the 1 (2) of its row |
+| 1 | **M4.6 Chars and strings** | done sessions only | **9** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
@@ -200,7 +200,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 9 | **M4.8 C parity close-out** | rows 1 to 8, M4.5e1f | 1 (2) |
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc `<stdlib.h>`
-shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`; before M4.6's session 3), the EDG
+shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on vlibc's `main` `c0b172f`, 2026-12-16), the EDG
 box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
 of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3** (quantifiers over structure members) and
 **M4.5e4** (array shapes), with the question whether new shapes are built on `vir::LeafPath` (question 421; H1 as
@@ -210,7 +210,7 @@ parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | planned 2026-12-15 (eight sessions, likely nine): character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
+| **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | planned 2026-12-15 (eight sessions, likely nine; nine expected since session 1): character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
 | **M4.7 Function pointers** | contracts on function types, calls through pointers; ports `byref.c`, `functions.c` (without its predicate families) |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
 | **S11 The loop place of a pointer into a heap structure's member** | the owner's answer to Q1 of M4.5e2 session 5 ("Fix this before M4.8"): in a unit that allocates `int` arrays, a pointer local into a heap structure's `int` member whose block's token the function does not hold loses its loop place (a false alarm, fail closed; `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); a second place kind for such pointers (today's one-cell place under the negated token guard): new semantics, one audit round (`internal/notes/m8.md`, "Added by M4.5e2 session 5") |

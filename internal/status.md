@@ -21,6 +21,68 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 1 (2026-12-15/16): Step 0 done (P93, S61), record 0075 filed, Commit R; your answers 596 and 597; the session closed at its first split point after a compaction 1 h 30 min in, so Part A opens session 2; 1 of 8 (likely 9) sessions used, 9 now expected; the full check green at Commit R
+
+**Outcome.** Step 0 is complete. Record 0075 is filed (`0b93ce06`, before code). Commit R (`d27523d1`) rewords the homes
+in messages and comments: `const` objects to S15, string payloads and compound literals from string literals to M8.
+Two spike outcomes fell outside the plan's tables, and you answered both at once. **596:** `argv[i]` is read through
+an uninterpreted `ARGV_LIVE`, built only after its soundness argument (now in record 0075 item 17) is read by the
+auditor. **597:** a `cerastes_forall` under `!` is allowed in a read `pure` function's `ensures`, built in Part V.
+My context was compacted 1 h 30 min in; the stopping rule closes the session at its first split point. **Part A
+(items 1 and 2), Audit A and Commit 1 did not start: they open session 2**, which pushes the row to 9 sessions (the
+plan said 8, likely 9: its seven parts' sessions and one spare; now Part A and B share session 2 and 3, V 4, C 5,
+P and H 6, M 7, D 8, and 597's lift, about half a session in Part V, takes the ninth). A tenth is not foreseen
+yet; it is a question to you the moment it is.
+
+**What you need to do.** Merge `m4.6` into `main` and push (the two planning commits and session 1); start session
+2 (`internal/handoff.md` §2). No question is open. vlibc's `main` (`c0b172f`) holds the side session's `<string.h>`
+(your message of 2026-12-16): Part V finishes its contracts there.
+
+**Done.** Bootstrap exit 0 (2 min 32 s). Baseline: `regen_vpr.py` 10,738/10,738; VIR self-test 4,441 + 1,162, 0
+problems; `rejections.py` 3,937 runs, 6,048 lines. **P93**, no stop (its facts and findings F1, F3 and F6 are in the
+details file; F1 became item 1's exception, which amends 0061's table). **S61** (72 hand-emitted fixtures):
+(a) atoms pass (the owned atom built); (b) literals pass, 256 bytes in 17 s, no limit; (c) the six bodies verify,
+but `memcmp`/`strcmp` only with the helper's two-way `ensures` (lemma route > 590 s); (d) `calloc` passes; (e) the
+`argv` load fails as written. A probe showed the helper's second `ensures` refused today (M4.8): question 597. The
+Flips' lists, the names grep (clean), Part A's 54 pre-registered files, the lint survey (Part A needs no lint
+change; Part H needs lint work the plan did not list). **Commit R:** 23 files (26 lines of `encode.cpp`, 18
+messages and 8 comments, though its commit message says 27; one comment line in each of 21 tests; one page line);
+proof: rejections identical (3,937 runs), 29 files and 49 lines of rejection text differ (each a reworded message),
+10,738 `.vpr` and `.map` byte-identical, the VIR self-test identical, format and docs clean; the scoped audit PASS
+(0 blocking), its should-fix 1 (two messages still naming M4.6 for S15 forms) taken into the commit, re-read: PASS.
+**The full check** at `d27523d1` on the box (48 jobs, long tier, 00:23 to 02:41 UTC): exit 0, all green; 26,522
+passed, 0 failed, 12 skipped; 9,385 headers; lint 10,738; self-test 4,441 + 1,162; each equal to session 6's.
+
+**Not done (session 2).** Part A, Audit A, Commit 1; the three pins the audit found missing (`const char *g =
+"glob";` at file scope, `(const int *)malloc(...)`, `(char[]){"abc"}`) and a `__func__` pin, with Part A's tests.
+
+**Deviations.** D1 an array compound literal initialized from a string literal: not in the plan's §1, M8. D2
+`__func__` and `__PRETTY_FUNCTION__` read as a value: not in §1, M8 (refused today). D3 Commit R audited alone (the
+plan read it with Audit A), its should-fix 1 taken into it. D4 S61's fixtures kept in `internal/pending/m4.6/s1/`,
+not committed as tests in Step 0: each enters with its part. D5 one probe outside the test budget (four files: the
+`pure` helper's `ensures`), to state question 597 as a fact. D6 Part A not started (the stopping rule). D7 the
+lint-owner ran three classes of `test_lint_viper.py` in Step 0 to check its survey (not in the budget's table).
+
+**Expectation corrections** (E1 to E3 of the Flips' lists, `char s[3] = "abc"` with a twin only, three S61
+facts), P93's facts, **the tests run** and the start-up reading: `internal/pending/m4.6/s1/status-details.md`.
+
+**Questions settled without you** (`internal/questions.md`, 598 to 604, for your review; none chose between sound and
+unsound): F1's exception, which relaxes question 261 (598); the too-long initializer refused through
+`--diag_error=1828` (599); `char s[3] = "abc"` accepted (600); `str_fz` per cell field (601); the call's terminator
+row as `str_fz`'s precondition (602); 597's position, `!` only (603); `__vlibc_byte_same`'s lower bound (604).
+**Surprises:** S61 (e); the lemma route's cost; the handoff's lint rule was wrong (the token check starts up to
+`$CERASTES_JOBS` JVMs: `CERASTES_JOBS=1`); agents filled their contexts within Step 0 (the S61 analyst 519k tokens,
+edg-backend #1 and the lint-owner 301k).
+
+**Cleanup.** Workstation: the audit worktree, `refs/tmp/m4.6-s1-r`/`-r2`, the bundle, the scratchpad and
+`build/m4.6/s1/` removed (3.4 G to 384 K); no process or container of ours; zombies 1 before and after, not ours;
+disk 167 G free before, 171 G after. Box: container `m4.6-s1-check` (`--init`), its bundle and `refs/tmp/m4.6-s1`
+removed; lane `~/cerastes-e1e2/base` left at `d27523d1` with the check's log; no process of ours; zombies of ours 0
+before and after (another user's run had up to 12); disk 435 G used before and after; 60 older bundles kept (§2).
+
+**First step of session 2:** `gh run list --branch main`; then the plan's §3 Part A from the briefings saved in
+`internal/pending/m4.6/s1/briefings/` (handoff §3).
+
 ## The planning of M4.6 (2026-12-15; a planning session, documents only): the plan approved (eight sessions, likely nine); questions 580 to 594; the new row S15; no spike run; the handoff, `plan.md` and the notes cleaned to budget; M4.6 session 1 is next
 
 **Outcome.** `.claude/plans/m4-6-chars-and-strings.md` is approved by the owner. M4.6 builds: character storage

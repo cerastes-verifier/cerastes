@@ -2516,7 +2516,7 @@ at about 00:07 UTC; both answered at once. Record 0075 items 14 and 17 hold the 
   Part M's code (session 6).
 - **597. Which form for the contracts of vlibc's `memcmp` and `strcmp`?** (no option makes a wrong program verify.)
   Their bodies verify (13.5 s, 17.2 s) only when the recursive helper `__vlibc_bytes_equal` carries two `ensures` of
-  its own: `!r || cerastes_forall(...)` (accepted today, verifies in 4.9 s: `build/m4.6/s1/edg-backend-report-5.md`)
+  its own: `!r || cerastes_forall(...)` (accepted today, verifies in 4.9 s: `internal/pending/m4.6/s1/edg-backend-report-5.md`)
   and the converse, which needs a `cerastes_forall` under `!` or `==` (refused today, 0061 item 1, M4.8, question
   249). 0074 item 16's lemma route did not finish in 590 s (the plan's 120 s rule). Options: (1) lift that one form
   for a read `pure` function's `ensures`, with its own record text, tests and audit round in Part V (an estimated
@@ -2524,3 +2524,31 @@ at about 00:07 UTC; both answered at once. Record 0075 items 14 and 17 hold the 
   second lemma spike at Part V's start. **Answer (owner): (1).** Record 0075 item 14: a `cerastes_forall` under `!`,
   as the right operand of `||`, in a read `pure` function's `ensures` and nowhere else; `r == cerastes_forall(...)`
   stays refused.
+
+**Settled by the orchestrator in M4.6 session 1, for the owner's review** (record 0075 holds each; none is a
+choice between a sound and an unsound option):
+- **598. A value-preserving integer conversion of a later class's read is not a computation** for 0061 item 3 (F1,
+  P93 (f)): in a loop invariant or a `check`, a two-class `cerastes_forall` that compares a `char`, `signed char`,
+  `unsigned char`, `short` or `unsigned short` element through C's promotion is accepted. This relaxes the clause of
+  question 261 that refused "a `char` element compared through C's promotion". Settled by P93 (f)'s own table row ("a
+  form item 1 says is accepted: a finding, fixed in Part A"); sound because the conversion has no obligation and lowers
+  to the plain read; the il-analyst confirms that premise before the code, and Audit A reads it (record 0075 item 1).
+- **599. A C string initializer too long for its array** (`char s[2] = "abc"`, EDG warning #1828, the constant
+  already cut) is refused through the driver's `--diag_error=1828` in C mode: gcc warns at no flag (record 0020
+  item 5's union rule; record 0075 item 2).
+- **600. `char s[3] = "abc"` (no room for the terminator) is accepted in C:** gcc 16 and clang 21 are silent at no flag
+  and at `-Wall`, so the union rule does not refuse it; the array holds no terminator, so every string use of it
+  fails at the call's "some element is 0" row; it is covered by a must-fail twin only (no must-verify positive can
+  exist).
+- **601. `str_fz` is one fixed block per cell field,** `str_fz_schar` (plain `char` and `signed char`) and
+  `str_fz_uchar`, each printed only with a case (iii) call on its field (record 0075 item 7; S61's texts name
+  `str_fz`).
+- **602. The call's "some element is 0" row is `str_fz`'s precondition at its application,** reported through the
+  map id `application.precondition` on the ghost-binding line, not S61's separate `assert exists`: `exists` then stands
+  only in the fixed blocks, which the lint can pin (record 0075 items 6 (iii) and 18; the proof obligation is the
+  same).
+- **603. Question 597's position is `!` as the right operand of `||` only;** `r == cerastes_forall(...)` stays
+  refused (your option named either; one spelling serves the helper; record 0075 item 14).
+- **604. `__vlibc_byte_same` takes a lower bound,** `__vlibc_byte_same(k, a, b, i, n)`: one helper for the contracts
+  (`memcpy`, `strcpy` pass 0) and for `__vlibc_bytes_equal`'s own `ensures` over `[i, n)` (a shifted base `a + i` is
+  refused under the binder until M4.5e2; record 0075 item 14).

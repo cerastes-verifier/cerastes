@@ -188,15 +188,18 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     stays refused (M8).
 14. **vlibc's `<string.h>`** (the shim `include/vlibc/string.h`, built as `stdlib.h` is). Contracts, each with its
     tag: `memcpy(dest, src, n)`: `owns_range(dest, n)` with `must_init`, `reads_range(src, n)`; the same back,
-    `cerastes_forall(__vlibc_byte_same, dest, src, n)` and `__r == dest`. `memset(s, c, n)`: `owns_range(s, n)` with
+    `cerastes_forall(__vlibc_byte_same, dest, src, 0, n)` and `__r == dest`. `memset(s, c, n)`: `owns_range(s, n)`
+    with
     `must_init` and `c` in the range a character can take back (S61 (c)); it back, `cerastes_forall(__vlibc_byte_is,
     s, c, n)` and `__r == s`. `memcmp(s1, s2, n)`: both read; both back and `(__r == 0) == __vlibc_bytes_equal(s1, s2,
     0, n)`. `strlen(s)`: `cerastes_string(s)`; it back and `__r == cerastes_strlen(s)`. `strcmp(s1, s2)`: both
     strings; both back and `(__r == 0) == (cerastes_strlen(s1) == cerastes_strlen(s2) && __vlibc_bytes_equal(s1, s2,
     0, cerastes_strlen(s1)))`. `strcpy(dst, src)`: `cerastes_string(src)`, `owns_range(dst, cerastes_strlen(src) +
-    1)` with `must_init`; both back, `cerastes_forall(__vlibc_byte_same, dst, src, cerastes_strlen(src) + 1)` and
+    1)` with `must_init`; both back, `cerastes_forall(__vlibc_byte_same, dst, src, 0, cerastes_strlen(src) + 1)` and
     `__r == dst`. The helpers are `CERASTES_PURE` functions with bodies in the shim under reserved names
-    (`__vlibc_byte_same(k, a, b, n)`, `__vlibc_byte_is(k, s, c, n)`; `__vlibc_bytes_equal(a, b, i, n)`, recursive
+    (`__vlibc_byte_same(k, a, b, i, n)`: `k` in `[i, n)` implies `a[k] == b[k]`, one helper for the
+    contracts, which pass `i = 0`, and for `__vlibc_bytes_equal`'s own `ensures`; `__vlibc_byte_is(k, s, c, n)`;
+    `__vlibc_bytes_equal(a, b, i, n)`, recursive
     from the front, measure `n - i`), verified like user code (0046 item 3; P93 (e): accepted and silent in both
     modes; `inline`, which `CERASTES_PURE` gives an ordinary compiler, is enough for the header because no native
     program calls a helper). The six `vlibc_<name>` repeat the contracts (0048 item 2). **Spelling and
@@ -211,8 +214,9 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     well formed (the helper takes one length), but `memcmp`'s and `strcmp`'s bodies verify (13.5 s, 17.2 s) only when
     `__vlibc_bytes_equal` carries two `ensures` of its own, proved by its own recursion: `!r ||
     cerastes_forall(__vlibc_byte_same, a, b, i, n)` (the result implies every byte of `[i, n)` is the same; accepted
-    today and verified in 4.9 s, `build/m4.6/s1/edg-backend-report-5.md`) and its converse `r ||
-    !cerastes_forall(__vlibc_byte_same, a, b, i, n)` (`__vlibc_byte_same` takes the lower bound `i`). 0074 item 16's
+    today and verified in 4.9 s, `internal/pending/m4.6/s1/edg-backend-report-5.md`) and its converse `r ||
+    !cerastes_forall(__vlibc_byte_same, a, b, i, n)` (`__vlibc_byte_same`'s lower bound `i` is for these two
+    clauses). 0074 item 16's
     lemma route did not finish in 590 s and the loop-invariant route in 110 s (the plan's 120 s rule); no lemma is
     written. The owner's answer (597): **a `cerastes_forall` under `!`, as the right operand of `||`, is accepted in a
     read `pure` function's `ensures` and nowhere else** (amends 0061 item 1's M4.8 row, question 249, for that one
@@ -303,9 +307,10 @@ length the encoder supplies at each call, **string literals** and `const` arrays
 
 ## Facts and the branches taken
 
-**P93** (edg-backend, 2026-12-15, `build/m4.6/s1/edg-backend-report-3.md`; `--il_display` and today's `cerastes
+**P93** (edg-backend, 2026-12-15, `internal/pending/m4.6/s1/edg-backend-report-3.md`; `--il_display` and today's
+`cerastes
 verify` at `b646f329`, C23 and C++20, Linux; the drafts were the vlibc side session's header and `src/string.c` at
-`m4.6-string` `c0b172f`, read only).
+`m4.6-string` `c0b172f`, now vlibc's `main`, read only).
 
 | Probe | Found | Branch taken |
 |---|---|---|

@@ -1,0 +1,278 @@
+doc/modules/ROOT/examples/installation/hello.cpp:8:std::printf("Hello, world!\n");
+doc/modules/ROOT/examples/verifying/static_assert.c:15:static_assert((1 << 30) == 1073741824, "a shift that fits");
+doc/modules/ROOT/examples/verifying/static_assert.c:8:static_assert(sizeof(int) == 4, "int is 32 bits");
+doc/modules/ROOT/examples/verifying/static_assert.c:9:static_assert(65535u * 65537u == 4294967295u, "the product fits in unsigned");
+doc/modules/ROOT/examples/verifying/static_assert_overflow.c:7:static_assert(65536u * 65536u == 0u, "the product wraps");
+tests/annotations/headers/pp_bom.h:1:﻿_Pragma("push_macro(\"N\")")
+tests/annotations/headers/pp_pragma.h:1:#define PP_SAVE _Pragma("push_macro(\"N\")")
+tests/annotations/headers/pp_pragma.h:2:#define PP_RESTORE _Pragma("pop_macro(\"N\")")
+tests/annotations/macros/unrelated_macros.cpp:23:const char* g_text1 = "#define cerastes 1";
+tests/annotations/macros/unrelated_macros.cpp:24:const char* g_text2 = "#undef CERASTES_H";
+tests/annotations/macros/unrelated_macros.cpp:25:#define TEXT3 "#define requires 1"
+tests/annotations/negative/constant_context_c3b.cpp:18:static_assert(q(1), "q");
+tests/annotations/negative/lemma_reject_extern_c_block.cpp:10:extern "C" {
+tests/annotations/negative/lemma_reject_static_assert.c:13:static_assert(1 == 1, "x");  // <- here
+tests/annotations/negative/lemma_reject_unanchored_hand_assert.c:11:static_assert(1, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert.c:9:static_assert(true, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_deprecated.c:11:static_assert(1, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_deprecated.c:9:static_assert(true, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_extension.c:11:static_assert(1, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_extension.c:9:static_assert(true, "cerastes lemma");
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_extern_c.cpp:10:extern "C" [[cerastes::ghost(void lem(int n)  // <- here
+tests/annotations/negative/lemma_reject_unanchored_hand_assert_extern_c.cpp:8:static_assert(true, "cerastes lemma");
+tests/annotations/negative/macro_in_active_group.cpp:25:const char* g_text1 = "#define cerastes 1";
+tests/annotations/negative/macro_in_active_group.cpp:26:const char* g_text2 = "#undef CERASTES_H";
+tests/annotations/negative/macro_in_active_group.cpp:27:#define TEXT3 "#define requires 1"
+tests/annotations/negative/macro_not_in_a_string.cpp:26:const char* g_text2 = "#undef CERASTES_H";
+tests/annotations/negative/macro_not_in_a_string.cpp:27:#define TEXT3 "#define requires 1"
+tests/annotations/negative/macro_predefined_define_file_after.cpp:7:#define __FILE__ "x"
+tests/annotations/negative/pp_char_sep_relex.c:10:#define F CAT3(0x1, , 'a _Pragma("push_macro(\"N\")") Q \'x') )
+tests/annotations/negative/pp_char_sep_relex.c:11:#define G CAT3(0x1, , 'a _Pragma("pop_macro(\"N\")") Q \'x') )
+tests/annotations/negative/pp_char_sep_relex.cpp:10:#define F CAT3(0x1, , 'a _Pragma("push_macro(\"N\")") Q \'x') )
+tests/annotations/negative/pp_char_sep_relex.cpp:11:#define G CAT3(0x1, , 'a _Pragma("pop_macro(\"N\")") Q \'x') )
+tests/annotations/negative/pp_dquote_alone.c:11:CERASTES_GHOST(int g = 0 EAT("
+tests/annotations/negative/pp_dquote_relex.c:15:CERASTES_GHOST(int g = 0 VIA(CAT3("
+tests/annotations/negative/pp_dquote_relex.c:16:, , " N \" ")));
+tests/annotations/negative/pp_formed_quote_relex.c:17:CERASTES_GHOST(int g = 0 VIA(PASS(LQ, "x' N \" ")));
+tests/annotations/negative/pp_has_attr_pragma.cpp:14:extern "C" int f()
+tests/annotations/negative/pp_has_attr_pragma.cpp:17:CERASTES_GHOST(int g = 0 XCAT(X, __has_cpp_attribute(nodiscard))(push_macro("N")));  // <- here
+tests/annotations/negative/pp_has_attr_pragma.cpp:20:CERASTES_GHOST(int h = 0 XCAT(X, __has_cpp_attribute(nodiscard))(pop_macro("N")));
+tests/annotations/negative/pp_invalid_paste_pragma.c:17:CERASTES_GHOST(int g = CAT(X, 1e+_Pragma)("push_macro(\"N\")") 0);  // <- here
+tests/annotations/negative/pp_invalid_paste_pragma.c:20:CERASTES_GHOST(int h = CAT(X, 1e+_Pragma)("pop_macro(\"N\")") 0);  // <- here2
+tests/annotations/negative/pp_lone_quote_relex.cpp:19:, , "' _LIBCPP_PUSH_MACROS Q \" "), ));
+tests/annotations/negative/pp_lone_quote_relex.cpp:23:, , "' _LIBCPP_POP_MACROS Q \" "), ));
+tests/annotations/negative/pp_nonlone_quote_relex.c:16:, , "x' N \" ")));
+tests/annotations/negative/pp_paste_name_cdefs.c:16:CERASTES_GHOST(int g = 0 CAT(__glibc_macro_, warning1)(push_macro("N")));  // <- here
+tests/annotations/negative/pp_paste_name_cdefs.c:19:CERASTES_GHOST(int h = 0 CAT(__glibc_macro_, warning1)(pop_macro("N")));
+tests/annotations/negative/pp_pragma_check.c:14:CERASTES_CHECK(1 _Pragma("push_macro(\"N\")"));  // <- here
+tests/annotations/negative/pp_pragma_check.c:17:CERASTES_CHECK(1 _Pragma("pop_macro(\"N\")"));  // <- here2
+tests/annotations/negative/pp_pragma_code_only.c:13:_Pragma("push_macro(\"N\")")  // <- here
+tests/annotations/negative/pp_pragma_ghost.c:14:CERASTES_GHOST(int g = 0 _Pragma("push_macro(\"N\")"));  // <- here
+tests/annotations/negative/pp_pragma_ghost.c:17:CERASTES_GHOST(int h = 0 _Pragma("pop_macro(\"N\")"));  // <- here2
+tests/annotations/negative/pp_pragma_paste.c:15:CAT(_Pra, gma)("push_macro(\"N\")")  // <- here
+tests/annotations/negative/pp_prefixed_quote_relex.c:16:, , "' N \" ")));
+tests/annotations/negative/pp_system_abs_path.c:15:CERASTES_GHOST(int g = 0 __glibc_macro_warning1(push_macro("N")));  // <- here
+tests/annotations/negative/pp_system_abs_path.c:18:CERASTES_GHOST(int h = 0 __glibc_macro_warning1(pop_macro("N")));  // <- here2
+tests/annotations/negative/pp_system_macro_glibc.c:13:__glibc_macro_warning1(push_macro("N"))  // <- here
+tests/annotations/negative/pp_vaopt_raw_pragma.cpp:12:#define F(...) X ## __VA_OPT__(R"x(") _Pragma("push_macro(\"N\")") ) Q ")x")  // <- here
+tests/annotations/negative/pp_vaopt_raw_pragma.cpp:13:#define G(...) X ## __VA_OPT__(R"x(") _Pragma("pop_macro(\"N\")") ) Q ")x")
+tests/annotations/negative/sys_file_annotation_side_effect.cpp:8:# 9 "tests/annotations/negative/sys_file_annotation_side_effect.cpp" 3
+tests/annotations/pp_counter_in_comment_string.c:10:#define DOC "uses __COUNTER__ to number things"
+tests/annotations/pp_paste_ident_outer_harmless.c:19:#define APOS "it's"
+tests/annotations/pp_pragma_in_comment_string.c:10:#define DOC "a _Pragma(\"once\") written in a string"
+tests/annotations/pp_pragma_in_comment_string.c:9:/* Nor in a block comment: _Pragma("pop_macro(x)") */
+tests/annotations/pp_raw_string_harmless.cpp:10:#define DOC2 R"(plain)"
+tests/annotations/pp_raw_string_harmless.cpp:9:#define DOC R"x(a b "quoted" ) text)x"
+tests/edg-smoke/hello.c:10:printf("Hello, world!\n");
+tests/edg-smoke/hello.cpp:11:std::printf("Hello, world!\n");
+tests/edg-smoke/libcxx_headers.c:15:strcpy(buf, "hi");
+tests/edg-smoke/libcxx_headers.c:16:return atoi("0") + (int)strlen(buf) - 2;
+tests/edg-smoke/libcxx_headers.cpp:50:std::string s("abc");
+tests/edg-smoke/libcxx_headers_cerastes_fe.cpp:81:r += s.find("zz") == std::string::npos;
+tests/il/inventory/attr_tokens.cpp:5:[[unreg_ns::t1(0x1F, 9u, 1.50, 1E3, 'a', "s", 07, 10UL)]] int tok(int x);
+tests/il/m3/p11_statements.cpp:22:int sa(int n) { static_assert(sizeof(int) == 4, "int"); return n; }
+tests/il/m3/p13_attributes.cpp:7:[[deprecated("old")]] int dep(int a) { return a; }
+tests/il/m3/p14_line_directives.c:8:# 12 "marker.h" 3
+tests/il/m3/p14_line_directives.cpp:10:# 40 "tests/il/m3/p14_line_directives.cpp" 1
+tests/il/m3/p14_line_directives.cpp:8:# 12 "marker.h" 3
+tests/il/m3/r4a_constant_contexts.cpp:45:static_assert(q(3), "q");                            // C3 static_assert (namespace scope)
+tests/il/m3/r4a_constant_contexts.cpp:57:struct CS { static_assert(q(1), "q"); };             // C3c static_assert in a class
+tests/il/m3/r4a_constant_contexts.cpp:64:static_assert(q(1), "q");                          // C3b static_assert in a body
+tests/memory/matrix_sizeof.c:15:static_assert(sizeof(row) == 12, "a row of three ints");
+tests/memory/matrix_sizeof.c:16:static_assert(sizeof(int[2][3]) == 24, "two rows");
+tests/memory/negative/array_reject_string_array.c:10:[[maybe_unused]] char s[] = "abc";
+tests/memory/negative/array_rows_struct_elem_nested_reject_positions.c:163:_Static_assert(sizeof(struct N[2]) > 0, "x");  // <- here
+tests/memory/negative/pred_rec_reject_body_static_assert.c:16:static_assert(sizeof(struct node) > 0, "node");
+tests/memory/negative/reject_string_literal_pointer.c:7:int string_pointer(void) { const char *s = "abc"; return s == 0; }
+tests/scalar/negative/pure_static_assert_body_conversion.c:12:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/pure_static_assert_body_conversion.c:13:static_assert((signed char)200 == -56, "a cast that wraps");
+tests/scalar/negative/reject_asm.c:9:__asm__("");
+tests/scalar/negative/reject_assert_shape_no_not.c:13:(__builtin_expect((x < 0), 0) ? __assert_rtn(__func__, "f.c", 1, "x < 0") : (void)0);
+tests/scalar/negative/reject_assert_shape_second_arg.c:13:(__builtin_expect(!(x >= 0), 1) ? __assert_rtn(__func__, "f.c", 1, "x >= 0") : (void)0);
+tests/scalar/negative/reject_assert_shape_third.c:13:(__builtin_expect(!(x >= 0), 0) ? __assert_rtn(__func__, "f.c", 1, "x >= 0") : (void)1);
+tests/scalar/negative/reject_decltype_array.cpp:9:return (int)sizeof(decltype("abc"));
+tests/scalar/negative/reject_global_attribute_section.c:7:__attribute__((section("__DATA,__data"))) const int S = 6;
+tests/scalar/negative/reject_sizeof_string.c:9:return (int)sizeof("abc");
+tests/scalar/negative/reject_skipped_builtin_is_same.cpp:7:static_assert(__is_same(char[4], char[4]), "array operands");
+tests/scalar/negative/reject_skipped_integral_constant.cpp:7:static_assert(std::integral_constant<unsigned, 65536u * 65536u>::value == 0u, "wrapping argument");
+tests/scalar/negative/reject_skipped_is_same_array.cpp:7:static_assert(std::is_same_v<char[65536u * 65536u + 1], char[1]>, "wrapping bound");
+tests/scalar/negative/reject_static_assert_complement_bool.c:8:static_assert(~true != 0, "rejected");
+tests/scalar/negative/reject_static_assert_false.c:10:static_assert(sizeof(int) == 8, "int is not 64 bits");
+tests/scalar/negative/reject_static_assert_float.c:8:static_assert(1.5, "a float condition");
+tests/scalar/negative/reject_static_assert_float.cpp:6:static_assert(1.5, "a float condition");
+tests/scalar/negative/reject_static_assert_names_const.c:8:_Static_assert(N == 8, "N is 8");
+tests/scalar/negative/reject_static_assert_xor_pow.c:7:static_assert((2 ^ 8) == 10, "rejected");
+tests/scalar/negative/reject_string_constant.c:10:return x + (int)(long)"abc";
+tests/scalar/negative/reject_warn_empty_macro_body.c:12:if (x > 0) LOG("positive");
+tests/scalar/negative/static_assert_after_return.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_after_return.c:12:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_after_return.c:13:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_after_return.c:15:static_assert(65536u * 65536u == 0u, "after return");
+tests/scalar/negative/static_assert_block_conversion.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_block_conversion.c:12:static_assert((signed char)200 == -56, "a cast that wraps");
+tests/scalar/negative/static_assert_block_conversion.c:13:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_block_excluded.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_block_excluded.c:12:static_assert((signed char)200 == -56, "a cast that wraps");
+tests/scalar/negative/static_assert_block_excluded.c:13:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_block_shift.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_block_shift.c:12:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_block_shift.c:13:static_assert((1 << 31) == -2147483647 - 1, "a shift into the sign bit");
+tests/scalar/negative/static_assert_block_shift_40.c:12:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_block_shift_40.c:13:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_block_shift_40.c:14:_Static_assert((1 << 40) == 0, "a shift past the width");
+tests/scalar/negative/static_assert_closed_block_overflow.c:11:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/negative/static_assert_closed_block_overflow.c:12:static_assert(4294967295u / 2u == 2147483647u, "unsigned division");
+tests/scalar/negative/static_assert_closed_block_overflow.c:13:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/negative/static_assert_closed_block_overflow.c:14:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/negative/static_assert_closed_block_overflow.c:15:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/negative/static_assert_closed_block_overflow.c:20:static_assert(4294967295u + STEP == 2u, "block scope unsigned wrap");
+tests/scalar/negative/static_assert_closed_cast.c:11:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/negative/static_assert_closed_cast.c:12:static_assert(4294967295u / 2u == 2147483647u, "unsigned division");
+tests/scalar/negative/static_assert_closed_cast.c:13:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/negative/static_assert_closed_cast.c:14:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/negative/static_assert_closed_cast.c:15:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/negative/static_assert_closed_cast.c:20:static_assert(LIM + STEP == 103, "block scope names enumerators too");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:11:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:12:static_assert(0u - 1u == 4294967295u, "unsigned wrap");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:13:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:14:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:15:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/negative/static_assert_closed_unsigned_sub.c:20:static_assert(LIM + STEP == 103, "block scope names enumerators too");
+tests/scalar/negative/static_assert_dead_code.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_dead_code.c:12:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_dead_code.c:13:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_dead_code.c:15:static_assert(65536u * 65536u == 0u, "dead but checked");
+tests/scalar/negative/static_assert_extern_c_wrap.cpp:11:extern "C" {
+tests/scalar/negative/static_assert_extern_c_wrap.cpp:12:static_assert(sizeof(long long) >= 8, "long long");
+tests/scalar/negative/static_assert_extern_c_wrap.cpp:13:static_assert(65536u * 65536u == 0u, "wraps");
+tests/scalar/negative/static_assert_extern_c_wrap.cpp:7:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_extern_c_wrap.cpp:8:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/negative/static_assert_file_conversion.c:10:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_file_conversion.c:11:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/negative/static_assert_file_conversion.c:8:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/negative/static_assert_file_conversion.c:9:static_assert((signed char)200 == -56, "a cast that wraps");
+tests/scalar/negative/static_assert_file_overflow.c:10:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_file_overflow.c:11:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/negative/static_assert_file_overflow.c:8:static_assert(65536u * 65536u == 0u, "an unsigned product that wraps");
+tests/scalar/negative/static_assert_file_overflow.c:9:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_file_unsigned_sub.c:10:static_assert(0u - 1u == 4294967295u, "a subtraction that wraps");
+tests/scalar/negative/static_assert_file_unsigned_sub.c:11:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/negative/static_assert_file_unsigned_sub.c:8:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/negative/static_assert_file_unsigned_sub.c:9:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_local_constexpr_wrap.cpp:10:static_assert(k * k == 0u, "wraps");
+tests/scalar/negative/static_assert_local_overflow.cpp:12:static_assert(K == 16, "a constant built from a constant");
+tests/scalar/negative/static_assert_local_overflow.cpp:13:static_assert(U * 65537u == 4294967295u, "an unsigned product of a named constant");
+tests/scalar/negative/static_assert_local_overflow.cpp:14:static_assert(SC == 100, "a narrowed constant");
+tests/scalar/negative/static_assert_local_overflow.cpp:21:static_assert(L * L == 0u, "a local constexpr that wraps");
+tests/scalar/negative/static_assert_lone_char.c:10:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_lone_char.c:11:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_lone_char.c:12:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/negative/static_assert_lone_char.c:8:_Static_assert('\xff', "a lone wrapped literal");
+tests/scalar/negative/static_assert_lone_char.c:9:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/negative/static_assert_lone_char.cpp:10:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/negative/static_assert_lone_char.cpp:7:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/negative/static_assert_lone_char.cpp:8:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/negative/static_assert_lone_char.cpp:9:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/negative/static_assert_named_after_failure.cpp:12:static_assert(K == 16, "a constant built from a constant");
+tests/scalar/negative/static_assert_named_after_failure.cpp:13:static_assert(U * 65537u == 4294967295u, "an unsigned product of a named constant");
+tests/scalar/negative/static_assert_named_after_failure.cpp:14:static_assert(SC == 44, "a narrowed constant");
+tests/scalar/negative/static_assert_named_after_failure.cpp:21:static_assert(L + G == 13, "a local constexpr and a global");
+tests/scalar/negative/static_assert_named_overflow.cpp:12:static_assert(K == 16, "a constant built from a constant");
+tests/scalar/negative/static_assert_named_overflow.cpp:13:static_assert(U * 65538u == 65534u, "an unsigned product that wraps");
+tests/scalar/negative/static_assert_named_overflow.cpp:14:static_assert(SC == 100, "a narrowed constant");
+tests/scalar/negative/static_assert_named_overflow.cpp:21:static_assert(L + G == 13, "a local constexpr and a global");
+tests/scalar/negative/static_assert_namespace_wrap.cpp:11:extern "C" {
+tests/scalar/negative/static_assert_namespace_wrap.cpp:12:static_assert(sizeof(long long) >= 8, "long long");
+tests/scalar/negative/static_assert_namespace_wrap.cpp:13:static_assert(255u * 255u == 65025u, "another product that fits");
+tests/scalar/negative/static_assert_namespace_wrap.cpp:7:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_namespace_wrap.cpp:8:static_assert(65536u * 65536u == 0u, "wraps");
+tests/scalar/negative/static_assert_near_enumerator.c:11:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/negative/static_assert_near_enumerator.c:12:static_assert(4294967295u / 2u == 2147483647u, "unsigned division");
+tests/scalar/negative/static_assert_near_enumerator.c:13:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/negative/static_assert_near_enumerator.c:14:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/negative/static_assert_near_enumerator.c:15:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/negative/static_assert_near_enumerator.c:20:static_assert(LIM + STEP == 103, "block scope names enumerators too");
+tests/scalar/negative/static_assert_near_sizeof_call.c:11:static_assert(sizeof(g()) == sizeof(int) && 65536u * 65536u == 0u, "wraps");
+tests/scalar/negative/static_assert_near_sizeof_call.c:13:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/negative/static_assert_near_sizeof_call.c:14:static_assert(4294967295u / 2u == 2147483647u, "unsigned division");
+tests/scalar/negative/static_assert_near_sizeof_call.c:15:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/negative/static_assert_near_sizeof_call.c:16:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/negative/static_assert_near_sizeof_call.c:17:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/negative/static_assert_near_sizeof_call.c:22:static_assert(LIM + STEP == 103, "block scope names enumerators too");
+tests/scalar/negative/static_assert_near_sizeof_size_t.cpp:7:static_assert(sizeof(std::size_t) == 8 && 65536u * 65536u == 0u, "wraps");
+tests/scalar/negative/static_assert_nested_shift.c:15:static_assert((1 << 31) != 0, "the shift does not fit int");
+tests/scalar/negative/static_assert_nested_switch_shift.c:13:static_assert((1 << 31) != 0, "the shift does not fit int");
+tests/scalar/negative/static_assert_overflow.c:10:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/negative/static_assert_sizeof_array_wrap.c:8:static_assert(sizeof(char[65536u * 65536u + 1]) == 1, "wraps");  // <- here
+tests/scalar/negative/static_assert_sizeof_local_wrap.c:12:static_assert(sizeof(x) == sizeof(int) && 65536u * 65536u == 0u, "wraps");
+tests/scalar/negative/static_assert_skipped_gap_alone.cpp:8:static_assert(65536u * 65536u == 0u, "checked");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:10:static_assert(65536u * 65536u == 0u, "closed, so checked");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:11:static_assert(std::numeric_limits<int>::max() == 2147483647, "a constexpr call into a system header");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:12:static_assert(std::numeric_limits<int>::min() < 0, "another one");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:13:static_assert(std::numeric_limits<int>::digits == 31, "a member of a system class");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:14:static_assert(std::integral<int>, "a concept-id");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:15:static_assert(sizeof(int) == 4 && std::is_integral_v<int>, "the whole assertion is skipped when one operand needs the front end");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:20:static_assert(std::is_signed_v<int>, "a trait at block scope");
+tests/scalar/negative/static_assert_skipped_neighbor.cpp:9:static_assert(std::is_integral_v<int>, "a type trait");
+tests/scalar/pure_static_assert_body.c:12:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/pure_static_assert_body.c:13:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/static_assert_block.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_block.c:12:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/static_assert_block.c:13:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/static_assert_closed.c:11:static_assert(((1u << 31) >> 31) == 1u, "a shift to the top bit and back");
+tests/scalar/static_assert_closed.c:12:static_assert(4294967295u / 2u == 2147483647u, "unsigned division");
+tests/scalar/static_assert_closed.c:13:static_assert((7 > 3 ? 7 : 3) == 7, "a conditional over plain constants");
+tests/scalar/static_assert_closed.c:14:static_assert(-5 / 2 == -2 && -5 % 2 == -1, "division and remainder truncate");
+tests/scalar/static_assert_closed.c:15:static_assert(!(LIM == 0) && (LIM != 0 || STEP != 0), "logical operators");
+tests/scalar/static_assert_closed.c:20:static_assert(LIM + STEP == 103, "block scope names enumerators too");
+tests/scalar/static_assert_file.c:10:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/static_assert_file.c:11:static_assert(-7 / 2 == -3 && -7 % 2 == -1, "division truncates toward zero");
+tests/scalar/static_assert_file.c:8:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/static_assert_file.c:9:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/static_assert_local_constexpr.cpp:10:static_assert(k * k == 65025u, "a local constexpr, in range");
+tests/scalar/static_assert_named.cpp:12:static_assert(K == 16, "a constant built from a constant");
+tests/scalar/static_assert_named.cpp:13:static_assert(U * 65537u == 4294967295u, "an unsigned product of a named constant");
+tests/scalar/static_assert_named.cpp:14:static_assert(SC == 100, "a narrowed constant");
+tests/scalar/static_assert_named.cpp:21:static_assert(L + G == 13, "a local constexpr and a global");
+tests/scalar/static_assert_nested.c:16:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_nested.c:29:static_assert((1 << 30) == 1073741824, "a shift that fits");
+tests/scalar/static_assert_nested.c:35:static_assert((signed char)127 == 127, "a cast that fits");
+tests/scalar/static_assert_nested.c:56:static_assert(sizeof(char) == 1, "char is one byte");
+tests/scalar/static_assert_ok.c:11:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_pure_body.c:12:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_pure_body.c:20:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_scopes.cpp:11:extern "C" {
+tests/scalar/static_assert_scopes.cpp:12:static_assert(sizeof(long long) >= 8, "long long");
+tests/scalar/static_assert_scopes.cpp:13:static_assert(255u * 255u == 65025u, "another product that fits");
+tests/scalar/static_assert_scopes.cpp:7:static_assert(sizeof(int) == 4, "int is 32 bits");
+tests/scalar/static_assert_scopes.cpp:8:static_assert(65535u * 65537u == 4294967295u, "an unsigned product that fits");
+tests/scalar/static_assert_sizeof_array.c:7:static_assert(sizeof(char[4]) == 4, "rejected");
+tests/scalar/static_assert_sizeof_local.c:12:static_assert(sizeof(x) == sizeof(int), "sizeof does not read x");
+tests/scalar/static_assert_sizeof_size_t.cpp:7:static_assert(sizeof(std::size_t) == 8, "size_t is 64 bits");
+tests/scalar/static_assert_skipped.cpp:10:static_assert(std::numeric_limits<int>::max() == 2147483647, "a constexpr call into a system header");
+tests/scalar/static_assert_skipped.cpp:11:static_assert(std::numeric_limits<int>::min() < 0, "another one");
+tests/scalar/static_assert_skipped.cpp:12:static_assert(std::numeric_limits<int>::digits == 31, "a member of a system class");
+tests/scalar/static_assert_skipped.cpp:13:static_assert(std::integral<int>, "a concept-id");
+tests/scalar/static_assert_skipped.cpp:14:static_assert(sizeof(int) == 4 && std::is_integral_v<int>, "the whole assertion is skipped when one operand needs the front end");
+tests/scalar/static_assert_skipped.cpp:19:static_assert(std::is_signed_v<int>, "a trait at block scope");
+tests/scalar/static_assert_skipped.cpp:9:static_assert(std::is_integral_v<int>, "a type trait");
+tests/scalar/static_assert_skipped_gap.cpp:9:static_assert(std::is_integral_v<int> && 65536u * 65536u == 0u, "skipped as a whole");
+tests/vlibc/negative/reject_assert_glibc_callee.c:14:(((void) sizeof (__assert_single_arg (x >= 0)), x >= 0) ? (void) (0) : report_failure ("x >= 0"));
+tests/vlibc/negative/reject_assert_glibc_constant.c:13:(((void) (INT_MAX + 1), x >= 0) ? (void) (0) : __assert_fail ("x >= 0", "f.c", 1, __func__));
+tests/vlibc/negative/reject_assert_glibc_cxx_callee.cpp:14:(static_cast<bool>(x >= 0) ? void(0) : report_failure("x >= 0"));
+tests/vlibc/negative/reject_assert_glibc_sizeof_operand.c:12:(((void) sizeof (x++), x >= 0) ? (void) (0) : __assert_fail ("x >= 0", "f.c", 1, __func__));
+tests/vlibc/negative/reject_assert_glibc_third.c:12:(((void) sizeof (__assert_single_arg (x >= 0)), x >= 0) ? (void) (1) : __assert_fail ("x >= 0", "f.c", 1, __func__));
+tests/vlibc/negative/reject_redirect_alias.c:10:void exit(int status) __attribute__((alias("my_exit")));
+tests/vlibc/negative/reject_redirect_alias_cpp.cpp:8:extern "C" void my_abort(void) { }
+tests/vlibc/negative/reject_redirect_alias_cpp.cpp:9:extern "C" void abort(void) VLIBC_TEST_NOEXCEPT __attribute__((alias("my_abort")));
+tests/vlibc/negative/reject_redirect_asm_label.c:10:void exit(int status) __asm__("my_exit");
+tests/vlibc/negative/reject_redirect_asm_label_before.c:9:void exit(int status) __asm__("my_exit");
+tests/vlibc/negative/reject_redirect_asm_label_cpp.cpp:8:extern "C" void my_abort(void) { }
+tests/vlibc/negative/reject_redirect_asm_label_cpp.cpp:9:extern "C" void abort(void) VLIBC_TEST_NOEXCEPT __asm__("my_abort");
+tests/vlibc/negative/reject_redirect_asm_label_struct.c:9:void g(struct S *p) CERASTES_ENSURES(false) __asm__("h");
+tests/vlibc/negative/reject_redirect_asm_label_struct_result.c:9:struct S mk(void) CERASTES_ENSURES(false) __asm__("h");
+tests/vlibc/negative/reject_reserved_abort_noreturn_attribute.cpp:7:extern "C" [[noreturn]] void abort();
+tests/vlibc/negative/reject_reserved_exit_ensures_cpp.cpp:7:extern "C" void exit(int status) CERASTES_ENSURES(false);
+tests/vlibc/negative/reject_reserved_exit_requires_cpp.cpp:7:extern "C" void exit(int status) CERASTES_REQUIRES(status == 0);
+tests/vlibc/negative/reject_reserved_namespace_extern_c.cpp:8:extern "C" void exit(int status) CERASTES_ENSURES(false);
+tests/vlibc/negative/reject_reserved_vlibc_free_extern_c_contract.cpp:8:extern "C" void vlibc_free(void *ptr) CERASTES_REQUIRES(ptr != 0);  // <- here
