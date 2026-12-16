@@ -70,9 +70,8 @@ now expects 9 sessions (the plan said 8, likely 9); a tenth is not foreseen yet.
    after that push.
 6. Optional: the worktree `.claude/worktrees/m4.5f3` and the branch `m4.5f3` are no longer needed once `main` holds
    the planning commits. Two old snapshot refs in the main repository are not this row's (`refs/tmp/e2-s4-frz4`,
-   `refs/tmp/f1-s1-freeze`). The box's home holds 60 bundles of earlier sessions (S8 to M4.5e2, 872 MB,
-   2026-11-07 to 12-03: `~/cerastes-d2b2*.bundle`, `~/cerastes-e1e2.*.bundle`, `~/cerastes-s8.bundle`); session 1
-   did not make them and left them: delete them, or tell a session to.
+   `refs/tmp/f1-s1-freeze`). (The 60 bundles of earlier sessions in the box's home, 872 MB, were deleted at the
+   close on your word; none is left.)
 
 ## 3. The next session's first steps
 

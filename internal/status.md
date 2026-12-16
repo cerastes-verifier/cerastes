@@ -79,7 +79,8 @@ edg-backend #1 and the lint-owner 301k).
 disk 167 G free before, 171 G after. Box: container `m4.6-s1-check` (`--init`), its bundle and `refs/tmp/m4.6-s1`
 removed; lane `~/cerastes-e1e2/base` left at `d27523d1` with the check's log and its build tree (6.4 G, older than
 the session); no process of ours; zombies of ours 0 before and after (a run not this session's had up to 12 while
-it ran); disk 399 G used at the start, 435 G at the close, while others' containers ran; 60 older bundles kept (§2).
+it ran); disk 399 G used at the start, 435 G at the close, while others' containers ran; then, on your word, the 60
+bundles of earlier sessions in the box's home deleted (872 MB; 434 G used).
 
 **First step of session 2:** `gh run list --branch main`; then the plan's §3 Part A from the briefings saved in
 `internal/pending/m4.6/s1/briefings/` (handoff §3).
