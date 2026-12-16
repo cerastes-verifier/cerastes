@@ -1,0 +1,29 @@
+# test-mutator-b report 2 (M4.6 session 2, Part B): the files are written; NO run made
+
+Outcome: **108 files written** in the working tree (not committed): 27 positives `tests/memory/str_*.c`, 49 twins and 32 pins in `tests/memory/negative/str_*.c` (23 pins from the list, 9 added after reading `part-b-encoder.md`: see "Changes"). That is 10 over your 98; the 9 added pins are cheap (no verifier run) and each is one refusal that §7 of `part-b-encoder.md` asks a pin for; strike them if you want 99. [R: `ls | wc -l`: 27, 49, 32.] No test, verifier or Silicon run; no process started or left. Generator: `build/m4.6/s2/test-mutator-b/{lib,gen_pos,gen_neg,gen_pins,gen_all}.py` (`python3 gen_all.py` rewrites all 108; `written.txt` lists them; edit the generator, not the files, until the first run).
+
+## Checks made without a verifier [R]
+- `python3 scripts/run_tests.py --check-headers`: 9535 of 9566 ok; the 31 that fail are exactly the pins with `rejected cerastes-string`: "unknown cerastes diagnostic `cerastes-string` (not in src/backend/diagnostics.def)". The tag is the edg-backend's (`part-b-encoder.md` §2); **check-headers stays red until it lands**. Every twin names a positive that exists, every positive has a twin (the harness's twin rule passes).
+- Every twin's and pin's `expect ... @ L<n>` equals its `// <- here` line (script, 0 bad).
+- All 27 positives compile clean under gcc and clang, C23 and C++20, `-Wall -Wextra -Werror -U__CERASTES__` (`build/m4.6/s2/test-mutator-b/native.sh`; two unused-parameter/variable warnings fixed).
+
+## Final counts and cuts against the 98 you accepted
+Positives P01 to P27 (P28 `.cpp` pair cut with N59: `cerastes::string/owns_string/strlen` are what `part-b-encoder.md` §1 declares, so it can come back for 2 files); twins N01 to N58 minus N10, N11, N15, N16, N30, N36, N38, N43, N48 (49 left); pins 32. N36 (`str_strlen_recursive_measure.c`) was cut beyond your order to make room for R22 (Q3 names it); P11 and N26 stay (Q5).
+
+## Where the interface file changed a line of the list
+`part-b-vir.md` still does not exist; `part-b-encoder.md` does. Read against it:
+1. **R15** (atom in a loop invariant): confirmed refused, its A1 (tag `string`, at the atom's line, home M8): kept as written.
+2. **A10** (the parameter is assigned or its address taken) is reported at **the parameter's declaration**, not at the atom: `str_reject_atom_assigned_param.c` re-marked on the signature line; new `str_reject_atom_address_taken.c` the same.
+3. **Pins restored from the cut order** because §7 asks one per refusal: `str_reject_atom_predicate.c` and `str_reject_atom_lemma.c` (A7), `str_reject_atom_two_kinds.c` (A9), `str_reject_owns_atom_const.c` (A5), `str_reject_arg_conditional.c` (C5). **New**: `str_reject_atom_wide_pointer.c` (A4, `const wchar_t *`), `str_reject_atom_address_taken.c` (A10), `str_reject_strlen_index.c` (T5/D2: `s[cerastes_strlen(s) - 1]` in an `ensures`, tag `string`), `str_reject_strlen_in_pure.c` (T4: **tag `unsupported_annotation`**, the existing text of a pure function's body).
+4. **D5**: the encoder recommends building (iv) for a never-assigned local and **refusing the walking copy** (a loop's `q++`), pending "the owner-of-Part-B's word". You answered Q5 "built". P11 (`str_call_walking_pointer.c`, after the loop `my_strlen(q)`) and N26 depend on that; if it is refused, P11 becomes a pin (tag `string`, C5 text "the pointer q is assigned", at its call) and N26 goes. P14 (`str_strlen_walk.c`) is a user function with the term in its invariant, not a call, and is unaffected.
+5. **Not pinned (listed in §7 or table A/T, left out; say if you want them):** A1b (atom in a function's `decreases`), A2/T0 (wrong argument count), A6/T3 (under `cerastes_old`), A8 (atom under a guard: `finish_atoms`' existing refusal fires first and its tag is not in the file), A9 with `owning` or `must_init`, A11 (no partner, other kind), T5 offset / `owning(n)` / pure-application argument (the last is Part V's), T6's `cerastes_strlen(s) * n`, C5 `p - i` and a guarded range atom.
+6. **C2/C3** (read-only block, heap block): the file confirms they are not reached in Part B (no pin), as your Q3 said.
+7. Expectations that follow the file and may still be wrong at the first run (question 160, with the reason in the header): all item 6 (iii) row failures `out-of-bounds` (the record); item 6 (ii) row failures `out-of-bounds` [I: Q1, the il-analyst's file wins]; N33 `unsequenced` [I]; N04/N57 both `out-of-bounds` and `permission`; N34 `permission` at the loop line; R23 (`pick(buf)`), R25 (member array) and R26 (`*pp`) may be refused by an earlier construct on the same line with another tag.
+8. P04's invariants are my C shape of S61's hand-emitted rows (`cerastes_forall` over `nonzero_below` and `kept_from` with `cerastes_old`, count `cerastes_strlen(s)`): the encoder's 0065 item 14 conditions (`s` a never-assigned parameter with a requires range atom: here a string atom, N6 of the file) must accept it; first-run correction likely.
+9. Q2 note: your answer says a body loop invariant states `cerastes_reads_range(s, cerastes_strlen(s) + 1)`; the encoder's A9 refuses any other atom on a string parameter and scans `contract_atoms` sites, which may include invariants. No file of mine writes that form; if you want it as a positive, the encoder must say A9 does not cover loop invariants.
+
+## Not written
+The 19 `tests/viper-smoke/memory/s61_a_*.vpr` files (group V): they need `part-b-vir.md`'s text; generators will be copied to `build/m4.6/s2/test-mutator-b/` then.
+
+## Next, on your word
+Run P01 to P05 first on the build you name (`-j 5`, each once, timed), then the rest; `--check-headers` once the tag lands; `viper_mutate.py` on the 49 twins in a private `--vpr-dir`. State: `build/m4.6/s2/test-mutator-b-state.md`. Processes: none.

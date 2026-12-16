@@ -21,6 +21,66 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 2 (2026-12-16): Parts A and B committed (Commits 1 and 2); 2 of 9 sessions used, on the expected count; the full check green at Commit 2
+
+**Outcome.** **Commit 1** (`7f1b1e35`, Part A): character cells pinned by 96 tests; an array initialized from a
+string literal (written literals only, the bytes read as the element type's values); record 0075 item 1's
+exception F1 (a value-preserving conversion of a later class's read, one predicate shared by the encoder, `check.cpp`
+and the lowering). **Commit 2** (`f6d265da`, Part B): the string atoms `cerastes_string` and `cerastes_owns_string`,
+the term `cerastes_strlen`, the ghost length supplied at each call (the caller's own string, a named array, a range
+parameter, a pointer local tied to one), the prelude blocks `str_fz_schar` and `str_fz_uchar`, and the lint's string
+rules; 165 tests, 20 viper-smoke fixtures, 33 VIR self-test cases in all. No existing program's Viper, map or
+self-test output changed at either commit. The full check (`CERASTES_LONG=1`, on the box at 24 jobs, 2 h 33 min) is green at `f6d265da`: 27,296 tests
+passed, 0 failed, 12 skipped (as before); the Viper lint 11,073 files clean; the VIR self-test 4,474 passed.
+
+**What I need from you.** (1) Push (handoff §2). (2) Handoff §8, the one open question: a caller with several
+two-string calls over the same arrays is slow (fail closed; the fix changes record 0075 item 7; default: a spike at
+session 3's start). (3) Review questions 605 to 614 (`internal/questions.md`), settled without you.
+
+**Audits** (`internal/pending/m4.6/s2/auditor-report-1.md` to `-6.md`): A (blocking: `__DATE__`, `__TIME__`,
+`__FILE__`, `__VERSION__` were readable through item 2, so a program verified facts false in the compiled program;
+fixed by reading only written literals, re-read PASS); B (PASS; should-fix: the character type depended on declaration
+order, chains of locals and an assigned range parameter reached a call; fixed, re-read PASS); BL (blocking: a regrouped
+row passed the lint and let a must-fail test verify on a bodyless callee, a ghost no binding wrote passed, dropped
+call rows passed; fixed; the re-read found NEW-B/NEW-Q regroupings, fixed and re-read PASS).
+
+**Deviations.** Forms refused and homed in M8 that the plan's §1 did not list: a C23 `u8` literal and a C++ raw literal
+initializing a character array (the consumer rule), a macro-produced or parenthesized string initializer (Audit A),
+`char8_t` strings (Audit B). Part B was written in a source-only worktree while Part A's fix was audited, then ported.
+Two test-mutator instances worked at once on disjoint files (Part A's runs, Part B's list); every large part's agents
+were replaced per phase (design, build, proof) because design alone used 280k to 430k tokens. Test counts above the
+plan's "about" (Part A 96 for 50; Part B 165 for 90), from the audits' gaps. The lint's refusal of a string call that
+shares a full expression with another call is left to Part V (no test has the shape).
+
+**Expectation corrections** (question 160, each in its file's header): Part A none (three test-body bugs fixed before
+the run); Part B, listed in `internal/pending/m4.6/s2/test-mutator-b2-report-1.md` and `-b3-report-1.md`, among them
+`negative/str_ghost_alias_between.c` (program and `expect:` line together: question 613), three slow tests split, and
+`negative/str_two_strings_diff_wrong.c` (L36 to L18). One lint unit test's assertion reversed (a dropped call row is now
+refused). Eleven existing rejection texts quote `include/cerastes.h` line numbers that Part B moved (no `expect:` line
+or golden file affected).
+
+**Cuts.** None of the plan's. The performance fix (question 614) is pinned, homed at Part V's Step 0.
+
+**Surprises.** Audit A's B1 (EDG's IL cannot tell a predefined macro's literal from a written one: the encoder reads the
+initializer's source text). The performance cliff (`str_fz`'s quantified read precondition). A test-mutator reported
+a wrong verdict on `b1` that was not one (checked by hand: the false claim fails, the true one verifies). Mutation:
+NEW-N, NEW-T and NEW-P are killed by twins; the survivors are documented in the test-mutator reports.
+
+**Tests run** (state log `internal/pending/m4.6/s2/orchestrator-state.md`): the baseline; Part A's 96 files on frozen
+`a2` (291 runs, 0 failed); every Part A and Part B file on frozen `b3` (277 files, all pass after corrections); the
+proofs at `a2`, `b1`, `b3` and the final regeneration `b3f` (11,073 programs; the 10,738 existing ones identical); the
+lint over `b3f` and its self-test (11,073 and 4,474 files clean) and the token corpus; the preflight (33 new self-test
+cases through the harness, walker oracle, tree checks, docs); the full check once, after the last code change (green, above).
+
+**Sessions:** 2 used of 9 expected (planned 8, likely 9). Start-up reading: about 100 KB (plan 48, handoff 17, record
+items 12, briefings 20, notes 5). **Next:** session 3 from Part V (handoff §3: CI first, the baseline, §8's answer at
+Part V's Step 0, the lift of question 597, Commits 3 and 4).
+
+**Cleanup.** This workstation: no container created, no process left; zombies 1 before and after (`sd_espeak-ng`, a
+desktop process, not the session's); disk 264G to 258G used (6.2 GB of scratch, 8 snapshot refs, the bundle deleted).
+The box: container `m4.6-s2-check` removed, none kept; no process left; zombies 0 before and after; 438G used before
+and after; the bundle, the lane's ref and the check's logs deleted; the lane `~/cerastes-e1e2/base` kept for the next check.
+
 ## M4.6, session 1 (2026-12-15/16): Step 0 done (P93, S61), record 0075 filed, Commit R; your answers 596 and 597; the session closed at its first split point after a compaction 1 h 30 min in, so Part A opens session 2; 1 of 8 (likely 9) sessions used, 9 now expected; the full check green at Commit R
 
 **Outcome.** Step 0 is complete. Record 0075 is filed (`0b93ce06`, before code). Commit R (`d27523d1`) rewords the homes

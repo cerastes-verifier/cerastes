@@ -1,0 +1,5 @@
+# il-analyst-b2 report 1
+Outcome: GO-PART-B did not exist; I made NO edit under src/. I read the design files (part-b-vir.md, part-b-encoder.md section 6, briefings), record 0075 items 3-7 and 18, and the code sites that Part B changes; the concrete edit plan with line references and the points where the code differs from the design's assumptions is in build/m4.6/s2/il-analyst-b2-state.md. 0 verifier runs used. No processes running.
+Design feasibility [R]: every row of part-b-vir.md section 3 can be produced with existing lowering helpers (range_quant, block_of, off_of, plus, bind/obl/assign in call_atoms, row_as/cat_meta in range_returns); no new Viper construct besides str_fz (a low::fn) and a check on LStmt::Assign.
+Differences from the design to note (none changes emitted Viper): assigned_params already exists; S7 needs a flag distinct from check.cpp's in_count_ (which also covers element indexes); StrLen must lower from fn_.f's names because the body env has no formals; the string block must sit between call_atoms' root bind and count bind.
+Next: resume with the GO.
