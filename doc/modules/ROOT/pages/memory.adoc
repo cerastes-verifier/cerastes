@@ -2669,7 +2669,7 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   node itself (write the nodes it starts, `n == NULL || cerastes_owns_block(n)`,
   instead): planned, M4.8;
 * a payload that is not one integer or one such structure: a counted block of characters
-  (a string: M4.6), a structure with an owning or marked member, an array member or a
+  (a string: M8), a structure with an owning or marked member, an array member or a
   structure member held by value (a record with `char name[16]`), a pointer to a pointer,
   and a marked payload (M8); and `cerastes_owns` or `cerastes_reads` of a node's payload
   member (`+cerastes_owns(e->rec)+`: M8; written over the object it points to,

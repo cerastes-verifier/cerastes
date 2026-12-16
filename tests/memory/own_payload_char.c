@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0073 items 1, 2 and 8 (a `char` (ONE character: a counted `char` block is a string payload, M4.6)): a node `lettered` with one link and an owning `char *` member, a payload of ONE a `char` (ONE character: a counted `char` block is a string payload, M4.6) object: the clause `p.val != null ==>` the block clause of that leaf (its token and liveness at `write`, offset 0, its one cell); `lettered_push` writes the object and stores it, the fold on demand at the `return` runs the payload's rows, the dispose loop frees the object and the node
+// Pins: 0073 items 1, 2 and 8 (a `char` (ONE character: a counted `char` block is a string payload: M8)): a node `lettered` with one link and an owning `char *` member, a payload of ONE a `char` (ONE character: a counted `char` block is a string payload: M8) object: the clause `p.val != null ==>` the block clause of that leaf (its token and liveness at `write`, offset 0, its one cell); `lettered_push` writes the object and stores it, the fold on demand at the `return` runs the payload's rows, the dispose loop frees the object and the node
 // Pre-registered from record 0073 items 1, 2 and 8 (a payload is one integer type, `bool`, an enumeration and `char` included), before any run, before any run; verifies in both modes
 #include <cerastes.h>
 #include <stdlib.h>

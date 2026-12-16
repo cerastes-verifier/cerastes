@@ -600,7 +600,7 @@ private:
         }
         return vtype(type, true);
     }
-    // The type of a parameter or a result (decision 0044 items 3-4): a verified struct is a by-value struct here (a `const` one waits for M4.6); every other type is
+    // The type of a parameter or a result (decision 0044 items 3-4): a verified struct is a by-value struct here (a `const` one waits for S15); every other type is
     // vtype's, a pointer included.
     // `is_param`: the type of a parameter, where a pointer to a row (`int a[][3]`, `int a[2][3]`, `int (*a)[3]`, and their typedef'd spellings: one adjusted type,
     // P83 (d), P84 (b)) is read (decision 0064 item 13); a result, a local, a member and a cast keep vtype's rejection of every pointer to an array (M8).
@@ -627,7 +627,7 @@ private:
         {
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
-            r.name += " (a `const` struct by value: const objects come with M4.6, decision 0044 item 3)";
+            r.name += " (a `const` struct by value: const objects: S15, decision 0044 item 3)";
         }
         else if (r.ok && type_holds_list(r.t))
         {
@@ -655,7 +655,7 @@ private:
     }
     // A parameter that is a pointer to a row (decision 0064 item 13): the adjusted type of `T a[][M]`, `T a[N][M]` and `T (*a)[M]`, read as vtype reads a pointer (its
     // typedef chain, `volatile`, `_Atomic`, `restrict`) with the row array_vtype's.  The row's bound is part of the type and is checked as written by check_signature
-    // (check_row_parameter_bounds).  A qualified row (`const int (*a)[3]`) is a fresh array of `const int` and array_vtype refuses a `const` array (M4.6); a row of
+    // (check_row_parameter_bounds).  A qualified row (`const int (*a)[3]`) is a fresh array of `const int` and array_vtype refuses a `const` array (S15); a row of
     // structures is read when written as an array declarator (a typedef'd row of structures is held closed, report 3), and the depth limit counts the pointer's own
     // index step.
     VType row_pointer_vtype(a_type_ptr type, bool allow_restrict, a_type_qualifier_set extra_quals)
@@ -734,7 +734,7 @@ private:
         return r;
     }
     // The type of a file-scope variable or a `static` local (decisions 0041 item 2, 0044 items 8-9): a verified struct is a struct global; a `const` one is a
-    // `const` object (M4.6).  A rejected struct is reported at the variable, as before.
+    // `const` object (S15).  A rejected struct is reported at the variable, as before.
     VType global_vtype(a_variable_ptr v, bool mutable_obj)
     {
         a_type_ptr t {skip_typerefs(v->type)};
@@ -754,7 +754,7 @@ private:
         else if (r.ok && !mutable_obj)
         {
             r.ok = false;
-            r.name += " (a `const` struct global: const objects come with M4.6, decision 0044 item 8)";
+            r.name += " (a `const` struct global: const objects: S15, decision 0044 item 8)";
         }
         else if (r.ok && type_holds_list(r.t))
         {
@@ -811,7 +811,7 @@ private:
             r.name += (q & TQ_VOLATILE) != 0U ? " (a `volatile` element type: M8, decision 0059 item 2)"
                       : (q & TQ_C11_ATOMIC) != 0U
                           ? " (an `_Atomic` element type: M8, decision 0059 item 2)"
-                          : " (a `const` array: const objects come with M4.6, decision 0059 item 2)";
+                          : " (a `const` array of integers or characters: M4.6; any other: S15, decision 0059 item 2)";
             return r;
         }
         // A bound that names a local constant (C++ `const int N = 4; int a[N];`) is read through the array's bound referrer as N's own checked constant
@@ -1212,8 +1212,8 @@ private:
         return std::string();
     }
 
-    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array is M4.6's and is
-    // tested before the array rules, so its message names M4.6; an array reached through a typedef this unit does not verify is rejected as a local's is
+    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array of integers or characters is M4.6's (any other: S15) and is
+    // tested before the array rules, so its message names both homes; an array reached through a typedef this unit does not verify is rejected as a local's is
     // (array_typedef_reason); then array_vtype's rules.  A rejection is `unsupported_declaration`, as every global's is.
     VType global_array_vtype(a_variable_ptr v, bool mutable_obj)
     {
@@ -1226,7 +1226,7 @@ private:
         if (!mutable_obj || (q & TQ_CONST) != 0U)
         {
             r.diag = Diag::unsupported_type; // array_vtype's tag for a qualified element (a local's)
-            r.name += " (a `const` array: const objects come with M4.6, decision 0063 item 2)";
+            r.name += " (a `const` array of integers or characters: M4.6; any other: S15, decision 0063 item 2)";
             return r;
         }
         if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
@@ -14016,7 +14016,7 @@ private:
         // `sizeof(a)`, `sizeof a` of an array local written with an array declarator (decision 0059 item 11; `_Alignof(a)` of an array is clang's default
         // -Wgnu-alignof-expression and `__datasizeof(a)` is not in the record: both stay rejected): EDG's constant keeps its written
         // expression and its value is the checked bound's (check_array_bound) times the element's size.  A type operand, `typeof`, a typedef, a string
-        // literal and a compound literal stay as they were (M4.6): only the expression operand that names such a local is lifted.
+        // literal (S15) and a compound literal (M8) stay as they were: only the expression operand that names such a local is lifted.
         if (node->kind == enk_sizeof && !si.is_type && si.variant.expr != nullptr &&
             si.variant.expr->kind == enk_variable && si.variant.expr->variant.variable.ptr != nullptr)
         {
@@ -15135,7 +15135,7 @@ private:
         }
         if (ad.kind == abk_constant || ad.kind == abk_temporary)
         {
-            reject(Diag::unsupported_expression, pos, "the address of a string literal or of a constant (M4.6)");
+            reject(Diag::unsupported_expression, pos, "the address of a string literal (M4.6) or of a constant (S15)");
             return nullptr;
         }
         if (ad.kind != abk_variable || ad.variant.variable == nullptr)
@@ -15163,7 +15163,7 @@ private:
             if (named_.count(var) != 0U)
             {
                 reject(Diag::unsupported_expression, pos,
-                       "the address of a `const` object (const objects as cells come with M4.6, decision 0041 item 2)");
+                       "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)");
             }
             else
             {
@@ -16944,7 +16944,7 @@ private:
         {
             reject(
                 Diag::unsupported_declaration, at,
-                "a `static const` or `static constexpr` local variable (const objects as cells come with M4.6, decision 0041 item 2)");
+                "a `static const` or `static constexpr` local variable (a `const` array of integers or characters: M4.6; any other `const` array or `const` object: S15, decision 0041 item 2)");
             cx_.rejected_vars.insert(v);
             return;
         }
@@ -23915,7 +23915,7 @@ private:
              TQ_CONST) != 0U)
         {
             return no(
-                "a `const`-qualified array compound literal (such literals may share one object: const objects come with M4.6, decision 0044 item 7)");
+                "a `const`-qualified array compound literal (such literals may share one object: const objects: S15, decision 0044 item 7)");
         }
         note_typedef_uses(lit->type);
         if (const std::string why {array_typedef_reason(lit->type)}; !why.empty())
@@ -23960,7 +23960,7 @@ private:
             {
                 return no(
                     agg->kind == ck_string
-                        ? "an array compound literal initialized from a string literal (M4.6, decision 0063 item 12)"
+                        ? "an array compound literal initialized from a string literal (M8, decision 0063 item 12)"
                         : "an array compound literal whose initializer is not a braced list");
             }
             if (agg->explicit_parentheses_on_aggregate)
@@ -24041,7 +24041,7 @@ private:
             {
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "an array compound literal used as anything but its decay to a pointer (`sizeof`, a copy, a pointer to the array: M8 and M4.6, decision 0063 item 12)");
+                    "an array compound literal used as anything but its decay to a pointer (`sizeof`, a copy, a pointer to the array: M8, decision 0063 item 12)");
                 return nullptr;
             }
             VType vt {vtype(e->type, true)};
@@ -24108,7 +24108,7 @@ private:
         {
             reject(
                 Diag::unsupported_expression, at,
-                "the address of a `const`-qualified compound literal (such literals may share one object: const objects come with M4.6, decision 0044 item 7)");
+                "the address of a `const`-qualified compound literal (such literals may share one object: const objects: S15, decision 0044 item 7)");
             return nullptr;
         }
         if (skip_typerefs(r->type)->kind == tk_array)
@@ -24513,7 +24513,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_expression, e->position,
-                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M4.5e1e2 (continuation) Part E; an `owning` or marked member, M4.8; a `const` array, M4.6; decision 0064 item 1)");
+                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M4.5e1e2 (continuation) Part E; an `owning` or marked member, M4.8; a `const` array, S15; decision 0064 item 1)");
                     return nullptr;
                 }
             }
@@ -24743,7 +24743,7 @@ private:
             if (named_.count(gv) != 0U)
             {
                 reject(Diag::unsupported_expression, e->position,
-                       "the address of a `const` object (const objects as cells come with M4.6, decision 0041 item 2)");
+                       "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)");
                 return nullptr;
             }
             if (vir::Global* g = global_of(gv))
@@ -28250,7 +28250,7 @@ private:
             reject(
                 Diag::unsupported_expression, cast->position,
                 "the result of `" + name +
-                    "` converted to a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects are M4.6)");
+                    "` converted to a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects: S15)");
             return nullptr;
         }
         VType to;
@@ -28461,7 +28461,7 @@ private:
             reject(
                 Diag::unsupported_expression, e->position,
                 "`" + name +
-                    "` of a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects are M4.6)");
+                    "` of a pointer to a `const` or `volatile` object (decision 0047 item 2: `const` objects are in S15)");
             return nullptr;
         }
         VType from;
@@ -31221,12 +31221,12 @@ private:
             }
             if (vt.t.is_struct())
             {
-                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one waits for M4.6; an initializer is expanded
+                // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one waits for S15; an initializer is expanded
                 // into leaf stores (item 6).
                 if ((f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U)
                 {
                     reject(Diag::unsupported_declaration, at,
-                           "a `const` struct local (const objects come with M4.6, decision 0043 item 2)");
+                           "a `const` struct local (const objects: S15, decision 0043 item 2)");
                     cx_.rejected_vars.insert(v);
                     continue;
                 }
@@ -39188,7 +39188,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         }
         if ((fq & TQ_CONST) != 0U)
         {
-            refuse(fp, "a `const` member (" + who + "; const objects come with M4.6, decision 0043 item 2)");
+            refuse(fp, "a `const` member (" + who + "; const objects: S15, decision 0043 item 2)");
             continue;
         }
         if ((fq & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
@@ -39314,13 +39314,13 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             case tk_array:
             {
                 // decision 0063 items 2 and 3: an array member of scalars, one dimension, a fixed bound read as written.  The `const` rule is tested first (its
-                // message names M4.6), then a flexible array member (M8), the typedef and element rules, and the bound as a prologue constant of the unit (N9).
+                // message names S15), then a flexible array member (M8), the typedef and element rules, and the bound as a prologue constant of the unit (N9).
                 a_type_ptr aet {u->variant.array.element_type};
                 const a_type_qualifier_set aq {fq | (aet != nullptr ? f_get_type_qualifiers(aet, TRUE) : 0U)};
                 if ((aq & TQ_CONST) != 0U)
                 {
                     refuse(fp,
-                           "a `const` array member (" + who + "; const objects come with M4.6, decision 0063 item 2)");
+                           "a `const` array member (" + who + "; const objects belong to S15, decision 0063 item 2)");
                     continue;
                 }
                 if ((aq & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
