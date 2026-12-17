@@ -20746,6 +20746,52 @@ class SystemIncludeRouteTests(unittest.TestCase):
             self.skipTest(f"no system include directory of the driver holds {header} outside every other system directory ({mode})")
         return found[0]
 
+    USER_DIRECTORY = "/usr/local/include"
+
+    def test_usr_local_include_is_an_ordinary_directory_in_its_place(self):
+        # question 633 (decision 0011 item 4): the driver gives /usr/local/include to the front end as an ordinary directory
+        # (`-I`, a user directory to the path rule) at the place the compiler lists it, never as `--sys_include=`; no
+        # repository test may write there, so the route is read from the command the driver itself builds
+        if not Path(self.USER_DIRECTORY).is_dir():
+            self.skipTest(f"{self.USER_DIRECTORY} does not exist on this machine")
+        real = Path(self.USER_DIRECTORY).resolve()
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                words = self.edg_words(mode)
+                ordinary = [i for i, w in enumerate(words) if w.startswith("-I") and Path(w[2:]).resolve() == real]
+                system = [w for w in words if w.startswith("--sys_include=") and Path(w[len("--sys_include="):]).resolve() == real]
+                if not ordinary and not system:
+                    self.skipTest(f"the compiler does not list {self.USER_DIRECTORY} in its search path ({mode})")
+                self.assertEqual(len(ordinary), 1, words)
+                self.assertEqual(system, [], words)
+                self.assertEqual(words[ordinary[0]], f"-I{self.USER_DIRECTORY}", words)
+                # in place: after the driver's own `-I` directories (vlibc's), before `<cerastes.h>`'s directory (the last word
+                # of the include words), and not moved to either end of the platform's list
+                others_dash_i = [i for i, w in enumerate(words) if w.startswith("-I") and i != ordinary[0]]
+                last_system = max(i for i, w in enumerate(words) if w.startswith("--sys_include="))
+                self.assertTrue(others_dash_i and max(others_dash_i) < ordinary[0] < last_system, words)
+                self.assert_platform_order_kept(mode, words, real)
+
+    def assert_platform_order_kept(self, mode, words, real):
+        """The directories the driver and the compiler both list keep the compiler's order, /usr/local/include among them."""
+        compiler = self.env.get("CERASTES_CLANG_CC")
+        if mode != "c23" or not compiler or not Path(compiler).exists():
+            return
+        run = subprocess.run([compiler, "-E", "-v", "-x", "c", os.devnull], capture_output=True, text=True, timeout=rt.VERIFY_TIMEOUT_S)
+        listed, started = [], False
+        for line in run.stderr.splitlines():
+            if line.startswith("#include <...> search starts here:"):
+                started = True
+            elif line.startswith("End of search list."):
+                break
+            elif started and line.startswith(" ") and "(framework directory)" not in line:
+                listed.append(Path(line.strip()).resolve())
+        ours = [Path(w[2:] if w.startswith("-I") else w[len("--sys_include="):]).resolve() for w in words
+                if w.startswith("--sys_include=") or w.startswith("-I")]
+        common = [d for d in listed if d in ours]
+        self.assertIn(real, common, "the compiler does not list the directory")
+        self.assertEqual([d for d in ours if d in common], common, "the driver's order differs from the compiler's")
+
     def run_driver(self, text, mode, *options):
         path = self.tmp / "program.c"
         path.write_text(text)

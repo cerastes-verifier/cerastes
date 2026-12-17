@@ -42930,28 +42930,124 @@ void Encoder::require_measures_in_cycles()
 }
 
 // 0011 item 4: a `#line` directive or linemarker in a verified file gives the lines after it a presumed file
-// name, which could name a system file.  Every one makes a source-file record with no `full_name` (il_def.h:150);
-// the directive is in the file that record is a child of, one line before the record's first line (P14).
+// name, which could name a system file.  Every one makes a source-file record with no `full_name` (il_def.h:150), a
+// child of the record of the file it stands in (or of the record of an earlier directive there).  The records are
+// found by walking the include tree from the primary file, not through the sequence-number lookup table: the entry
+// of a directive on the last line of a file is reused when the includer resumes, so the table never names it
+// (question 634; Audit SYS3 N2).  A closing linemarker that resumes a *real* file makes a copy of that file's record
+// (`full_name` kept: lexical.c clone_current_input_file); it is the second half of a pair whose opener is a record
+// with no `full_name`, and is not a directive of its own here.
+struct DirectiveRecord
+{
+    a_source_file_ptr record {nullptr};
+    // The nearest ancestor with a `full_name`: the physical file the directive stands in (null: none).
+    a_source_file_ptr file {nullptr};
+};
+
+// Every record with no `full_name` below the top-level records (the primary file and its continuations), once each.
+// False: the tree has a record twice (an internal error, reported by the caller).
+bool find_directive_records(std::vector<DirectiveRecord>& out)
+{
+    struct Frame
+    {
+        a_source_file_ptr record {nullptr};
+        a_source_file_ptr file {nullptr};
+    };
+    std::set<a_source_file_ptr> seen;
+    std::vector<Frame> stack;
+    std::vector<a_source_file_ptr> roots;
+    for (a_source_file_ptr r {il_header.primary_source_file}; r != nullptr; r = r->next)
+    {
+        if (std::find(roots.begin(), roots.end(), r) != roots.end())
+        {
+            return false;
+        }
+        roots.push_back(r);
+    }
+    for (auto it {roots.rbegin()}; it != roots.rend(); ++it)
+    {
+        stack.push_back({*it, nullptr});
+    }
+    while (!stack.empty())
+    {
+        const Frame t {stack.back()};
+        stack.pop_back();
+        if (!seen.insert(t.record).second)
+        {
+            return false;
+        }
+        if (t.record->full_name == nullptr)
+        {
+            out.push_back({t.record, t.file});
+        }
+        const a_source_file_ptr here {t.record->full_name != nullptr ? t.record : t.file};
+        std::vector<Frame> kids;
+        for (a_source_file_ptr c {t.record->first_child_file}; c != nullptr; c = c->next)
+        {
+            kids.push_back({c, here});
+        }
+        for (auto it {kids.rbegin()}; it != kids.rend(); ++it)
+        {
+            stack.push_back(*it);
+        }
+    }
+    return true;
+}
+
 void reject_line_directives_pass()
 {
-    for (a_seq_number_lookup_entry_ptr e {il_header.seq_number_lookup_entries}; e; e = e->next)
+    std::vector<DirectiveRecord> found;
+    if (!find_directive_records(found))
     {
-        a_source_file_ptr f {e->source_file};
-        if (f == nullptr || f->full_name != nullptr)
-        {
-            continue;
-        }
-        a_source_file_ptr phys {nullptr};
-        a_line_number line {0U};
-        a_boolean at_end {FALSE};
-        conv_seq_to_physical_file_and_line(e->first, &phys, &line, &at_end);
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the include tree has a file record twice"});
+        return;
+    }
+    // Sequence order, as the lookup table gave it (the diagnostics are sorted by `seq` afterwards in any case).
+    std::stable_sort(found.begin(), found.end(),
+                     [](const DirectiveRecord& a, const DirectiveRecord& b)
+                     {
+                         return a.record->first_seq_number < b.record->first_seq_number;
+                     });
+    const VerifyConfig& cfg {verify_config()};
+    for (const DirectiveRecord& d : found)
+    {
+        const a_source_file_ptr f {d.record};
         // A directive in a file that cannot be placed is rejected too (fail closed, decision 0011 item 4).
-        const std::string c {(phys != nullptr && phys->full_name != nullptr) ? canonical_path(phys->full_name)
-                                                                             : std::string()};
-        const VerifyConfig& cfg {verify_config()};
+        const std::string c {(d.file != nullptr && d.file->full_name != nullptr) ? canonical_path(d.file->full_name)
+                                                                                 : std::string()};
         if (!c.empty() && is_system_file(cfg.system_dirs, cfg.cerastes_header, c, cfg.library_dirs))
         {
             continue;
+        }
+        // `#pragma GCC system_header` makes a record of the same file name that is a system header (so does a `#line`
+        // that keeps the name in a file the front end flagged, a library file's); a `#line` or a linemarker gives the
+        // lines another presumed name.  The record of a `#line` starts on the line after the directive (the directive's
+        // own line is its first sequence number less one); the pragma's starts on the pragma's own line (measured: a
+        // pragma on line 2 of a header gives line 2).  The directive on the last line of a file has no line after it:
+        // the line before the record's first is the one to read, and the record's first lies in the includer.
+        const bool pragma {d.file != nullptr && f->from_system_include_dir && f->file_name != nullptr &&
+                           d.file->file_name != nullptr && std::strcmp(f->file_name, d.file->file_name) == 0};
+        a_source_file_ptr phys {nullptr};
+        a_line_number line {0U};
+        if (d.file != nullptr && d.file->full_name != nullptr && f->first_seq_number >= 2U)
+        {
+            const a_seq_number first {f->first_seq_number};
+            const a_seq_number candidates[2] {pragma ? first : static_cast<a_seq_number>(first - 1U),
+                                              static_cast<a_seq_number>(first - 1U)};
+            for (std::size_t i {0U}; i < (pragma ? 2U : 1U) && phys == nullptr; ++i)
+            {
+                a_source_file_ptr p {nullptr};
+                a_line_number l {0U};
+                a_boolean at_end {FALSE};
+                conv_seq_to_physical_file_and_line(candidates[i], &p, &l, &at_end);
+                // The line must lie in the file the tree says the directive stands in.
+                if (p != nullptr && p->full_name != nullptr && std::strcmp(p->full_name, d.file->full_name) == 0)
+                {
+                    phys = p;
+                    line = l;
+                }
+            }
         }
         if (phys == nullptr)
         {
@@ -42962,15 +43058,10 @@ void reject_line_directives_pass()
         DiagPos at;
         at.known = true;
         at.in_primary = (phys == il_header.primary_source_file);
-        at.seq = e->first;
+        at.seq = f->first_seq_number;
         at.file = phys->file_name ? phys->file_name : "";
         at.full_name = phys->full_name ? phys->full_name : "";
-        // `#pragma GCC system_header` makes a record of the same file name that is a system header; a `#line` or a
-        // linemarker gives the lines another presumed name.  The record of a `#line` starts on the line after the
-        // directive; the pragma's starts on the pragma's own line (measured: a pragma on line 2 of a header gives line 2).
-        const bool pragma {f->from_system_include_dir && f->file_name != nullptr && phys->file_name != nullptr &&
-                           std::strcmp(f->file_name, phys->file_name) == 0};
-        at.line = (!pragma && line > 1U) ? line - 1U : line;
+        at.line = line;
         report_at(pragma ? Diag::system_header_pragma_in_verify : Diag::line_directive_in_verify, at);
     }
 }

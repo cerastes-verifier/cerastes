@@ -133,6 +133,37 @@ void test_paths(Checks& c)
          "a -I directory named as a system directory is a user directory");
     c.eq(system_directories({sys}, {(base / "user/linkdir").string()}).size(), static_cast<size_t>(0U),
          "...also through a symbolic link");
+    // Decision 0011 item 4 (question 633): the one user directory among the platform's, /usr/local/include, goes to the front end as an
+    // ordinary include directory at its place in the list, every other as a system directory.
+    touch(base / "pi/a/x.h");
+    touch(base / "pi/u/x.h");
+    touch(base / "pi/b/x.h");
+    fs::create_directory_symlink("u", base / "pi/ulink");
+    const std::string pa {(base / "pi/a").string()};
+    const std::string pu {(base / "pi/u").string()};
+    const std::string pb {(base / "pi/b").string()};
+    const std::string pnone {(base / "pi/nowhere").string()};
+    const std::string pul {(base / "pi/ulink").string()};
+    const std::string puc {canonical_path(pu)};
+    c.eq(platform_include_options({pa, pu, pb}, puc),
+         std::vector<std::string> {"--sys_include=" + pa, "-I" + pu, "--sys_include=" + pb},
+         "the user directory is an ordinary include directory at its place between two system directories");
+    c.eq(platform_include_options({pu, pa}, puc), std::vector<std::string> {"-I" + pu, "--sys_include=" + pa},
+         "...also when it is first");
+    c.eq(platform_include_options({pa, pul, pb}, puc),
+         std::vector<std::string> {"--sys_include=" + pa, "-I" + pul, "--sys_include=" + pb},
+         "a spelling of the user directory through a symbolic link is the same directory (the canonical path decides)");
+    c.eq(platform_include_options({pa, pnone, pb}, puc),
+         std::vector<std::string> {"--sys_include=" + pa, "--sys_include=" + pnone, "--sys_include=" + pb},
+         "a directory that does not exist stays a system directory option");
+    c.eq(platform_include_options({pa, pu}, std::string()),
+         std::vector<std::string> {"--sys_include=" + pa, "--sys_include=" + pu},
+         "with no user directory (it does not exist on the machine) every directory is a system directory");
+    c.eq(platform_include_options({}, puc), std::vector<std::string> {}, "no directories, no options");
+    c.eq(user_system_directory(), canonical_path("/usr/local/include"),
+         "the user directory is the canonical /usr/local/include");
+    c.eq(system_directories({user_system_directory()}, {}).size(), static_cast<size_t>(0U),
+         "the directory the driver gives as ordinary is never a system directory to the path rule");
     // Decision 0046 item 3: library files (vlibc's include/ and, for the harness, a fixture directory) are verified files, never system
     // files, even when the front end's system include directories contain them or a system directory contains them.
     touch(base / "lib/include/vlibc/stdlib.h");

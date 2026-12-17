@@ -67,6 +67,16 @@ std::string canonical_path(const std::string& path);
 // Both must be canonical.
 bool path_is_under(const std::string& path, const std::string& dir);
 
+// The one platform include directory that decision 0011 item 4 calls a user directory: `/usr/local/include`, canonical ("" when it does not
+// exist).  `system_directories` leaves it out and the driver gives it to the front end as an ordinary include directory
+// (`platform_include_options`), so that the two agree by construction (question 633).
+std::string user_system_directory();
+
+// The front end's options for the platform's include directories, in their order (decision 0011 item 4, question 633): `--sys_include=<d>`
+// for each, except a directory whose canonical path is `user_dir` (the non-empty `user_system_directory()`), which is `-I<d>` at its place:
+// the front end keeps one search list in command-line order, so the order is unchanged and only the file records' system flag differs.
+std::vector<std::string> platform_include_options(const std::vector<std::string>& dirs, const std::string& user_dir);
+
 // The canonicalized, de-duplicated system directories out of the driver's include directories: each is
 // made canonical (a missing one is dropped), and `/usr/local/include` and anything the caller names in
 // `user_dirs` is left out, as a user directory.  A directory equal to or below one of `library_dirs` (canonical) is left out too: a

@@ -56,9 +56,34 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      records `#include "<sdk>/usr/include/../../…/evil.h"` verbatim). A file whose path cannot be resolved is a
      verified file (fail closed), never a system file.
    - `#line` directives and linemarkers in a verified file are rejected (`line_directive_in_verify`): they
-     give later lines a presumed file name, which could name a system file.
+     give later lines a presumed file name, which could name a system file. **Found by walking the source-file
+     records** (M4.6 session 5, question 634; the design `internal/pending/m4.6/s5/fix-design.md` §1): every record the
+     front end made with no file name is a directive's (a `#line`, a linemarker of any flag, the opener of a pair) or
+     `#pragma GCC system_header`'s, and each is refused once, at the directive's own line in the nearest file above it
+     that has a name, unless that file is a system file (decided by path, as above); one that cannot be placed is
+     refused with no position. The rule is about the directives the front end processes: one inside a skipped group
+     (`#if 0`) has no effect and makes no record. Listed limits of the place and the message (Audit FIX,
+     `internal/pending/m4.6/s5/auditor-fix-report.md`; all still refused, most older than the walk): a flag-3 linemarker
+     that names its own header is reported with the pragma's message and, mid-file, one line late; a directive after a
+     resumed file that then includes a header is reported lower by the lines the include read; a directive in a header
+     included below a resumed file is refused with no position; and a header whose own linemarker pair re-flags it is
+     refused by question 628's check below, with no position and a message that does not name the linemarker. Before, the check walked the front end's position lookup entries and missed a directive
+     on the last line of a header (re-read SYS3 N2), and placed one on the primary file's last line a line early. A
+     closing linemarker that resumes a real file by its exact name makes a copy of that file's record, not a record of
+     its own: its pair's opener is the error (one per pair). A `#line` in a library file keeps its place on the line
+     after it and the pragma's message, as before.
    - Directories given with `-I`, and `/usr/local/include` (writable, first in the scraped list), are user
-     directories. Headers are verified again in every unit that includes them.
+     directories. Headers are verified again in every unit that includes them. **The driver gives
+     `/usr/local/include` to the front end as an ordinary include directory, in its place in the platform's list**
+     (M4.6 session 5, question 633; the front end keeps one search list in command-line order, so the order is
+     unchanged): a header there that the program's own text includes is read without the front end's system-file
+     relaxations and verified as the program's. A header there that a system file reaches (a platform header that
+     includes it, vlibc's shim's `#include_next`) is still marked by the front end, which marks every file a marked file
+     includes, and is refused below as a program file read as a system file; so a platform header's name shadowed in
+     `/usr/local/include` is refused when a system file reaches it (the shim's `#include_next`), and a name the program
+     includes itself that no earlier directory holds is read from there as the program's. `-I/usr/local/include` on the command line is the same single ordinary
+     entry. No repository test can hold a file there (the directory is not writable here or in CI): the container
+     probe `internal/pending/m4.6/s5/fix-evidence/ctr633.sh` is the evidence.
    - The bodies of `predicate` and `pure` functions are specification, not code: they are never executed
      (0006 item 8) and are not encoded in M3; their meaning comes with M4.5f.
    - **No program macro inside a trusted file** (M4.6 session 3, question 624; the design
@@ -134,15 +159,14 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      top-level record) is an internal error. A file reached past a linemarker pair inside a header of the program is
      refused without a position (re-read SYS2 S2), and in some linemarker shapes the line shown is the presumed line,
      not the physical one (re-read SYS3 S2; an include on the line right after a closing linemarker is shown in the
-     file the linemarker names): still refused, listed. Older than this sub-item and listed: a linemarker on
-     the last line of a quoted program header is not refused by `line_directive_in_verify` (re-read SYS3 N2; no line
-     follows it and the includer's own text is still read strictly: no soundness effect found). The three exempt classes
+     file the linemarker names): still refused, listed. A linemarker on the last line of a quoted program header, which
+     `line_directive_in_verify` missed (re-read SYS3 N2), is refused since question 634 (above). The three exempt classes
      keep their routes: a system file is trusted only through its contracts, a library file's text is the library's,
      and vlibc's own sources, which a test reaches as `<../src/string.c>` through vlibc's system directory, are compiled
      as ordinary files with no diagnostic allowed by `scripts/check_vlibc_headers.sh`. The repair the message names:
      include the file with quotes, or through a `-I` directory that is not a system directory. A header in
-     `/usr/local/include` is therefore refused; making the driver give that directory to the front end as an ordinary
-     one, so that both read its headers as the program's, is offered as a later item (question 629).
+     `/usr/local/include` was therefore refused (question 629) until the driver gave that directory to the front end as
+     an ordinary one (question 633, above): now only such a header reached through a system file is.
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its

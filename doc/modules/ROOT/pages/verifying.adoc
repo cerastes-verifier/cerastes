@@ -103,8 +103,9 @@ directories the tool was built with (the SDK on macOS or glibc's headers on
 Linux, the pass:[C++] library, the compiler's own headers), or exactly the `include/cerastes.h` of the cerastes
 checkout. The test is made on the file's real path (symbolic links and `..`
 are resolved), never on a flag in the source, so a `#pragma` or a `#line` in
-your code cannot turn the checks off. A `#line` directive in a verified file is
-rejected for the same reason. A function declared in a system file is used only
+your code cannot turn the checks off. A `#line` directive or a linemarker in a
+verified file is rejected for the same reason, wherever it stands, the last line of a
+header included. A function declared in a system file is used only
 through a contract; its body is never read.
 
 [[macro-in-system-file]]
@@ -134,7 +135,8 @@ include::example$verifying/macro_in_system_file_fixed.c[tag=source]
 ----
 
 A directory you give with `-I` is a user directory, even if it holds
-library code.
+library code, and so is `/usr/local/include`: a header installed there that your code
+includes is verified as yours.
 
 [[program-file-as-system]]
 A file of yours must also reach the front end as your own. The front end treats a
@@ -146,9 +148,10 @@ initializer, a multi-character constant, a string too long for its array, a
 read as a system file is rejected (`program_file_read_as_system`) at the `#include`
 line of your code that reached it, and nothing else is checked. Including a header
 of yours as `<../project/util.h>`, which leaves a system directory with `..`, does
-it; so does a header in `/usr/local/include` (a user directory to cerastes, a system
-directory to the front end), a directory given with `-I` that is also a system
-directory, and a file of yours that marks itself with `#pragma GCC system_header`.
+it; so does a header in `/usr/local/include` that a system header includes (to the
+front end every file a system file includes is a system file, wherever it is found),
+a directory given with `-I` that is also a system directory, and a file of yours that
+marks itself with `#pragma GCC system_header`.
 To repair the program, include the file with quotes, or through a directory you give
 with `-I` that is not a system directory, and delete the pragma.
 

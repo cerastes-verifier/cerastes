@@ -83,11 +83,13 @@ bool report_program_files_read_as_system()
                                f->full_name);
     };
     // Positive identification of the tree's shape.  The walk follows the include records below the primary file and below its *continuations*: a
-    // linemarker that resumes the primary file (`# 4 "<the primary's name>" 2`, the shape of preprocessor output) or a `#line` directive makes the
+    // linemarker that resumes the primary file (`# 4 "<the primary's name>" 2`, the shape of preprocessor output; a standard `#line` never clones: it
+    // makes a record with no `full_name`) makes the
     // front end clone the primary's record and link the copy as `primary->next` (clone_current_input_file, lexical.c:8369-8427: a struct copy, so
     // `full_name` is pointer-equal to the primary's); the files included after that point hang below the clone.  A top-level sibling with the
     // primary's own `full_name` is that continuation, and its include lines are the program's own unmarked text (the directive itself is refused
-    // afterwards by `line_directive_in_verify`, which runs because this pass then reports nothing; the clone is never reported itself, even
+    // afterwards by `line_directive_in_verify`, which runs because this pass then reports nothing, and which finds the pair's opener, a record with no
+    // `full_name`, by walking this same tree (question 634); the clone is never reported itself, even
     // when a linemarker's flag 3 marked it).  Any other top-level record is a shape the walk does not know: `internal_inconsistency` (Audit SYS S4,
     // SYS2 S1).  The driver's command line has no preinclude and implicit inclusion puts its records below the primary (lexical.c:8208-8218).
     std::vector<a_source_file_ptr> roots {primary};

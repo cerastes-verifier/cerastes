@@ -50,12 +50,28 @@ bool path_is_under(const std::string& path, const std::string& dir)
     return dir.back() == '/' || path[dir.size()] == '/';
 }
 
+std::string user_system_directory()
+{
+    return canonical_path("/usr/local/include");
+}
+
+std::vector<std::string> platform_include_options(const std::vector<std::string>& dirs, const std::string& user_dir)
+{
+    std::vector<std::string> out;
+    for (const std::string& d : dirs)
+    {
+        const bool ordinary {!user_dir.empty() && canonical_path(d) == user_dir};
+        out.push_back((ordinary ? "-I" : "--sys_include=") + d);
+    }
+    return out;
+}
+
 std::vector<std::string> system_directories(const std::vector<std::string>& dirs,
                                             const std::vector<std::string>& user_dirs,
                                             const std::vector<std::string>& library_dirs)
 {
     std::vector<std::string> users;
-    users.push_back(canonical_path("/usr/local/include"));
+    users.push_back(user_system_directory());
     for (const std::string& u : user_dirs)
     {
         users.push_back(canonical_path(u));

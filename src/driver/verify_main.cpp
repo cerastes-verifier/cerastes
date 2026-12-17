@@ -531,9 +531,13 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // same places, so that the shim is not a system directory and EDG's own relaxations for system files do not apply to vlibc's text.
     edg.push_back((probe ? "-I" : "--sys_include=") + vlibc_shim);
     edg.push_back((probe ? "-I" : "--sys_include=") + vlibc_include);
-    for (const std::string& d : sys_includes)
+    // Decision 0011 item 4 (question 633): /usr/local/include is a user directory to the path rule, so the front end gets it as an ordinary
+    // include directory, at its place in the list; a header there that the program's own text includes is then read without the relaxations
+    // for system files (one reached through a system file is still marked by the front end and refused, item 4's "No program file read as a
+    // system file").  The walk mode (scripts/cerastes-fe.sh) is IL evidence and keeps `--sys_include=` for every directory.
+    for (const std::string& o : cerastes::platform_include_options(sys_includes, cerastes::user_system_directory()))
     {
-        edg.push_back("--sys_include=" + d);
+        edg.push_back(o);
     }
     // include/ holds <cerastes.h>; as a system include directory, diagnostics for macros used in the caller's file
     // still point at the caller's file (as scripts/cerastes-fe.sh does).
