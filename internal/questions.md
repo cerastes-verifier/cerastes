@@ -2748,7 +2748,7 @@ unsound option; record 0075 holds each):
   the auto-mode check; **the owner approved** an agent rewriting the eight lines (`grep -q` reads a here-string; the
   same checks and messages) and downloading shellcheck 0.12.0 into the session's scratch to check them, in a small
   commit before the full check.
-- **632. Which Rocq add-in to pursue** (owner, 2026-12-17 about 19:15Z, in chat, after the orchestrator's assessment of
+- **632. Which Rocq add-in to pursue** (owner, 2026-12-17 about 19:12Z by the state log, in chat, after the orchestrator's assessment of
   the references the owner gave that day: Crane, OxCaml's Lean back end and Ramananandro's thesis;
   `internal/notes/references.md` section 9). Not a soundness matter; nothing in M4 changes. The assessment offered three
   readings: (1) Rocq semantics (BRiCk, CH2O, Ramananandro) as the reference that records argue against, with no

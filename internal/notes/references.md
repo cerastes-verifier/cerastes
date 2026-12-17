@@ -327,14 +327,16 @@ Nothing was built or run. [read] and [inferred] are as above.
     access and polymorphic operations. Its layout algorithm is based on the Itanium ABI.
   - **Construction and destruction** (chapters 9 and 10; POPL 2012, DOI 10.1145/2103621.2103718). It covers the order
     of subobjects, RAII, and virtual dispatch during construction through a generalized dynamic type.
-  - **A verified compiler** from a subset of C++ to a three-address language, in CompCert's framework (chapter 11).
-- The development needs Coq 8.2pl1 (2009). No licence is stated, and no C++ standard version is named.
+  - **A verified compiler** from a subset of C++ to a three-address language, in CompCert's framework.
+- The layout and construction developments need Coq 8.2pl1; the compiler development's page was not read. No licence
+  is stated, and no C++ standard version is named.
 
 **What each could do for cerastes [inferred].**
 - **Ramananandro's thesis: M7's reference semantics** for constructor and destructor order, subobjects and the dynamic
   type during construction, beside BRiCk's `initializers.v` and `destroy.v` (section 2). It is citable from papers, so a
   record can argue against it.
-  - **Ideas only.** Coq 8.2pl1 does not build on a current Rocq without a port, and no licence is stated.
+  - **Ideas only.** Developments written for Coq 8.2pl1 would need a port to build on a current Rocq [inferred], and no
+    licence is stated.
   - M7 as planned rejects virtual dispatch, so the dynamic-type part waits for the milestone that builds dispatch.
 - **Crane as a client of cerastes.** Crane's open gap is an unverified extractor, which it means to check with static
   analysis for memory safety. cerastes does that for C++, with proofs in place of a static analysis.

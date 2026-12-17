@@ -9,7 +9,7 @@ settled question) and in git. A session adds nothing here but its own state, ste
 plan) builds the string atoms, string literals and `const` arrays as read-only storage, vlibc's `<string.h>`, heap
 `char` buffers, `main(argc, argv)`, three VeriFast ports and the tutorial chapter "Strings". **Session 4** committed:
 - **The CI lint fix** (`45fb0b58`, question 631, your approval): GitHub's macOS runner now installs shellcheck 0.12.0,
-  whose new warning SC2337 failed `check.sh`'s lint stage on CI run 50053083070 before any test ran; nine lines of
+  whose new warning SC2337 failed `check.sh`'s lint stage on CI run 50053083070 before any test ran; eight lines of
   `scripts/bootstrap.sh` and `scripts/format.sh` now pass both 0.11.0 and 0.12.0.
 - **Commit 4** (`d6e205af`): Part V's V2 (record 0075 item 15): vlibc's own sources are verified against their header's
   contracts; a byte-range body's `void *` parameters are searched in unevaluated positions by positive identification of

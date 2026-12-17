@@ -29,7 +29,7 @@ identification of the type's kind (five positions listed as limits). **Question 
 and 630): a file of the program's own that the front end read as a system file (`<../x.h>` through a system directory,
 `/usr/local/include`, `-I` of a system directory, `#pragma GCC system_header`, a file such a file includes) is now
 refused before anything is encoded (`program_file_read_as_system`, decision 0011 item 4); not shown unsound before.
-**The CI lint fix** (`45fb0b58`, question 631): shellcheck 0.12.0's SC2337 on nine lines. **Question 617's spike: a
+**The CI lint fix** (`45fb0b58`, question 631): shellcheck 0.12.0's SC2337 on eight lines. **Question 617's spike: a
 no-go** (nothing within a factor of 2 of 60 s; record 0075 item 14, home M8). **The full check: green**
 on the box at `152babff`, the long tier included (28,044 passed, 0 failed, 12 skipped).
 
@@ -67,8 +67,12 @@ new Viper files (clean); two runs on replaced binaries were killed and do not co
 was stopped in its bootstrap to take in `152babff`. Cut: Part C (to session 5, as question 627 planned).
 
 **Expectation corrections** (six, question 160, each reason in its test's header), **mutation** (V2's ten new
-unkilled groups: six killed, four with stated reasons) and **machines** (both clean, zombies 0, disk as at the start):
-`internal/pending/m4.6/s4/status-details.md`.
+unkilled groups: six killed, four with stated reasons): `internal/pending/m4.6/s4/status-details.md`.
+
+**Machines.** This workstation: no container of the session; the watchdog stopped, nothing else left running; zombies 0
+before and after; disk 277 GB used and 157 GB free at the start and after (`build/m4.6/s4` removed). The box: container
+`m4.6-s4-check` removed, nothing left running; zombies 0 before and after; disk 483/347 GB used/free before, 484/346 after;
+the lane `~/cerastes-e1e2/base` kept at `152babff` with the check's log.
 
 **Surprises.** Your answers sat in the main checkout's handoff for three hours before I saw them. Homebrew's unpinned
 shellcheck broke macOS CI before any test ran, so session 3's string tests have never run on macOS. `viper_mutate.py`
