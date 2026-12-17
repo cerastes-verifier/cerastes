@@ -95,4 +95,12 @@ bool is_system_file(const std::vector<std::string>& system_dirs, const std::stri
 // Convenience: is_system_file with the configuration of this run.
 bool is_system_file(const std::string& path);
 
+// 0011 item 4, "No program file read as a system file" (question 628): whether the front end's marking of a file as a system file (the file
+// record's `from_system_include_dir`, which drops its warnings and softens its discretionary errors) disagrees with this classification, that is
+// whether cerastes verifies `path` as the program's own: by canonical path it is neither a system file, nor a library file (0046 item 3), nor one of
+// vlibc's own source files (0075 item 15).  A path that cannot be resolved is the program's (fail closed).
+bool is_program_file(const std::vector<std::string>& system_dirs, const std::string& cerastes_header,
+                     const std::vector<std::string>& library_dirs, const std::vector<std::string>& vlibc_source_dirs,
+                     const std::string& path);
+
 } // namespace cerastes

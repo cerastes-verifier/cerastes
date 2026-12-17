@@ -136,6 +136,34 @@ include::example$verifying/macro_in_system_file_fixed.c[tag=source]
 A directory you give with `-I` is a user directory, even if it holds
 library code.
 
+[[program-file-as-system]]
+A file of yours must also reach the front end as your own. The front end treats a
+file it found through a system include directory, and every file that such a file
+includes, as a system file, and in one it drops its warnings and softens some of its
+errors, among them errors that cerastes refuses everywhere else: an excess
+initializer, a multi-character constant, a string too long for its array, a
+`register` array. So a file that cerastes verifies as yours but that the front end
+read as a system file is rejected (`program_file_read_as_system`) at the `#include`
+line of your code that reached it, and nothing else is checked. Including a header
+of yours as `<../project/util.h>`, which leaves a system directory with `..`, does
+it; so does a header in `/usr/local/include` (a user directory to cerastes, a system
+directory to the front end), a directory given with `-I` that is also a system
+directory, and a file of yours that marks itself with `#pragma GCC system_header`.
+To repair the program, include the file with quotes, or through a directory you give
+with `-I` that is not a system directory, and delete the pragma.
+
+[source,c]
+----
+include::example$verifying/system_route_rejected.c[tag=source]
+----
+
+With the header included by quotes the program verifies:
+
+[source,c]
+----
+include::example$verifying/system_route_fixed.c[tag=source]
+----
+
 A third kind of file is a *library file*: a header of the
 <<vlibc,C library contracts>> that cerastes is built with. It is used like
 a system header (its declarations carry the contracts of the C library) but

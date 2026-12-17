@@ -9830,3 +9830,19 @@ Evidence: `build/m4.6/s3/edg-backend-m2/` (`z01_stdio_inject.il`, `d01_delete.il
 | a command-line macro | `is_command_line_definition`, no `decl_position` in a file: the diagnostic has no position (`z06_cmdline_prog.c`); the driver already refuses `-D` of a reserved name (`_GNU_SOURCE`, `_FORTIFY_SOURCE`, `edg_args.cpp`) |
 | cost | `build/m4.6/s3/edg-backend-m2` timings: `<regex>`, `<iostream>`, `<vector>`, `<map>` (C++20, front end alone, Debug build) 34.1 to 39.3 s against 35.9 to 39.5 s without the option (inside the machine's noise; the same binary ranged 24.6 to 39.5 s under load); peak memory 458 MB against 429 MB (+7%); a C TU with 11 system headers: 0.15 s both, 33 MB against 31 MB |
 | side effects | the 136 walker goldens and the walker oracle (1924 facts, 0 failed) are unchanged; the Viper of 11323 corpus programs is byte-identical to the build without the option |
+
+## M4.6: the front end's system flag on a program file (decision 0011 item 4, "No program file read as a system file"; question 628; Part SYS)
+
+`a_source_file::from_system_include_dir` (il_def.h:218-225) is set by `push_input_stack` (lexical.c:8155-8161) when the including file has the flag or the search entry that found the file is a system directory (`dir_entry->system_include_dir`); `included_by_system_include` (:199) only says the `<...>` form was written and is no flag. `seq_is_in_system_header` (il.c:4871) reads the flag of the logical record of a sequence number. The records below were read with `--il_display` on the driver's command line (the vlibc directories as `--sys_include`; `edg-backend-sys/p3/fe.sh`, `recs.py`):
+
+| route | record | `from_system_include_dir` |
+|---|---|---|
+| `#include "quote.h"` in the primary file | `quote.h` | no |
+| `#include <../<repo path>/u.h>` through `<repo>/include` (system) | `include/../<repo path>/u.h` | **yes** (`included_by_system_include` also) |
+| `"w.h"` written inside that header | `w.h` | **yes** (inherited; `included_by_system_include` no) |
+| `<g.h>` found through a user `-I` directory | `g.h` | no (`included_by_system_include` yes) |
+| `<stdlib.h>` with `-I/usr/include` (EDG #1819 keeps the system entry) | `/usr/include/stdlib.h` | yes |
+| `<../src/string.c>` through `<vlibc>/include` | `include/../src/string.c`, `vlibc/string.h`, the platform headers, `cerastes.h` | yes (vlibc source, library, system by path: exempt) |
+| the primary file | | never |
+
+The `#include` line of a record is `first_seq_number - 1`, in the file that includes it (checked on the three-level tree above and on `tests/vlibc/string_src.c`: `../src/string.c` starts at sequence number 9, the directive is on line 8). In the front end's diagnostics a flagged file's warnings are dropped and discretionary errors softened (`error.c:3621`, `:3651`, `:3701`, `:4010`; `decls.c:2467`, `:4658`, `:9826`, `:12742`): on the four constructs the driver promotes (#1162, #1828, #1422, #138) the quoted route prints the error and the flagged route prints nothing (C; in C++ only #1422, #146 and #144 being hard errors). Survey over `tests/` and `doc/modules/ROOT/examples` (8735 sources, C23 or C++20 by extension, and the 6821 `.c` tests that also run in C++20 again in C++20): no record is marked, the program's by path and not exempt.

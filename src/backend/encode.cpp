@@ -36960,7 +36960,9 @@ private:
     //   - tk_void, tk_float, tk_complex, tk_imaginary, tk_nullptr, and tk_integer that is not an enumeration with an explicit underlying type (il_def.h:10050, 10183:
     //     their variants hold no type and no expression);
     //   - tk_pointer (its pointee) and tk_typeref of the kinds trk_none, trk_is_typeof_with_type_operand, trk_for_type_attributes and trk_is_alias (the type it
-    //     stands for), and of the kinds trk_is_typeof_with_expression and trk_is_decltype (that type and the expression, which is searched);
+    //     stands for; for trk_for_type_attributes only that type: the typeref's attributes are not read, so an expression inside an attribute is not searched,
+    //     a listed limit of record 0075 item 15 (re-read V2d S5)), and of the kinds trk_is_typeof_with_expression and trk_is_decltype (that type and the
+    //     expression, which is searched);
     //   - tk_routine (the result type, every parameter type with its declared type, and the class of a member function; a function type with no
     //     supplement is not shown free) and tk_array (the element type and the bound: a constant bound is the expression it keeps, fetched as the front end
     //     does, and a variable length, template-dependent or unfetchable bound is not shown free).

@@ -221,6 +221,38 @@ void test_paths(Checks& c)
     c.expect(!libfile(base / "vl/src/string.c"), "a vlibc source file is not a library file");
     c.expect(!sysfile_lib(base / "vl/src/string.c"), "a vlibc source file is not a system file");
 
+    // Decision 0011 item 4, "No program file read as a system file" (question 628): `is_program_file` is the path half of the refusal of a file the front end
+    // marked as a system file; it is true for every file that is not a system file, a library file or a vlibc source file.
+    touch(base / "sys/inc/vl/x.h");
+    fs::create_symlink("../../cer/include/other.h", base / "sys/inc/out.h");
+    auto program = [&](const fs::path& p)
+    {
+        return is_program_file(sys_with_lib, header, libs, vsrc, p.string());
+    };
+    c.expect(program(base / "user/c.h"), "a user header is the program's");
+    c.expect(program(base / "sys/inc/../../user/c.h"),
+             "a header reached from a system directory by `..` is the program's (the route of question 628)");
+    c.expect(program(base / "cer/include/other.h"),
+             "the other files of cerastes's include directory are the program's (the front end marks that directory)");
+    c.expect(program(base / "sys/inc/out.h"),
+             "a symbolic link in a system directory that leads out of it is the program's (the physical path decides)");
+    c.expect(program(base / "lib/include/../include-evil/y.h"), "a sibling of a library directory is the program's");
+    c.expect(program(base / "vl/src2/other.c"), "a sibling of <vlibc>/src is the program's");
+    c.expect(program(base / "vl/src/outside.c"), "a symbolic link inside <vlibc>/src to a user file is the program's");
+    c.expect(program(base / "does/not/exist.h"), "a path that cannot be resolved is the program's (fail closed)");
+    c.expect(!program(base / "sys/inc/a.h"), "a system header is not the program's");
+    c.expect(
+        is_program_file(system_directories({sys}, {sys}), header, {}, {}, (base / "sys/inc/a.h").string()),
+        "...but it is when a -I directory made its directory a user directory: the route of -I of a system directory");
+    c.expect(!program(base / "sys/inc/sub/b.h"), "a header below a system directory is not the program's");
+    c.expect(!program(base / "cer/include/cerastes.h"), "include/cerastes.h is not the program's");
+    c.expect(!program(base / "lib/include/vlibc/stdlib.h"), "a library file is not the program's");
+    c.expect(!program(base / "lib/include/vlibc/sub/x.h"), "a file below a library directory is not the program's");
+    c.expect(!program(base / "vl/src/string.c"), "a vlibc source file is not the program's");
+    c.expect(!program(base / "vl/include/../src/string.c"),
+             "a vlibc source file reached by `..` through the include directory is not the program's");
+    c.expect(!program(base / "user/vlstring.c"), "a symbolic link to a vlibc source file is not the program's");
+
     c.expect(!path_is_under("/a/bc", "/a/b"), "path_is_under compares whole components");
     c.expect(path_is_under("/a/b/c", "/a/b"), "path_is_under: below");
     c.expect(!path_is_under("/a/b", "/a/b"), "path_is_under: the directory itself is not below it");

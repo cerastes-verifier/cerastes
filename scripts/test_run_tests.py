@@ -20702,5 +20702,116 @@ class LemmaAnchorTests(unittest.TestCase):
         self.assertEqual(self.outside_attributes(self.TOKEN.findall("int x [[c]] ;")), ["int", "x", ";"])
 
 
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class SystemIncludeRouteTests(unittest.TestCase):
+    """Decision 0011 item 4, "No program file read as a system file" (question 628), the route that no test file can
+    carry: `-I<a system directory>` (`VERIFY_OPTIONS_ALLOWED` takes no `-I`).  EDG keeps a directory named both ways as
+    a system directory (warning #1819), and the driver removes that exact directory from its system list, so the path
+    rule calls the directory's headers the program's while the front end reads them as system files: the program's
+    `#include <stddef.h>` is refused at its line.  The cases run the real driver and never reach Silicon (a refusal ends
+    the run, and the regeneration hook `silicon_timeout` stops an accepted run before Silicon starts).  Each has a twin
+    that differs in one thing; the sibling routes (`<../...>`, a header the system header includes) are the `sysroute_*`
+    tests of tests/scalar/negative."""
+
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+    TAG = "error #cerastes-program_file_read_as_system"
+    PROGRAM = "#include <stddef.h>\n\nint f(int x)\n{\n  return x;\n}\n"
+    USER_PROGRAM = "#include <sysroute_user.h>\n\nint f(int x)\n{\n  return sysroute_user(x);\n}\n"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def edg_words(self, mode):
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "--cerastes_print_edg_command", mode], capture_output=True, text=True,
+                             env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        return run.stdout.split()
+
+    def system_directory_of(self, mode, header):
+        """The first of the driver's own system include directories that holds `header`: read from the command line the
+        driver itself builds (`--cerastes_print_edg_command`), so that no platform's path is written in the test."""
+        found = [w[len("--sys_include="):] for w in self.edg_words(mode)
+                 if w.startswith("--sys_include=") and (Path(w[len("--sys_include="):]) / header).is_file()]
+        self.assertTrue(found, f"no system include directory of the driver holds {header} ({mode})")
+        return found[0]
+
+    def run_driver(self, text, mode, *options):
+        path = self.tmp / "program.c"
+        path.write_text(text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(path), rt.VERIFY_STD_OPTIONS[mode], self.REGEN, *options],
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_accepted(self, run):
+        # the regeneration hook stops the run at Silicon (exit status 3): every check before it has passed
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 3, out)
+        self.assertIn("Silicon did not finish within 0 seconds", out)
+        self.assertNotIn("error #", out)
+
+    def test_dash_I_of_a_system_directory_makes_the_programs_include_a_refusal(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                directory = self.system_directory_of(mode, "stddef.h")
+                run = self.run_driver(self.PROGRAM, mode, f"-I{directory}")
+                out = run.stdout + run.stderr
+                self.assertEqual(run.returncode, 2, out)
+                self.assertEqual(run.stdout, "", out)
+                # one error, at the program's #include (line 1), naming the file the front end read as a system file
+                self.assertEqual(run.stderr.count("error #"), 1, out)
+                self.assertRegex(run.stderr, r'program\.c", line 1: error #cerastes-program_file_read_as_system: "[^"\n]*stddef\.h"')
+                # twin: the same program without the option: <stddef.h> is a system file by path and by the front end's reading
+                self.assert_accepted(self.run_driver(self.PROGRAM, mode))
+
+    def test_the_refusal_is_the_route_and_not_the_angle_brackets(self):
+        # twin of the above: `-I<a directory that is not a system directory>` and an angle include through it is not flagged
+        # by the front end (`included_by_system_include` is no flag), so the program's own header is read as the program's
+        # and the run is accepted
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                user = self.tmp / f"user-{mode.replace('+', 'p')}"
+                user.mkdir(exist_ok=True)
+                (user / "sysroute_user.h").write_text("static inline int sysroute_user(int x)\n{\n  return x;\n}\n")
+                self.assert_accepted(self.run_driver(self.USER_PROGRAM, mode, f"-I{user}"))
+
+    def test_the_new_error_alone_ends_the_run(self):
+        # the refusal is the back end's first check and ends the run (no annotation check, no encoder): a program that also
+        # has an annotation error of its own gets the new error only
+        text = ("#include <stddef.h>\n#include <cerastes.h>\n\nCERASTES_PURE bool g(const int *p)\n    CERASTES_REQUIRES(cerastes_reads(*p))\n"
+                "{\n  return cerastes_old(*p) > 0;\n}\n")
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                directory = self.system_directory_of(mode, "stddef.h")
+                run = self.run_driver(text, mode, f"-I{directory}")
+                out = run.stdout + run.stderr
+                self.assertEqual(run.returncode, 2, out)
+                self.assertEqual(run.stderr.count("error #"), 1, out)
+                self.assertIn(self.TAG, run.stderr)
+                self.assertNotIn("old_outside_ensures", run.stderr)
+
+    def test_a_program_file_that_a_real_system_header_includes_is_refused(self):
+        # audit SYS, should-fix 2: clang's own <vadefs.h> (a system file by path) does `#include_next <vadefs.h>`, which
+        # finds the program's file of that name through the user `-I` entry; the front end flags it by inheritance
+        # from its includer.  The report is at the program's own `#include <vadefs.h>` (line 1), where the marked
+        # record that the walk stands on is an exempt system file and the refused file is below it.
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.system_directory_of(mode, "vadefs.h")
+                shadow = self.tmp / f"shadow-{mode.replace('+', 'p')}"
+                shadow.mkdir(exist_ok=True)
+                (shadow / "vadefs.h").write_text("static inline int vadefs_mc(void)\n{\n  int m = 'ab';\n  return m;\n}\n")
+                run = self.run_driver("#include <vadefs.h>\n\nint f(int x)\n{\n  return x;\n}\n", mode, f"-I{shadow}")
+                out = run.stdout + run.stderr
+                self.assertEqual(run.returncode, 2, out)
+                self.assertEqual(run.stdout, "", out)
+                self.assertEqual(run.stderr.count("error #"), 1, out)
+                self.assertRegex(run.stderr, r'program\.c", line 1: error #cerastes-program_file_read_as_system: "[^"\n]*vadefs\.h"')
+                # twin: the same option and a program that never reads the shadow file (it includes <stddef.h>): accepted
+                self.assert_accepted(self.run_driver(self.PROGRAM, mode, f"-I{shadow}"))
+
+
 if __name__ == "__main__":
     unittest.main()

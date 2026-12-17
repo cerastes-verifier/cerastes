@@ -13,6 +13,7 @@
 #include "edg_il.h"
 #include "options.h"
 #include "run_state.h"
+#include "system_read.h"
 #include "verify_config.h"
 #include "walker.h"
 
@@ -29,6 +30,14 @@ void back_end(void)
     {
         std::fprintf(stderr, "error: cerastes requires --no_remove_unneeded_entities\n");
         std::exit(2);
+    }
+    // Decision 0011 item 4, "No program file read as a system file" (question 628): the first check of a verify run, before anything reads a
+    // position as its author.  A file of the program's own that the front end read as a system file was read without its own errors, so nothing
+    // below (the annotation checks, the encoder) may read it: the run ends here.
+    if (cerastes::verify_config().on && cerastes::report_program_files_read_as_system())
+    {
+        cerastes::flush_diagnostics();
+        return;
     }
     // The back end's own checks run on every invocation, after EDG's (this
     // function is only reached when EDG reported no errors).  Their diagnostics are

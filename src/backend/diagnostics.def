@@ -139,6 +139,16 @@ CERASTES_DIAG(line_directive_in_verify, error,
 CERASTES_DIAG(program_macro_in_system_file, error,
               "the macro \"%s\" (%s) is expanded inside \"%s\" at line %s, a file that cerastes trusts for what it says: "
               "a macro of the program cannot change a system header or a library header (decision 0011 item 4)")
+// A file of the program's own that the front end read as a system file (decision 0011 item 4, question 628): the first argument is the file as the front end names it.
+CERASTES_DIAG(program_file_read_as_system, error,
+              "\"%s\" is a file of the program, which cerastes verifies, but the front end read it as a system file, because it was "
+              "found through a system include directory, is included by a system file, or is marked as one by \"#pragma GCC "
+              "system_header\" (the run ends at this error, so that pragma's own refusal is not shown until this one is repaired): "
+              "the front end drops its own warnings and "
+              "softens its errors in a system file, so constructs that cerastes refuses everywhere else (an excess initializer, a "
+              "multi-character constant, a string too long for its array, a \"register\" array) would reach the checks unseen; include "
+              "it with quotes, or through a directory given with -I that is not a system directory, and remove any \"#pragma GCC "
+              "system_header\" from it (decision 0011 item 4)")
 CERASTES_DIAG(contract_on_main, error,
               "\"main\" cannot have \"cerastes::requires\": nothing calls it, so the precondition would be "
               "assumed and never checked (decision 0011 item 7)")

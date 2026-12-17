@@ -171,4 +171,12 @@ bool is_system_file(const std::string& path)
     return is_system_file(c.system_dirs, c.cerastes_header, path, c.library_dirs);
 }
 
+bool is_program_file(const std::vector<std::string>& system_dirs, const std::string& cerastes_header,
+                     const std::vector<std::string>& library_dirs, const std::vector<std::string>& vlibc_source_dirs,
+                     const std::string& path)
+{
+    return !is_system_file(system_dirs, cerastes_header, path, library_dirs) && !is_library_file(library_dirs, path) &&
+           !is_vlibc_source_file(vlibc_source_dirs, path);
+}
+
 } // namespace cerastes

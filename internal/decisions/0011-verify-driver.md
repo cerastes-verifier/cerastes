@@ -105,6 +105,44 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      `restrict` from a library declaration, a library contract's identity, vlibc's source path, `<cerastes.h>`'s
      recognition) rests on it. Not covered, as before: a file that changes on disk during the run; `#line`,
      linemarkers and `#pragma GCC system_header` (above); a user header named like a system one (decided by path).
+   - **No program file read as a system file** (M4.6 session 4, question 628; the design
+     `internal/pending/m4.6/s4/part-sys-encoder.md`; Audit SYS `internal/pending/m4.6/s4/auditor-sys-report.md`). The
+     front end marks a file it found through a system include directory, and every file such a file includes, as a
+     system file (`a_source_file::from_system_include_dir`), and in such a file drops its warnings and softens its
+     discretionary errors, among them the four the driver promotes because verifying would prove another program
+     (#1162, #1828, #1422, #138; item 2). This item decides by path, so a file of the program's own that the front end
+     reached that way was verified as the program's while those constructs reached the encoder unseen (Audit V2 S3,
+     `internal/pending/m4.6/s3/auditor-v2-report.md` section 10; no wrong verdict was shown): `#include
+     <../../<path>/user.h>` through any of the driver's system directories, a symbolic link in a system directory that
+     leads out of it, a file that such a file includes (a platform header's `#include_next` that finds a program file
+     through `-I` included), a header in `/usr/local/include` (a user directory to this item, a system directory to the
+     front end), `-I` of a directory that is also a system directory. **A file whose record the front end marked and
+     whose canonical path is the program's** (neither a system file nor a library file, 0046 item 3, nor one of vlibc's
+     own source files, 0075 item 15; a path that cannot be resolved is the program's: fail closed) **is refused**
+     (`program_file_read_as_system`), once for each `#include` line of the program's unmarked text through which the
+     front end read it, at that line: a marked program file below another one is reported through its ancestor's line;
+     with no such line, at the file's first position, else with no position; a guarded header that the front end does
+     not read a second time is one record (the reading that counts is the one that happened). The run then ends: no
+     annotation check and no encoder runs. The check runs before the annotation checks and the encoder, so it does not
+     rest on the macro channel's last gate; a record the front end made for a `#line` directive or a linemarker (no file
+     name) is not read here and is refused in a verified file above (`line_directive_in_verify`), and a file marked by
+     `#pragma GCC system_header` is refused by this check with a message that names that cause too. A linemarker pair in
+     the primary file (`# 1 "x.h" 1` ... `# 4 "<the primary>" 2`, the shape of a preprocessor's output) makes the front
+     end link a copy of the primary's record beside it, the primary's continuation: the walk reads its children as the
+     primary's and leaves the linemarker to `line_directive_in_verify` (re-read SYS2 S1,
+     `internal/pending/m4.6/s4/auditor-sys2-report.md`); any other include-record shape the walk does not know (another
+     top-level record) is an internal error. A file reached past a linemarker pair inside a header of the program is
+     refused without a position (re-read SYS2 S2), and in some linemarker shapes the line shown is the presumed line,
+     not the physical one (re-read SYS3 S2; an include on the line right after a closing linemarker is shown in the
+     file the linemarker names): still refused, listed. Older than this sub-item and listed: a linemarker on
+     the last line of a quoted program header is not refused by `line_directive_in_verify` (re-read SYS3 N2; no line
+     follows it and the includer's own text is still read strictly: no soundness effect found). The three exempt classes
+     keep their routes: a system file is trusted only through its contracts, a library file's text is the library's,
+     and vlibc's own sources, which a test reaches as `<../src/string.c>` through vlibc's system directory, are compiled
+     as ordinary files with no diagnostic allowed by `scripts/check_vlibc_headers.sh`. The repair the message names:
+     include the file with quotes, or through a `-I` directory that is not a system directory. A header in
+     `/usr/local/include` is therefore refused; making the driver give that directory to the front end as an ordinary
+     one, so that both read its headers as the program's, is offered as a later item (question 629).
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its
