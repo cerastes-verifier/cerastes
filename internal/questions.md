@@ -2709,3 +2709,51 @@ unsound option; record 0075 holds each):
   reported, so existing rejection pins keep their one error. (3) The rule is wider than C's undefined cases: a
   customisation macro that a third-party header installed under a system directory documents is refused too (the
   strict reading the owner chose in 624).
+## M4.6 session 4 (2026-12-17): questions from 627 (session 3's open questions, answered (a) by the owner)
+
+- **627. Handoff §8 question 1 of session 3 (the row's session count): (a), a tenth session accepted.** Not a
+  soundness matter. The owner answered "a" in the main checkout's `internal/handoff.md` (uncommitted, 2026-12-17 07:31
+  EST), found by the orchestrator at 15:50Z; until then the session had taken the default (a). So session
+  4 is V2 (Commit 4) and question 617's spike, and the plan's sessions 4 to 7 move one later (Part C opens session 5
+  unless it can start early enough in session 4 to reach a split point).
+- **628. Handoff §8 question 2 of session 3 (verified text read with the front end's system-header leniency): (a),
+  answered by the owner** (as 627). Not shown unsound: no wrong verdict was found, but four constructs the driver promotes to errors
+  because "verifying would silently prove another program" (#1162, #1422, #138, #1828) reach the encoder when a file of
+  the program's own is included through a system include directory (`#include <../../<path>/user.h>`), because the
+  front end then treats it as a system file and drops those errors (Audit V2 S3, `internal/pending/m4.6/s3/auditor-v2-report.md`
+  section 10). Session 4 refuses a file that cerastes verifies as the program's own and that the front end reached as
+  a system file (fail closed), with record text in decision 0011 before code, tests and a bounded audit round, in its
+  own commit; vlibc's own source files keep their checked route (`scripts/check_vlibc_headers.sh` compiles them as
+  ordinary files and requires no diagnostic).
+- **629. Question 628's refusal: what it does with `/usr/local/include` and `-I` of a system directory** (settled by the
+  orchestrator for the owner's review; fail closed). The design (`internal/pending/m4.6/s4/part-sys-encoder.md` §7) found
+  two more routes with the same disagreement: the driver gives `/usr/local/include` to the front end as a system
+  directory while decision 0011 item 4 calls it a user directory, and `-I` of a directory that is also a system
+  directory stays a system directory for the front end (EDG #1819) while the path rule calls its files the program's.
+  Settled: both are refused by the same rule now (a user whose header lives there includes it with a quoted path); the
+  rule reports once per `#include` line and ends the run; the exempt classes are system files, library files and
+  vlibc's own sources, each by path. Offered to the owner as a later item (the handoff): the driver passes
+  `/usr/local/include` as an ordinary directory so that the front end and the path rule agree there (it changes every
+  run's command line: a corpus probe of identical Viper, about ten minutes; not a soundness matter).
+- **630. Port question 628's refusal in session 4 after the orchestrator's context was compacted** (owner, 2026-12-17
+  about 15:55Z, the question dialog). Not a soundness matter. The session's rule closes at the first split point after
+  a compaction (Commit 4); the refusal was already designed, built in a side worktree and audited (PASS, nothing
+  blocking). The orchestrator recommended closing at Commit 4 with the refusal parked; **the owner chose to port it in
+  session 4** (its two audit fixes in `src/`, a scoped re-read, the tests, the page, its own commit), then the full
+  check.
+- **631. The macOS CI job's lint failure (shellcheck 0.12.0's SC2337)** (owner, 2026-12-17 about 15:55Z, the question
+  dialog). Not a soundness matter. CI run 50053083070's `check (macos-27)` died at `check.sh`'s lint stage: GitHub's
+  runner installs shellcheck 0.12.0 (0.11.0 on the workstation), whose SC2337 flags a piped `grep -q` under `pipefail`
+  at eight lines of `scripts/bootstrap.sh` and `scripts/format.sh`. An agent's spawn for the fix had been refused by
+  the auto-mode check; **the owner approved** an agent rewriting the eight lines (`grep -q` reads a here-string; the
+  same checks and messages) and downloading shellcheck 0.12.0 into the session's scratch to check them, in a small
+  commit before the full check.
+- **632. Which Rocq add-in to pursue** (owner, 2026-12-17 about 19:15Z, in chat, after the orchestrator's assessment of
+  the references the owner gave that day: Crane, OxCaml's Lean back end and Ramananandro's thesis;
+  `internal/notes/references.md` section 9). Not a soundness matter; nothing in M4 changes. The assessment offered three
+  readings: (1) Rocq semantics (BRiCk, CH2O, Ramananandro) as the reference that records argue against, with no
+  toolchain; (2) Rocq instead of Lean as the back end for facts Z3 cannot prove (section 2's route B, with Flocq in
+  place of FloatLib), at the cost of a Rocq pin; (3) Crane with cerastes (Rocq theorems turned into contracts on the
+  extracted C++). **The owner: (1) now; (2) "could be worth pursuing once we've reached the point of needing to handle
+  floating point semantics"**, so it is weighed against Lean when M8's floats are planned. (3) was not chosen; it stays
+  in section 9 as a candidate for M9's evaluation.

@@ -21,6 +21,65 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 4 (2026-12-17): Commit 4 (V2), question 628's refusal and a CI lint fix; the `strcmp` spike a no-go; 4 of 10 sessions used
+
+**Outcome.** **Commit 4** (`d6e205af`): Part V's V2 (record 0075 item 15): vlibc's own sources are verified against
+their header's contracts, and a byte-range body's `void *` parameters are searched in unevaluated positions by positive
+identification of the type's kind (five positions listed as limits). **Question 628** (`ef290f69`, your answers 628
+and 630): a file of the program's own that the front end read as a system file (`<../x.h>` through a system directory,
+`/usr/local/include`, `-I` of a system directory, `#pragma GCC system_header`, a file such a file includes) is now
+refused before anything is encoded (`program_file_read_as_system`, decision 0011 item 4); not shown unsound before.
+**The CI lint fix** (`45fb0b58`, question 631): shellcheck 0.12.0's SC2337 on nine lines. **Question 617's spike: a
+no-go** (nothing within a factor of 2 of 60 s; record 0075 item 14, home M8). **The full check: green**
+on the box at `152babff`, the long tier included (28,044 passed, 0 failed, 12 skipped).
+
+**What I need from you** (handoff §2 and §8): (1) put aside your uncommitted edit of `internal/handoff.md` in the main
+checkout (your two "a" answers, which I found and logged), then merge and push; (2) §8's two questions: should the
+driver give `/usr/local/include` to the front end as an ordinary directory (recommended: yes; if you say nothing: no
+change), and re-read SYS3's N2, a linemarker on a quoted header's last line accepted where decision 0011 refuses it (not
+shown unsound; fail-open against the record; default: refuse it in session 5); (3) run `build/m4.6/cleanup-s3.sh` if
+you have not (19 GB of session 3's scratch).
+
+**Your answers this session:** 627 and 628 ("a" in the handoff file: a tenth session; refuse the system-file route),
+630 (port 628 in this session after my context was compacted, against my recommendation to close at Commit 4), 631
+(approve the CI lint fix, after the auto-mode check refused my first spawn for it). Settled without you, for review:
+629 (`/usr/local/include` and `-I` of a system directory refused by the same rule now; §8's first question follows it
+up); kills found with `viper_mutate.py --rows all` count for record 0067 item 10; re-read SYS2 S2 and SYS3 S2 (positions
+only, all refused) not taken; Commit Q's slow twin moved to the long tier (`152babff`).
+
+**References** (your request, 2026-12-17): Crane, OxCaml's Lean back end and Ramananandro's thesis are entered in
+`plan.md` and assessed in `internal/notes/references.md` section 9; your answer on a Rocq add-in (632): Rocq semantics
+as the reference now, Rocq for the facts Z3 cannot prove weighed when floating point is planned (M8).
+
+**Audits** (`internal/pending/m4.6/s4/`): re-read V2d PASS (its five unevaluated positions listed); Audit SYS PASS
+(five should-fix, all taken); re-read SYS2 PASS (S1: Audit SYS's "cannot happen" branch was reachable by a linemarker
+pair, an exit 3 where Commit 4 gave a user error: fixed; S2 listed); re-read SYS3 PASS (S1 tests taken; S2, the
+presumed line in some linemarker shapes, and N2, an older gap: a linemarker on a quoted header's last line is not
+refused, no soundness effect found: listed). No audit found a wrong program that verifies.
+
+**Deviations.** Question 628 was designed and built in a worktree of its own during V2's runs, then ported onto
+Commit 4. The session went past its first split point after a compaction (Commit 4) on your word (630). V2 took two build
+rounds, question 628 three audit rounds and one fix. The CI fix is outside the plan (631). The page's examples
+include a test header (`examples/` holds tests only). `152babff` takes Commit Q's slow twin out of the PR tier, so its cause is
+pinned only in the long tier now. Runs beyond the plan's list: the spike's (time-boxed, 50 of 180 minutes), V2's
+second mutation round (`--rows all`, owed by record 0067 item 10), my timing of the slow twin (19 s), a lint of the 28
+new Viper files (clean); two runs on replaced binaries were killed and do not count; the first start of the full check
+was stopped in its bootstrap to take in `152babff`. Cut: Part C (to session 5, as question 627 planned).
+
+**Expectation corrections** (six, question 160, each reason in its test's header), **mutation** (V2's ten new
+unkilled groups: six killed, four with stated reasons) and **machines** (both clean, zombies 0, disk as at the start):
+`internal/pending/m4.6/s4/status-details.md`.
+
+**Surprises.** Your answers sat in the main checkout's handoff for three hours before I saw them. Homebrew's unpinned
+shellcheck broke macOS CI before any test ran, so session 3's string tests have never run on macOS. `viper_mutate.py`
+merges a postcondition mutant into a twin's designed error at the return line. `string_src.c` took 43 s, not 95 s.
+
+**CI of your push** (run 50053083070): macOS died at lint (fixed, 631); Linux 2 failed of 17,729, Commit Q's slow twin
+past Silicon's 300 s on the runner (19 s here; moved to the long tier, `152babff`); Windows green.
+
+**Next session's first step:** the CI run of your push (macOS runs sessions 3 and 4 for the first time), then §8's
+answers, then Part C (handoff §3).
+
 ## M4.6, session 3 (2026-12-16/17): Commits Q, M, 3 and CI; an unsoundness on `main` fixed first on your word (question 624); V2 built and audited, its commit moves to session 4; 3 of 9 sessions used, a tenth likely
 
 **Outcome.** **Commit Q** (`e49cf210`): question 597's lift (a negated `cerastes_forall` as the right operand of `||`

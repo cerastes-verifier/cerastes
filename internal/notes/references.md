@@ -1,4 +1,4 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -275,3 +275,92 @@ behaves comes from its paper and its source. [read] and [inferred] are as above.
 
 **Not read:** Prusti's `pcg` crate, the ECOOP'15 wand paper, the tutorial's chapters on quantified permissions, and
 any inferred output of Klose & Müller (none is bundled: `repro_out/` is made by a run).
+
+## 9. Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis (given by the owner, 2026-12-17; read the same day)
+
+The owner, 2026-12-17: "Pursuing the Rocq add in may be worthwhile since we already have existing Rocq references"
+(BRiCk, section 1; CH2O, section 6), with three new references. **Sources:**
+- Crane's extended abstract (the PDF, extracted with `pdftotext`; three pages);
+- the GitHub API for `bloomberg/crane` and for `oxcaml/oxcaml` pull request 8765, and that pull request's page;
+- the thesis's three HTML pages under http://gallium.inria.fr/~tramanan/cpp (the `normalesup.org/~ramanana/cpp`
+  links redirect there).
+
+**Not read:** Crane's sources, the thesis PDF, the Coq archives, the two POPL papers and the pull request's diff.
+Nothing was built or run. [read] and [inferred] are as above.
+
+**Crane [read].**
+- M. Z. Weaver and J. Korkut (Bloomberg), "Crane Lowers Rocq Safely into C++", extended abstract, RocqPL '26
+  (17 January 2026, Rennes): https://bloomberg.github.io/crane/papers/crane-rocqpl26.pdf.
+- Repository https://github.com/bloomberg/crane: **LGPL-2.1** (the GitHub API), 184 stars, created 2025-11-22, last
+  push 2026-12-17.
+- What it does: it extracts Rocq programs to "idiomatic, functional, memory- and thread-safe C++" in Bloomberg's BDE
+  style.
+  - A small macro language maps Rocq types and constructors to C++ ones; its example maps `option` to `std::optional`
+    and a match on it to an `if`.
+  - Effects are interaction trees by default, or monads the user defines.
+  - Its concurrency primitives compile to software transactional memory.
+  - It builds on MCQC (Ioannidis et al., NFM 2019), which uses smart pointers, variants and lambdas.
+- **The extractor is not verified, by choice:** "rather than prioritizing a fully verified extractor". Its assurance is
+  to come from differential random testing against other extractors, and from "static analysis tools for memory and
+  thread safety".
+- The related work it cites for verified C++: CBMC, model checking of C++ (Monteiro et al., 2022) and BRiCk.
+
+**OxCaml pull request 8765 [read].**
+- "OxCaml backend for Lean", by `mshinwell`, opened 2026-12-16 and open (not merged) on 2026-12-17; 122 commits,
+  197 files, +32,479/−15.
+- What it does: `ocamlopt` compiles Lean source into OxCaml compilation units.
+  - Lean exports its LCNF code, after lambda lifting and before reference counting are inserted, and the pull request
+    translates LCNF to Flambda 2.
+  - Lean's runtime, which is C++ in Lean itself, is rewritten in OxCaml: Lean values live under OxCaml's garbage
+    collector, and Lean's tasks run on OxCaml domains.
+- **It has no proof, verification or Rocq content.** Lean appears in it only as a programming language. It is the Lean
+  counterpart of Crane: a prover's programs carried into a production language.
+
+**Ramananandro's thesis [read, from the HTML pages only].**
+- T. Ramananandro, "Mechanized Formal Semantics and Verified Compilation for C++ Objects". It is a PhD thesis,
+  defended on 10 January 2012 at the École normale supérieure, from INRIA Paris-Rocquencourt's Gallium team.
+  - Advisor: Xavier Leroy. Gabriel Dos Reis was on the jury.
+  - PDF: http://gallium.inria.fr/~tramanan/cpp/thesis/thesis.pdf.
+- What it proves, in Coq:
+  - **Object layout** for multiple inheritance, with embedded structures and empty-base optimizations (chapters 3 to
+    6; POPL 2011, DOI 10.1145/1925844.1926395). It states sufficient layout conditions and proves them sound for field
+    access and polymorphic operations. Its layout algorithm is based on the Itanium ABI.
+  - **Construction and destruction** (chapters 9 and 10; POPL 2012, DOI 10.1145/2103621.2103718). It covers the order
+    of subobjects, RAII, and virtual dispatch during construction through a generalized dynamic type.
+  - **A verified compiler** from a subset of C++ to a three-address language, in CompCert's framework (chapter 11).
+- The development needs Coq 8.2pl1 (2009). No licence is stated, and no C++ standard version is named.
+
+**What each could do for cerastes [inferred].**
+- **Ramananandro's thesis: M7's reference semantics** for constructor and destructor order, subobjects and the dynamic
+  type during construction, beside BRiCk's `initializers.v` and `destroy.v` (section 2). It is citable from papers, so a
+  record can argue against it.
+  - **Ideas only.** Coq 8.2pl1 does not build on a current Rocq without a port, and no licence is stated.
+  - M7 as planned rejects virtual dispatch, so the dynamic-type part waits for the milestone that builds dispatch.
+- **Crane as a client of cerastes.** Crane's open gap is an unverified extractor, which it means to check with static
+  analysis for memory safety. cerastes does that for C++, with proofs in place of a static analysis.
+  - Its output could be an evaluation target (M9) or a differential corpus: verifying that the extracted C++ is
+    memory-safe and free of undefined behaviour.
+  - It needs what no milestone lists yet: library models of `std::optional`, `std::variant`, `std::shared_ptr` and
+    lambdas, on top of M5's templates and M7's classes.
+  - Its software transactional memory is concurrency, rejected through M7 and an entry of M8's inventory.
+  - Crane's LGPL-2.1 does not matter for running it as an outside tool that makes test inputs (my reading, not legal
+    advice). Its code is not copied.
+- **Crane as a bridge.** A theorem proved in Rocq about the source function could become a cerastes contract on the
+  extracted C++. cerastes would then check the extractor once per program: translation validation through contracts.
+  This is a research direction; nothing from M4 to M7 prepares it.
+- **A Rocq add-in: three readings.** Which form the owner means is for a planning session to settle (M7's, or M8's for
+  route B).
+  1. **Rocq semantics as the reference** for records: BRiCk, CH2O and Ramananandro. No toolchain is needed. This is
+     what sections 2 and 6 already recommend.
+  2. **Rocq as the back end for trusted facts:** section 2's route B, with Rocq in place of Lean. A fact Z3 cannot
+     prove becomes a tagged axiom with a Rocq twin.
+     - Cost: a Rocq pin (opam, Rocq, perhaps Flocq for floats) as a fourth stack, where route B already weighs a Lean
+       pin.
+     - Two proof assistants are one too many. This choice belongs to the planning of M8's floats: FloatLib is Lean,
+       and Flocq is Rocq's floating-point library.
+  3. **Crane with cerastes,** as above.
+
+  **The owner, 2026-12-17 (question 632):** reading 1 now. Reading 2 "could be worth pursuing once we've reached the
+  point of needing to handle floating point semantics", so it is weighed against Lean when M8's floats are planned
+  (`internal/notes/m8.md`). Reading 3 was not chosen; it stays a candidate for M9's evaluation. Nothing in M4.6
+  changes.

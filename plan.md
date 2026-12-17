@@ -189,7 +189,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **9** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction); session 2 done 2026-12-16 (Commits 1 and 2: Parts A and B); session 3 done 2026-12-17 (Commits Q, M, 3, CI: question 597's lift, the macro channel closed on the owner's order (question 624), Part V's V1; V2 to session 4; a tenth session likely, asked) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **10** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597; ten accepted, question 627), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction); session 2 done 2026-12-16 (Commits 1 and 2: Parts A and B); session 3 done 2026-12-17 (Commits Q, M, 3, CI: question 597's lift, the macro channel closed on the owner's order (question 624), Part V's V1; V2 to session 4; a tenth session likely, asked); session 4 done 2026-12-17 (Commit 4: Part V's V2; question 628's refusal of a program file read as a system file, on the owner's word (630); a CI lint fix (631); question 617's spike a no-go, home M8; Part C to session 5) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
@@ -234,6 +234,18 @@ axioms; ideas only, for M7's records, like VerCors. The owner, 2026-12-04: ideas
 **Reference: C formalized in Coq**: https://robbertkrebbers.nl/research/thesis.pdf . This formalization of C should help.
 *Assessed 2026-12-04: CH2O (Coq code BSD-3-Clause, four CompCert files GPL-2.0) is the reference semantics for
 cerastes's C memory model; it bears on question 529 (M4.8), unions and effective types (M8), and S10.*
+
+**References: Rocq and C++** (owner, 2026-12-17): Crane, https://bloomberg.github.io/crane/papers/crane-rocqpl26.pdf
+(Bloomberg's extractor from Rocq to C++, RocqPL '26); https://github.com/oxcaml/oxcaml/pull/8765 ("OxCaml backend for
+Lean"); T. Ramananandro, "Mechanized Formal Semantics and Verified Compilation for C++ Objects" (thesis, 2012),
+http://gallium.inria.fr/~tramanan/cpp. "Pursuing the Rocq add in may be worthwhile since we already have existing Rocq
+references."
+*Assessed 2026-12-17 (`internal/notes/references.md` section 9): Ramananandro's Coq semantics of construction and
+destruction is a reference for M7 beside BRiCk (ideas only: Coq 8.2pl1, no stated licence). Crane (LGPL-2.1) is an
+unverified extractor that names static analysis for memory safety as its check, so its C++ is a candidate client and
+corpus from M7 on, with M9's evaluation as the first slot. The OxCaml pull request is Lean's counterpart and has no
+direct use. Of the three readings of a Rocq add-in, the owner (question 632): Rocq semantics as the reference for records now;
+Rocq in place of Lean for the facts Z3 cannot prove, worth pursuing when floating point is planned (M8).*
 
 **Deferred beyond M4** (entries of M8's inventory, each with its reason): unions (effective types), floating point
 (with vlibm's `<math.h>`: `vlibm_<name>` implementations, record 0048), `volatile`/`_Atomic`/`_BitInt`/vector types,
