@@ -3966,6 +3966,33 @@ private:
         }
         return false;
     }
+    // whether a lowered expression holds a `!` over a quantifier (record 0075 item 14: a negated quantifier, which `__wf`'s prior does not take)
+    static bool lexpr_has_negated_forall(const E& e)
+    {
+        if (!e)
+        {
+            return false;
+        }
+        if (e->kind == low::LExpr::Kind::Un && e->un == low::UnOp::Not && lexpr_has_forall(e->a))
+        {
+            return true;
+        }
+        for (const E& x : {e->a, e->b, e->c})
+        {
+            if (lexpr_has_negated_forall(x))
+            {
+                return true;
+            }
+        }
+        for (const E& x : e->args)
+        {
+            if (lexpr_has_negated_forall(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     // `len(member(X, k)) == 1` for every member block of the struct slot `slot`, recursively through nested members, then the slot facts (WF_S, decision 0043 item 8).
     // `quants`: when given, the quantifier of a member that is an array of structures is appended there and left out of the conjunction (the facts of the globals state it as a clause of its own)
     E struct_lens(const E& slot, const StructType& st, std::vector<E>* quants = nullptr)
@@ -13402,6 +13429,11 @@ private:
     std::map<std::pair<const Expr*, const Expr*>, const Expr*> fq_subst_;
     // the ghost functions of the `__wf` method being built: (the base formal, post-state) -> the element type
     std::map<std::pair<int, bool>, Type> wf_hvq_;
+    // record 0075 item 14 (question 597): the quantifier of the one negated quantifier the lowering is writing now (`binary()`'s `||` rule sets it, `unary()` checks it); null otherwise
+    const Expr* neg_site_ {nullptr};
+    // the `ensures` clause of a `pure` function being lowered (set around exactly the two sites that lower one: its Viper function and its `__wf` method): `binary()` writes a negated quantifier
+    // only for the `||` that is this clause's own root
+    const Expr* neg_clause_ {nullptr};
 
     static bool low_has_forall(const E& e)
     {
@@ -13448,16 +13480,7 @@ private:
         }
         return false;
     }
-    // `ToBool(BoolToInt(x))` is `x` (C's `&&` is an `int`; the encoder may leave the round trip)
-    static const Expr* bool_core(const Expr* e)
-    {
-        while (e != nullptr && e->kind == Expr::Kind::ToBool && e->a != nullptr &&
-               e->a->kind == Expr::Kind::BoolToInt && e->a->a != nullptr && e->a->a->type.is_bool())
-        {
-            e = e->a->a;
-        }
-        return e;
-    }
+    // `ToBool(BoolToInt(x))` is `x` (C's `&&` is an `int`; the encoder may leave the round trip): `bool_core` of vir.h, shared with `check_program`
     // The top-level `&&` conjuncts of `e` (through the `ToBool(BoolToInt(x))` round trip), in order
     static void split_conjuncts_vir(const Expr* e, std::vector<const Expr*>& out)
     {
@@ -16850,7 +16873,24 @@ private:
 
     LV unary(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
-        LV a {lower(*e.a, env, guard, gdep, full)};
+        const Expr* operand {e.a};
+        if (e.uop == UnaryOp::Not)
+        {
+            // record 0075 item 14: a `!` over a quantifier is lowered only as the right operand of the `||` rule of `binary()` (`neg_site_`), the one position `check_program` accepts;
+            // the quantifier is lowered bare (a `ToBool(BoolToInt(.))` round trip around it prints nothing)
+            if (const Expr* f {negated_forall(&e)}; f != nullptr)
+            {
+                if (f != neg_site_)
+                {
+                    internal_error(
+                        e.loc,
+                        "a quantifier under `!` reached lowering outside the position of record 0075 item 14 (the whole `ensures` clause `L || !forall(...)` of a read `pure` function; refused by check_program)");
+                    return {low::bool_lit(true), {}};
+                }
+                operand = f;
+            }
+        }
+        LV a {lower(*operand, env, guard, gdep, full)};
         switch (e.uop)
         {
             case UnaryOp::Not:
@@ -16980,7 +17020,20 @@ private:
             gbd = join(gbd, since(full, left_effect_from, left_obl_from));
         }
         diff_direct_ = direct_diff(e.b, e.a) ? e.b : nullptr;
-        LV b {lower(*e.b, env, gb, gbd, full)};
+        // Record 0075 item 14 (question 597): `L || !forall(...)`, the whole `ensures` clause of a read `pure` function (the only place `check_program` lets it stand), is `!L ==> !(forall ...)`
+        // (the rule below): the right operand is lowered as its peeled core, the `!` node itself, so that C23's `ToBool(BoolToInt(.))` round trip prints no wrapper around a quantifier;
+        // `unary()` accepts that one quantifier (`neg_site_`) and is an internal error for any other `!` over a quantifier
+        const Expr* neg_not {nullptr};
+        const Expr* neg_forall {lazy_or && cmode_ != CMode::None && cf_ != nullptr && negated_forall_function(*cf_) &&
+                                        neg_clause_ != nullptr && bool_core(neg_clause_) == &e
+                                    ? negated_forall(e.b, &neg_not)
+                                    : nullptr};
+        if (neg_forall != nullptr)
+        {
+            neg_site_ = neg_forall;
+        }
+        LV b {lower(neg_forall != nullptr ? *neg_not : *e.b, env, gb, gbd, full)};
+        neg_site_ = nullptr;
         diff_direct_ = nullptr;
         const Deps dep {join(a.dep, b.dep)};
         if ((e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne) && e.a->type.is_ptr())
@@ -34230,7 +34283,9 @@ private:
             {
                 CtxSave save(*this);
                 set_ctx(f, CMode::Method, false, static_cast<int>(f.requires_.size()));
+                neg_clause_ = c.expr;
                 v = lower(*c.expr, env, nullptr, {}, scratch);
+                neg_clause_ = nullptr;
             }
             pure_full(scratch, *c.expr, "a postcondition");
             std::vector<E> parts;
@@ -34748,7 +34803,9 @@ private:
                 CtxSave save(*this);
                 // a `pure` function has one state: its `ensures` is read in the entry state with every `requires` site in view (record 0062 item 9)
                 set_ctx(f, CMode::Wf, ens && !f.pure, f.pure && ens ? static_cast<int>(f.requires_.size()) : idx);
+                neg_clause_ = ens ? c.expr : nullptr;
                 v = lower(*c.expr, env, nullptr, {}, full);
+                neg_clause_ = nullptr;
             }
             pure_full(full, *c.expr, "a contract clause");
             for (Obl& o : full.obls)
@@ -34954,6 +35011,12 @@ private:
                 split_conjuncts(v.e, parts);
                 for (const E& part : parts)
                 {
+                    // record 0075 item 14: a part that holds a negated quantifier assumes nothing (dropping a hypothesis only makes a later row harder to prove), so `!(forall` is
+                    // printed on the Viper function's own `ensures` line and on no row of `__wf`
+                    if (lexpr_has_negated_forall(part))
+                    {
+                        continue;
+                    }
                     prior = low::and_(prior, part);
                 }
             }

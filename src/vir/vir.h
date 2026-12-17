@@ -1593,6 +1593,15 @@ int requires_atom_count(const Function& f);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);
+// `e` without the `ToBool(BoolToInt(x))` round trips around it (C's `&&`, `||` and `!` are `int`; the encoder may leave the round trip): `x`, or `e` itself when it is no round trip.
+const Expr* bool_core(const Expr* e);
+// Record 0075 item 14 (question 597): the quantifier of a negated quantifier.  `e`, after the round trips, is `Unary(Not, y)` and `y`, after the round trips, is a `Forall`: that `Forall`;
+// otherwise null.  `not_node`, when given, receives the `Unary(Not, ...)` node (the one the round trips around `e` do not hide).  The one predicate that `check_program` (the position it
+// accepts) and the lowering (the form it writes and the backstop it keeps) share, so that the two cannot drift.
+const Expr* negated_forall(const Expr* e, const Expr** not_node = nullptr);
+// The functions whose `ensures` clause may be exactly `L || !forall(...)` (record 0075 item 14): a read `pure` function, no predicate, no lemma, no getter.  The one function-kind condition of
+// `check_program` (which accepts the position) and of the lowering (which writes it, and keeps its own backstop), so that the two cannot drift.
+bool negated_forall_function(const Function& f);
 // Structural equality of two pure expressions (record 0060 item 3: the partner rule of range atoms compares counts with it).  The two have the same shape
 // and the same leaves: kinds, types, operators, constants' values, the `Local` variable (the same `Var`), the `Formal`'s index.  Only the nodes of a pure
 // integer or Bool expression are compared: Const, Local, Formal, Unary, Binary, Cond, Convert, ToBool, BoolToInt and Old; any other node (a call, a read of

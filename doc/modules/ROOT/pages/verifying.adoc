@@ -1432,8 +1432,8 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   rejected, a pure function that breaks the rules of
   xref:annotations.adoc#pure-functions[Pure functions] (mutual recursion among them), every
   `cerastes::forall` (write `cerastes_forall`), and the forms and positions of `forall` that
-  xref:annotations.adoc#forall[forall] lists as rejected: a quantifier inside another, under `!`, on
-  the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
+  xref:annotations.adoc#forall[forall] lists as rejected: a quantifier inside another, under `!` (except as the
+  right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>.

@@ -1,0 +1,381 @@
+41	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+42	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+43	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+43	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+44	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+44	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+45	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+45	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+46	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: well-formedness of the trusted contract of the allocation of an array of `char`
+46	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the trusted contract of the allocation of an array of `char`
+51	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen`
+52	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen`
+53	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen`
+54	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+55	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+56	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+57	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+58	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+59	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+60	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+61	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+62	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+63	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+64	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	6	5	internal check: well-formedness of the contract of `my_strlen`
+65	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen`
+65	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+66	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+66	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+67	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+67	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+68	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+68	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+69	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+69	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+70	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+70	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+71	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+71	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+72	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+72	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+73	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+73	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+74	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+74	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+75	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: well-formedness of the contract of `my_strlen`
+75	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	7	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+84	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	12	3	this loop begins without the permission to every element of the range
+85	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	12	3	this loop begins without the permission to every element of the range
+88	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: automatic range invariant of `i`
+88	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: automatic range invariant of `i`
+89	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	build/m4.6/s3/lint-owner/str_calls.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	invariant-entry	build/m4.6/s3/lint-owner/str_calls.c	10	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	build/m4.6/s3/lint-owner/str_calls.c	10	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	overflow	build/m4.6/s3/lint-owner/str_calls.c	11	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+96	invariant.not.preserved	overflow	build/m4.6/s3/lint-owner/str_calls.c	11	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+97	termination.failed	termination	build/m4.6/s3/lint-owner/str_calls.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+99	assert.failed	null-dereference	build/m4.6/s3/lint-owner/str_calls.c	12	11	dereferences `s`, which may be null
+100	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	12	11	uses `s` after the object it points to may have ended
+101	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	12	11	reads `s[i]` outside the object `s` points into
+102	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	12	11	reads `s[i]` without owning it: the object it points to may have ended
+103	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	12	11	`s[i]` may be read here before it is given a value
+107	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	13	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+109	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	14	3	an iteration of this loop ends without the permission to `*s` that it began with
+110	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	14	3	an iteration of this loop ends without the permission to the range that it began with
+111	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	14	3	an iteration of this loop ends without the permission to the range that it began with
+115	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+116	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+117	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+118	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+119	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+120	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	15	3	returns without the permission to read the range it borrowed	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+121	assert.failed	postcondition	build/m4.6/s3/lint-owner/str_calls.c	15	3	the postcondition of `my_strlen` may not hold	build/m4.6/s3/lint-owner/str_calls.c:7:this is the postcondition
+123	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	16	1	control may reach the end of `my_strlen` without returning a value
+129	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	18	8	internal check: well-formedness of the contract of `two`
+129	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	18	8	internal check: Silicon's own check of the postcondition of `two`
+130	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	19	5	internal check: well-formedness of the contract of `two`
+130	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	19	5	internal check: Silicon's own check of the postcondition of `two`
+134	assert.failed	postcondition	build/m4.6/s3/lint-owner/str_calls.c	21	3	the postcondition of `two` may not hold	build/m4.6/s3/lint-owner/str_calls.c:19:this is the postcondition
+136	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	22	1	control may reach the end of `two` without returning a value
+149	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	28	8	internal check: well-formedness of the contract of `call_then_len`
+149	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	28	8	internal check: Silicon's own check of the postcondition of `call_then_len`
+163	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	30	8	internal check: Silicon's own check of the allocation of `b`
+164	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[0]`, whose index may be outside `b`
+166	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[0]` without owning it: a callee may have kept its object
+169	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[1]`, whose index may be outside `b`
+171	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[1]` without owning it: a callee may have kept its object
+174	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[2]`, whose index may be outside `b`
+176	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[2]` without owning it: a callee may have kept its object
+179	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[3]`, whose index may be outside `b`
+181	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	30	15	writes `b[3]` without owning it: a callee may have kept its object
+184	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	31	36	forms `&b[0]` beyond one past the end of `b`
+186	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	searches `b` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+187	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	31	35	the buffer passed as a string is not shown to hold a terminator
+188	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	31	35	internal check: the length passed for `s` of `my_strlen` is in range
+190	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+191	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+192	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+194	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+195	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+196	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+197	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+198	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	31	35	passes `b` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+199	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+200	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	31	35	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+201	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	31	35	passes `b` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+202	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	31	35	passes `b` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+203	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	31	21	internal check: Silicon's own check of the precondition of `two`
+204	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	31	35	internal check: Silicon's own check of the precondition of `my_strlen`
+205	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	31	24	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+207	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	31	3	the address of an element of `b` may still be in use when its lifetime ends
+208	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	31	3	the address of an element of `b` may still be in use when its lifetime ends
+209	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	31	3	the address of `b` may still be in use when its lifetime ends
+214	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	32	1	the address of an element of `b` may still be in use when its lifetime ends
+215	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	32	1	the address of an element of `b` may still be in use when its lifetime ends
+216	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	32	1	the address of `b` may still be in use when its lifetime ends
+220	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	32	1	control may reach the end of `call_then_len` without returning a value
+226	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	34	8	internal check: well-formedness of the contract of `len_then_len`
+226	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	34	8	internal check: Silicon's own check of the postcondition of `len_then_len`
+248	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	36	8	internal check: Silicon's own check of the allocation of `b`
+249	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	37	8	internal check: Silicon's own check of the allocation of `d`
+250	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[0]`, whose index may be outside `b`
+252	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[0]` without owning it: a callee may have kept its object
+255	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[1]`, whose index may be outside `b`
+257	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[1]` without owning it: a callee may have kept its object
+260	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[2]`, whose index may be outside `b`
+262	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[2]` without owning it: a callee may have kept its object
+265	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[3]`, whose index may be outside `b`
+267	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	36	15	writes `b[3]` without owning it: a callee may have kept its object
+270	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[0]`, whose index may be outside `d`
+272	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[0]` without owning it: a callee may have kept its object
+275	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[1]`, whose index may be outside `d`
+277	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[1]` without owning it: a callee may have kept its object
+280	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[2]`, whose index may be outside `d`
+282	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	37	15	writes `d[2]` without owning it: a callee may have kept its object
+285	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	38	20	forms `&b[0]` beyond one past the end of `b`
+287	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	searches `b` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+288	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	38	19	the buffer passed as a string is not shown to hold a terminator
+289	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	38	19	internal check: the length passed for `s` of `my_strlen` is in range
+291	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+292	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+293	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+295	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+296	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+297	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+298	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+299	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	38	19	passes `b` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+300	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+301	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+302	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	38	19	passes `b` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+303	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	38	19	passes `b` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+304	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	38	35	forms `&d[0]` beyond one past the end of `d`
+306	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	searches `d` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+307	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	38	34	the buffer passed as a string is not shown to hold a terminator
+308	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	38	34	internal check: the length passed for `s` of `my_strlen` is in range
+310	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+311	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+312	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+314	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+315	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+316	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+317	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+318	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	38	34	passes `d` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+319	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+320	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	38	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+321	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	38	34	passes `d` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+322	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	38	34	passes `d` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+323	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	38	19	internal check: Silicon's own check of the precondition of `my_strlen`
+324	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	38	34	internal check: Silicon's own check of the precondition of `my_strlen`
+325	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	38	23	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+327	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of an element of `d` may still be in use when its lifetime ends
+328	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of an element of `d` may still be in use when its lifetime ends
+329	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of `d` may still be in use when its lifetime ends
+333	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of an element of `b` may still be in use when its lifetime ends
+334	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of an element of `b` may still be in use when its lifetime ends
+335	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	38	3	the address of `b` may still be in use when its lifetime ends
+340	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of an element of `d` may still be in use when its lifetime ends
+341	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of an element of `d` may still be in use when its lifetime ends
+342	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of `d` may still be in use when its lifetime ends
+346	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of an element of `b` may still be in use when its lifetime ends
+347	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of an element of `b` may still be in use when its lifetime ends
+348	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	39	1	the address of `b` may still be in use when its lifetime ends
+352	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	39	1	control may reach the end of `len_then_len` without returning a value
+358	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+359	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+360	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+361	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+362	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+363	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+364	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+365	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+366	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+367	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+368	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+369	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+370	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+371	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+372	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+373	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+374	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+375	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+376	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+377	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+378	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+379	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+380	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+381	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+382	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+383	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+384	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+385	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	42	5	internal check: well-formedness of the contract of `own_then_own`
+386	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own`
+386	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: Silicon's own check of the postcondition of `own_then_own`
+405	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	44	19	passes `s` as a string, but it points outside the string `s` this function was given (past its terminator or before its start)
+407	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	44	19	internal check: the length passed for `s` of `my_strlen` is in range
+409	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+410	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+411	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+413	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+414	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+415	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+416	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+417	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	44	19	passes `s` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+418	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+419	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+420	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	44	19	passes `s` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+421	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	44	19	passes `s` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+422	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	44	20	uses `s` after the object it points to may have ended
+424	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	44	34	passes `t` as a string, but it points outside the string `t` this function was given (past its terminator or before its start)
+426	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	44	34	internal check: the length passed for `s` of `my_strlen` is in range
+428	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+429	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+430	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+432	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+433	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+434	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+435	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+436	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	44	34	passes `t` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+437	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+438	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	44	34	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+439	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	44	34	passes `t` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+440	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	44	34	passes `t` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+441	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	44	35	uses `t` after the object it points to may have ended
+442	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	44	19	internal check: Silicon's own check of the precondition of `my_strlen`
+443	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	44	34	internal check: Silicon's own check of the precondition of `my_strlen`
+444	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	44	23	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+447	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	45	1	control may reach the end of `own_then_own` without returning a value
+453	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	47	8	internal check: well-formedness of the contract of `void_call_then_len`
+453	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	47	8	internal check: Silicon's own check of the postcondition of `void_call_then_len`
+466	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	49	8	internal check: Silicon's own check of the allocation of `b`
+467	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[0]`, whose index may be outside `b`
+469	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[0]` without owning it: a callee may have kept its object
+472	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[1]`, whose index may be outside `b`
+474	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[1]` without owning it: a callee may have kept its object
+477	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[2]`, whose index may be outside `b`
+479	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[2]` without owning it: a callee may have kept its object
+482	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[3]`, whose index may be outside `b`
+484	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	49	15	writes `b[3]` without owning it: a callee may have kept its object
+487	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	50	43	forms `&b[0]` beyond one past the end of `b`
+489	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	searches `b` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+490	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	50	42	the buffer passed as a string is not shown to hold a terminator
+491	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	50	42	internal check: the length passed for `s` of `my_strlen` is in range
+493	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+494	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+495	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+497	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+498	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+499	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+500	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+501	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	50	42	passes `b` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+502	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+503	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	50	42	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+504	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	50	42	passes `b` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+505	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	50	42	passes `b` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+506	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	50	15	internal check: Silicon's own check of the precondition of `nop`
+507	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	50	42	internal check: Silicon's own check of the precondition of `my_strlen`
+508	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	50	31	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+510	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	50	3	the address of an element of `b` may still be in use when its lifetime ends
+511	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	50	3	the address of an element of `b` may still be in use when its lifetime ends
+512	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	50	3	the address of `b` may still be in use when its lifetime ends
+517	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	51	1	the address of an element of `b` may still be in use when its lifetime ends
+518	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	51	1	the address of an element of `b` may still be in use when its lifetime ends
+519	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	51	1	the address of `b` may still be in use when its lifetime ends
+523	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	51	1	control may reach the end of `void_call_then_len` without returning a value
+529	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	53	8	internal check: well-formedness of the contract of `len_two_len_two`
+529	postcondition.violated	internal	build/m4.6/s3/lint-owner/str_calls.c	53	8	internal check: Silicon's own check of the postcondition of `len_two_len_two`
+553	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	55	8	internal check: Silicon's own check of the allocation of `b`
+554	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	56	8	internal check: Silicon's own check of the allocation of `d`
+555	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[0]`, whose index may be outside `b`
+557	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[0]` without owning it: a callee may have kept its object
+560	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[1]`, whose index may be outside `b`
+562	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[1]` without owning it: a callee may have kept its object
+565	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[2]`, whose index may be outside `b`
+567	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[2]` without owning it: a callee may have kept its object
+570	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[3]`, whose index may be outside `b`
+572	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	55	15	writes `b[3]` without owning it: a callee may have kept its object
+575	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[0]`, whose index may be outside `d`
+577	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[0]` without owning it: a callee may have kept its object
+580	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[1]`, whose index may be outside `d`
+582	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[1]` without owning it: a callee may have kept its object
+585	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[2]`, whose index may be outside `d`
+587	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	56	15	writes `d[2]` without owning it: a callee may have kept its object
+590	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	57	20	forms `&b[0]` beyond one past the end of `b`
+592	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	searches `b` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+593	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	57	19	the buffer passed as a string is not shown to hold a terminator
+594	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	57	19	internal check: the length passed for `s` of `my_strlen` is in range
+596	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+597	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+598	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+600	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+601	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+602	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+603	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+604	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	57	19	passes `b` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+605	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+606	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+607	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	57	19	passes `b` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+608	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	57	19	passes `b` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+609	assert.failed	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	57	51	forms `&d[0]` beyond one past the end of `d`
+611	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	searches `d` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+612	application.precondition	out-of-bounds	build/m4.6/s3/lint-owner/str_calls.c	57	50	the buffer passed as a string is not shown to hold a terminator
+613	assert.failed	internal	build/m4.6/s3/lint-owner/str_calls.c	57	50	internal check: the length passed for `s` of `my_strlen` is in range
+615	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+616	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+617	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+619	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+620	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+621	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+622	assert.failed[insufficient.permission]	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+623	assert.failed	uninitialized	build/m4.6/s3/lint-owner/str_calls.c	57	50	passes `d` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+624	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+625	assert.failed	permission	build/m4.6/s3/lint-owner/str_calls.c	57	50	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+626	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	57	50	passes `d` as a string, but the element at the end of its length may no longer be 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+627	assert.failed	precondition	build/m4.6/s3/lint-owner/str_calls.c	57	50	passes `d` as a string, but an element before its terminator may have been set to 0	build/m4.6/s3/lint-owner/str_calls.c:6:this is the requirement of `my_strlen`
+628	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	57	19	internal check: Silicon's own check of the precondition of `my_strlen`
+629	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	57	36	internal check: Silicon's own check of the precondition of `two`
+630	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	57	23	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+631	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	57	50	internal check: Silicon's own check of the precondition of `my_strlen`
+632	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	57	39	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+633	call.precondition	internal	build/m4.6/s3/lint-owner/str_calls.c	57	67	internal check: Silicon's own check of the precondition of `two`
+634	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	57	54	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+636	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of an element of `d` may still be in use when its lifetime ends
+637	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of an element of `d` may still be in use when its lifetime ends
+638	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of `d` may still be in use when its lifetime ends
+642	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of an element of `b` may still be in use when its lifetime ends
+643	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of an element of `b` may still be in use when its lifetime ends
+644	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	57	3	the address of `b` may still be in use when its lifetime ends
+649	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of an element of `d` may still be in use when its lifetime ends
+650	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of an element of `d` may still be in use when its lifetime ends
+651	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of `d` may still be in use when its lifetime ends
+655	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of an element of `b` may still be in use when its lifetime ends
+656	assert.failed[insufficient.permission]	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of an element of `b` may still be in use when its lifetime ends
+657	assert.failed	lifetime	build/m4.6/s3/lint-owner/str_calls.c	58	1	the address of `b` may still be in use when its lifetime ends
+661	assert.failed	missing-return	build/m4.6/s3/lint-owner/str_calls.c	58	1	control may reach the end of `len_two_len_two` without returning a value
+667	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+668	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+669	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+670	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	5	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+673	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	6	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+674	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	7	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+679	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	18	8	internal check: well-formedness of the contract of `two (well-formedness)`
+687	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+688	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+689	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+690	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+691	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+692	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+693	not.wellformed	internal	build/m4.6/s3/lint-owner/str_calls.c	41	8	internal check: well-formedness of the contract of `own_then_own (well-formedness)`
+696	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	42	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+697	assert.failed	overflow	build/m4.6/s3/lint-owner/str_calls.c	42	60	unsigned `unsigned long` addition may overflow (cerastes does not wrap)

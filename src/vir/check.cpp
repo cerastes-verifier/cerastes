@@ -2565,6 +2565,8 @@ private:
         loops_.clear();
         ok_globals_.clear();
         instance_ok_.clear();
+        neg_ok_nodes_.clear();
+        accepted_neg_forall_ = nullptr;
         call_alone_ok_.clear();
         ok_members_.clear();
         array_addr_ok_.clear();
@@ -4257,7 +4259,10 @@ private:
         no_ptr_ = false;
         if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
         {
-            mark_forall_positions(c.expr);
+            // record 0075 item 14 (question 597): the one position of a negated quantifier is the whole `ensures` clause of a read `pure` function that is no
+            // predicate and no getter (a lemma is not `pure`); `mark_forall_positions` takes it only at the clause root
+            const bool neg_ok {ctx == Ctx::Ensures && fn_ != nullptr && negated_forall_function(*fn_)};
+            mark_forall_positions(c.expr, false, neg_ok);
         }
         expr(*c.expr, ctx, false);
         no_ptr_ = saved;
@@ -4349,7 +4354,9 @@ private:
     }
     // The positive positions of a clause (item 3): the clause itself, a conjunct, the right side of `||` (a quantifier on the left is refused, question 255: the
     // right operand's obligations would sit under `!(forall ...)`; the encoder writes `g ==> forall ...`), an arm of `?:`.  Every other `Forall` is refused where `expr` meets it.
-    void mark_forall_positions(const Expr* e, bool loop_site = false)
+    // Record 0075 item 14 (question 597): `neg_ok` is true only at the root of the `ensures` clause of a read `pure` function (and through a `ToBool(BoolToInt(.))` round trip, which is no
+    // position); every recursive call below drops it, so the one extra position is "the clause itself is exactly `L || !forall(...)`", never a conjunct, an arm or a nested operand.
+    void mark_forall_positions(const Expr* e, bool loop_site = false, bool neg_ok = false)
     {
         if (e == nullptr)
         {
@@ -4376,6 +4383,13 @@ private:
                             "a quantifier on the left of `||` (record 0061 item 7: write the plain condition first, `g || forall(...)`; M4.8)");
                         return;
                     }
+                    const Expr* not_node {nullptr};
+                    if (neg_ok && negated_forall(e->b, &not_node) != nullptr)
+                    {
+                        // `L || !forall(...)`: the `!` node is the position (`forall_node` accepts the quantifier under exactly this node); the quantifier is not in `forall_ok_`
+                        neg_ok_nodes_.insert(not_node);
+                        return;
+                    }
                     mark_forall_positions(e->b, loop_site);
                 }
                 return;
@@ -4392,7 +4406,7 @@ private:
                 if (e->a != nullptr && e->a->kind == Expr::Kind::BoolToInt && e->a->a != nullptr &&
                     e->a->a->type.is_bool())
                 {
-                    mark_forall_positions(e->a->a, loop_site);
+                    mark_forall_positions(e->a->a, loop_site, neg_ok);
                 }
                 return;
             default:
@@ -4776,7 +4790,9 @@ private:
                 "a quantifier outside the `requires` and `ensures` of a function, a loop invariant and a `check` (record 0061 item 3: not in a measure, a `do ... while (0)` invariant, a constant or code)");
             return;
         }
-        if (forall_ok_.count(&e) == 0U)
+        // record 0075 item 14: the quantifier under the one accepted `!` (`accepted_neg_forall_`, set by `expr` at the `Unary` node `mark_forall_positions` recorded), in an `ensures` only
+        const bool neg_accepted {ctx == Ctx::Ensures && &e == accepted_neg_forall_ && cur_forall_ == nullptr};
+        if (forall_ok_.count(&e) == 0U && !neg_accepted)
         {
             if (loop_site)
             {
@@ -6277,7 +6293,18 @@ private:
                 break;
             }
             case Expr::Kind::Unary:
-                if (!sub(e.a))
+            {
+                // record 0075 item 14: this `!` is the recorded position of a negated quantifier only if `negated_forall` finds its quantifier here, exactly this node
+                accepted_neg_forall_ = nullptr;
+                if (e.uop == UnaryOp::Not && neg_ok_nodes_.count(&e) != 0U)
+                {
+                    const Expr* not_node {nullptr};
+                    const Expr* f {negated_forall(&e, &not_node)};
+                    accepted_neg_forall_ = not_node == &e ? f : nullptr;
+                }
+                const bool operand_ok {sub(e.a)};
+                accepted_neg_forall_ = nullptr;
+                if (!operand_ok)
                 {
                     break;
                 }
@@ -6309,6 +6336,7 @@ private:
                     }
                 }
                 break;
+            }
             case Expr::Kind::Binary:
                 binary(e, ctx);
                 break;
@@ -9925,6 +9953,10 @@ private:
     // record 0061 (M4.5e1c part B): the quantifier whose body is being checked, the quantifiers at a positive position of a contract clause
     const Expr* cur_forall_ {nullptr};
     std::set<const Expr*> forall_ok_;
+    // record 0075 item 14 (question 597): the `Unary(Not, ...)` nodes that are the right operand of the `||` that is a read `pure` function's whole `ensures` clause and whose operand is a quantifier
+    // (`negated_forall`), and the quantifier under the one such `!` that `expr` is walking (`forall_node` accepts it, once)
+    std::set<const Expr*> neg_ok_nodes_;
+    const Expr* accepted_neg_forall_ {nullptr};
     // Record 0069 item 4: the Instance nodes that stand where an instance may (the top-level `&&` conjuncts of the contract of a function with a body, and the `expr` of a
     // Fold or an Unfold in one); every other Instance that `expr` meets is refused
     std::set<const Expr*> instance_ok_;

@@ -7908,7 +7908,7 @@ class UserQuantifierTests(unittest.TestCase):
     `requires`, `ensures`, `invariant` and `assert`, and item 10's marked `wildcard` row: every twin changes one thing of a clean
     fixture and must be refused, so the clean fixtures show the shapes pass and a weaker rule fails here."""
 
-    RANGE = "(-2147483648 <= (q0 - offset_of(v_p)) && (q0 - offset_of(v_p)) <= 2147483647)"
+    RANGE = "(((-2147483648) <= (q0 - offset_of(v_p))) && ((q0 - offset_of(v_p)) <= 2147483647))"  # the lowering's text (`quantifier_antecedent_problem`)
     READ = "(!(0 <= (q0 - offset_of(v_p)) && (q0 - offset_of(v_p)) < v_n) || (loc(block_of(v_p), q0).v_int >= 0))"
     REACH = "(0 <= (q0 - offset_of(v_p)) && (q0 - offset_of(v_p)) < v_n)"
     MARK = "assert.failed[insufficient.permission]"
@@ -7967,7 +7967,8 @@ class UserQuantifierTests(unittest.TestCase):
 
     def test_the_guard_stands_outside_in_either_spelling(self):
         q = self.uq()
-        for guard in ("(v_n != 0)", "v_n != 0", "(v_n != 0 && v_p != null)"):
+        # re-read QL2 (lint-owner-4): the guard is the printer's one parenthesis; the bare `v_n != 0` of this fixture's first version is not the lowering's text (refused now: `QuantifierReRead2Tests`)
+        for guard in ("(v_n != 0)", "(v_n != 0 && v_p != null)"):
             for wrap in (False, True):
                 with self.subTest(guard=guard, wrap=wrap):
                     text = f"{guard} ==> ({q})" if wrap else f"{guard} ==> {q}"
@@ -7975,7 +7976,7 @@ class UserQuantifierTests(unittest.TestCase):
 
     def test_two_classes_are_one_quantifier_with_one_trigger_set_of_both_terms(self):
         two = self.uq(binders="q0: Int, q1: Int", trigger="{ loc(block_of(v_p), q0), loc(block_of(v_q), q1) }",
-                      ante=f"({self.RANGE} && (q1 == offset_of(v_q) + (q0 - offset_of(v_p))))")
+                      ante=f"({self.RANGE} && (q1 == (offset_of(v_q) + (q0 - offset_of(v_p)))))")
         self.clean(self.method(requires=[two], ensures=[two], formals="v_p: Ref, v_q: Ref, v_n: Int, amt: Perm"))
 
     def test_old_without_a_label_and_the_result_may_stand_in_the_body(self):
@@ -8316,7 +8317,7 @@ class WfQuantifierTests(unittest.TestCase):
         return (f"forall s: Int :: {{ {post}(s) }} {{ {pre}(s) }} (({lo} <= s) && (s < offset_of({x}) + {n})) ==> ({post}(s) == {pre}(s))")
 
     def oq(self, obl=None, trigger="{ hvq_m__1__a_pre(q0) }", binders="q0: Int", ante=None):
-        ante = ("((-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) && "
+        ante = ("((((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) && "
                 "(0 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) < v_n))") if ante is None else ante
         return f"forall {binders} :: {trigger} {ante} ==> {self.OBL if obl is None else obl}"
 
@@ -8497,7 +8498,7 @@ class WfQuantifierTests(unittest.TestCase):
     def test_a_formal_without_an_atom_takes_its_field_from_its_quantified_read(self):
         """Audit round 2, issue 1: `q == p` with a quantified read through q (q has no atom; p's owns_range frames it): the field of q's type range is the
         field of its read `loc(block_of(q), q0).v_int` in the method's own clause."""
-        read = ("forall q0: Int :: { loc(block_of(al), q0) } (-2147483648 <= (q0 - offset_of(al)) && (q0 - offset_of(al)) <= 2147483647) ==> "
+        read = ("forall q0: Int :: { loc(block_of(al), q0) } (((-2147483648) <= (q0 - offset_of(al))) && ((q0 - offset_of(al)) <= 2147483647)) ==> "
                 "(!(0 <= (q0 - offset_of(al)) && (q0 - offset_of(al)) < v_n) || (loc(block_of(al), q0).v_int >= 0))")
         base = self.base(extra_req=[read])
         base[1] = base[1].replace("amt: Perm)", "amt: Perm, al: Ref)")
@@ -8550,9 +8551,9 @@ class WfQuantifierTests(unittest.TestCase):
         prior = f"({self.SHAPE} && ({self.CLAUSE}))"
         guarded = f"({self.SHAPE} && ((c != 0) ==> ({self.CLAUSE})))"
         two = self.oq(binders="q0: Int, q1: Int", trigger="{ hvq_m__1__a_pre(q0), hvq_m__1__b_pre(q1) }",
-                      ante="((-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) && (q1 == offset_of(b) + (q0 - offset_of(a))))")
+                      ante="((((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) && (q1 == offset_of(b) + (q0 - offset_of(a))))")
         prior_two = f"({self.SHAPE} && ({self.CLAUSE}) && (forall s0: Int, s1: Int :: {{ hvq_m__1__a_pre(s0), hvq_m__1__b_pre(s1) }} (-2147483648 <= (s0 - offset_of(a)) && (s0 - offset_of(a)) <= 2147483647) && (s1 == offset_of(b) + (s0 - offset_of(a))) ==> (hvq_m__1__a_pre(s0) == hvq_m__1__b_pre(s1))))"
-        inside = self.oq(ante=f"(({self.SHAPE}) && (-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) && (0 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) < v_n))")
+        inside = self.oq(ante=f"(({self.SHAPE}) && (((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) && (0 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) < v_n))")
         self.clean(self.wf(rows=[self.oq(), f"{self.SHAPE} ==> ({self.oq()})", f"{prior} ==> ({self.oq()})", f"{guarded} ==> ({self.oq()})",
                                  f"{prior} ==> !((hv_0_post + 1) < -2147483648)", f"{self.SHAPE} ==> ({two})", f"{prior_two} ==> ({two})",
                                  f"{self.SHAPE} ==> ((c != 0) ==> ({self.oq()}))", f"{self.SHAPE} ==> !(hv_0_post < 0)", inside]))
@@ -8563,7 +8564,7 @@ class WfQuantifierTests(unittest.TestCase):
         both = "{ hvq_m__1__a_pre(q0) } { hvq_m__1__a_post(q0) }"
         prior = f"({self.SHAPE} && (forall s: Int :: {{ hvq_m__1__a_pre(s) }} {{ hvq_m__1__a_post(s) }} (-2147483648 <= (s - offset_of(a)) && (s - offset_of(a)) <= 2147483647) ==> (hvq_m__1__a_post(s) == hvq_m__1__a_pre(s))))"
         two = self.oq(binders="q0: Int, q1: Int", trigger="{ hvq_m__1__a_pre(q0), hvq_m__1__b_pre(q1) } { hvq_m__1__a_post(q0), hvq_m__1__b_pre(q1) }",
-                      ante="((-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) && (q1 == offset_of(b) + (q0 - offset_of(a))))",
+                      ante="((((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) && (q1 == offset_of(b) + (q0 - offset_of(a))))",
                       obl="(hvq_m__1__a_post(q0) <= hvq_m__1__b_pre(q1) + hvq_m__1__a_pre(q0))")
         self.clean(self.wf(rows=[self.oq(obl="(hvq_m__1__a_post(q0) == hvq_m__1__a_pre(q0))", trigger=both), self.oq(obl="true", trigger=both),
                                  self.oq(obl="(hvq_m__1__a_post(q0) >= 0)", trigger=both), f"{prior} ==> ({self.oq(trigger=both)})", two]))
@@ -8900,11 +8901,14 @@ class PureFunctionTests(unittest.TestCase):
 
     # --- quantifiers
     def test_a_user_quantifier_stands_in_the_requires_and_ensures_of_a_pure_function_only(self):
-        q = ("forall q0: Int :: { loc(block_of(a), q0) } (-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) ==> "
+        q = ("forall q0: Int :: { loc(block_of(a), q0) } (((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) ==> "
              "(!(0 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) < n) || (loc(block_of(a), q0).v_int >= 0))")
         lines = ["function pf_q__8(a: Ref, n: Int): Int", Check(f"  requires {q}", WF, "internal"),
                  Row(f"  ensures {q}", *POSTCONDITION_ROW), "  decreases", "{", "  n", "}"]
-        self.assertEqual(self.problems(lines), [])
+        # the `ensures` reads `a` at `q0`, so its framing row must stand in the `__wf` method (re-read QL, should-fix 7: `QuantifierReReadTests`); this fixture's `__wf` method is the empty stub of
+        # `build_rows`, whose one problem is that row, so it is the one message left out here
+        self.assertEqual([p for p in self.problems(lines) if "framing row" not in p], [])
+        self.assertEqual(len([p for p in self.problems(lines) if "framing row" in p]), 1)
         in_body = ["function pf_q__8(a: Ref, n: Int): Int", "  decreases", "{", f"  ({q}) ? n : 0", "}"]
         self.refused(in_body, "`forall` outside")
         bad_shape = sub(lines, "ensures forall q0: Int :: { loc(block_of(a), q0) }", "ensures forall q0: Int :: { n }")
@@ -9390,7 +9394,7 @@ class PureRequiresMinTests(unittest.TestCase):
         self.assertTrue(any("`wildcard`" in p for p in self.problems(other)))
 
     def test_a_user_quantifier_still_stands_in_a_requires(self):
-        q = ("forall q0: Int :: { loc(block_of(a), q0) } (-2147483648 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) <= 2147483647) ==> "
+        q = ("forall q0: Int :: { loc(block_of(a), q0) } (((-2147483648) <= (q0 - offset_of(a))) && ((q0 - offset_of(a)) <= 2147483647)) ==> "
              "(!(0 <= (q0 - offset_of(a)) && (q0 - offset_of(a)) < n) || (loc(block_of(a), q0).v_int >= 0))")
         self.assertEqual(self.problems(self.function(self.requires() + [q])), [])
 
@@ -31484,7 +31488,7 @@ class StringAtomTests(unittest.TestCase):
 
     def test_the_emitters_own_programs_are_clean_with_their_own_maps(self):
         # the fixtures are the emitter's text of tests/memory/str_*.c (c23, Part B's regeneration) and its position maps, byte for byte: no hand-emitted proxy
-        for name in ("str_array", "str_offset", "str_range", "str_owned"):
+        for name in ("str_array", "str_offset", "str_range", "str_owned", "str_calls"):
             with self.subTest(fixture=name):
                 text = (STRING_DATA / f"{name}.vpr").read_text(encoding="utf-8")
                 real = (STRING_DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
@@ -32089,6 +32093,1113 @@ class StringAtomTests(unittest.TestCase):
                 self.assertTrue(lv.lint_vpr(text, bad, "t.vpr", "t.vpr.map"), label)
         dropped = "\n".join(l for l in lines if not l.startswith(f"{row}\t"))
         self.assertTrue(lv.lint_vpr(text, dropped, "t.vpr", "t.vpr.map"))
+
+
+    # --- M4.6 session 3 (audit BL2, should-fix 2): a string call that shares a full expression with another call.  The lowering writes the rows of every call of the expression first and the calls after them, in order, so
+    # between the rows of one string call and that call stand the call lines of the earlier operands (another string call's own rows come before them).  `testdata/part_s/str_calls.vpr` is the emitter's text of
+    # `str_calls.c` (C23, the frozen session-3 baseline binary); its five callers are the shapes: a call and a string call, two string calls (two arrays, two own strings), a void call, two calls of each.
+    CALLS = (STRING_DATA / "str_calls.vpr").read_text(encoding="utf-8")
+    STRING_CALL_RE = re.compile(r"^  (?P<r>t__[0-9]+) := f_my_strlen__0\((?P<p>t__[0-9]+), (?P<g>t__[0-9]+), (?P<amt>t__[0-9]+)\)$")
+
+    def string_calls(self, lines, method):
+        """([(1-based line of the call, pointer, ghost length)], first, last) of the calls of `f_my_strlen__0` in the method `method` of `lines`."""
+        first, last = self.method_range(lines, method)
+        calls = [(i, m.group("p"), m.group("g")) for i in range(first, last) if (m := self.STRING_CALL_RE.match(lines[i - 1])) is not None]
+        return calls, first, last
+
+    def shared_method(self, stem):
+        return next(l.split("(")[0][len("method "):] for l in self.CALLS.split("\n") if l.startswith(f"method f_{stem}__"))
+
+    def row_lines(self, lines, first, last, pointer, ghost):
+        """{row name: its 1-based line} of the string call over `pointer` and `ghost`: NEW-B, NEW-T, NEW-N and the permission row NEW-P (a `wildcard` row over the pointer) or NEW-Q (the row of an own string's range)."""
+        out = {}
+        for i in range(first, last):
+            l = lines[i - 1].strip()
+            if l == f"assert !(({ghost} < 0) || (18446744073709551615 < ({ghost} + 1)))":
+                out["NEW-B"] = i
+            elif l == f"assert loc(block_of({pointer}), offset_of({pointer}) + {ghost}).v_schar == 0":
+                out["NEW-T"] = i
+            elif l.startswith("assert forall") and f"k < (offset_of({pointer}) + {ghost}))" in l and "!= 0" in l:
+                out["NEW-N"] = i
+            elif l.startswith("assert forall") and "wildcard" in l and f"block_of({pointer})" in l:
+                out["NEW-P"] = i
+            elif l.startswith(f"assert !((offset_of({pointer}) < offset_of(p_"):
+                out["NEW-Q"] = i
+        return out
+
+    def test_a_string_call_that_shares_a_full_expression_with_another_call_is_clean(self):
+        # the base: the emitter's own text of five callers, clean with its own map; and the shape is there (another call's line, or another string call's rows, between a call's rows and the call)
+        real = (STRING_DATA / "str_calls.vpr.map").read_text(encoding="utf-8")
+        probs = lv.lint_vpr(self.CALLS, real, "str_calls.vpr", "str_calls.vpr.map")
+        self.assertEqual(probs, [], [p[:200] for p in probs])
+        self.assertEqual(self.problems(self.CALLS), [])
+        lines = self.CALLS.split("\n")
+        counts = {}
+        for stem, want_between in (("call_then_len", 1), ("len_then_len", 1), ("own_then_own", 1), ("void_call_then_len", 1), ("len_two_len_two", 2)):
+            calls, first, last = self.string_calls(lines, self.shared_method(stem))
+            counts[stem] = len(calls)
+            foreign = 0
+            for i, pointer, ghost in calls:
+                rows = self.row_lines(lines, first, last, pointer, ghost)
+                self.assertEqual(sorted(rows), sorted(["NEW-B", "NEW-T", "NEW-N", "NEW-P" if "NEW-P" in rows else "NEW-Q"]), (stem, pointer, rows))
+                above = [lines[j - 1] for j in range(max(rows.values()) + 1, i)]
+                foreign += sum(1 for l in above if re.match(r"^  (?:t__[0-9]+ := )?f_\w+\(", l) is not None)
+            self.assertEqual(foreign, want_between, (stem, foreign))
+        self.assertEqual(counts, {"call_then_len": 1, "len_then_len": 2, "own_then_own": 2, "void_call_then_len": 1, "len_two_len_two": 2})
+
+    def test_each_row_of_each_string_call_of_a_shared_expression_is_required(self):
+        # the mutants of session 2's rule, in the new shapes: a dropped row (NEW-B, NEW-T, NEW-N, and NEW-P or NEW-Q), at every string call of the five callers
+        lines = self.CALLS.split("\n")
+        seen = 0
+        for stem in ("call_then_len", "len_then_len", "own_then_own", "void_call_then_len", "len_two_len_two"):
+            method = self.shared_method(stem)
+            calls, first, last = self.string_calls(lines, method)
+            for call, pointer, ghost in calls:
+                rows = self.row_lines(lines, first, last, pointer, ghost)
+                for name, n in rows.items():
+                    for label, repl in (("dropped", "  // dropped"), ("another comment", "  // not a row")):
+                        with self.subTest(method=method, call=call, row=name, edit=label):
+                            mutant = "\n".join(lines[:n - 1] + [repl] + lines[n:])
+                            self.refused_in(mutant, first, last, "the string argument", f"{method} {name} {label}")
+                            seen += 1
+        self.assertGreaterEqual(seen, 2 * 4 * 8)
+
+    def test_a_regrouped_row_of_a_string_call_of_a_shared_expression_is_refused(self):
+        lines = self.CALLS.split("\n")
+        seen = 0
+        for stem in ("call_then_len", "len_then_len", "own_then_own", "void_call_then_len", "len_two_len_two"):
+            method = self.shared_method(stem)
+            calls, first, last = self.string_calls(lines, method)
+            for call, pointer, ghost in calls:
+                rows = self.row_lines(lines, first, last, pointer, ghost)
+                for name in ("NEW-N", "NEW-B", "NEW-Q"):
+                    if name not in rows:
+                        continue
+                    n = rows[name]
+                    new = self.regroup(lines[n - 1]) if name == "NEW-N" else self.negation_regrouped(lines[n - 1])
+                    self.assertIsNotNone(new, lines[n - 1])
+                    with self.subTest(method=method, call=call, row=name):
+                        mutant = "\n".join(lines[:n - 1] + [new] + lines[n:])
+                        self.refused_in(mutant, first, last, "", f"{method} {name}")
+                        seen += 1
+        self.assertEqual(seen, 18)  # NEW-N and NEW-B of the eight string calls, NEW-Q of the two own ones
+
+    def test_only_the_call_lines_of_other_calls_may_stand_between_a_calls_rows_and_the_call(self):
+        # what stands right above a string call, between its rows and itself: a heap write, a branch, a label, a `goto`, an `inhale`, the call's own call a second time, a call that writes or passes the ghost length or the pointer, a call
+        # with two targets or a local as its target, a write of a program local: every one is refused at the call
+        lines = self.CALLS.split("\n")
+        two = next(l.split("(")[0][len("method "):] for l in lines if l.startswith("method f_two__"))
+        seen = 0
+        for stem in ("call_then_len", "len_then_len", "own_then_own", "void_call_then_len", "len_two_len_two"):
+            method = self.shared_method(stem)
+            calls, first, last = self.string_calls(lines, method)
+            for call, pointer, ghost in calls:
+                cases = {
+                    "a heap write": ["  t__90.v_schar := 0"],
+                    "a branch": ["  if (true) {", "  }"],
+                    "a goto": ["  goto l_x", "  label l_x"],
+                    "a label": ["  label l_x"],
+                    "an inhale": ["  inhale true"],
+                    "a call that writes the ghost length": [f"  {ghost} := {two}()"],
+                    "a call that writes the pointer": [f"  {pointer} := {two}()"],
+                    "a call that passes the ghost length": [f"  t__90 := {two}({ghost})"],
+                    "a call that passes the pointer": [f"  t__90 := {two}({pointer})"],
+                    "a bare call that passes the ghost length": [f"  {two}({ghost})"],
+                    "the call a second time": [f"  t__90 := f_my_strlen__0({pointer}, {ghost}, t__91)"],
+                    "a call with two targets": [f"  t__90, t__91 := {two}()"],
+                    "a call that writes a local": [f"  v_b__0 := {two}()"],
+                    "a write of a local": ["  v_b__0 := 1"],
+                    "the ghost length incremented": [f"  {ghost} := {ghost} + 1"],
+                    "the pointer moved": [f"  {pointer} := loc(block_of({pointer}), offset_of({pointer}) + 1)"],
+                }
+                for label, extra in cases.items():
+                    with self.subTest(method=method, call=call, case=label):
+                        mutant = "\n".join(lines[:call - 1] + extra + lines[call - 1:])
+                        self.refused_in(mutant, first, last + len(extra), "", f"{method} {label}")
+                        seen += 1
+        self.assertGreaterEqual(seen, 16 * 8)
+
+    def test_a_call_line_of_another_call_between_the_rows_and_the_call_is_not_refused(self):
+        # the twin of the refusals above: the same insertion of a call that names neither the ghost length nor the pointer (the temporaries of another call, a bare call, a target of its own) is the shape that the lowering writes
+        lines = self.CALLS.split("\n")
+        two = next(l.split("(")[0][len("method "):] for l in lines if l.startswith("method f_two__"))
+        nop = next(l.split("(")[0][len("method "):] for l in lines if l.startswith("method f_nop__"))
+        for stem in ("call_then_len", "len_then_len", "own_then_own", "void_call_then_len", "len_two_len_two"):
+            method = self.shared_method(stem)
+            calls, first, last = self.string_calls(lines, method)
+            for call, pointer, ghost in calls:
+                for label, extra in (("a call with a target", [f"  t__90 := {two}()"]), ("a bare call", [f"  {nop}()"]), ("two calls", [f"  t__90 := {two}()", f"  t__91 := {two}()"])):
+                    with self.subTest(method=method, call=call, case=label):
+                        mutant = "\n".join(lines[:call - 1] + extra + lines[call - 1:])
+                        self.assertEqual([p[:200] for p in self.problems(mutant) if first <= int(p.split(":")[1]) <= last + len(extra) and "the string argument" in p], [], label)
+
+    def test_a_ghost_length_bound_for_the_other_string_call_of_an_expression_is_refused(self):
+        # the ghost length (or the pointer) one string call passes is the one bound for it: the two calls of a shared expression exchanged their ghost lengths, their pointers, or one passes the other's pair; a call dropped
+        # leaves its rows without the call that uses them
+        lines = self.CALLS.split("\n")
+        for stem in ("len_then_len", "own_then_own", "len_two_len_two"):
+            method = self.shared_method(stem)
+            calls, first, last = self.string_calls(lines, method)
+            (c1, p1, g1), (c2, p2, g2) = calls
+            cases = {
+                "ghost lengths exchanged": {c1: lines[c1 - 1].replace(f", {g1}, ", f", {g2}, "), c2: lines[c2 - 1].replace(f", {g2}, ", f", {g1}, ")},
+                "pointers exchanged": {c1: lines[c1 - 1].replace(f"({p1}, ", f"({p2}, "), c2: lines[c2 - 1].replace(f"({p2}, ", f"({p1}, ")},
+                "the first passes the second's ghost length": {c1: lines[c1 - 1].replace(f", {g1}, ", f", {g2}, ")},
+                "the second passes the first's ghost length": {c2: lines[c2 - 1].replace(f", {g2}, ", f", {g1}, ")},
+                "the second passes the first's pointer": {c2: lines[c2 - 1].replace(f"({p2}, ", f"({p1}, ")},
+                "the first call dropped": {c1: f"  {self.STRING_CALL_RE.match(lines[c1 - 1]).group('r')} := 0"},
+                "the second call dropped": {c2: f"  {self.STRING_CALL_RE.match(lines[c2 - 1]).group('r')} := 0"},
+            }
+            for label, edits in cases.items():
+                with self.subTest(method=method, case=label):
+                    mutant = "\n".join(edits.get(i, l) for i, l in enumerate(lines, start=1))
+                    self.assertNotEqual(mutant, self.CALLS)
+                    self.refused_in(mutant, first, last, "", f"{method} {label}")
+
+    def test_a_row_of_a_string_call_that_no_later_call_uses_is_refused_in_a_shared_expression(self):
+        # the rows of a string call in front of calls that are all other calls: a terminator or nonzero row that no call of a string function follows with that pointer and ghost length
+        lines = self.CALLS.split("\n")
+        method = self.shared_method("call_then_len")
+        [(c, _p, _g)], first, last = self.string_calls(lines, method)
+        mutant = "\n".join(lines[:c - 1] + ["  t__90 := 0"] + lines[c:])
+        probs = [pr for pr in self.problems(mutant) if first <= int(pr.split(":")[1]) <= last and "no call of a string function follows" in pr]
+        self.assertTrue(probs, [pr[:200] for pr in self.problems(mutant)])
+
+
+NEGATED_DATA = Path(__file__).resolve().parent / "testdata" / "part_q"
+
+
+class NegatedQuantifierTests(unittest.TestCase):
+    """Record 0075 item 14, "The negated quantifier" (M4.6 session 3, the lift of question 597): `!(forall q<j>` stands on one kind of line, the `ensures` of a `pf_` function, exactly
+    `(GUARD) ==> (!(forall q<j>: Int ... :: { loc(block_of(X), q<j>) ... } ANTECEDENT ==> BODY))`.  The base programs are the emitter's text (`testdata/part_q`, with the encoder's own maps):
+    `neg_converse_only` (`r || !cerastes_forall(...)`, C++20, one class), `neg_or_chain_c23` (`r || lax || !cerastes_forall(...)`, C23, a guard with the round trip), `neg_same_helper` (two classes,
+    the self-test case `negq_same_helper`).  Every twin edits the one line (or inserts the same text elsewhere) and must be refused at that line with a message that names the negated quantifier."""
+
+    NAMES = ("neg_converse_only", "neg_or_chain_c23", "neg_same_helper")
+    TEXT = {n: (NEGATED_DATA / f"{n}.vpr").read_text(encoding="utf-8") for n in NAMES}
+    MAP = {n: (NEGATED_DATA / f"{n}.vpr.map").read_text(encoding="utf-8") for n in NAMES}
+
+    @staticmethod
+    def problems(text):
+        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
+
+    def neg_line(self, lines):
+        hits = [i for i, l in enumerate(lines, start=1) if l.startswith("  ensures ") and "!(forall q" in l]
+        self.assertEqual(len(hits), 1, hits)
+        return hits[0]
+
+    def split_line(self, line):
+        """(guard, quantifier text) of `  ensures GUARD ==> (!(QUANTIFIER))`."""
+        rest = line[len("  ensures "):]
+        guard, tail = lv._split_top(rest, "==>")
+        tail = tail.strip()
+        self.assertTrue(tail.startswith("(!(") and tail.endswith("))"), tail)
+        return guard.strip(), tail[3:-2]
+
+    def refused(self, mutant, n, label, fragment="negated"):
+        """The mutant has a problem at line `n` whose message holds `fragment` (the text of the negated-quantifier rules by default; "" for a shape that another rule refuses)."""
+        probs = self.problems(mutant)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and fragment in p], (label, n, [p[:160] for p in probs]))
+
+    def method_head_end(self, lines, name):
+        """The 1-based line of the `{` that opens the body of the method `name` (an inserted clause goes right above it)."""
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith(f"method {name}("))
+        return next(i for i in range(first, len(lines) + 1) if lines[i - 1] == "{")
+
+    def test_the_base_programs_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(program=name):
+                text = self.TEXT[name]
+                probs = lv.lint_vpr(text, self.MAP[name], f"{name}.vpr", f"{name}.vpr.map")
+                self.assertEqual(probs, [], [p[:200] for p in probs])
+                # the fabricated map of the twins has no `termination.failed` entry for a recursive body line: the line of the clause is the one read
+                n = self.neg_line(text.split("\n"))
+                self.assertEqual([p for p in self.problems(text) if int(p.split(":")[1]) == n], [], name)
+                self.assertEqual(sum(l.count("!(forall q") for l in text.split("\n")), 1, name)
+
+    def test_the_positive_clause_without_the_negation_is_the_old_clause(self):
+        # the twin of every refusal below: `(G) ==> (!(forall ...))` is admitted, `(G) ==> (forall ...)` is the positive clause, and `!(forall ...)` anywhere else is not
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant = self.split_line(lines[n - 1])
+            positive = "\n".join(lines[:n - 1] + [f"  ensures {guard} ==> ({quant})"] + lines[n:])
+            with self.subTest(program=name):
+                self.assertEqual([p for p in self.problems(positive) if int(p.split(":")[1]) == n], [])
+
+    def test_the_same_text_anywhere_else_is_refused(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            rest = lines[n - 1][len("  ensures "):]
+            guard, quant = self.split_line(lines[n - 1])
+            tail = f"(!({quant}))"
+            wf = next(l.split("(")[0][len("method "):] for l in lines if l.startswith("method pf_") and "__wf(" in l)
+            body_open = self.method_head_end(lines, wf)
+            body_close = next(i for i in range(body_open, len(lines) + 1) if lines[i - 1] == "}")
+            caller = next((l.split("(")[0][len("method "):] for l in lines if l.startswith("method f_") and "__wf(" not in l), None)
+            cases = {
+                "a requires of the pure function": ("swap", n, lines[n - 1].replace("  ensures ", "  requires ", 1)),
+                "a requires of the __wf method": ("insert", body_open, f"  requires {rest}"),
+                "an ensures of the __wf method": ("insert", body_open, f"  ensures {rest}"),
+                "an invariant": ("insert", body_open + 1, f"  invariant {rest}"),
+                "an assert of the __wf method": ("insert", body_close, f"  assert {rest}"),
+                "an assert holding the tail alone": ("insert", body_close, f"  assert {tail}"),
+                "a prior antecedent of a __wf assert": ("insert", body_close, f"  assert ({tail}) ==> true"),
+                "a prior conjunct of a __wf assert": ("insert", body_close, f"  assert ((true) && ({tail})) ==> (true)"),
+                "an if condition": ("insert", body_close, f"  if (!({quant})) {{\n  }}"),
+                "an exhale": ("insert", body_close, f"  exhale {rest}"),
+            }
+            if caller is not None:
+                cases["an ensures of an ordinary method"] = ("insert", self.method_head_end(lines, caller), f"  ensures {rest}")
+                cases["a requires of an ordinary method"] = ("insert", self.method_head_end(lines, caller), f"  requires {rest}")
+            for label, (how, at, new) in cases.items():
+                with self.subTest(program=name, case=label):
+                    if how == "swap":
+                        mutant = "\n".join(lines[:at - 1] + [new] + lines[at:])
+                        line = at
+                    else:
+                        mutant = "\n".join(lines[:at - 1] + new.split("\n") + lines[at - 1:])
+                        line = at
+                    self.refused(mutant, line, label)
+
+    def test_the_shape_of_the_clause_is_positively_identified(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant = self.split_line(lines[n - 1])
+            q = lv.parse_quantifier(quant)
+            binders, triggers, body = q
+            head = quant[:quant.index("::")] + ":: "
+            trig = "{ " + ", ".join(triggers[0]) + " } "
+            bad_guard_forall = "(forall k: Int :: { loc(block_of(p_a__0), k) } true)"
+
+            def line_of(g=guard, h=head, t=trig, b=body, wrap=lambda x: f"(!({x}))", extra=""):
+                return f"  ensures {g} ==> {wrap(h + t + b)}{extra}"
+
+            cases = {
+                "the guard holds a quantifier": line_of(g=bad_guard_forall),
+                "the guard holds a quantifier and the negation": line_of(g=f"({bad_guard_forall} && true)"),
+                "a double negation": line_of(wrap=lambda x: f"(!(!({x})))"),
+                "a double negation without the outer parenthesis": line_of(wrap=lambda x: f"!(!({x}))"),
+                "an exists": line_of(h=head.replace("forall", "exists")),
+                "a binder named k": line_of(h=head.replace("q0", "k")),
+                "a binder of type Bool": line_of(h=head.replace("q0: Int", "q0: Bool")),
+                "two trigger sets": line_of(t=trig + trig),
+                "no trigger": line_of(t=""),
+                "a computed trigger term": line_of(t=trig.replace("q0)", "(q0 + 1))")),
+                "a heap term as the whole trigger": line_of(t="{ p_a__0 } "),
+                "a body that holds permission": line_of(b=f"({body} && (perm(p_a__0.v_int) > none))"),
+                "a body that holds acc": line_of(b=f"({body} && acc(p_a__0.v_int))"),
+                "a body that holds a forall": line_of(b=f"({body} && (forall q9: Int :: true))"),
+                "no type range in the antecedent": line_of(b="(true) ==> " + "==>".join(lv._split_top(body, "==>")[1:]).strip()),
+                "a conjunct after the negation": line_of(wrap=lambda x: f"((!({x})) && true)"),
+                "a disjunct after the negation": line_of(wrap=lambda x: f"((!({x})) || true)"),
+                "the negation without parentheses": line_of(wrap=lambda x: f"(!{x})"),
+                "no guard": f"  ensures (!({quant}))",
+                "an implication after the negation": line_of(extra=" ==> true"),
+                "a guard that names no formal": line_of(g="(!zzz__9)"),
+                "a guard that applies a function": line_of(g="(!pf_other__9(p_i__1))"),
+                "a guard that applies a formal": line_of(g="(!p_i__1(p_n__2))"),
+                "a guard that applies the result": line_of(g="(!result(p_n__2))"),
+                "a guard that reads the heap": line_of(g="(!(loc(block_of(p_a__0), 0).v_int == 0))"),
+                "a guard that holds an old": line_of(g="(!old[l](p_i__1))"),
+                "an empty guard": line_of(g=""),
+            }
+            other_rule = ("an exists", "a binder named k", "the negation without parentheses")  # `!(forall q` is not there: the older rules refuse these
+            for label, new in cases.items():
+                with self.subTest(program=name, case=label):
+                    mutant = "\n".join(lines[:n - 1] + [new] + lines[n:])
+                    self.assertNotEqual(new, lines[n - 1], label)
+                    self.refused(mutant, n, label, "" if label in other_rule else "negated")
+
+    def test_a_negated_quantifier_in_the_wf_method_binder_spelling_is_refused(self):
+        # the wf binders (`s<j>`) are no user binders: the same shape over `s0` is no admitted line either
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            new = lines[n - 1].replace("forall q0", "forall s0")
+            for i in range(1, 3):
+                new = new.replace(f"q{i}", f"s{i}")
+            new = new.replace("q0", "s0")
+            with self.subTest(program=name):
+                self.refused("\n".join(lines[:n - 1] + [new] + lines[n:]), n, "wf binders")
+
+    def test_only_a_pf_function_holds_the_line(self):
+        # the function is a `pf_<name>__<id>` (a read `pure` function): the same line in a function of another name (a getter `pg_`, an ordinary function) is refused
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            first = max(i for i in range(1, n) if lines[i - 1].startswith("function pf_"))
+            for label, new in (("a getter", "function pg_"), ("an ordinary function", "function f_"), ("a predicate-like name", "function PL_")):
+                with self.subTest(program=name, case=label):
+                    head = lines[first - 1].replace("function pf_", new, 1)
+                    self.assertNotEqual(head, lines[first - 1])
+                    mutant = "\n".join(lines[:first - 1] + [head] + lines[first:])
+                    self.refused(mutant, n, label)
+
+    def test_two_negated_clauses_are_two_admitted_clauses(self):
+        # an admitted line stands once per clause: the same clause twice (two `ensures`) is read twice and admitted twice
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            twice = "\n".join(lines[:n] + [lines[n - 1]] + lines[n:])
+            with self.subTest(program=name):
+                self.assertEqual([p for p in self.problems(twice) if "negated" in p], [])
+
+
+
+class QuantifierReReadTests(unittest.TestCase):
+    """Re-read QL of M4.6 session 3 (record 0075 item 14, "As built"): four shapes the lint admitted that make a wrong program verify, each fixed by positive identification, each with the re-read's probe as a
+    twin.  The base programs are `NegatedQuantifierTests`' (the emitter's text) and `testdata/part_q/trusted_forall.vpr` (the bodyless trusted method of `forall_trusted_decl.c`, C23).
+    * B1, the guard of a negated clause is exactly the lowering's `(!L)` (probes n01 to n06, n11, n12, n18);
+    * B2 and B4, the body of a user quantifier is one top-level implication with its antecedent in one parenthesis and no `?` outside every parenthesis, in both polarities, and in the assumed
+      `ensures` of a bodyless trusted method (probes n09, p09, t1);
+    * B3, the antecedent `D` of a negated clause and of a `requires`/`ensures` clause is exactly the type range of the first binder's index and the ties of the others (probes n07, n10, n41, n42,
+      p07, p41); the rows of an `assert` and of an `invariant` line carry `D && path` and are not pinned;
+    * S7, the framing row of a quantified `ensures` of a `pf_` function stands in its `__wf` method, under the clause's guard, for each class the clause reads (probes n30, p30)."""
+
+    NAMES = NegatedQuantifierTests.NAMES
+    TEXT = NegatedQuantifierTests.TEXT
+    MAP = NegatedQuantifierTests.MAP
+    TRUSTED = (NEGATED_DATA / "trusted_forall.vpr").read_text(encoding="utf-8")
+    TRUSTED_MAP = (NEGATED_DATA / "trusted_forall.vpr.map").read_text(encoding="utf-8")
+
+    @staticmethod
+    def problems(text):
+        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def clause_lines(lines):
+        """The 1-based numbers of the `ensures` lines of `pf_` functions that hold a user quantifier (positive or negated)."""
+        return [i for i, l in enumerate(lines, start=1) if l.startswith("  ensures ") and lv.USER_QUANT_RE.search(l)]
+
+    @staticmethod
+    def neg_line(lines):
+        hits = [i for i, l in enumerate(lines, start=1) if l.startswith("  ensures ") and "!(forall q" in l]
+        assert len(hits) == 1, hits
+        return hits[0]
+
+    @staticmethod
+    def pieces(line):
+        """(guard, quantifier text, negated) of `  ensures GUARD ==> (QUANTIFIER)` or `  ensures GUARD ==> (!(QUANTIFIER))`."""
+        guard, tail = lv._split_top(line[len("  ensures "):], "==>")
+        tail = tail.strip()
+        if tail.startswith("(!("):
+            return guard.strip(), tail[3:-2], True
+        return guard.strip(), tail[1:-1], False
+
+    @staticmethod
+    def build(guard, quant, negated):
+        return f"  ensures {guard} ==> " + (f"(!({quant}))" if negated else f"({quant})")
+
+    def refused(self, mutant, n, label, fragment):
+        probs = self.problems(mutant)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and fragment in p], (label, n, fragment, [p[:200] for p in probs]))
+
+    def assertMutantsRefused(self, lines, n, cases, fragment, label):
+        """Every mutated clause line of `cases` (label -> new text of line `n`) differs from the original and is refused at `n` with a message that holds `fragment`."""
+        for what, new in cases.items():
+            with self.subTest(program=label, case=what):
+                self.assertNotEqual(new, lines[n - 1], what)
+                self.refused("\n".join(lines[:n - 1] + [new] + lines[n:]), n, what, fragment)
+
+    def test_the_faithful_programs_and_their_positive_clauses_are_clean(self):
+        # the twin of every refusal below
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            positive = self.build(guard, quant, False)
+            with self.subTest(program=name):
+                self.assertEqual(lv.lint_vpr(self.TEXT[name], self.MAP[name], f"{name}.vpr", f"{name}.vpr.map"), [])
+                # the fabricated map has no `termination.failed` entry for a recursive body line: the problems of the clause's own line are the ones read
+                self.assertEqual([p for p in self.problems("\n".join(lines[:n - 1] + [positive] + lines[n:])) if int(p.split(":")[1]) == n], [])
+        self.assertEqual(lv.lint_vpr(self.TRUSTED, self.TRUSTED_MAP, "trusted.vpr", "trusted.vpr.map"), [])
+
+    # B1 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_the_guard_of_a_negated_clause_is_exactly_the_lowered_not_of_L(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            x = guard[2:-1]
+            f1, f2 = re.findall(r"(p_\w+): Int", next(l for l in lines if l.startswith("function pf_")))[:2]
+            tail = f"(!({quant}))"
+            cases = {
+                "the guard `(false)` (n01)": f"(false) ==> {tail}",
+                "the guard `(true)` (n02)": f"(true) ==> {tail}",
+                "the negation lost (n03)": f"({x}) ==> {tail}",
+                "an unparenthesized ternary guard (n04: Viper reads `c ? a : (false ==> ...)`)": f"{x} ? true : false ==> {tail}",
+                "the guard without its parentheses (n05)": f"{guard[1:-1]} ==> {tail}",
+                "a guard of formals only (n06)": f"({f1} == {f2}) ==> {tail}",
+                "a conjunct `false` (n12)": f"({guard} && false) ==> {tail}",
+                "a disjunct `true`": f"({guard} || true) ==> {tail}",
+                "a ternary as the condition of the guard (n18)": f"true ? false : {guard} ==> {tail}",
+                "a ternary inside the negation": f"(!{x} ? true : false) ==> {tail}",
+                "the guard in one more parenthesis": f"({guard}) ==> {tail}",
+                "the guard in a parenthesis that does not start with `!`": f"(true && {x}) ==> {tail}",
+                "the tail without its outer parenthesis (n11)": f"{guard} ==> !({quant})",
+                "a character after the closing parenthesis": f"{guard} ==> (!({quant})x",
+                "the tail in one more parenthesis": f"{guard} ==> ((!({quant})))",
+            }
+            self.assertMutantsRefused(lines, n, {k: "  ensures " + v for k, v in cases.items()}, "negated", name)
+            # the quantifier then stands in no negated position at all: another rule refuses it (a user quantifier is a clause of its own)
+            self.assertMutantsRefused(lines, n, {"the negation applied like a function": f"  ensures {guard} ==> (!f({quant}))"}, lv.Q11, name)
+
+    def test_the_guard_forms_the_encoder_prints_are_admitted(self):
+        # (!result), (!(result || lax)), (!(!result)) and the C23 round trip `(!(((...) ? 1 : 0) != 0))` are printed text (`_printed_expression_ok`); the three programs hold the first two and the last
+        for text in ("(!result)", "(!(result || p_lax__4))", "(!(!result))", "(!(((result || p_lax__4) ? 1 : 0) != 0))", "(!(((!result) ? 1 : 0) != 0))", "(!(p_n__1 <= 0))", "(!(result == 0))",
+                     "(!(result || (p_i__1 > p_n__2)))", "(!true)", "(!(-1))"):
+            with self.subTest(guard=text):
+                self.assertTrue(lv._printed_expression_ok(text), text)
+        for text in ("result", "(result)", "((result))", "(!result && x)", "(!result ? a : b)", "(a ? b : c ==> d)", "(!!result)", "(a + b * c)", "(a ? b : c) ? d : e", "(a == b == c)", "()", "(a b)", "(a <==> b)",
+                     "(+a)", "(*a)", "(<a)", "(?a)", "(a ! b)", "(a ? b)", "(a : b)", "((a b) + c)", "(a + (b c))", "((!a) + (b c))", "a b", "a + b", "!a", ""):
+            with self.subTest(guard=text):
+                self.assertEqual(lv._printed_expression_ok(text), text == "result", text)
+
+    def test_the_tail_of_a_negated_clause_is_exactly_the_printed_not_of_the_quantifier(self):
+        # `(!(Q))`: the text after `==>` is one parenthesis that holds `!` and one parenthesis that holds the quantifier.  A tail that only starts or ends like it is another formula
+        # (`(!(Q) || (true))` is true wherever `Q` fails: the clause would say nothing), refused by the three tests of `negated_ensures_problem` (start, where the inner group closes, the last character)
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            formals = set(re.findall(r"(p_\w+): \w+", next(l for l in lines if l.startswith("function pf_"))))
+            self.assertIsNone(lv.negated_ensures_problem(f"{guard} ==> (!({quant}))", formals), name)
+            for what, tail in {
+                "a disjunct after the quantifier": f"(!({quant}) || (true))",
+                "a conjunct after the quantifier": f"(!({quant}) && (false))",
+                "another character in place of the negation": f"(x({quant}))",
+                "the minus in place of the negation": f"(-({quant}))",
+                "no closing parenthesis for the whole": f"(!({quant})x",
+                "no outer parenthesis": f"!({quant})",
+                "a space before the closing parenthesis of the whole": f"(!({quant}) )x",
+            }.items():
+                with self.subTest(program=name, case=what):
+                    self.assertIsNotNone(lv.negated_ensures_problem(f"{guard} ==> {tail}", formals), what)
+
+    # B2, B4 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def body_cases(head, trig, body):
+        """Mutants of the body `(D) ==> E` of a user quantifier (`head` is the text up to `::`, `trig` the trigger set): the text after the triggers regrouped."""
+        parts = lv._split_top(body, "==>")
+        assert len(parts) == 2, body
+        a, e = parts[0].strip(), parts[1].strip()
+        assert a.startswith("(") and lv._group_end(a, 0) == len(a) - 1, a
+        return {
+            "the antecedent unwrapped with a top-level ternary (n09, p09, t1)": f"{a[1:-1]} && true ? false : true ==> {e}",
+            "the antecedent unwrapped": f"{a[1:-1]} ==> {e}",
+            "a ternary after the implication": f"{a} ==> true ? false : {e}",
+            "an equivalence after the implication": f"{a} ==> {e} <==> true",
+            "an equivalence that makes the clause its negation": f"{a} ==> {e} <==> false",
+            "a second implication": f"{a} ==> (true) ==> {e}",
+        }
+
+    def test_the_body_of_a_user_quantifier_is_one_top_level_implication_in_both_polarities(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            head, trig, body = lv.parse_quantifier(quant)[0], lv.parse_quantifier(quant)[1], lv.parse_quantifier(quant)[2]
+            prefix = quant[:quant.index("}") + 1]
+            for negated in (True, False):
+                cases = {k: self.build(guard, f"{prefix} {v}", negated) for k, v in self.body_cases(head, trig, body).items()}
+                self.assertMutantsRefused(lines, n, cases, "of a user quantifier", f"{name} ({'negated' if negated else 'positive'})")
+
+    def test_an_equivalence_in_a_body_is_not_one_implication(self):
+        # `<==>` has no test of its own in `quantifier_body_shape_problem`: its text holds `==>`, which `_split_top` counts
+        self.assertIsNone(lv.quantifier_body_shape_problem("(D) ==> (E)"))
+        for body in ("(D) <==> (E)", "(D) ==> (E) <==> (F)", "(D) <==> (E) ==> (F)", "(D) ==> (E) <==> false"):
+            with self.subTest(body=body):
+                self.assertIsNotNone(lv.quantifier_body_shape_problem(body))
+
+    def test_the_assumed_ensures_of_a_trusted_method_is_one_top_level_implication(self):
+        # B4, older than the diff: the clause of a bodyless method is assumed by every caller, so a `?:` that makes it `false` lets `assert false` verify
+        lines = self.TRUSTED.split("\n")
+        n = next(i for i, l in enumerate(lines, start=1) if l.startswith("  ensures forall q0: Int ::"))
+        quant = lines[n - 1][len("  ensures "):]
+        prefix = quant[:quant.index("}") + 1]
+        body = quant[quant.index("}") + 1:].strip()
+        for what, new in self.body_cases(None, None, body).items():
+            with self.subTest(case=what):
+                mutant = "\n".join(lines[:n - 1] + [f"  ensures {prefix} {new}"] + lines[n:])
+                probs = lv.lint_vpr(mutant, self.TRUSTED_MAP, "trusted.vpr", "trusted.vpr.map")
+                self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and "of a user quantifier" in p], (what, [p[:160] for p in probs]))
+
+    # B3 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    RANGE_RE = re.compile(r"\(\((0|\(-[0-9]+\)) <= (\(\(?q0 - offset_of\(\w+\)\)?[^()]*\)|\(q0 - offset_of\(\w+\)\))\) && \(\2 <= ([0-9]+)\)\)")
+
+    def antecedent_cases(self, quant):
+        """Mutants of the antecedent `D` of the quantifier text `quant` (the range of the first binder's index, the ties of the others)."""
+        binders, triggers, body = lv.parse_quantifier(quant)
+        ante = lv._split_top(body, "==>")[0].strip()
+        m = self.RANGE_RE.search(ante)
+        assert m is not None, ante
+        rng, lo, idx, hi = m.group(0), m.group(1), m.group(2), m.group(3)
+        out = {
+            "the range over a subject without the binder, `(q0 - q0)` (n07, p07)": ante.replace(idx, "(q0 - q0)"),
+            "the range over `(index * 0)` (n10)": ante.replace(idx, f"({idx} * 0)"),
+            "the range under `|| true` (n13)": f"({ante} || true)",
+            "no range at all (n14)": "(true)",
+            "an extra conjunct": f"({ante} && true)",
+            "an extra conjunct first": f"(true && {ante})",
+            "the lower bound changed": ante.replace(f"(({lo} <=", "((1 <=", 1),
+            "the upper bound changed to a non-range": ante.replace(f"<= {hi}))", f"<= {int(hi) + 1}))", 1),
+        }
+        x0 = re.search(r"offset_of\((\w+)\)", rng).group(1)
+        out["the range over another base"] = ante.replace(f"(q0 - offset_of({x0}))", f"(q0 - offset_of({'p_i__1' if x0 != 'p_i__1' else 'p_n__2'}))")
+        if len(binders) > 1:
+            q1 = binders[1][0]
+            tie = next(c for c in lv._flatten_and(ante) if c.strip().startswith(f"({q1} ==") or c.strip().startswith(f"{q1} =="))
+            out["the tie dropped, the range kept (n43)"] = rng
+            base0 = re.search(r"offset_of\((\w+)\)", rng).group(1)
+            base1 = re.search(rf"{q1} == \(offset_of\((\w+)\)", ante).group(1)
+            out["the range over the second binder, the tie dropped (n41, p41)"] = rng.replace("q0", q1).replace(f"offset_of({base0})", f"offset_of({base1})")
+            out["the vacuous subject and the tie dropped (n42)"] = rng.replace(idx, "(q0 - q0)")
+            out["the tie says another thing"] = ante.replace(f"({q1} ==", f"({q1} !=", 1)
+            out["the tie over the first binder's own base"] = ante.replace(tie.strip(), f"({q1} == q0)", 1)
+            out["the range and the tie over the second binder throughout"] = ante.replace(idx, f"({q1} - offset_of({x0}))")
+            tie_rhs = f"(offset_of({base1}) + {idx})"
+            self.assertIn(tie_rhs, ante)
+            out["a tie that adds the constant 0"] = ante.replace(tie_rhs, f"({tie_rhs} + 0)", 1)
+            out["a tie that adds a formal"] = ante.replace(tie_rhs, f"({tie_rhs} + p_n__3)", 1)
+            out["a tie that subtracts a constant"] = ante.replace(tie_rhs, f"({tie_rhs} - 1)", 1)
+            out["a tie with the index first"] = ante.replace(tie_rhs, f"({idx} + offset_of({base1}))", 1)
+        return out
+
+    def test_the_antecedent_of_a_clause_is_exactly_the_type_range_and_the_ties(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            binders, triggers, body = lv.parse_quantifier(quant)
+            prefix = quant[:quant.index("}") + 1]
+            parts = lv._split_top(body, "==>")
+            for what, d in self.antecedent_cases(quant).items():
+                for negated in (True, False):
+                    with self.subTest(program=name, case=what, polarity="negated" if negated else "positive"):
+                        new = self.build(guard, f"{prefix} {d} ==> {parts[1].strip()}", negated)
+                        self.assertNotEqual(new, lines[n - 1])
+                        self.refused("\n".join(lines[:n - 1] + [new] + lines[n:]), n, what, lv.Q11)
+
+    def test_a_tie_with_a_nonzero_constant_is_the_lowerings_text(self):
+        # `b[i + 1]` against `a[i]`: the tie is `((offset_of(b) + E) + 1)` (a negative constant `(-1)`), admitted in both polarities; the twin of "a tie that adds the constant 0" and "...a formal"
+        lines = self.TEXT["neg_same_helper"].split("\n")
+        n = self.neg_line(lines)
+        guard, quant, _ = self.pieces(lines[n - 1])
+        base1 = re.search(r"q1 == \(offset_of\((\w+)\)", quant).group(1)
+        idx = re.search(r"\(q0 - offset_of\(\w+\)\)", quant).group(0)
+        tie_rhs = f"(offset_of({base1}) + {idx})"
+        self.assertIn(tie_rhs, quant)
+        for const in ("1", "7", "(-1)", "(-12)"):
+            for negated in (True, False):
+                with self.subTest(const=const, negated=negated):
+                    new = self.build(guard, quant.replace(tie_rhs, f"({tie_rhs} + {const})", 1), negated)
+                    mutant = "\n".join(lines[:n - 1] + [new] + lines[n:])
+                    self.assertEqual([p for p in self.problems(mutant) if int(p.split(":")[1]) == n], [])
+
+    def test_a_requires_line_is_pinned_like_an_ensures_line(self):
+        # a user quantifier in the `requires` of a `pf_` function (the read of a caller's heap) has the same antecedent as an `ensures` clause; the rows of the lines that restate it carry `D && path`
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, quant, _ = self.pieces(lines[n - 1])
+            prefix = quant[:quant.index("}") + 1]
+            parts = lv._split_top(quant[quant.index("}") + 1:], "==>")
+            twin = "\n".join(lines[:n - 1] + [f"  requires {quant}"] + lines[n - 1:])
+            self.assertEqual([p for p in self.problems(twin) if int(p.split(":")[1]) == n and "antecedent" in p], [], name)
+            for what, d in self.antecedent_cases(quant).items():
+                with self.subTest(program=name, case=what):
+                    mutant = "\n".join(lines[:n - 1] + [f"  requires {prefix} {d} ==> {parts[1].strip()}"] + lines[n - 1:])
+                    self.refused(mutant, n, what, lv.Q11)
+
+    def test_the_rows_of_an_assert_and_an_invariant_carry_the_path_and_are_not_pinned(self):
+        # the rows of the obligation lines restate a clause under the path's guards inside the antecedent (`D && path`): `quantifier_problem` does not pin `D` there (a listed limit of the lint)
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            wf = next(l.split("(")[0][len("method "):] for l in lines if l.startswith("method pf_") and "__wf(" in l)
+            self.assertTrue(any(l.startswith("  assert ") and "forall q0" in l and " ==> (forall q" in l for l in lines), name)
+            with self.subTest(program=name):
+                self.assertEqual([p for p in self.problems(self.TEXT[name]) if "antecedent" in p], [], wf)
+
+    # S7 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def wf_rows(self, lines):
+        """The 1-based lines of the `assert PRIOR ==> (forall q<j>: Int :: { hvq_... } ...)` rows of the `__wf` methods."""
+        return [i for i, l in enumerate(lines, start=1) if l.startswith("  assert ") and re.search(r"==> \(forall q[0-9]: Int :: \{ hvq_", l)]
+
+    def test_the_framing_row_of_a_quantified_ensures_is_required_in_the_wf_method(self):
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            clauses = self.clause_lines(lines)
+            rows = self.wf_rows(lines)
+            self.assertTrue(rows, name)
+            for negated_only in (False, True):
+                for r in rows:
+                    with self.subTest(program=name, row=r, negated_only=negated_only):
+                        text = lines[:]
+                        if negated_only:
+                            # the positive twin: the negation removed from the clause (the rows are the clause's, positive or negated)
+                            n = self.neg_line(lines)
+                            guard, quant, _ = self.pieces(lines[n - 1])
+                            text[n - 1] = self.build(guard, quant, False)
+                        mutant = "\n".join(text[:r - 1] + text[r:])
+                        probs = [p for p in self.problems(mutant) if "framing row" in p]
+                        self.assertEqual(len(probs), 1, [p[:240] for p in probs])
+                        self.assertIn(int(probs[0].split(":")[1]), clauses)
+
+    def test_a_class_the_clause_does_not_read_needs_no_framing_row(self):
+        # the twin of the row test: `all_same`'s second class is the read of `b[i]`; a clause that reads no cell of it has no row for it (and the row, dropped, is not missed)
+        lines = self.TEXT["neg_same_helper"].split("\n")
+        n = self.neg_line(lines)
+        row = next(r for r in self.wf_rows(lines) if "&& (!res)) ==> (forall q1: Int :: { hvq_pf_all_same__0__p_b__1_pre(q1) }" in lines[r - 1])
+        no_read = lines[n - 1].replace("loc(block_of(p_b__1), q1).v_int", "0")
+        self.assertNotEqual(no_read, lines[n - 1])
+        text = lines[:]
+        text[n - 1] = no_read
+        self.assertEqual([p for p in self.problems("\n".join(text)) if "framing row" in p], [])
+        without_row = "\n".join(text[:row - 1] + text[row:])
+        self.assertEqual([p for p in self.problems(without_row) if "framing row" in p], [])
+        # and with the read, the missing row is refused (the row test's case)
+        self.assertTrue([p for p in self.problems("\n".join(lines[:row - 1] + lines[row:])) if "framing row" in p])
+
+    def test_a_framing_row_that_is_not_the_clauses_own_does_not_stand_for_it(self):
+        # the row must be under the clause's own guard, over the clause's own class, with the framing conclusion
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            guard, _quant, _ = self.pieces(lines[n - 1])
+            res_guard = guard.replace("result", "res")
+            for r in self.wf_rows(lines):
+                row = lines[r - 1]
+                if f"&& {res_guard}) ==> (forall" not in row:
+                    continue
+                conclusion_at = row.index(" ==> (", row.index(f"&& {res_guard}) ==> (forall"))
+                variants = {
+                    "another guard in the prior": row.replace(f"&& {res_guard}) ==> (forall", "&& (res)) ==> (forall", 1),
+                    "no guard in the prior": row.replace(f"&& {res_guard}) ==> (forall", ") ==> (forall", 1),
+                    "the ghost function of the other state": re.sub(r"(hvq_\w+_)pre\(", r"\1post(", row),
+                    "a conclusion that frames nothing": row[:row.rindex(" ==> ") + len(" ==> ")] + "true)",
+                    "a conclusion without the upper bound of the slot": row[:row.rindex(" ==> ")] + row[row.rindex(" ==> "):].replace(") < (offset_of(", ") <= (offset_of("),
+                    "the framing moved into the antecedent": row[:row.rindex(" ==> ") - 1] + " && " + row[row.rindex(" ==> ") + len(" ==> "):-1] + ") ==> true)",
+                    "a conclusion about no read": re.sub(r"block_of\(loc\(block_of\((\w+)\), (q\d)\)\) == block_of\(", r"block_of(\1) == block_of(", row),
+                }
+                for what, new in variants.items():
+                    with self.subTest(program=name, row=r, case=what):
+                        self.assertNotEqual(new, row, what)
+                        mutant = "\n".join(lines[:r - 1] + [new] + lines[r:])
+                        probs = [p for p in self.problems(mutant) if "framing row" in p]
+                        self.assertTrue(probs, (what, [p[:200] for p in self.problems(mutant)]))
+
+
+
+class QuantifierReRead2Tests(unittest.TestCase):
+    """Re-read QL2 of M4.6 session 3 (lint-owner-4): three shapes of text the lint admitted with which Silicon verifies a wrong program, each a regrouping by a `?:` (Viper reads it looser than `==>`)
+    or a vacuous framing, each fixed by positive identification with the re-read's probe as a twin.  The base programs are `QuantifierReReadTests`' (the emitter's text).
+    * item 1 (g11, g13, g17): the guard of a positive user-quantifier line (`requires`, `ensures`, `assert`, `invariant`) is ONE parenthesis closing at the guard's last character;
+    * item 2 (y1, z1, w02, w05 to w08): the rows of an `f__wf` method with a user quantifier: no `?:` outside a parenthesis in the line, the conclusion `(D) ==> E` exactly as a user quantifier's body
+      (one implication, the antecedent one parenthesis, no `?:` outside every parenthesis), and the framing row's consequent EQUAL to the framing the lowering prints (`pf_framing_ok`);
+    * item 3 (i2): no `?:` outside every parenthesis of the content of a quantifier's antecedent (`(D && path ? false : false) ==> E`)."""
+
+    NAMES = QuantifierReReadTests.NAMES
+    TEXT = QuantifierReReadTests.TEXT
+    problems = staticmethod(QuantifierReReadTests.problems)
+    neg_line = staticmethod(QuantifierReReadTests.neg_line)
+    pieces = staticmethod(QuantifierReReadTests.pieces)
+    wf_rows = QuantifierReReadTests.wf_rows
+    KINDS = ("requires", "ensures", "assert", "invariant")
+
+    def clause_text(self, name):
+        """(the clause's quantifier text, a plain guard `(...)`): the negated clause's quantifier, which stands as a positive one in every kind of line."""
+        lines = self.TEXT[name].split("\n")
+        _guard, quant, _neg = self.pieces(lines[self.neg_line(lines) - 1])
+        return quant
+
+    # item 1 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    GUARD_CASES = {
+        "a ternary whose condition is true (g11)": "true ? false : true",
+        "a ternary over a formal (g13)": "p_n__1 == 0 ? false : true",
+        "a conjunct after the parenthesis (g17)": "(true) && false",
+        "a ternary of two parentheses": "(p_n__1 == 0) ? (false) : (true)",
+        "an atom": "true",
+        "a disjunct before the parenthesis": "false || (true)",
+        "two parentheses": "(true) (true)",
+    }
+
+    def test_the_guard_of_a_positive_clause_is_one_parenthesis_on_every_kind_of_line(self):
+        for name in self.NAMES:
+            quant = self.clause_text(name)
+            for kind in self.KINDS:
+                with self.subTest(program=name, kind=kind, case="the faithful guard"):
+                    ok, why, _marked = lv.contract_line_verdict(kind, f"(p_n__1 <= 3) ==> ({quant})")
+                    self.assertTrue(ok, why)
+                for what, guard in self.GUARD_CASES.items():
+                    with self.subTest(program=name, kind=kind, case=what):
+                        ok, why, _marked = lv.contract_line_verdict(kind, f"{guard} ==> ({quant})")
+                        self.assertFalse(ok, what)
+                        self.assertIn("the guard is one parenthesis", why)
+
+    def test_the_guard_of_a_positive_ensures_in_a_program_is_one_parenthesis(self):
+        # the program-level twin: the positive clause of a `pf_` function whose guard is regrouped is refused at its own line (not only through S7's guard match)
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            n = self.neg_line(lines)
+            _guard, quant, _neg = self.pieces(lines[n - 1])
+            for what, guard in self.GUARD_CASES.items():
+                with self.subTest(program=name, case=what):
+                    mutant = "\n".join(lines[:n - 1] + [f"  ensures {guard} ==> ({quant})"] + lines[n:])
+                    self.assertTrue([p for p in self.problems(mutant) if int(p.split(":")[1]) == n and "the guard is one parenthesis" in p], what)
+
+    # item 3 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_question_mark_in_the_content_of_the_antecedent_is_refused(self):
+        self.assertIsNone(lv.quantifier_body_shape_problem("((D && ((x) ? 1 : 0)) && (!(y))) ==> E"))
+        for ante in ("(D && path ? false : false)", "(true ? false : true)", "(((x < y) ? 1 : 0) != 0 ? false : true)", "(D && (path) ? false : false)"):
+            with self.subTest(antecedent=ante):
+                why = lv.quantifier_body_shape_problem(f"{ante} ==> E")
+                self.assertIsNotNone(why)
+                self.assertIn("no `?:` outside every parenthesis of its own content", why)
+
+    def test_the_rows_of_an_assert_and_an_invariant_have_no_question_mark_in_the_antecedent_content(self):
+        # i2: the lint reads `D && path ? false : false` by its conjuncts (the type range stands), Viper reads the whole content as the condition of a `?:`
+        for name in self.NAMES:
+            quant = self.clause_text(name)
+            head = quant[:quant.index("}") + 1]
+            parts = lv._split_top(quant[quant.index("}") + 1:], "==>")
+            ante, cons = parts[0].strip(), parts[1].strip()
+            self.assertTrue(ante.startswith("(") and lv._group_end(ante, 0) == len(ante) - 1, ante)
+            for kind in ("assert", "invariant", "ensures", "requires"):
+                with self.subTest(program=name, kind=kind):
+                    self.assertTrue(lv.contract_line_verdict(kind, f"(p_n__1 <= 3) ==> ({quant})")[0])
+                    ok, why, _marked = lv.contract_line_verdict(kind, f"(p_n__1 <= 3) ==> ({head} (({ante[1:-1]}) && (p_n__1 > 0) ? false : false) ==> {cons})")
+                    self.assertFalse(ok)
+                    self.assertIn("no `?:` outside every parenthesis of its own content", why)
+
+    # item 2 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def row_parts(row):
+        """(text up to and with the `==> ` that opens the consequent, the consequent) of an `assert PRIOR ==> (forall ... :: { ghost } (D) ==> CONSEQUENT)` row."""
+        at = row.rindex(" ==> ") + len(" ==> ")
+        assert row.endswith(")")
+        return row[:at], row[at:-1]
+
+    def test_the_row_cases_run_on_the_framing_rows_the_encoder_prints(self):
+        # the twin of the cases below: each base row's consequent is the framing `pf_framing_ok` reads, so a case that refuses is refused for its edit
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            rows = self.wf_rows(lines)
+            self.assertTrue(rows, name)
+            for r in rows:
+                _head, cons = self.row_parts(lines[r - 1])
+                with self.subTest(program=name, row=r):
+                    prior = lv._split_top(lines[r - 1][len("  assert "):], "==>")[0]
+                    self.assertTrue(lv.pf_framing_ok(lv._squash(cons), *self.row_class(lines[r - 1]), prior), cons)
+
+    @staticmethod
+    def row_class(row):
+        m = re.search(r"\{ hvq_\w+_pre\((q[0-9]+)\) \}", row)
+        return re.search(rf"loc\(block_of\((\w+)\), {m.group(1)}\)", row[row.rindex(" ==> "):]).group(1), m.group(1)
+
+    def test_a_row_of_a_wf_method_is_one_formula_the_printer_parenthesizes(self):
+        # y1, z1, w02, w05 to w08 (w03, the antecedent `&& false`, is the peeling step's, not this round's): every case edits the framing row of a clause (`assert PRIOR ==> (forall q: Int :: { hvq } (D) ==> CONS)`); the row is refused at its own line, or the clause that needs it at its
+        # own line (`framing row`), or both
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            clauses = QuantifierReReadTests.clause_lines(lines)
+            for r in self.wf_rows(lines):
+                row = lines[r - 1]
+                head, cons = self.row_parts(row)
+                body_head = head[:head.rindex("} ") + 2]
+                ante = head[len(body_head):-len(" ==> ")]
+                cases = {
+                    "the consequent `|| true` (y1, w02)": (f"{body_head}{ante} ==> ({cons} || true))", "framing row"),
+                    "the consequent under a top-level `?:` of the body (z1, w05)": (f"{body_head}{ante} ==> true ? true : {cons})", "of a user quantifier"),
+                    "the consequent `&& false`": (f"{body_head}{ante} ==> ({cons} && false))", "framing row"),
+                    "a `?:` inside the antecedent's parenthesis (w06)": (f"{body_head}({ante[1:-1]} ? false : false) ==> {cons})", "of a user quantifier"),
+                    "the antecedent unwrapped": (f"{body_head}{ante[1:-1]} ==> {cons})", "of a user quantifier"),
+                    "a second implication": (f"{body_head}{ante} ==> (true) ==> {cons})", "of a user quantifier"),
+                    "an equivalence": (f"{body_head}{ante} <==> {cons})", lv.Q11),
+                    "`false ==> framing` in a parenthesis (w08)": (f"{body_head}{ante} ==> (false ==> {cons}))", "framing row"),
+                }
+                for what, (new, fragment) in cases.items():
+                    with self.subTest(program=name, row=r, case=what):
+                        self.assertNotEqual(new, row)
+                        probs = self.problems("\n".join(lines[:r - 1] + [new] + lines[r:]))
+                        self.assertTrue([p for p in probs if fragment in p], (what, [p[:200] for p in probs]))
+                with self.subTest(program=name, row=r, case="a `?:` before the prior (w07)"):
+                    new = row.replace("  assert ", "  assert true ? true : ", 1)
+                    probs = self.problems("\n".join(lines[:r - 1] + [new] + lines[r:]))
+                    self.assertTrue([p for p in probs if int(p.split(":")[1]) == r and "outside every parenthesis of its line" in p], [p[:200] for p in probs])
+                self.assertEqual([p for p in self.problems("\n".join(lines)) if int(p.split(":")[1]) == r], [], (name, r))
+
+    def test_a_lone_conclusion_row_is_one_implication_too(self):
+        # a row without a prior, `assert forall q: Int :: { ghost } (D) ==> E`, is read like a row with one: the same shape rule on its quantifier
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            r = self.wf_rows(lines)[0]
+            row = lines[r - 1][len("  assert "):]
+            concl = lv._strip_wrap(row[row.index(" ==> (forall ") + len(" ==> "):])
+            ghosts = frozenset(re.findall(r"hvq_\w+", concl))
+            at = concl.rindex(" ==> ")
+            head, cons = concl[:at], concl[at + len(" ==> "):]
+            body_head = head[:head.rindex("} ") + 2]
+            ante = head[len(body_head):]
+            self.assertIsNone(lv.wf_assert_verdict(concl, ghosts), name)
+            for what, new, fragment in (("a top-level `?:` after the implication (the line's own rule)", f"{body_head}{ante} ==> true ? true : {cons}", "of its line"),
+                                        ("a `?:` inside the antecedent", f"{body_head}({ante[1:-1]} ? false : false) ==> {cons}", "of a user quantifier"),
+                                        ("a second implication", f"{body_head}{ante} ==> (true) ==> {cons}", "of a user quantifier"),
+                                        ("the antecedent unwrapped", f"{body_head}{ante[1:-1]} ==> {cons}", "of a user quantifier")):
+                with self.subTest(program=name, case=what):
+                    why = lv.wf_assert_verdict(new, ghosts)
+                    self.assertIsNotNone(why)
+                    self.assertIn(fragment, why)
+
+    @staticmethod
+    def place(y, x, q, cnt):
+        s = f"loc(block_of({x}), {q})"
+        return f"(((block_of({s}) == block_of({y})) && (offset_of({y}) <= offset_of({s}))) && (offset_of({s}) < (offset_of({y}) + {cnt})))"
+
+    # every count the cases below put in a place, for each base: a prior that ties every place of every case, so a case below is refused for ITS edit, not for a bound the prior lacks
+    # (`QuantifierReRead3Tests` holds the tie's own cases)
+    ALL_BOUNDS = "(true && " + " && ".join(f"((offset_of({y}) + {c}) <= len(block_of({y})))" for y in ("p_a__0", "p_b__1", "p_c__2")
+                                           for c in ("p_n__1", "p_m__2", "(p_n__1 - 1)", "(p_n__1 + 1)", "2", "(p_n__1 + q0)", "p_n__1 > 0 ? 1 : 2", "len(p_a__0)", "(0 == 0) ? 99 : 1")) + ")"
+
+    def test_the_framing_consequent_is_the_printed_text_of_places(self):
+        sq = lv._squash
+        a, b = self.place("p_a__0", "p_a__0", "q0", "p_n__1"), self.place("p_b__1", "p_a__0", "q0", "p_m__2")
+        c = self.place("p_c__2", "p_a__0", "q0", "(p_n__1 - 1)")
+        for what, text in {
+            "one place": a, "two places": f"({a} || {b})", "three places, left-nested": f"(({a} || {b}) || {c})", "three places, right-nested": f"({a} || ({b} || {c}))",
+            "a count that is an expression": self.place("p_a__0", "p_a__0", "q0", "(p_n__1 + 1)"), "a count that is a number": self.place("p_a__0", "p_a__0", "q0", "2"),
+        }.items():
+            with self.subTest(case=what, expect="accepted"):
+                self.assertTrue(lv.pf_framing_ok(sq(text), "p_a__0", "q0", self.ALL_BOUNDS), what)
+        for what, text in {
+            "the framing or true (y1, w02)": f"({a} || true)", "true or the framing": f"(true || {a})", "the framing and false": f"({a} && false)", "the framing under a `?:` (z1)": f"true ? true : {a}",
+            "a ternary around the framing": f"(true ? {a} : false)", "no framing": "false", "true": "true", "a place or a place without the parenthesis": f"{a} || {b}", "three places in one parenthesis": f"({a} || {b} || {c})",
+            "a place and true inside": f"({a} || ({b} || true))", "a trivially true cell": f"({a} || (loc(block_of(p_a__0), q0) == loc(block_of(p_a__0), q0)))",
+            "a cell of a formal": f"({a} || (p_p__3 == loc(block_of(p_a__0), q0)))", "the lower bound lost": a.replace("(offset_of(p_a__0) <= offset_of(loc(block_of(p_a__0), q0)))", "true"),
+            "the upper bound lost": a.replace("(offset_of(loc(block_of(p_a__0), q0)) < (offset_of(p_a__0) + p_n__1))", "true"), "the block test lost": a.replace("(block_of(loc(block_of(p_a__0), q0)) == block_of(p_a__0))", "true"),
+            "the upper bound weakened to <=": a.replace(") < (offset_of(p_a__0)", ") <= (offset_of(p_a__0)"),
+            "a count that holds the binder": self.place("p_a__0", "p_a__0", "q0", "(p_n__1 + q0)"), "a count that is a ternary without its parenthesis": self.place("p_a__0", "p_a__0", "q0", "p_n__1 > 0 ? 1 : 2"),
+            "a count that is an application": self.place("p_a__0", "p_a__0", "q0", "len(p_a__0)"), "a count that is `0 == 0 ? q : r`": self.place("p_a__0", "p_a__0", "q0", "(0 == 0) ? 99 : 1"),
+            "a place of another slot": self.place("p_a__0", "p_a__0", "q1", "p_n__1"), "a place whose lower bound is of another base": a.replace("(offset_of(p_a__0) <= ", "(offset_of(p_b__1) <= "),
+            "a place in one more parenthesis": f"({a})", "a place whose upper bound is of another base": a.replace("(offset_of(p_a__0) + p_n__1)", "(offset_of(p_b__1) + p_n__1)"),
+            "a place based at an offset (not printed for a `pf_` function)": a.replace("offset_of(p_a__0) <=", "(offset_of(p_a__0) + 1) <=").replace("(offset_of(p_a__0) + p_n__1)", "((offset_of(p_a__0) + 1) + p_n__1)"),
+        }.items():
+            with self.subTest(case=what, expect="refused"):
+                self.assertFalse(lv.pf_framing_ok(sq(text), "p_a__0", "q0", self.ALL_BOUNDS), what)
+
+
+class QuantifierReRead3Tests(unittest.TestCase):
+    """Re-read QL3 of M4.6 session 3 (lint-owner-5): two holes of the framing row's text, each fixed by positive identification with the re-read's probe as a twin.  The base programs are
+    `QuantifierReReadTests`' (the emitter's text).
+    * blocking 1 (c1b, c1d, c4a, c4c; also lint-owner-4's `loop_prior_verdict` note): Viper reads `?:` looser than `&&`, so `A && B ? C : D` is one `?:` where the two flattenings (`_flatten_and`,
+      `_flatten_and_keeping_quantifiers`) took conjuncts: a text that `&&` splits has no `?` outside every parenthesis, as it has no `||` or `==>` there;
+    * blocking 2 (c3d): each place of a `pf_` framing row's consequent is tied to its own row's prior: the prior holds `(offset_of(Y) + CNT) <= len(block_of(Y))` of the place's `Y` and `CNT`."""
+
+    NAMES = QuantifierReReadTests.NAMES
+    TEXT = QuantifierReReadTests.TEXT
+    problems = staticmethod(QuantifierReReadTests.problems)
+    wf_rows = QuantifierReReadTests.wf_rows
+    row_parts = staticmethod(QuantifierReRead2Tests.row_parts)
+    row_class = staticmethod(QuantifierReRead2Tests.row_class)
+    place = staticmethod(QuantifierReRead2Tests.place)
+
+    # blocking 1 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_flattening_refuses_a_question_mark_where_and_splits_the_text(self):
+        for flatten in (lv._flatten_and, lv._flatten_and_keeping_quantifiers):
+            for text in ("A && B ? C : D", "true ? false : (A) && (B)", "(A ? false : false && B)", "(A && B ? false : false)", "((A) && (B) ? false : false)", "A && (B) ? C : D && E",
+                         "(A && (B ? C : D) ? false : false)"):
+                with self.subTest(flatten=flatten.__name__, text=text):
+                    with self.assertRaises(ValueError):
+                        flatten(text)
+            # a `?:` in a parenthesis, and a `?:` of a text that `&&` does not split, are the printer's text and the flattening's old behaviour
+            for text, parts in (("(A ? B : C) && D", ["(A ? B : C)", "D"]), ("((A ? 1 : 0) != 0) && (B)", ["((A ? 1 : 0) != 0)", "(B)"]), ("A ? B : C", ["A ? B : C"]),
+                                ("(A && B) ? C : D", ["(A && B) ? C : D"]), ("((A ? 1 : 0) != 0)", ["(A ? 1 : 0) != 0"])):
+                with self.subTest(flatten=flatten.__name__, text=text):
+                    self.assertEqual([lv._strip_wrap(x) for x in flatten(text)], [lv._strip_wrap(x) for x in parts])
+
+    def test_a_loop_prior_with_a_question_mark_outside_every_parenthesis_is_not_a_prior(self):
+        # lint-owner-4's note: `loop_prior_verdict` takes the prior's plain conjuncts by `_flatten_and_keeping_quantifiers`; a prior it cannot flatten is no loop prior (None)
+        self.assertIsNone(lv.loop_prior_verdict("invariant", "true ? false : (forall q: Int :: { f(q) } (true) ==> (true)) && (p_n__1 > 0) ==> (true)", frozenset()))
+        self.assertIsNone(lv.loop_prior_verdict("invariant", "(forall q: Int :: { f(q) } (true) ==> (true)) && (p_n__1 > 0) ? false : false ==> (true)", frozenset()))
+        # the same prior without the `?:` is a prior the rule reads (a verdict, not None)
+        self.assertIsNotNone(lv.loop_prior_verdict("invariant", "(forall q: Int :: { f(q) } (true) ==> (true)) && (p_n__1 > 0) ==> (true)", frozenset()))
+
+    @staticmethod
+    def split_prior(row):
+        """(the row's text up to the prior, the prior's inside, the row's rest from ` ==> (forall`) of `  assert (X && Z) ==> (forall ...)`."""
+        at = lv._split_top(row[len("  assert "):], "==>")[0]
+        prior = at.strip()
+        assert prior.startswith("(") and lv._group_end(prior, 0) == len(prior) - 1, prior
+        return "  assert ", prior[1:-1], row[len("  assert ") + len(at):]
+
+    def test_the_prior_of_a_framing_row_has_no_question_mark_outside_every_parenthesis(self):
+        # c1b, c1d (and c1a, c1e): the prior `(X && Z)` regrouped by a `?:` that Viper reads looser than the `&&`
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            for r in self.wf_rows(lines):
+                head, inner, rest = self.split_prior(lines[r - 1])
+                conj = lv._split_top(inner, "&&")
+                x, z = "&&".join(conj[:-1]), conj[-1]
+                cases = {
+                    "a lead ternary (c1b)": f"(true ? false : {inner})",
+                    "the prior as the condition, `false` for both branches (c1d)": f"({x} ? false : false &&{z})",
+                    "the whole inner prior as the condition (c1a)": f"({inner} ? false : false)",
+                    "a ternary of the last conjunct (c1e)": f"({x}&& {z.strip()} ? false : false)",
+                }
+                for what, prior in cases.items():
+                    with self.subTest(program=name, row=r, case=what):
+                        new = f"{head}{prior}{rest}"
+                        self.assertNotEqual(new, lines[r - 1])
+                        probs = self.problems("\n".join(lines[:r - 1] + [new] + lines[r:]))
+                        self.assertTrue([p for p in probs if int(p.split(":")[1]) == r and "the prior is a parenthesized conjunction" in p], (what, [p[:200] for p in probs]))
+                        # and the clause's own line has no framing row any more
+                        self.assertTrue([p for p in probs if "framing row" in p], (what, [p[:200] for p in probs]))
+                with self.subTest(program=name, row=r, case="the faithful row"):
+                    self.assertEqual([p for p in self.problems("\n".join(lines)) if int(p.split(":")[1]) == r], [])
+
+    def test_the_antecedent_of_a_quantifier_has_no_question_mark_at_any_and_level(self):
+        # c4a (the `i2` text in one more parenthesis), c4c (the mix one `&&` level down): `carries_type_range` flattens the antecedent's content with `_flatten_and`
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            for r in self.wf_rows(lines):
+                head, cons = self.row_parts(lines[r - 1])
+                body_head = head[:head.rindex("} ") + 2]
+                ante = head[len(body_head):-len(" ==> ")]
+                content = ante[1:-1]
+                cases = {
+                    "the `?:` of the content in a second parenthesis (c4a)": f"(({content} ? false : false))",
+                    "the content's `?:` one `&&` level down (c4c)": f"(({content} ? false : false) && true)",
+                    "the `?:` at the content's own level, after the last conjunct": f"({content} && true ? false : false)",
+                }
+                for what, new_ante in cases.items():
+                    with self.subTest(program=name, row=r, case=what):
+                        new = f"{body_head}{new_ante} ==> {cons})"
+                        self.assertNotEqual(new, ante)
+                        head_text = lines[r - 1][:lines[r - 1].index(body_head)]
+                        mutant = head_text + new
+                        probs = self.problems("\n".join(lines[:r - 1] + [mutant] + lines[r:]))
+                        self.assertTrue([p for p in probs if int(p.split(":")[1]) == r and "forall" in p], (what, [p[:200] for p in probs]))
+
+    # re-read QL4, blocking 1 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    QA = "(forall q0: Int :: { f(q0) } ((0 <= q0) && (q0 <= 18446744073709551615)) ==> (q0 == q0))"
+    QB = "(forall q1: Int :: { f(q1) } ((0 <= q1) && (q1 <= 18446744073709551615)) ==> (q1 == q1))"
+
+    def test_a_guard_with_a_question_mark_outside_every_parenthesis_is_no_guard_where_a_row_reads_one(self):
+        # `true ? false : true ==> forall ...` is `true ? false : (true ==> forall ...)` in Viper (a conjunct that never holds), but `G ==> forall ...` to a reading by the first `==>`
+        for guard in ("true ? false : true", "p_n__1 == 0 ? false : true", "(true) ? (false) : (true)", "true && true ? false : true", "false <==> true"):
+            text = f"{guard} ==> {self.QA}"
+            with self.subTest(guard=guard):
+                self.assertIsNone(lv.split_guard(text, True)[1])
+                if "?" in guard:
+                    # the strict reading is the rows': the clauses' own readers keep the plain one (they refuse the guard in their own words, `_guard_problem`)
+                    self.assertIsNotNone(lv.split_guard(text)[1])
+        # a `?:` in a parenthesis (the printer's own guard text) and no `?:` at all are still guards, as is the unguarded quantifier
+        for guard in ("(true ? false : true)", "true", "(p_n__1 <= 3)", "((p_n__1 > 0) ? 1 : 0) != 0"):
+            with self.subTest(guard=guard, kept=True):
+                self.assertEqual(lv.split_guard(f"{guard} ==> ({self.QA})", True), (guard, self.QA[1:-1]))
+        self.assertEqual(lv.split_guard(self.QA, True), (None, self.QA[1:-1]))
+
+    def test_a_flattening_keeps_a_guarded_quantifier_whole_only_without_a_question_mark_in_its_guard(self):
+        # the loop rows' priors (`loop_prior_verdict`) and the rows of an `f__wf` method flatten with `_flatten_and_keeping_quantifiers`: a text `A && B ? C : D ==> forall ...` was returned whole
+        # (the guard split first, then the `?` test), and is a mix of `&&` with `?:` and `==>`
+        for text in (f"{self.QA} && true ? false : true ==> {self.QB}", f"(p_n__1 > 0) && true ? false : true ==> {self.QB}", f"true && true ? false : true ==> {self.QB}"):
+            with self.subTest(text=text[:60]):
+                with self.assertRaises(ValueError):
+                    lv._flatten_and_keeping_quantifiers(text)
+        for text, n in ((self.QA, 1), (f"true ==> {self.QB}", 1), (f"(true ? false : true) ==> {self.QB}", 1), (f"{self.QA} && (true ==> {self.QB})", 2), (f"{self.QA} && (p_n__1 > 0)", 2)):
+            with self.subTest(text=text[:60], kept=True):
+                self.assertEqual(len(lv._flatten_and_keeping_quantifiers(text)), n)
+        # a loop row: the prior of an `invariant` line and its framing `assert` is read by that flattening; such a prior is no loop prior (None), and the faithful one is a prior with a verdict
+        for kind in ("invariant", "assert"):
+            with self.subTest(kind=kind):
+                self.assertIsNone(lv.loop_prior_verdict(kind, f"({self.QA} && true ? false : true ==> {self.QB}) ==> (true)", frozenset()))
+                self.assertIsNotNone(lv.loop_prior_verdict(kind, f"({self.QA} && (p_n__1 > 0)) ==> (true)", frozenset()))
+
+    def test_a_framing_row_prior_quantifier_guarded_by_an_unparenthesized_ternary_is_refused(self):
+        # qa: the row's own quantifier added to its prior under the guard `true ? false : true`; the faithful guard `true` is the control (the prior's guarded quantifiers are the printer's text)
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            for r in self.wf_rows(lines):
+                head, inner, rest = self.split_prior(lines[r - 1])
+                rowq = rest[rest.index("==> ") + len("==> "):].rstrip()
+                self.assertTrue(rowq.startswith("(forall ") and rowq.endswith(")"), rowq[:40])
+                for what, guard, refused in (("the guard `true` (the control)", "true", False), ("a `?:` outside every parenthesis (qa)", "true ? false : true", True),
+                                             ("a `&&` and a `?:` at the guard's top level (qf2)", "true && true ? false : true", True), ("a `?:` in a parenthesis", "(true ? false : true)", False)):
+                    with self.subTest(program=name, row=r, case=what):
+                        new = f"{head}(({guard} ==> {rowq}) && {inner}){rest}"
+                        probs = [p for p in self.problems("\n".join(lines[:r - 1] + [new] + lines[r:])) if int(p.split(":")[1]) == r]
+                        if refused:
+                            self.assertTrue([p for p in probs if "the prior's quantifiers are conjuncts of their own" in p or "the prior is a parenthesized conjunction" in p], [p[:200] for p in probs])
+                        else:
+                            self.assertEqual([p for p in probs if "the prior's quantifiers are conjuncts of their own" in p or "the prior is a parenthesized conjunction" in p], [])
+
+    # blocking 2 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def bound(y, cnt):
+        return f"((offset_of({y}) + {cnt}) <= len(block_of({y})))"
+
+    def test_each_place_of_a_framing_row_is_tied_to_its_rows_prior(self):
+        sq = lv._squash
+        a, b = self.place("p_a__0", "p_a__0", "q0", "p_n__1"), self.place("p_b__1", "p_a__0", "q0", "p_m__2")
+        both = f"({a} || {b})"
+        ba, bb = self.bound("p_a__0", "p_n__1"), self.bound("p_b__1", "p_m__2")
+        wf = "(p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))"
+        for what, text, prior in (
+            ("one place, its bound", a, f"(({ba}) && (!res))"),
+            ("two places, both bounds", both, f"((({ba} && {bb})) && (!res))"),
+            ("the bounds among the printer's other conjuncts", both, f"(((((p_i__3 <= p_n__1) ? 1 : 0) != 0) && ((((p_a__0 != null) && ({wf})) && (0 <= p_n__1)) && {ba})) && (((p_b__1 != null) && (0 <= p_m__2)) && {bb}) && (!res))"),
+            ("a bound of the printed text with other spacing", a, "((  (offset_of(p_a__0)+p_n__1)<=len( block_of(p_a__0))  ) && (!res))"),
+        ):
+            with self.subTest(case=what, expect="accepted"):
+                self.assertTrue(lv.pf_framing_ok(sq(text), "p_a__0", "q0", prior), what)
+        for what, text, prior in (
+            ("the count of another atom, `p_m` where the row asks about `p_n` (c3d)", a, f"(({bb}) && (!res))"),
+            ("the count of another atom in the second place", both, f"((({ba} && {self.bound('p_b__1', 'p_n__1')})) && (!res))"),
+            ("no bound at all", a, "(true && (!res))"),
+            ("one of two bounds missing", both, f"(({ba}) && (!res))"),
+            ("the other bound missing", both, f"(({bb}) && (!res))"),
+            ("the bound of another pointer with the same count", a, f"(({self.bound('p_b__1', 'p_n__1')}) && (!res))"),
+            ("the bound with a count that differs in text", a, f"(({self.bound('p_a__0', '(p_n__1 + 0)')}) && (!res))"),
+            ("the bound `<` in place of `<=`", a, f"(((offset_of(p_a__0) + p_n__1) < len(block_of(p_a__0))) && (!res))"),
+            ("the bound of another block", a, f"(((offset_of(p_a__0) + p_n__1) <= len(block_of(p_b__1))) && (!res))"),
+            ("the bound in a disjunction (not a conjunct of the prior)", a, f"(({ba} || false) && (!res))"),
+            ("the bound under a ternary", a, f"(({ba} ? true : false) && (!res))"),
+            ("the bound as the condition of the prior's ternary at the top level (not flattenable)", a, f"(true ? {ba} : false && (!res))"),
+            ("the bound inside a nested ternary's branch", a, f"((true ? {ba} : false) && (!res))"),
+            ("the bound in the consequent of an implication", a, f"((true ==> {ba}) && (!res))"),
+        ):
+            with self.subTest(case=what, expect="refused"):
+                self.assertFalse(lv.pf_framing_ok(sq(text), "p_a__0", "q0", prior), what)
+
+    def test_a_place_at_the_count_of_another_atom_is_refused_in_a_program(self):
+        # c3d: the row's last place (the last range atom of the function) rewritten to the count of a formal that no bound of the prior holds
+        for name in self.NAMES:
+            lines = self.TEXT[name].split("\n")
+            sig = next(l for l in lines if l.startswith("function pf_"))
+            ints = re.findall(r"(p_\w+): Int", sig)
+            for r in self.wf_rows(lines):
+                row = lines[r - 1]
+                _head, cons = self.row_parts(row)
+                last = list(re.finditer(r"\(offset_of\((p_\w+)\) \+ (p_\w+)\)\)\)", cons))[-1]
+                other = next(i for i in ints if i != last.group(2))
+                new_cons = cons[:last.start(2)] + other + cons[last.end(2):]
+                with self.subTest(program=name, row=r):
+                    self.assertNotEqual(new_cons, cons)
+                    new = row[:len(row) - len(cons) - 1] + new_cons + ")"
+                    probs = self.problems("\n".join(lines[:r - 1] + [new] + lines[r:]))
+                    self.assertTrue([p for p in probs if "framing row" in p], [p[:200] for p in probs])
 
 
 if __name__ == "__main__":

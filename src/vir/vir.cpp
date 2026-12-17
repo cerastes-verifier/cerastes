@@ -2217,6 +2217,40 @@ private:
 
 } // namespace
 
+const Expr* bool_core(const Expr* e)
+{
+    while (e != nullptr && e->kind == Expr::Kind::ToBool && e->a != nullptr && e->a->kind == Expr::Kind::BoolToInt &&
+           e->a->a != nullptr && e->a->a->type.is_bool())
+    {
+        e = e->a->a;
+    }
+    return e;
+}
+
+const Expr* negated_forall(const Expr* e, const Expr** not_node)
+{
+    const Expr* n {bool_core(e)};
+    if (n == nullptr || n->kind != Expr::Kind::Unary || n->uop != UnaryOp::Not || n->a == nullptr)
+    {
+        return nullptr;
+    }
+    const Expr* f {bool_core(n->a)};
+    if (f == nullptr || f->kind != Expr::Kind::Forall)
+    {
+        return nullptr;
+    }
+    if (not_node != nullptr)
+    {
+        *not_node = n;
+    }
+    return f;
+}
+
+bool negated_forall_function(const Function& f)
+{
+    return f.pure && !f.predicate && !f.lemma && !is_getter(f);
+}
+
 bool reads_heap(const Expr& e)
 {
     // record 0062 item 4: an application counts as a read of memory, whatever its callee reads (`old` over one would otherwise be read in the post-state)

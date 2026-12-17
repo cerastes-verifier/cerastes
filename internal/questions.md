@@ -2609,3 +2609,103 @@ Neither is a choice between a sound and an unsound option; record 0075 item 2 ho
   calls whose arguments are two strings over the same arrays takes minutes; the tests split such callers. A verified
   prelude method for the ghost cut 496 s to 54 s but changes record 0075 item 7, the map id and the lint, so it was not
   built in Part B; its home is Part V's Step 0 (handoff §8 asks you).
+
+## M4.6 session 3 (2026-12-16): questions from 615 (the default of session 2's open question; settled by the orchestrator, for the owner's review)
+
+- **615. Handoff §8 of session 2 (a caller with several two-string calls is slow): the default (a) taken.** The owner
+  started session 3 without an answer in the session, and the handoff's owner steps said the default stands if none
+  is given (correction after the session's restart: the owner had written "Follow recommendation." under the question
+  in the main checkout's `internal/handoff.md`, so the owner's own answer is the same default). So
+  Part V's Step 0 spikes the verified prelude method for the ghost on `strcmp`'s callers (Silicon one run at a time,
+  the function and method forms back to back, the load recorded); a result that brings two-call callers under about
+  30 s goes to the owner at once before anything is built (it changes the Viper and map id of Part B's case (iii)
+  programs, record 0075 item 7 and the lint's fixed block, and may cost a tenth session); otherwise the limit stays
+  pinned and the tutorial says to split callers. Fail closed either way.
+- **616. `strcpy`'s `ensures` restates the terminator as a ground row** (record 0075 item 6 (iii) left it to Part V):
+  `__dest[cerastes_strlen(__src)] == 0` beside the quantifier over `cerastes_strlen(__src) + 1` bytes. It is entailed
+  by the contract's other clauses (the copied bytes and the source's terminator), so it adds no trust, and the body
+  proves it (item 15); without it a caller's `strlen(dst)` after `strcpy` needs the user's `check` (S61 (c): 46 s and
+  a failure without the check, 16.8 s with it). Consumer: the test "`strlen` after `strcpy`" and the tutorial.
+- **617. `strcmp` over local arrays is very slow to verify** (answered by the owner, 2026-12-16, at once; asked after
+  the advisor, with a push notification, under the plan's §9 stop rule "a test over 120 s that no narrowing brings
+  down"). Fail closed: a timeout never verifies, and Audit V1 found no wrong program. One `strcmp` of two 4-byte local
+  arrays through vlibc's `<string.h>` verified in 474 s and its must-fail twin failed in 825 s (load about 20); a clean
+  user-code analogue took over 200 s (load 3); `strcmp` of two string parameters 15 s, of range parameters 146 s
+  (loaded). The cost is Silicon's quantified-permission machinery (79 % of 6.8 million quantifier instances), growing
+  with the quantified permission rows over one array (the callee's string atoms, `__vlibc_bytes_equal`'s read
+  precondition, `str_fz`'s); the verified prelude method does not fix it (question 615's spike: no-go). Options: pin
+  the limit and spike next; pin it and home the fix in M8; spike before V1's commit. **Answer (owner): pin it, spike
+  next.** V1 is committed with `strcmp`'s tests over string or range parameters; the array tests go to `tests/long/`
+  with a timeout line where they finish, or are left out (listed deviations); the tutorial says to call `strcmp` from a
+  function that takes the strings as parameters; a time-boxed design spike on the quantified-permission cost comes
+  next (this session after Commit 4 if time remains, else the next session's first part); a tenth session is likely
+  and is reported when foreseen.
+- **623. Two existing C++ tests' Viper changes because libc++'s `<array>` reaches vlibc's `<string.h>`** (answered by
+  the owner, 2026-12-16, at once; the plan's §9 stop rule "an existing program's Viper or map that changes"). Fail
+  closed: no verdict changes and nothing new is trusted. `tests/vlibc/array_shim.cpp` and
+  `tests/vlibc/negative/array_shim_post.cpp` (C++20): libc++'s `<array>` includes `<cstring>`, so the unit declares
+  the string routines whose contract holds a quantifier (`memcpy`, `strcpy`, `memset` and their `vlibc_` twins), and
+  the encoder emits each such declared routine with its well-formedness method in every unit that declares it, called
+  or not (inferred from the emitted methods, not read in the design), and the helper with a body `__vlibc_bytes_equal`, verified there. The unit's Viper grows from 933 to 111,395
+  bytes; Silicon on a quiet machine 2.2 s before, 6.7 s after. Only these two of 11,073 existing files change on
+  Linux (macOS's libc++ is seen in CI). Options: accept; emit a library routine only when the unit calls or names it
+  (a `src` change after the audit, one to two hours); stop. **Answer (owner): accept.** Listed as a deviation in
+  Commit 3's message, the status entry and record 0075's As built; emitting library routines on reference only is a
+  later performance item. The owner also confirmed that he fast-forwarded vlibc's `main` to `3e4d20f` and pushed it
+  (19:29Z), so Commit 3 pins `3e4d20f`.
+- **624. A program's macro can rewrite what cerastes reads at a system-file position, and a wrong program verifies**
+  (answered by the owner, 2026-12-16, at once; asked after the advisor, with a push notification, under the plan's §9
+  stop rule "a wrong program that verifies and has no fix inside the item"). **Unsound, on pushed `main`.** Found by
+  the re-read V1b (`internal/pending/m4.6/s3/auditor-v1b-report.md`, I1), reproduced by the orchestrator on the build
+  of `main` (`31ca9b27`) and on V1's: (1) `#define putchar(c) putchar(c); int lie(int x) CERASTES_ENSURES(r, r == 1)
+  { return 0; } extern int putchar(c)` before `#include <stdio.h>` puts `lie`'s body at a system-file position, so its
+  body is never verified and its contract is trusted (record 0011 item 5); `int f(void)` with `ensures r == 1` and
+  `return lie(0);` verifies; the same with the contract in the program's own file and only the body injected. (2) New
+  with V1: `#define return return true ? false :` before `<string.h>` rewrites the shim's helper bodies, so the trusted
+  `memcpy` contract claims something false and `CERASTES_CHECK(0)` after a `memcpy` verifies. Both programs are
+  undefined in C23 (a macro named like a keyword or reserved identifier before its header). Options: fix first and
+  hold V1 and V2; commit V1 and V2 locally and fix next, the push held; commit all and fix later. **Answer (owner): fix
+  first, hold V1 and V2.** The 597 lift is committed now (unaffected); the fix is designed at once (how the back end
+  tells a program macro's tokens inside a system file; every rule that reads a position as authorship), record 0011
+  amended before code, tests, a full audit round and its own commit, then V1 and V2 on top; an EDG change is a stop
+  and goes to the owner.
+- **625. Two more lint gaps on the 597 lift's framing row: fix now or list** (answered by the owner, 2026-12-17, at once;
+  the advisor had said that a framing row not pinned exactly blocks the lift's commit). Fail closed today: no wrong
+  program verifies with today's encoder; the lint guards against a lowering bug. Re-read QL3 found that the lint admitted
+  a `?:` one level inside an `&&` of a prior or an antecedent, and a framing place whose count is tied to nothing (either
+  would let the lift's must-fail test verify if the lowering printed it). Both fixes refuse nothing in the corpora. Options:
+  fix now with a short scoped re-read, then commit; list them and commit now; stop. **Answer (owner): fix now, then
+  commit.** Still listed for a later session: an `&& false` conjunct in a guarded row's antecedent or a framing row, and
+  the framing places checked against the function's `requires`.
+
+**Settled by the orchestrator in M4.6 session 3, for the owner's review** (none is a choice between a sound and an
+unsound option; record 0075 holds each):
+- **618. Question 597's position is the whole `ensures` clause `L || !cerastes_forall(...)`**, `L` any expression with
+  no quantifier (the owner's wording and the positive position's rule); the same `||` as a `&&` conjunct of a clause
+  is refused (the consumer writes two `ensures`; narrowest); no refusal message changes. The lint admits `!(forall`
+  only there; three self-test cases that printed text no encoder produces were rewritten rather than the lint widened.
+- **619. vlibc's contracts write the quantifier's lower bound as `(size_t)0`**: `cerastes_forall`'s arguments take the
+  parameter's type exactly (record 0061 item 3), so the literal `0` is `forall_argument_mismatch`; no new rule was
+  added for constants, and `vlibc_contracts.py` admits exactly that spelling. `tests/vlibc/trusted_contracts.txt` lists
+  the three helpers beside the twelve declarations (a changed helper body changes what the contracts claim).
+- **620. A program's own redeclaration that adds `restrict` to a vlibc routine's parameter is refused** (Audit V1 B1:
+  V1 accepted it, against record 0075 item 13's last sentence; sound C either way, since a qualifier on a parameter of
+  a declaration that is no definition changes nothing): `restrict` counts only from a declaration in a system header
+  or a library file. And in a contract written in a library file, every routine named must be a cerastes
+  specification routine or a library routine by identity (Audit V1 S1; no exposure found in pushed `main`, whose
+  allocation contracts already match by identity).
+- **621. vlibc's own sources (item 15, as designed):** a `void *` parameter converts once (the record's words) and the
+  body may add `const` at that conversion; a test includes `src/string.c` through the existing system include
+  directory, and `scripts/check_vlibc_headers.sh` compiles it as an ordinary file to cover the front end's relaxations
+  there; a unit that verifies the six bodies together over 120 s goes to the owner with `tests/long/` recommended.
+- **622. The lint's string-call rule admits other calls of the same full expression** between a string call's rows
+  and the call (they name neither its ghost nor its pointer); a program-local write there stays refused (no consumer).
+
+- **626. The macro channel's fix (question 624), three rulings.** (1) Setting EDG's configuration option
+  `MACRO_INVOCATION_TREE_IN_IL` in `cmake/EdgFrontEnd.cmake` (our `edg_config`, decision 0002) is not the plan's "EDG
+  change" stop: no EDG source edit and no pin move, as M2 set `FULLY_RESOLVED_MACRO_POSITIONS`; its probe showed no
+  side effect (walker goldens, the oracle, the VIR self-test and every program's Viper unchanged; the front end's
+  memory +7%). (2) The check is the last gate before the Viper is written and reports only when nothing else was
+  reported, so existing rejection pins keep their one error. (3) The rule is wider than C's undefined cases: a
+  customisation macro that a third-party header installed under a system directory documents is refused too (the
+  strict reading the owner chose in 624).

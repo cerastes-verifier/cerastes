@@ -21289,6 +21289,9 @@ private:
 
     std::set<an_expr_node_ptr> forall_left_of_or_;
     std::set<an_expr_node_ptr> forall_not_conjunct_;
+    // Record 0075 item 14 (question 597): the `cerastes_forall` calls that are the operand of the `!` of a clause `L || !cerastes_forall(...)`, the whole `ensures` of a read
+    // `pure` function (`mark_forall_positions`, `negated_forall_context`); `forall_site_read` accepts one only where that context still holds.
+    std::set<an_expr_node_ptr> forall_negated_;
     void collect_forall_calls(an_expr_node_ptr n, std::set<an_expr_node_ptr>& out, int depth)
     {
         if (n == nullptr || n->kind != enk_operation || depth > 64)
@@ -21307,6 +21310,35 @@ private:
         {
             collect_forall_calls(o, out, depth + 1);
         }
+    }
+
+    // Record 0075 item 14 (question 597): whether the clause being encoded is an `ensures` of a read `pure` function, the one place a quantifier under `!` is read.  A `pure`
+    // function that is read (`cx_.pure_fn` is the routine, set per clause by `encode_contract`) that is no predicate and no lemma, whose `requires` holds no instance (a getter's
+    // `ensures` has its own rule), in its `ensures` and nowhere else: not its body (`pure_body`, `requires_`), a loop invariant, a `check`, the function of a quantifier, `old`, a count.
+    bool negated_forall_context()
+    {
+        return cx_.contract && cx_.annot == Annot::ensures && !cx_.annotation && !cx_.pure_body && !cx_.loop_clause &&
+               !cx_.check_clause && cx_.forall == nullptr && cx_.old_depth == 0 && !cx_.owning_count &&
+               cx_.routine != nullptr && cx_.pure_fn == cx_.routine && cx_.fn != nullptr && cx_.fn->pure &&
+               !cx_.fn->lemma && !cx_.fn->predicate && contract_instances_of(cx_.routine, Annot::requires_).empty();
+    }
+
+    // The `cerastes_forall` call that is the operand of exactly one `!` at `n` (generated conversions peeled at both places, an explicit cast never), or null.
+    static an_expr_node_ptr negated_forall_call(an_expr_node_ptr n)
+    {
+        n = peel_generated_conversions(n);
+        if (n == nullptr || n->kind != enk_operation || n->variant.operation.kind != eok_not ||
+            n->variant.operation.operands == nullptr || n->variant.operation.operands->next != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr o {peel_generated_conversions(n->variant.operation.operands)};
+        if (o == nullptr || o->kind != enk_operation || !is_call_kind(o->variant.operation.kind))
+        {
+            return nullptr;
+        }
+        a_routine_ptr callee {direct_callee(o)};
+        return callee != nullptr && spec_fn(callee) == SpecFn::forall ? o : nullptr;
     }
 
     // Records the quantifiers of a clause that stand in a positive position: the clause itself and, through `&&`, `||` and the arms of `?:`, what stands
@@ -21339,6 +21371,16 @@ private:
             // a quantifier on the left of `||` (anywhere in the left operand) is refused: the right operand's obligations would stand under `!(forall ...)`, a
             // quantifier in a guard (check.cpp mark_forall_positions; M4.8): write the plain condition first, `g || forall(...)`
             collect_forall_calls(ops[0U], forall_left_of_or_, 0);
+            if (depth == 0 && negated_forall_context())
+            {
+                // record 0075 item 14: the WHOLE clause is `L || !cerastes_forall(...)`, `L` holding no quantifier (not a conjunct, not nested in another `||` or a `?:` arm)
+                std::set<an_expr_node_ptr> left;
+                collect_forall_calls(ops[0U], left, 0);
+                if (an_expr_node_ptr q {negated_forall_call(ops[1U])}; q != nullptr && left.empty())
+                {
+                    forall_negated_.insert(q);
+                }
+            }
             mark_forall_positions(ops[1U], depth + 1);
         }
         else if (k == eok_land)
@@ -22207,7 +22249,7 @@ private:
             return refuse(
                 "on the left of `||` (write the plain condition first, `g || forall(...)`: M4.8, question 249: positive positions only)");
         }
-        if (forall_ok_.count(e) == 0U)
+        if (forall_ok_.count(e) == 0U && !(forall_negated_.count(e) != 0U && negated_forall_context()))
         {
             return refuse(
                 "in a position other than a conjunct, an operand of `||` or an arm of `?:` (under `!`, as an operand of `==` or of arithmetic, in a condition or in the guard of an atom: "

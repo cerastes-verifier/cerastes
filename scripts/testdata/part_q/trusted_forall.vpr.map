@@ -1,0 +1,82 @@
+30	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	tests/memory/forall_trusted_decl.c	18	5	internal check: well-formedness of the contract of `use`
+40	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	18	5	internal check: Silicon's own check of the postcondition of `use`
+41	not.wellformed	internal	tests/memory/forall_trusted_decl.c	19	5	internal check: well-formedness of the contract of `use`
+41	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	19	5	internal check: Silicon's own check of the postcondition of `use`
+51	call.precondition	internal	tests/memory/forall_trusted_decl.c	21	7	internal check: Silicon's own check of the allocation of `a`
+52	assert.failed	out-of-bounds	tests/memory/forall_trusted_decl.c	21	15	writes `a[0]`, whose index may be outside `a`
+54	assert.failed	permission	tests/memory/forall_trusted_decl.c	21	15	writes `a[0]` without owning it: a callee may have kept its object
+57	assert.failed	out-of-bounds	tests/memory/forall_trusted_decl.c	21	18	writes `a[1]`, whose index may be outside `a`
+59	assert.failed	permission	tests/memory/forall_trusted_decl.c	21	18	writes `a[1]` without owning it: a callee may have kept its object
+62	assert.failed	out-of-bounds	tests/memory/forall_trusted_decl.c	21	21	writes `a[2]`, whose index may be outside `a`
+64	assert.failed	permission	tests/memory/forall_trusted_decl.c	21	21	writes `a[2]` without owning it: a callee may have kept its object
+67	assert.failed	out-of-bounds	tests/memory/forall_trusted_decl.c	22	15	forms `&a[0]` beyond one past the end of `a`
+70	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+71	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+73	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+74	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+75	assert.failed[insufficient.permission]	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+76	assert.failed[insufficient.permission]	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+77	assert.failed	uninitialized	tests/memory/forall_trusted_decl.c	22	14	passes `a` to `fill_nonneg`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+78	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+79	assert.failed	permission	tests/memory/forall_trusted_decl.c	22	14	calls `fill_nonneg`, which needs to own `a[0..3)`, without owning it
+80	call.precondition	internal	tests/memory/forall_trusted_decl.c	22	14	internal check: Silicon's own check of the precondition of `fill_nonneg`
+81	assert.failed	out-of-bounds	tests/memory/forall_trusted_decl.c	23	11	reads `a[1]`, whose index may be outside `a`
+82	assert.failed	permission	tests/memory/forall_trusted_decl.c	23	11	reads `a[1]` without owning it: a callee may have kept its object
+83	assert.failed	uninitialized	tests/memory/forall_trusted_decl.c	23	11	`a[1]` may be read here before it is given a value
+85	assert.failed[insufficient.permission]	lifetime	tests/memory/forall_trusted_decl.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+86	assert.failed[insufficient.permission]	lifetime	tests/memory/forall_trusted_decl.c	23	3	the address of an element of `a` may still be in use when its lifetime ends
+87	assert.failed	lifetime	tests/memory/forall_trusted_decl.c	23	3	the address of `a` may still be in use when its lifetime ends
+91	assert.failed	postcondition	tests/memory/forall_trusted_decl.c	23	3	the postcondition of `use` may not hold	tests/memory/forall_trusted_decl.c:19:this is the postcondition
+93	assert.failed[insufficient.permission]	lifetime	tests/memory/forall_trusted_decl.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+94	assert.failed[insufficient.permission]	lifetime	tests/memory/forall_trusted_decl.c	24	1	the address of an element of `a` may still be in use when its lifetime ends
+95	assert.failed	lifetime	tests/memory/forall_trusted_decl.c	24	1	the address of `a` may still be in use when its lifetime ends
+99	assert.failed	missing-return	tests/memory/forall_trusted_decl.c	24	1	control may reach the end of `use` without returning a value
+106	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg`
+107	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg`
+108	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg`
+109	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+110	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+111	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+112	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+113	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+114	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+115	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+116	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+117	not.wellformed	internal	tests/memory/forall_trusted_decl.c	15	5	internal check: well-formedness of the contract of `fill_nonneg`
+118	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+118	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+119	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+119	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+120	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+120	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+121	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+121	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+122	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+122	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+123	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+123	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+124	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+124	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+125	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+125	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+126	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+126	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+127	not.wellformed	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: well-formedness of the contract of `fill_nonneg`
+127	postcondition.violated	internal	tests/memory/forall_trusted_decl.c	16	5	internal check: Silicon's own check of the postcondition of `fill_nonneg`
+132	not.wellformed	internal	tests/memory/forall_trusted_decl.c	18	5	internal check: well-formedness of the contract of `use (well-formedness)`
+145	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg (well-formedness)`
+146	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg (well-formedness)`
+147	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg (well-formedness)`
+148	not.wellformed	internal	tests/memory/forall_trusted_decl.c	14	6	internal check: well-formedness of the contract of `fill_nonneg (well-formedness)`
+151	assert.failed	permission	tests/memory/forall_trusted_decl.c	16	66	in `nonneg`: the contract of `fill_nonneg` reads `a[i]` without owning it	tests/memory/forall_trusted_decl.c:11:this is the operation in `nonneg`

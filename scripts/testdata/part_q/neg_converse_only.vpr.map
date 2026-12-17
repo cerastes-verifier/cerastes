@@ -1,0 +1,33 @@
+30	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+31	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+32	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+33	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+34	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+35	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+36	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+37	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+38	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+39	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+40	postcondition.violated	postcondition	tests/memory/forall_not_converse_only.c	19	17	`all_nonzero` may return a value that its postcondition does not allow	tests/memory/forall_not_converse_only.c:16:this is the postcondition
+40	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero`
+41	termination.failed	termination	tests/memory/forall_not_converse_only.c	19	17	the measure of `all_nonzero` may not decrease at a recursive call, or may not be bounded below by zero
+44	termination.failed	termination	tests/memory/forall_not_converse_only.c	19	45	the measure of `all_nonzero` may not decrease at this call, or may not be bounded below by zero	tests/memory/forall_not_converse_only.c:17:this is the measure
+54	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+55	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+56	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+57	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+58	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+59	not.wellformed	internal	tests/memory/forall_not_converse_only.c	14	20	internal check: well-formedness of the contract of `all_nonzero (well-formedness)`
+62	assert.failed	permission	tests/memory/forall_not_converse_only.c	19	22	in `all_nonzero`: reads `a[i]`, which its `requires` does not own
+63	assert.failed	overflow	tests/memory/forall_not_converse_only.c	19	51	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+64	assert.failed	permission	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, which reads `a[0..n)`, without owning it	tests/memory/forall_not_converse_only.c:15:this is the `reads` of `all_nonzero`
+65	assert.failed	internal	tests/memory/forall_not_converse_only.c	19	45	internal check: an argument of the application of `all_nonzero` is a value of its parameter's type
+66	assert.failed	internal	tests/memory/forall_not_converse_only.c	19	45	internal check: an argument of the application of `all_nonzero` is a value of its parameter's type
+67	assert.failed	internal	tests/memory/forall_not_converse_only.c	19	45	internal check: an argument of the application of `all_nonzero` is a value of its parameter's type
+68	assert.failed	precondition	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, whose `requires` may not hold	tests/memory/forall_not_converse_only.c:15:this is the `requires` of `all_nonzero`
+69	assert.failed	precondition	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_converse_only.c:15:this is the `reads` of `all_nonzero`
+70	assert.failed	precondition	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_converse_only.c:15:this is the `reads` of `all_nonzero`
+71	assert.failed	precondition	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_converse_only.c:15:this is the `reads` of `all_nonzero`
+72	assert.failed	precondition	tests/memory/forall_not_converse_only.c	19	45	the body of `all_nonzero` calls `all_nonzero`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_converse_only.c:15:this is the `reads` of `all_nonzero`
+73	assert.failed	permission	tests/memory/forall_not_converse_only.c	16	46	in `nonzero_at`: the contract of `all_nonzero` reads `a[k]` without owning it	tests/memory/forall_not_converse_only.c:11:this is the operation in `nonzero_at`
+74	assert.failed	overflow	tests/memory/forall_not_converse_only.c	17	26	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)

@@ -326,7 +326,7 @@ two prelude functions `str_fz_schar` and `str_fz_uchar` (the first zero at or af
 lines are blank to every other rule (their `forall`, `exists`, `wildcard` and recursion), a block that differs by a character is refused whole at its first difference, and any other name `str_fz*` (any declaration kind, a nested declaration, a field of a
 receiver, a name that is not applied) is refused.  B2: the word `exists` stands on no line outside the blanked blocks.  B3: an application `str_fz_<cell>(...)` stands only as the ghost length of a call, `t__<k> := str_fz_<cell>(block_of(R), offset_of(R), E) - offset_of(R)`, alone on
 a line of an ordinary method's body, in a file that holds the block of that name in its fixed text.  B4: the ghost-binding line carries exactly one position-map entry, `application.precondition` (Silicon's "Precondition of function ... might not hold": the
-row "the buffer holds a zero" is `str_fz_<cell>`'s own precondition), the category `out-of-bounds` and the one text `APPLICATION_MESSAGE`, and no other line may carry that id (the other line kinds' own id sets refuse it as before).  At Part B's proof the emitter's text added two forms: the marked `wildcard` row before an application ends in the binding's end or in that end in one pair of parentheses (the printer parenthesizes a bound inside `k < ...`), and a user's C++ `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` prints the text of a terminator row over a `v_` local declared above and a ghost length of the method, which is a plain checked assert and is no atom row.  Audit BL (M4.6 Part B): a row the string rules recognise by normalized text is also the grouping the lowering prints (`str_row_norm`: a `forall` row is one top-level implication, so `X && (Y ==> C)` is no nonzero row); only a row that names a ghost length (`sl_*`, or a temporary a binding line writes) is held to the atom rules, a plain `assert` or clause of a cell against 0 that names none is a user's check; each string argument of a call carries its rows, contiguous above the call (`_string_call_problem`: the binding of the ghost, NEW-P or NEW-Q right above it, NEW-B, NEW-T and NEW-N between it and the call, no branch, label, `goto`, call, heap write or write of the ghost or the pointer between, an own ghost `sl_<stem>` with the pointer `p_<stem>` of the caller); no statement writes an `sl_*` formal.
+row "the buffer holds a zero" is `str_fz_<cell>`'s own precondition), the category `out-of-bounds` and the one text `APPLICATION_MESSAGE`, and no other line may carry that id (the other line kinds' own id sets refuse it as before).  At Part B's proof the emitter's text added two forms: the marked `wildcard` row before an application ends in the binding's end or in that end in one pair of parentheses (the printer parenthesizes a bound inside `k < ...`), and a user's C++ `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` prints the text of a terminator row over a `v_` local declared above and a ghost length of the method, which is a plain checked assert and is no atom row.  Audit BL (M4.6 Part B): a row the string rules recognise by normalized text is also the grouping the lowering prints (`str_row_norm`: a `forall` row is one top-level implication, so `X && (Y ==> C)` is no nonzero row); only a row that names a ghost length (`sl_*`, or a temporary a binding line writes) is held to the atom rules, a plain `assert` or clause of a cell against 0 that names none is a user's check; each string argument of a call carries its rows, contiguous above the call (`_string_call_problem`: the binding of the ghost, NEW-P or NEW-Q right above it, NEW-B, NEW-T and NEW-N between it and the call, no branch, label, `goto`, heap write or write of the ghost or the pointer between, and of the calls only the call lines of other calls of the full expression (`t__<k> := name(args)` or `name(args)` over temporaries of their own: `_foreign_call_ok`; session 3, re-read BL2 should-fix 2), an own ghost `sl_<stem>` with the pointer `p_<stem>` of the caller); no statement writes an `sl_*` formal.
 
 Ghost locals (record 0074 items 13, 15, 17 and 19, M4.5f3 Part G; `lint_ghost_locals`, `ghost_method_top_vars`, `ghost_value_problem`, `ghost_getter_units`).  A ghost `Int` local is an ordinary local (no rule).  A ghost sequence local
 is `  var v_<name>__<k>: Seq[Int]` in the run of `var` lines at the top of a method with a body (once; a `Seq[Int]` anywhere else is the bracket gate's); an assignment to one is `v_<name>__<k> := <value>`, the value a sequence of the
@@ -4447,6 +4447,9 @@ def _flatten_and(text: str) -> list[str]:
         return [text]
     if len(_split_top(text, "||")) > 1 or len(_split_top(text, "==>")) > 1:
         raise ValueError("an unparenthesized mix of `&&` with `||` or `==>`")
+    # re-read QL3, blocking 1: Viper reads `?:` looser than `&&`, so `A && B ? C : D` is one `?:` where this splits it into conjuncts (the printer parenthesizes every `?:`)
+    if _top_level_has(text, "?"):
+        raise ValueError("an unparenthesized mix of `&&` with `?:`")
     out: list[str] = []
     for part in parts:
         out += _flatten_and(part)
@@ -11195,10 +11198,12 @@ def _row_acc(q) -> tuple[str, str | None] | None:
     return _range_acc(q[3], q[0], q[1], q[6] if len(q) > 6 else None)
 
 
-def split_guard(rest: str) -> tuple[str | None, str | None]:
+def split_guard(rest: str, strict: bool = False) -> tuple[str | None, str | None]:
     """(guard, quantifier text) of what follows the keyword of a clause or statement: `forall ...`, `(forall ...)`, `g ==> forall ...`
     or `(g) ==> (forall ...)`; the guard is None for an unguarded quantifier, and the quantifier text None when the text is not one
-    (decision 0060 item 4: the guard stands outside the quantifier, one conjunct per line)."""
+    (decision 0060 item 4: the guard stands outside the quantifier, one conjunct per line).  `strict` (the rows of an `f__wf` method and the flattening of a prior, where the
+    guard is only a plain condition): a guard with a `?` outside every parenthesis is no guard (re-read QL4, blocking 1: Viper reads `true ? false : true ==> forall ...` as
+    `true ? false : (true ==> forall ...)`, a conjunct that never holds, where the lint read `G ==> forall ...`; the same `?` rule as the flattenings, here at the `==>`)."""
     text = rest.strip()
     inner = _strip_wrap(text)
     if FORALL_RE.match(inner):
@@ -11208,6 +11213,8 @@ def split_guard(rest: str) -> tuple[str | None, str | None]:
         return None, None
     body = _strip_wrap(text[len(parts[0]) + len("==>"):])
     if not FORALL_RE.match(body):
+        return None, None
+    if strict and _top_level_has(parts[0], "?"):
         return None, None
     return parts[0].strip(), body
 
@@ -12981,10 +12988,13 @@ def parse_quantifier(text: str):
     return binders, triggers, rest.strip()
 
 
-def quantifier_problem(q, ghosts: frozenset[str] | None) -> str | None:
+def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False) -> str | None:
     """Why the parsed quantifier `q` is not a user quantifier of item 11, or None.  `ghosts` None: a method's own clauses (the
     trigger terms are heap cells); a set of names: the quantifier of an `f__wf` method (the terms are applications of those ghost
-    functions, the binders may also be `s`, `s0`, ... as the assumed facts and the prior's clauses write them, and the body reads no heap)."""
+    functions, the binders may also be `s`, `s0`, ... as the assumed facts and the prior's clauses write them, and the body reads no heap).
+    For a user quantifier (`ghosts` None) the body is also exactly one top-level implication (`quantifier_body_shape_problem`, re-read QL blocking 2 and 4: both polarities, assumed clauses
+    included); `exact_d` (a negated clause, and a `requires` or `ensures` line) pins the antecedent exactly (`quantifier_antecedent_problem`, blocking 3); the rows of an `assert` and of an
+    `invariant` line carry `D && path` and are not pinned."""
     binders, triggers, body = q
     names = [n for n, _ in binders]
     pattern = USER_BINDER_RE if ghosts is None else WF_BINDER_RE
@@ -13030,12 +13040,98 @@ def quantifier_problem(q, ghosts: frozenset[str] | None) -> str | None:
         return "the body holds `acc`, `perm`, `forperm`, `inhale` or `forall`"
     if ghosts is not None and not _heap_free(body):
         return "the body of a row of `f__wf` reads the heap"
+    if ghosts is None:
+        # re-read QL3, blocking 1: the shape rule (one implication, the antecedent one parenthesis, no `?:` outside a parenthesis) runs before the type range is read, as `carries_type_range` now
+        # refuses a `?:` at any `&&` level too (`_flatten_and`) and would report that as a missing range
+        why = quantifier_body_shape_problem(body)
+        if why is not None:
+            return why
     if not carries_type_range(body, names):
         return ("the antecedent does not hold the type's range of the bound variable "
                 "(`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)")
     if computed_loc_problem(body, names, ghosts or frozenset()):
         return "the body holds a computed `loc` term over a binder (`loc(block_of(X), q0 + 1)`: T1's form, whose instances never end; use a binder per class)"
-    return quantifier_tie_problem(binders, triggers, body, ghosts)
+    # (re-read QL, blocking 2 and 4: the body of a user quantifier is exactly one top-level implication `(D) ==> E` (the printer's text); a top-level `?:` (Viper reads it looser than
+    # `==>`) or a `<==>` would regroup the clause, and an assumed clause of a trusted method that is `false` lets `assert false` verify: read above, before the type range)
+    why = quantifier_tie_problem(binders, triggers, body, ghosts)
+    if why is not None or ghosts is not None or not exact_d:
+        return why
+    return quantifier_antecedent_problem(binders, triggers, body)
+
+
+def _top_level_has(text: str, needle: str) -> bool:
+    """Whether `needle` stands in `text` outside every parenthesis."""
+    depth = 0
+    for i, c in enumerate(text):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif depth == 0 and text.startswith(needle, i):
+            return True
+    return False
+
+
+def quantifier_body_shape_problem(body: str) -> str | None:
+    """The body of a user quantifier (the text after its triggers) is exactly `(D) ==> E`: ONE `==>` outside every parenthesis, the antecedent one parenthesis (its whole text),
+    and no `?` outside every parenthesis anywhere in the body (Viper reads `?:` looser than `==>`: `D && true ? false : true ==> E` is `(D && true) ? false : (true ==> E)`).
+    `<==>` (looser than `==>` too) needs no test of its own: its text holds `==>`, which `_split_top` counts, so `(D) <==> E` has the antecedent `(D) <` (no parenthesis) and
+    `(D) ==> E <==> F` three parts, both refused below.  The lint reads a quantifier's antecedent and consequent from the text by the first `==>`; this is what makes that reading Viper's."""
+    parts = _split_top(body, "==>")
+    if len(parts) != 2:
+        return "the body of a user quantifier is exactly one implication `(D) ==> E` (one `==>` outside every parenthesis; `<==>` counts, its text holds `==>`)"
+    ante = parts[0].strip()
+    if not ante.startswith("(") or _group_end(ante, 0) != len(ante) - 1:
+        return "the antecedent of a user quantifier is one parenthesis `(D) ==> E` (the printer's text: the clause's grouping is the text's, not the lint's)"
+    if _top_level_has(body, "?"):
+        return "the body of a user quantifier has no `?:` outside every parenthesis (Viper reads it looser than `==>`: the clause would be another formula)"
+    if _top_level_has(ante[1:-1], "?"):
+        # re-read QL2, blocking 3: `(D && path ? false : false) ==> E` is one parenthesis whose content is a `?:` (Viper reads it as `(D && path) ? false : false`, a vacuous row); the printer
+        # parenthesizes every `?:` it writes inside the antecedent
+        return "the antecedent of a user quantifier has no `?:` outside every parenthesis of its own content (`(D && path ? false : false) ==> E` is a vacuous row: the printer parenthesizes each `?:`)"
+    return None
+
+
+def quantifier_antecedent_problem(binders: list[tuple[str, str]], triggers: list[list[str]], body: str) -> str | None:
+    """Re-read QL, blocking 3: the antecedent `D` of a user quantifier, exactly as the lowering prints it (`forall_expr`): the type range of the first binder's index `E`,
+    `((LO <= E) && (E <= HI))` (`(LO, HI)` a standard integer range, `E` = `(q0 - offset_of(X0))`, with `((...) - c)` or `((...) + c)` for a constant `c`), and for each other binder `qj` its tie
+    `(qj == (offset_of(Xj) + E))`, with `((offset_of(Xj) + E) + K)` for a constant `K` that is not 0, conjoined to the left (`((R && T1) && T2)`).  A range over another expression, a range that
+    lost its binder (`q0 - q0`), a tie that is not there or says something else, or any other conjunct is a different set of indices: under a `!` a weaker `D` claims more (a witness out of range),
+    in an assumed clause it assumes more.
+    `quantifier_tie_problem` and `carries_type_range` run first and already read the roots (the trigger terms' bases), the shape of each tie and the standard `(LO, HI)`; what is pinned here
+    that they leave unjudged is the shape of the whole antecedent (the range opens it, one tie per other binder follows, no other conjunct) and the range's subject being the first binder's own index."""
+    names = [n for n, _t in binders]
+    roots: dict[str, str] = {}
+    for tset in triggers:
+        for term in tset:
+            m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term)
+            if m is not None:
+                roots.setdefault(m.group(2), m.group(1))
+    if any(n not in roots for n in names):
+        return None  # `quantifier_problem` refuses a trigger set that holds no term for a binder
+    parts = _split_top(body, "==>")
+    a = _squash(parts[0])
+    q0, x0 = re.escape(names[0]), re.escape(roots[names[0]])
+    index = rf"(?:\({q0}-offset_of\({x0}\)\)|\(\({q0}-offset_of\({x0}\)\)[-+][0-9]+\))"
+    lo_re, hi_re = r"(?:0|\(-[0-9]+\))", r"[0-9]+"
+    found = re.search(rf"\(\({lo_re}<=({index})\)&&", a)
+    if found is None:
+        return "the antecedent does not open with the type range of the first binder's index `((LO <= (q0 - offset_of(X0))) && ((q0 - offset_of(X0)) <= HI))`"
+    ival = found.group(1)
+    const = r"(?:[1-9][0-9]*|\(-[1-9][0-9]*\))"
+    for j in range(len(names) - 1, 0, -1):
+        xj = re.escape(roots[names[j]])
+        tie = rf"\({re.escape(names[j])}==(?:\(\(offset_of\({xj}\)\+{re.escape(ival)}\)\+{const}\)|\(offset_of\({xj}\)\+{re.escape(ival)}\))\)"
+        m = re.fullmatch(rf"\((.*)&&({tie})\)", a)
+        if m is None:
+            return (f"the antecedent has no tie `({names[j]} == (offset_of({roots[names[j]]}) + {ival}))` of the binder `{names[j]}` where the lowering writes it (the last conjunct of the left-nested "
+                    f"conjunction, after the type range and the ties of the binders before it); without it the clause ranges over slots no index names")
+        a = m.group(1)
+    rng = re.fullmatch(rf"\(\(({lo_re})<={re.escape(ival)}\)&&\({re.escape(ival)}<=({hi_re})\)\)", a)
+    if rng is None:
+        return ("the antecedent is not exactly the type range of the first binder's index `((LO <= E) && (E <= HI))` and the ties of the other binders: another conjunct, "
+                "another subject or another bound is another set of indices")
+    return None  # (that `(LO, HI)` is a standard integer range is `carries_type_range`'s, which runs first)
 
 
 def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[str]], body: str, ghosts: frozenset[str] | None) -> str | None:
@@ -13182,6 +13278,12 @@ def _guard_problem(kind: str, guard: str | None) -> str | None:
         return None
     if not guard.strip():
         return "an empty guard"
+    # re-read QL2, blocking 1: the guard of a positive clause is the printer's ONE parenthesis `(G) ==> (forall ...)` that closes at the guard's last character.  Viper reads `?:` looser than `==>`, so a
+    # guard that is `true ? false : true` (or `(a) && b ? c : (d)`, which starts and ends with a parenthesis but is not one group) regroups the whole line; the lint's reading of the guard (the text
+    # before the first top-level `==>`) was not Viper's
+    text = guard.strip()
+    if not text.startswith("(") or _group_end(text, 0) != len(text) - 1:
+        return "the guard is one parenthesis `(G) ==> (forall ...)` that closes at the guard's last character (the printer's text; Viper reads `?:` looser than `==>`, so another grouping is another formula)"
     if GUARD_BAD_RE.search(guard):
         return "the guard holds a permission, a quantifier or a labelled `old`"
     if kind == "assert" and not _heap_free(guard):
@@ -13255,8 +13357,103 @@ def contract_line_verdict(kind: str, rest: str, loop_clauses: frozenset[str] = f
             if why is not None:
                 why = f"the marked `wildcard` row is {why}"
         return (why is None), ("" if why is None else f"{Q11}: {why}"), why is None
-    why = quantifier_problem(q, None) or _guard_problem(kind, guard)
+    # the antecedent `D` of the clause itself (a `requires` or `ensures` line) is exactly what the lowering prints; the rows of an `assert` and of a loop's `invariant` line restate a clause under the
+    # path's own guards inside the antecedent (`D && path`), which the lint does not pin
+    why = quantifier_problem(q, None, kind in ("requires", "ensures")) or _guard_problem(kind, guard)
     return (why is None), ("" if why is None else f"{Q11}: {why}"), False
+
+
+# Record 0075 item 14, "The negated quantifier" (M4.6 session 3, question 597): a `cerastes_forall` under `!` as the right operand of `||` in a read `pure` function's `ensures` prints
+# `ensures (GUARD) ==> (!(forall q0: Int[, q1: Int] :: { loc(block_of(X), q0)[, loc(block_of(Y), q1)] } ANTECEDENT ==> BODY))`, GUARD the lowered `!L` (`(!result)` for `r`), and that
+# text stands on ONE kind of line: the `ensures` of a `pf_` function.  `__wf`'s prior never takes it, so no `assert`, `requires`, method `ensures`, `invariant`, `if` or prior antecedent holds
+# a negated user quantifier (`lint_negated_quantifiers`).
+NEG_USER_QUANT_RE = re.compile(r"(?<![\w$'])!\s*\(\s*forall\s+(?:q[0-9]+|s[0-9]*)\s*[:,]")
+GUARD_WORD_RE = re.compile(r"[A-Za-z_$][\w$']*")
+PRINTED_ATOM_RE = re.compile(r"[\w$']+")
+PRINTED_TOKEN_RE = re.compile(r"\s*(?:(?P<atom>[\w$']+)|(?P<op>\|\||&&|==|!=|<=|>=|[<>+\-*/%!?:]))")
+PRINTED_BINARY = frozenset({"||", "&&", "==", "!=", "<=", ">=", "<", ">", "+", "-", "*", "/", "%"})
+
+
+def _printed_expression_ok(text: str) -> bool:
+    """Whether `text` is an expression of an identifier-and-number alphabet as the lowering's printer writes it: an atom (a name or a number), or ONE parenthesis whose content is one
+    operator over printed operands (`!X`, `-X`, `X op Y`, `X ? Y : Z`; an operand is again an atom or one parenthesis).  The printer parenthesizes every compound expression, so the text has no
+    operator precedence to read: `a ? b : c ==> d`, `x && false` and `result || y` unparenthesized are not printed text (re-read QL, blocking 1: Viper reads `?:` looser than `==>`, so the lint's reading
+    of such a guard was not Viper's)."""
+    text = text.strip()
+    if PRINTED_ATOM_RE.fullmatch(text):
+        return True
+    if not text.startswith("(") or _group_end(text, 0) != len(text) - 1:
+        return False
+    inner, pos, tokens = text[1:-1], 0, []  # tokens: ("O", operand text) or ("P", operator)
+    while pos < len(inner):
+        if inner[pos:].strip() == "":
+            break
+        rest = inner[pos:].lstrip()
+        skipped = len(inner) - pos - len(rest)
+        if rest.startswith("("):
+            end = _group_end(rest, 0)
+            if end < 0:
+                return False
+            tokens.append(("O", rest[:end + 1]))
+            pos += skipped + end + 1
+            continue
+        m = PRINTED_TOKEN_RE.match(inner, pos)
+        if m is None:
+            return False
+        pos = m.end()
+        tokens.append(("O", m.group("atom")) if m.group("atom") is not None else ("P", m.group("op")))
+    kinds = "".join(k for k, _v in tokens)
+    ops = [v for k, v in tokens if k == "P"]
+    if kinds == "PO" and ops[0] in ("!", "-"):
+        pass
+    elif kinds == "OPO" and ops[0] in PRINTED_BINARY:
+        pass
+    elif kinds == "OPOPO" and ops == ["?", ":"]:
+        pass
+    else:
+        return False
+    return all(_printed_expression_ok(v) for k, v in tokens if k == "O")
+
+
+def negated_ensures_problem(rest: str, formals: set[str]) -> str | None:
+    """Why `rest`, what follows `ensures` on a line of a `pf_` function, is not exactly `(!L) ==> (!(forall q0[, q1] :: {...} ANTECEDENT ==> BODY))`, or None.  Positive identification, the
+    printer's text and nothing else (re-read QL, blocking 1 to 3): one top-level `==>`; the guard before it is ONE parenthesis opened by `!` that closes where the guard ends, over `L` as the
+    lowering prints an expression (`_printed_expression_ok`: every compound parenthesized, so no operator precedence is read), built of numbers, operators, the formals of the function and
+    `result` alone (no application, no heap read, no quantifier, permission or `old`: a listed limit, S5); the part after it is exactly `(!(forall ...))` (the `(!(` at its start, the
+    group opened there closing at the character before the last, the last character `)`: `(!(Q) || (true))`, `!(Q)` and `(x(Q))` are no such part); the quantifier is the one
+    `quantifier_problem` admits for a positive clause (binders `q<j>` of type `Int`, ONE trigger set of `loc(block_of(X), q<j>)` terms, no `acc`/`perm`/`forall` in the body, the body
+    exactly one top-level implication) with its antecedent `D` pinned exactly (`quantifier_antecedent_problem`: under a `!` a weaker `D` is a weaker claim)."""
+    parts = _split_top(rest.strip(), "==>")
+    if len(parts) != 2 or not parts[0].strip():
+        return "exactly one top-level `==>`: `(GUARD) ==> (!(forall ...))`"
+    guard, tail = parts[0].strip(), parts[1].strip()
+    # Re-read QL, blocking 1: the guard is the lowering's `(!L)` and nothing else (the printer's text, parentheses and all): ONE parenthesis opened by `!` that closes where the guard ends,
+    # over `L` printed as the lowering prints an expression (`_printed_expression_ok`).  `(false) ==>`, `(result) ==>`, `!result ==>`, `result ? a : b ==>` (Viper's `?:` binds looser than `==>`:
+    # the clause would be a tautology) and `((!result) && false) ==>` are none of it.
+    if not guard.startswith("(!") or not _printed_expression_ok(guard):
+        return ("the guard is exactly the lowered `!L`, one parenthesis opened by `!` that closes where the guard ends over `L` as the printer writes an expression "
+                "(`(!result)`, `(!(result || lax))`, `(!(!result))`)")
+    # the tail is exactly `(!(forall ...))`: the printer's parentheses (a `!` over one parenthesis that is the quantifier, the whole in one parenthesis)
+    if not tail.startswith("(!(") or _group_end(tail, 2) != len(tail) - 2 or not tail.endswith(")"):
+        return "what follows `==>` is exactly `(!(forall ...))`: one `!` over one parenthesis that holds the quantifier, the whole in one parenthesis (the printer's text)"
+    inner = tail[3:-2].strip()
+    if re.match(r"forall\s+q[0-9]+\s*[:,]", inner) is None:
+        return "the operand of the `!` is one `forall q<j>` quantifier (no `!(!(forall`, no other operand)"
+    q = parse_quantifier(inner)
+    if q is None:
+        return "not `forall q<j>: Int[, ...] :: { loc(block_of(X), q<j>), ... } body`"
+    why = quantifier_problem(q, None, True)
+    if why is not None:
+        return why
+    if GUARD_BAD_RE.search(guard) or re.search(r"(?<![\w$'])exists(?![\w$'])", guard) or not _heap_free(guard):
+        return "the guard holds a quantifier, a permission, an `old` or a heap read"
+    for m in GUARD_WORD_RE.finditer(guard):
+        word = m.group(0)
+        if word not in formals and word != "result" and word not in ("true", "false"):
+            return f"the guard names `{word}`, which is no formal of the function and not `result`"
+        if guard[m.end():].lstrip().startswith("("):
+            return f"the guard applies `{word}`: a guard is a boolean of the formals and the result"
+    return None
 
 
 def _plain_condition_problem(text: str) -> str | None:
@@ -13642,13 +13839,16 @@ def _flatten_and_keeping_quantifiers(text: str, whole: Callable[[str], bool] | N
     """`_flatten_and`, but a conjunct that is a quantifier (or a guard over one) is not split at the `&&` of its own antecedent; a conjunct for which
     `whole` holds stays one (the well-formedness row of a pointer to a structure with an array member of structures, `struct_wf_member_array_row`)."""
     text = _strip_wrap(text)
-    if FORALL_RE.match(text) or (FORALL_RE.search(text) and split_guard(text)[1] is not None) or (whole is not None and whole(text)):
+    if FORALL_RE.match(text) or (FORALL_RE.search(text) and split_guard(text, True)[1] is not None) or (whole is not None and whole(text)):
         return [text]
     parts = _split_top(text, "&&")
     if len(parts) == 1:
         return [text]
     if len(_split_top(text, "||")) > 1 or len(_split_top(text, "==>")) > 1:
         raise ValueError("an unparenthesized mix of `&&` with `||` or `==>`")
+    # re-read QL3, blocking 1: as `_flatten_and`, a `?:` outside every parenthesis of a text that `&&` splits regroups it in Viper
+    if _top_level_has(text, "?"):
+        raise ValueError("an unparenthesized mix of `&&` with `?:`")
     out: list[str] = []
     for part in parts:
         out += _flatten_and_keeping_quantifiers(part, whole)
@@ -13660,15 +13860,26 @@ def wf_assert_verdict(rest: str, ghosts: frozenset[str]) -> str | None:
     (the prior's quantifiers conjuncts of their own, the conclusion a quantifier or a pure condition), or None."""
     text = rest.strip()
     inner = _strip_wrap(text)
+    # re-read QL2, blocking 2: the row is one formula the printer parenthesizes everywhere; a `?:` outside every parenthesis of the line (`assert true ? true : (PRIOR) ==> (forall ...)`) regroups it, and
+    # Viper reads `?:` looser than `==>`
+    if _top_level_has(text, "?"):
+        return "a row of an `f__wf` method has no `?:` outside every parenthesis of its line (Viper reads it looser than `==>`: the row would be another formula)"
 
-    def quantifier(t: str) -> str | None:
+    def quantifier(t: str, conclusion: bool = False) -> str | None:
         q = parse_quantifier(t)
         if q is None:
             return "not `forall q<j>: Int :: { G(q<j>), ... } ...`"
+        if conclusion:
+            # re-read QL2, blocking 2: the conclusion of a row (the framing row of a `pf_` function's quantified `ensures`, the obligation rows) is `(D) ==> E` exactly as the user quantifiers' bodies
+            # are (`quantifier_body_shape_problem`): one top-level implication, the antecedent one parenthesis, no `?:` outside a parenthesis; a consequent `true ? true : (framing)` is not the row's text.
+            # Re-read QL3: read before the quantifier's own rules, whose type-range reading refuses a `?:` at any `&&` level of the antecedent and would report it as a missing range
+            why = quantifier_body_shape_problem(q[2])
+            if why is not None:
+                return why
         return quantifier_problem(q, ghosts)
 
     if FORALL_RE.match(inner):
-        return quantifier(inner)
+        return quantifier(inner, True)
     parts = _split_top(text, "==>")
     if len(parts) < 2:
         return "a quantifier of an obligation row stands as the conclusion `PRIOR ==> forall ...`, or alone"
@@ -13678,27 +13889,27 @@ def wf_assert_verdict(rest: str, ghosts: frozenset[str]) -> str | None:
         conjuncts = [_strip_wrap(c) for c in _flatten_and_keeping_quantifiers(prior, _is_struct_wf_member_array_row)]
     except ValueError:
         return "the prior is a parenthesized conjunction"
-    def guarded(t: str, what: str) -> str | None:
+    def guarded(t: str, what: str, conclusion: bool = False) -> str | None:
         """A quantifier under at most a plain guard `g ==> `."""
-        guard, body = split_guard(t)
+        guard, body = split_guard(t, True)
         if body is None:
             return f"{what} is a quantifier under at most a guard `g ==> `"
         if guard is not None and (not guard.strip() or _plain_condition_problem(guard)):
             return f"the guard of {what} is a plain condition (no heap, permission or quantifier)"
-        why = quantifier(body)
+        why = quantifier(body, conclusion)
         return f"{what}: {why}" if why else None
 
     for c in conjuncts:
         if _is_struct_wf_member_array_row(c) or _is_struct_lens_quantifier(c):
             continue
-        if FORALL_RE.match(c) or (FORALL_RE.search(c) and split_guard(c)[1] is not None):
+        if FORALL_RE.match(c) or (FORALL_RE.search(c) and split_guard(c, True)[1] is not None):
             why = guarded(c, "a quantifier of the prior")
             if why:
                 return why
         elif FORALL_RE.search(c) or not _heap_free(c):
             return "the prior's quantifiers are conjuncts of their own (stand outside the binder) and its conditions read no heap"
-    if FORALL_RE.match(conclusion) or (FORALL_RE.search(conclusion) and split_guard(conclusion)[1] is not None):
-        return guarded(conclusion, "the conclusion")
+    if FORALL_RE.match(conclusion) or (FORALL_RE.search(conclusion) and split_guard(conclusion, True)[1] is not None):
+        return guarded(conclusion, "the conclusion", True)
     if FORALL_RE.search(conclusion) or not _heap_free(conclusion):
         return "the conclusion is a quantifier or a pure heap-free condition"
     return None
@@ -14077,7 +14288,10 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
             if pure_function:
                 # decision 0062 item 12: a user quantifier of 0061's shape stands in a `pf_` function's `requires` and `ensures` (its body and
                 # measure hold none: the fallback refuses them)
-                if USER_QUANT_RE.search(code):
+                if kind == "ensures" and NEG_USER_QUANT_RE.search(code):
+                    why = negated_ensures_problem(rest, {n for n, _t in pf_signature(src, d)[0]})
+                    out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: the negated quantifier of a `pure` function's `ensures` (record 0075 item 14): {why}", False)
+                elif USER_QUANT_RE.search(code):
                     out.verdicts[lineno] = contract_line_verdict(kind, rest) if kind in ("requires", "ensures") else \
                         (False, f"{Q11}: a `pf_` function holds a user quantifier in a `requires` or an `ensures` (decision 0062 item 12), not in a `{kind}`", False)
                 continue
@@ -15731,6 +15945,147 @@ def lint_pf_requires(src: Source, decls: list[Decl], add: Callable[[int, str], N
         if why is not None:
             add(line, f"`requires` of a `pure` function (decision 0062 item 6, form Min): {why}")
     return verdicts
+
+
+def lint_negated_quantifiers(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0075 item 14 (the lift of question 597): a negated user quantifier (`!(forall q<j>`, or a wf binder `s<j>`) stands on one kind of line, the `ensures` of a `pf_` function whose
+    text is exactly `negated_ensures_problem`'s; every other line that holds one is refused wherever it stands (an `assert`, a `requires`, the `ensures` of a method, an `invariant`, an `if`, a prior
+    antecedent of an `f__wf` method, a body, a getter, a domain axiom).  `!(exists` is refused by the rule of the word `exists` (record 0075 item 18, B2)."""
+    allowed: set[int] = set()
+    for d in decls:
+        if d.kind != "function" or PF_NAME_RE.match(d.name) is None or not d.has_body:
+            continue
+        formals = {n for n, _t in pf_signature(src, d)[0]}
+        for kw, line, _text in clause_texts(src, d):
+            m = QUANT_STMT_RE.match(src.code[line - 1])
+            if kw == "ensures" and m is not None and m.group("kw") == "ensures" and NEG_USER_QUANT_RE.search(src.code[line - 1]) \
+                    and len(NEG_USER_QUANT_RE.findall(src.code[line - 1])) == 1 and negated_ensures_problem(m.group("rest"), formals) is None:
+                allowed.add(line)
+    for lineno, code in enumerate(src.code, start=1):
+        if NEG_USER_QUANT_RE.search(code) and lineno not in allowed:
+            add(lineno, "a negated user quantifier (`!(forall q<j>`) stands on one kind of line: the `ensures` of a `pure` function, exactly `(GUARD) ==> (!(forall q<j>: Int ... :: { loc(block_of(X), q<j>) ... } "
+                        "ANTECEDENT ==> BODY))` with GUARD a boolean of the formals and the result (record 0075 item 14, `r || !cerastes_forall(...)`; question 597)")
+
+
+def pf_quantified_clause(src: Source, d: Decl, line: int) -> tuple[str | None, str, bool] | None:
+    """(guard text or None, the quantifier's text, negated) of the `ensures` line `line` of the `pf_` function `d` when it is a user quantifier clause the lint admits (a positive clause by
+    `contract_line_verdict`, a negated one by `negated_ensures_problem`), else None."""
+    m = QUANT_STMT_RE.match(src.code[line - 1])
+    if m is None or m.group("kw") != "ensures":
+        return None
+    rest = m.group("rest")
+    if NEG_USER_QUANT_RE.search(src.code[line - 1]):
+        if negated_ensures_problem(rest, {n for n, _t in pf_signature(src, d)[0]}) is not None:
+            return None
+        parts = _split_top(rest.strip(), "==>")
+        return parts[0].strip(), parts[1].strip()[3:-2].strip(), True
+    if USER_QUANT_RE.search(src.code[line - 1]):
+        if not contract_line_verdict("ensures", rest)[0]:
+            return None
+        guard, body = split_guard(rest)
+        return (None if guard is None else guard.strip()), (body or "").strip(), False
+    return None
+
+
+def pf_framing_ok(consequent: str, x: str, name: str, prior: str) -> bool:
+    """Whether `consequent` (whitespace squashed) is EXACTLY the framing the lowering prints for a read of the class `x` at the slot `S = loc(block_of(x), name)` in the `__wf` row of a `pf_` function's
+    quantified `ensures` (re-read QL2, blocking 2: equality in place of containment): one range place, or an `||` of two framings (any binary tree: one place per range atom of the function's `requires`),
+    each place exactly `(((block_of(S) == block_of(Y)) && (offset_of(Y) <= offset_of(S))) && (offset_of(S) < (offset_of(Y) + CNT)))` with `Y` a name (a pointer formal) and `CNT` a printed expression
+    (`_printed_expression_ok`: an atom, or one parenthesis over one operator) that does not name the binder.  `?:`, `&&`, `||` or a literal anywhere else is none of the printed text: `(framing || true)`,
+    `true ? true : framing`, `framing && false`, a trivially true `(Z == S)` and a bound that holds the binder are refused.  The corpora (11336 + 4487 files) hold only these two shapes in a `pf_` function's
+    row (900 + 157 of `||` of two places and one place); the lowering also prints a place based at `offset_of(Y) + K` and a cell `(Z == S)` for a loop's reads, which no `pf_` row has been seen to hold: refused
+    here until a test needs them (fail closed).  Re-read QL3, blocking 2: each place is tied to ITS row's `prior` (the raw text before the row's `==>`): a conjunct of the prior (`&&` flattened) is exactly
+    `(offset_of(Y) + CNT) <= len(block_of(Y))`, the lowering's bound of that pointer's range atom with the same `Y` and `CNT` text, so a place at the count of another atom (`p_n` where the row asks about
+    `p_m`) is refused.  What the text cannot tell: that the places are the ones of the function's `requires` (the tie is to the prior, which holds one bound per range atom; checking the places against the
+    `requires` is another rule) and what `CNT` is."""
+    slot = f"loc(block_of({x}),{name})"
+    ident = r"[A-Za-z_$][\w$']*"
+    place = re.compile(rf"\(\(\(block_of\({re.escape(slot)}\)==block_of\(({ident})\)\)&&\(offset_of\(\1\)<=offset_of\({re.escape(slot)}\)\)\)&&\(offset_of\({re.escape(slot)}\)<\(offset_of\(\1\)\+(.+)\)\)\)")
+
+    try:
+        bounds = {_squash(_strip_wrap(c)) for c in _flatten_and_keeping_quantifiers(prior)}
+    except ValueError:
+        return False
+
+    def range_place(t: str) -> bool:
+        m = place.fullmatch(t)
+        return m is not None and _printed_expression_ok(m.group(2)) and re.search(rf"(?<![\w$']){re.escape(name)}(?![\w$'])", m.group(2)) is None \
+            and f"(offset_of({m.group(1)})+{m.group(2)})<=len(block_of({m.group(1)}))" in bounds
+
+    def frame(t: str) -> bool:
+        if range_place(t):
+            return True
+        if t.startswith("(") and _group_end(t, 0) == len(t) - 1:
+            parts = _split_top(t[1:-1], "||")
+            return len(parts) == 2 and frame(parts[0]) and frame(parts[1])
+        return False
+
+    return frame(consequent)
+
+
+def lint_pf_quantified_framing(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0075 item 14 and decision 0061 items 3 and 7 (re-read QL, should-fix 7): the obligations of a quantified `ensures` clause of a `pf_` function are rows of its `__wf` method, one
+    `assert PRIOR && GUARD ==> (forall q<j>: Int :: { hvq_<f>__<X>_pre(q<j>) } (D<j> && path) ==> framed)` per class read (the guard is the clause's own, `result` as the method's result
+    formal); the negated clause's argument rests on them ("a negated quantifier could take such a default as a witness only where a framing row fails, and that row is reported"), and an assumed
+    or proven clause that reads a cell the `requires` does not frame has the `ite` chain's default for it.  Every quantified `ensures` clause of a `pf_` function whose body reads a class's
+    cells (`loc(block_of(X), q<j>).v_t`) has, for each such class, a row of that shape in the `__wf` method whose conclusion states the framing of the class's read
+    (`block_of(loc(block_of(X), q<j>)) == block_of(...)` and `offset_of(loc(...)) < (offset_of(...) + ...)`, read in the row's own consequent, after its antecedent's `==>`: an antecedent that holds the
+    framing frames nothing); a lowering that dropped it would verify the function with the default standing for a cell."""
+    methods = {d.name: d for d in decls if d.kind == "method"}
+    for d in decls:
+        if d.kind != "function" or PF_NAME_RE.match(d.name) is None or not d.has_body or d.name + "__wf" not in methods:
+            continue
+        wf = methods[d.name + "__wf"]
+        wf_formals = _formal_names(src, wf)
+        n_formals = len(pf_signature(src, d)[0])
+        res = wf_formals[n_formals] if len(wf_formals) > n_formals else "res"
+        rows: list[tuple[str, str, str, str]] = []  # (prior text, the row's own consequent (after its antecedent's `==>`), trigger) squashed, and the prior's raw text, per `assert PRIOR ==> forall ...` of the `__wf` method
+        for n in range(wf.body_line, wf.end_line + 1):
+            m = QUANT_STMT_RE.match(src.code[n - 1])
+            if m is None or m.group("kw") != "assert":
+                continue
+            parts = _split_top(m.group("rest"), "==>")
+            if len(parts) != 2:
+                continue
+            concl = _strip_wrap(parts[1])
+            q = parse_quantifier(concl) if FORALL_RE.match(concl) else None
+            if q is None or len(q[0]) != 1 or len(q[1]) != 1 or len(q[1][0]) != 1:
+                continue
+            inner = _split_top(q[2], "==>")
+            if len(inner) != 2:
+                continue
+            rows.append((_squash(parts[0]), _squash(inner[1]), _squash(q[1][0][0]), parts[0]))
+        for kw, line, _text in clause_texts(src, d):
+            clause = pf_quantified_clause(src, d, line) if kw == "ensures" else None
+            if clause is None:
+                continue
+            guard, qtext, _negated = clause
+            q = parse_quantifier(qtext)
+            if q is None:
+                continue
+            binders, triggers, body = q
+            roots = {m.group(2): m.group(1) for t in triggers[:1] for term in t
+                     if (m := re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term))}
+            squashed = _squash(body)
+            guard_wf = None if guard is None else _squash(re.sub(r"(?<![\w$'])result(?![\w$'])", res, guard))
+            for name, _typ in binders:
+                x = roots.get(name)
+                if x is None or re.search(rf"loc\(block_of\({re.escape(x)}\),{re.escape(name)}\)\.[vd]_", squashed) is None:
+                    continue
+                trigger = f"hvq_{d.name}__{x}_pre({name})"
+                found = False
+                for prior, concl, row_trigger, raw_prior in rows:
+                    if row_trigger != trigger:
+                        continue
+                    if guard_wf is not None and not prior.endswith("&&" + guard_wf + ")"):
+                        continue
+                    if pf_framing_ok(concl, x, name, raw_prior):
+                        found = True
+                        break
+                if not found:
+                    add(line, f"the quantified `ensures` of `{d.name}` reads `{x}` at its bound variable `{name}`, and `{wf.name}` has no framing row `assert PRIOR && GUARD ==> (forall {name}: Int :: "
+                              f"{{ {trigger} }} ... ==> block_of(loc(block_of({x}), {name})) == block_of(...) && ...)` under the clause's guard"
+                              f"{'' if guard_wf is None else ' `' + guard_wf + '`'}: without the row a read the `requires` does not frame is the `ite` chain's default for the clause (record 0075 item 14, re-read QL)")
 
 
 def lint_pure_functions(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
@@ -17412,14 +17767,28 @@ def _string_call_follows(src: Source, decls: list[Decl], d: Decl, line: int, t: 
                 terms = [m.group("cell") for kw, _l, text in clause_texts(src, callee) if kw == "requires" and (m := STR_TERM_RE.match(norm_viper(text))) is not None
                          and m.group("p") == cf[j][0] and m.group("sl") == n] if j >= 0 else []
                 return j >= 0 and args[j] == t and terms == [cell]
-        return False
+        # a call of a string function over other ghost lengths: a call of another string argument of the full expression (the rows of every call come first, the calls after them, in order); the next one is read
+        # (the call that does use `g` is held to every row by `_string_call_problem`, and a call that passes `g` for the wrong pointer or cell ends this search just above)
     return False
+
+
+def _foreign_call_ok(code: str, call: re.Match, g: str, a: str) -> bool:
+    """Whether the line `code` (a call statement, `call` its match) is the call of ANOTHER call of the full expression, standing between the rows of the string call with ghost length `g` and pointer `a` and that call
+    (audit BL2, should-fix 2): the lowering writes the rows of every call of a full expression first and the calls after them, in order, so the rows of one call are followed by the call lines of the earlier operands.
+    Positive identification: the line is `t__<k> := name(args)` or the bare `name(args)` (a call of a method of the file: the caller checked the name), `t__<k>` is neither `g` nor `a`, and the arguments name neither `g`
+    nor `a`.  A call that writes the ghost length or the pointer, or passes them (a second call over one ghost length), is no other call of the expression."""
+    head = code[:call.start("name")]
+    target = re.fullmatch(r"\s*(?:(t__[0-9]+)\s*:=\s*)?", head)
+    if target is None or target.group(1) in (g, a):
+        return False
+    args = code[code.index("(", call.end("name")):]
+    return all(re.search(rf"(?<![\w$']){re.escape(t)}(?![\w$'])", args) is None for t in (g, a))
 
 
 def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: str | None, own: list[tuple[str, str]], method_names: set[str]) -> str | None:
     """Why the string argument (pointer temporary `a`, ghost-length temporary `g`) of the call at `line` of `d` does not carry the rows the lowering writes, or None (audit BL items 2 and 3; part-b-vir.md 3.3).
 
-    Searching up from the call, the lines are the call's row list: `assert` lines and assignments to other temporaries, nothing else (no branch, label, `goto`, call, heap write, `var`; no write of `g` or `a`; a comment or blank line says nothing), until the
+    Searching up from the call, the lines are the call's row list: `assert` lines, assignments to other temporaries and the call lines of other calls of the full expression (`_foreign_call_ok`), nothing else (no branch, label, `goto`, heap write, `var`; no write of `g` or `a`, and no call that passes or writes either; a comment or blank line says nothing), until the
     line that binds `g`, the method's own body being the whole search.  That line is `g := str_fz_<cell>(block_of(a), offset_of(a), E) - offset_of(a)` (case iii; the permission row NEW-P stands right above it, read by the
     `wildcard` rule) or `g := (offset_of(P) + SL) - offset_of(a)` (case ii) with `SL` the ghost formal of the string parameter `P` of the caller (the same stem) and NEW-Q, `!((offset_of(a) < offset_of(P)) || ((offset_of(P) + SL) < offset_of(a)))`,
     right above it.  Between the binding and the call stand NEW-B `!((g < 0) || (SIZE_MAX < (g + 1)))`, NEW-T (the terminator row of `g` over `a` and the callee's cell) and NEW-N (the nonzero row, one top-level implication)."""
@@ -17443,6 +17812,8 @@ def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: 
         c = CallStatement().match(code)
         if lhs is not None and lhs.group(1) != a and not (c is not None and c.group("name") in method_names):
             continue
+        if c is not None and c.group("name") in method_names and _foreign_call_ok(code, c, g, a):
+            continue  # another call of the full expression (the lowering hoists the rows of every call and then writes the calls in order): its own call line, over temporaries of its own
         return f"line {ln} stands between the binding of the ghost length and the call and is no row of the call (an `assert`, or an assignment to another temporary, is)"
     if bind == 0:
         return "no line of this method's body above the call binds the ghost length as the lowering does"
@@ -18716,6 +19087,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     lint_termination_clauses(src, decls, add, measures)
     lint_pure_functions(src, decls, add)
+    lint_negated_quantifiers(src, decls, add)
+    lint_pf_quantified_framing(src, decls, add)
     entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
     ghost_lines, ghost_pf_lines, ghost_views = lint_ghost_locals(src, decls, entries_for_ghosts, add)
     view_src = Source([ghost_views.get(k, c) for k, c in enumerate(src.code, start=1)], src.comments) if ghost_views else src

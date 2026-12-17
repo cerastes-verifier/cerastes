@@ -269,15 +269,18 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     stays refused (M8).
 14. **vlibc's `<string.h>`** (the shim `include/vlibc/string.h`, built as `stdlib.h` is). Contracts, each with its
     tag: `memcpy(dest, src, n)`: `owns_range(dest, n)` with `must_init`, `reads_range(src, n)`; the same back,
-    `cerastes_forall(__vlibc_byte_same, dest, src, 0, n)` and `__r == dest`. `memset(s, c, n)`: `owns_range(s, n)`
+    `cerastes_forall(__vlibc_byte_same, dest, src, (size_t)0, n)` and `__r == dest`. `memset(s, c, n)`: `owns_range(s, n)`
     with
     `must_init` and `c` in the range a character can take back (S61 (c)); it back, `cerastes_forall(__vlibc_byte_is,
     s, c, n)` and `__r == s`. `memcmp(s1, s2, n)`: both read; both back and `(__r == 0) == __vlibc_bytes_equal(s1, s2,
     0, n)`. `strlen(s)`: `cerastes_string(s)`; it back and `__r == cerastes_strlen(s)`. `strcmp(s1, s2)`: both
     strings; both back and `(__r == 0) == (cerastes_strlen(s1) == cerastes_strlen(s2) && __vlibc_bytes_equal(s1, s2,
     0, cerastes_strlen(s1)))`. `strcpy(dst, src)`: `cerastes_string(src)`, `owns_range(dst, cerastes_strlen(src) +
-    1)` with `must_init`; both back, `cerastes_forall(__vlibc_byte_same, dst, src, 0, cerastes_strlen(src) + 1)` and
-    `__r == dst`. The helpers are `CERASTES_PURE` functions with bodies in the shim under reserved names
+    1)` with `must_init`; both back, `cerastes_forall(__vlibc_byte_same, dst, src, (size_t)0, cerastes_strlen(src) +
+    1)`, the ground row `dst[cerastes_strlen(src)] == 0` (question 616: entailed by the other clauses, so it adds no
+    trust; a caller's `strlen(dst)` after the copy needs it) and `__r == dst`. The quantifier's lower bound is
+    written `(size_t)0`: `cerastes_forall`'s arguments take the parameter's type exactly (0061 item 3), so a literal
+    `0` is `forall_argument_mismatch` (question 619); `__vlibc_bytes_equal`'s applications keep `0`. The helpers are `CERASTES_PURE` functions with bodies in the shim under reserved names
     (`__vlibc_byte_same(k, a, b, i, n)`: `k` in `[i, n)` implies `a[k] == b[k]`, one helper for the
     contracts, which pass `i = 0`, and for `__vlibc_bytes_equal`'s own `ensures`; `__vlibc_byte_is(k, s, c, n)`;
     `__vlibc_bytes_equal(a, b, i, n)`, recursive
@@ -288,8 +291,10 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     `memcpy`, `memset` and `strcpy` with their names in parentheses (`void *(memcpy)(…)`), which macOS's
     `<secure/_string.h>` needs when it makes them function-like macros, and `vlibc_contracts.py` admits exactly that
     spelling for exactly those names. No driver change: the driver already refuses `-D_FORTIFY_SOURCE` and
-    `-D__OPTIMIZE__` (reserved identifiers), and a program that defines both itself gets glibc's fortified inline
-    bodies, whose calls are `call_without_contract` (fail closed; pinned). macOS is first seen in CI after Part V.
+    `-D__OPTIMIZE__` (reserved identifiers), and a unit that defines both itself and includes `<string.h>` is refused
+    at the shim's lines whether or not it calls anything (`annotation_reserved_library`: a contract in a library
+    file beside another source of contract or a body; fail closed; pinned by `string_reject_fortified.c`; Audit V1
+    S4: P93's earlier sentence, `call_without_contract`, predates the contracts). macOS is first seen in CI after Part V.
     `vlibc_contracts.py`, `check_vlibc_headers.sh` and `tests/vlibc/trusted_contracts.txt` follow.
     **The helper's own contract (question 597; S61 (c)).** The six bodies verify, and `strcmp`'s guarded clause is
     well formed (the helper takes one length), but `memcmp`'s and `strcmp`'s bodies verify (13.5 s, 17.2 s) only when
@@ -306,6 +311,75 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     class rows under 0061 item 6), a must-verify and a must-fail test per row, pins for the positions still refused,
     and its own audit round. A recursive lemma over ranges lends half its amounts in its recursive call (S61: with
     the full amounts the cell values are lost).
+    **The negated quantifier, as designed (session 3, before code;** `internal/pending/m4.6/s3/part-q-encoder.md` and
+    `part-q-vir.md`, from the probes and hand-made Viper measured there**).**
+    - *The position, positively identified.* In the `ensures` of a `pure` function that is neither a predicate, a
+      lemma nor a getter (a `pure` function whose `requires` holds an instance), a clause that is **exactly** `L ||
+      !cerastes_forall(f, …)` is accepted: the whole `ensures` clause is the `||` (C's left-to-right grouping makes `r
+      || c || !F` the `||` of `(r || c)` and `!F`); its right operand is one `!` whose operand is the `cerastes_forall`
+      call, with only compiler-generated conversions between them (none in either mode: the `!` is `int` in C23 and
+      `bool` in C++20, its operand the call itself; `internal/il-inventory.md`); `L` holds no quantifier. Not accepted,
+      each with today's message (no message changes; `forall_reject_not.c` keeps its line): the same `||` as a `&&`
+      conjunct of a clause (the consumer writes two `ensures`; narrowest), nested in another `||` on the right
+      (`c || (r || !F)`) or in a `?:` arm; `!!F`, `!(F && g)`, `!(bool)F`; `!F` alone; `r == F`; `!F || r` (the left
+      operand keeps its own message); the shape in a `requires`, an ordinary function's `ensures`, a predicate, a lemma,
+      a getter, a loop invariant, a `check`, a `decreases`, under `old`. The encoder marks the position
+      (`mark_forall_positions` at the clause root, `negated_forall_context`) and tests the context again where it reads
+      the quantifier; `check.cpp` identifies the same single position from the VIR (`Binary(LOr, L, Unary(Not,
+      Forall))` as the clause itself of a `pure`, non-predicate, non-getter function's `ensures`, through C's
+      `ToBool(BoolToInt(·))` round trip only), sharing one predicate with the lowering; any other `Not` over a `Forall`
+      is a refusal in `check.cpp` and an internal error in the lowering. No new VIR node: the quantifier is the same
+      `Forall` with the same arguments, read once outside the binder with their obligations (0061 item 3).
+    - *The lowering.* The clause is the lowering's own `||` rule for a quantified right operand: `(!L) ==> (!(forall
+      q0[, q1] :: { … } D ==> E))` in the Viper function's postcondition. **`D`**, the pieces that say which values
+      the quantifier ranges over (the bound variable's type range; for several read classes the equalities that bind
+      each slot binder to `i`, 0061 item 6), stays **inside** the negation, so the clause claims a witness `i` of the
+      bound variable's type, in the function's state, for which `E(i)` is false. Everything that is a separate
+      obligation or fact stays **outside**, unchanged: every obligation of `E` (framing of each read, 0010 item 11's)
+      is a row of the `__wf` method of the form `prior && guard ==> forall q :: range(i) && path(q) ==> obligation(q)`,
+      asked for every `q` on `E`'s own path whatever `E`'s value, so the negated clause owes the framing of every read
+      for every index in range, exactly as the positive clause does (never only for a witness, never only where `E`
+      holds); the trailing arguments' obligations are rows at the site; the `__wf` method's assumed facts (0061 item
+      7's (a) to (d)) are unchanged. The guard on every row of the quantifier is `!L`, `||`'s short circuit: C
+      evaluates `!F` only where `L` is false, which is exactly where the clause claims anything. A read the heap does
+      not frame has a default value in the `ite` chain; a negated quantifier could take such a default as a witness
+      only where a framing row fails, and that row is reported. The patterns stay on the quantifier (inert where it
+      occurs negatively: Z3 skolemizes it). **`__wf`'s `prior` does not take a clause that holds a negated
+      quantifier** (dropping a hypothesis can only make a later row harder to prove: fail closed), so `!(forall` is
+      printed on one kind of line only, a `pure` function's `ensures`, which the lint pins (item 18).
+    - *What a caller learns.* A caller learns the clause from the Viper function's postcondition axiom, as every
+      `pure` function's `ensures` (0046 item 3): where the application's result is false, Z3 skolemizes the negated
+      quantifier into a witness. Callers' `__wf` methods assume no callee clause that holds a quantifier (unchanged).
+    - *Measured* (hand-made Viper, Silicon one at a time): the helper with both `ensures` 5.7 s (the positive one
+      alone 4.9 s); item 14's `memcmp` and `strcmp` bodies as the encoder emits them about 37 s (S61's hand-written
+      fixtures 13.5 s and 17.2 s); a loop caller that learns `r == bytes_equal(a, b, 0, n)` 13.9 s, and over 300 s
+      without the converse; vacuity twins and a helper whose converse is false fail at their rows.
+    - *As built (session 3; Audit Q PASS, `internal/pending/m4.6/s3/auditor-q-report.md`, its should-fix items taken).*
+      As designed, narrowed: the function kind is one shared predicate, `negated_forall_function` (`pure`, not a
+      predicate, not a lemma, not a getter: `src/vir/vir.h`), used by `check.cpp` and by the lowering, and the
+      lowering takes the negated path only for the `||` at the clause's root (`neg_clause_`); the self-test isolates
+      each context term (a `pure` function's `requires` clause alone, a getter's `ensures`). A getter's clause is
+      pinned by a source test after all (`forall_not_reject_getter.c`; `GO-Q`'s "no must-fail test possible" was
+      wrong), and the `prior` rule by `forall_not_prior_needs_neg.c`. **Listed limits** (fail closed): the negated
+      clause is never a hypothesis for a later clause's well-formedness (Audit Q N1), and the rows under `!L` are asked
+      with the result free, so `r || !F` over a read the `requires` does not frame fails `permission` even where the
+      body makes `r` true (N2; stricter than C's short circuit). The lint admits `!(forall` only as a guarded `ensures`
+      of a `pf_` function (`negated_ensures_problem`) and refuses it on every other line; its guard is held to the
+      printer's `(!L)`, the quantifier's antecedent to the exact type range and ties, its body to one top-level
+      implication, and the `__wf` framing row of the clause is required, its consequent exactly the printed range
+      framing (one place or an `||` of places, each tied to its own row's prior; re-reads QL to QL5:
+      `internal/pending/m4.6/s3/auditor-ql-report.md` to `auditor-ql5-report.md`). With them, older rows were tightened
+      too: a positive quantifier line's guard is one parenthesis, and no antecedent, prior, guard on a `__wf` path or
+      `__wf` assert row has a `?` outside every parenthesis at any `&&` level. **Listed limits of the lint** (no wrong
+      program verifies today; each needs a lowering bug): the antecedent of a guarded `assert` or `invariant` row, and a
+      framing row, can still be weakened by a conjunct such as `&& false` (pinning it needs a second walk of the
+      lowering's paths); the framing row's places are not checked against the function's `requires`; six readers that
+      fall back on a `ValueError` now read a mixed `&&`/`?:` text as one part, not determined against the base lint
+      (re-read QL4, should-fix 3). A
+      listed limit of the lint (fail closed, for the project's own tests and examples only: the lint is not run on a
+      user's program): an `L` that reads memory or applies a `pure` function is accepted by the encoder but its Viper is
+      refused by the lint, so no test or example of the project may use one (no consumer writes one; M4.8 with the rest of
+      question 249).
 15. **vlibc's own sources** (settles 0048 item 5). A file under `<vlibc>/src/` is a **vlibc source file**: it is
     verified like user code (C23 only: libvlibc is compiled as C), and in it, and nowhere else, the definition of a
     reserved `vlibc_<name>` is accepted and verified against the contract of its declaration in vlibc's header. The
@@ -317,6 +391,37 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     `tests/vlibc/negative/`, run through a self-test option of the driver that reads the test's own directory as a
     vlibc source directory (as `silicon_timeout` is one); the option cannot weaken a proof (a definition is still
     checked against the header's contract, and every other unit trusts only that contract).
+    **As designed (session 3, before code;** `internal/pending/m4.6/s3/part-v2-encoder.md`**).**
+    - *A vlibc source file* is one whose physical canonical path (the `realpath` of the file the front end read, never a
+      name a `#line` directive gives) lies under the canonical `<vlibc>/src`, `<vlibc>` the vlibc tree of the build (the
+      pinned `third_party/vlibc`, or `CERASTES_VLIBC_SRC`'s). It is decided per definition: the body's position and the
+      declaration's position must both be in such a file. A user file named like vlibc's, a copy, a `#line` directive and
+      a macro that expands to a definition in a user file are not.
+    - *The definition accepted* there and nowhere else is that of a `vlibc_<name>` whose generated names entry pairs it
+      with a standard name, with external linkage, not `inline`, not `static`, in a C unit; the one refusal it lifts is
+      the reserved-name rule's "cannot define it" clause. A C++ unit that reaches a vlibc source file keeps the refusal
+      (its text gains "a vlibc source file is verified only as C"); a standard name (`strlen`) is never definable; a
+      `vlibc_` allocation or deallocation routine (shapes (A), (D)) is refused (`unsupported_declaration`: not built).
+    - *Verified against the header's contract:* the definition is checked with the same integrity rules as a bodiless
+      trusted declaration (its tag, its class, the contract text intact); a definition repeats no marker, and repeats the
+      contract only token for token (the front end drops an identical repeat; a different one is its error #3607); a
+      definition with no contract from the header is refused.
+    - *A byte-range definition* (shape (B), item 12) reads its `void *` parameters and result as pointers to plain
+      `char`; in its body each `void *` parameter is read only as the operand of **one** conversion to a pointer to
+      plain `char` (the parameter's qualifiers, `const` added allowed) or as a `return` operand; anything else is
+      `byte_range`.
+    - *How a test includes the source:* `#include <../src/string.c>`, resolved through the driver's existing
+      `--sys_include=<vlibc>/include` (it follows `CERASTES_VLIBC_SRC`); the front end then treats the file as a system
+      file and relaxes its own warnings there, so `scripts/check_vlibc_headers.sh` also compiles `src/string.c` in the
+      cerastes configuration as an ordinary file and requires no diagnostic. One such unit verifies the six bodies and
+      the three helpers together (the file cannot be included in part); a unit over 120 s is a question to the owner
+      (the plan's stop rule; `tests/long/` recommended).
+    - *The self-test option* `--cerastes_verify_selftest=vlibc_source_fixture` is additive (it combines with the
+      regeneration's `silicon_timeout`), reads one compiled-in directory, cerastes's `tests/vlibc/negative`, and refuses
+      a file anywhere else (exit 2); a run under it says so in its success line. It cannot weaken a proof: it lifts only
+      the "cannot define it" clause for a twin's `vlibc_` definition, whose contract is still the header's (a contract
+      written in the twin is refused); no other unit reads a definition's body (every caller, in any unit, uses the
+      header's contract); and no path outside cerastes's own tree can be given the status.
 
 **The heap (Part H), the entry (Part M)**
 
@@ -418,7 +523,10 @@ The fixtures are **hand-emitted** in the style of today's output (the encoder ca
 | (e) the entry | item 17's rows verify but for the load of `argv[i]` (the load row); with `ARGV_LIVE` the loop verifies (2.9 s) and `argv[0][0]` fails `permission`; a quantified liveness share is not injective | item 17 with question 596's `ARGV_LIVE` |
 
 Two failing twins are slow (`s61_c_strcmp_vacuity_fail` 97 s, `s61_c_strcpy_strlen_nohint_fail` 46 s): the
-test-mutator gives them a timeout line or leaves them out when the fixtures enter the tests.
+test-mutator gives them a timeout line or leaves them out when the fixtures enter the tests. Both are left out
+(session 3): the vacuity twin failed at its `assert false` in 333 s alone against the 600 s limit of a `.vpr` test,
+so the full check's load would time it out; the `strcmp` twins that fail after the call cover the same claim (a
+vacuous contract would make them verify); `nohint_fail` is moot after question 616's ground row.
 
 ## Consequences
 

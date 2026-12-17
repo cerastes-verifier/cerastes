@@ -103,7 +103,7 @@
 // type, reading no memory).  It is inlined where `cerastes_forall` stands and means that `E` holds for every value of the first parameter's type.  `E` reads the elements
 // `p[i]`, `p[i + c]` or `p[i - c]` of a pointer parameter, which the matching argument gives (a pointer parameter of the function in a contract; a pointer variable or a local
 // array in a loop invariant or a `check`).  In a contract it stands as a conjunct, after a condition and `||`, or as an arm of `?:`; in a loop
-// invariant or a `check`, only as a top-level `&&` conjunct; `!cerastes_forall(...)` stands nowhere.
+// invariant or a `check`, only as a top-level `&&` conjunct; `!cerastes_forall(...)` stands only as the right operand of `||` that is a `pure` function's whole `ensures` clause (decision 0075 item 14).
 // `cerastes::forall` below is the lambda form, which verification does not read yet: write this one.
 // `cerastes_old(e)` takes a place and is
 // a macro over `__typeof__` (accepted by clang,

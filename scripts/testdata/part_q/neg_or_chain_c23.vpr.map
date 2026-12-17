@@ -1,0 +1,124 @@
+30	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+31	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+32	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+33	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+34	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+35	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+36	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+37	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+38	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+39	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+40	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+41	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+42	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+43	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+44	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+45	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+46	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+47	postcondition.violated	postcondition	tests/memory/forall_not_or_chain.c	20	17	`eq` may return a value that its postcondition does not allow	tests/memory/forall_not_or_chain.c:16:this is the postcondition
+47	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+48	postcondition.violated	postcondition	tests/memory/forall_not_or_chain.c	20	17	`eq` may return a value that its postcondition does not allow	tests/memory/forall_not_or_chain.c:17:this is the postcondition
+48	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq`
+49	termination.failed	termination	tests/memory/forall_not_or_chain.c	20	17	the measure of `eq` may not decrease at a recursive call, or may not be bounded below by zero
+52	termination.failed	termination	tests/memory/forall_not_or_chain.c	20	39	the measure of `eq` may not decrease at this call, or may not be bounded below by zero	tests/memory/forall_not_or_chain.c:18:this is the measure
+57	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal`
+58	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal`
+59	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal`
+60	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+61	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+62	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+63	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+64	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+65	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+66	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+67	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+68	not.wellformed	internal	tests/memory/forall_not_or_chain.c	24	5	internal check: well-formedness of the contract of `self_equal`
+69	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+69	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+70	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+70	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+71	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+71	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+72	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+72	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+73	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+73	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+74	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+74	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+75	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+75	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+76	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+76	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+77	not.wellformed	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: well-formedness of the contract of `self_equal`
+77	postcondition.violated	internal	tests/memory/forall_not_or_chain.c	25	5	internal check: Silicon's own check of the postcondition of `self_equal`
+86	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: an argument of the application of `eq` is a value of its parameter's type
+87	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: an argument of the application of `eq` is a value of its parameter's type
+88	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: an argument of the application of `eq` is a value of its parameter's type
+89	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: an argument of the application of `eq` is a value of its parameter's type
+90	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+91	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+92	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+93	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+94	assert.failed	null-dereference	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads through `x`, which may be null
+96	assert.failed	lifetime	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: uses `x` after the object it points to may have ended
+97	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads `x` without owning it: the object it points to may have ended
+98	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads `x` without owning it: the object it points to may have ended
+99	assert.failed	uninitialized	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads an element of `x` before it is given a value
+100	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: the elements an application reads are values of their type
+101	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+102	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+103	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+104	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold: `x[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+105	assert.failed	null-dereference	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads through `x`, which may be null
+107	assert.failed	lifetime	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: uses `x` after the object it points to may have ended
+108	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads `x` without owning it: the object it points to may have ended
+109	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads `x` without owning it: the object it points to may have ended
+110	assert.failed	uninitialized	tests/memory/forall_not_or_chain.c	27	20	in `eq(x, x, 0, n, false)`: reads an element of `x` before it is given a value
+111	assert.failed	internal	tests/memory/forall_not_or_chain.c	27	20	internal check: the elements an application reads are values of their type
+112	assert.failed	precondition	tests/memory/forall_not_or_chain.c	27	20	this `check` calls `eq`, whose `requires` may not hold	tests/memory/forall_not_or_chain.c:15:this is the `requires` of `eq`
+113	assert.failed	check	tests/memory/forall_not_or_chain.c	27	40	this `check` may not hold
+114	assert.failed	lifetime	tests/memory/forall_not_or_chain.c	28	9	uses `x` after the object it points to may have ended
+115	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+116	assert.failed[insufficient.permission]	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+117	assert.failed	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+118	assert.failed	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+119	assert.failed	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+120	assert.failed	permission	tests/memory/forall_not_or_chain.c	30	1	returns without the permission to read `x[0..n)` it borrowed	tests/memory/forall_not_or_chain.c:25:this is the postcondition
+132	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+133	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+134	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+135	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+136	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+137	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+138	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+139	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+140	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+141	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+142	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+143	not.wellformed	internal	tests/memory/forall_not_or_chain.c	14	20	internal check: well-formedness of the contract of `eq (well-formedness)`
+146	assert.failed	permission	tests/memory/forall_not_or_chain.c	20	22	in `eq`: reads `a[i]`, which its `requires` does not own
+147	assert.failed	permission	tests/memory/forall_not_or_chain.c	20	30	in `eq`: reads `b[i]`, which its `requires` does not own
+148	assert.failed	overflow	tests/memory/forall_not_or_chain.c	20	48	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+149	assert.failed	permission	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, which reads `a[0..n)`, without owning it	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+150	assert.failed	permission	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, which reads `b[0..n)`, without owning it	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+151	assert.failed	internal	tests/memory/forall_not_or_chain.c	20	39	internal check: an argument of the application of `eq` is a value of its parameter's type
+152	assert.failed	internal	tests/memory/forall_not_or_chain.c	20	39	internal check: an argument of the application of `eq` is a value of its parameter's type
+153	assert.failed	internal	tests/memory/forall_not_or_chain.c	20	39	internal check: an argument of the application of `eq` is a value of its parameter's type
+154	assert.failed	internal	tests/memory/forall_not_or_chain.c	20	39	internal check: an argument of the application of `eq` is a value of its parameter's type
+155	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold	tests/memory/forall_not_or_chain.c:15:this is the `requires` of `eq`
+156	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+157	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+158	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+159	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `a[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+160	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `b[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+161	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `b[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+162	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `b[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+163	assert.failed	precondition	tests/memory/forall_not_or_chain.c	20	39	the body of `eq` calls `eq`, whose `requires` may not hold: `b[0..n)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_not_or_chain.c:15:this is the `reads` of `eq`
+164	assert.failed	permission	tests/memory/forall_not_or_chain.c	16	46	in `same_at`: the contract of `eq` reads `a[k]` without owning it	tests/memory/forall_not_or_chain.c:11:this is the operation in `same_at`
+165	assert.failed	permission	tests/memory/forall_not_or_chain.c	16	46	in `same_at`: the contract of `eq` reads `b[k]` without owning it	tests/memory/forall_not_or_chain.c:11:this is the operation in `same_at`
+166	assert.failed	permission	tests/memory/forall_not_or_chain.c	17	53	in `same_at`: the contract of `eq` reads `a[k]` without owning it	tests/memory/forall_not_or_chain.c:11:this is the operation in `same_at`
+167	assert.failed	permission	tests/memory/forall_not_or_chain.c	17	53	in `same_at`: the contract of `eq` reads `b[k]` without owning it	tests/memory/forall_not_or_chain.c:11:this is the operation in `same_at`
+168	assert.failed	overflow	tests/memory/forall_not_or_chain.c	18	26	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+173	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal (well-formedness)`
+174	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal (well-formedness)`
+175	not.wellformed	internal	tests/memory/forall_not_or_chain.c	23	6	internal check: well-formedness of the contract of `self_equal (well-formedness)`

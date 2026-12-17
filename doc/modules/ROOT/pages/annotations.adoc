@@ -1419,9 +1419,11 @@ A `forall` may stand in a function's `requires` and `ensures`, in a loop invaria
 `check`. In a contract it stands as a conjunct, after a condition and `||`, or as an arm of
 `?:`; in a loop invariant and a `check`, as a conjunct of the clause
 (`+0 <= i && i <= n && cerastes_forall(f, a, i)+`), not after `||` or in an arm of `?:` yet. It may not stand
-under `!`, on the left of `||`, inside `==` or arithmetic, in a measure, in a `do … while (0)`
-invariant, or inside another `forall`, and there is no `exists`; each is rejected, to be
-reviewed in a later milestone.
+under `!` (with one exception, below), on the left of `||`, inside `==` or arithmetic, in a measure, in a
+`do … while (0)` invariant, or inside another `forall`, and there is no `exists`; each is rejected, to be
+reviewed in a later milestone. The exception: in the `ensures` of a pure function, a whole clause may be
+`L || !cerastes_forall(f, ...)`, with no quantifier in `L` (`+r || !cerastes_forall(same_at, a, b, n)+`:
+"if the result is false, some element differs"); the same text anywhere else is rejected.
 
 [source,c]
 ----
