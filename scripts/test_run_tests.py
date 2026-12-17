@@ -32,7 +32,9 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -47,6 +49,7 @@ import check_doc_examples as cde  # noqa: E402
 import ci_profile  # noqa: E402
 import rejections as rj  # noqa: E402
 import run_tests as rt  # noqa: E402
+import viper_mutate as vm  # noqa: E402
 
 REAL_ROOT = rt.ROOT  # before any test patches it
 
@@ -273,9 +276,870 @@ class SiliconProverCapTests(unittest.TestCase):
     def test_run_silicon_runs_that_command(self):
         proc = mock.Mock(stdout=SUCCESS, stderr="", returncode=0)
         with mock.patch.object(rt.os, "cpu_count", return_value=64), \
-                mock.patch.object(rt.subprocess, "run", return_value=proc) as run:
+                mock.patch.object(rt, "run_in_group", return_value=proc) as run:
             rt.run_silicon(Path("t.vpr"), rt.Expectation("verified", [], ["c++20"]), self.ENV)
         self.assertEqual(self.provers(run.call_args.args[0]), "16")
+
+
+class NothingLeftBehindTests(unittest.TestCase):
+    """The orphaned z3 that grew to 15.5 GB and took the workstation down (M4.6 session 3): every tool that starts Silicon
+    through Python (`run_tests.py`'s `run_silicon` for `.vpr` tests, `run_tool` for `cerastes verify`, and
+    `viper_mutate.py`'s `run_silicon`) starts it in a session of its own and kills the whole group once it has exited
+    and the whole tree at a timeout, so nothing it started outlives the run.  A fake `java` (or driver) starts a long
+    `sleep` and records its pid: the child must be gone after a normal exit and after a timeout.  Each case has its twin
+    (`*_twin_*`): the same run with the group kill replaced by what the tools did before (kill only the tool), where the
+    child IS left alive, so that a check that passed for another reason, or a kill that was weakened, fails here."""
+
+    PID_WAIT_S = 10.0
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.pidfile = self.dir / "child.pid"
+        self.javafile = self.dir / "java.pid"
+        self.addCleanup(self.kill_child)
+
+    def script(self, name, tail):
+        path = self.dir / name
+        path.write_text(f"#!/bin/sh\nsleep 600 &\necho $! > {shlex.quote(str(self.pidfile))}\n{tail}\n")
+        path.chmod(0o755)
+        return path
+
+    @staticmethod
+    def alive(pid):
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+        except (FileNotFoundError, ProcessLookupError):
+            # gone (a /proc entry can vanish while it is read), or no /proc (macOS): the signal test; a zombie there is reaped at once by launchd
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return False
+            return True
+        return stat.rsplit(")", 1)[1].split()[0] != "Z"
+
+    def child(self):
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while not self.pidfile.exists() or not self.pidfile.read_text().strip():
+            self.assertLess(time.monotonic(), deadline, "the fake never started its child")
+            time.sleep(0.05)
+        return int(self.pidfile.read_text())
+
+    def kill_child(self):
+        if self.pidfile.exists() and self.pidfile.read_text().strip():
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(int(self.pidfile.read_text()), signal.SIGKILL)
+
+    def assert_child_gone(self):
+        pid = self.child()
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while self.alive(pid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertFalse(self.alive(pid), f"the child {pid} of the tool outlived the run")
+
+    @staticmethod
+    def kill_only_the_tool(pid, reaped=False):
+        if not reaped:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+
+    def weakened(self):
+        """What the tools did before: kill the tool itself and nothing it started."""
+        return (mock.patch.object(rt, "kill_process_group", lambda pgid: None),
+                mock.patch.object(rt, "kill_process_tree", self.kill_only_the_tool))
+
+    def assert_child_survives_weakened(self, run):
+        first, second = self.weakened()
+        with first, second:
+            run()
+        pid = self.child()
+        self.assertTrue(self.alive(pid), "the twin must leave its child alive: the case does not test the group kill")
+
+    EXIT = 'echo "Silicon 1.1-SNAPSHOT (6b540aa4@(detached))"; echo "Silicon finished verification successfully in 1.17s."'
+    HANG = "exec sleep 600"
+
+    # run_tests.py: run_silicon of a `.vpr` test
+    def silicon(self, tail, timeout=None):
+        java = self.script("java", tail)
+        vpr = self.dir / "t.vpr"
+        vpr.write_text("method m() {}\n")
+        env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3", "PATH": os.environ["PATH"]}
+        exp = rt.Expectation("verified", [], ["c++20"])
+        with mock.patch.object(rt, "SILICON_TIMEOUT_S", timeout or rt.SILICON_TIMEOUT_S):
+            return rt.run_silicon(vpr, exp, env)
+
+    def test_run_tests_silicon_leaves_no_child_after_a_normal_exit(self):
+        outcome, = self.silicon(self.EXIT)
+        self.assertEqual(outcome.problems, [])
+        self.assert_child_gone()
+
+    def test_run_tests_silicon_leaves_no_child_after_a_timeout(self):
+        outcome, = self.silicon(self.HANG, timeout=2)
+        self.assertEqual(outcome.problems, ["Silicon timed out after 2s"])
+        self.assert_child_gone()
+
+    def test_run_tests_silicon_twin_the_old_kill_leaves_the_child_after_a_normal_exit(self):
+        self.assert_child_survives_weakened(lambda: self.silicon(self.EXIT))
+
+    def test_run_tests_silicon_twin_the_old_kill_leaves_the_child_after_a_timeout(self):
+        self.assert_child_survives_weakened(lambda: self.silicon(self.HANG, timeout=2))
+
+    # run_tests.py: run_tool, the harness's `cerastes verify` (and every other tool it runs)
+    def tool(self, tail, timeout):
+        return rt.run_tool([str(self.script("driver", tail))], dict(os.environ), timeout)
+
+    def test_run_tool_leaves_no_child_after_a_normal_exit(self):
+        run = self.tool("echo done", 30)
+        self.assertEqual((run.returncode, run.stdout, run.error), (0, "done\n", None))
+        self.assert_child_gone()
+
+    def test_run_tool_leaves_no_child_after_a_timeout(self):
+        run = self.tool(self.HANG, 2)
+        self.assertEqual((run.returncode, run.error), (None, "timed out after 2s"))
+        self.assert_child_gone()
+
+    def test_run_tool_kills_a_child_of_its_own_session_at_a_timeout(self):
+        # the driver starts Silicon in a group of its own (src/driver/silicon.cpp); a driver killed at the harness's timeout
+        # cannot clean up, so the harness walks the tree
+        # the new session is started from Python (`start_new_session=True`), not by a `setsid` binary: macOS has none
+        driver = self.dir / "driver"
+        driver.write_text(f"#!{sys.executable}\nimport os, subprocess\n"
+                          f"child = subprocess.Popen(['sleep', '600'], start_new_session=True)\n"
+                          f"open({str(self.pidfile)!r}, 'w').write(str(child.pid) + '\\n')\n"
+                          f"os.execvp('sleep', ['sleep', '600'])\n")
+        driver.chmod(0o755)
+        run = rt.run_tool([str(driver)], dict(os.environ), 2)
+        self.assertEqual(run.error, "timed out after 2s")
+        self.assert_child_gone()
+        # twin: killing the tool and its group (the first half of the fix) leaves the child of the other session
+        self.pidfile.unlink()
+        with mock.patch.object(rt, "kill_process_tree", lambda pid, reaped=False: rt.kill_process_group(pid)):
+            rt.run_tool([str(driver)], dict(os.environ), 2)
+        self.assertTrue(self.alive(self.child()), "the twin must leave its child alive")
+
+    def test_run_tool_twin_the_old_kill_leaves_the_child_after_a_timeout(self):
+        self.assert_child_survives_weakened(lambda: self.tool(self.HANG, 2))
+
+    def test_run_tool_keeps_stdout_and_stderr_apart_and_the_exit_status(self):
+        run = self.tool("echo out; echo err >&2; exit 3", 30)
+        self.assertEqual((run.returncode, run.stdout, run.stderr), (3, "out\n", "err\n"))
+        run = rt.run_tool([str(self.dir / "missing")], dict(os.environ), 30)
+        self.assertIsNone(run.returncode)
+        self.assertIn("could not be run", run.error)
+
+    # viper_mutate.py: run_silicon of the mutation tool
+    def mutate_silicon(self, tail, timeout=300):
+        java = self.script("java", tail)
+        vpr = self.dir / "t.vpr"
+        vpr.write_text("method m() {}\n")
+        env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3", "PATH": os.environ["PATH"]}
+        return vm.run_silicon(vpr, env, timeout=timeout, jvm_opts=[])
+
+    def test_viper_mutate_silicon_leaves_no_child_after_a_normal_exit(self):
+        run = self.mutate_silicon(self.EXIT)
+        self.assertTrue(run.verified)
+        self.assertFalse(run.problem)
+        self.assert_child_gone()
+
+    def test_viper_mutate_silicon_leaves_no_child_after_a_timeout(self):
+        run = self.mutate_silicon(self.HANG, timeout=2)
+        self.assertEqual((run.verified, run.problem), (False, "timed out after 2s"))
+        self.assert_child_gone()
+
+    def test_viper_mutate_silicon_twin_the_old_kill_leaves_the_child_after_a_normal_exit(self):
+        self.assert_child_survives_weakened(lambda: self.mutate_silicon(self.EXIT))
+
+    def test_viper_mutate_silicon_twin_the_old_kill_leaves_the_child_after_a_timeout(self):
+        self.assert_child_survives_weakened(lambda: self.mutate_silicon(self.HANG, timeout=2))
+
+    # A signal to the harness itself (record 0067's tools run Silicon in sessions of their own, where it does not reach): the
+    # tool is started as a real subprocess on a fixture root of its own (a copy of the scripts under test, a fake `java`), the
+    # signal is sent while a Silicon run is in flight, and nothing of the fixture's tree may be left.  The twin of each case
+    # runs the same tool with its signal handlers not installed: its fake Silicon is left alive.
+    SIGNALS = (("SIGTERM", signal.SIGTERM, 143), ("SIGINT", signal.SIGINT, 130))
+
+    def fixture_root(self):
+        """A root with copies of the scripts under test, a fake `java` that records its own pid and its child's, one `.vpr` test
+        (a harness input), one `.c` test with its kept Viper and map (a mutation input) and the environment of both tools."""
+        root = Path(tempfile.mkdtemp(prefix="root", dir=self.dir))
+        (root / "scripts").mkdir()
+        here = Path(rt.__file__).resolve().parent
+        for name in ("run_tests.py", "viper_mutate.py", "lint_mutate.py", "lintcmp.py"):
+            shutil.copyfile(here / name, root / "scripts" / name)
+        (root / "build").mkdir()
+        java = root / "java"
+        java.write_text("#!/bin/sh\necho $$ > %s\nsleep 600 &\necho $! > %s\nexec sleep 600\n"
+                        % (shlex.quote(str(self.javafile)), shlex.quote(str(self.pidfile))))
+        java.chmod(0o755)
+        (root / "build" / "env.sh").write_text(f'export CERASTES_JAVA="{java}"\nexport SILICON_JAR="s.jar"\nexport Z3_EXE="z3"\n')
+        (root / "tests").mkdir()
+        (root / "tests" / "t.vpr").write_text("// expect: verified\nmethod m() {}\n")
+        (root / "tests" / "t.c").write_text("// expect: error postcondition @ L5\nint main(void) { return 0; }\n")
+        vpr = root / "vpr"
+        vpr.mkdir()
+        (vpr / "tests" / "t.c.c23.vpr").parent.mkdir()
+        (vpr / "tests" / "t.c.c23.vpr").write_text("method m()\n{\n  assert false\n}\n")
+        (vpr / "tests" / "t.c.c23.vpr.map").write_text("3\tassert.failed\tpostcondition\ttests/t.c\t5\t3\tthe check\n")
+        return root
+
+    def stop_tool(self, tool, sig, weaken=None):
+        """Starts `tool` ("run_tests.py" or "viper_mutate.py") and signals it with `sig` while its fake Silicon runs; returns (status, stdout,
+        stderr), the status None if it did not stop in 5 s.  The twins weaken it through a stub that runs its main: `weaken` "handlers"
+        does not install the signal handlers (`install_stop_handlers`); "all" does not install them and kills no tree on an interrupt
+        either (what a tool did before, so that the SIGINT of the mutation tool, which also cleans up in its main thread, has its twin)."""
+        root = self.fixture_root()
+        script = root / "scripts" / tool
+        args = ([str(root / "tests" / "t.vpr")] if tool == "run_tests.py"
+                else ["--vpr-dir", str(root / "vpr"), str(root / "tests" / "t.c")])
+        if weaken:
+            stub = root / "scripts" / f"weakened_{tool}"
+            module = tool[:-3]
+            off = "m.rt.kill_process_tree = lambda pid, reaped=False: None\n" if weaken == "all" else ""
+            stub.write_text(f"import sys\nsys.path.insert(0, {str(root / 'scripts')!r})\nimport {module} as m\n{off}sys.exit(m.main())\n")
+            script = stub
+        env = dict(os.environ, TMPDIR=str(self.dir))
+        for name in ("CERASTES_JAVA", "SILICON_JAR", "Z3_EXE"):
+            env.pop(name, None)
+        if tool == "viper_mutate.py":
+            env.update(CERASTES_JAVA=str(root / "java"), SILICON_JAR="s.jar", Z3_EXE="z3")
+        proc = subprocess.Popen([sys.executable, str(script), *args], cwd=root, env=env, start_new_session=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(self.kill_tool, proc, [])
+        self.child()  # the fake Silicon is running
+        self.addCleanup(self.kill_tool, proc, [int(self.javafile.read_text()), int(self.pidfile.read_text())])
+        os.kill(proc.pid, sig)
+        try:
+            out, err = proc.communicate(timeout=5 if weaken else 60)
+        except subprocess.TimeoutExpired:
+            if not weaken:
+                raise AssertionError("the tool did not stop at the signal")
+            return None, "", ""
+        return proc.returncode, out, err
+
+    def kill_tool(self, proc, pids):
+        """Cleanup of a case: the tool's own session and the fake Silicon's processes of that run (read when it started: the
+        pid files are rewritten by the next run of the same case)."""
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        for pid in pids:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+        proc.wait()
+        proc.stdout.close()
+        proc.stderr.close()
+
+    def assert_tree_gone(self):
+        for name in (self.pidfile, self.javafile):
+            deadline = time.monotonic() + self.PID_WAIT_S
+            pid = int(name.read_text())
+            while self.alive(pid) and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertFalse(self.alive(pid), f"{name.name}: process {pid} of the fixture's tree outlived the stopped tool")
+
+    def reset_pids(self):
+        self.pidfile.unlink(missing_ok=True)
+        self.javafile.unlink(missing_ok=True)
+
+    def assert_fake_silicon_left(self):
+        pids = [int(self.javafile.read_text()), int(self.pidfile.read_text())]
+        self.assertTrue(any(self.alive(p) for p in pids),
+                        "the twin must leave the fake Silicon alive: the case does not test the handler")
+
+    def test_a_signal_to_run_tests_leaves_nothing_of_its_tree(self):
+        for name, sig, status in self.SIGNALS:
+            with self.subTest(name):
+                self.reset_pids()
+                code, out, err = self.stop_tool("run_tests.py", sig)
+                self.assertEqual(code, status, (out, err))
+                self.assert_tree_gone()
+
+    def test_a_signal_to_viper_mutate_leaves_nothing_of_its_tree(self):
+        for name, sig, status in self.SIGNALS:
+            with self.subTest(name):
+                self.reset_pids()
+                code, out, err = self.stop_tool("viper_mutate.py", sig)
+                self.assertEqual(code, status, (out, err))
+                self.assert_tree_gone()
+
+    def test_run_tests_twin_without_the_handlers_a_signal_leaves_the_fake_silicon(self):
+        for name, sig, _status in self.SIGNALS:
+            with self.subTest(name):
+                self.reset_pids()
+                self.stop_tool("run_tests.py", sig, weaken="handlers")
+                self.assert_fake_silicon_left()
+
+    def test_viper_mutate_twin_without_the_handlers_a_signal_leaves_the_fake_silicon(self):
+        # SIGTERM: the handlers alone; SIGINT: the mutation tool also cleans up in its main thread, so its twin has no kill at all
+        for name, sig, _status in self.SIGNALS:
+            with self.subTest(name):
+                self.reset_pids()
+                self.stop_tool("viper_mutate.py", sig, weaken="handlers" if sig == signal.SIGTERM else "all")
+                self.assert_fake_silicon_left()
+
+
+    # A driver that dies while its Silicon runs in a group of its own (src/driver/silicon.cpp starts it with `posix_spawnattr_setpgroup`): the
+    # child stays in the tool's session, orphaned, in a group the tool's own group kill does not reach.  The harness kills the whole session
+    # after the tool exits (Audit QL2 should-fix 5).  The child puts itself in a group of its own and writes its pid, and the tool waits for
+    # that before it exits, so the case does not depend on the order of two processes.
+    def group_script(self, name, tail):
+        child = self.dir / "own_group_child.py"
+        child.write_text("import os, sys\nos.setpgid(0, 0)\nwith open(sys.argv[1], 'w') as f:\n    f.write(str(os.getpid()))\n"
+                         "os.execvp('sleep', ['sleep', '600'])\n")
+        pidfile = shlex.quote(str(self.pidfile))
+        path = self.dir / name
+        path.write_text(f"#!/bin/sh\n{shlex.quote(sys.executable)} {shlex.quote(str(child))} {pidfile} &\n"
+                        f"while [ ! -s {pidfile} ]; do sleep 0.05; done\n{tail}\n")
+        path.chmod(0o755)
+        return path
+
+    def assert_child_in_a_group_of_its_own(self):
+        pid = self.child()
+        self.assertEqual(os.getpgid(pid), pid, "the fake's child must lead a group of its own")
+
+    def group_driver_runs(self):
+        """The three ways the harness starts a tool, each with a fake whose child leads a group of its own and which then exits."""
+        def run_tool():
+            self.assertEqual(rt.run_tool([str(self.group_script("driver", "echo done"))], dict(os.environ), 30).returncode, 0)
+
+        def silicon():
+            java = self.group_script("java", self.EXIT)
+            vpr = self.dir / "t.vpr"
+            vpr.write_text("method m() {}\n")
+            env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3", "PATH": os.environ["PATH"]}
+            rt.run_silicon(vpr, rt.Expectation("verified", [], ["c++20"]), env)
+
+        def mutate_silicon():
+            java = self.group_script("java", self.EXIT)
+            vpr = self.dir / "t.vpr"
+            vpr.write_text("method m() {}\n")
+            env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3", "PATH": os.environ["PATH"]}
+            vm.run_silicon(vpr, env, timeout=300, jvm_opts=[])
+
+        return (("run_tool", run_tool), ("run_silicon", silicon), ("viper_mutate.run_silicon", mutate_silicon))
+
+    def test_a_child_in_a_group_of_its_own_is_killed_after_the_tool_exits_normally(self):
+        for name, run in self.group_driver_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                run()
+                self.assert_child_gone()
+
+    def test_twin_the_group_kill_alone_leaves_a_child_in_a_group_of_its_own_after_a_normal_exit(self):
+        # what the tools did after a normal exit before this fix: the tool's group, not its session
+        for name, run in self.group_driver_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                with mock.patch.object(rt, "kill_process_tree", lambda pid, reaped=False: rt.kill_process_group(pid)):
+                    run()
+                self.assert_child_in_a_group_of_its_own()
+                self.assertTrue(self.alive(self.child()), "the twin must leave its child alive: the case does not test the session kill")
+                self.kill_child()
+
+    # The table is read, then the victims are killed: a process that a victim starts in between is not in the table (Audit QL2 should-fix 6).
+    # `kill_process_tree` reads again until a read shows nothing new.  The cases give it a table that changes between reads (the kills are
+    # recorded, never sent: the pids are made up).
+    ROOT = 4000001
+
+    def tree_kills(self, tables, root=None, reaped=False, sweeps=None):
+        """Runs `kill_process_tree` over `tables` (one per read of the process table; the last is repeated) and returns (reads, killed pids,
+        killed groups)."""
+        reads = []
+        killed = []
+        groups = []
+
+        def table():
+            reads.append(1)
+            return tables[min(len(reads), len(tables)) - 1]
+
+        patches = [mock.patch.object(rt, "process_table", table),
+                   mock.patch.object(rt.os, "kill", lambda pid, sig: killed.append(pid)),
+                   mock.patch.object(rt, "kill_process_group", lambda pgid: groups.append(pgid))]
+        if sweeps:
+            patches.append(mock.patch.object(rt, "KILL_SWEEPS", sweeps))
+        with contextlib.ExitStack() as stack:
+            for patch in patches:
+                stack.enter_context(patch)
+            rt.kill_process_tree(self.ROOT if root is None else root, reaped=reaped)
+        return len(reads), killed, groups
+
+    def test_a_child_started_between_the_read_and_the_kill_is_killed_by_the_next_round(self):
+        root = self.ROOT
+        first = [(root, 1, root, root), (root + 1, root, root + 1, root)]
+        second = first + [(root + 2, root + 1, root + 2, root)]  # started by a victim after the first read
+        reads, killed, groups = self.tree_kills([first, second, second])
+        self.assertEqual(sorted(killed), [root, root + 1, root + 2])
+        self.assertIn(root + 2, groups)
+        self.assertEqual(reads, 3, "a round that finds nothing new ends it, after the round that killed the last")
+
+    def test_twin_one_round_misses_the_child_that_the_next_read_shows(self):
+        root = self.ROOT
+        first = [(root, 1, root, root), (root + 1, root, root + 1, root)]
+        second = first + [(root + 2, root + 1, root + 2, root)]
+        reads, killed, _groups = self.tree_kills([first, second, second], sweeps=1)
+        self.assertEqual(sorted(killed), [root, root + 1])
+        self.assertEqual(reads, 1)
+
+    def test_a_tree_that_starts_a_process_in_every_round_is_given_up_after_the_bound(self):
+        root = self.ROOT
+
+        def table(n):
+            return [(root, 1, root, root)] + [(root + 1 + i, root, root + 1 + i, root) for i in range(n)]
+
+        reads, killed, _groups = self.tree_kills([table(n) for n in range(1, 100)])
+        self.assertEqual(reads, rt.KILL_SWEEPS)
+        self.assertEqual(len(killed), rt.KILL_SWEEPS + 1)
+
+    def test_a_quiet_tree_costs_two_reads_and_no_tree_at_all_costs_one(self):
+        root = self.ROOT
+        reads, killed, _groups = self.tree_kills([[(root, 1, root, root), (root + 1, root, root, root)], ])
+        self.assertEqual((reads, sorted(killed)), (2, [root, root + 1]))
+        # (the tool's own pid is killed whatever the table shows, QL3 should-fix 5: a round that kills it, then one that finds nothing new)
+        reads, killed, _groups = self.tree_kills([[(7, 1, 7, 7)]])
+        self.assertEqual((reads, killed), (2, [self.ROOT]))
+
+    def test_a_tool_that_has_been_waited_for_is_not_killed_by_its_number_but_its_session_is(self):
+        # once the caller has reaped the tool its pid is anyone's: only the session id (which no new process can take while the session has a
+        # member) and the descendants of its members find what is left; the number alone must not kill a process that took it
+        root = self.ROOT
+        table = [(root, 1, root + 50, root + 50),                      # a stranger that has the number now
+                 (root + 1, 1, root + 1, root),                        # a leftover of the tool's session, in a group of its own
+                 (root + 2, root + 1, root + 1, root),                 # its child
+                 (root + 3, root + 2, root + 3, root + 3)]             # a child of a member that left the session: found by descent only
+        reads, killed, _groups = self.tree_kills([table], reaped=True)
+        self.assertEqual(sorted(killed), [root + 1, root + 2, root + 3])
+        self.assertNotIn(root, killed)
+        _reads, killed, _groups = self.tree_kills([table], reaped=False)
+        self.assertIn(root, killed)
+
+    def test_a_table_without_session_ids_still_finds_the_tools_group(self):
+        # macOS's `ps` has no `sid`: the group of the tool (its pid) is what is left to find a leftover by
+        root = self.ROOT
+        table = [(root + 1, 1, root, None), (root + 2, root + 1, root + 9, None), (root + 5, 1, root + 5, None)]
+        _reads, killed, _groups = self.tree_kills([table], reaped=True)
+        self.assertEqual(sorted(killed), [root + 1, root + 2])
+
+    def test_the_callers_own_pid_and_pid_1_are_never_killed(self):
+        me = os.getpid()
+        table = [(me, 1, me, me), (1, 0, 1, 1), (self.ROOT, me, self.ROOT, self.ROOT)]
+        _reads, killed, _groups = self.tree_kills([table], root=me)
+        self.assertEqual(killed, [self.ROOT])
+
+    def test_a_driver_that_keeps_starting_children_leaves_none_when_it_is_killed(self):
+        # the measured case (Audit QL2): a victim that starts a child in a group of its own every few milliseconds, killed at the timeout; the
+        # read-once kill left four or five of them (the mocked cases above are the deterministic twin of this one)
+        driver = self.dir / "spawner.py"
+        driver.write_text("#!%s\nimport subprocess, time\nwhile True:\n    child = subprocess.Popen(['sleep', '600'], process_group=0)\n"
+                          "    with open(%r, 'a') as f:\n        f.write('%%d\\n' %% child.pid)\n    time.sleep(0.002)\n"
+                          % (sys.executable, str(self.dir / "children")))
+        driver.chmod(0o755)
+        run = rt.run_tool([str(driver)], dict(os.environ), 2)
+        self.assertEqual(run.error, "timed out after 2s")
+        pids = [int(x) for x in (self.dir / "children").read_text().split()]
+        self.assertGreater(len(pids), 10)
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while any(self.alive(p) for p in pids) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        left = [p for p in pids if self.alive(p)]
+        for p in left:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(p, signal.SIGKILL)
+        self.assertEqual(left, [], "children of the killed driver outlived the run")
+
+    # Audit QL3 should-fix 5: every kill depended on `ps`; where the table could not be read nothing was killed, not even the tool at its
+    # timeout, and the harness then waited for it without a bound.  Now the tool's own group and pid are killed whatever the table shows,
+    # and every wait is bounded.  The tool of these cases is a script that starts `sleep 600` in its group and then `exec sleep 5`; the
+    # harness's timeout is 1 s, so a tool killed at its timeout is gone well before 3.5 s, and a tool that is not killed ends at 5 s.
+    TOOL_S = 5
+    BOUND_S = 3.5
+
+    @staticmethod
+    def table_only_kill(root, reaped=False):
+        """What `kill_process_tree` did before QL3's fix: the victims come from the process table alone."""
+        for pid, _ppid, pgid, sid in rt.process_table():
+            if sid == root or pgid == root or (pid == root and not reaped):
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+
+    def timed(self, run):
+        t0 = time.monotonic()
+        result = run()
+        return result, time.monotonic() - t0
+
+    def table_runs(self):
+        """A run of each tool that starts a tool through the harness, at a 1 s timeout over a tool that would run for `TOOL_S`; each returns
+        what its timeout looks like (None where the tool ended by itself)."""
+        def run_tool():
+            return rt.run_tool([str(self.script("driver", f"exec sleep {self.TOOL_S}"))], dict(os.environ), 1).error
+
+        def mutate_silicon():
+            java = self.script("java", f"exec sleep {self.TOOL_S}")
+            vpr = self.dir / "t.vpr"
+            vpr.write_text("method m() {}\n")
+            env = {"CERASTES_JAVA": str(java), "SILICON_JAR": "s.jar", "Z3_EXE": "z3", "PATH": os.environ["PATH"]}
+            problem = vm.run_silicon(vpr, env, timeout=1, jvm_opts=[]).problem
+            return None if problem and problem.startswith("Silicon did not produce") else problem
+
+        return (("run_tool", run_tool), ("viper_mutate.run_silicon", mutate_silicon))
+
+    def test_a_tool_past_its_timeout_is_killed_when_the_process_table_cannot_be_read(self):
+        for name, run in self.table_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                with mock.patch.object(rt, "process_table", lambda: []):
+                    result, elapsed = self.timed(run)
+                self.assertIn(result, ("timed out after 1s",))
+                self.assertLess(elapsed, self.BOUND_S, "the tool was not killed at its timeout")
+                self.assert_child_gone()
+
+    def test_twin_the_table_only_kill_leaves_the_tool_running_when_the_table_cannot_be_read(self):
+        for name, run in self.table_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                with mock.patch.object(rt, "process_table", lambda: []), mock.patch.object(rt, "kill_process_tree", self.table_only_kill):
+                    _result, elapsed = self.timed(run)
+                self.assertGreaterEqual(elapsed, self.TOOL_S - 0.5, "the twin must leave the tool running: the case does not test the kill without `ps`")
+                self.assertTrue(self.alive(self.child()), "the twin must leave the tool's child alive")
+                self.kill_child()
+
+    def test_a_tool_that_exits_normally_leaves_its_group_dead_when_the_process_table_cannot_be_read(self):
+        # (a child that leads a group of its own is found by the table alone: only the tool's own group is in reach here)
+        with mock.patch.object(rt, "process_table", lambda: []):
+            self.assertEqual(rt.run_tool([str(self.script("driver", "echo done"))], dict(os.environ), 30).returncode, 0)
+        self.assert_child_gone()
+
+    def test_twin_the_table_only_kill_leaves_the_tools_group_after_a_normal_exit_when_the_table_cannot_be_read(self):
+        self.pidfile.unlink(missing_ok=True)
+        with mock.patch.object(rt, "process_table", lambda: []), mock.patch.object(rt, "kill_process_tree", self.table_only_kill):
+            self.assertEqual(rt.run_tool([str(self.script("driver", "echo done"))], dict(os.environ), 30).returncode, 0)
+        self.assertTrue(self.alive(self.child()), "the twin must leave the tool's child alive: the case does not test the group kill")
+        self.kill_child()
+
+    def fake_ps(self, body):
+        """A directory with a `ps` that runs `body` (a shell script) first, then the real one; returns an environment patch that puts it on PATH."""
+        real = shutil.which("ps")
+        directory = self.dir / "fakebin"
+        directory.mkdir(exist_ok=True)
+        ps = directory / "ps"
+        ps.write_text(f"#!/bin/sh\n{body}\nexec {shlex.quote(real)} \"$@\"\n")
+        ps.chmod(0o755)
+        return mock.patch.dict(os.environ, PATH=f"{directory}{os.pathsep}{os.environ['PATH']}")
+
+    def test_a_ps_that_hangs_delays_the_kill_by_its_bound_only(self):
+        # the table read is bounded (`PS_TIMEOUT_S`): the tool is still killed, once the read has given up
+        run = self.table_runs()[0][1]
+        with self.fake_ps("exec sleep 30"), mock.patch.object(rt, "PS_TIMEOUT_S", 1):
+            _result, elapsed = self.timed(run)
+        self.assertLess(elapsed, self.BOUND_S + 1)
+        self.assertGreaterEqual(elapsed, 1.9, "the hung ps must have been waited for: the case does not test the bound")
+        self.assert_child_gone()
+
+    def test_twin_a_longer_bound_on_the_table_read_delays_the_kill(self):
+        run = self.table_runs()[0][1]
+        with self.fake_ps("exec sleep 30"), mock.patch.object(rt, "PS_TIMEOUT_S", self.TOOL_S + 1):
+            _result, elapsed = self.timed(run)
+        self.assertGreaterEqual(elapsed, self.TOOL_S - 0.5)
+        self.kill_child()
+
+    def test_the_wait_for_a_killed_tool_is_bounded(self):
+        # a tool that survives the kill (here the kill is a no-op) is not waited for beyond `KILL_WAIT_S`
+        def run():
+            with self.assertRaises(subprocess.TimeoutExpired):
+                rt.run_in_group([str(self.script("driver", f"exec sleep {self.TOOL_S}"))], dict(os.environ), 1)
+
+        with mock.patch.object(rt, "kill_process_tree", lambda pid, reaped=False: None), mock.patch.object(rt, "KILL_WAIT_S", 1), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            _result, elapsed = self.timed(run)
+        self.assertLess(elapsed, self.BOUND_S)
+        self.assertIn("did not exit in 1s", err.getvalue())
+        self.kill_child()
+
+    def test_twin_an_unbounded_wait_for_a_killed_tool_waits_for_its_end(self):
+        def run():
+            with self.assertRaises(subprocess.TimeoutExpired):
+                rt.run_in_group([str(self.script("driver", f"exec sleep {self.TOOL_S}"))], dict(os.environ), 1)
+
+        with mock.patch.object(rt, "kill_process_tree", lambda pid, reaped=False: None), mock.patch.object(rt, "KILL_WAIT_S", None):
+            _result, elapsed = self.timed(run)
+        self.assertGreaterEqual(elapsed, self.TOOL_S - 0.5)
+        self.kill_child()
+
+    def test_the_bounded_reap_of_the_mutation_tool_gives_up_on_a_tool_that_does_not_exit(self):
+        proc = subprocess.Popen(["sleep", str(self.TOOL_S)])
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.kill)
+        with mock.patch.object(rt, "KILL_WAIT_S", 1), contextlib.redirect_stderr(io.StringIO()):
+            done, elapsed = self.timed(lambda: rt.wait4_bounded(proc.pid))
+        self.assertIsNone(done)
+        self.assertLess(elapsed, self.BOUND_S)
+        # twin: unbounded, it waits for the end of the tool
+        with mock.patch.object(rt, "KILL_WAIT_S", None):
+            done, elapsed = self.timed(lambda: rt.wait4_bounded(proc.pid))
+        self.assertEqual(done[0], proc.pid)
+        self.assertGreaterEqual(elapsed, self.TOOL_S - 2)
+        proc.returncode = 0
+
+    # Audit QL3 should-fix 6: a stop killed, by pid, every process of the harness's own process group when the harness led it, so a `set -m`
+    # pipeline `harness | other` lost `other`.  The stop handler kills what the harness started (its tools' sessions and groups, and every
+    # descendant), never the other members of its own group.
+    def pipeline(self, weaken):
+        """A job-control shell runs `stub | sleep 600` (the stub leads the pipeline's group, `sleep` is another child of the shell in it); the stub
+        installs the stop handlers, `weaken` is Python run in it before that.  Returns (stub pid, sleep pid) once both run."""
+        scripts = Path(rt.__file__).resolve().parent
+        stubpid, sleeppid = self.dir / "stub.pid", self.dir / "sleep.pid"
+        stub = self.dir / "stub.py"
+        stub.write_text(f"import os, sys, time\nsys.dont_write_bytecode = True\nsys.path.insert(0, {str(scripts)!r})\nimport run_tests as rt\n"
+                        f"{weaken}\nrt.install_stop_handlers()\nopen({str(stubpid)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n")
+        shell = self.dir / "pipeline.sh"
+        shell.write_text(f"set -m\n{shlex.quote(sys.executable)} {shlex.quote(str(stub))} | sh -c 'echo $$ > {sleeppid}; exec sleep 600' &\nwait\n")
+        proc = subprocess.Popen(["bash", str(shell)], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(proc.wait)
+        pids = []
+
+        def cleanup():
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(pid, signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+
+        self.addCleanup(cleanup)
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while not all(f.exists() and f.read_text().strip() for f in (stubpid, sleeppid)):
+            self.assertLess(time.monotonic(), deadline, "the pipeline did not start")
+            time.sleep(0.05)
+        pids.extend((int(stubpid.read_text()), int(sleeppid.read_text())))
+        self.assertEqual(os.getpgid(pids[0]), pids[0], "the stub must lead the pipeline's group")
+        self.assertEqual(os.getpgid(pids[1]), pids[0], "the other member must be in the stub's group, not its child")
+        return tuple(pids)
+
+    def wait_dead(self, pid, seconds):
+        deadline = time.monotonic() + seconds
+        while self.alive(pid) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        return not self.alive(pid)
+
+    def test_a_stop_of_a_harness_that_leads_a_pipeline_leaves_the_other_members_of_its_group(self):
+        stub, other = self.pipeline("")
+        os.kill(stub, signal.SIGTERM)
+        self.assertTrue(self.wait_dead(stub, 5), "the stub did not stop at SIGTERM")
+        self.assertFalse(self.wait_dead(other, 1), "the stop killed a process of its group that it did not start")
+
+    def test_twin_a_stop_that_kills_its_whole_group_takes_the_other_members_of_a_pipeline(self):
+        old = ("orig = rt.kill_process_tree\n"
+               "def old(root, reaped=False):\n"
+               "    if root == os.getpid():\n"
+               "        for pid, _p, pgid, _s in rt.process_table():\n"
+               "            if pgid == root and pid != os.getpid():\n"
+               "                os.kill(pid, 9)\n"
+               "    orig(root, reaped)\n"
+               "rt.kill_process_tree = old\n")
+        stub, other = self.pipeline(old)
+        os.kill(stub, signal.SIGTERM)
+        self.assertTrue(self.wait_dead(stub, 5), "the stub did not stop at SIGTERM")
+        self.assertTrue(self.wait_dead(other, 5), "the twin must kill the other member: the case does not test the stop's reach")
+
+    def test_a_stop_kills_the_descendants_of_the_harness_and_nothing_else_of_its_group(self):
+        me = os.getpid()
+        child, sibling = self.ROOT + 1, self.ROOT + 2
+        table = [(me, 1, me, me), (child, me, me, me), (child + 10, child, child + 10, me),
+                 (sibling, 50, me, me)]                                  # a member of the harness's group that it did not start
+        _reads, killed, _groups = self.tree_kills([table], root=me)
+        self.assertEqual(sorted(killed), [child, child + 10])
+
+    # Audit QL4 blocking 2: `python3 scripts/run_tests.py ... > >(tee log)` makes bash start `tee` from the process that then becomes the harness, so
+    # `tee` is a child of the harness that the harness did not start, and a stop killed it.  `install_stop_handlers` records the children the
+    # process already has; the stop leaves them, and what descends from them, alone.
+    def inherited(self, weaken_after):
+        """A shell forks `sleep 600` (the inherited child) and then execs the stub, so the sleep is the stub's child before it runs any Python;
+        the stub installs the stop handlers, runs `weaken_after`, then starts a `sleep 600` of its own.  Returns (stub, inherited, own) pids."""
+        scripts = Path(rt.__file__).resolve().parent
+        stubpid, inheritedpid, ownpid = (self.dir / name for name in ("istub.pid", "inherited.pid", "own.pid"))
+        stub = self.dir / "istub.py"
+        stub.write_text(f"import os, subprocess, sys, time\nsys.dont_write_bytecode = True\nsys.path.insert(0, {str(scripts)!r})\nimport run_tests as rt\n"
+                        f"rt.install_stop_handlers()\n{weaken_after}\nown = subprocess.Popen(['sleep', '600'])\n"
+                        f"open({str(ownpid)!r}, 'w').write(str(own.pid))\nopen({str(stubpid)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n")
+        shell = self.dir / "inherited.sh"
+        shell.write_text(f"sleep 600 &\necho $! > {inheritedpid}\nexec {shlex.quote(sys.executable)} {shlex.quote(str(stub))}\n")
+        proc = subprocess.Popen(["bash", str(shell)], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(proc.wait)
+        pids = []
+
+        def cleanup():
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+
+        self.addCleanup(cleanup)
+        deadline = time.monotonic() + self.PID_WAIT_S
+        files = (stubpid, inheritedpid, ownpid)
+        while not all(f.exists() and f.read_text().strip() for f in files):
+            self.assertLess(time.monotonic(), deadline, "the stub did not start")
+            time.sleep(0.05)
+        pids.extend(int(f.read_text()) for f in files)
+        self.assertEqual(self.ppid_of(pids[1]), pids[0], "the inherited sleep must be a child of the stub (the pid the shell execs into)")
+        self.assertEqual(self.ppid_of(pids[2]), pids[0], "the stub's own sleep must be its child")
+        return tuple(pids)
+
+    @staticmethod
+    def ppid_of(pid):
+        for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if line.startswith("PPid:"):
+                return int(line.split()[1])
+        raise AssertionError(f"no PPid for {pid}")
+
+    def test_a_stop_leaves_a_child_the_harness_had_before_it_installed_its_handlers_and_kills_the_one_it_started(self):
+        stub, inherited, own = self.inherited("")
+        os.kill(stub, signal.SIGTERM)
+        self.assertTrue(self.wait_dead(stub, 5), "the stub did not stop at SIGTERM")
+        self.assertTrue(self.wait_dead(own, 5), "the stop left a child that the harness started")
+        self.assertFalse(self.wait_dead(inherited, 1), "the stop killed a child that the harness did not start")
+
+    def test_twin_a_stop_that_forgets_the_inherited_children_kills_the_one_it_had_before(self):
+        stub, inherited, own = self.inherited("rt._INHERITED_CHILDREN = frozenset()")
+        os.kill(stub, signal.SIGTERM)
+        self.assertTrue(self.wait_dead(stub, 5), "the stub did not stop at SIGTERM")
+        self.assertTrue(self.wait_dead(own, 5), "the stop left a child that the harness started")
+        self.assertTrue(self.wait_dead(inherited, 5), "the twin must kill the inherited child: the case does not test the set")
+
+    def test_a_stop_leaves_the_descendants_of_an_inherited_child_and_kills_those_of_its_own(self):
+        me = os.getpid()
+        inherited, own = self.ROOT + 1, self.ROOT + 2
+        table = [(me, 1, me, me), (inherited, me, me, me), (inherited + 10, inherited, inherited + 10, me),
+                 (own, me, own, own), (own + 10, own, own, own)]
+        with mock.patch.object(rt, "_INHERITED_CHILDREN", frozenset({inherited})):
+            _reads, killed, _groups = self.tree_kills([table], root=me)
+        self.assertEqual(sorted(killed), [own, own + 10])
+
+    # Audit QL3 should-fix 7: where `ps` has no session column (macOS is read so) a tool's leftovers in groups of their own were not found.  The
+    # session id is now asked of the kernel (`os.getsid`) for each process of a table that has none.
+    NO_SID = 'case "$*" in *sid=*) echo "ps: sid: keyword not found" >&2; exit 1;; esac'
+
+    def test_a_ps_without_a_session_column_has_the_sessions_from_the_kernel(self):
+        with self.fake_ps(self.NO_SID):
+            rows = {pid: sid for pid, _ppid, _pgid, sid in rt.process_table()}
+        self.assertEqual(rows[os.getpid()], os.getsid(0))
+
+    def test_a_child_in_a_group_of_its_own_is_killed_after_a_normal_exit_where_ps_has_no_session_column(self):
+        for name, run in self.group_driver_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                with self.fake_ps(self.NO_SID):
+                    run()
+                self.assert_child_gone()
+
+    def test_twin_without_the_kernels_session_ids_a_ps_without_the_column_leaves_the_child(self):
+        for name, run in self.group_driver_runs():
+            with self.subTest(name):
+                self.pidfile.unlink(missing_ok=True)
+                with self.fake_ps(self.NO_SID), mock.patch.object(rt, "session_of", lambda pid: None):
+                    run()
+                self.assert_child_in_a_group_of_its_own()
+                self.assertTrue(self.alive(self.child()), "the twin must leave its child alive: the case does not test the session fallback")
+                self.kill_child()
+
+    # Every script that starts a tool through the harness's module runs it in a session of its own, where a signal to the script does not
+    # reach: its `__main__` must route SIGTERM, SIGINT and SIGHUP to `stop_everything` (Audit QL2 should-fix 4: `mutate.py`, `regen_vpr.py` and
+    # `rejections.py` did not).  Each case runs the script's own `__main__` block over a stand-in `main` (a thread pool over `rt.run_tool`, the
+    # form of all three) with a fake driver, and signals it while the driver runs; the twin runs the block with the handler call removed.
+    SCRIPTS_THAT_RUN_TOOLS = ("mutate.py", "regen_vpr.py", "rejections.py")
+    STUB = """import concurrent.futures, os, sys
+script = {script!r}
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(script))
+head, tail = open(script).read().split('\\nif __name__ == "__main__":\\n')
+tail = tail.replace('rt.install_stop_handlers()', 'pass') if {weaken!r} else tail
+ns = {{"__name__": "__main__", "__file__": script}}
+exec(compile(head, script, "exec"), ns)
+def main():
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        list(pool.map(lambda _i: ns["rt"].run_tool([{driver!r}], dict(os.environ), 600), [0]))
+    return 0
+ns["main"] = main
+exec(compile('if True:\\n' + tail, script, "exec"), ns)
+"""
+    SIGNALS3 = SIGNALS + (("SIGHUP", signal.SIGHUP, 129),)
+
+    def stop_script(self, script, sig, weaken):
+        """Runs `script`'s `__main__` block over the stand-in main and signals it with `sig` once the fake driver runs; returns its exit status
+        (None if it did not stop in 5 s)."""
+        path = Path(rt.__file__).resolve().parent / script
+        tail = path.read_text().split('\nif __name__ == "__main__":\n')[1]
+        self.assertEqual(tail.count("rt.install_stop_handlers()"), 1, f"{script}: its __main__ installs the stop handlers once")
+        driver = self.dir / "driver"
+        driver.write_text("#!/bin/sh\necho $$ > %s\nsleep 600 &\necho $! > %s\nexec sleep 600\n"
+                          % (shlex.quote(str(self.javafile)), shlex.quote(str(self.pidfile))))
+        driver.chmod(0o755)
+        stub = self.dir / "stub.py"
+        stub.write_text(self.STUB.format(script=str(path), driver=str(driver), weaken=weaken))
+        env = dict(os.environ, TMPDIR=str(self.dir))
+        proc = subprocess.Popen([sys.executable, str(stub)], env=env, start_new_session=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(self.kill_tool, proc, [])
+        self.child()
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while not self.javafile.exists() or not self.javafile.read_text().strip():
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.05)
+        self.addCleanup(self.kill_tool, proc, [int(self.javafile.read_text()), int(self.pidfile.read_text())])
+        os.kill(proc.pid, sig)
+        try:
+            out, err = proc.communicate(timeout=5 if weaken else 60)
+        except subprocess.TimeoutExpired:
+            if not weaken:
+                raise AssertionError(f"{script} did not stop at the signal")
+            return None
+        return proc.returncode, out, err
+
+    def test_a_signal_to_a_script_that_runs_tools_leaves_none_of_them(self):
+        for script in self.SCRIPTS_THAT_RUN_TOOLS:
+            for name, sig, status in self.SIGNALS3:
+                with self.subTest(script=script, signal=name):
+                    self.reset_pids()
+                    code, out, err = self.stop_script(script, sig, weaken=False)
+                    self.assertEqual(code, status, (out, err))
+                    self.assert_tree_gone()
+
+    def test_twin_a_script_without_the_handlers_leaves_its_tool_when_it_is_stopped(self):
+        for script in self.SCRIPTS_THAT_RUN_TOOLS:
+            with self.subTest(script=script):
+                self.reset_pids()
+                self.stop_script(script, signal.SIGTERM, weaken=True)
+                self.assert_fake_silicon_left()
+
+    def test_every_script_that_starts_a_tool_through_the_harness_installs_the_stop_handlers(self):
+        # the rule behind the three cases above, for a script that does not exist yet: a call of the harness's tool runners from a script
+        # whose `__main__` has no `install_stop_handlers` call is a tool that survives `timeout` and Ctrl-C
+        here = Path(rt.__file__).resolve().parent
+        runners = re.compile(r"(?<!def )\b(?:rt\.)?(?:run_tool|run_in_group|start_tracked|run_silicon|run_frontend)\(")
+        callers = []
+        for path in sorted(here.glob("*.py")):
+            if path.name.startswith("test_"):
+                continue
+            text = path.read_text()
+            if runners.search(text):
+                callers.append(path.name)
+                main_block = text.split('\nif __name__ == "__main__":\n')[-1] if '\nif __name__ == "__main__":' in text else ""
+                self.assertIn("install_stop_handlers()", main_block, f"{path.name} starts tools and installs no stop handlers")
+        for name in (*self.SCRIPTS_THAT_RUN_TOOLS, "run_tests.py", "viper_mutate.py"):
+            self.assertIn(name, callers, f"{name} no longer starts a tool: the scan is stale")
+
+    # the helpers themselves
+    def test_a_group_that_is_gone_is_not_an_error_and_the_callers_own_group_is_never_killed(self):
+        rt.kill_process_group(2 ** 22 + 12345)
+        rt.kill_process_group(os.getpgrp())
+        rt.kill_process_group(0)
+        rt.kill_process_group(1)
+
+    def test_the_process_table_lists_this_process_with_its_parent_and_group(self):
+        rows = {pid: (ppid, pgid) for pid, ppid, pgid, _sid in rt.process_table()}
+        self.assertEqual(rows.get(os.getpid()), (os.getppid(), os.getpgrp()))
 
 
 class SiliconExhaleModeTests(unittest.TestCase):
@@ -350,13 +1214,13 @@ class SiliconExhaleModeTests(unittest.TestCase):
     def test_run_silicon_runs_that_command(self):
         path = self.vpr("predicate P_t(x: Ref) {\n  true\n}\n")
         proc = mock.Mock(stdout=SUCCESS, stderr="", returncode=0)
-        with mock.patch.object(rt.subprocess, "run", return_value=proc) as run:
+        with mock.patch.object(rt, "run_in_group", return_value=proc) as run:
             rt.run_silicon(path, rt.Expectation("verified", [], ["c++20"]), self.ENV)
         cmd = run.call_args.args[0]
         self.assertEqual(cmd[-2:], ["--exhaleMode=2", str(path)])
         self.assertEqual(cmd.index("--exhaleMode=2"), cmd.index("--numberOfParallelVerifiers") + 2)
         plain = self.vpr("method m() {}\n")
-        with mock.patch.object(rt.subprocess, "run", return_value=proc) as run:
+        with mock.patch.object(rt, "run_in_group", return_value=proc) as run:
             rt.run_silicon(plain, rt.Expectation("verified", [], ["c++20"]), self.ENV)
         self.assertNotIn("--exhaleMode=2", run.call_args.args[0])
 
@@ -9352,6 +10216,69 @@ class CompareDiagsTests(unittest.TestCase):
                          [])
 
 
+class SameFileTests(unittest.TestCase):
+    """`same_file`: how a diagnostic's file name is matched to an `expect:` file name.  The front end
+    prints vlibc's header (found through an absolute `--sys_include` directory) with its absolute path,
+    while an `expect:` line names it from the repository root (test-mutator-16's step 5)."""
+
+    HEADER = "third_party/vlibc/include/vlibc/string.h"
+
+    def test_equal_strings_match_as_before(self):
+        self.assertTrue(rt.same_file("inc/h.h", "inc/h.h"))
+        self.assertTrue(rt.same_file("./inc/h.h", "inc/h.h"))
+        self.assertFalse(rt.same_file("inc/h.h", "inc/g.h"))
+
+    def test_none_never_matches(self):
+        self.assertFalse(rt.same_file(None, None))
+        self.assertFalse(rt.same_file(None, "inc/h.h"))
+        self.assertFalse(rt.same_file("inc/h.h", None))
+
+    def test_a_relative_expected_path_matches_the_absolute_printed_path_under_root(self):
+        printed = str(rt.ROOT / self.HEADER)
+        self.assertTrue(rt.same_file(printed, self.HEADER))
+        self.assertTrue(rt.same_file(self.HEADER, printed))
+        self.assertTrue(rt.same_file(str(rt.ROOT / "third_party" / "." / "vlibc" / "include" / "vlibc" / "string.h"),
+                                     self.HEADER))
+
+    def test_a_file_with_the_same_tail_under_another_root_does_not_match(self):
+        with tempfile.TemporaryDirectory() as other:
+            printed = str(Path(other) / self.HEADER)
+            self.assertFalse(rt.same_file(printed, self.HEADER))
+            self.assertFalse(rt.same_file(self.HEADER, printed))
+
+    def test_a_different_file_under_root_does_not_match(self):
+        self.assertFalse(rt.same_file(str(rt.ROOT / "third_party/vlibc/include/vlibc/stdio.h"), self.HEADER))
+        self.assertFalse(rt.same_file(str(rt.ROOT / "include/vlibc/string.h"), self.HEADER))
+
+    def test_two_absolute_paths_still_compare_as_strings(self):
+        self.assertFalse(rt.same_file("/a/b/h.h", "/c/b/h.h"))
+        self.assertTrue(rt.same_file("/a/b/../b/h.h", "/a/b/h.h"))
+
+    def test_a_symlink_to_the_header_matches_it_by_real_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "real").mkdir()
+            (root / "real" / "h.h").write_text("")
+            (root / "link").symlink_to(root / "real")
+            with mock.patch.object(rt, "ROOT", root):
+                self.assertTrue(rt.same_file(str(root / "link" / "h.h"), "real/h.h"))
+                self.assertFalse(rt.same_file(str(root / "link" / "g.h"), "real/h.h"))
+                self.assertTrue(rt.same_file(str(root / "real" / "h.h"), "link/h.h"))
+                self.assertFalse(rt.same_file(str(root / "real" / "g.h"), "link/h.h"))
+
+    def test_compare_diags_takes_the_absolute_header_for_the_relative_expectation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_gen(tmp)
+            reg = rt.TagRegistry.load(tmp)
+        expected = [rt.ExpectedDiag("error", "cerastes-annotation_reserved_library", 57, self.HEADER)]
+        tag = "cerastes-annotation_reserved_library"
+        here = rt.FeDiag("error", tag, str(rt.ROOT / self.HEADER), 57, 1, "m")
+        self.assertEqual(rt.compare_diags(expected, [here], reg, "t.c"), [])
+        elsewhere = rt.FeDiag("error", tag, "/nonexistent-root/" + self.HEADER, 57, 1, "m")
+        problems = rt.compare_diags(expected, [elsewhere], reg, "t.c")
+        self.assertEqual(len(problems), 2, problems)
+
+
 class EvaluateDiagsTests(unittest.TestCase):
     """The pass/fail verdict of one run, with a fake `ToolRun`."""
 
@@ -14410,6 +15337,8 @@ class VerifyRunTests(FakeVerifierCase):
         self.assertNotIn("needs the cerastes driver", self.run_harness(t)[1])
 
 
+
+
 class VerifyOptionsHeaderTests(unittest.TestCase):
     """`// verify-options:` (decision 0042): options added to the `cerastes verify` command of a verified, error or
     rejected test.  Each refusal below is a twin of the accepted shape: a header that stopped refusing it would
@@ -16796,9 +17725,13 @@ class LibraryFixtureTests(unittest.TestCase):
 
     def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
         names = sorted(p.name for p in LIBRARY_FIXTURE_DIR.glob("*.h"))
-        self.assertEqual(names, ["lib_body.h", "lib_body_bad.h", "lib_line.h", "lib_macro.h", "lib_macro_contract.h",
-                                 "lib_macro_ok.h", "lib_nonreserved.h", "lib_not_invalidating.h", "lib_pragma.h",
-                                 "lib_pragma_bad.h", "lib_spec.h", "lib_trusted.h", "lib_untagged.h", "lib_weak.h",
+        self.assertEqual(names, ["lib_body.h", "lib_body_bad.h", "lib_byte_float.h", "lib_byte_nomust.h",
+                                 "lib_byte_noresult.h", "lib_byte_ok.h", "lib_byte_twoatoms.h", "lib_line.h",
+                                 "lib_macro.h", "lib_macro_contract.h", "lib_macro_ok.h", "lib_nonreserved.h",
+                                 "lib_not_invalidating.h", "lib_pragma.h", "lib_pragma_bad.h", "lib_restrict_ensures.h",
+                                 "lib_restrict_first.h", "lib_restrict_first_none.h", "lib_restrict_guard.h",
+                                 "lib_restrict_none.h", "lib_restrict_offset.h", "lib_restrict_ok.h",
+                                 "lib_restrict_plain.h", "lib_spec.h", "lib_trusted.h", "lib_untagged.h", "lib_weak.h",
                                  "lib_wrongtag.h"])
         source = Path(__file__).read_text()
         for name in names:
@@ -17040,6 +17973,132 @@ int f(int x)
                 self.assertIn("error #cerastes-annotation_reserved_library: ", run.stderr)
                 self.assertIn("user_untagged.h", run.stderr)
 
+    # Record 0075 item 13 (S2 of Audit V1): `restrict` on a trusted library declaration.  The fixtures declare `strlen`
+    # (a name vlibc's `<string.h>` reserves) with `__restrict`, so these cases need a binary configured with vlibc's
+    # `<string.h>` (the pin of M4.6 Part V1); each refusal has the accepted twin that differs in one thing.
+    STRLEN_BODY = "  char a[4] = {1, 2, 3, 0};\n  size_t n = strlen(a);\n  CERASTES_CHECK(n < 4);\n  return x;"
+
+    def restrict_refused(self, header, mode):
+        """Runs the program over `header` and checks the refusal of item 13: exit 2, unsupported_annotation at the call
+        of `strlen`, naming the parameter and the rule; nothing else is reported."""
+        run, _ = self.run_program(header, pre="x >= 0", body=self.STRLEN_BODY, mode=mode)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("error #cerastes-unsupported_annotation: ", run.stderr)
+        self.assertRegex(run.stderr, r"the parameter `(__s|arg1)` of \"strlen\" is `restrict` and no guard-free atom "
+                                     r"of the `requires` of vlibc's contract names it")
+        self.assertIn("(decision 0075 item 13)", run.stderr)
+        # reported where the routine is used: the call of `strlen` (line 8 of the program, the first line of the body
+        # is 7), not in a program that does not call it
+        self.assertRegex(run.stderr, r'p\.c", line 8: error #cerastes-unsupported_annotation: ')
+        self.assertEqual(run.stderr.count("error #"), 1, run.stderr)
+        return run
+
+    def test_a_restrict_parameter_named_by_a_guard_free_atom_is_accepted(self):
+        # item 13's accepted form: the qualifier on a parameter of a trusted library routine, named by a guard-free,
+        # offset-free atom of the `requires`; the call is an ordinary call (the twin of the five refusals below)
+        for mode in self.modes():
+            with self.subTest(mode):
+                run, _ = self.run_program("lib_restrict_ok.h", pre="x >= 0", body=self.STRLEN_BODY, mode=mode)
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+                self.assertIn(": verified (", run.stdout)
+                # the contract is still the one that decides: a check the contract does not give fails at its line
+                run, _ = self.run_program("lib_restrict_ok.h", pre="x >= 0", mode=mode,
+                                          body="  char a[4] = {1, 2, 3, 0};\n  size_t n = strlen(a);\n"
+                                               "  CERASTES_CHECK(n < 3);\n  return x;")
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertRegex(run.stdout, r"p\.c:9: error: check: ")
+
+    def test_a_restrict_parameter_named_by_no_atom_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.restrict_refused("lib_restrict_none.h", mode)
+                # twin: the same contract without the qualifier
+                run, _ = self.run_program("lib_restrict_plain.h", pre="x >= 0", body=self.STRLEN_BODY, mode=mode)
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+
+    def test_a_restrict_parameter_named_by_a_guarded_atom_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.restrict_refused("lib_restrict_guard.h", mode)
+
+    def test_a_restrict_parameter_named_by_an_atom_at_an_offset_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.restrict_refused("lib_restrict_offset.h", mode)
+
+    def test_a_restrict_parameter_named_only_in_the_ensures_is_refused(self):
+        # the earlier rule (an `ensures` with no `reads_range` in the `requires`) refuses it before item 13's check
+        # looks; either way the declaration is refused, and the accepted twin is lib_restrict_ok.h
+        for mode in self.modes():
+            with self.subTest(mode):
+                run, _ = self.run_program("lib_restrict_ensures.h", pre="x >= 0", body=self.STRLEN_BODY, mode=mode)
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertEqual(run.stdout, "")
+                line = self.header_line("lib_restrict_ensures.h", "size_t strlen")
+                self.assertRegex(run.stderr, rf'lib_restrict_ensures\.h", line {line}: error #cerastes-unsupported_'
+                                             r'annotation: an `ensures` `reads_range\(__s, 4\)` with no "reads_range" '
+                                             r'of that parameter in the `requires`')
+                self.assertEqual(run.stderr.count("error #"), 1, run.stderr)
+
+    def test_a_restrict_only_an_earlier_declaration_gives_is_read(self):
+        # the way every real routine has it (glibc's first declaration of `strcpy` carries `__restrict`, vlibc's
+        # redeclaration with the contract does not): the qualifier of any declaration of the routine counts.  Twin of
+        # the accepted one: the same two declarations with no atom are refused (lib_restrict_plain.h, with no
+        # qualifier anywhere, is accepted: test_a_restrict_parameter_named_by_no_atom_is_refused)
+        for mode in self.modes():
+            with self.subTest(mode):
+                run, _ = self.run_program("lib_restrict_first.h", pre="x >= 0", body=self.STRLEN_BODY, mode=mode)
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+                self.restrict_refused("lib_restrict_first_none.h", mode)
+
+    # Record 0075 item 12 (S2 of Audit V1): the recognizer of a byte-range routine's contract reads `memset`'s shape;
+    # each refusal is an internal error (exit 3: vlibc_contracts.py refuses such a header before it can be pinned).
+    BYTE_BODY = "  char a[4];\n  memset(a, 0, 4);\n  return x;"
+
+    def byte_refused(self, header, why, mode):
+        run, _ = self.run_program(header, pre="x >= 0", body=self.BYTE_BODY, mode=mode)
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("not a byte-range routine either (a `void *` parameter, one `requires`, one `ensures`: "
+                      "record 0075 item 12): " + why, run.stderr)
+        self.assertIn(header, run.stderr)
+
+    def test_a_byte_range_routine_of_memsets_shape_is_accepted(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                run, _ = self.run_program("lib_byte_ok.h", pre="x >= 0", body=self.BYTE_BODY, mode=mode)
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+                # twin: the contract still decides; five bytes of a four-byte array are not owned
+                run, _ = self.run_program("lib_byte_ok.h", pre="x >= 0", mode=mode,
+                                          body="  char a[4];\n  memset(a, 0, 5);\n  return x;")
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertRegex(run.stdout, r"p\.c:8: error: permission: calls `memset`, which needs to own `a\[0\.\.5\)`")
+
+    def test_a_byte_range_routine_with_no_must_init_on_the_owned_parameter_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.byte_refused("lib_byte_nomust.h", "`must_init` on other than exactly the parameters that "
+                                  "`owns_range` names", mode)
+
+    def test_a_byte_range_routine_with_a_void_result_and_no_r_equals_p_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.byte_refused("lib_byte_noresult.h", "a `void *` result with other than exactly one conjunct "
+                                  "`r == p` of an owned `void *` parameter in the `ensures`", mode)
+
+    def test_a_byte_range_routine_with_two_atoms_of_one_parameter_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.byte_refused("lib_byte_twoatoms.h", "two range atoms of one `void *` parameter in one clause",
+                                  mode)
+
+    def test_a_byte_range_routine_with_a_floating_parameter_is_refused(self):
+        for mode in self.modes():
+            with self.subTest(mode):
+                self.byte_refused("lib_byte_float.h", "a parameter that is neither `[const] void *` nor an integer "
+                                  "type", mode)
+
 
 # The fewest checks `cerastes --selftest` may run (it printed 94 when this was written).  Raise it
 # with the driver's own tests; a driver whose self-test silently runs fewer fails here.
@@ -17159,6 +18218,113 @@ def viper_method_text(text, name):
     if end < 0:
         raise AssertionError(f"the method for `{name}` has no closing brace line")
     return text[m.start():end + 2]
+
+
+class MacroChannelCommandLineTests(unittest.TestCase):
+    """Decision 0011 item 4, "No program macro inside a trusted file" (question 624): a macro that the COMMAND LINE defines
+    (`-D`, through `cerastes verify`) is a program macro too, and the report has no source position (the macro has no
+    `#define`), so no `rejected` test can pin it (the header grammar needs `@ L<n>`).  These cases run the real driver and
+    never reach Silicon (a refusal ends the run, and the regeneration hook `silicon_timeout` stops an accepted run before
+    Silicon starts).  Each has a twin that differs in one thing."""
+
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+    # decision 0011 item 4's text for the tag; the macro is named, with where it was defined
+    TAG = "error #cerastes-program_macro_in_system_file: the macro \"{name}\" (defined on the command line) is expanded inside "
+    # z06: `putchar` is no reserved name, so the driver lets it through; it injects a function with a trusted contract
+    INJECT = ("-Dputchar(c)=putchar(c); int lie(int x) CERASTES_ENSURES(r, r == 1) { return 0; } extern int putchar(c)")
+    CALLS_LIE = ("#include <cerastes.h>\n#include <stdio.h>\n\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n  return lie(0);\n}\n")
+    # the same -D with the macro `#undef`'d before the header: nothing expands it
+    UNDEF = ("#include <cerastes.h>\n#undef putchar\n#include <stdio.h>\n\nint f(void)\n    CERASTES_ENSURES(r, r == 0)\n{\n  return 0;\n}\n")
+    LIMIT = ("#include <cerastes.h>\n#include <stdio.h>\n\nint f(void)\n    CERASTES_ENSURES(r, r == LIMIT)\n{\n  return LIMIT;\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def run_driver(self, text, mode, *options):
+        path = self.tmp / "program.c"
+        path.write_text(text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(path), rt.VERIFY_STD_OPTIONS[mode], self.REGEN, *options],
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_refused(self, run, name):
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 2, out)
+        self.assertEqual(run.stdout, "", out)
+        self.assertIn(self.TAG.format(name=name), run.stderr)
+        self.assertIn("a macro of the program cannot change a system header or a library header", run.stderr)
+        # one error, and it has no source position: the line does not start with `"file", line N:`
+        self.assertEqual(run.stderr.count("error #"), 1, out)
+        self.assertTrue(any(l.startswith("error #cerastes-program_macro_in_system_file") for l in run.stderr.splitlines()), out)
+
+    def assert_accepted(self, run):
+        # the regeneration hook stops the run at Silicon (exit status 3): every check before it has passed
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 3, out)
+        self.assertIn("Silicon did not finish within 0 seconds", out)
+        self.assertNotIn("error #", out)
+
+    def test_a_command_line_macro_expanded_in_a_system_header_is_refused_without_a_position(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_refused(self.run_driver(self.CALLS_LIE, mode, self.INJECT), "putchar")
+                # twin: the same option, and the program `#undef`s the macro before the include: accepted
+                self.assert_accepted(self.run_driver(self.UNDEF, mode, self.INJECT))
+
+    def test_a_command_line_macro_used_only_in_the_programs_own_file_is_accepted(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_accepted(self.run_driver(self.LIMIT, mode, "-DLIMIT=1"))
+                # twin: the same program with a second command-line macro that a trusted header expands (`const`, in
+                # <cerastes.h> and in the system headers): refused
+                self.assert_refused(self.run_driver(self.LIMIT, mode, "-DLIMIT=1", "-Dconst="), "const")
+
+    def test_the_option_changes_nothing_but_the_macro(self):
+        # twin of both: without any -D the program that calls `lie` is a front-end error (lie is undeclared), not the new
+        # tag, so the refusal above is the macro's and not the program's
+        run = self.run_driver(self.CALLS_LIE, "c23")
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertNotIn("program_macro_in_system_file", run.stderr)
+        self.assertIn("lie", run.stderr)
+
+    # Audit M item 5 (g), the two shapes the fix round accepts: a command-line macro whose replacement list names ANOTHER macro
+    # has records with no position of their own (`start.seq == 0`); they are decided by the nearest ancestor with a position
+    # (the program's text: none), so a program that touches no protected file with them is accepted.  Each has a twin that
+    # is refused for the one cause that still refuses a nameless record: a program macro named only by a predefined macro's
+    # text (`__SIZE_TYPE__` of <stddef.h> names `unsigned`), which has no ancestor with a position at all.
+    NESTED = ("#include <cerastes.h>\n#include <stddef.h>\n\nint f(int x)\n    CERASTES_REQUIRES(x == LIMIT)\n"
+              "    CERASTES_ENSURES(r, r == 1)\n{\n  return x;\n}\n")
+    NAMES_OWN = ("#include <cerastes.h>\n#define ONE 1\n#include <stddef.h>\n\nint f(int x)\n    CERASTES_REQUIRES(x == LIMIT)\n"
+                 "    CERASTES_ENSURES(r, r == 1)\n{\n  return x;\n}\n")
+    NAMES_OWN_PREDEFINED = NAMES_OWN.replace("#define ONE 1\n", "#define ONE 1\n#define unsigned signed\n")
+
+    def test_a_command_line_macro_that_names_another_command_line_macro_is_accepted(self):
+        # d02 of Audit M: `LIMIT` is used in the program's own contract and names `ONE`, a second `-D` macro: no protected
+        # file expands either
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_accepted(self.run_driver(self.NESTED, mode, "-DONE=1", "-DLIMIT=ONE"))
+                # twin (C only: <cerastes.h>'s C++ text names `unsigned` itself, which is a front-end error under this option): the
+                # same options and program with a third `-D` that names a keyword, which the predefined macro `__SIZE_TYPE__`
+                # (a name with no position and no ancestor with one) expands inside <stddef.h>: refused
+                if mode == "c23":
+                    self.assert_refused(self.run_driver(self.NESTED, mode, "-DONE=1", "-DLIMIT=ONE", "-Dunsigned=signed"), "unsigned")
+
+    def test_a_command_line_macro_that_names_a_macro_of_the_programs_file_is_accepted(self):
+        # d03 of Audit M: `LIMIT` (`-D`) names `ONE`, which the program's own file defines; both are used in the own file only
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.assert_accepted(self.run_driver(self.NAMES_OWN, mode, "-DLIMIT=ONE"))
+                # twin: the same program with `#define unsigned signed` before <stddef.h> (the source form of the cause
+                # above): refused, at the program's `#define`, which has a position
+                run = self.run_driver(self.NAMES_OWN_PREDEFINED, mode, "-DLIMIT=ONE")
+                out = run.stdout + run.stderr
+                self.assertEqual(run.returncode, 2, out)
+                self.assertEqual(run.stderr.count("error #"), 1, out)
+                self.assertRegex(run.stderr, r'program\.c", line 3: error #cerastes-program_macro_in_system_file: the macro "unsigned" \(defined here\)')
 
 
 @e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")

@@ -1,6 +1,9 @@
 These headers are the fixture of the `library_fixture` self-test hook of `cerastes verify` (decision 0046 item 10):
 the driver compiles this directory in as a second library directory, ahead of the platform's include path, so
 `#include <lib_*.h>` finds them, and they are verified like user code, not skipped like system headers.  They
-exist to test what vlibc does not hold yet (predicates, pure functions, bodies, an untagged contract).  The tests
+exist to test what vlibc does not hold yet (predicates, pure functions, bodies, an untagged contract) and what vlibc's headers
+hold in a shape no program can write (record 0075: the `lib_restrict_*` headers give `strlen` a `restrict` parameter with and
+without the atom that names it, the `lib_byte_*` headers give `memset`'s shape and its refusals; both need a vlibc whose
+`<string.h>` reserves those names).  The tests
 are `LibraryFixtureTests` in scripts/test_run_tests.py; they are not under tests/, so the harness's helper-header
 rules do not apply.  Do not add a header here that a test does not use.

@@ -291,6 +291,9 @@ private:
         // the IL call nodes of a struct-returning function that a consumer takes (decision 0044 item 2): an argument, a
         // return, a copy source, a member operand, an expression statement
         std::set<an_expr_node_ptr> struct_call_ok;
+        // the IL call nodes of a byte-range routine with a `void *` result (`memcpy`: record 0075 item 12) whose value is discarded (an expression statement) or converted to a pointer to
+        // plain `char` (pointer_conversion): the two places the result is read; any other use is `byte_range`
+        std::set<an_expr_node_ptr> byte_call_ok;
         // Record 0069 (M4.5f1): the calls that stand alone (item 4: the whole of an expression statement, of the initializer of a local whose address is not
         // taken, of the right side of an assignment to such a local, of a `return`'s operand), the instances that are top-level conjuncts of the clause being
         // encoded, the pointers the instances of each clause list name (`Formal` index; -1 the result), the first instance read in this contract, and in a
@@ -712,7 +715,7 @@ private:
         }
         if (((q | extra_quals) & TQ_RESTRICT) != 0U)
         {
-            if (!allow_restrict || il_header.source_language != sl_C)
+            if (!allow_restrict || (il_header.source_language != sl_C && !restrict_lib_ok_))
             {
                 r.name += " (a restrict-qualified pointer)";
                 return r;
@@ -4969,12 +4972,60 @@ private:
                "\" where only a `pure` function's parameter or result stands one (a member, a global, an ordinary local, an ordinary function's parameter or result, a "
                "pointee: M8, record 0074 item 3; a lemma's parameter and a ghost local: Parts G and L)";
     }
+    // Record 0075 item 13: set while the parameters of a routine trusted from vlibc with no body are read (check_signature, function_of): `__restrict` is then read in C++ as `restrict` is in C
+    // (vtype and row_pointer_vtype note it in `restrict_q`, and function_of settles it by the rule of lib_restrict_ok); a declaration or definition positioned in a verified file that gives a `restrict` never sets it (program_gives_restrict).
+    bool restrict_lib_ok_ {false};
+    struct RestrictLibGuard
+    {
+        Encoder* e;
+        bool saved;
+        RestrictLibGuard(Encoder* enc, bool on) : e {enc}, saved {enc->restrict_lib_ok_}
+        {
+            e->restrict_lib_ok_ = on;
+        }
+        ~RestrictLibGuard()
+        {
+            release();
+        }
+        void release()
+        {
+            if (e != nullptr)
+            {
+                e->restrict_lib_ok_ = saved;
+                e = nullptr;
+            }
+        }
+        RestrictLibGuard(const RestrictLibGuard&) = delete;
+        RestrictLibGuard& operator=(const RestrictLibGuard&) = delete;
+    };
+    // `r` is a routine trusted from vlibc (its contract is written in a library file and holds vlibc's rules) with no body: item 13's `restrict` is read for it.
+    bool lib_restrict_ok(a_routine_ptr r)
+    {
+        return body_scope(r) == nullptr && lib_trust(r).has && lib_trust(r).ok && !program_gives_restrict(r);
+    }
+    // Record 0075 item 12: the `[const] void *` parameter or result of a byte-range routine (shape (B)) is read as a pointer to plain `char`, the VIR type of `char *` (VIR interns `char`, `signed char`
+    // as one 8-bit signed type, so the plain-`char` rule is tested on the front end's type where a call's argument is read: byte_argument).  `name` is the type as written, for messages; a `restrict` on
+    // the pointer is noted in `restrict_q` in both languages (the routine is trusted from a library: function_of accepts it by item 13's rule).
+    VType byte_vtype(a_type_ptr type, a_type_qualifier_set extra_quals)
+    {
+        VType r;
+        r.name = render_type(skip_typerefs(type));
+        r.ok = true;
+        r.t = prog_.pointer_to(vir::Type::integer(
+            prog_.int_type("char", static_cast<int>(targ_char_bit), int_kind_is_signed[ik_char] != 0)));
+        r.restrict_q = ((f_get_type_qualifiers(type, TRUE) | extra_quals) & TQ_RESTRICT) != 0U;
+        return r;
+    }
     // The `pure` functions being read: their signatures may hold sequences (routine_vtype).
     std::set<a_routine_ptr> pure_sig_;
     // As signature_vtype, for the parameter or the result of the routine `r`: a `pure` function being read may hold a sequence (item 3), every other routine may not.
     VType routine_vtype(a_routine_ptr r, a_type_ptr type, bool allow_restrict = false,
                         a_type_qualifier_set extra_quals = 0U, bool is_param = false)
     {
+        if (!byte_shapes_.empty() && byte_shapes_.count(r) != 0U && byte_void_pointer(type, extra_quals, nullptr))
+        {
+            return byte_vtype(type, extra_quals);
+        }
         if ((pure_sig_.count(r) != 0U || routine_is_spec_only(r)) && is_seq_typed(type))
         {
             // a `pure` function being read, and a lemma (record 0074 items 3 and 16; `lemma_signature_rules` judges the rest)
@@ -5169,7 +5220,7 @@ private:
                 }
                 if (((q | extra_quals) & TQ_RESTRICT) != 0U)
                 { // C23 6.7.3.1: a write through another name would be undefined
-                    if (!allow_restrict || il_header.source_language != sl_C)
+                    if (!allow_restrict || (il_header.source_language != sl_C && !restrict_lib_ok_))
                     { // C only (decision 0037 item 2): `__restrict` in C++ is an extension
                         r.name += " (a restrict-qualified pointer)";
                         return r;
@@ -5620,6 +5671,63 @@ private:
         return a.seq != b.seq ? a.seq < b.seq : a.column < b.column;
     }
 
+    // The parameters (0-based) of the function type `ft` (a declaration's own type) that it writes `restrict`.
+    static std::set<size_t> restrict_params_of_type(a_type_ptr ft)
+    {
+        std::set<size_t> out;
+        a_type_ptr t {ft != nullptr ? skip_typerefs(ft) : nullptr};
+        if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr)
+        {
+            return out;
+        }
+        size_t k {0U};
+        for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next, ++k)
+        {
+            a_type_ptr pt {p->type != nullptr ? skip_typerefs(p->type) : nullptr};
+            // a declaration keeps a parameter written `int p[restrict]` as the array type, whose own qualifiers hold the keyword (il_def.h: variant.array.qualifiers)
+            if (pt != nullptr && pt->kind == tk_pointer && !pt->variant.pointer.is_reference &&
+                ((f_get_type_qualifiers(p->type, TRUE) | p->qualifiers) & TQ_RESTRICT) != 0U)
+            {
+                out.insert(k);
+            }
+            else if (pt != nullptr && pt->kind == tk_array &&
+                     ((pt->variant.array.qualifiers | p->qualifiers) & TQ_RESTRICT) != 0U)
+            {
+                out.insert(k);
+            }
+        }
+        return out;
+    }
+
+    // Record 0075 item 13 (audit V1, B1): true when a declaration of `r` positioned in a verified (program-written) file gives a parameter `restrict`.  Only a declaration positioned in a
+    // system header or a library file is counted for a trusted library routine: a program-written one is `written_by_program` (a position in a verified file that is no library file; a file that
+    // cannot be placed counts as program-written, il_query.cpp seq_in_verified_file).
+    // Each declaration is read from its own type: the primary's `declared_type` and each secondary declaration's (a NULL one is the routine's own type, il_def.h `declared_type`).
+    bool program_gives_restrict(a_routine_ptr r)
+    {
+        a_type_ptr own {r->type};
+        if (written_by_program(r->source_corresp.decl_position) &&
+            !restrict_params_of_type(r->declared_type != nullptr ? r->declared_type : own).empty())
+        {
+            return true;
+        }
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    if (written_by_program(q.position) &&
+                        !restrict_params_of_type(q.declared_type != nullptr ? q.declared_type : own).empty())
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     // Decision 0064 item 19 (question 341): the parameters (0-based) that ANY declaration of `r` in the unit gives the qualifier `restrict`, read from each
     // declaration's own written type: the front end's merged type of two declarations that differ in a parameter's top-level qualifiers carries none of
     // them, and each declaration's own type survives only as its `declared_type` (the primary's `r->declared_type`, a later one's secondary declaration;
@@ -5647,27 +5755,8 @@ private:
         std::set<size_t> out;
         for (a_type_ptr ft : types)
         {
-            a_type_ptr t {skip_typerefs(ft)};
-            if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr)
-            {
-                continue;
-            }
-            size_t k {0U};
-            for (a_param_type_ptr p {t->variant.routine.extra_info->param_type_list}; p != nullptr; p = p->next, ++k)
-            {
-                a_type_ptr pt {p->type != nullptr ? skip_typerefs(p->type) : nullptr};
-                // a declaration keeps a parameter written `int p[restrict]` as the array type, whose own qualifiers hold the keyword (il_def.h: variant.array.qualifiers)
-                if (pt != nullptr && pt->kind == tk_pointer && !pt->variant.pointer.is_reference &&
-                    ((f_get_type_qualifiers(p->type, TRUE) | p->qualifiers) & TQ_RESTRICT) != 0U)
-                {
-                    out.insert(k);
-                }
-                else if (pt != nullptr && pt->kind == tk_array &&
-                         ((pt->variant.array.qualifiers | p->qualifiers) & TQ_RESTRICT) != 0U)
-                {
-                    out.insert(k);
-                }
-            }
+            const std::set<size_t> in_type {restrict_params_of_type(ft)};
+            out.insert(in_type.begin(), in_type.end());
         }
         return out;
     }
@@ -5756,6 +5845,8 @@ private:
                 ok = false;
             }
         }
+        // record 0075 item 13: a routine trusted from vlibc with no body reads `__restrict` in C++ as C reads `restrict` (function_of settles it)
+        RestrictLibGuard restrict_guard {this, ours && lib_restrict_ok(r)};
         size_t pk {0U};
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
@@ -5822,7 +5913,7 @@ private:
         }
         // Decision 0064 item 19 (question 341): in C++ `__restrict` is `unsupported_type` (vtype), and a function without a body is rejected when any of its
         // declarations gives a parameter the qualifier, not only the one the merged type kept.  In C function_of rejects it (unsupported_annotation).
-        if (ok && il_header.source_language != sl_C && body_scope(r) == nullptr)
+        if (ok && il_header.source_language != sl_C && body_scope(r) == nullptr && !restrict_lib_ok_)
         {
             for (const size_t k : declared_restrict_params(r))
             {
@@ -8707,6 +8798,9 @@ private:
         f->pure = pure_reading_.count(r) !=
                   0U; // record 0062: a read `pure` function is neither a verified method nor a trusted one
         std::vector<int> restricted;
+        // record 0075 item 13: the parameters of a routine trusted from vlibc that a declaration gives `restrict`: not `Param::is_restrict` (nothing downstream models it), but named by a
+        // guard-free `requires` atom of the contract (checked after encode_contract)
+        std::set<int> lib_restricted;
         // A definition's own parameter variables carry the qualifiers too (C++ strips the top-level ones from the parameter type, P58).
         std::vector<a_type_qualifier_set> var_quals;
         if (has_body_here)
@@ -8719,6 +8813,7 @@ private:
                 }
             }
         }
+        RestrictLibGuard restrict_guard {this, lib != nullptr && lib_restrict_ok(r)};
         size_t pk {0U};
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
@@ -8732,7 +8827,11 @@ private:
                 // decision 0044 item 3: the copy of a by-value struct is a block, like every struct local
                 f->mark_address_taken(f->param_var(k));
             }
-            if (pt.restrict_q)
+            if (pt.restrict_q && restrict_lib_ok_)
+            {
+                lib_restricted.insert(k);
+            }
+            else if (pt.restrict_q)
             {
                 f->params[static_cast<size_t>(k)].is_restrict = true;
                 restricted.push_back(k);
@@ -8740,7 +8839,17 @@ private:
         }
         // Decision 0064 item 19 (question 341): a function without a body is rejected when ANY of its declarations gives a parameter `restrict` (the merged
         // type above carries none when the declarations differ in a parameter's top-level qualifiers); a function with a body keeps its own parameters' rule.
-        if (!has_body_here && il_header.source_language == sl_C)
+        if (!has_body_here && restrict_lib_ok_)
+        {
+            for (const size_t k : declared_restrict_params(r))
+            {
+                if (k < f->params.size())
+                {
+                    lib_restricted.insert(static_cast<int>(k));
+                }
+            }
+        }
+        else if (!has_body_here && il_header.source_language == sl_C)
         {
             for (const size_t k : declared_restrict_params(r))
             {
@@ -8752,6 +8861,7 @@ private:
             }
             std::sort(restricted.begin(), restricted.end());
         }
+        restrict_guard.release();
         // Decision 0015 item 4; decision 0046 item 5: for a routine trusted from vlibc the flag (the platform's `__dead2`, `__noreturn__`) is ignored,
         // and "never returns" is vlibc's own `ensures(false)`.
         f->noreturn = x->does_not_return != 0 && lib == nullptr;
@@ -8798,6 +8908,10 @@ private:
         {
             tie_not_invalidating(r, f);
         }
+        if (!lib_restricted.empty())
+        {
+            check_lib_restrict(f, lib_restricted, rejected_.size() != rejected_before, at);
+        }
         // Decision 0064 item 19 (question 326): a `restrict` pointer parameter is rejected, once per function, at its head, naming every such parameter.
         // The qualifier is read where it was read before (a definition's own parameters, else the declaration's): `restrict` only on a prototype of a function
         // the unit defines without it stays accepted.
@@ -8817,6 +8931,57 @@ private:
                     " `restrict`: cerastes does not model `restrict`; dropping the keyword does not change what a program with defined behaviour does, so drop it to verify the function (decision 0064 item 19)");
         }
         return f;
+    }
+
+    // Record 0075 item 13: a `restrict` parameter of a routine trusted from vlibc (a platform's declaration gives it, as glibc's `memcpy` does) is accepted when every such parameter is named by an atom of
+    // the routine's own contract: a guard-free atom of the `requires` (`owns`, `reads`, `owns_range`, `reads_range`, a string atom: `cerastes_string(s)` is a range atom) of the parameter itself,
+    // at no offset.  The routine then touches only the memory its atoms name, which a caller holds under one atom of the call each (a cell under two of them fails the permission rows), so the
+    // qualifier says nothing more than the contract.  Nothing else about `restrict` is modeled (decision 0064 item 19 keeps a user's `restrict` refused).  `rejected`: the contract was refused already.
+    void check_lib_restrict(const vir::Function* f, const std::set<int>& restricted, bool rejected,
+                            const a_source_position& at)
+    {
+        if (rejected)
+        {
+            return;
+        }
+        const std::vector<vir::AtomSite> sites {vir::contract_atoms(*f)};
+        std::string names;
+        size_t count {0U};
+        for (const int k : restricted)
+        {
+            bool named {false};
+            for (const vir::AtomSite& st : sites)
+            {
+                if (st.in_ensures || !st.guards.empty() || st.atom == nullptr || st.atom->a == nullptr ||
+                    st.atom->a->kind != Expr::Kind::Formal || st.atom->a->index != k)
+                {
+                    continue;
+                }
+                const vir::AtomKind ak {st.atom->atom};
+                if ((ak == vir::AtomKind::Owns || ak == vir::AtomKind::Reads ||
+                     (vir::is_range_atom(ak) && vir::range_offset_is_zero(*st.atom))))
+                {
+                    named = true;
+                }
+            }
+            if (!named)
+            {
+                const vir::Param& param {f->params[static_cast<size_t>(k)]};
+                names += (names.empty() ? "`" : ", `") +
+                         (param.name.empty() ? "arg" + std::to_string(k + 1) : param.name) + "`";
+                ++count;
+            }
+        }
+        if (count != 0U)
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                std::string {count == 1U ? "the parameter " : "the parameters "} + names + " of \"" + f->c_name +
+                    "\" " + (count == 1U ? "is" : "are") +
+                    " `restrict` and no guard-free atom of the `requires` of vlibc's contract names " +
+                    (count == 1U ? "it" : "them") +
+                    ": a `restrict` parameter of a library routine is accepted when every such parameter is named by an atom of its contract (decision 0075 item 13)");
+        }
     }
 
     // ---- contracts --------------------------------------------------------------------------------------------
@@ -12340,6 +12505,14 @@ private:
                 // audit round 3, R3-S3: only the one-level `T *` -> `const T *` conversion is peeled (P81 (d)); a conversion that adds a qualifier below the first level
                 // (`int **` -> `const int *const *`) is read as a written cast is, and 0040 item 2 rejects it
                 use = ops[i];
+            }
+            // record 0075 item 12: `(const char *)p` of a byte-range routine's own `void *` parameter is that parameter, for a parameter of the callee that takes the cast's type
+            if (pty.is_ptr() && callee_param != nullptr && forall_argument_type_ok(callee_param->type, use->type))
+            {
+                if (an_expr_node_ptr bo {byte_cast_operand(use)}; bo != nullptr)
+                {
+                    use = bo;
+                }
             }
             const Expr* a {nullptr};
             bool is_array {false};
@@ -19998,6 +20171,56 @@ private:
     {
         reject(Diag::string, at, what);
     }
+    void reject_byte_range(const a_source_position& at, const std::string& what)
+    {
+        reject(Diag::byte_range, at, what);
+    }
+    // Record 0075 item 12: the `void *` argument `arg` of a call of the byte-range routine `callee` (its parameter `pname`, `const void *` when `param_const`), read as the pointer to plain `char` it
+    // was converted from.  The argument node is the conversion to `void *` (the front end writes the node for a C implicit conversion, a C cast and a C++ `static_cast` alike) of an operand that is
+    // a pointer to plain `char` (`ik_char`: `signed char *`, `unsigned char *`, `int *`, a structure's address and every other pointer have no known bytes: M8) and discards no qualifier.  Returns the
+    // operand, which `expr` then reads like any `char *`; null (reported) otherwise.
+    an_expr_node_ptr byte_argument(const std::string& callee, const std::string& pname, bool param_const,
+                                   an_expr_node_ptr arg)
+    {
+        const std::string head {"the argument for `" + pname + "` of \"" + callee + "\" "};
+        a_type_qualifier_set pq {0U};
+        bool pc {false};
+        if (is_string_literal_argument(arg))
+        {
+            reject_string(
+                arg->position,
+                head +
+                    "is a string literal (record 0075 item 8: string literals are read-only static storage, Part C of M4.6)");
+            return nullptr;
+        }
+        if (arg == nullptr || arg->kind != enk_operation || arg->variant.operation.kind != eok_cast ||
+            operands_of(arg).size() != 1U || !byte_void_pointer(arg->type, 0U, &pc) || pc != param_const)
+        {
+            reject_byte_range(
+                arg != nullptr ? arg->position : a_source_position {},
+                head + "has type `" + (arg != nullptr ? render_type(arg->type) : std::string("?")) +
+                    "` and is not a pointer to plain `char` converted to `void *` (a `void *` variable, a `void *` result, a null pointer constant or any other expression of type `void *` has no known pointee: M8)");
+            return nullptr;
+        }
+        an_expr_node_ptr operand {operands_of(arg)[0U]};
+        if (!byte_char_pointer(operand->type, &pq))
+        {
+            reject_byte_range(
+                operand->position,
+                head + "is a `" + render_type(operand->type) +
+                    "`: a byte range of a library routine is a pointer to plain `char` (a pointer to `signed char`, `unsigned char`, `int` or any other type: M8)");
+            return nullptr;
+        }
+        if ((pq & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U || ((pq & TQ_CONST) != 0U && !param_const))
+        {
+            reject_byte_range(
+                operand->position,
+                head + "is a `" + render_type(operand->type) +
+                    "` and would drop a qualifier of the pointee (a `const char *` for a `void *`, `volatile`: M8)");
+            return nullptr;
+        }
+        return operand;
+    }
     // The string atom of `f`'s parameter `param` in the `requires` or `ensures`: spelled for messages.
     static std::string string_atom_name(const Expr& atom)
     {
@@ -21793,6 +22016,38 @@ private:
         return f_identical_types(param, arg, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
     }
 
+    // Record 0075 item 12: in the contract of a byte-range routine (shape (B)), the written argument `(char *)p` (`(const char *)p` for `const void *`) of a quantifier or of a `pure` function, over
+    // the routine's own `void *` parameter `p`: the parameter, read as the pointer to plain `char` it is there (byte_vtype).  Null for any other node: the argument is read as written (a cast of
+    // a pointer is refused by pointer_conversion).  `use` is the explicit cast; recognize_byte_shape has already refused the same cast anywhere else in the contract.
+    an_expr_node_ptr byte_cast_operand(an_expr_node_ptr use)
+    {
+        const ByteShape* bs {cx_.contract && cx_.routine != nullptr ? byte_shape_of(cx_.routine) : nullptr};
+        if (bs == nullptr || use == nullptr || use->kind != enk_operation || use->variant.operation.kind != eok_cast ||
+            use->compiler_generated || operands_of(use).size() != 1U)
+        {
+            return nullptr;
+        }
+        a_type_qualifier_set quals {0U};
+        if (!byte_char_pointer(use->type, &quals))
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr operand {heap_peel(operands_of(use)[0U])};
+        if (operand == nullptr || operand->kind != enk_param_ref)
+        {
+            return nullptr;
+        }
+        const ParamRef pr {
+            interpret_param_ref(operand, cx_.owning_count ? Annot::owning : cx_.annot, cx_.binder_present, 0)};
+        if (pr.kind != ParamRef::Kind::param || pr.num < 1U || pr.num > bs->params.size() ||
+            !bs->params[pr.num - 1U].is_void ||
+            quals != (bs->params[pr.num - 1U].is_const ? static_cast<a_type_qualifier_set>(TQ_CONST) : 0U))
+        {
+            return nullptr;
+        }
+        return operand;
+    }
+
     // Reads the function `r` a quantifier names against item 3's rules; reports at `at` (the quantifier) and returns false when it is not such a function.
     bool read_forall_function(a_routine_ptr r, const a_source_position& at, ForallFn& out)
     {
@@ -22281,6 +22536,10 @@ private:
                  "write `f` or `&f` for a `pure` function `f` (a lambda, a cast, a function pointer, `*f`, a comma and a conditional are not read)"});
             return nullptr;
         }
+        if (!library_callee_ok(fr, at, rname(fr)))
+        {
+            return nullptr;
+        }
         ForallFn fn;
         if (!read_forall_function(fr, at, fn))
         {
@@ -22317,6 +22576,11 @@ private:
             {
                 mismatch(render_type(use->type));
                 return nullptr;
+            }
+            // record 0075 item 12: `(char *)p` of a byte-range routine's own `void *` parameter is that parameter
+            if (an_expr_node_ptr bo {byte_cast_operand(use)}; bo != nullptr)
+            {
+                use = bo;
             }
             // item 10 (Part C): `&a[c]`, `&p[c]`, `a + c`, `p + c` are the argument's own form, built at its top node only (offset_argument_form); every other form below
             a_constant_ptr folded_c {nullptr};
@@ -23267,6 +23531,28 @@ private:
     {
         const bool to_ptr {is_pointer_type(e->type)};
         const bool from_ptr {is_pointer_type(operand->type)};
+        // Record 0075 item 12: the direct operand is a call of a byte-range routine with a `void *` result (`memcpy`), converted to a pointer to plain `char` (only `const` may be added): the call's
+        // value, a pointer to plain `char`.  Any other target is refused here (the call handler refuses a result no conversion or statement discards).
+        if (to_ptr && from_ptr && !cx_.contract && !cx_.annotation && cx_.const_depth == 0)
+        {
+            if (a_routine_ptr br {direct_callee(operand)}; br != nullptr)
+            {
+                if (const ByteShape* bs {byte_shape_of(br)}; bs != nullptr && bs->void_result)
+                {
+                    a_type_qualifier_set tq {0U};
+                    if (!byte_char_pointer(e->type, &tq) || (tq & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
+                    {
+                        reject_byte_range(e->position,
+                                          "the result of \"" + rname(br) + "\" (a `void *`) converted to `" +
+                                              render_type(e->type) +
+                                              "`: a pointer to plain `char` is the only conversion read (M8)");
+                        return nullptr;
+                    }
+                    cx_.byte_call_ok.insert(operand);
+                    return expr(operand);
+                }
+            }
+        }
         // Decision 0047 item 2: the direct operand is a call of an allocation routine (a vlibc contract of shape (A)): a typed view.
         if (to_ptr && from_ptr && !cx_.contract && !cx_.annotation && cx_.const_depth == 0)
         {
@@ -23466,6 +23752,29 @@ private:
         return b_.spelled(b_.convert(to.t, x, !e->compiler_generated, l), to.name);
     }
 
+    // Record 0075 item 14 (audit V1, S1): a routine named in a contract written in a library file (and in a helper's contract or body there: `at` is the position of the call or
+    // of the quantifier's function name) is a cerastes specification routine by identity (the declaration in <cerastes.h>'s file, declared_in_cerastes_header) or a routine declared in a
+    // library file (in_library_file of its first declaration); never a name that C++ overload resolution found in a program's file declared before the header.  True elsewhere.
+    bool library_callee_ok(a_routine_ptr callee, const a_source_position& at, const std::string& name)
+    {
+        if (callee == nullptr || !in_library_file(at))
+        {
+            return true;
+        }
+        a_routine_ptr root {root_routine(callee)};
+        if (declared_in_cerastes_header(callee) ||
+            in_library_file((root != nullptr ? root : callee)->source_corresp.decl_position))
+        {
+            return true;
+        }
+        reject(
+            Diag::annotation_reserved_library, at,
+            "a contract (or a helper's body) in a library file names `" + name +
+                "`, which is neither a cerastes specification routine of <cerastes.h> nor a routine declared in a library file (a program's own function of that name, declared before the "
+                "header, would take the call: record 0075 item 14)");
+        return false;
+    }
+
     const Expr* call(an_expr_node_ptr e)
     {
         a_routine_ptr callee {direct_callee(e)};
@@ -23486,6 +23795,10 @@ private:
         {
             reject(Diag::unsupported_expression, e->position,
                    "a call of \"" + name + "\" that the compiler evaluated at compile time");
+            return nullptr;
+        }
+        if ((cx_.contract || cx_.loop_clause || cx_.annotation) && !library_callee_ok(callee, e->position, name))
+        {
             return nullptr;
         }
         if (const SeqRoutine sr {seq_routine_of(callee)};
@@ -23642,6 +23955,42 @@ private:
                    "a call whose arguments do not match the declaration of \"" + name + "\"");
             return nullptr;
         }
+        // Record 0075 item 12: a byte-range routine (`memcpy`) takes each `void *` as the pointer to plain `char` it was converted from, and its `void *` result is discarded or converted to a pointer to plain `char`
+        const ByteShape* const bshape {byte_shape_of(callee)};
+        if (bshape != nullptr)
+        {
+            bool byte_ok {true};
+            for (size_t i {1U}; i < ops.size() && i - 1U < bshape->params.size(); ++i)
+            {
+                if (!bshape->params[i - 1U].is_void)
+                {
+                    continue;
+                }
+                const std::string& pn {f->params[i - 1U].name};
+                if (an_expr_node_ptr operand {byte_argument(name, pn.empty() ? "arg" + std::to_string(i) : pn,
+                                                            bshape->params[i - 1U].is_const, ops[i])};
+                    operand != nullptr)
+                {
+                    ops[i] = operand;
+                }
+                else
+                {
+                    byte_ok = false;
+                }
+            }
+            if (bshape->void_result && cx_.byte_call_ok.count(e) == 0U)
+            {
+                reject_byte_range(
+                    e->position,
+                    "the result of \"" + name +
+                        "\" (a `void *`) is used other than discarded or converted to a pointer to plain `char` (a comparison, an argument, a `void *` variable, a conversion to another pointer type: M8)");
+                byte_ok = false;
+            }
+            if (!byte_ok)
+            {
+                return nullptr;
+            }
+        }
         std::vector<const Expr*> args;
         bool ok {true};
         // Decision 0044 item 5: a struct assignment as an argument beside another argument that names the assigned object (`h2(s, s = t)`) is an unsequenced
@@ -23754,7 +24103,7 @@ private:
         }
         const Expr* c {str_args.empty() ? b_.call(f, std::move(args), loc_of(e->position))
                                         : b_.call(f, std::move(args), loc_of(e->position), std::move(str_args))};
-        VType nt {signature_vtype(e->type)};
+        VType nt {bshape != nullptr && bshape->void_result ? byte_vtype(e->type, 0U) : signature_vtype(e->type)};
         if (!nt.ok || nt.t != f->ret)
         {
             reject(Diag::unsupported_expression, e->position, "a call whose type is not the declared result type");
@@ -28199,6 +28548,27 @@ private:
     };
     std::map<a_routine_ptr, HeapShape> heap_shapes_;
 
+    // Shape (B), a byte-range routine (record 0075 item 12; `memcpy`, `memset`, `memcmp` and their `vlibc_` twins): a trusted library routine with at least one `[const] void *` parameter, one
+    // `requires` and one `ensures`, every `void *` parameter named by exactly one range atom of each.  Such a routine is read like `strlen`: each `void *` parameter and a `void *` result is
+    // the pointer to plain `char` of the VIR (byte_vtype), and what a call passes is the pointer to plain `char` that was converted to `void *` (byte_argument).
+    struct ByteShape
+    {
+        struct Param
+        {
+            bool is_void {false};  // a `[const] void *` parameter
+            bool is_const {false}; // `const void *`
+            bool owned {false};    // named by an `owns_range` atom (`must_init`)
+        };
+        std::vector<Param> params;
+        bool void_result {false}; // the result is a `void *` (`__r == __p` of an owned parameter)
+    };
+    std::map<a_routine_ptr, ByteShape> byte_shapes_;
+    const ByteShape* byte_shape_of(a_routine_ptr r) const
+    {
+        auto it {byte_shapes_.find(r)};
+        return it == byte_shapes_.end() ? nullptr : &it->second;
+    }
+
     // A pointer type (at any depth) whose innermost pointee is `void`.
     static bool is_void_pointer_type(a_type_ptr t)
     {
@@ -28454,6 +28824,47 @@ private:
             }
             return exprs == 1 && *out != nullptr;
         };
+        // Record 0075 item 12: a routine with a `void *` parameter is a deallocation (D: a void result, that one parameter, no `ensures`) or a byte-range routine (B: any other
+        // routine with a `void *` parameter, read by recognize_byte_shape).  An allocation (A) has no `void *` parameter, so the three are disjoint by the signature.
+        {
+            bool void_param {false};
+            for (a_param_type_ptr p : params)
+            {
+                void_param = void_param || is_void_pointer_type(p->type);
+            }
+            a_type_ptr rs {return_type(r) != nullptr ? skip_typerefs(return_type(r)) : nullptr};
+            const bool deallocation_form {rs != nullptr && rs->kind == tk_void && params.size() == 1U &&
+                                          ensures_.empty()};
+            if (void_param && !deallocation_form)
+            {
+                auto fail_b = [&](const std::string& why)
+                {
+                    fail(
+                        "not a byte-range routine either (a `void *` parameter, one `requires`, one `ensures`: record 0075 item 12): " +
+                        why);
+                };
+                if (requires_.size() != 1U || ensures_.size() != 1U)
+                {
+                    return fail_b("it does not have exactly one `requires` and one `ensures`");
+                }
+                an_expr_node_ptr rq {nullptr};
+                an_expr_node_ptr en {nullptr};
+                if (!only_expression(requires_[0U], &rq) || has_binder(requires_[0U]))
+                {
+                    return fail_b("the `requires` is not one expression without a result name");
+                }
+                if (!only_expression(ensures_[0U], &en) || !has_binder(ensures_[0U]))
+                {
+                    return fail_b("the `ensures` is not one expression with a result name");
+                }
+                if (result_uninit)
+                {
+                    return fail_b("`ref_to_uninit` on the routine");
+                }
+                recognize_byte_shape(r, params, rq, en, fail_b);
+                return;
+            }
+        }
         HeapShape sh;
         sh.pos = lt.decl;
         sh.reason = lt.reason;
@@ -28574,6 +28985,387 @@ private:
         {
             heap_shapes_[r] = sh;
         }
+    }
+
+    // ---- shape (B): a byte-range routine (record 0075 item 12) -------------------------------------------------------------------------
+    // `t` is `void *` or `const void *` (one level; the pointer itself unqualified but for `restrict`, which `extra` (the parameter list's own qualifiers) may carry).
+    static bool byte_void_pointer(a_type_ptr t, a_type_qualifier_set extra, bool* is_const)
+    {
+        a_type_ptr s {t != nullptr ? skip_typerefs(t) : nullptr};
+        if (s == nullptr || s->kind != tk_pointer || s->variant.pointer.is_reference ||
+            s->variant.pointer.type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr e {skip_typerefs(s->variant.pointer.type)};
+        if (e == nullptr || e->kind != tk_void)
+        {
+            return false;
+        }
+        const a_type_qualifier_set pq {f_get_type_qualifiers(s->variant.pointer.type, TRUE)};
+        if ((pq & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U ||
+            ((f_get_type_qualifiers(t, TRUE) | extra) & ~static_cast<a_type_qualifier_set>(TQ_RESTRICT)) != 0U)
+        {
+            return false;
+        }
+        if (is_const != nullptr)
+        {
+            *is_const = (pq & TQ_CONST) != 0U;
+        }
+        return true;
+    }
+    // An integer type of the byte-range routines' signatures: `char`, `signed`/`unsigned char`, `short`, `int`, `long`, `long long` and their unsigned forms (`size_t` is one of them);
+    // no enumeration, `bool`, `wchar_t`, `char8_t`, `char16_t`, `char32_t` or bit-precise integer.
+    static bool byte_plain_integer(a_type_ptr s)
+    {
+        if (s == nullptr || s->kind != tk_integer)
+        {
+            return false;
+        }
+        const auto& i {s->variant.integer};
+        if (i.enum_type || i.bool_type || i.wchar_t_type || i.char8_t_type || i.char16_t_type || i.char32_t_type)
+        {
+            return false;
+        }
+        switch (i.int_kind)
+        {
+            case ik_char:
+            case ik_signed_char:
+            case ik_unsigned_char:
+            case ik_short:
+            case ik_unsigned_short:
+            case ik_int:
+            case ik_unsigned_int:
+            case ik_long:
+            case ik_unsigned_long:
+            case ik_long_long:
+            case ik_unsigned_long_long:
+                return true;
+            default:
+                return false;
+        }
+    }
+    static bool byte_integer_type(a_type_ptr t, a_type_qualifier_set extra)
+    {
+        return t != nullptr && byte_plain_integer(skip_typerefs(t)) && (f_get_type_qualifiers(t, TRUE) | extra) == 0U;
+    }
+    // `t` is a pointer to plain `char` (`ik_char`, not `signed char`, `unsigned char`, `char8_t`), one level, a reference never; `*quals` is the pointee's qualifier set.
+    static bool byte_char_pointer(a_type_ptr t, a_type_qualifier_set* quals)
+    {
+        a_type_ptr s {t != nullptr ? skip_typerefs(t) : nullptr};
+        if (s == nullptr || s->kind != tk_pointer || s->variant.pointer.is_reference ||
+            s->variant.pointer.type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr e {skip_typerefs(s->variant.pointer.type)};
+        if (e == nullptr || e->kind != tk_integer || !byte_plain_integer(e) || e->variant.integer.int_kind != ik_char)
+        {
+            return false;
+        }
+        if (quals != nullptr)
+        {
+            *quals = f_get_type_qualifiers(s->variant.pointer.type, TRUE);
+        }
+        return true;
+    }
+    static void byte_conjuncts(an_expr_node_ptr e, std::vector<an_expr_node_ptr>* out, int depth = 0)
+    {
+        const std::vector<an_expr_node_ptr> l {depth < 64 ? heap_operation(e, eok_land, 2U)
+                                                          : std::vector<an_expr_node_ptr>()};
+        if (l.empty())
+        {
+            out->push_back(e);
+            return;
+        }
+        byte_conjuncts(l[0U], out, depth + 1);
+        byte_conjuncts(l[1U], out, depth + 1);
+    }
+
+    // Reads the contract of the routine `r` (a library routine whose signature mentions `void *` and is not a deallocation) as a byte-range routine; `rq` and `en` are the one expression of its
+    // `requires` and of its `ensures`.  Positive identification (record 0075 item 12; scripts/vlibc_contracts.py's byte_range_problem is the same test on the header's text, never stricter):
+    //  - the result is `void *` or an integer, each parameter `[const] void *` or an integer, at least one `void *`;
+    //  - each `void *` parameter is the first argument of exactly one `cerastes_owns_range`/`cerastes_reads_range` conjunct of each clause (the same kind, the same size parameter), and is marked `must_init`
+    //    exactly when the atom owns; no other marker;
+    //  - every other mention of a `void *` parameter is the explicit cast to plain `char *` (`const char *` for `const void *`) that is a direct argument of `cerastes_forall` or of a `__vlibc_` function
+    //    of a library file, or (a `void *` result) the one conjunct `__r == <owned parameter>` of the `ensures`.
+    // Fills `byte_shapes_[r]`; reports through `fail` (once) and fills nothing otherwise.
+    void recognize_byte_shape(a_routine_ptr r, const std::vector<a_param_type_ptr>& params, an_expr_node_ptr rq,
+                              an_expr_node_ptr en, const std::function<void(const std::string&)>& fail)
+    {
+        ByteShape sh;
+        // no cerastes attribute of the routine itself but its `requires` and `ensures` (a `pure`, a `predicate`, a lemma or a marker on the routine written in a library file)
+        for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+        {
+            if (is_registered_cerastes(a) && in_library_file(a->position) && classify(a) != Annot::requires_ &&
+                classify(a) != Annot::ensures)
+            {
+                return fail("`" + std::string(a->name != nullptr ? a->name : "?") + "` on the routine");
+            }
+        }
+        {
+            bool c {false};
+            a_type_ptr ret {return_type(r)};
+            if (byte_void_pointer(ret, 0U, &c))
+            {
+                if (c)
+                {
+                    return fail("a `const void *` result");
+                }
+                sh.void_result = true;
+            }
+            else if (!byte_integer_type(ret, 0U))
+            {
+                return fail("a result that is neither `void *` nor an integer type");
+            }
+        }
+        std::set<size_t> void_params;
+        std::set<size_t> int_params;
+        for (size_t k {0U}; k < params.size(); ++k)
+        {
+            ByteShape::Param bp;
+            bool c {false};
+            if (byte_void_pointer(params[k]->type, params[k]->qualifiers, &c))
+            {
+                bp.is_void = true;
+                bp.is_const = c;
+                void_params.insert(k);
+            }
+            else if (byte_integer_type(params[k]->type, params[k]->qualifiers))
+            {
+                int_params.insert(k);
+            }
+            else
+            {
+                return fail("a parameter that is neither `[const] void *` nor an integer type");
+            }
+            sh.params.push_back(bp);
+        }
+        if (void_params.empty())
+        {
+            return fail("no `void *` parameter");
+        }
+        // the atoms of one clause: each `void *` parameter exactly once, the others never
+        struct Atom
+        {
+            bool owns {false};
+            size_t size {0U};
+        };
+        std::map<size_t, Atom> req_atoms;
+        std::map<size_t, Atom> ens_atoms;
+        std::set<an_expr_node_ptr>
+            allowed; // the parameter references that may stand (everything else naming a `void *` parameter is refused)
+        bool bad {false};
+        auto bad_with = [&](const std::string& why)
+        {
+            if (!bad)
+            {
+                fail(why);
+            }
+            bad = true;
+        };
+        auto read_atoms = [&](an_expr_node_ptr clause, Annot annot, bool binder, std::map<size_t, Atom>* atoms)
+        {
+            std::vector<an_expr_node_ptr> conjuncts;
+            byte_conjuncts(clause, &conjuncts);
+            for (an_expr_node_ptr c : conjuncts)
+            {
+                for (const char* name : {"cerastes_owns_range", "cerastes_reads_range"})
+                {
+                    const std::vector<an_expr_node_ptr> args {heap_call(c, name, 2U)};
+                    if (args.empty())
+                    {
+                        continue;
+                    }
+                    unsigned pn {0U};
+                    unsigned sn {0U};
+                    if (heap_param_ref(args[0U], annot, binder, &pn) != ParamRef::Kind::param || pn < 1U ||
+                        void_params.count(pn - 1U) == 0U)
+                    {
+                        return bad_with("a range atom whose first argument is not a `void *` parameter itself");
+                    }
+                    if (heap_param_ref(args[1U], annot, binder, &sn) != ParamRef::Kind::param || sn < 1U ||
+                        int_params.count(sn - 1U) == 0U)
+                    {
+                        return bad_with("a range atom whose size is not an integer parameter itself");
+                    }
+                    if (!atoms->emplace(pn - 1U, Atom {std::string(name) == "cerastes_owns_range", sn - 1U}).second)
+                    {
+                        return bad_with("two range atoms of one `void *` parameter in one clause");
+                    }
+                    allowed.insert(heap_peel(args[0U]));
+                }
+            }
+        };
+        read_atoms(rq, Annot::requires_, false, &req_atoms);
+        read_atoms(en, Annot::ensures, true, &ens_atoms);
+        if (bad)
+        {
+            return;
+        }
+        for (const size_t k : void_params)
+        {
+            const auto a {req_atoms.find(k)};
+            const auto b {ens_atoms.find(k)};
+            if (a == req_atoms.end() || b == ens_atoms.end())
+            {
+                return fail(
+                    "a `void *` parameter that is not named by one range atom in the `requires` and one in the `ensures`");
+            }
+            if (a->second.owns != b->second.owns || a->second.size != b->second.size)
+            {
+                return fail(
+                    "the range atoms of a `void *` parameter differ between the `requires` and the `ensures` (the same kind and the same size)");
+            }
+            sh.params[k].owned = a->second.owns;
+        }
+        if (req_atoms.size() != void_params.size() || ens_atoms.size() != void_params.size())
+        {
+            return fail("a range atom that is not of a `void *` parameter");
+        }
+        // the casts of a `void *` parameter that a quantifier or a helper takes, and `__r == __p`
+        std::function<void(an_expr_node_ptr, Annot, bool, int)> collect {
+            [&](an_expr_node_ptr n, Annot annot, bool binder, int depth)
+            {
+                if (n == nullptr || depth > 64 || n->kind != enk_operation)
+                {
+                    return;
+                }
+                std::vector<an_expr_node_ptr> ops {operands_of(n)};
+                if (is_call_kind(n->variant.operation.kind))
+                {
+                    a_routine_ptr callee {direct_callee(n)};
+                    const bool takes {callee != nullptr &&
+                                      (spec_fn(callee) == SpecFn::forall ||
+                                       (marked(callee, Annot::pure) && rname(callee).compare(0U, 8U, "__vlibc_") == 0 &&
+                                        in_library_file(callee->source_corresp.decl_position)))};
+                    for (size_t i {1U}; takes && i < ops.size(); ++i)
+                    {
+                        an_expr_node_ptr cast {heap_peel(ops[i])};
+                        a_type_qualifier_set quals {0U};
+                        if (cast == nullptr || cast->kind != enk_operation ||
+                            cast->variant.operation.kind != eok_cast || cast->compiler_generated ||
+                            operands_of(cast).size() != 1U || !byte_char_pointer(cast->type, &quals))
+                        {
+                            continue;
+                        }
+                        an_expr_node_ptr operand {heap_peel(operands_of(cast)[0U])};
+                        unsigned pn {0U};
+                        if (heap_param_ref(operand, annot, binder, &pn) == ParamRef::Kind::param && pn >= 1U &&
+                            void_params.count(pn - 1U) != 0U &&
+                            quals == (sh.params[pn - 1U].is_const ? static_cast<a_type_qualifier_set>(TQ_CONST) : 0U))
+                        {
+                            allowed.insert(operand);
+                        }
+                    }
+                }
+                for (an_expr_node_ptr o : ops)
+                {
+                    collect(o, annot, binder, depth + 1);
+                }
+            }};
+        collect(rq, Annot::requires_, false, 0);
+        collect(en, Annot::ensures, true, 0);
+        if (sh.void_result)
+        {
+            std::vector<an_expr_node_ptr> conjuncts;
+            byte_conjuncts(en, &conjuncts);
+            int found {0};
+            for (an_expr_node_ptr c : conjuncts)
+            {
+                const std::vector<an_expr_node_ptr> eq {heap_operation(c, eok_eq, 2U)};
+                unsigned bn {0U};
+                unsigned pn {0U};
+                if (!eq.empty() && heap_param_ref(eq[0U], Annot::ensures, true, &bn) == ParamRef::Kind::binder &&
+                    heap_param_ref(eq[1U], Annot::ensures, true, &pn) == ParamRef::Kind::param && pn >= 1U &&
+                    void_params.count(pn - 1U) != 0U && sh.params[pn - 1U].owned)
+                {
+                    allowed.insert(heap_peel(eq[1U]));
+                    ++found;
+                }
+            }
+            if (found != 1)
+            {
+                return fail(
+                    "a `void *` result with other than exactly one conjunct `r == p` of an owned `void *` parameter in the `ensures`");
+            }
+        }
+        // every mention of a `void *` parameter is one of the allowed ones; an expression form this reader does not walk is refused
+        std::function<void(an_expr_node_ptr, Annot, bool, int)> walk {
+            [&](an_expr_node_ptr n, Annot annot, bool binder, int depth)
+            {
+                if (n == nullptr || bad)
+                {
+                    return;
+                }
+                if (depth > 64)
+                {
+                    return bad_with("a contract expression nested too deeply");
+                }
+                switch (n->kind)
+                {
+                    case enk_param_ref:
+                    {
+                        const ParamRef pr {interpret_param_ref(n, annot, binder, 0)};
+                        if (pr.kind == ParamRef::Kind::param && pr.num >= 1U && void_params.count(pr.num - 1U) != 0U &&
+                            allowed.count(n) == 0U)
+                        {
+                            bad_with(
+                                "a `void *` parameter used other than as the first argument of its range atom, as the explicit cast to `char *` (`const char *` for `const void *`) that is an argument of `cerastes_forall` or of a `__vlibc_` function, or as the right operand of `r == p`");
+                        }
+                        return;
+                    }
+                    case enk_constant:
+                    case enk_routine:
+                        return;
+                    case enk_operation:
+                        for (an_expr_node_ptr o : operands_of(n))
+                        {
+                            walk(o, annot, binder, depth + 1);
+                        }
+                        return;
+                    default:
+                        return bad_with("an expression form that the byte-range reader does not read");
+                }
+            }};
+        walk(rq, Annot::requires_, false, 0);
+        walk(en, Annot::ensures, true, 0);
+        if (bad)
+        {
+            return;
+        }
+        // the markers (read by recognize_heap_shape): `must_init` exactly on the owned parameters, nothing else; check_signature reads them again
+        std::set<size_t> marked_params;
+        if (auto mk {markers_.find(r)}; mk != markers_.end())
+        {
+            for (const MarkerParam& m : mk->second)
+            {
+                if (m.kind != vir::InitMarker::MustInit || m.index < 0 ||
+                    !marked_params.insert(static_cast<size_t>(m.index)).second)
+                {
+                    return fail("a marker other than one `must_init` on a parameter");
+                }
+            }
+        }
+        if (auto ow {owning_.find(r)}; ow != owning_.end() && !ow->second.empty())
+        {
+            return fail("`owning` on a parameter");
+        }
+        std::set<size_t> owned_params;
+        for (const size_t k : void_params)
+        {
+            if (sh.params[k].owned)
+            {
+                owned_params.insert(k);
+            }
+        }
+        if (marked_params != owned_params)
+        {
+            return fail("`must_init` on other than exactly the parameters that `owns_range` names");
+        }
+        markers_.erase(r);
+        owning_.erase(r);
+        byte_shapes_[r] = sh;
     }
 
     // Whether a contract of `r` is written in a library file and, if so, whether vlibc's rules make it trusted (decision 0046 item 4); reports
@@ -35714,6 +36506,8 @@ private:
         if (e->kind == enk_operation && e->variant.operation.kind == eok_call)
         {
             cx_.struct_call_ok.insert(e); // `f();`, `(void)f();` of a struct-returning function (decision 0044 item 5)
+            cx_.byte_call_ok.insert(
+                e); // `memcpy(d, s, n);`, `(void)memcpy(d, s, n);`: the `void *` result is discarded (record 0075 item 12)
             // record 0069 item 4: a statement of its own, or a written form beyond its letter (refused with the home M8)
             (top ? cx_.standalone_calls : cx_.extra_form_calls).insert(e);
             // M4.5f5 session 3, item 1: a void call that is a whole expression statement and that `expr` would wrap in `macro_site` (the base refused it with one or two errors: the node
@@ -41294,6 +42088,7 @@ void Encoder::run(const IlEntities& ents)
         reject_library_not_invalidating(r); // decision 0058 item 2
         // Decision 0047 item 2: a routine trusted from vlibc whose signature mentions `void *` (the malloc family) has a shape, read once here, called or not;
         // it is never read by check_signature or function_of (a call is a typed view).  One whose trust failed was reported by lib_trust.
+        // Record 0075 item 12: a routine of shape (B), a byte-range routine (`memcpy`), is read like `strlen`: it goes on to check_signature and function_of with its `void *` read as a pointer to plain `char`.
         if (body == nullptr && mentions_void_pointer(r))
         {
             if (const LibTrust& lt {lib_trust(r)}; lt.has)
@@ -41302,7 +42097,10 @@ void Encoder::run(const IlEntities& ents)
                 {
                     recognize_heap_shape(r);
                 }
-                continue;
+                if (byte_shapes_.count(r) == 0U)
+                {
+                    continue;
+                }
             }
         }
         // Decision 0050 item 6 (question 130): a bodiless routine declared in a library file with no contract and no marker (`vlibc_realloc`, which has a `void *`

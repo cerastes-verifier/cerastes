@@ -427,4 +427,6 @@ def main(argv: list[str] | None = None, env: dict[str, str] | None = None,
 
 
 if __name__ == "__main__":
+    # the tools run in sessions of their own: a signal to this script reaches them only through the handlers (`rt.stop_everything`)
+    rt.install_stop_handlers()
     sys.exit(main())

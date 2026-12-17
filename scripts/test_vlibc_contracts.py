@@ -92,24 +92,51 @@ class Base(unittest.TestCase):
 
 
 class RealHeader(unittest.TestCase):
+    STRING_NAMES = ["memcmp", "memcpy", "memset", "strcmp", "strcpy", "strlen",
+                    "vlibc_memcmp", "vlibc_memcpy", "vlibc_memset", "vlibc_strcmp", "vlibc_strcpy", "vlibc_strlen"]
+    STRING_HELPERS = ["__vlibc_byte_is", "__vlibc_byte_same", "__vlibc_bytes_equal"]
+
+    @staticmethod
+    def has_string() -> bool:
+        return (VLIBC_DIR / "string.h").is_file()
+
     @unittest.skipUnless(VLIBC_DIR.is_dir(), "vlibc is not checked out next to cerastes")
     def test_real_vlibc_lists_the_nine_names(self) -> None:
         # the six standard names and the three `vlibc_` ones of decision 0048 (the clone at V1 or later); the four
-        # contract-less functions (vlibc_realloc, ...) are untagged and not listed
+        # contract-less functions (vlibc_realloc, ...) are untagged and not listed.  A clone with `<string.h>` (record 0075
+        # item 14, M4.6 Part V) adds its twelve declarations and its three helpers (listed, kind `helper`)
         code, out, err = run(["list", "--include-dir", str(VLIBC_DIR)])
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual([ln.split(" | ")[0] for ln in out.splitlines()],
-                         ["_Exit", "abort", "calloc", "exit", "free", "malloc",
-                          "vlibc_calloc", "vlibc_free", "vlibc_malloc"])
+        stdlib = ["_Exit", "abort", "calloc", "exit", "free", "malloc", "vlibc_calloc", "vlibc_free", "vlibc_malloc"]
+        names = [ln.split(" | ")[0] for ln in out.splitlines()]
+        if not self.has_string():
+            self.assertEqual(names, stdlib)
+        else:
+            self.assertEqual(names, sorted(stdlib + self.STRING_NAMES + self.STRING_HELPERS))
 
     @unittest.skipUnless(VLIBC_DIR.is_dir(), "vlibc is not checked out next to cerastes")
     def test_real_vlibc_pairs_are_recorded(self) -> None:
         problems = vc.Problems()
         trusted = vc.read_dir(VLIBC_DIR, problems)
         self.assertFalse(problems, problems.items)
-        self.assertEqual({t.name: t.paired for t in trusted if t.paired},
-                         {"vlibc_calloc": "calloc", "vlibc_free": "free", "vlibc_malloc": "malloc"})
+        want = {"vlibc_calloc": "calloc", "vlibc_free": "free", "vlibc_malloc": "malloc"}
+        if self.has_string():
+            want.update({n: n[len("vlibc_"):] for n in self.STRING_NAMES if n.startswith("vlibc_")})
+        self.assertEqual({t.name: t.paired for t in trusted if t.paired}, want)
         self.assertTrue(all(t.extern_c for t in trusted if t.paired))
+
+    @unittest.skipUnless(VLIBC_DIR.is_dir() and (VLIBC_DIR / "string.h").is_file(), "no <string.h> in the vlibc clone")
+    def test_real_string_header_kinds_and_parentheses(self) -> None:
+        problems = vc.Problems()
+        trusted = vc.read_dir(VLIBC_DIR, problems)
+        self.assertFalse(problems, problems.items)
+        by = {t.name: t for t in trusted}
+        self.assertEqual(sorted(n for n, t in by.items() if t.kind == "helper"), self.STRING_HELPERS)
+        for n in ("memcpy", "memset", "strcpy"):
+            self.assertIn(f"({n})(", by[n].declaration)
+            self.assertNotIn(f"({n})", by["vlibc_" + n].declaration)
+        for n in ("memcmp", "strcmp", "strlen"):
+            self.assertNotIn(f"({n})", by[n].declaration)
 
     @unittest.skipUnless(PIN_DIR.is_dir(), "third_party/vlibc is not checked out")
     def test_the_pinned_vlibc_matches_the_committed_list(self) -> None:
@@ -1234,6 +1261,388 @@ class Names(Base):
         out = self.tmp / "n.inc"
         self.assertEqual(run(["names", "--include-dir", str(self.inc), "--out", str(out)])[0], 0)
         self.assertNotIn("plain", out.read_text())
+
+
+class StringFixture(Base):
+    """Decision 0075 items 12 and 14 (M4.6 Part V): a fixture shaped like vlibc's `<string.h>` (its helpers, the parenthesized names,
+    the byte-range routines), the forms the reader admits, and for each a refused twin."""
+
+    BYTE_SAME = ("CERASTES_PURE bool __vlibc_byte_same(size_t __k, const char* __a, const char* __b, size_t __i, size_t __n)\n"
+                 "{\n    return !(__i <= __k && __k < __n) || __a[__k] == __b[__k];\n}\n")
+    BYTE_IS = ("CERASTES_PURE bool __vlibc_byte_is(size_t __k, const char* __s, int __c, size_t __n)\n"
+               "{\n    return !(__k < __n) || __s[__k] == (__c > 127 ? __c - 256 : __c);\n}\n")
+    BYTES_EQUAL = ("CERASTES_PURE bool __vlibc_bytes_equal(const char* __a, const char* __b, size_t __i, size_t __n) "
+                   "CERASTES_REQUIRES(__i <= __n && cerastes_reads_range(__a, __n) && cerastes_reads_range(__b, __n)) "
+                   "CERASTES_ENSURES(__r, !__r || cerastes_forall(__vlibc_byte_same, __a, __b, __i, __n)) "
+                   "CERASTES_ENSURES(__r, __r || !cerastes_forall(__vlibc_byte_same, __a, __b, __i, __n)) "
+                   "CERASTES_DECREASES(__n - __i)\n"
+                   "{\n    return __i == __n || (__a[__i] == __b[__i] && __vlibc_bytes_equal(__a, __b, __i + 1, __n));\n}\n")
+    MEMCPY_HEAD = "void* (memcpy)(void* __dest CERASTES_MUST_INIT, const void* __src, size_t __n)"
+    MEMCPY_REQ = " CERASTES_REQUIRES(cerastes_owns_range(__dest, __n) && cerastes_reads_range(__src, __n))"
+    MEMCPY_ENS = (" CERASTES_ENSURES(__r, cerastes_owns_range(__dest, __n) && cerastes_reads_range(__src, __n) && "
+                  "cerastes_forall(__vlibc_byte_same, (char*)__dest, (const char*)__src, (size_t)0, __n) && __r == __dest);")
+    MEMSET = ("void* (memset)(void* __s CERASTES_MUST_INIT, int __c, size_t __n) "
+              "CERASTES_REQUIRES(-128 <= __c && __c <= 255 && cerastes_owns_range(__s, __n)) "
+              "CERASTES_ENSURES(__r, cerastes_owns_range(__s, __n) && cerastes_forall(__vlibc_byte_is, (char*)__s, __c, __n) && __r == __s);")
+    MEMCMP = ("int memcmp(const void* __s1, const void* __s2, size_t __n) "
+              "CERASTES_REQUIRES(cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n)) "
+              "CERASTES_ENSURES(__r, cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n) && "
+              "(__r == 0) == __vlibc_bytes_equal((const char*)__s1, (const char*)__s2, 0, __n));")
+    STRCPY = ("char* (strcpy)(char* __dest CERASTES_MUST_INIT, const char* __src) "
+              "CERASTES_REQUIRES(cerastes_string(__src) && cerastes_owns_range(__dest, cerastes_strlen(__src) + 1)) "
+              "CERASTES_ENSURES(__r, cerastes_string(__src) && cerastes_owns_range(__dest, cerastes_strlen(__src) + 1) && "
+              "cerastes_forall(__vlibc_byte_same, __dest, __src, (size_t)0, cerastes_strlen(__src) + 1) && "
+              "__dest[cerastes_strlen(__src)] == 0 && __r == __dest);")
+    PROLOGUE = ('#ifndef VLIBC_X_H\n#define VLIBC_X_H\n#include_next <x.h>\n#include <cerastes.h>\n'
+                '#ifdef __cplusplus\nextern "C" {\n#endif\n')
+    EPILOGUE = '#ifdef __cplusplus\n}\n#endif\n#endif  // VLIBC_X_H\n'
+
+    def memcpy(self) -> str:
+        return self.MEMCPY_HEAD + self.MEMCPY_REQ + self.MEMCPY_ENS
+
+    def tagged(self, name: str, declaration: str) -> str:
+        return f"// cerastes:trusted-contract vlibc: {name} reason (C23 7.26)\n{declaration}\n"
+
+    def unit(self, *parts: str, helpers: bool = True) -> str:
+        head = self.BYTE_SAME + "\n" + self.BYTE_IS + "\n" + self.BYTES_EQUAL + "\n" if helpers else ""
+        return self.PROLOGUE + head + "\n".join(parts) + self.EPILOGUE
+
+    def good(self) -> str:
+        return self.unit(self.tagged("memcpy", self.memcpy()), self.tagged("memset", self.MEMSET),
+                         self.tagged("memcmp", self.MEMCMP), self.tagged("strcpy", self.STRCPY))
+
+    def trusted_of(self, text: str):
+        self.header(text)
+        problems = vc.Problems()
+        trusted = vc.read_dir(self.inc, problems)
+        return trusted, problems
+
+    def assertRefused(self, text: str, *fragments: str) -> str:
+        err = self.assertFails(text, *fragments)
+        return err
+
+    def with_one(self, name: str, declaration: str, helpers: bool = True) -> str:
+        return self.unit(self.tagged(name, declaration), helpers=helpers)
+
+    # --- the admitted forms -------------------------------------------------------------------------------------------
+
+    def test_the_fixture_passes_and_lists_helpers_and_contracts(self) -> None:
+        self.header(self.good())
+        code, out, err = self.list_()
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([ln.split(" | ")[0] for ln in out.splitlines()],
+                         ["__vlibc_byte_is", "__vlibc_byte_same", "__vlibc_bytes_equal", "memcmp", "memcpy", "memset", "strcpy"])
+        trusted, problems = self.trusted_of(self.good())
+        self.assertFalse(problems, problems.items)
+        self.assertEqual({t.name: t.kind for t in trusted},
+                         {"__vlibc_byte_is": "helper", "__vlibc_byte_same": "helper", "__vlibc_bytes_equal": "helper",
+                          "memcmp": "contract", "memcpy": "contract", "memset": "contract", "strcpy": "contract"})
+
+    def test_a_parenthesized_declarator_is_listed_as_written(self) -> None:
+        self.header(self.good())
+        out = self.list_()[1]
+        self.assertIn("| void* (memcpy)(void* __dest CERASTES_MUST_INIT, const void* __src, size_t __n) CERASTES_REQUIRES(", out)
+        self.assertIn("| char* (strcpy)(char* __dest CERASTES_MUST_INIT, const char* __src) CERASTES_REQUIRES(", out)
+
+    def test_helpers_are_listed_with_their_body_and_not_in_the_names_fragment(self) -> None:
+        self.header(self.good())
+        out = self.list_()[1]
+        line = next(ln for ln in out.splitlines() if ln.startswith("__vlibc_byte_same | "))
+        self.assertIn("{ return !(__i <= __k && __k < __n) || __a[__k] == __b[__k]; }", line)
+        self.assertTrue(line.endswith(vc.HELPER_REASON))
+        nm = self.tmp / "n.inc"
+        self.assertEqual(run(["names", "--include-dir", str(self.inc), "--out", str(nm)])[0], 0)
+        self.assertEqual(nm.read_text().splitlines()[1:],
+                         ['{"memcmp", "x.h", ""},', '{"memcpy", "x.h", ""},', '{"memset", "x.h", ""},', '{"strcpy", "x.h", ""},'])
+
+    def test_a_parenthesized_name_pairs_with_its_unparenthesized_twin(self) -> None:
+        twin = self.memcpy().replace("(memcpy)", "vlibc_memcpy")
+        text = self.unit(self.tagged("memcpy", self.memcpy()), self.tagged("vlibc_memcpy", twin))
+        trusted, problems = self.trusted_of(text)
+        self.assertFalse(problems, problems.items)
+        self.assertEqual({t.name: t.paired for t in trusted if t.kind == "contract"}, {"memcpy": "", "vlibc_memcpy": "memcpy"})
+
+    def test_a_changed_helper_body_fails_check(self) -> None:
+        self.header(self.good())
+        committed = self.tmp / "c.txt"
+        committed.write_text(self.list_()[1])
+        self.assertEqual(run(["check", "--include-dir", str(self.inc), "--list", str(committed)])[0], 0)
+        self.header(self.good().replace("__a[__k] == __b[__k];", "true;"))
+        code, out, err = run(["check", "--include-dir", str(self.inc), "--list", str(committed)])
+        self.assertEqual(code, 1)
+        self.assertIn("__vlibc_byte_same", err)
+        self.assertIn("a trusted vlibc contract changed", err)
+
+    # --- the parenthesized names (P93 (b)): exactly three, each so ---------------------------------------------------
+
+    def test_memcpy_without_its_parentheses_is_refused(self) -> None:
+        self.assertRefused(self.with_one("memcpy", self.memcpy().replace("(memcpy)", "memcpy")),
+                           "x.h:", "`memcpy` is not declared with its name in parentheses", "P93 (b)")
+
+    def test_memset_and_strcpy_without_their_parentheses_are_refused(self) -> None:
+        for name, decl in (("memset", self.MEMSET), ("strcpy", self.STRCPY)):
+            with self.subTest(name=name):
+                self.assertRefused(self.with_one(name, decl.replace(f"({name})", name)),
+                                   f"`{name}` is not declared with its name in parentheses")
+
+    def test_another_name_in_parentheses_is_refused(self) -> None:
+        for name in ("memcmp", "vlibc_memcpy", "calloc"):
+            with self.subTest(name=name):
+                decl = self.memcpy().replace("(memcpy)", f"({name})")
+                self.assertRefused(self.with_one(name, decl), "is in parentheses: only memcpy, memset, strcpy are declared so")
+
+    def test_a_pair_with_the_twin_parenthesized_too_is_refused(self) -> None:
+        twin = self.memcpy().replace("(memcpy)", "(vlibc_memcpy)")
+        self.assertRefused(self.unit(self.tagged("memcpy", self.memcpy()), self.tagged("vlibc_memcpy", twin)),
+                           "is in parentheses")
+
+    def test_a_pair_whose_parentheses_are_spelled_without_the_space_is_refused(self) -> None:
+        # `void*(memcpy)` has no space before `(`, so its bare form `void*memcpy` is not the twin's `void* memcpy`
+        std = self.memcpy().replace("void* (memcpy)", "void*(memcpy)")
+        twin = self.memcpy().replace("(memcpy)", "vlibc_memcpy")
+        self.assertRefused(self.unit(self.tagged("memcpy", std), self.tagged("vlibc_memcpy", twin)),
+                           "is not `memcpy`'s", "name substituted")
+
+    def test_a_pair_whose_twin_differs_in_the_cast_is_refused(self) -> None:
+        # token for token: a space after the cast, or another lower bound, is a difference
+        for old, new in (("(char*)__dest", "(char*) __dest"), ("(size_t)0, __n)", "(size_t) 0, __n)")):
+            with self.subTest(new=new):
+                twin = self.memcpy().replace("(memcpy)", "vlibc_memcpy").replace(old, new)
+                self.assertRefused(self.unit(self.tagged("memcpy", self.memcpy()), self.tagged("vlibc_memcpy", twin)), "token for token")
+
+    # --- helpers: positively identified ---------------------------------------------------------------------------------
+
+    def helper_refused(self, helper: str, *fragments: str) -> None:
+        self.assertRefused(self.PROLOGUE + helper + self.EPILOGUE, "x.h:", "not a helper of the allowed shape", *fragments)
+
+    def test_a_helper_with_a_name_that_is_not_vlibc_reserved_is_refused(self) -> None:
+        self.helper_refused(self.BYTE_IS.replace("__vlibc_byte_is", "byte_is"))
+        self.helper_refused(self.BYTE_IS.replace("__vlibc_byte_is", "__other_byte_is"))
+
+    def test_a_helper_that_is_not_pure_first_or_not_bool_is_refused(self) -> None:
+        self.assertRefused(self.PROLOGUE + "static " + self.BYTE_IS + self.EPILOGUE, "x.h:", "a contract without a cerastes:trusted-contract tag")
+        self.helper_refused(self.BYTE_IS.replace("bool", "int"))
+        self.helper_refused(self.BYTE_IS.replace("CERASTES_PURE bool", "CERASTES_PREDICATE bool") if False else
+                            self.BYTE_IS.replace("CERASTES_PURE bool", "CERASTES_PURE static bool"))
+
+    def test_a_bodyless_pure_declaration_is_a_contract_without_a_tag(self) -> None:
+        self.assertRefused(self.PROLOGUE + "CERASTES_PURE bool __vlibc_byte_is(size_t __k, const char* __s, int __c, size_t __n);\n" + self.EPILOGUE,
+                           "x.h:", "a contract without a cerastes:trusted-contract tag")
+
+    def test_a_helper_parameter_of_another_type_or_name_is_refused(self) -> None:
+        for old, new in (("int __c", "double __c"), ("const char* __s", "const void* __s"), ("int __c", "int c"),
+                         ("size_t __n", "unsigned long __n"), ("const char* __s", "const char** __s")):
+            with self.subTest(change=new):
+                self.helper_refused(self.BYTE_IS.replace(old, new), "parameter")
+
+    def test_a_helper_body_other_than_one_return_is_refused(self) -> None:
+        for body in ("    int x = 1;\n    return x;\n", "    if (__k) { return true; }\n    return false;\n",
+                     "    return true; return false;\n", "    __k = 1;\n    return true;\n", "    return;\n"):
+            with self.subTest(body=body):
+                self.helper_refused(self.BYTE_IS.replace("    return !(__k < __n) || __s[__k] == (__c > 127 ? __c - 256 : __c);\n", body))
+
+    def test_a_helper_body_with_a_plain_identifier_or_a_cast_is_refused(self) -> None:
+        for expr in ("strlen(__s) == __n", "(unsigned char)__s[__k] == __c", "__s[__k] == c", "sizeof(char) == __n", "__s[__k] == (char)__c"):
+            with self.subTest(expr=expr):
+                self.helper_refused(self.BYTE_IS.replace("!(__k < __n) || __s[__k] == (__c > 127 ? __c - 256 : __c)", expr), "not reserved")
+
+    def test_a_helper_body_may_use_reserved_names_numbers_and_the_three_plain_words(self) -> None:
+        for expr in ("true", "NULL == NULL", "__n > 0x7f && __c != 'a' || false", "cerastes_strlen(__s) == __n"):
+            with self.subTest(expr=expr):
+                trusted, problems = self.trusted_of(self.PROLOGUE + self.BYTE_IS.replace(
+                    "!(__k < __n) || __s[__k] == (__c > 127 ? __c - 256 : __c)", expr) + self.EPILOGUE)
+                self.assertFalse(problems, problems.items)
+
+    def test_a_helper_group_other_than_requires_ensures_decreases_is_refused(self) -> None:
+        # a group that is a contract macro with arguments reaches the helper rule; a bare marker or an attribute after the
+        # parameters does not even make the statement a function body to the splitter (also a refusal)
+        self.helper_refused(self.BYTE_IS.replace("size_t __n)\n", "size_t __n) CERASTES_INVARIANT(true)\n"), "groups only")
+        for group in ("CERASTES_OWNING", "CERASTES_MUST_INIT", "[[cerastes::requires(true)]]"):
+            with self.subTest(group=group):
+                self.assertRefused(self.PROLOGUE + self.BYTE_IS.replace("size_t __n)\n", "size_t __n) " + group + "\n") + self.EPILOGUE, "x.h:")
+
+    def test_a_helper_contract_with_an_unreserved_identifier_is_refused(self) -> None:
+        self.helper_refused(self.BYTES_EQUAL.replace("CERASTES_DECREASES(__n - __i)", "CERASTES_DECREASES(n - __i)"), "not reserved")
+        self.helper_refused(self.BYTES_EQUAL.replace("CERASTES_ENSURES(__r, !__r ||", "CERASTES_ENSURES(r, !__r ||"), "not reserved")
+
+    def test_a_helper_with_a_comment_inside_is_refused(self) -> None:
+        self.helper_refused(self.BYTE_IS.replace("    return", "    /* x */ return"), "comment")
+        self.helper_refused(self.BYTE_IS.replace("{\n", "{ // y\n"), "comment")
+
+    def test_a_helper_defined_twice_is_refused(self) -> None:
+        self.assertRefused(self.PROLOGUE + self.BYTE_IS + self.BYTE_IS + self.EPILOGUE, "is defined twice")
+
+    def test_a_helper_with_a_tag_is_the_tagged_body_error(self) -> None:
+        self.assertRefused(self.PROLOGUE + "// cerastes:trusted-contract vlibc: __vlibc_byte_is x\n" + self.BYTE_IS + self.EPILOGUE,
+                           "x.h:", "has a body")
+
+    def test_a_pure_function_with_a_body_that_is_not_under_vlibc_names_is_not_a_helper(self) -> None:
+        # the old rule stays: any other body with a contract is a contract without a tag
+        self.assertRefused(self.PROLOGUE + "inline int g(int __x) CERASTES_ENSURES(true) { return __x; }\n" + self.EPILOGUE,
+                           "x.h:", "a contract without a cerastes:trusted-contract tag")
+
+    # --- shape (B): a byte-range routine (item 12) ----------------------------------------------------------------------
+
+    def shape_refused(self, name: str, declaration: str, *fragments: str) -> str:
+        err = self.assertRefused(self.with_one(name, declaration), "x.h:", "neither (A)", "nor (B) a byte-range routine", *fragments)
+        return err
+
+    def test_the_byte_range_declarations_of_the_fixture_pass(self) -> None:
+        for name, decl in (("memcpy", self.memcpy()), ("memset", self.MEMSET), ("memcmp", self.MEMCMP)):
+            with self.subTest(name=name):
+                trusted, problems = self.trusted_of(self.with_one(name, decl))
+                self.assertFalse(problems, problems.items)
+
+    def test_a_void_pointer_parameter_without_an_atom_is_refused(self) -> None:
+        decl = self.MEMCMP.replace(" && cerastes_reads_range(__s2, __n)", "")
+        self.shape_refused("memcmp", decl, "__s2", "exactly one")
+
+    def test_an_atom_in_the_requires_only_or_the_ensures_only_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_ENSURES(__r, cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n) && ",
+                                                         "CERASTES_ENSURES(__r, "), "exactly one")
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_REQUIRES(cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n))",
+                                                         "CERASTES_REQUIRES(__n > 0)"), "exactly one")
+
+    def test_two_atoms_of_one_parameter_are_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_REQUIRES(cerastes_reads_range(__s1, __n)",
+                                                         "CERASTES_REQUIRES(cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s1, __n)"),
+                           "exactly one")
+
+    def test_an_atom_whose_kind_or_size_differs_between_requires_and_ensures_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_ENSURES(__r, cerastes_reads_range(__s1, __n)",
+                                                         "CERASTES_ENSURES(__r, cerastes_owns_range(__s1, __n)"), "differ")
+        decl = self.MEMCMP.replace("size_t __n)", "size_t __n, size_t __m)").replace("CERASTES_ENSURES(__r, cerastes_reads_range(__s1, __n)",
+                                                                                    "CERASTES_ENSURES(__r, cerastes_reads_range(__s1, __m)")
+        self.shape_refused("memcmp", decl, "differ")
+
+    def test_a_size_that_is_not_an_integer_parameter_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("cerastes_reads_range(__s1, __n)", "cerastes_reads_range(__s1, 4)"), "exactly one")
+        self.shape_refused("memcmp", self.MEMCMP.replace("cerastes_reads_range(__s1, __n)", "cerastes_reads_range(__s1, __n + 1)"), "exactly one")
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, size_t __m)").replace("cerastes_reads_range(__s1, __n)", "cerastes_reads_range(__s1, __q)"), "not an integer parameter")
+        self.shape_refused("memcmp", self.MEMCMP.replace("cerastes_reads_range(__s1, __n)", "cerastes_reads_range(__s1, __s2)"), "not an integer parameter")
+
+    def test_must_init_is_on_exactly_the_owned_parameters(self) -> None:
+        self.shape_refused("memcpy", self.memcpy().replace(" CERASTES_MUST_INIT", ""), "CERASTES_MUST_INIT")
+        self.shape_refused("memcpy", self.memcpy().replace("const void* __src", "const void* __src CERASTES_MUST_INIT"), "CERASTES_MUST_INIT")
+        self.shape_refused("memcpy", self.memcpy().replace("CERASTES_MUST_INIT", "CERASTES_REF_TO_UNINIT"), "neither a `void *`")
+
+    def test_an_uncast_void_pointer_in_a_helper_or_quantifier_is_refused(self) -> None:
+        self.shape_refused("memcpy", self.memcpy().replace("(char*)__dest", "__dest"), "other than as its one range atom")
+        self.shape_refused("memcmp", self.MEMCMP.replace("(const char*)__s1", "__s1"), "other than as its one range atom")
+
+    def test_a_cast_of_the_wrong_qualifier_or_type_is_refused(self) -> None:
+        # `(char*)__src` for a `const void*`, `(const char*)__dest` for a `void*`: not the parameter's own qualifiers
+        for old, new in (("(const char*)__src", "(char*)__src"), ("(char*)__dest", "(const char*)__dest"),
+                         ("(char*)__dest", "(int*)__dest"), ("(char*)__dest", "(unsigned char*)__dest"),
+                         ("(char*)__dest", "(void*)__dest"), ("(char*)__dest", "(char**)__dest"), ("(char*)__dest", "(char)__dest")):
+            with self.subTest(new=new):
+                self.assertRefused(self.with_one("memcpy", self.memcpy().replace(old, new)), "x.h:")
+
+    def test_size_t_zero_is_admitted_only_as_an_argument_of_the_quantifier(self) -> None:
+        # `(size_t)0` is the lower bound the quantifier's argument check wants (the literal 0 is an `int`)
+        trusted, problems = self.trusted_of(self.with_one("memcpy", self.memcpy()))
+        self.assertFalse(problems, problems.items)
+        for old, new in (("(size_t)0", "(size_t)1"), ("(size_t)0", "(int)0"), ("(size_t)0", "(size_t)0U"), ("(size_t)0", "(unsigned)0"),
+                         ("(size_t)0", "(size_t)__n")):
+            with self.subTest(new=new):
+                self.assertRefused(self.with_one("memcpy", self.memcpy().replace(old, new)), "x.h:", "not reserved")
+        # the first argument of the quantifier is its function, not a bound
+        self.assertRefused(self.with_one("memcpy", self.memcpy().replace("cerastes_forall(__vlibc_byte_same, ", "cerastes_forall((size_t)0, ")),
+                           "x.h:", "`size_t` in the contract")
+        # not an argument of the quantifier: of a helper, or on its own
+        self.assertRefused(self.with_one("memcpy", self.memcpy().replace("__r == __dest", "(size_t)0 == 0 && __r == __dest")), "x.h:", "`size_t` in the contract")
+        self.assertRefused(self.with_one("memcmp", self.MEMCMP.replace("(const char*)__s2, 0, __n)", "(const char*)__s2, (size_t)0, __n)")),
+                           "x.h:", "`size_t` in the contract")
+        # the helper's own parameters are not contract arguments, so `size_t` there stays fine
+        self.assertEqual(self.trusted_of(self.good())[1].items, [])
+
+    def test_the_shape_rule_itself_checks_the_cast_qualifiers(self) -> None:
+        # the identifier rule refuses the wrong cast first (its `char` and `const` are not reserved); shape (B) refuses it on its own too
+        good = vc.collapse(self.memcpy())
+        self.assertIsNone(vc.byte_range_problem(good))
+        for old, new in (("(const char*)__src", "(char*)__src"), ("(char*)__dest", "(const char*)__dest")):
+            with self.subTest(new=new):
+                why = vc.byte_range_problem(good.replace(old, new))
+                self.assertIsNotNone(why)
+                self.assertIn("own qualifiers", why)
+
+    def test_only_the_casts_of_void_parameters_with_their_own_qualifiers_are_blanked(self) -> None:
+        params = {"__dest": False, "__src": True}
+        arg = "f((char*)__dest, (const char*)__src, (const char*)__dest, (char*)__src, (char*)__n)"
+        blank = vc.blank_allowed_casts(arg, params)
+        self.assertEqual(len(blank), len(arg))
+        self.assertEqual(blank, "f(" + " " * len("(char*)") + "__dest, " + " " * len("(const char*)") + "__src, "
+                         "(const char*)__dest, (char*)__src, (char*)__n)")
+        self.assertEqual(vc.void_parameters(vc.collapse(self.memcpy())), {"__dest": False, "__src": True})
+
+    def test_a_cast_that_is_not_an_argument_of_the_quantifier_or_a_helper_is_refused(self) -> None:
+        self.shape_refused("memcpy", self.memcpy().replace("__r == __dest", "(char*)__dest == __r"), "not an argument of `cerastes_forall`")
+        self.shape_refused("memcpy", self.memcpy().replace("__r == __dest", "(char*)__dest != NULL && __r == __dest"), "not an argument")
+
+    def test_the_cast_of_an_integer_parameter_is_refused(self) -> None:
+        self.assertRefused(self.with_one("memset", self.MEMSET.replace("__c, __n) && __r", "(char*)__c, __n) && __r")), "x.h:", "not reserved")
+
+    def test_a_void_pointer_result_needs_the_one_owned_parameter(self) -> None:
+        self.shape_refused("memcpy", self.memcpy().replace(" && __r == __dest", ""), "`__r ==")
+        self.shape_refused("memcpy", self.memcpy().replace("__r == __dest", "__r == __src"), "not an `cerastes_owns_range` one")
+        self.shape_refused("memcpy", self.memcpy().replace("__r == __dest", "__r == __dest && __r == __src"), "not an `cerastes_owns_range` one")
+
+    def test_an_integer_result_with_an_equality_to_a_parameter_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("(__r == 0) ==", "__r == __s1 &&"), "other than as its one range atom")
+
+    def test_a_routine_with_no_void_pointer_parameter_is_not_a_byte_range_routine(self) -> None:
+        self.shape_refused("f", "void* f(size_t __n) CERASTES_REQUIRES(__n > 0) CERASTES_ENSURES(__r, __n > 0);", "no `void *` parameter")
+
+    def test_a_parameter_of_another_type_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, double __d)"), "neither a `void *`")
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, char* __q)"), "neither a `void *`")
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, const void* const __q)"), "neither a `void *`")
+        self.assertRefused(self.with_one("memcmp", self.MEMCMP.replace("const void* __s1", "const void** __s1")), "x.h:")
+        self.assertRefused(self.with_one("memcmp", self.MEMCMP.replace("const void* __s1", "const void* s1")), "x.h:")
+
+    def test_a_parameter_name_used_twice_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, size_t __n)"), "declared twice")
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, size_t __s1)"), "declared twice")
+        self.shape_refused("memcmp", self.MEMCMP.replace("size_t __n)", "size_t __n, const void* __n)"), "declared twice")
+
+    def test_a_result_of_another_type_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("int memcmp", "const void* memcmp"), "head")
+        self.shape_refused("memcmp", self.MEMCMP.replace("int memcmp", "double memcmp"), "head")
+
+    def test_two_requires_or_two_ensures_or_another_group_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_ENSURES(", "CERASTES_REQUIRES(true) CERASTES_ENSURES("), "exactly one")
+        self.shape_refused("memcmp", self.MEMCMP.replace(";", " CERASTES_ENSURES(__r, true);"), "exactly one")
+        self.shape_refused("memcmp", self.MEMCMP.replace(";", " CERASTES_DECREASES(__n);"), "groups only")
+        self.shape_refused("memcmp", self.MEMCMP.replace("CERASTES_ENSURES(__r, ", "CERASTES_ENSURES(true && "), "binder")
+
+    def test_a_range_atom_over_a_non_void_parameter_or_malformed_is_refused(self) -> None:
+        self.shape_refused("memcmp", self.MEMCMP.replace("cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n))",
+                                                         "cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n) && cerastes_reads_range(__n, __n))"),
+                           "not a `void *` parameter")
+        self.shape_refused("memcmp", self.MEMCMP.replace("cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n))",
+                                                         "cerastes_reads_range(__s1, __n) && cerastes_reads_range(__s2, __n) && cerastes_reads_range(4, __n))"),
+                           "is not `cerastes_owns_range(<void * parameter>")
+
+    def test_a_declaration_the_old_shapes_refused_is_still_refused(self) -> None:
+        # the old `copy`, `f` and `g` cases of VoidPointerShapes, here with the extra reason of shape (B)
+        for decl in ("void* copy(void* __dst, const void* __src, size_t __n) CERASTES_ENSURES(__r, __r == __dst);",
+                     "int f(void* __p) CERASTES_REQUIRES(__p == NULL);"):
+            with self.subTest(decl=decl):
+                name = "copy" if decl.startswith("void* copy") else "f"
+                self.shape_refused(name, decl)
+
+    def test_the_byte_range_shape_is_checked_by_check_and_names_too(self) -> None:
+        self.header(self.with_one("memcmp", self.MEMCMP.replace(" && cerastes_reads_range(__s2, __n)", "")))
+        committed = self.tmp / "c.txt"
+        committed.write_text("# nothing\n")
+        out = self.tmp / "n.inc"
+        for argv in (["check", "--include-dir", str(self.inc), "--list", str(committed)],
+                     ["names", "--include-dir", str(self.inc), "--out", str(out)]):
+            with self.subTest(cmd=argv[0]):
+                code, so, err = run(argv)
+                self.assertEqual(code, 1)
+                self.assertIn("nor (B)", err)
+        self.assertFalse(out.exists())
 
 
 if __name__ == "__main__":

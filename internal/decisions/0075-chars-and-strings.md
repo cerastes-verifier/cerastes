@@ -380,6 +380,48 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       user's program): an `L` that reads memory or applies a `pure` function is accepted by the encoder but its Viper is
       refused by the lint, so no test or example of the project may use one (no consumer writes one; M4.8 with the rest of
       question 249).
+    **Items 12 to 14 as built (session 3, V1; the design `internal/pending/m4.6/s3/part-v1-encoder.md`; Audit V1
+    `internal/pending/m4.6/s3/auditor-v1-report.md`, its blocking item and should-fix items taken; its re-read V1b,
+    `auditor-v1b-report.md`).**
+    - *Shape (B)* is the third shape of `recognize_heap_shape`, disjoint from (A) and (D): a routine trusted from vlibc
+      whose contract names each `void *` parameter in exactly one range atom. Its `[const] void *` parameters and
+      `void *` result are read as pointers to plain `char`; a cast in its contract is accepted only as item 12 says. At
+      a call each such argument is the conversion to `void *` of an expression whose type is a pointer to plain `char`
+      (by the front end's type: never `signed char`, `unsigned char`, another integer or a `void *` variable) with no
+      qualifier discarded, else `byte_range` at the call; a `void *` result is discarded or converted to a pointer to
+      plain `char`, else `byte_range`. The encoder's test of a shape (B) contract is stricter than
+      `vlibc_contracts.py`'s and never looser.
+    - *`restrict` (item 13)* counts only from a declaration the program did not write (a system header or a library
+      file): a program's own redeclaration of a vlibc routine that adds `restrict`, in any spelling, is refused at the
+      program's line (C `unsupported_annotation`, C++ `unsupported_type`; Audit V1 B1, question 620), as the item's
+      last sentence says. Every `restrict` parameter needs a `requires` atom with no guard and no offset (`owns`,
+      `reads`, `owns_range`, `reads_range`, `string`), else `unsupported_annotation`. glibc writes `__restrict` on
+      `memcpy` and `strcpy` only.
+    - *Identity of the routines a library contract names:* every routine that a contract, a helper's body or a
+      quantifier's function written in a library file names is declared in `<cerastes.h>`'s file or in a library file,
+      else `annotation_reserved_library` names it (Audit V1 S1, question 620): a program's own overload declared before
+      the include is refused rather than read into a trusted contract. Like every rule that reads a declaration's
+      position as its author, this rests on the text at a library position being the library's own; a program
+      macro that rewrites that text is question 624's channel, closed by its own item.
+    - *A unit that only includes `<string.h>`* (directly, or through a C++ standard header: libc++'s `<array>`
+      includes `<cstring>`) carries the routines whose contract holds a quantifier (`memcpy`, `strcpy`, `memset`, their
+      `vlibc_` twins) with their well-formedness methods, and the helper `__vlibc_bytes_equal` with its body, verified
+      there; nothing is trusted that a call does not use. Two existing programs' Viper changed for it
+      (`tests/vlibc/array_shim.cpp` and its twin: Silicon 2.2 s before, 6.7 s after; the owner accepted it, question
+      623); emitting a library routine only when a unit names it is a later performance item.
+    - *Measured* (`frozen/v1-vlibc`, one run at a time, load 6 to 12): callers of `memcpy`, `memset`, `memcmp`,
+      `strlen`, `strcpy` 20 to 60 s; `strcmp` of two string parameters 42 to 65 s, of two range parameters 105 to
+      145 s, of two local arrays 215 to 435 s; a caller of `strcmp` and `strlen` in one expression over two string
+      parameters 102 to 226 s, over three 276 s to past 300 s, over local arrays past 1500 s.
+      The cost is Silicon's quantified-permission machinery (question 617; the verified prelude method of question
+      615 does not remove it). **Listed limit** (fail closed; the owner, question 617): `strcmp` over arrays is slow;
+      the tests that come near or past the driver's 300 s under load (over local arrays, over range parameters,
+      and the caller of both functions over two string parameters) are in `tests/long/vlibc/`, the forms over three
+      parameters and over arrays of that caller are left out, and
+      the tutorial calls `strcmp` from a function that takes the strings as parameters; a design spike on the cost is
+      next.
+    - `tests/vlibc/trusted_contracts.txt` lists the twelve declarations and the three helpers (a changed helper body
+      changes what the contracts claim; question 619).
 15. **vlibc's own sources** (settles 0048 item 5). A file under `<vlibc>/src/` is a **vlibc source file**: it is
     verified like user code (C23 only: libvlibc is compiled as C), and in it, and nowhere else, the definition of a
     reserved `vlibc_<name>` is accepted and verified against the contract of its declaration in vlibc's header. The

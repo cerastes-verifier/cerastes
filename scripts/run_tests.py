@@ -144,10 +144,12 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1195,7 +1197,22 @@ def parse_silicon_output(output: str, returncode: int) -> SiliconResult:
 
 
 def same_file(a: str | None, b: str | None) -> bool:
-    return a is not None and b is not None and os.path.normpath(a) == os.path.normpath(b)
+    """Two diagnostic file names name the same file.
+
+    Equal normalised strings do (a relative path the front end printed for a user header is
+    compared as it always was).  A relative name against an absolute one is the third case: the
+    front end prints a header it found through an absolute `--sys_include` directory (vlibc's
+    `<string.h>`) with its absolute path, while an `expect:` line names it by its path from the
+    repository root.  The relative name is resolved against ROOT, and the two match only when both
+    name the same real path; a different file with the same tail does not match."""
+    if a is None or b is None:
+        return False
+    if os.path.normpath(a) == os.path.normpath(b):
+        return True
+    if os.path.isabs(a) == os.path.isabs(b):
+        return False
+    relative, absolute = (b, a) if os.path.isabs(a) else (a, b)
+    return os.path.realpath(ROOT / relative) == os.path.realpath(absolute)
 
 
 def compare_errors(expected: list[ExpectedError], reported: list[ReportedError],
@@ -2497,11 +2514,251 @@ def require(env: dict[str, str], *names: str) -> None:
         raise UsageError(f"{', '.join(missing)} not set; run scripts/bootstrap.sh first")
 
 
-def run_tool(cmd: list[str], env: dict[str, str], timeout: int) -> ToolRun:
-    """Run `cmd` from the repository root, keeping stdout and stderr apart."""
+# The longest a read of the process table (`ps`) may take, and the longest the harness waits for a tool it has killed: every wait of the kill is bounded
+# (a machine out of memory or of processes is where the kill matters, and where `ps` may hang or fail).
+PS_TIMEOUT_S = 5
+KILL_WAIT_S = 30
+
+
+def process_table() -> list[tuple[int, int, int, int | None]]:
+    """(pid, ppid, pgid, sid) of every process, from `ps`; an empty list where `ps` cannot be run (or takes more than `PS_TIMEOUT_S`).
+    Where `ps` has no `sid` keyword (macOS is read so: [I], unverified; its `sess` is a kernel pointer in BSD ps) the session id is
+    asked of each process with `os.getsid` (None for a process that is gone or that the kernel refuses).  The `ps` that reads the table is
+    not in it (it would be a new child at every read of a sweep that runs until it finds nothing new)."""
+    for columns, with_sid in (("pid=,ppid=,pgid=,sid=", True), ("pid=,ppid=,pgid=", False)):
+        try:
+            with subprocess.Popen(["ps", "-A", "-o", columns], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  stdin=subprocess.DEVNULL, text=True) as ps:
+                try:
+                    stdout, _stderr = ps.communicate(timeout=PS_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    ps.kill()
+                    ps.communicate()
+                    return []
+        except (OSError, subprocess.SubprocessError):
+            return []
+        if ps.returncode != 0:
+            continue
+        rows = []
+        for line in stdout.splitlines():
+            words = line.split()
+            if len(words) == (4 if with_sid else 3) and all(w.lstrip("-").isdigit() for w in words):
+                if int(words[0]) != ps.pid:
+                    rows.append((int(words[0]), int(words[1]), int(words[2]), int(words[3]) if with_sid else session_of(int(words[0]))))
+        return rows
+    return []
+
+
+def session_of(pid: int) -> int | None:
+    """The session id of `pid` from the kernel (for a `ps` without a session column); None if it is gone or the call is refused."""
     try:
-        proc = subprocess.run(cmd, capture_output=True, env=env, cwd=ROOT,
-                              timeout=timeout)
+        return os.getsid(pid)
+    except (OSError, AttributeError):
+        return None
+
+
+def kill_process_group(pgid: int) -> None:
+    """SIGKILL to every process of the group `pgid` (a group is gone when nothing is left in it: not an error).  Never the
+    caller's own group."""
+    if pgid <= 1 or pgid == os.getpgrp():
+        return
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+# The most rounds of `kill_process_tree`'s read-and-kill: it stops at the first read that finds nothing new, this only bounds a tree that
+# starts processes as fast as they are killed.
+KILL_SWEEPS = 10
+
+
+def kill_process_tree(root: int, reaped: bool = False) -> None:
+    """Kills everything that `root` started, in rounds: `root` (unless `reaped`: the caller has already waited for it, its pid may be
+    anyone's), every process of its session and of its group (`sid == root`: the tool leads a session of its own, and what it starts stays in it, orphaned or
+    not, until it calls `setsid` itself), every descendant of those, and the group of each.  A tool that is killed cannot clean up after
+    itself (`cerastes verify` starts Silicon in a group of its own, and Silicon starts z3: a driver that dies leaves both), and a process
+    that a victim starts between the read of the table and its death is not in that table: the table is read again, and what it
+    shows that this call has not killed is killed, until a read shows nothing new (at most `KILL_SWEEPS` rounds, each read at most `PS_TIMEOUT_S`).
+    The tool's own process group, and its pid unless `reaped`, are killed in the first round whatever the table shows (a `ps` that is missing,
+    fails or hangs must not leave the tool running past its timeout); the table is read before that kill, because a killed tool's children
+    are reparented and no longer lead back to it.
+    `root` is the caller's own pid (`stop_everything`): then only its descendants are killed, never its session or group (a `set -m` pipeline
+    `harness | tee` puts `tee` in the group the harness leads: it is not the harness's to kill), never the caller, and never a child that the
+    process already had when `install_stop_handlers` ran, nor what descends from it (`harness > >(tee log)`: bash starts the reader of the
+    process substitution from the process that then becomes the harness, so `tee` is that process's child, started before the harness).
+    What this cannot reach: a process that has called `setsid` itself and has been orphaned (it is in no session or tree of `root`), and a
+    SIGKILL of the harness, which runs nothing (the tools then end by themselves: Silicon's own timeout)."""
+    if root <= 1:
+        return
+    own = root == os.getpid()
+    killed: set[int] = set()
+    for sweep in range(KILL_SWEEPS):
+        rows = process_table()
+        children: dict[int, list[int]] = {}
+        for pid, ppid, _pgid, _sid in rows:
+            children.setdefault(ppid, []).append(pid)
+        victims: set[int] = set()
+        if own:
+            # (the children the process had when it installed its stop handlers are not the harness's: `harness > >(tee log)` makes `tee` one)
+            victims.update(pid for pid in children.get(root, ()) if pid not in _INHERITED_CHILDREN)
+        else:
+            # (a table without session ids finds the tool's group, which the kernel's `getsid` then adds to the session's)
+            victims.update(pid for pid, _ppid, pgid, sid in rows if sid == root or pgid == root)
+            if not reaped:
+                victims.add(root)
+        stack = list(victims)
+        while stack:
+            for child in children.get(stack.pop(), ()):
+                if child not in victims:
+                    victims.add(child)
+                    stack.append(child)
+        victims.discard(1)
+        victims.discard(os.getpid())
+        if own:
+            victims -= _INHERITED_CHILDREN
+        new = victims - killed
+        if sweep == 0 and not own:
+            kill_process_group(root)
+        if not new:
+            return
+        for group in {pgid for pid, _ppid, pgid, _sid in rows if pid in victims}:
+            kill_process_group(group)
+        for pid in new:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        killed |= victims
+
+
+def reap_bounded(wait) -> None:
+    """Runs `wait(timeout)` (a tool's `wait`) for at most `KILL_WAIT_S`; a tool that does not die is reported on stderr and left."""
+    try:
+        wait(KILL_WAIT_S)
+    except subprocess.TimeoutExpired:
+        print(f"run_tests.py: warning: a killed tool did not exit in {KILL_WAIT_S}s; not waiting for it", file=sys.stderr)
+
+
+def wait4_bounded(pid: int):
+    """`os.wait4(pid, 0)` for a process that has been killed, for at most `KILL_WAIT_S` (polling); None if it is not reaped by then or is not a child."""
+    deadline = None if KILL_WAIT_S is None else time.monotonic() + KILL_WAIT_S
+    while True:
+        try:
+            done = os.wait4(pid, os.WNOHANG)
+        except ChildProcessError:
+            return None
+        if done[0] == pid:
+            return done
+        if deadline is not None and time.monotonic() >= deadline:
+            print(f"run_tests.py: warning: a killed tool did not exit in {KILL_WAIT_S}s; not waiting for it", file=sys.stderr)
+            return None
+        time.sleep(0.01)
+
+
+# The groups of the tools this process has started and not yet reaped, for `stop_everything`: the harness gets SIGTERM or SIGINT while
+# tools run in sessions of their own, where the signal does not reach them.
+_LIVE_GROUPS: set[int] = set()
+_LIVE_LOCK = threading.RLock()
+_STOPPING = False
+
+
+def start_tracked(cmd: list[str], **popen_options) -> subprocess.Popen:
+    """Starts a tool in a session of its own and records its group for `stop_everything` (`untrack_group` when it is reaped).  Refused
+    (KeyboardInterrupt) once the process is stopping: a worker thread must not start a tool after the sweep."""
+    with _LIVE_LOCK:
+        if _STOPPING:
+            raise KeyboardInterrupt
+        proc = subprocess.Popen(cmd, start_new_session=True, **popen_options)
+        _LIVE_GROUPS.add(proc.pid)
+    return proc
+
+
+def untrack_group(pid: int) -> None:
+    with _LIVE_LOCK:
+        _LIVE_GROUPS.discard(pid)
+
+
+# The children this process already had when `install_stop_handlers` ran: not started by the harness, so a stop leaves them (and their
+# descendants) alone.  An un-reaped child keeps its pid until this process exits (the harness never waits for a child it did not start), so a
+# pid in the set cannot be reused by one of the harness's own tools.
+_INHERITED_CHILDREN: frozenset[int] = frozenset()
+
+
+def stop_everything(signum: int, _frame=None) -> None:
+    """The handler of SIGTERM, SIGINT and SIGHUP in a harness process (installed by `install_stop_handlers`, from a tool's `__main__` only):
+    kills the tree of every tool still running, and every other descendant of this process that it started (never the other members of its
+    own process group or session: the harness at the head of a `set -m` pipeline does not own `tee`; never a child it already had when the
+    handlers were installed: the reader of a `> >(tee log)` is one), then exits with the usual status of the signal
+    (128 + its number) without unwinding: a worker thread must not start another tool.  Verdicts and output are untouched: a stopped run has none."""
+    global _STOPPING
+    with _LIVE_LOCK:
+        _STOPPING = True
+        live = sorted(_LIVE_GROUPS)
+    for pid in live:
+        kill_process_tree(pid)
+    kill_process_tree(os.getpid())
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError):
+            pass
+    os._exit(128 + signum)
+
+
+def install_stop_handlers() -> None:
+    """Routes SIGTERM, SIGINT and SIGHUP to `stop_everything` (main thread only; a no-op elsewhere), and records the children the process
+    already has (call it before any tool is started): a stop leaves those, and what descends from them, alone."""
+    global _INHERITED_CHILDREN
+    if threading.current_thread() is not threading.main_thread():
+        return
+    me = os.getpid()
+    _INHERITED_CHILDREN = frozenset(pid for pid, ppid, _pgid, _sid in process_table() if ppid == me)
+    for name in ("SIGTERM", "SIGINT", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), stop_everything)
+
+
+def run_in_group(cmd: list[str], env: dict[str, str], timeout: int, cwd: Path | None = None,
+                 text: bool = False) -> subprocess.CompletedProcess:
+    """`subprocess.run(cmd, capture_output=True, timeout=timeout)` that leaves nothing behind.  The tool starts in a session
+    of its own, and everything left in that session, and everything those processes started, is killed once the tool has
+    exited (a z3 that outlives its Silicon, a Silicon that outlives the driver, in a group of its own or not, is killed before the
+    output is read) and the whole tree on a timeout or an interrupt, where plain `subprocess.run` kills only the tool (an
+    orphaned z3 once grew to 15.5 GB; record 0067's tools run Silicon through here).  `kill_process_tree` reads the process
+    table again until it finds nothing new.  A signal to the harness itself reaches the tools through `stop_everything`, which a
+    script's `__main__` installs with `install_stop_handlers`: every script that starts a tool through this module does, or its tools
+    survive a `timeout` or a Ctrl-C (they are in sessions of their own, where the signal does not reach).  What remains: a SIGKILL of
+    the harness cannot be handled, so its tools are left until they end by themselves (the driver's own Silicon timeout), and a
+    process that calls `setsid` itself and is orphaned is in no session or tree that the harness can find.
+    The tool's own group and pid are killed whatever the process table shows, and every wait is bounded (`PS_TIMEOUT_S`, `KILL_WAIT_S`).
+    The output goes to files, not pipes, so that a straggler holding the other end open cannot block the read."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        proc = start_tracked(cmd, stdout=out, stderr=err, stdin=subprocess.DEVNULL, env=env, cwd=cwd)
+        try:
+            try:
+                proc.wait(timeout=timeout)
+            except BaseException:
+                kill_process_tree(proc.pid)
+                reap_bounded(proc.wait)
+                raise
+            kill_process_tree(proc.pid, reaped=True)
+        finally:
+            untrack_group(proc.pid)
+        out.seek(0)
+        err.seek(0)
+        stdout, stderr = out.read(), err.read()
+    if text:
+        return subprocess.CompletedProcess(cmd, proc.returncode, stdout.decode("utf-8", "replace"),
+                                           stderr.decode("utf-8", "replace"))
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+
+
+def run_tool(cmd: list[str], env: dict[str, str], timeout: int) -> ToolRun:
+    """Run `cmd` from the repository root, keeping stdout and stderr apart; nothing it started outlives it
+    (`run_in_group`)."""
+    try:
+        proc = run_in_group(cmd, env, timeout, cwd=ROOT)
     except subprocess.TimeoutExpired:
         return ToolRun(None, error=f"timed out after {timeout}s")
     except OSError as err:
@@ -2552,8 +2809,7 @@ def silicon_command(path: Path, env: dict[str, str]) -> list[str]:
 def run_silicon(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outcome]:
     cmd = silicon_command(path, env)
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, env=env,
-                              timeout=SILICON_TIMEOUT_S)
+        proc = run_in_group(cmd, env, SILICON_TIMEOUT_S, text=True)
     except subprocess.TimeoutExpired:
         return [Outcome(rel(path), [f"Silicon timed out after {SILICON_TIMEOUT_S}s"])]
     output = proc.stdout + proc.stderr
@@ -2581,8 +2837,7 @@ def run_frontend(path: Path, exp: Expectation, env: dict[str, str]) -> list[Outc
         cmd = [str(ROOT / "scripts" / "cpfe.sh"), MODE_OPTIONS[mode],
                "--no_code_gen", str(path)]
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, env=env,
-                                  timeout=FRONTEND_TIMEOUT_S)
+            proc = run_in_group(cmd, env, FRONTEND_TIMEOUT_S, text=True)
         except subprocess.TimeoutExpired:
             outcomes.append(Outcome(name, [f"cpfe timed out after {FRONTEND_TIMEOUT_S}s"]))
             continue
@@ -3421,4 +3676,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    install_stop_handlers()
     sys.exit(main())

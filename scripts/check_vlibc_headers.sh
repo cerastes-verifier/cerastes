@@ -10,6 +10,7 @@
 # `cerastes verify` would pass, with the two vlibc directories as plain -I directories in the places where verify mode
 # puts them as --sys_include (the shim first, so a bare <stdlib.h> reaches it; <vlibc>/include second, for
 # <vlibc/...>).  build/cerastes-fe runs them; it defines __CERASTES__ itself, so that argument is left out.
+# vlibc's src/string.c (decision 0075 item 15) is compiled once more the same way, in C23.
 # Each header is included twice: as the shim (`#include <name.h>`) and as `#include <vlibc/name.h>`.  Needs scripts/bootstrap.sh.
 
 set -euo pipefail
@@ -54,6 +55,18 @@ for mode in c23 c++20; do
       fi
     done
   done
+  # Decision 0075 item 15: a test includes <vlibc>/src/string.c through the system include directory, where the front end
+  # relaxes its warnings; the same file compiled here as an ordinary file must give no diagnostic.  C23 only (libvlibc is C).
+  if [[ "$mode" == c23 && -f "$CERASTES_VLIBC_DIR/src/string.c" ]]; then
+    status=0
+    "$CERASTES_FE" "${args[@]}" "$CERASTES_VLIBC_DIR/src/string.c" > "$work/out.txt" 2>&1 || status=$?
+    checked=$((checked + 1))
+    if [[ $status -ne 0 || -s "$work/out.txt" ]]; then
+      echo "check_vlibc_headers.sh: FAIL: src/string.c ($mode): exit $status" >&2
+      cat "$work/out.txt" >&2
+      failed=$((failed + 1))
+    fi
+  fi
 done
 if [[ $checked -eq 0 ]]; then
   echo "check_vlibc_headers.sh: no header found in $shim" >&2
@@ -63,4 +76,4 @@ if [[ $failed -ne 0 ]]; then
   echo "check_vlibc_headers.sh: $failed of $checked compilations had diagnostics (decision 0046 item 3)" >&2
   exit 1
 fi
-echo "check_vlibc_headers.sh: $checked compilations of vlibc's headers as non-system files: no diagnostics"
+echo "check_vlibc_headers.sh: $checked compilations of vlibc's headers and src/string.c as non-system files: no diagnostics"

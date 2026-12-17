@@ -474,13 +474,22 @@ def run_silicon(path: Path, env: dict[str, str], timeout: int = 300, jvm_opts: l
            "--numberOfParallelVerifiers", "1", *rt.silicon_exhale_args(path), str(path)]
     t0 = time.monotonic()
     with tempfile.TemporaryFile() as out:
-        proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, env=env)
-        timer = threading.Timer(timeout, proc.kill)
+        # Silicon starts in a session of its own, so that nothing it starts (z3) can outlive the run: the whole tree is killed at the timeout
+        # (`rt.kill_process_tree`) and the rest of its session after Silicon exits (`reaped`), before the output is read; a plain `proc.kill` left an orphaned z3 behind.
+        proc = rt.start_tracked(cmd, stdout=out, stderr=subprocess.STDOUT, env=env)  # a signal to the harness kills its group (`rt.stop_everything`)
+        timer = threading.Timer(timeout, rt.kill_process_tree, args=(proc.pid,))
         timer.start()
         try:
             _pid, status, usage = os.wait4(proc.pid, 0)
+        except BaseException:
+            timer.cancel()
+            rt.kill_process_tree(proc.pid)
+            rt.wait4_bounded(proc.pid)
+            raise
         finally:
             timer.cancel()
+            rt.untrack_group(proc.pid)
+        rt.kill_process_tree(proc.pid, reaped=True)
         proc.returncode = os.waitstatus_to_exitcode(status)
         timed_out = proc.returncode == -signal.SIGKILL
         out.seek(0)
@@ -861,4 +870,5 @@ def finish(args: argparse.Namespace, results: list[Result]) -> int:
 
 
 if __name__ == "__main__":
+    rt.install_stop_handlers()
     sys.exit(main())

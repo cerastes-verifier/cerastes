@@ -124,6 +124,8 @@ class Trusted:
     line: int
     paired: str = ""       # the standard name a `vlibc_<X>` is paired with ("X"), "" for any other name
     extern_c: bool = False  # declared inside an `extern "C" { }` block
+    kind: str = "contract"  # "contract" (a tagged bodyless declaration) or "helper" (a `__vlibc_` function with a body)
+    bare: str = ""          # `declaration` with a parenthesized declarator name written without its parentheses
 
 
 class Problems:
@@ -462,6 +464,7 @@ def strip_groups(text: str) -> str:
 
 
 ALLOWED_PLAIN_IDENTIFIERS = frozenset({"NULL", "false", "true"})
+HELPER_REASON = "pure helper of the contracts, verified like user code; its body is part of what they say (decision 0075 item 14)"
 CONTRACT_GROUP_RE = re.compile(r"(?<![A-Za-z0-9_])CERASTES_[A-Z0-9_]+\s*\(|\[\[\s*cerastes\s*::\s*[A-Za-z_][A-Za-z0-9_]*\s*\(")
 TOKEN_RE = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\.?[0-9](?:[eEpP][+-]|[A-Za-z0-9_.])*|[A-Za-z_][A-Za-z0-9_]*")
 
@@ -491,11 +494,42 @@ def contract_arguments(text: str) -> list[tuple[int, str]]:
         pos = j
 
 
-def unreserved_identifiers(text: str) -> list[tuple[int, str]]:
+CAST_RE = re.compile(r"\(\s*(?P<const>const\s+)?char\s*\*\s*\)\s*(?P<name>__[A-Za-z0-9_]+)\b")
+SIZE_T_ZERO_RE = re.compile(r"\(\s*size_t\s*\)\s*0(?![A-Za-z0-9_.])")
+VOID_PARAM_RE = re.compile(r"(?<![A-Za-z0-9_])(?P<const>const\s+)?void\s*\*\s*(?P<name>__[A-Za-z0-9_]+)\b")
+
+
+def void_parameters(declaration: str) -> dict[str, bool]:
+    """The `void *` parameters of a declaration, name to whether the pointee is `const` (the text outside the contract groups)."""
+    return {m.group("name"): m.group("const") is not None for m in VOID_PARAM_RE.finditer(strip_groups(declaration))}
+
+
+def blank_allowed_casts(arg: str, void_params: dict[str, bool]) -> str:
+    """Decision 0075 item 12: in the contract of a routine with `void *` parameters, the explicit cast of such a parameter to a
+    pointer to plain `char` with the parameter's own qualifiers (`(const char *)__s1` for `const void *__s1`, `(char *)__dest` for
+    `void *__dest`) is the only cast accepted; it reads as that parameter.  Each such cast is blanked (same length, so offsets
+    stay), which leaves any other cast, with its `char` and `const`, to the identifier rule."""
+    out = list(arg)
+    for m in CAST_RE.finditer(arg):
+        name = m.group("name")
+        if name in void_params and void_params[name] == (m.group("const") is not None):
+            for k in range(m.start(), m.end() - len(name)):
+                out[k] = " "
+    # The lower bound of a quantifier over a `size_t` parameter is written `(size_t)0` (the argument check of decision 0061 wants the
+    # parameter's own type, and the literal `0` is an `int`): exactly that spelling, directly an argument of `cerastes_forall`.
+    for m in SIZE_T_ZERO_RE.finditer(arg):
+        if enclosing_callee(arg, m.start()) == "cerastes_forall" and arg[:m.start()].rstrip().endswith(","):
+            for k in range(m.start(), m.end()):
+                out[k] = " "
+    return "".join(out)
+
+
+def unreserved_identifiers(text: str, void_params: dict[str, bool] | None = None) -> list[tuple[int, str]]:
     """The identifiers of the contract arguments of `text` that are not reserved (decision 0047 item 1), each with
-    its offset in `text`."""
+    its offset in `text`.  The cast of a `void *` parameter of `void_params` that decision 0075 item 12 allows is not read."""
     bad = []
     for start, arg in contract_arguments(text):
+        arg = blank_allowed_casts(arg, void_params or {})
         for m in TOKEN_RE.finditer(arg):
             tok = m.group(0)
             if not (tok[0].isalpha() or tok[0] == "_"):
@@ -518,9 +552,159 @@ DEALLOC_SHAPE_RE = re.compile(
     r"CERASTES_REQUIRES\((?P=p) == NULL \|\| cerastes_owns_block\((?P=p)\)\);$")
 
 
+BYTE_RANGE_HEAD_RE = re.compile(
+    rf"^(?P<ret>void ?\* ?|{_INT_TYPE} ?)(?:\(\s*(?P<pname>[A-Za-z_][A-Za-z0-9_]*)\s*\)|(?P<name>[A-Za-z_][A-Za-z0-9_]*))"
+    r"\((?P<params>[^()]*)\)(?P<tail>[^;]*);$")
+BYTE_RANGE_VOID_PARAM_RE = re.compile(r"^(?P<const>const )?void ?\* ?(?P<name>__[A-Za-z0-9_]+)(?P<marker> CERASTES_MUST_INIT)?$")
+BYTE_RANGE_INT_PARAM_RE = re.compile(rf"^{_INT_TYPE} (?P<name>__[A-Za-z0-9_]+)$")
+RANGE_ATOM_RE = re.compile(r"cerastes_(?P<kind>owns|reads)_range\((?P<p>__[A-Za-z0-9_]+), (?P<size>__[A-Za-z0-9_]+)\)")
+ANY_RANGE_ATOM_RE = re.compile(r"cerastes_(?:owns|reads)_range\b")
+
+
+def contract_groups(tail: str) -> list[tuple[str, str]] | None:
+    """`tail` read as a sequence of `CERASTES_REQUIRES(...)` and `CERASTES_ENSURES(...)` groups (and nothing else): the list of
+    (macro, argument text), or None when anything else stands there."""
+    out: list[tuple[str, str]] = []
+    pos = 0
+    tail = tail.strip()
+    while pos < len(tail):
+        m = re.compile(r"(CERASTES_REQUIRES|CERASTES_ENSURES)\(").match(tail, pos)
+        if not m:
+            return None
+        depth, j = 1, m.end()
+        while j < len(tail) and depth:
+            depth += (tail[j] == "(") - (tail[j] == ")")
+            j += 1
+        if depth:
+            return None
+        out.append((m.group(1), tail[m.end():j - 1]))
+        pos = j
+        while pos < len(tail) and tail[pos] == " ":
+            pos += 1
+    return out
+
+
+def enclosing_callee(text: str, pos: int) -> str:
+    """The identifier before the innermost `(` of `text` that is open at `pos`, or ''."""
+    depth = 0
+    for k in range(pos - 1, -1, -1):
+        if text[k] == ")":
+            depth += 1
+        elif text[k] == "(":
+            if depth == 0:
+                m = IDENT_BEFORE_RE.search(text[:k])
+                return m.group(1) if m else ""
+            depth -= 1
+    return ""
+
+
+def byte_range_problem(declaration: str) -> str | None:
+    """Decision 0075 item 12, shape (B): the reason why a declaration with `void *` in its signature is not a byte-range routine,
+    or None when it is.  The shape, checked textually (the encoder reads no other): the result is `void *` or an integer; the
+    parameters are `void *`/`const void *` parameters (named `__name`; `CERASTES_MUST_INIT` after exactly those under an
+    `cerastes_owns_range`) and integer parameters; one `CERASTES_REQUIRES` and one `CERASTES_ENSURES(__r, ...)`; every `void *`
+    parameter `__p` is the first argument of exactly one `cerastes_owns_range(__p, __n)` or `cerastes_reads_range(__p, __n)` in
+    each (the same one, `__n` an integer parameter) and is otherwise written only as the explicit cast `(char *)__p` (`(const char *)__p`
+    for a `const void *`) as an argument of `cerastes_forall` or of a `__vlibc_` helper, and, for a `void *` result, as the one
+    `__r == __p` of the ensures (`__p` an `cerastes_owns_range` one).  A size that is not an integer parameter, a second atom of
+    the same parameter and any other use of the parameter are refused."""
+    m = BYTE_RANGE_HEAD_RE.match(declaration)
+    if m is None:
+        return "its head is not `<void * or integer type> name(<parameters>)` followed by contract groups only"
+    ret_void = m.group("ret").startswith("void")
+    params = m.group("params").split(", ")
+    voids: dict[str, tuple[bool, bool]] = {}      # name -> (const, has the must_init marker)
+    ints: set[str] = set()
+    for p in params:
+        pm = BYTE_RANGE_VOID_PARAM_RE.match(p)
+        if pm:
+            if pm.group("name") in voids or pm.group("name") in ints:
+                return f"the parameter `{pm.group('name')}` is declared twice"
+            voids[pm.group("name")] = (pm.group("const") is not None, pm.group("marker") is not None)
+            continue
+        im = BYTE_RANGE_INT_PARAM_RE.match(p)
+        if im:
+            if im.group("name") in voids or im.group("name") in ints:
+                return f"the parameter `{im.group('name')}` is declared twice"
+            ints.add(im.group("name"))
+            continue
+        return (f"the parameter `{p}` is neither a `void *` / `const void *` parameter named `__name` (with at most "
+                "`CERASTES_MUST_INIT` after it) nor an integer parameter named `__name`")
+    if not voids:
+        return "it has no `void *` parameter (a `void *` result alone is not a byte-range routine)"
+    groups = contract_groups(m.group("tail"))
+    if groups is None:
+        return "what follows its parameters is not `CERASTES_REQUIRES(...)` and `CERASTES_ENSURES(...)` groups only"
+    requires = [a for k, a in groups if k == "CERASTES_REQUIRES"]
+    ensures = [a for k, a in groups if k == "CERASTES_ENSURES"]
+    if len(requires) != 1 or len(ensures) != 1 or len(groups) != 2:
+        return "it does not have exactly one `CERASTES_REQUIRES` and one `CERASTES_ENSURES`"
+    if not ensures[0].startswith("__r, "):
+        return "its `CERASTES_ENSURES` does not start with the result binder `__r`"
+    req, ens = requires[0], ensures[0][len("__r, "):]
+    result_params: list[str] = []
+    for name, (const, marker) in voids.items():
+        atoms_req = [a for a in RANGE_ATOM_RE.finditer(req) if a.group("p") == name]
+        atoms_ens = [a for a in RANGE_ATOM_RE.finditer(ens) if a.group("p") == name]
+        if len(atoms_req) != 1 or len(atoms_ens) != 1:
+            return (f"the `void *` parameter `{name}` is not named in exactly one `cerastes_owns_range`/`cerastes_reads_range` "
+                    "atom in its `requires` and in exactly one in its `ensures`")
+        a, b = atoms_req[0], atoms_ens[0]
+        if (a.group("kind"), a.group("size")) != (b.group("kind"), b.group("size")):
+            return f"the atoms of `{name}` in the `requires` and the `ensures` differ"
+        if a.group("size") not in ints:
+            return f"the size `{a.group('size')}` of the atom of `{name}` is not an integer parameter"
+        if marker != (a.group("kind") == "owns"):
+            return (f"`{name}` carries `CERASTES_MUST_INIT` exactly when its atom is `cerastes_owns_range` "
+                    "(record 0075 item 14)")
+        if a.group("kind") == "owns":
+            result_params.append(name)
+        # every other occurrence of the parameter: only an allowed cast, as an argument of the quantifier or a helper
+        for label, text in (("requires", req), ("ensures", ens)):
+            rest = text
+            for atom in RANGE_ATOM_RE.finditer(text):
+                if atom.group("p") == name:
+                    rest = rest[:atom.start()] + " " * (atom.end() - atom.start()) + rest[atom.end():]
+            rest_chars = list(rest)
+            for c in CAST_RE.finditer(text):
+                if c.group("name") != name:
+                    continue
+                if (c.group("const") is not None) != const:
+                    return f"the cast of `{name}` does not have the parameter's own qualifiers (decision 0075 item 12)"
+                callee = enclosing_callee(text, c.start())
+                if not (callee == "cerastes_forall" or callee.startswith("__vlibc_")):
+                    return f"the cast of `{name}` is not an argument of `cerastes_forall` or of a `__vlibc_` helper"
+                for k in range(c.start(), c.end()):
+                    rest_chars[k] = " "
+            rest = "".join(rest_chars)
+            if label == "ensures" and ret_void:
+                eq = re.findall(rf"__r == {re.escape(name)}(?![A-Za-z0-9_])", rest)
+                if eq:
+                    if name not in result_params:
+                        return f"`__r == {name}` names a parameter that is not an `cerastes_owns_range` one"
+                    rest = re.sub(rf"__r == {re.escape(name)}(?![A-Za-z0-9_])", " ", rest)
+            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])", rest):
+                return (f"the `void *` parameter `{name}` is used in its `{label}` other than as its one range atom, "
+                        "an explicit cast to a pointer to plain `char` (`cerastes_forall` or helper argument) or `__r == "
+                        f"{name}` (decision 0075 item 12)")
+    if ret_void:
+        eqs = [n for n in voids if re.search(rf"__r == {re.escape(n)}(?![A-Za-z0-9_])", ens)]
+        if len(eqs) != 1:
+            return "a `void *` result needs `__r == <one `cerastes_owns_range` `void *` parameter>` in its `ensures`"
+    for label, text in (("requires", req), ("ensures", ens)):
+        for atom in RANGE_ATOM_RE.finditer(text):
+            if atom.group("p") not in voids:
+                return f"the first argument of the atom `{atom.group(0)}` in its `{label}` is not a `void *` parameter"
+        if ANY_RANGE_ATOM_RE.search(RANGE_ATOM_RE.sub(" ", text)):
+            return (f"a range atom in its `{label}` is not `cerastes_owns_range(<void * parameter>, <integer parameter>)` "
+                    "(or `cerastes_reads_range`)")
+    return None
+
+
 def void_pointer_problem(declaration: str) -> str | None:
-    """Decision 0047 item 2 (audit S5): the reason why a declaration with `void *` in its signature is neither the (A) allocation shape
-    nor the (D) deallocation shape, or None (also None when the signature has no `void *`)."""
+    """Decision 0047 item 2 (audit S5) and decision 0075 item 12: the reason why a declaration with `void *` in its signature is neither
+    the (A) allocation shape, the (D) deallocation shape nor the (B) byte-range shape, or None (also None when the signature has no
+    `void *`)."""
     if not VOID_POINTER_RE.search(strip_groups(declaration)):
         return None
     m = DEALLOC_SHAPE_RE.match(declaration)
@@ -541,18 +725,85 @@ def void_pointer_problem(declaration: str) -> str | None:
         if not all(n in params for n in re.findall(r"__[A-Za-z0-9_]+", owns.group("size"))):
             return "the size is not a parameter or a product of parameters"
         return None
+    why = byte_range_problem(declaration)
+    if why is None:
+        return None
     return ("`void *` in its signature, but its contract is neither (A) `void *f(<integer __params>) [CERASTES_REF_TO_UNINIT] "
             "CERASTES_ENSURES(__r, __r == NULL || ...)` nor (D) `void f(void *__p CERASTES_REF_TO_UNINIT) CERASTES_REQUIRES(__p == NULL || "
-            "cerastes_owns_block(__p))` (decision 0047 item 2: the encoder reads those two shapes only)")
+            "cerastes_owns_block(__p))` nor (B) a byte-range routine (decision 0075 item 12; not (B) because " + why + ") "
+            "(decision 0047 item 2: the encoder reads those three shapes only)")
 
 
-def declarator_name(text: str) -> str | None:
+# Decision 0075 item 14 (P93 (b)): the three names that the macOS SDK makes function-like macros in C (its <string.h> includes
+# <secure/_string.h> whenever _FORTIFY_SOURCE > 0, and <_types.h> defaults that to 2) are declared with their names in
+# parentheses, `void* (memcpy)(...)`, which no function-like macro expands.  Exactly these three, and each of them so.
+PARENTHESIZED_NAMES = frozenset({"memcpy", "memset", "strcpy"})
+PAREN_DECLARATOR_RE = re.compile(r"^[^()]*\(\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\)\s*\(")
+
+
+def declarator(text: str) -> tuple[str | None, bool]:
+    """The declarator name of a declaration and whether it is written in parentheses (`void* (memcpy)(...)`: a name
+    directly before the first `(` is the ordinary form; a parenthesized one only when no identifier ends the text before it)."""
     t = strip_groups(text)
     k = t.find("(")
     if k < 0:
-        return None
+        return None, False
     m = IDENT_BEFORE_RE.search(t[:k])
-    return m.group(1) if m else None
+    if m:
+        return m.group(1), False
+    pm = PAREN_DECLARATOR_RE.match(t.strip())
+    if pm:
+        return pm.group("name"), True
+    return None, False
+
+
+def declarator_name(text: str) -> str | None:
+    return declarator(text)[0]
+
+
+# Decision 0075 item 14: a helper of the contracts is a `CERASTES_PURE` function with a body, under a reserved `__vlibc_` name, of
+# exactly this shape (checked textually): `CERASTES_PURE bool __vlibc_<name>(<parameters>) <groups> { return <expression>; }` where
+# a parameter is `size_t`, `int`, `const char *` or `char *` named `__name`, the groups are `CERASTES_REQUIRES`, `CERASTES_ENSURES`
+# and `CERASTES_DECREASES` ones, and every identifier of the groups and of the expression is reserved (or NULL, false, true).
+# Its body is part of what vlibc's contracts say (they apply it), so `list` lists it and `check` compares it.
+HELPER_RE = re.compile(
+    r"^CERASTES_PURE bool (?P<name>__vlibc_[A-Za-z0-9_]+)\((?P<params>[^()]*)\)(?P<groups>[^{};]*?) ?"
+    r"\{ return (?P<expr>[^{};]*); \}$")
+HELPER_PARAM_RE = re.compile(r"^(?:(?:size_t|int) |const char ?\* ?|char ?\* ?)__[A-Za-z0-9_]+$")
+HELPER_GROUP_RE = re.compile(r"CERASTES_(?:REQUIRES|ENSURES|DECREASES)\(")
+
+
+def helper_problem(declaration: str) -> tuple[str | None, str | None]:
+    """(name, None) when the collapsed text of a statement with a body is a helper of the allowed shape, else (name or None, the
+    reason)."""
+    m = HELPER_RE.match(declaration)
+    if m is None:
+        return None, ("it is not `CERASTES_PURE bool __vlibc_<name>(<parameters>) <contract groups> { return <expression>; }`")
+    name = m.group("name")
+    params = m.group("params").split(", ") if m.group("params").strip() else []
+    for p in params:
+        if not HELPER_PARAM_RE.match(p):
+            return name, (f"the parameter `{p}` is not a `size_t`, `int`, `const char *` or `char *` named `__name`")
+    groups = m.group("groups").strip()
+    pos = 0
+    while pos < len(groups):
+        g = HELPER_GROUP_RE.match(groups, pos)
+        if not g:
+            return name, "what follows its parameters is not `CERASTES_REQUIRES`, `CERASTES_ENSURES` and `CERASTES_DECREASES` groups only"
+        depth, j = 1, g.end()
+        while j < len(groups) and depth:
+            depth += (groups[j] == "(") - (groups[j] == ")")
+            j += 1
+        if depth:
+            return name, "a contract group does not close"
+        pos = j
+        while pos < len(groups) and groups[pos] == " ":
+            pos += 1
+    for tok in TOKEN_RE.finditer(m.group("expr")):
+        s = tok.group(0)
+        if (s[0].isalpha() or s[0] == "_") and not (s.startswith("__") or s.startswith("cerastes_") or s in ALLOWED_PLAIN_IDENTIFIERS):
+            return name, f"the identifier `{s}` in its body is not reserved (it is `__name`, `cerastes_*`, NULL, false or true only)"
+    return name, None
 
 
 def collapse(text: str) -> str:
@@ -629,10 +880,18 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
                                           "the header's `extern \"C\" { }` block under `#ifdef __cplusplus`, "
                                           "not with a one-line `extern` (the pairing check reads the block)")
             continue
-        got = declarator_name(st.text)
+        got, parenthesized = declarator(st.text)
         if got != tag.name:
             problems.add(shown, st.start, f"the tag names `{tag.name}` but the declaration below it "
                                           f"declares `{got if got else '(no function)'}`")
+            continue
+        if parenthesized and got not in PARENTHESIZED_NAMES:
+            problems.add(shown, st.start, f"the declarator name `{tag.name}` is in parentheses: only "
+                                          f"{', '.join(sorted(PARENTHESIZED_NAMES))} are declared so (decision 0075 item 14, P93 (b))")
+            continue
+        if got in PARENTHESIZED_NAMES and not parenthesized:
+            problems.add(shown, st.start, f"`{tag.name}` is not declared with its name in parentheses (`(<name>)`): the macOS SDK "
+                                          "makes it a function-like macro in C (decision 0075 item 14, P93 (b))")
             continue
         if not CONTRACT_RE.search(st.text):
             problems.add(shown, st.start, f"the declaration of `{tag.name}` is tagged trusted but carries "
@@ -642,7 +901,7 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
             problems.add(shown, st.start, f"a comment inside the trusted declaration of `{tag.name}`: a `)` in "
                                           "it would end the reading of the contract's identifiers")
             continue
-        unreserved = unreserved_identifiers(st.text)
+        unreserved = unreserved_identifiers(st.text, void_parameters(st.text))
         for off, ident in unreserved:
             problems.add(shown, st.start + st.text.count("\n", 0, off),
                          f"the identifier `{ident}` in the contract of `{tag.name}` is not reserved: a contract "
@@ -654,11 +913,30 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
         if shape is not None:
             problems.add(shown, st.start, f"`{tag.name}`: {shape}")
             continue
-        result.append(Trusted(tag.name, Path(shown).name, collapse(st.text), tag.reason, shown, tag.line,
-                              extern_c=st.extern_c))
+        declaration = collapse(st.text)
+        bare = re.sub(rf"\(\s*{re.escape(got)}\s*\)", got, declaration, count=1) if parenthesized else declaration
+        result.append(Trusted(tag.name, Path(shown).name, declaration, tag.reason, shown, tag.line,
+                              extern_c=st.extern_c, bare=bare))
 
     for st in statements:
-        if id(st) not in tagged and CONTRACT_RE.search(st.text):
+        if id(st) in tagged:
+            continue
+        if st.term == "}" and re.match(r"CERASTES_PURE\b", st.text.lstrip()):
+            # a helper of the contracts: read positively or refused (decision 0075 item 14)
+            name, why = helper_problem(collapse(st.text))
+            if why is None and any((st.start, st.start_col) < c0 and c1 <= (st.end, st.end_col) for c0, c1 in comments):
+                why = "it holds a comment"
+            if why is None:
+                unreserved = unreserved_identifiers(st.text)
+                if unreserved:
+                    why = f"the identifier `{unreserved[0][1]}` in its contract is not reserved"
+            if why is not None:
+                problems.add(shown, st.start, f"a function with a body that is not a helper of the allowed shape"
+                                              f"{' (`' + name + '`)' if name else ''}: {why} (decision 0075 item 14)")
+                continue
+            result.append(Trusted(name, Path(shown).name, collapse(st.text), HELPER_REASON, shown, st.start,
+                                  extern_c=st.extern_c, kind="helper", bare=collapse(st.text)))
+        elif CONTRACT_RE.search(st.text):
             problems.add(shown, st.start, "a contract without a cerastes:trusted-contract tag directly "
                                           "above its declaration (M4.6 will add verified implementations "
                                           "with a marker of their own)")
@@ -697,7 +975,7 @@ def read_dir(include_dir: Path, problems: Problems) -> list[Trusted]:
         for t in read_header(h, str(h), problems):
             if t.name in seen:
                 first = seen[t.name]
-                problems.add(t.file, t.line, f"`{t.name}` is tagged twice (first at "
+                problems.add(t.file, t.line, f"`{t.name}` is {'defined' if t.kind == 'helper' else 'tagged'} twice (first at "
                                              f"{first.file}:{first.line})")
                 continue
             seen[t.name] = t
@@ -709,7 +987,7 @@ def read_dir(include_dir: Path, problems: Problems) -> list[Trusted]:
 def check_pairing(trusted: list[Trusted], seen: dict[str, Trusted], problems: Problems) -> None:
     """Decision 0048 item 2: every trusted `vlibc_<X>` has the contract of the trusted `<X>` of its header, and C linkage."""
     for t in trusted:
-        if not t.name.startswith("vlibc_"):
+        if t.kind != "contract" or not t.name.startswith("vlibc_"):
             continue
         base = t.name[len("vlibc_"):]
         std = seen.get(base)
@@ -728,7 +1006,7 @@ def check_pairing(trusted: list[Trusted], seen: dict[str, Trusted], problems: Pr
             continue
         pattern = rf"(?<![A-Za-z0-9_]){re.escape(t.name)}(?![A-Za-z0-9_])"
         substituted = re.sub(pattern, base, t.declaration, count=1)
-        if substituted != std.declaration:
+        if substituted != std.bare:
             problems.add(t.file, t.line, f"the declaration of `{t.name}` is not `{base}`'s ({std.file}:{std.line}) with "
                                          f"the name substituted: a pair carries the same contract token for token "
                                          f"(decision 0048 item 2); `{t.name}` reads `{t.declaration}`, "
@@ -769,7 +1047,7 @@ def cmd_list(args) -> int:
 
 def names_fragment(trusted: list[Trusted], include_dir: str) -> str:
     out = [f"// Generated by scripts/vlibc_contracts.py from {include_dir}; do not edit.\n"]
-    out += [f'{{"{t.name}", "{t.header}", "{t.paired}"}},\n' for t in trusted]
+    out += [f'{{"{t.name}", "{t.header}", "{t.paired}"}},\n' for t in trusted if t.kind == "contract"]
     return "".join(out)
 
 
