@@ -190,6 +190,37 @@ void test_paths(Checks& c)
              "the other files of cerastes's include directory stay user files");
     c.expect(!sysfile_lib(base / "user/c.h"), "a user header stays a user file beside library directories");
 
+    // Decision 0075 item 15: a vlibc source file is one whose canonical physical path is strictly below `<vlibc>/src`.
+    touch(base / "vl/src/string.c");
+    touch(base / "vl/src/sub/deep.c");
+    touch(base / "vl/src2/other.c");
+    touch(base / "vl/include/string.h");
+    touch(base / "user/src/string.c");
+    fs::create_symlink("../vl/src/string.c", base / "user/vlstring.c");
+    fs::create_directory_symlink("../vl/src", base / "user/vlsrc");
+    fs::create_symlink("../../user/c.h", base / "vl/src/outside.c");
+    const std::vector<std::string> vsrc {(base / "vl/src").string()};
+    auto vlsrc = [&](const fs::path& p)
+    {
+        return is_vlibc_source_file(vsrc, p.string());
+    };
+    c.expect(vlsrc(base / "vl/src/string.c"), "a file below <vlibc>/src is a vlibc source file");
+    c.expect(vlsrc(base / "vl/src/sub/deep.c"), "a file deeper below <vlibc>/src is a vlibc source file");
+    c.expect(vlsrc(base / "vl/include/../src/string.c"),
+             "`..` is resolved: <vlibc>/include/../src/string.c is a source");
+    c.expect(vlsrc(base / "user/vlstring.c"),
+             "a symbolic link to a vlibc source is that file (the physical path decides)");
+    c.expect(vlsrc(base / "user/vlsrc/string.c"), "a file reached through a symbolic link to <vlibc>/src is a source");
+    c.expect(!vlsrc(base / "vl/src2/other.c"), "a sibling directory with the same prefix is not <vlibc>/src");
+    c.expect(!vlsrc(base / "vl/include/string.h"), "another directory of the vlibc tree is no source directory");
+    c.expect(!vlsrc(base / "user/src/string.c"), "a user file named src/string.c is not a vlibc source file");
+    c.expect(!vlsrc(base / "vl/src/outside.c"), "a symbolic link inside <vlibc>/src to a user file is not a source");
+    c.expect(!vlsrc(base / "vl/src/missing.c"), "a file that does not exist is not a vlibc source file");
+    c.expect(!is_vlibc_source_file({}, (base / "vl/src/string.c").string()),
+             "without a source directory nothing is a vlibc source file");
+    c.expect(!libfile(base / "vl/src/string.c"), "a vlibc source file is not a library file");
+    c.expect(!sysfile_lib(base / "vl/src/string.c"), "a vlibc source file is not a system file");
+
     c.expect(!path_is_under("/a/bc", "/a/b"), "path_is_under compares whole components");
     c.expect(path_is_under("/a/b/c", "/a/b"), "path_is_under: below");
     c.expect(!path_is_under("/a/b", "/a/b"), "path_is_under: the directory itself is not below it");

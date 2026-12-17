@@ -36,6 +36,8 @@ if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG
   if(NOT CERASTES_VLIBC_GIT_STATUS EQUAL 0 OR NOT CERASTES_VLIBC_COMMIT)
     set(CERASTES_VLIBC_COMMIT "unknown")
   endif()
+  set(CERASTES_VLIBC_SOURCE_DIR "${CERASTES_VLIBC_DIR}/src")
+  set(CERASTES_VLIBC_SOURCE_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/tests/vlibc/negative")
   set(CERASTES_LIBRARY_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/scripts/testdata/library_fixture/include")
   configure_file(tool_paths.h.in "${CMAKE_CURRENT_BINARY_DIR}/tool_paths.h" @ONLY)
   add_executable(cerastes

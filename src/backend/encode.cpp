@@ -294,6 +294,14 @@ private:
         // the IL call nodes of a byte-range routine with a `void *` result (`memcpy`: record 0075 item 12) whose value is discarded (an expression statement) or converted to a pointer to
         // plain `char` (pointer_conversion): the two places the result is read; any other use is `byte_range`
         std::set<an_expr_node_ptr> byte_call_ok;
+        // Record 0075 item 15: the body of a byte-range routine defined in a vlibc source file (`byte_defn`; null elsewhere).  Its `void *` parameters (`byte_params`) are read only as the operand
+        // of one conversion to a pointer to plain `char` (`byte_param_ok` holds the variable nodes that conversion read, `byte_converted` the conversion each parameter has had) or as a `return`
+        // operand (the variable node enters `byte_param_ok`); a `char *` returned as the `void *` result is the conversion node in `byte_return_ok`.
+        a_routine_ptr byte_defn {nullptr};
+        std::set<a_variable_ptr> byte_params;
+        std::set<an_expr_node_ptr> byte_param_ok;
+        std::map<a_variable_ptr, an_expr_node_ptr> byte_converted;
+        std::set<an_expr_node_ptr> byte_return_ok;
         // Record 0069 (M4.5f1): the calls that stand alone (item 4: the whole of an expression statement, of the initializer of a local whose address is not
         // taken, of the right side of an assignment to such a local, of a `return`'s operand), the instances that are top-level conjuncts of the clause being
         // encoded, the pointers the instances of each clause list name (`Formal` index; -1 the result), the first instance read in this contract, and in a
@@ -14209,6 +14217,14 @@ private:
             // sizeof and alignof give their value: no run-time operation (0010 item 12).
             if (original->kind == enk_sizeof || original->kind == enk_alignof || original->kind == enk_datasizeof)
             {
+                if (byte_param_in_unevaluated(original))
+                {
+                    // record 0075 item 15 (Audit V2 S1): an unevaluated operand is a use of the parameter too
+                    reject_byte_range(
+                        pos,
+                        "a `void *` parameter of a byte-range definition is named in the operand of `sizeof`, `alignof`, `typeof` or `decltype` (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion and in the `return` only; M8)");
+                    return nullptr;
+                }
                 if (reject_computed_sizeof_operand(original, pos))
                 {
                     return nullptr; // decision 0024 item 6
@@ -15008,6 +15024,17 @@ private:
         if (cx_.rejected_vars.count(v) != 0U)
         {
             return nullptr; // diagnosed at its declaration
+        }
+        if (cx_.byte_defn != nullptr && !cx_.contract && cx_.byte_params.count(v) != 0U &&
+            cx_.byte_param_ok.count(e) == 0U)
+        {
+            // record 0075 item 15: a `void *` parameter of a byte-range definition has no known pointee but the one conversion and the `return`
+            reject_byte_range(
+                e->position,
+                "the `void *` parameter `" +
+                    std::string(v->source_corresp.name != nullptr ? v->source_corresp.name : "?") +
+                    "` is used other than converted once to a pointer to plain `char` or returned (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion; M8)");
+            return nullptr;
         }
         auto it {cx_.vars.find(v)};
         if (it == cx_.vars.end())
@@ -17997,6 +18024,14 @@ private:
     {
         if (e == nullptr)
         {
+            return nullptr;
+        }
+        if (cx_.byte_defn != nullptr && !cx_.contract && !cx_.byte_params.empty() && byte_param_in_type(e->type))
+        {
+            // record 0075 item 15 (Audit V2 S1): the type of this node is `typeof`/`decltype` of an expression that names a `void *` parameter
+            reject_byte_range(
+                e->position,
+                "a `void *` parameter of a byte-range definition is named in a `typeof` or `decltype` type (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion and in the `return` only; M8)");
             return nullptr;
         }
         if (!cx_.arg_subst.empty())
@@ -23553,6 +23588,60 @@ private:
                 }
             }
         }
+        // Record 0075 item 15, in the body of a byte-range definition in a vlibc source file: the operand is one of its `void *` parameters, converted once to a pointer to plain `char` (the
+        // parameter's qualifiers, `const` may be added; the front end writes the node for a C cast and a C implicit conversion alike), or the node is the `void *` result's `return` operand
+        // (a pointer to plain `char` converted to `void *`, read by return_statement).
+        if (to_ptr && from_ptr && cx_.byte_defn != nullptr && !cx_.contract && !cx_.annotation && cx_.const_depth == 0)
+        {
+            if (cx_.byte_return_ok.count(e) != 0U)
+            {
+                return expr(heap_peel(operand));
+            }
+            if (an_expr_node_ptr pv {heap_peel(operand)};
+                pv != nullptr && pv->kind == enk_variable && cx_.byte_params.count(pv->variant.variable.ptr) != 0U)
+            {
+                a_variable_ptr pvar {pv->variant.variable.ptr};
+                const std::string pname {pvar->source_corresp.name != nullptr ? pvar->source_corresp.name : "?"};
+                bool pc {false};
+                a_type_qualifier_set tq {0U};
+                if (!byte_void_pointer(pv->type, 0U, &pc) || !byte_char_pointer(e->type, &tq) ||
+                    (tq & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U || (pc && (tq & TQ_CONST) == 0U))
+                {
+                    reject_byte_range(
+                        e->position,
+                        "the `void *` parameter `" + pname + "` converted to `" + render_type(e->type) +
+                            "`: a byte-range definition converts each `void *` parameter, once, to a pointer to plain `char` with the parameter's qualifiers (`const` may be added; record 0075 item 15; M8)");
+                    return nullptr;
+                }
+                if (auto prev {cx_.byte_converted.find(pvar)}; prev != cx_.byte_converted.end() && prev->second != e)
+                {
+                    reject_byte_range(
+                        e->position,
+                        "the `void *` parameter `" + pname +
+                            "` is converted twice: a byte-range definition converts each `void *` parameter once (record 0075 item 15; M8)");
+                    return nullptr;
+                }
+                cx_.byte_converted[pvar] = e;
+                cx_.byte_param_ok.insert(pv);
+                VType bt;
+                if (!value_type(e->type, e->position, &bt, true))
+                {
+                    return nullptr;
+                }
+                const Expr* x {expr(pv)};
+                if (x == nullptr)
+                {
+                    return nullptr;
+                }
+                if (x->type != bt.t)
+                {
+                    reject(Diag::unsupported_expression, e->position,
+                           "a conversion whose operand has another type than the IL says");
+                    return nullptr;
+                }
+                return x;
+            }
+        }
         // Decision 0047 item 2: the direct operand is a call of an allocation routine (a vlibc contract of shape (A)): a typed view.
         if (to_ptr && from_ptr && !cx_.contract && !cx_.annotation && cx_.const_depth == 0)
         {
@@ -28004,6 +28093,22 @@ private:
                                   ps->kind == sck_class_reactivation);
     }
 
+    // Record 0075 item 15: the definition of a vlibc own function in a vlibc source file, the one definition of a reserved name a program may write.  Positive identification: a C unit, a
+    // `vlibc_` own name (the generated list pairs it with a standard name: a standard name is never definable), external linkage and not `inline`, a body in a verified file, and both the
+    // body and the declarator positioned in a vlibc source file (the physical canonical path of the file the front end read, never a `#line` name).
+    bool vlibc_source_definition(a_routine_ptr r)
+    {
+        if (il_header.source_language != sl_C || !is_library_routine(r) || !vlibc_own_name(r->source_corresp.name) ||
+            has_internal_linkage_or_inline(r))
+        {
+            return false;
+        }
+        a_scope_ptr bsp {body_scope(r)};
+        return bsp != nullptr && bsp->assoc_block != nullptr && verified_body(r) != nullptr &&
+               in_vlibc_source_file(bsp->assoc_block->position) &&
+               in_vlibc_source_file(r->source_corresp.decl_position);
+    }
+
     // An asm label (also what `#pragma redefine_extname` sets) gives a routine or a variable another symbol (decision 0046 item 8).
     static bool has_asm_label(a_routine_ptr r)
     {
@@ -28161,6 +28266,8 @@ private:
     {
         bool has {false};
         bool ok {false};
+        // a definition in a vlibc source file (record 0075 item 15): trusted like a bodiless declaration, as to the integrity of its header's contract
+        bool defined {false};
         std::string reason;
         a_source_position decl {};
     };
@@ -28865,6 +28972,16 @@ private:
                 return;
             }
         }
+        if (lt.defined)
+        {
+            // Record 0075 item 15: a definition in a vlibc source file is verified only as a byte-range routine; an allocation or a deallocation (`vlibc_malloc`, `vlibc_free`) is not built.
+            reject(
+                Diag::unsupported_declaration, r->source_corresp.decl_position,
+                "a definition of vlibc's `" + name +
+                    "` (an allocation or deallocation routine): only byte-range routines are verified in vlibc's sources (record 0075 item 15; the allocator's sources are not verified yet)");
+            reserved_rejected_.insert(r);
+            return;
+        }
         HeapShape sh;
         sh.pos = lt.decl;
         sh.reason = lt.reason;
@@ -29224,6 +29341,7 @@ private:
             return fail("a range atom that is not of a `void *` parameter");
         }
         // the casts of a `void *` parameter that a quantifier or a helper takes, and `__r == __p`
+        bool named_wrong {false};
         std::function<void(an_expr_node_ptr, Annot, bool, int)> collect {
             [&](an_expr_node_ptr n, Annot annot, bool binder, int depth)
             {
@@ -29235,6 +29353,12 @@ private:
                 if (is_call_kind(n->variant.operation.kind))
                 {
                     a_routine_ptr callee {direct_callee(n)};
+                    // Audit V1, S1: a routine this contract names must be a specification routine of <cerastes.h> or declared in a library file, decided before the shape is judged, so that a program's
+                    // own overload declared before the header is the refusal `annotation_reserved_library` (exit status 2) and no internal error of this recognizer
+                    if (callee != nullptr && !library_callee_ok(callee, n->position, rname(callee)))
+                    {
+                        named_wrong = true;
+                    }
                     const bool takes {callee != nullptr &&
                                       (spec_fn(callee) == SpecFn::forall ||
                                        (marked(callee, Annot::pure) && rname(callee).compare(0U, 8U, "__vlibc_") == 0 &&
@@ -29266,6 +29390,10 @@ private:
             }};
         collect(rq, Annot::requires_, false, 0);
         collect(en, Annot::ensures, true, 0);
+        if (named_wrong)
+        {
+            return; // reported by library_callee_ok: nothing is trusted
+        }
         if (sh.void_result)
         {
             std::vector<an_expr_node_ptr> conjuncts;
@@ -29399,8 +29527,19 @@ private:
         {
             lib_attrs.push_back(a);
         }
+        // Record 0075 item 15: a definition in a vlibc source file is verified against the contract of its header's declaration, with the integrity rules of a bodiless declaration.
+        const bool defined {verified_body(r) != nullptr && vlibc_source_definition(r)};
         if (lib_attrs.empty())
         {
+            if (defined && reserved_rejected_.count(r) == 0U)
+            {
+                // the vacuous case: a definition of a vlibc own function that no contract of a library file covers would be verified against nothing
+                reject(Diag::annotation_reserved_library, r->source_corresp.decl_position,
+                       "the definition of `" + std::string(r->source_corresp.name) +
+                           "` in a vlibc source file has no contract from vlibc's header (include <vlibc/" +
+                           vlibc_header_of(r->source_corresp.name) + "> before it; decision 0075 item 15)");
+                reserved_rejected_.insert(r);
+            }
             return lib_trust_.emplace(r, t).first->second;
         }
         const a_source_position at {lib_attrs[0U]->position};
@@ -29444,13 +29583,14 @@ private:
             reserved_rejected_.insert(r);
             return lib_trust_.emplace(r, t).first->second;
         }
-        if (verified_body(r) != nullptr)
+        if (verified_body(r) != nullptr && !defined)
         {
             return lib_trust_.emplace(r, t).first->second;
         }
         t.has = true;
+        t.defined = defined;
         a_scope_ptr bsp {body_scope(r)};
-        const bool has_body {bsp != nullptr && bsp->assoc_block != nullptr};
+        const bool has_body {bsp != nullptr && bsp->assoc_block != nullptr && !defined};
         // Trust needs C language linkage too (item 4): with the platform's header skipped by a guard macro, vlibc's declaration is the first one and has C++ linkage.
         if (!is_library_routine(r) || r->source_corresp.name_linkage != nlk_external)
         {
@@ -29672,9 +29812,16 @@ private:
                     }
                 }
             }
-            if (bs->assoc_block != nullptr && written_by_program(bs->assoc_block->position))
+            if (bs->assoc_block != nullptr && written_by_program(bs->assoc_block->position) &&
+                !vlibc_source_definition(r)) // record 0075 item 15: the one definition a program may write
             {
-                reject_lib(r->source_corresp.decl_position, "define it");
+                const bool cxx_source {il_header.source_language != sl_C && vlibc_own_name(n.c_str()) &&
+                                       in_vlibc_source_file(bs->assoc_block->position)};
+                reject_lib(
+                    r->source_corresp.decl_position,
+                    cxx_source
+                        ? "define it (a vlibc source file is verified only as C: libvlibc is compiled as C; decision 0075 item 15)"
+                        : "define it");
             }
         }
         a_routine_type_supplement_ptr x {routine_supplement(r)};
@@ -33301,6 +33448,19 @@ private:
                 cx_.rejected_vars.insert(v);
                 continue;
             }
+            // record 0075 item 15 (Audit M2 S1): the type of a local of a byte-range definition's body that names a `void *` parameter (`typeof ((char *) __s) q;`,
+            // an array bound, a function type's parameter) is a use of it; the declaration is not an expression, so `expr` never sees its type.  Read last, so that
+            // every refusal above (the earlier categories) stands.
+            if (cx_.byte_defn != nullptr && !cx_.contract && !cx_.byte_params.empty() && byte_param_in_type(v->type))
+            {
+                reject_byte_range(
+                    at,
+                    "a `void *` parameter of a byte-range definition is named in a type of the local variable `" +
+                        std::string(v->source_corresp.name != nullptr ? v->source_corresp.name : "?") +
+                        "` (record 0075 item 15: a byte-range definition reads each `void *` parameter at its one conversion and in the `return` only; M8)");
+                cx_.rejected_vars.insert(v);
+                continue;
+            }
             const char* nm {v->source_corresp.name};
             vir::Var* var {cx_.fn->new_local(nm ? nm : "", vt.t, loc_of(at))};
             var->c_type_name = vt.name;
@@ -36792,6 +36952,201 @@ private:
         }
     }
 
+    // Record 0075 item 15 (Audit V2 S1, Audit M2 S1): a `void *` parameter of a byte-range definition named anywhere in an unevaluated operand (`sizeof`,
+    // `alignof`, `typeof`, `decltype`) is a use that is neither the one conversion nor the `return`, so it is `byte_range` like every other.  The front end folds
+    // `sizeof`/`alignof` to a constant that keeps the original operand (`enk_sizeof`/`enk_alignof`), and a `typeof (expression)` or `decltype` type keeps its
+    // expression on the typeref (trk_is_typeof_with_expression, trk_is_decltype, il_def.h:9712; decltype_arg).  Positive identification, by type kind: the
+    // answer is "named" (true) unless the type is shown free of the parameters, and it is shown free only when every type reached is one of these kinds:
+    //   - tk_void, tk_float, tk_complex, tk_imaginary, tk_nullptr, and tk_integer that is not an enumeration with an explicit underlying type (il_def.h:10050, 10183:
+    //     their variants hold no type and no expression);
+    //   - tk_pointer (its pointee) and tk_typeref of the kinds trk_none, trk_is_typeof_with_type_operand, trk_for_type_attributes and trk_is_alias (the type it
+    //     stands for), and of the kinds trk_is_typeof_with_expression and trk_is_decltype (that type and the expression, which is searched);
+    //   - tk_routine (the result type, every parameter type with its declared type, and the class of a member function; a function type with no
+    //     supplement is not shown free) and tk_array (the element type and the bound: a constant bound is the expression it keeps, fetched as the front end
+    //     does, and a variable length, template-dependent or unfetchable bound is not shown free).
+    // Every other kind (a class, struct or union, a template parameter, a fixed-point, vector, pointer-to-member or error type, any other typeref kind), a
+    // depth beyond the bound and an expression that cannot be fetched is "not shown free".  A node with no type holds none.
+    bool byte_param_in_type(a_type_ptr t, int depth = 0) const
+    {
+        for (int guard {0}; t != nullptr && guard < 64; ++guard)
+        {
+            if (depth > 32)
+            {
+                return true;
+            }
+            switch (t->kind)
+            {
+                case tk_void:
+                case tk_float:
+                case tk_complex:
+                case tk_imaginary:
+                case tk_nullptr:
+                    return false;
+                case tk_integer:
+                    return t->variant.integer.enum_type && t->variant.integer.has_explicit_enum_base;
+                case tk_typeref:
+                    if (is_typeref_kind(t, trk_is_typeof_with_expression) || is_typeref_kind(t, trk_is_decltype))
+                    {
+                        an_expr_node_ptr arg {decltype_arg(t)};
+                        if (arg == nullptr || byte_param_in_expr(arg, depth + 1))
+                        {
+                            return true;
+                        }
+                    }
+                    else if (!is_typeref_kind(t, trk_none) && !is_typeref_kind(t, trk_is_typeof_with_type_operand) &&
+                             !is_typeref_kind(t, trk_for_type_attributes) && !is_typeref_kind(t, trk_is_alias))
+                    {
+                        return true;
+                    }
+                    t = t->variant.typeref.type;
+                    break;
+                case tk_pointer:
+                    t = t->variant.pointer.type;
+                    break;
+                case tk_routine:
+                {
+                    if (byte_param_in_type(t->variant.routine.return_type, depth + 1))
+                    {
+                        return true;
+                    }
+                    const a_routine_type_supplement_ptr rs {t->variant.routine.extra_info};
+                    if (rs == nullptr)
+                    {
+                        return true;
+                    }
+                    for (a_param_type_ptr p {rs->param_type_list}; p != nullptr; p = p->next)
+                    {
+                        if (byte_param_in_type(p->type, depth + 1) || byte_param_in_type(p->declared_type, depth + 1))
+                        {
+                            return true;
+                        }
+                    }
+                    return byte_param_in_type(rs->this_class, depth + 1);
+                }
+                case tk_array:
+                {
+                    const auto& arr {t->variant.array};
+                    if (arr.is_vla || arr.is_variable_size_array || arr.is_template_dependent_size_array)
+                    {
+                        return true;
+                    }
+                    if (byte_param_in_type(arr.element_type, depth + 1))
+                    {
+                        return true;
+                    }
+                    if (arr.constant_bound_expr_in_local_expr_node_ref)
+                    {
+                        an_expr_node_ptr n {find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound)};
+                        return n == nullptr || byte_param_in_expr(n, depth + 1);
+                    }
+                    a_constant_ptr c {arr.bound_constant};
+                    if (c == nullptr || (c->expr == nullptr && !c->local_expr_ref))
+                    {
+                        return false;
+                    }
+                    an_expr_node_ptr o {expr_node_from_constant(c)};
+                    return o == nullptr || byte_param_in_expr(o, depth + 1);
+                }
+                default:
+                    return true;
+            }
+        }
+        // a null type holds none; a chain that outlasts the guard is not shown free
+        return t != nullptr;
+    }
+    bool byte_param_in_expr(an_expr_node_ptr n, int depth = 0) const
+    {
+        if (n == nullptr)
+        {
+            return false;
+        }
+        if (depth > 32 || byte_param_in_type(n->type, depth + 1))
+        {
+            return true;
+        }
+        switch (n->kind)
+        {
+            case enk_variable:
+                return cx_.byte_params.count(n->variant.variable.ptr) != 0U;
+            case enk_operation:
+                for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
+                {
+                    if (byte_param_in_expr(o, depth + 1))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            case enk_constant:
+            {
+                a_constant_ptr c {n->variant.constant.ptr};
+                if (c == nullptr || (c->expr == nullptr && !c->local_expr_ref))
+                {
+                    return false;
+                }
+                an_expr_node_ptr o {expr_node_from_constant(c)};
+                // a recorded expression that cannot be fetched is not shown free (the node itself is the constant's own expression: nothing more to read)
+                return o == nullptr || (o != n && byte_param_in_expr(o, depth + 1));
+            }
+            case enk_sizeof:
+            case enk_alignof:
+            case enk_datasizeof:
+            {
+                const auto& si {n->variant.sizeof_info};
+                return si.is_type ? byte_param_in_type(si.variant.type, depth + 1)
+                                  : byte_param_in_expr(si.variant.expr, depth + 1);
+            }
+            case enk_type_operand:
+                return byte_param_in_type(n->variant.type_operand.type, depth + 1);
+            case enk_routine:
+            case enk_field:
+                return false;
+            default:
+                return true;
+        }
+    }
+    // Whether the unevaluated operand of the folded `sizeof`/`alignof` `original`, or the type `t` of any expression, names a `void *` parameter of the byte-range definition being encoded.
+    bool byte_param_in_unevaluated(an_expr_node_ptr original) const
+    {
+        return cx_.byte_defn != nullptr && !cx_.contract && !cx_.byte_params.empty() && byte_param_in_expr(original);
+    }
+
+    // Record 0075 item 15: the operand of a `return` in the body of a byte-range definition whose result is `void *`: its `void *` parameter, or a pointer to plain `char` (no qualifier) converted
+    // to `void *` (the front end's node for the C implicit conversion or a cast); true when it is one of the two (marked, so that variable() and pointer_conversion() read it), else reported.
+    bool byte_return_read(an_expr_node_ptr e)
+    {
+        const ByteShape* sh {byte_shape_of(cx_.byte_defn)};
+        if (sh == nullptr || !sh->void_result)
+        {
+            return true;
+        }
+        // the value read of the operand, with the lvalue wrappers off but the conversion to `void *` kept (heap_peel would take a compiler-generated one off)
+        an_expr_node_ptr n {e};
+        for (int guard {0}; guard < 16 && n != nullptr && n->kind == enk_operation &&
+                            n->variant.operation.kind == eok_lvalue_adjust && operands_of(n).size() == 1U;
+             ++guard)
+        {
+            n = operands_of(n)[0U];
+        }
+        if (n != nullptr && n->kind == enk_variable && cx_.byte_params.count(n->variant.variable.ptr) != 0U)
+        {
+            cx_.byte_param_ok.insert(n);
+            return true;
+        }
+        a_type_qualifier_set pq {0U};
+        if (n != nullptr && n->kind == enk_operation && n->variant.operation.kind == eok_cast &&
+            operands_of(n).size() == 1U && byte_void_pointer(n->type, 0U, nullptr) &&
+            byte_char_pointer(heap_peel(operands_of(n)[0U])->type, &pq) && pq == 0U)
+        {
+            cx_.byte_return_ok.insert(n);
+            return true;
+        }
+        reject_byte_range(
+            e->position,
+            "the `void *` result of a byte-range definition is returned as its `void *` parameter or as a pointer to plain `char` converted to `void *` (record 0075 item 15; M8)");
+        return false;
+    }
+
     void return_statement(a_statement_ptr s, Out& out)
     {
         vir::Function* f {cx_.fn};
@@ -36835,6 +37190,10 @@ private:
         {
             reject(Diag::return_local_address, s->position, leaked->name); // R14, decision 0039 item 6
             return;
+        }
+        if (cx_.byte_defn != nullptr && !byte_return_read(s->expr))
+        {
+            return; // reported
         }
         allow_enum_conversion(s->expr); // decision 0018 item 6 (iii)
         const bool strict_marked {verify_config().strict_init && f->result_init == vir::InitMarker::RefToUninit};
@@ -38424,6 +38783,12 @@ private:
         cx_.routine = r;
         cx_.fn = f;
         cx_.stmt_pos = r->source_corresp.decl_position;
+        // Record 0075 item 15: the body of a byte-range definition in a vlibc source file reads its `void *` parameters only at their one conversion and in the `return`.
+        const ByteShape* const byte_def {lib_trust(r).defined ? byte_shape_of(r) : nullptr};
+        if (byte_def != nullptr)
+        {
+            cx_.byte_defn = r;
+        }
         int k {0};
         for (a_variable_ptr p {sp->variant.routine.parameters}; p != nullptr; p = p->next, ++k)
         {
@@ -38432,6 +38797,19 @@ private:
                 break;
             }
             cx_.vars[p] = const_cast<vir::Var*>(f->param_var(k));
+            if (byte_def != nullptr && static_cast<size_t>(k) < byte_def->params.size() &&
+                byte_def->params[static_cast<size_t>(k)].is_void)
+            {
+                cx_.byte_params.insert(p);
+                if (p->address_taken)
+                {
+                    reject_byte_range(
+                        p->source_corresp.decl_position,
+                        "the address of the `void *` parameter `" +
+                            std::string(p->source_corresp.name != nullptr ? p->source_corresp.name : "?") +
+                            "` is taken (record 0075 item 15; M8)");
+                }
+            }
             // Decision 0037 item 4: a parameter whose address is taken is a cell (copied into a one-slot block at entry), a pointer parameter
             // included (decision 0040 item 2).
             // (a lemma's class-typed parameter whose every reference is a binding of the header's members is no cell: lemma_class_variable_excused)
@@ -42089,7 +42467,8 @@ void Encoder::run(const IlEntities& ents)
         // Decision 0047 item 2: a routine trusted from vlibc whose signature mentions `void *` (the malloc family) has a shape, read once here, called or not;
         // it is never read by check_signature or function_of (a call is a typed view).  One whose trust failed was reported by lib_trust.
         // Record 0075 item 12: a routine of shape (B), a byte-range routine (`memcpy`), is read like `strlen`: it goes on to check_signature and function_of with its `void *` read as a pointer to plain `char`.
-        if (body == nullptr && mentions_void_pointer(r))
+        // Record 0075 item 15: so is the definition of one in a vlibc source file (lib_trust's `defined`), read by recognize_byte_shape like its declaration.
+        if ((body == nullptr || lib_trust(r).defined) && mentions_void_pointer(r))
         {
             if (const LibTrust& lt {lib_trust(r)}; lt.has)
             {

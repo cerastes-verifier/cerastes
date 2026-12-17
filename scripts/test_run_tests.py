@@ -15337,6 +15337,9 @@ class VerifyRunTests(FakeVerifierCase):
         self.assertNotIn("needs the cerastes driver", self.run_harness(t)[1])
 
 
+# Record 0075 item 15: the one self-test hook a test names in `// verify-options:` (the driver reads tests/vlibc/negative as a
+# second vlibc source directory under it; additive, so scripts/regen_vpr.py's own hook still combines with it).
+VLIBC_SOURCE_HOOK = "--cerastes_verify_selftest=vlibc_source_fixture"
 
 
 class VerifyOptionsHeaderTests(unittest.TestCase):
@@ -15352,8 +15355,8 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
     def parse(self, text, suffix=".c"):
         return rt.parse_header(text, suffix)
 
-    def test_the_allow_list_holds_the_two_strict_options(self):
-        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner"))
+    def test_the_allow_list_holds_the_two_strict_options_and_the_vlibc_source_hook(self):
+        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK))
 
     def test_a_macro_definition_is_taken_like_a_strict_option_by_every_verify_kind(self):
         # record 0074 item 18: `-D<name>[=<value>]`, the name and the value attached to the word
@@ -15427,8 +15430,8 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
         with self.assertRaises(rt.HeaderError):
             self.parse("// expect: verified\n// verify-options: -DA=1\n", ".vpr")
 
-    def test_the_allow_list_holds_the_two_strict_options(self):
-        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner"))
+    def test_the_allow_list_holds_the_two_strict_options_and_the_vlibc_source_hook_in_the_second_reading(self):
+        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK))
 
     def test_strict_owner_is_taken_like_strict_init_by_every_verify_kind(self):
         # record 0058 item 3: the same header line, kinds and suffixes as --strict-init (twin of
@@ -15459,6 +15462,71 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
             with self.subTest(word), self.assertRaises(rt.HeaderError) as ctx:
                 self.parse("// expect: verified\n// verify-options: " + word + "\n")
             self.assertIn("does not allow", str(ctx.exception))
+
+    # Record 0075 item 15 (test-mutator-6): `--cerastes_verify_selftest=vlibc_source_fixture`, the one self-test hook a
+    # test may name.  Each refusal is the twin of an accepted shape; a header that stopped refusing it would let the
+    # driver run a twin under some other hook, or run the must-fail twins of vlibc's sources as ordinary files.
+    def test_the_vlibc_source_hook_is_taken_by_every_verify_kind_in_c_and_in_cpp(self):
+        for kind, expect in self.OUTCOMES.items():
+            for suffix in (".c", ".cpp"):
+                with self.subTest(kind, suffix=suffix):
+                    exp = self.parse(expect + "// verify-options: " + VLIBC_SOURCE_HOOK + "\n", suffix)
+                    self.assertEqual((exp.kind, exp.verify_options), (kind, [VLIBC_SOURCE_HOOK]))
+
+    def test_the_vlibc_source_hook_mixes_with_the_other_options_in_header_order_and_is_named_once(self):
+        for words in ([VLIBC_SOURCE_HOOK, "--strict-init"], ["--strict-owner", VLIBC_SOURCE_HOOK],
+                      ["--strict-init", VLIBC_SOURCE_HOOK, "--strict-owner"], [VLIBC_SOURCE_HOOK, "-DA=1"]):
+            with self.subTest(words):
+                exp = self.parse("// expect: verified\n// verify-options: " + " ".join(words) + "\n")
+                self.assertEqual(exp.verify_options, words)
+        # twins: twice is an error, and a bad neighbour is still refused
+        with self.assertRaises(rt.HeaderError) as ctx:
+            self.parse("// expect: verified\n// verify-options: " + VLIBC_SOURCE_HOOK + " " + VLIBC_SOURCE_HOOK + "\n")
+        self.assertIn("twice", str(ctx.exception))
+        for text in (VLIBC_SOURCE_HOOK + " --bogus", "--bogus " + VLIBC_SOURCE_HOOK):
+            with self.subTest(text), self.assertRaises(rt.HeaderError):
+                self.parse("// expect: verified\n// verify-options: " + text + "\n")
+
+    def test_no_other_self_test_hook_and_no_misspelling_of_this_one_is_taken(self):
+        # the hooks that inject a fault or lift a limit (silicon_timeout is scripts/regen_vpr.py's own, appended by it) are
+        # never named by a test; a near miss of this one is a header error, not a hook that is silently not applied
+        for word in ("--cerastes_verify_selftest=silicon_timeout", "--cerastes_verify_selftest=library_fixture",
+                     "--cerastes_verify_selftest=abort", "--cerastes_verify_selftest=drop_contract_clause",
+                     "--cerastes_verify_selftest=vlibc_source_fixtur", "--cerastes_verify_selftest=vlibc_source_fixtures",
+                     "--cerastes_verify_selftest=VLIBC_SOURCE_FIXTURE", "--cerastes_verify_selftest=vlibc_source",
+                     "--cerastes_verify_selftest=", "--cerastes_verify_selftest", "--cerastes-verify-selftest=vlibc_source_fixture",
+                     "--cerastes_verify_selftests=vlibc_source_fixture", "-cerastes_verify_selftest=vlibc_source_fixture",
+                     "cerastes_verify_selftest=vlibc_source_fixture", "vlibc_source_fixture"):
+            with self.subTest(word), self.assertRaises(rt.HeaderError) as ctx:
+                self.parse("// expect: verified\n// verify-options: " + word + "\n")
+            self.assertIn("does not allow", str(ctx.exception))
+        # a space makes two words, both refused
+        with self.assertRaises(rt.HeaderError):
+            self.parse("// expect: verified\n// verify-options: --cerastes_verify_selftest vlibc_source_fixture\n")
+        # twin: the exact spelling is taken
+        self.assertEqual(self.parse("// expect: verified\n// verify-options: " + VLIBC_SOURCE_HOOK + "\n").verify_options,
+                         [VLIBC_SOURCE_HOOK])
+
+    def test_the_vlibc_source_hook_is_refused_where_the_verifier_does_not_run(self):
+        for expect in ("// expect: frontend-ok\n", "// expect: golden\n", "// expect: frontend-error undefined_identifier @ L3\n"):
+            with self.subTest(expect), self.assertRaises(rt.HeaderError) as ctx:
+                self.parse(expect + "// verify-options: " + VLIBC_SOURCE_HOOK + "\n")
+            self.assertIn("verify-options", str(ctx.exception))
+        with self.assertRaises(rt.HeaderError):
+            self.parse("// expect: verified\n// verify-options: " + VLIBC_SOURCE_HOOK + "\n", ".vpr")
+
+    def test_the_command_carries_the_vlibc_source_hook_once_and_regen_vpr_adds_its_own_after_it(self):
+        import regen_vpr  # noqa: E402  (scripts/ is on the path, as for run_tests)
+        words = ["--strict-init", VLIBC_SOURCE_HOOK]
+        command = rt.verify_command({"CERASTES_VERIFY": "cerastes"}, Path("tests/vlibc/negative/a.c"), "c23", Path("build/vpr/a.vpr"), words)
+        self.assertEqual(command[-2:], words)
+        self.assertEqual(command.count(VLIBC_SOURCE_HOOK), 1)
+        # regenerating the kept Viper of a twin appends its Silicon-less hook after the test's own options: both reach the
+        # driver, neither replaces the other (the option is additive, record 0075 item 15)
+        regen = rt.verify_command({"CERASTES_VERIFY": "cerastes"}, Path("tests/vlibc/negative/a.c"), "c23", Path("build/vpr/a.vpr"),
+                                  [*words, regen_vpr.HOOK_OPTION])
+        self.assertEqual(regen[-3:], [*words, "--cerastes_verify_selftest=silicon_timeout"])
+        self.assertEqual(regen.count(VLIBC_SOURCE_HOOK), 1)
 
     def test_every_verify_kind_takes_it_in_c_and_in_cpp(self):
         for kind, expect in self.OUTCOMES.items():
@@ -15556,7 +15624,7 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
 
     def test_the_readme_documents_it(self):
         text = (REAL_ROOT / "tests" / "README.md").read_text()
-        for needle in ("verify-options:", "--strict-init", "--strict-owner", "VERIFY_OPTIONS_ALLOWED"):
+        for needle in ("verify-options:", "--strict-init", "--strict-owner", "VERIFY_OPTIONS_ALLOWED", VLIBC_SOURCE_HOOK):
             with self.subTest(needle):
                 self.assertIn(needle, text)
 
@@ -15597,6 +15665,17 @@ class VerifyOptionsRunTests(VerifierMixin, DiagRunCase):
         for call in [c for c in self.verify_calls() if c["argv"][1] == rt.rel(t2)]:
             self.assertEqual(call["argv"][-1], "--strict-owner", call)
             self.assertNotIn("--strict-init", call["argv"])
+
+    def test_the_vlibc_source_hook_reaches_the_command_once_in_header_order_and_only_its_own_test(self):
+        # record 0075 item 15: a twin of vlibc's sources runs under the hook; a test without it does not
+        t = self.options_test("a.c", options="--strict-init " + VLIBC_SOURCE_HOOK, modes="c23")
+        without = self.vtest("b.c", ["verified"], self.ok("b.c"))
+        status, out, _ = self.run_harness(t, without)
+        self.assertEqual(status, 0, out)
+        by_test = {c["argv"][1]: c["argv"] for c in self.verify_calls()}
+        self.assertEqual(by_test[rt.rel(t)][-2:], ["--strict-init", VLIBC_SOURCE_HOOK], by_test)
+        self.assertEqual(by_test[rt.rel(t)].count(VLIBC_SOURCE_HOOK), 1)
+        self.assertNotIn(VLIBC_SOURCE_HOOK, by_test[rt.rel(without)])
 
     def test_a_test_without_the_header_gets_no_option(self):
         with_option = self.options_test("a.c", modes="c23")
@@ -18098,6 +18177,159 @@ int f(int x)
             with self.subTest(mode):
                 self.byte_refused("lib_byte_float.h", "a parameter that is neither `[const] void *` nor an integer "
                                   "type", mode)
+
+
+class VlibcSourceFixtureTests(unittest.TestCase):
+    """Record 0075 item 15: `--cerastes_verify_selftest=vlibc_source_fixture` reads tests/vlibc/negative, and only it, as a
+    second vlibc source directory, so the must-fail twins `string_src_*` there are verified as vlibc's own sources.  These
+    cases run the real driver and never reach Silicon (a refusal ends the run, and the regeneration hook
+    `silicon_timeout` stops it before Silicon starts).  Each has a twin that differs in one thing: the same file in the
+    directory, the same run without the option, or the other order of the two hooks."""
+
+    HOOK = VLIBC_SOURCE_HOOK
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+    NEGATIVE = REAL_ROOT / "tests" / "vlibc" / "negative"
+    OUTSIDE = REAL_ROOT / "tests" / "vlibc" / "string_src.c"
+    # a twin of a standard name defined: refused at its definition (no Silicon), the same text with and without the option
+    STD = NEGATIVE / "string_src_std_strlen.c"
+    REFUSED = "the vlibc_source_fixture self-test option reads only "
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def verify(self, path, *options, cwd=None, mode="c23"):
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(path), rt.VERIFY_STD_OPTIONS[mode], *options],
+                              capture_output=True, text=True, env=self.env, cwd=cwd, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_refused_at_once(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertIn(self.REFUSED, run.stderr)
+        self.assertIn(f"{os.sep}tests{os.sep}vlibc{os.sep}negative: \"", run.stderr)
+        self.assertIn("\" is not in it", run.stderr)
+        # a refusal of the option, not a diagnostic of the program: the file was never read
+        self.assertNotIn("error #", run.stderr)
+
+    def assert_std_refused_in_the_program(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("error #cerastes-annotation_reserved_library: `strlen` is a function of the C library", run.stderr)
+        self.assertNotIn(self.REFUSED, run.stderr)
+        self.assertEqual(run.stderr.count("error #"), 1, run.stderr)
+
+    def test_a_file_outside_the_fixture_directory_is_refused_at_once(self):
+        # tests/vlibc/string_src.c is a real file one directory up; twin: the standard-name twin in the directory runs
+        run = self.verify(self.OUTSIDE, self.HOOK)
+        self.assert_refused_at_once(run)
+        self.assertIn(self.OUTSIDE.name, run.stderr)
+        self.assert_std_refused_in_the_program(self.verify(self.STD, self.HOOK))
+
+    def test_a_copy_of_a_twin_elsewhere_is_refused_at_once(self):
+        copy = self.tmp / "copy.c"
+        shutil.copyfile(self.STD, copy)
+        self.assert_refused_at_once(self.verify(copy, self.HOOK))
+        # twin: without the option the copy is what the twin is, a file that defines `strlen`
+        self.assert_std_refused_in_the_program(self.verify(copy))
+
+    def test_a_symlink_to_a_twin_elsewhere_does_not_give_the_status(self):
+        # the directory that counts is the one the path names, not the one the link leads to
+        link = self.tmp / "link.c"
+        link.symlink_to(self.STD)
+        self.assert_refused_at_once(self.verify(link, self.HOOK))
+
+    def test_a_relative_path_is_read_as_its_canonical_directory(self):
+        # a bare name (an empty parent), a `..` path and a path through the repository root: the twin in the directory runs,
+        # whichever way it is named; twin: a bare name of a file one directory up is refused
+        for path, cwd in ((self.STD.name, self.NEGATIVE), (f"..{os.sep}negative{os.sep}{self.STD.name}", self.NEGATIVE),
+                          (f"tests{os.sep}vlibc{os.sep}negative{os.sep}{self.STD.name}", REAL_ROOT),
+                          (f"tests{os.sep}vlibc{os.sep}.{os.sep}negative{os.sep}{self.STD.name}", REAL_ROOT)):
+            with self.subTest(path=path):
+                self.assert_std_refused_in_the_program(self.verify(path, self.HOOK, cwd=cwd))
+        self.assert_refused_at_once(self.verify(self.OUTSIDE.name, self.HOOK, cwd=self.OUTSIDE.parent))
+        self.assert_refused_at_once(self.verify(f"..{os.sep}{self.OUTSIDE.name}", self.HOOK, cwd=self.NEGATIVE))
+
+    def test_without_the_option_a_twin_is_a_user_file_and_its_definition_is_refused_as_one(self):
+        # the status the option gives is the exemption of the definition rules and nothing else: each pair is the same file
+        # run without and with the option (the cause named is the twin's own, not the user-definition refusal)
+        user = "`{name}` is vlibc's own function: its contract comes only from vlibc's <string.h>, so a program cannot define it"
+        cases = (("string_src_no_header_strlen.c", "vlibc_strlen", "has no contract from vlibc's header"),
+                 ("string_src_memcpy_twice.c", "vlibc_memcpy", "is converted twice"),
+                 ("string_src_inline_strlen.c", None, None))
+        for name, defined, with_option in cases:
+            path = self.NEGATIVE / name
+            with self.subTest(name):
+                plain = self.verify(path)
+                self.assertEqual(plain.returncode, 2, plain.stdout + plain.stderr)
+                self.assertIn("error #cerastes-annotation_reserved_library: ", plain.stderr)
+                if with_option is None:
+                    # an `inline` definition is refused as a user's own even in a vlibc source file: the option changes nothing
+                    self.assertEqual(self.verify(path, self.HOOK).stderr.count("error #cerastes-annotation_reserved_library"), 1)
+                    continue
+                self.assertIn(user.format(name=defined), plain.stderr)
+                self.assertNotIn(with_option, plain.stderr)
+                opt = self.verify(path, self.HOOK)
+                self.assertEqual(opt.returncode, 2, opt.stdout + opt.stderr)
+                self.assertIn(with_option, opt.stderr)
+                self.assertNotIn(user.format(name=defined), opt.stderr)
+
+    def test_a_c_plus_plus_unit_is_refused_even_under_the_option(self):
+        path = self.NEGATIVE / "string_src_cxx_strlen.cpp"
+        run = self.verify(path, self.HOOK, mode="c++20")
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("a vlibc source file is verified only as C: libvlibc is compiled as C", run.stderr)
+        # twin: without the option it is a user's definition, with the shorter text
+        plain = self.verify(path, mode="c++20")
+        self.assertEqual(plain.returncode, 2, plain.stdout + plain.stderr)
+        self.assertIn("error #cerastes-annotation_reserved_library: ", plain.stderr)
+        self.assertNotIn("verified only as C", plain.stderr)
+
+    def test_the_option_is_additive_to_the_regeneration_hook_in_either_order(self):
+        # scripts/regen_vpr.py appends `silicon_timeout` after the test's own options: the run must still be a run under
+        # the twin option (it reaches the Silicon stage, which the hook stops: exit 3), whichever hook is named first;
+        # twin: the regeneration hook alone leaves the twin a user file, refused at its definition (exit 2)
+        twin = self.NEGATIVE / "string_src_strlen_zero_length.c"
+        for order in ((self.HOOK, self.REGEN), (self.REGEN, self.HOOK)):
+            with self.subTest(order=order):
+                vpr = self.tmp / f"twin_{order[0][-4:]}.vpr"
+                run = self.verify(twin, *order, f"--keep-vpr={vpr}")
+                self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+                self.assertIn("Silicon did not finish within 0 seconds", run.stderr)
+                self.assertNotIn("error #", run.stderr)
+                # the Viper was written for the twin's own definition (the body that was verified, with its loop)
+                self.assertIn("vlibc_strlen", vpr.read_text())
+        alone = self.verify(twin, self.REGEN)
+        self.assertEqual(alone.returncode, 2, alone.stdout + alone.stderr)
+        self.assertIn("error #cerastes-annotation_reserved_library: `vlibc_strlen` is vlibc's own function", alone.stderr)
+
+    def test_the_option_does_not_make_the_include_test_a_twin_directory(self):
+        # tests/vlibc/string_src.c includes the real src/string.c and never names the option: the include test is run as an
+        # ordinary file (the option refuses it at once, above, because it is not in the directory)
+        text = self.OUTSIDE.read_text()
+        self.assertNotIn("verify-options", text)
+        self.assertIn("#include <../src/string.c>", text)
+
+    def test_every_twin_of_a_vlibc_source_names_the_option_except_the_two_that_must_not(self):
+        # a twin that lost its `// verify-options:` line would stop testing the rule it pins; the files without it are the
+        # pins that a file NOT under the option is a user file (a plain user definition, a `#line`, a user header named
+        # string.c, a user macro that expands to the definition) and the include units of the macro-channel pins (Audit V2
+        # B1/S2: a program's macro expanded inside vlibc's own files)
+        without = {"string_src_user_strlen.c", "string_src_hash_line.c", "string_src_user_tree_included.c",
+                   "string_src_macro_user_expands_definition.c", "string_src_macro_glue_inject_right_strlen.c",
+                   "string_src_macro_glue_inject_wrong_memcmp_helpers_true.c"}
+        named = set()
+        for path in sorted(self.NEGATIVE.glob("string_src_*")):
+            lines = [l for l in path.read_text().splitlines() if l.startswith("// verify-options:")]
+            with self.subTest(path.name):
+                if path.name in without:
+                    self.assertEqual(lines, [])
+                    named.add(path.name)
+                else:
+                    self.assertEqual(lines, [f"// verify-options: {self.HOOK}"])
+        self.assertEqual(named, without)
+        self.assertGreaterEqual(len(list(self.NEGATIVE.glob("string_src_*"))), 20)
 
 
 # The fewest checks `cerastes --selftest` may run (it printed 94 when this was written).  Raise it

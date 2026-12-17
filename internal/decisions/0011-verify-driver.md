@@ -63,8 +63,8 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      (0006 item 8) and are not encoded in M3; their meaning comes with M4.5f.
    - **No program macro inside a trusted file** (M4.6 session 3, question 624; the design
      `internal/pending/m4.6/s3/part-m-encoder.md`). What cerastes reads at a position in a system file, a library
-     file (0030 item 4) or `<cerastes.h>` (a **protected** file; vlibc's own source files join the class with record
-     0075 item 15) is that file's own text. A macro the program defines (in a verified file, or on the command line, except the
+     file (0030 item 4), `<cerastes.h>` or one of vlibc's own source files (0075 item 15; a **protected** file) is
+     that file's own text. A macro the program defines (in a verified file, or on the command line, except the
      driver's own `__CERASTES__`) that is invoked from the text of a protected file (the text itself, or the
      replacement list of a macro that file defines) rewrites it, and because this item and item 5 decide by
      position, it made wrong programs verify: a function injected through `#define putchar(c) putchar(c); int lie(int
@@ -90,7 +90,9 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      its error #14 in both languages, which `cerastes verify` cannot lower: it passes no EDG option through, item 2;
      no protected file on the session's machine holds such a line (re-read M3)); a file with a lone carriage return or a `??/` trigraph has no exempt line; any other
      shape is not exempt (fail closed). A violation with no position at all (no ancestor with one) is reported with
-     the line unknown. Predefined macros are not program-defined. A name inside the
+     the line unknown. Also exempt: a macro defined in one of vlibc's
+     own source files and expanded in one of them (such a file is not the program's: a twin under the self-test
+     option could write a wrong body directly). Predefined macros are not program-defined. A name inside the
      replacement list of a predefined or command-line macro has no position of its own: it is decided by its nearest
      ancestor whose position is known (in a protected file: a violation; in the program's text: none), and with no such
      ancestor it is a violation (fail closed; `#define unsigned signed` before `<stddef.h>` reaches `size_t` only

@@ -19,6 +19,10 @@
 #define CERASTES_TOOL_VLIBC_INCLUDE_DIR "@CERASTES_VLIBC_INCLUDE_DIR@"
 // The short commit of the vlibc checkout the build was configured with, "unknown" when it is not a git tree (`cerastes --version`).
 #define CERASTES_TOOL_VLIBC_COMMIT "@CERASTES_VLIBC_COMMIT@"
+// vlibc's src/ (decision 0075 item 15): a file below it is a vlibc source file (its `vlibc_` definitions are verified against the header's contract).
+#define CERASTES_TOOL_VLIBC_SOURCE_DIR "@CERASTES_VLIBC_SOURCE_DIR@"
+// The fixed directory of the `vlibc_source_fixture` self-test option: cerastes's tests/vlibc/negative (the must-fail twins of vlibc's sources).
+#define CERASTES_TOOL_VLIBC_SOURCE_FIXTURE_DIR "@CERASTES_VLIBC_SOURCE_FIXTURE_DIR@"
 // The fixed directory of the `library_fixture` self-test hook (decision 0046 item 10): a second library directory
 // for the harness's own tests; no other directory can be given library trust.
 #define CERASTES_TOOL_LIBRARY_FIXTURE_DIR "@CERASTES_LIBRARY_FIXTURE_DIR@"

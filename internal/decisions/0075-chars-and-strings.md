@@ -418,8 +418,13 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       the tests that come near or past the driver's 300 s under load (over local arrays, over range parameters,
       and the caller of both functions over two string parameters) are in `tests/long/vlibc/`, the forms over three
       parameters and over arrays of that caller are left out, and
-      the tutorial calls `strcmp` from a function that takes the strings as parameters; a design spike on the cost is
-      next.
+      the tutorial calls `strcmp` from a function that takes the strings as parameters. **The design spike (session 4,
+      question 617; `internal/pending/m4.6/s4/il-analyst-spike-report-2.md`): no-go**, the limit stays, home M8. On the
+      two-local-array caller (`tests/long/vlibc/string_strcmp_equal.c`, 165 s clean) the whole excess is the application
+      of `__vlibc_bytes_equal` in `strcmp`'s `ensures` and the proof that uses it (19.7 s without that conjunct); the
+      helper applied in the pre-call heap (`old(...)`) took about 20 % off, a ghost argument made it slower, and no
+      Silicon or Z3 option tried (`--exhaleModeQP`, `--stateConsolidationMode`, `smt.qi.eager_threshold`) gave a
+      repeatable gain; nothing came within a factor of 2 of the 60 s bar.
     - `tests/vlibc/trusted_contracts.txt` lists the twelve declarations and the three helpers (a changed helper body
       changes what the contracts claim; question 619).
 15. **vlibc's own sources** (settles 0048 item 5). A file under `<vlibc>/src/` is a **vlibc source file**: it is
@@ -464,6 +469,43 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       the "cannot define it" clause for a twin's `vlibc_` definition, whose contract is still the header's (a contract
       written in the twin is refused); no other unit reads a definition's body (every caller, in any unit, uses the
       header's contract); and no path outside cerastes's own tree can be given the status.
+
+    **As built (sessions 3 and 4, V2; Audit V2 `internal/pending/m4.6/s3/auditor-v2-report.md`, its blocking item closed by
+    Commit M and its should-fix items taken; re-read M2 `internal/pending/m4.6/s3/auditor-m2-report.md` S1; re-read V2d
+    `internal/pending/m4.6/s4/auditor-v2d-report.md`, PASS).** As designed, with these additions and limits:
+    - *A program macro* (Audit V2 B1 and S2): a vlibc source file is a protected file of decision 0011 item 4, so a macro
+      the program defines that is invoked from a vlibc source's text or from vlibc's header is
+      `program_macro_in_system_file`: a program can neither rewrite a helper's body nor put a definition into a vlibc
+      source by a macro. A macro that a vlibc source defines and expands in a vlibc source is its own use (exempt).
+    - *Unevaluated operands* (Audit V2 S1, re-read M2 S1, re-read V2d): a `void *` parameter of a byte-range definition
+      is `byte_range` where it is named in the operand of `sizeof`, `alignof` or `__datasizeof`, in a `typeof
+      (expression)` or `decltype` type, in the type of any expression of the body, or in the type or initializer of an
+      automatic local declaration. The type search answers "free" only for `void`, the arithmetic types (an
+      enumeration with a written underlying type excepted), the complex and imaginary types and `nullptr_t`; it follows
+      pointers and type aliases, walks a function type through its result and every parameter and an array through its
+      element and its bound (the IL keeps a bound's expression; a variable-length bound, the only evaluated expression a
+      C type holds, is refused), and answers "not shown free" for every other kind (a structure, a union, an enumeration
+      with a written underlying type, a dependent bound, a template parameter) and for a folded constant whose recorded
+      expression cannot be fetched. Forms another rule refuses first keep that rule's message (`char b[sizeof(__s)];`
+      is `unsupported_expression`, `typeof(__s) q;` `unsupported_type`). **Listed limits** (re-read V2d S1 to S5; each
+      an unevaluated mention, through which nothing is read, so no value of the program depends on it; two build rounds
+      were spent and the record states the positions instead): not searched are a `static` local's type and
+      initializer, a `typedef` that nothing uses, the definition's own parameter types, a scalar compound literal's
+      type, and the attributes of a type (`sizeof(char __attribute__((aligned(sizeof(__s)))))` is accepted).
+    - *System-file relaxation* (Audit V2 S3): a test reaches a vlibc source through vlibc's system include directory,
+      where the front end relaxes its own errors; `scripts/check_vlibc_headers.sh` compiles every `*.c` under
+      `<vlibc>/src` as an ordinary file with no diagnostic allowed and prints the files it compiled (Audit V2 S5: a
+      tree that has `src/string.c` and does not compile it fails; one without it says so). The same relaxation for a
+      file of the program's own is refused by decision 0011 item 4's sub-item "No program file read as a system file"
+      (question 628), which exempts exactly this class.
+    - *Tests:* `tests/vlibc/string_src.c` verifies the six bodies and `__vlibc_bytes_equal` in one unit (42.97 s on this workstation, clean and alone, 4.4 GB; at the factor 6.7 seen on macOS for another test, about 288 s there: it stays in the ordinary tier, on the handoff's macOS list); the
+      twins under `tests/vlibc/negative/` (one seeded fault per body, the accepted forms each beside a seeded fault,
+      the path rule's, the definition rule's and the byte parameters' refusals, the macro channel's).
+    - *Listed* (fail closed): a false claim about `memcmp` or `strcmp` is not refuted by Silicon within 300 to 500 s
+      (Audit V2 N2), so their twins seed a fault in the measure; `return (void *)__dest;` is `byte_range`, stricter than
+      the parameter itself (N3); a function-like macro of the program over the header's declarator is
+      `annotation_macro_changed` or an internal error, never a verification (N4); a `*.h` under `<vlibc>/src` that no
+      `.c` includes is compiled by nothing (none exists).
 
 **The heap (Part H), the entry (Part M)**
 

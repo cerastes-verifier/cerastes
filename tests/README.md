@@ -100,7 +100,7 @@ line of code is an error, so an expectation can never be silently ignored.
   outcome line and is a header error alone, twice or in a `.vpr` file. See
   [Ordinary compilers](#ordinary-compilers-native-ok).
 - **`verify-options: <options>`**: options added to the `cerastes verify` command of a
-  `verified`, `error` or `rejected` test. A closed list: today `--strict-init`, `--strict-owner` and macro definitions `-D<name>[(<params>)][=<value>]`. See
+  `verified`, `error` or `rejected` test. A closed list: today `--strict-init`, `--strict-owner`, `--cerastes_verify_selftest=vlibc_source_fixture` and macro definitions `-D<name>[(<params>)][=<value>]`. See
   [Verify options](#verify-options).
 - **`timeout: <seconds>`**: the limit of the `cerastes verify` run of a long-running test, an integer from
   301 to 3600. It is the mark of `tests/long/`: required there, an error anywhere else, and valid only with
@@ -375,8 +375,17 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   `golden`, `frontend-refused` (which has `cerastes-fe-options:` of its own) or in a `.vpr` file it is a header error;
 - one line at most, in the leading comment block, with at least one option and no option twice;
 - each option must be on the closed list `VERIFY_OPTIONS_ALLOWED` in `scripts/run_tests.py` (today
-  `--strict-init` and `--strict-owner`); any other word, a misspelling or a standard such as `--std=c23` (the harness chooses
-  it from `mode:`) is a header error. A new driver option is added to the list together with its self-test;
+  `--strict-init`, `--strict-owner` and `--cerastes_verify_selftest=vlibc_source_fixture`, below); any other word, a
+  misspelling or a standard such as `--std=c23` (the harness chooses it from `mode:`) is a header error, and so is
+  any other self-test hook (`--cerastes_verify_selftest=...`: a test never names one but this). A new driver option is added
+  to the list together with its self-test;
+- `--cerastes_verify_selftest=vlibc_source_fixture` (record 0075 item 15) is for the must-fail twins of vlibc's own
+  sources, files directly in `tests/vlibc/negative/` (`string_src_*.c`): with it the driver reads that one compiled-in
+  directory as a second vlibc source directory, so a `vlibc_<name>` definition there is verified against the header's
+  contract as if it were `src/string.c`. It is additive (it does not replace the hook `scripts/regen_vpr.py` appends, so
+  the two combine), the success line names it, and the driver refuses (exit 2) any file whose own directory is not that
+  one: a test naming it outside `tests/vlibc/negative/` fails. Pinned by `VerifyOptionsHeaderTests`,
+  `VerifyOptionsRunTests` and `VlibcSourceFixtureTests` in `scripts/test_run_tests.py`;
 - `-D<name>[(<params>)][=<value>]` is the one open form (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma` from the
   command line): the name is an identifier attached to `-D`, the value is whatever follows the first `=` and may hold spaces
   and quotes through the shell-style quoting of the line (`'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word); a

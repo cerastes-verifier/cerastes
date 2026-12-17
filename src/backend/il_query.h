@@ -60,6 +60,12 @@ bool seq_in_verified_file(a_seq_number seq); // the same for a sequence number (
 bool seq_in_library_file(a_seq_number seq);
 bool in_library_file(const a_source_position& p);
 
+// Decision 0075 item 15: sequence number `seq` / the position lies in a vlibc source file (a file below `<vlibc>/src`, or below tests/vlibc/negative with the
+// `vlibc_source_fixture` option), by canonical physical path (the file the front end read, never a name a `#line` directive gives).  Always false outside a
+// verify run, for no position and for an unplaceable file.  A vlibc source file is a verified file and neither a system file nor a library file.
+bool seq_in_vlibc_source_file(a_seq_number seq);
+bool in_vlibc_source_file(const a_source_position& p);
+
 // The positions of the EDG diagnostic pragmas (`#pragma diag_suppress` and the like, `diagnostic push/pop`, also through
 // `_Pragma` and macros) the front end processed, recorded by the hook install_diag_pragma_recorder() (register_attributes.h)
 // puts in front of EDG's handlers (decision 0017 item 2).  EDG keeps no IL entry for them.

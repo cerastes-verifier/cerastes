@@ -331,7 +331,11 @@ _TIMEOUT_RE = re.compile(r"^//\s*timeout:\s*(.*?)\s*$")
 _VERIFY_OPTIONS_NEAR_RE = re.compile(r"^//\s*verify[-_ ]?options?\b", re.IGNORECASE)
 # The options a `// verify-options:` line may name: a closed list, like VERIFY_WARNING_TAGS, so that a
 # misspelling is a header error and a new driver option is added here with its self-test.
-VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner")
+# `--cerastes_verify_selftest=vlibc_source_fixture` (record 0075 item 15) is the one self-test hook a test may name: it is
+# additive (it does not replace the hook scripts/regen_vpr.py appends) and reads one compiled-in directory, tests/vlibc/negative,
+# as a second vlibc source directory, so the must-fail twins there are verified as vlibc's own sources; the driver refuses a
+# file outside that directory (exit 2).  Every other hook stays out of the list: a test never names it.
+VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner", "--cerastes_verify_selftest=vlibc_source_fixture")
 # A macro definition `-D<name>[(<params>)][=<value>]` (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma`
 # from the command line): the name, the optional parameter list of identifiers (no spaces: `-D'X(m)=_Pragma(#m)'`) and the
 # optional value attached to the word, as in the driver's usage text.  A `-D <name>` with a space, a `-U` and `-D__CERASTES__`

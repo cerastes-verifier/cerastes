@@ -44,6 +44,10 @@ struct VerifyConfig
     // verified file, never a system file, whatever EDG's own flag says (the directories are system include directories of the front
     // end, so that macros used in the caller's file still point there); its contracts are trusted by the encoder (item 4).
     std::vector<std::string> library_dirs;
+    // Canonical directories of vlibc's own sources (decision 0075 item 15): <vlibc>/src, and with the `vlibc_source_fixture` self-test
+    // option the fixed directory tests/vlibc/negative.  A file below one is a vlibc source file (still a verified file, neither a system file
+    // nor a library file): a definition of a reserved `vlibc_` name in it is verified against the header's contract.
+    std::vector<std::string> vlibc_source_dirs;
     // Canonical path of cerastes's own include/cerastes.h: the one file of that directory that is a system file.
     std::string cerastes_header;
     VerifyOutput out;
@@ -77,6 +81,10 @@ bool is_library_file(const std::vector<std::string>& library_dirs, const std::st
 
 // Convenience: is_library_file with the configuration of this run.
 bool is_library_file(const std::string& path);
+
+// Decision 0075 item 15: a vlibc source file is one whose canonical physical path lies strictly below a directory of `vlibc_source_dirs`
+// (canonical).  A file that does not exist is not one (fail closed).
+bool is_vlibc_source_file(const std::vector<std::string>& vlibc_source_dirs, const std::string& path);
 
 // 0011 item 4: a system file is one under a system directory, or exactly the cerastes header; decided by
 // canonical path.  A file that does not exist (so that it cannot be canonicalized) is not a system file:

@@ -177,6 +177,32 @@ bool in_library_file(const a_source_position& p)
     return seq_in_library_file(p.seq);
 }
 
+bool seq_in_vlibc_source_file(a_seq_number seq)
+{
+    const VerifyConfig& cfg {verify_config()};
+    if (!cfg.on || cfg.vlibc_source_dirs.empty() || seq == 0U)
+    {
+        return false;
+    }
+    a_source_file_ptr f {physical_file(seq)};
+    if (f == nullptr || f->full_name == nullptr)
+    {
+        return false; // a file that cannot be placed is never a vlibc source (fail closed)
+    }
+    static std::map<a_source_file_ptr, bool> cache;
+    auto it {cache.find(f)};
+    if (it == cache.end())
+    {
+        it = cache.emplace(f, is_vlibc_source_file(cfg.vlibc_source_dirs, f->full_name)).first;
+    }
+    return it->second;
+}
+
+bool in_vlibc_source_file(const a_source_position& p)
+{
+    return seq_in_vlibc_source_file(p.seq);
+}
+
 namespace {
 IlEntities* g_collect_out {nullptr};
 std::set<char*>* g_collect_seen {nullptr};

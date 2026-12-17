@@ -130,6 +130,12 @@ bool is_library_file(const std::string& path)
     return is_library_file(verify_config().library_dirs, path);
 }
 
+bool is_vlibc_source_file(const std::vector<std::string>& vlibc_source_dirs, const std::string& path)
+{
+    // The same decision as a library file's: canonical path, whole components, strictly below.
+    return is_library_file(vlibc_source_dirs, path);
+}
+
 bool is_system_file(const std::vector<std::string>& system_dirs, const std::string& cerastes_header,
                     const std::string& path, const std::vector<std::string>& library_dirs)
 {

@@ -89,6 +89,8 @@ struct Args
     bool strict_init {false};  // --strict-init (decision 0042 item 8)
     bool strict_owner {false}; // --strict-owner (decision 0058 item 3)
     std::string hook;
+    // `--cerastes_verify_selftest=vlibc_source_fixture` (decision 0075 item 15): additive, it does not replace the hook.
+    bool vlibc_source_fixture {false};
 };
 
 int refuse(const std::string& message)
@@ -113,6 +115,10 @@ int refuse(const std::string& message)
 // directory (decision 0046 item 10), put first on the front end's system include path so that `#include <name.h>` finds its
 // headers; no other directory can be given library trust.  Refused when the directory does not exist.  The one hook that injects no
 // fault: a run with it verifies and reports as usual.
+// vlibc_source_fixture (decision 0075 item 15; handled before is_hook, see parse_args): cerastes's tests/vlibc/negative (compiled in) becomes a
+// second vlibc source directory, so that a must-fail twin of one of vlibc's sources defining a `vlibc_` function is verified as one; a file in any
+// other directory is refused.  Additive (it does not replace the hook, so it combines with `silicon_timeout`); the success line names it.  It adds no
+// trust to a contract: the definition is still checked against the header's, and no other unit reads a definition's body.
 bool is_hook(const std::string& h)
 {
     if (h == "library_fixture" || h == "drop_assert" || h == "weaken_invariant" || h == "constant_without_expr" ||
@@ -241,6 +247,10 @@ int parse_args(int argc, char** argv, Args& a)
                 return refuse("--timeout needs a whole number of seconds from 1 to 86400");
             }
             a.timeout = static_cast<int>(t);
+        }
+        else if (s == "--cerastes_verify_selftest=vlibc_source_fixture")
+        {
+            a.vlibc_source_fixture = true;
         }
         else if (s.rfind("--cerastes_verify_selftest=", 0U) == 0U)
         {
@@ -452,6 +462,7 @@ struct EdgCommand
     std::vector<std::string> edg;
     std::vector<std::string> sys_includes;
     std::vector<std::string> library_dirs;
+    std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
 };
 
@@ -495,6 +506,26 @@ EdgCommand build_edg_command(const Args& a, bool probe)
         }
         library_dirs.push_back(fixture);
         edg.push_back("--sys_include=" + fixture);
+    }
+    // Decision 0075 item 15: vlibc's own sources.  A missing or empty directory gives no vlibc source file.  The self-test option adds the one compiled-in
+    // directory of the twins, and only a file directly in it may be run (no path is ever read from the command line or the environment).
+    if (const std::string src {cerastes::canonical_path(CERASTES_TOOL_VLIBC_SOURCE_DIR)}; !src.empty())
+    {
+        out.vlibc_source_dirs.push_back(src);
+    }
+    if (a.vlibc_source_fixture)
+    {
+        const std::string fixture {cerastes::canonical_path(CERASTES_TOOL_VLIBC_SOURCE_FIXTURE_DIR)};
+        const std::string dir {cerastes::canonical_path(std::filesystem::path(a.file).parent_path().empty()
+                                                            ? std::string(".")
+                                                            : std::filesystem::path(a.file).parent_path().string())};
+        if (fixture.empty() || dir != fixture)
+        {
+            out.rc = refuse(std::string("the vlibc_source_fixture self-test option reads only ") +
+                            CERASTES_TOOL_VLIBC_SOURCE_FIXTURE_DIR + ": \"" + a.file + "\" is not in it");
+            return out;
+        }
+        out.vlibc_source_dirs.push_back(fixture);
     }
     // `probe` (`--cerastes_print_edg_command`, for scripts/check_vlibc_headers.sh): the two vlibc directories are plain include directories in the
     // same places, so that the shim is not a system directory and EDG's own relaxations for system files do not apply to vlibc's text.
@@ -659,6 +690,7 @@ int verify_command(int argc, char** argv)
     cfg.strict_init = a.strict_init;
     cfg.strict_owner = a.strict_owner;
     cfg.library_dirs = library_dirs;
+    cfg.vlibc_source_dirs = cmd.vlibc_source_dirs;
     // The vlibc directories are not among the platform's: system_dirs is the platform's only (a file below a library directory is never system).
     cfg.system_dirs = cerastes::system_directories(sys_includes, a.includes, library_dirs);
     cfg.cerastes_header = cerastes::canonical_path(std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h");
@@ -763,6 +795,11 @@ int verify_command(int argc, char** argv)
     po.hook = a.hook == "library_fixture" ? std::string() : a.hook;
     // the success line names it (decision 0046 item 11)
     po.note = a.hook == "library_fixture" ? "self-test hook library_fixture" : "";
+    if (a.vlibc_source_fixture)
+    {
+        po.note += (po.note.empty() ? "" : ", ");
+        po.note += "self-test hook vlibc_source_fixture";
+    }
     po.timeout_seconds = a.hook == "silicon_timeout" ? 0 : a.timeout;
     po.primary_file = a.file;
     po.functions = cfg.out.functions;

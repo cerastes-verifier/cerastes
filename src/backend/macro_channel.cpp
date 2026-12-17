@@ -39,14 +39,14 @@ namespace {
 // contract is the text it wrote: a macro of the program invoked from it would rewrite what is verified), and a macro that a vlibc source
 // file defines and expands in a vlibc source file is that file's own use of its own macro (a twin that defines `return` and then includes
 // vlibc's header is the channel: the header is a library file).
-bool in_vlibc_source(a_seq_number /*seq*/)
+bool in_vlibc_source(a_seq_number seq)
 {
-    return false;
+    return seq_in_vlibc_source_file(seq);
 }
 
-bool is_vlibc_own_use(a_macro_ptr /*m*/, a_seq_number /*start*/)
+bool is_vlibc_own_use(a_macro_ptr m, a_seq_number start)
 {
-    return false;
+    return in_vlibc_source(m->source_corresp.decl_position.seq) && in_vlibc_source(start);
 }
 
 // A protected file (verify_config.h): a system file by canonical path (which is also <cerastes.h>: "not a verified file", render.cpp),
