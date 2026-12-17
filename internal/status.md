@@ -36,7 +36,8 @@ and audited in the worktree, not committed. **The full check at `a76eb7c4` is gr
 
 **What I need from you** (handoff §2 and §8): (1) put aside your two edits in the main checkout (they block the merge),
 then merge and push; (2) re-run vlibc's macOS jobs (they never started); (3) §8: a tenth session (default: accept), and
-verified text read with the front end's system-header leniency (not shown unsound; default: refuse it in session 4).
+verified text read with the front end's system-header leniency (not shown unsound; default: refuse it in session 4); (4)
+run `build/m4.6/cleanup-s3.sh` (19 GB of the session's scratch; my deletion of it was refused).
 
 **The crash and its cause.** At 14:10 New York the orchestrator died with every agent: the workstation ran out of memory
 (kernel and systemd-oomd logs). Three z3 provers, orphaned by `viper_mutate.py`'s timeouts (which killed only the JVM),
@@ -76,8 +77,9 @@ finding the next shape. libc++'s `<array>` reaching `<cstring>`. vlibc's macOS j
 **Machines.**
 - **This workstation:** agents and watchdog stopped (it killed nothing); no process of the session left; no container
   created; zombies 0 before, 0 after; worktrees, branch `m4.6-vlibc`, vlibc's build trees and snapshot refs removed
-  (kept: `refs/tmp/m4.6-s3-final`, V2's tree); disk 283 GB used before, 277 GB after; `build/m4.6/s3/` (19 GB) left
-  for `build/m4.6/cleanup-s3.sh` (the session's `rm -rf` was refused; handoff §2).
+  (kept: `refs/tmp/m4.6-s3-final`, V2's tree); vlibc's branch `m4.6-v` (merged) and the session's `/tmp` files removed;
+  the bundle deleted; disk 283 GB used before, 277 GB after. `build/m4.6/s3/` (19 GB) is left for
+  `build/m4.6/cleanup-s3.sh`: its `rm -rf` was refused by the permission check (handoff §2).
 - **The box:** container `m4.6-s3-check` (`--init`) removed; no process left; zombies 0 before, 0 after; bundle, refs
   and scratch deleted; the lane and the check's log kept; disk 470 GB used before, 469 GB after.
 

@@ -41,11 +41,12 @@ tenth is now likely** (§8).
   `~/cerastes-e1e2/base/build/m46s3-check.log`.
 - **Machines.** This workstation: every process of the session stopped, zombies 0 before and after, no
   container of the session; its worktrees, branch `m4.6-vlibc` and snapshot refs removed except `refs/tmp/m4.6-s3-final`;
-  `build/m4.6/s3/` (19 GB of scratch) left for the owner's script (§2, step 7). The box: container `m4.6-s3-check`
+  vlibc's branch `m4.6-v` (merged) and the session's `/tmp` files removed; `build/m4.6/s3/` (19 GB of scratch) left
+  for the owner's script (§2, step 7). The box: container `m4.6-s3-check`
   removed, nothing of the session running, zombies 0 before and after; the lane `~/cerastes-e1e2/base` kept (at
   `a76eb7c4`, with the check's log).
 - **What session 3 left:** records 0075 (items 12 to 14 as built; item 14's 597 block as built; item 15 as designed)
-  and 0011 (item 4: the macro channel) amended; `internal/questions.md` 615 to 625; `internal/notes/m4.6.md` "Session 3";
+  and 0011 (item 4: the macro channel) amended; `internal/questions.md` 615 to 626; `internal/notes/m4.6.md` "Session 3";
   `internal/pending/m4.6/s3/` (the designs, every audit report, the session's notes for V2).
 
 ## 2. Owner steps
