@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 2 (2026-12-16): Parts A and B committed (Commits 1 and 2); next: M4.6 session 3 (Part V)
+# Handoff after M4.6 session 3 (2026-12-16/17): Commits Q, M, 3 and a CI fix; an unsoundness on `main` fixed (question 624); next: M4.6 session 4 (V2, Commit 4)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -6,73 +6,92 @@ Everything else is in `internal/notes/` (`internal/notes/README.md` lists the fi
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
 **M4.6 Chars and strings** (`.claude/plans/m4-6-chars-and-strings.md`, approved 2026-12-15; record 0075 wins over the
-plan) builds the string atoms over a range whose length the encoder supplies, string literals and `const` arrays as
-read-only storage, vlibc's `<string.h>`, heap `char` buffers, `main(argc, argv)`, three VeriFast ports and the
-tutorial chapter "Strings". **Session 2** committed **Part A** (Commit 1, `7f1b1e35`: character cells pinned by tests,
-an array initialized from a string literal, item 1's exception F1) and **Part B** (Commit 2, `f6d265da`: the atoms
-`cerastes_string` and `cerastes_owns_string`, the term `cerastes_strlen`, the encoder-supplied ghost at a call, the
-`str_fz` prelude blocks, the lint's string rules). Three audit rounds (A, B, BL) and four re-reads; five blocking
-findings, each fixed and re-read before its commit (Audit A, one: literals from `__DATE__`, `__TIME__`, `__FILE__`,
-`__VERSION__` were readable, so a program could verify facts false in the compiled program; Audit BL, three, and its
-re-read, one: gaps in the lint, which guards against a lowering bug: a regrouped row, a ghost no binding wrote, dropped
-call rows, a regrouped negation in rows NEW-B and NEW-Q). After the fixes no audit found a wrong program that verifies
-at either commit. One fail-closed limit is pinned for you (§8: a caller with several two-string calls is slow). **2 of 9 sessions used; the row still expects 9.**
+plan) builds the string atoms, string literals and `const` arrays as read-only storage, vlibc's `<string.h>`, heap
+`char` buffers, `main(argc, argv)`, three VeriFast ports and the tutorial chapter "Strings". **Session 3** (restarted
+once: the orchestrator died at 14:10 New York when the workstation ran out of memory, below) committed:
+- **Commit Q** (`e49cf210`): question 597's lift, a negated `cerastes_forall` as the right operand of `||` in a read
+  `pure` function's `ensures` (record 0075 item 14), with five rounds on the Viper lint that guards its rows.
+- **Commit M** (`3d170ba3`): **an unsoundness on pushed `main` closed** (question 624, the owner: fix first). A program
+  macro expanded inside a system header rewrote what cerastes trusts there: `#define putchar(c) putchar(c); int lie(int
+  x) CERASTES_ENSURES(r, r == 1) { return 0; } extern int putchar(c)` before `<stdio.h>` made a wrong program verify.
+  Now refused (`program_macro_in_system_file`, decision 0011 item 4), decided from EDG's macro invocation records (a
+  configuration option in our build; no EDG change). Audit M and three re-reads; no wrong program verifies.
+- **Commit 3** (`91cc5de9`): Part V's V1 (record 0075 items 12 to 14): byte-range library routines, `restrict` on a
+  library declaration, vlibc's `<string.h>` at pin `3e4d20f` (pushed by the owner), and the harness's process-group
+  kill (the owner's rule after the crash: "if you kill a run make sure that you cleanup everything").
+- **Commit CI** (`a76eb7c4`): the macOS failures of CI run 49829029622 (session 2's tests).
+**V2 (record 0075 item 15, vlibc's own sources) is built, audited and uncommitted** (§3). **3 of 9 sessions used; a
+tenth is now likely** (§8).
 
 ## 1. State
 
-- **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`7246a705`, pushed) + Commit 1 `7f1b1e35` +
-  Commit 2 `f6d265da` + the close. Nothing of session 2 is pushed (§2).
-- **CI.** Run 49706477416 (the push of `7246a705`) and run 49650195510 (macOS of `ba090a85`): both green on every job (`profiles`, `macos-27`, `windows-wsl2`, `ubuntu-26.04`); the nightly 49704684345 was cancelled at GitHub's 6 hours (question 176: yours).
-- **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `1636715f`, unchanged. vlibc's `main` is `c0b172f` (the side
-  session's `<string.h>` drafts; pushed): Part V rewrites them to record 0075 item 14 and moves the pin.
-- **The full check** at `f6d265da`: green (`CERASTES_LONG=1`, on the box at 24 jobs, 04:02 to 06:35 New York): 27,296 tests passed, 0
-  failed, 12 skipped (as before), native-ok runs clang 5,309 and GCC 5,309; 9,667 headers ok; the harness self-tests OK;
-  the Viper lint 11,073 files clean; the VIR self-test 4,474 passed, its lint clean; the token table OK; the walker
-  oracle 136 goldens, 0 failed; the docs (547 blocks) clean; `check.sh: all green`.
-- **Machines.** The box (`matt@clang4.cpp.al`): no container or process of the session left (the check's
-  `m4.6-s2-check` removed), 0 zombies before and after, 392G free; the lane `~/cerastes-e1e2/base` stays, detached at
-  `f6d265da` with its build directory, for the next full check. This workstation: no process of the session left; the
-  snapshot refs `refs/tmp/m4.6-s2-*` and the 6.2 GB of scratch in `build/m4.6/s2/` deleted (a report, Part B's design
-  files and the briefings named by a saved briefing under `build/m4.6/s2/` are now under `internal/pending/m4.6/s2/`;
-  the frozen binaries, the regeneration directories and the agents' state files were deleted, not moved); no container
-  of the session (two exited containers from October are not the session's); the row's worktree stays.
-- **What session 2 left:** record 0075 amended (Part A as built: items 1, 2; Part B as built after item 7, with the
-  performance limit); `internal/questions.md` ("M4.6 session 2": 605 to 614, for your review); `internal/notes/m4.6.md`
-  ("Session 2": facts for Parts C, H, V); `internal/pending/m4.6/s2/` (the audits, Part B's design, the lint and proof
-  reports, the performance reports with the unsplit reproducers and the M1 spike's Viper).
+- **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`31ca9b27`, pushed) + session 3's commits + the
+  close. Nothing of session 3 is pushed. The worktree also holds V2's uncommitted work (its whole tree is the ref
+  `refs/tmp/m4.6-s3-final`; keep it until Commit 4).
+- **CI.** Run 49829029622 (the push of `31ca9b27`) failed on `macos-27` only: `char_reject_utf16_init.c` and
+  `_utf32_init.c` [c23] (no `<uchar.h>` for C in macOS's SDK) and `str_call_range_owns.c` [c++20] (Silicon past 300 s);
+  Commit CI fixes them (a helper header; the slow test to `tests/long/memory`). The nightly 49863520645 was cancelled at
+  GitHub's 6 hours (question 176). vlibc's run 49884991589 (the owner's push of `3e4d20f`): Linux green, **both macOS
+  jobs never started** ("not acquired by Runner"): macOS untested (§2).
+- **Pins:** EDG `f6ef17b29e` and Silicon `6b540aa45e` unchanged; **vlibc `3e4d20f`** (from `1636715f`, at Commit 3;
+  vlibc's `main` = `origin/main` = `3e4d20f`). The build sets EDG's `MACRO_INVOCATION_TREE_IN_IL` (Commit M):
+  `scripts/bootstrap.sh` must run after a checkout that crosses it (the harness refuses a stale `edg-tree.stamp`).
+- **The full check** at `a76eb7c4`: **green** on the box (`CERASTES_LONG=1`, 24 jobs, 2 h 39 min): 27,933 tests passed, 0 failed,
+  12 skipped; the VIR self-test 4,487 passed; the lint 11,322 files clean; the long tier ran. Log kept on the box:
+  `~/cerastes-e1e2/base/build/m46s3-check.log`.
+- **Machines.** This workstation: every process of the session stopped, zombies 0 before and after, no
+  container of the session; its worktrees, branch `m4.6-vlibc` and snapshot refs removed except `refs/tmp/m4.6-s3-final`;
+  `build/m4.6/s3/` (19 GB of scratch) left for the owner's script (§2, step 7). The box: container `m4.6-s3-check`
+  removed, nothing of the session running, zombies 0 before and after; the lane `~/cerastes-e1e2/base` kept (at
+  `a76eb7c4`, with the check's log).
+- **What session 3 left:** records 0075 (items 12 to 14 as built; item 14's 597 block as built; item 15 as designed)
+  and 0011 (item 4: the macro channel) amended; `internal/questions.md` 615 to 625; `internal/notes/m4.6.md` "Session 3";
+  `internal/pending/m4.6/s3/` (the designs, every audit report, the session's notes for V2).
 
 ## 2. Owner steps
 
-1. **Merge and push:** on `main`, `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
-   `main`.
-2. **Answer §8** (or let its default stand: it is fail closed).
-3. **Start M4.6 session 3:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
-   orchestrator --model opus --effort xhigh`, first message `M4.6, session 3, from Part V
+1. **The main checkout has two edits that are not the session's** (`/home/mborland/Documents/cerastes/cerastes`):
+   `.claude/plans/m4-6-chars-and-strings.md` line 68 cut to `&& c`, and `internal/handoff.md` with your "Follow
+   recommendation." (question 615: the session took that default). They make the merge below refuse. Put them aside:
+   `git -C /home/mborland/Documents/cerastes/cerastes checkout -- .claude/plans/m4-6-chars-and-strings.md internal/handoff.md`.
+2. **Merge and push:** on `main`, `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
+   `main` (vlibc's `main` is already pushed).
+3. **vlibc's macOS jobs:** re-run them (`gh run rerun 49884991589 -R cerastes-verifier/vlibc --failed`): the header of
+   `3e4d20f` has never been compiled on macOS.
+4. **Answer §8** (or let the defaults stand: each is fail closed or a plan count).
+5. **Start M4.6 session 4:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
+   orchestrator --model opus --effort xhigh`, first message `M4.6, session 4, from Part V's V2
    (.claude/plans/m4-6-chars-and-strings.md; internal/handoff.md §3)`.
-4. **Review** the ten points session 2 settled without you (`internal/questions.md`, 605 to 614) and the deviations in
-   `internal/status.md` (forms refused and homed in M8 that the plan's §1 did not list: a C23 `u8` literal, a C++ raw
-   literal, a macro-produced or parenthesized string initializer, a `char8_t` string).
-5. **Later in the row, the push order** (the plan's §0): after Part V, vlibc's `main` first, then cerastes with the new
-   vlibc pin. The cerastes side of `<string.h>` on macOS is seen only in the CI run after that push.
-6. Optional, unchanged from session 1: the worktree `.claude/worktrees/m4.5f3` and the branch `m4.5f3`; the old refs
-   `refs/tmp/e2-s4-frz4`, `refs/tmp/f1-s1-freeze` in the main repository (not this row's).
+6. **Review** questions 615 to 626 (`internal/questions.md`, "M4.6 session 3"): 617, 623, 624, 625 are your answers;
+   615, 616, 618 to 622 and 626 (the macro fix's configuration option is not the EDG stop) were settled without you.
+7. **Delete the session's local scratch** (19 GB; the session's own `rm -rf` was refused by the permission check):
+   `bash /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/build/m4.6/cleanup-s3.sh`. It deletes only
+   `build/m4.6/s3/`, one stray state file and itself; what the next session needs is committed under
+   `internal/pending/m4.6/s3/`.
 
 ## 3. The next session's first steps
 
-- **CI first:** `gh run list --branch main`: the run of your push (Commits 1 and 2 add tests in both modes; a red macOS
-  job on a `char_*` or `str_*` test is Part A's or B's: fix it before the baseline).
-- **Read:** the plan's §1, §4 (Part V), §7 to §9; record 0075 (items 12 to 15 closely, and "As built" of items 1 to 7);
-  this file; `internal/notes/m4.6.md` "Session 1" (the Part V bullet) and "Session 2"; the vlibc side session's report
-  `internal/pending/m4.6/s1/vlibc-side/m4.6-string-report.md`.
-- **The baseline** at the branch tip into `build/m4.6/s3/base` (`regen_vpr.py`, the VIR self-test, `rejections.py`,
-  `rejtexts.py`): the rejection texts of 11 existing tests quote `include/cerastes.h`'s line numbers, which Part B
-  moved; a new baseline absorbs them (Part V adds to the header again).
-- **Part V's Step 0, before its own work:** your answer to §8 (default: the spike of a verified prelude method for the
-  ghost, `internal/pending/m4.6/s2/il-analyst-b3-report-3.md`, timed on `strcmp`'s callers). Then Part V as the plan's
-  §4 and record 0075 items 12 to 15 say: first the lift of question 597 with its own audit round, then V1 (Commit 3)
-  and V2 (Commit 4); the vlibc-owner takes vlibc's `main` (`c0b172f`). The handoff's §5 lint note for Part H stands.
-- S61's fixtures (b) and (d) enter `tests/viper-smoke/memory/s61_*.vpr` with Parts C and H; (c) with Part V after the
-  lift; (e) with Part M. (a) entered with Part B (`s61_a_*.vpr`).
+- **CI first:** the run of your push (`gh run list --branch main`). New on macOS: vlibc's `<string.h>` through the
+  driver (P93 (b)'s parenthesized names), the macro channel over the SDK's headers (its reach survey and the
+  classifier's were run on Linux headers only: an existing test refused there by `program_macro_in_system_file` is a
+  finding), `ps` without a session column in the harness
+  (`test_a_ps_without_a_session_column_has_the_sessions_from_the_kernel` settles it), Commit CI's three files. A red
+  job there is fixed first.
+- **Read:** the plan's §4 (Part V), record 0075 items 12 to 15 (item 15's "As designed"), decision 0011 item 4's
+  sub-item, `internal/notes/m4.6.md` "Session 3", this file.
+- **The baseline** at the branch tip into `build/m4.6/s4/base` (bootstrap first: the EDG configuration changed).
+- **V2 to Commit 4** (record 0075 item 15). The worktree holds it uncommitted, audited (Audit V2:
+  `internal/pending/m4.6/s3/auditor-v2-report.md`; its blocking item was the macro channel, closed by Commit M; its
+  should-fix S1, `sizeof` of a byte parameter, is built and re-read, M2). Left: (1) re-read M2's should-fix,
+  `byte_param_in_type` answers "not named" by default (function types, array bounds): a fix and a scoped re-read;
+  (2) the runs of V2's tests (`tests/vlibc/string_src.c`, 95 s alone; the 28 `string_src_*` twins and Audit V2's S4
+  tests under the option; the 4 `sizeof` pins passed); (3) `scripts/test_run_tests.py` in full (V2's classes:
+  `VlibcSourceFixtureTests`, the option's allow-list; the worktree's harness holds them, Commit 3 carries a cut without
+  them); (4) Commit 4: V2's `src` (`vlibc_source_definition`, `byte_param_in_*`, the option), the macro channel's V2
+  block (`src/backend/macro_channel.cpp`, two functions) and decision 0011's two V2 clauses, `check_vlibc_headers.sh`
+  (Audit V2 S5), record 0075 item 15 "As built". `refs/tmp/m4.6-s3-final` is the whole tree as the session left it.
+- **Then** question 617's spike on the quantified-permission cost of `strcmp`'s callers (time-boxed), then Part C.
+- S61's fixtures (b) and (d) enter with Parts C and H, (e) with Part M.
 
 ## 4. Rules for every session
 
@@ -90,7 +109,13 @@ at either commit. One fail-closed limit is pinned for you (§8: a caller with se
   mutation lane keeps its Viper in a private `--vpr-dir`. **`scripts/lint_viper.py`'s token check starts up to
   `$CERASTES_JOBS` JVMs: run every lint with `CERASTES_JOBS=1`** (corrected in session 1). **No-Silicon probes go
   through the regeneration hook** (`--cerastes_verify_selftest=silicon_timeout`, as `scripts/regen_vpr.py`):
-  `CERASTES_JAVA=/bin/false` is ignored by the driver. If the desktop dies, resume with `--resume`.
+  `CERASTES_JAVA=/bin/false` is ignored by the driver. If the desktop dies, resume with `--resume`. **The owner's
+  rule (2026-12-16, after the second OOM crash, which orphaned z3 provers caused): "if you kill a run make sure that
+  you cleanup everything"**: after any stopped or timed-out run, check `ps` for its z3/java and kill the process group;
+  run direct Silicon under `setsid` or GNU `timeout`; budget by memory too (a `strcmp`-heavy Silicon run takes 4 to 5
+  GB; about five at once on 29 GB). The harness now kills each tool's session and descendants itself (Commit 3).
+  Session 3's watchdog (`build/m4.6/s3/orch-watchdog/watchdog.sh`, kept in `internal/pending/m4.6/s3/`) kills
+  orphaned provers: start one per session, stop it at the close.
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
@@ -136,50 +161,55 @@ at either commit. One fail-closed limit is pinned for you (§8: a caller with se
 - **The close:** the cleanup on every machine and the document budgets (`.claude/agents/orchestrator.md`, "Closing the
   session"); this file rewritten within 250 lines.
 
+
 ## 5. Known gaps carried
 
 `internal/notes/m8.md` (its last two blocks), `internal/notes/s14.md`, `internal/notes/s15.md`, `internal/notes/m4.8.md`,
 `internal/notes/s12.md`, `internal/notes/s13.md`, `internal/notes/s9.md`, `internal/notes/m5.md`,
-`internal/notes/m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's (session 2 added: a C23 `u8`
-or C++ raw literal, a macro-produced or parenthesized string initializer, `char8_t` strings, all M8).
-`internal/notes/m4.6.md` "Session 2" holds what Parts C, H and V must know: Part C needs item 2's written-literal test
-at every value site; the lint refuses a string call that shares a full expression with another call (Part V fixes it
-first); Part H's lint work; three pre-existing fail-closed findings (a `(void)s;` pointer parameter's `lifetime`
-error, `owning(n)`'s double read, EDG's AArch64 signed-`char` entry).
+`internal/notes/m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's. `internal/notes/m4.6.md`
+"Session 2" and "Session 3" hold what later parts must know. From session 3: the lint's listed limits (record 0075
+item 14's 597 block: an `&& false` conjunct in a guarded row's antecedent or a framing row; a framing row's places not
+checked against the function's `requires`); the macro channel's classifier lacks self-test cases for its stray-quote and
+splice branches (re-read M3 S2) and depends on the front end's error #14 for one constructed shape (stated in 0011);
+Audit V2's notes N2 (a false `memcmp`/`strcmp` claim not refuted within 300 to 500 s: fail closed) and N8 (vlibc builds
+`src/string.c` without `-fno-builtin`, so "calls no platform function" may not hold for compiled code: a vlibc note);
+`walker_oracle.py:1921` can orphan a front-end child on a timeout (not a prover).
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From M4.6 session 2: [a part as large as Part B exhausts an agent's context in design
-alone (280k to 430k tokens): brief a fresh instance per phase, design, build, proof, each from the previous one's
-files]; [a part can be written in a source-only worktree while the previous part's fix is audited, then ported with
-`git apply --3way` after staging the audited files in the index: Part B gained about an hour]; [auditors write their
-report to a scratch file and hand back only the verdict: retyping long reports costs the orchestrator's context];
-[check a reported wrong verdict yourself before acting: one was a misreading of "accepted"].
+`internal/notes/process.md`. From M4.6 session 3: [a crash of the orchestrator kills every subagent; the state log, the
+agents' state files and the snapshot refs were enough to restart within 30 minutes: keep writing them]; [the cause was
+memory: three z3 provers orphaned by `viper_mutate.py`'s timeouts (it killed only the JVM) grew to 15.5 GB beside four
+live Silicon runs; the run-count cap does not see orphans]; [an audit re-read of a lint finds the next neighbour each
+round (QL, QL2, QL3, QL4): bound each re-read's blocking criterion in its brief (a regression against the base lint, or
+a shape on the new rule's own rows) or it does not converge]; [when the owner orders a fix ahead of parts already built,
+assemble each commit's tree in a worktree of its own from the audited snapshots (`audit-cm`, `audit-c3`) and prove it
+there: Commits M and 3 were cut that way]; [a subagent's claim about a tree's contents can be a misreading of a diff:
+check it before acting].
 
 ## 7. Acceptance
 
-Each session's acceptance is in its plan; the results of finished sessions are in `internal/status.md`. Session 2 met
-its acceptance (Commit 2) and session 1's moved one (Commit 1).
+Each session's acceptance is in its plan; the results of finished sessions are in `internal/status.md`. Session 3's
+was Commits 3 and 4: Commit 3 is made (with Q, M and CI); Commit 4 moves to session 4.
 
 ## 8. Questions for the owner
 
-1. **A caller with several string calls over the same arrays is slow. Build the fix in Part V's Step 0?**
-   **Fail closed:** a timeout never verifies anything; no wrong program is involved.
-   - *The facts.* Since Part B, a function that calls a string function twice or three times, each time with two
-     strings that live in the same arrays (`eq(x, y)` then `eq(x, x)`), took 212 s to over 900 s in Silicon, where one
-     call on one array takes 10 to 20 s and three `my_strlen(x)` calls 22 s (`internal/pending/m4.6/s2/il-analyst-b3-report-2.md`).
-     The variants that finish are those without the quantified read permission that the prelude function `str_fz`
-     requires, so the cost tracks that function's applications. The tests split such callers into one caller per call,
-     so the suite stays fast; a user writing them unsplit would wait minutes or time out.
-   - *What was tried.* A prelude **method** in place of the function, with a body that Silicon verifies (nothing
-     trusted), took two calls from 496 s to 54 s and three from over 300 s to 104 s, with no slowdown elsewhere
-     (`il-analyst-b3-report-3.md`). It is not linear, and it changes record 0075 item 7 (a method, not a function),
-     the map id at the call (`call.precondition`), the lint's fixed block, and needs a permission amount where the
-     function takes a wildcard (a cell held at exactly that amount would lose its value after the call).
-   - *Options.* (a) **Default:** Part V's Step 0 spikes the method on `strcmp`'s callers (the first consumer that writes
-     such calls), and builds it with its own audit round only if it brings two-call callers under about 30 s; else the
-     limit stays pinned and the tutorial says to split callers. Cost: about half a session inside Part V, which may
-     push the row to a tenth session (I will ask the moment that is foreseen). (b) Leave the limit pinned for the row,
-     document it in Part D's pages, and home the fix in M8. Cost: none now; users meet the limit. (c) Spend session 3
-     on a deeper diagnosis before Part V (Z3 profiling of the remaining cost). Cost: a session.
+1. **The row's session count: a tenth session is now likely. Accept it?** Not a soundness matter.
+   - *The facts.* 3 of the planned 8 (likely 9) sessions are used. Session 3 did not reach Commit 4: the macro-channel
+     fix you ordered first (question 624) and five rounds on the lint took its second half. Left: V2's commit, question
+     617's spike on `strcmp`'s quantified-permission cost, Parts C (two commits), P, H, M and D.
+   - *Options.* (a) **Default:** accept ten; session 4 is V2 and the spike, then the plan's sessions 4 to 7 shift by one.
+     (b) Drop the spike to M8 and keep nine. (c) Re-plan the rest.
+   - *Recommendation:* (a).
+2. **Verified text read with the front end's system-header leniency.** **Not shown unsound** (no wrong verdict was
+   found), but four constructs the driver promotes to errors because "verifying would silently prove another program"
+   reach the encoder.
+   - *The facts* (Audit V2 S3, `internal/pending/m4.6/s3/auditor-v2-report.md` section 10). A file of the program's
+     included as `#include <../../<path>/user.h>` through a system include directory is flagged a system file by the
+     front end, which then drops its errors #1162 (an initializer with too many elements), #1422 (a multi-character
+     constant), #138 and #1828, while cerastes verifies the file as the program's own (by path). On `main` since the
+     path rule. GCC and Clang compile the first three with a warning and the same truncation.
+   - *Options.* (a) **Default:** session 4 refuses a verified file that the front end reached as a system file (fail
+     closed; vlibc's own sources keep their checked route, `check_vlibc_headers.sh`), with tests and a scoped audit.
+     (b) Leave it listed for M8.
    - *Recommendation:* (a).

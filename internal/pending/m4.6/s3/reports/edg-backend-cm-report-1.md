@@ -1,0 +1,24 @@
+# edg-backend-cm report 1 (M4.6 session 3: Commit M's tree, assembled and proved)
+
+## Outcome
+**DONE, no STOP.** Commit M's tree exists in `build/m4.6/s3/audit-cm` (Q's tree + M, no V1, no V2), uncommitted. It builds clean, and no existing program changes: Viper and map byte-identical (maps after rewriting the worktree path), VIR self-test identical, rejections only gained lines. Frozen: `build/m4.6/s3/frozen/cm/` (README, sha256 last). All [R] (run this session).
+
+## Files changed in audit-cm (git status --short --ignore-submodules=all; `git diff --stat`: 12 files, 180 insertions, 2 deletions)
+Modified: cmake/EdgFrontEnd.cmake (+6), scripts/check_edg_config.sh (+2), src/backend/CMakeLists.txt (1 line), src/backend/edg_il.h (+1), src/backend/diagnostics.def (+3), src/backend/encode.cpp (+10: include, call in verify_encode; no V2 S1 hunk), src/driver/selftest.cpp (+65), internal/decisions/0011-verify-driver.md (+41), internal/il-inventory.md (+16, section appended at the end), internal/encoding.md (+12, M's section only), doc/modules/ROOT/pages/verifying.adoc (+21, the [[macro-in-system-file]] paragraph and example include only), doc/modules/ROOT/pages/error-messages.adoc (3 lines).
+New: src/backend/macro_channel.cpp (= m-only/macro_channel.cpp, V2-free: no reference to `seq_in_vlibc_source_file`; the marked block returns false), src/backend/macro_channel.h; tests/annotations/headers/macro_channel_inject.h; tests/annotations/macro_channel_*.c|cpp (11 files); tests/annotations/negative/macro_channel_* (29 files); doc/modules/ROOT/examples/verifying/macro_in_system_file_{fixed,rejected}.c; internal/pending/m4.6/s3/part-m-encoder.md. (42 untracked paths in all; `build/` is ignored: env.sh, binaries.)
+Not taken: tests/vlibc/**, harness scripts, encode.cpp's V2 S1 hunks (byte_param_in_*), the verifying.adoc forall-list hunk (not M's; it is the 597 lift's and Q's tree lacks it: the orchestrator's call), 0075.
+
+## Proof
+1. Build: configured as the m4.6 build (Debug, Ninja, clang-21, CERASTES_VLIBC_DIR = audit-cm/third_party/vlibc, include = audit-cm/include, own `build/env.sh`), `flock build/m4.6/build.lock cmake --build build/cmake -j 8`: 117 steps, rc 0 (log edg-backend-cm/build1.log). Warnings: none in src/ (the only ones are EDG's own macro.c/lexical.c under its flags, as in m2's builds). `scripts/format.sh --check`: 128 files conform. `scripts/check_edg_config.sh`: ok.
+2. `build/cerastes --selftest`: 260 checks passed. `cerastes-vir-selftest`: 4487 lowering, 1205 rejection, 0 problems; `diff -rq` against `q3/selftest` (8974 files): identical.
+3. `regen_vpr.py --out edg-backend-cm/vpr -j 2 --cerastes build/cerastes`: 11180 expected, 11180 written, 0 missing (298 s). vprdiff vs q2/vpr: 11149 in both; every .vpr identical, every .map differs only by the absolute vlibc path (`.../s3/audit-cm/third_party/vlibc` vs `.../m4.6/third_party/vlibc`, 3138 maps); after rewriting that prefix in a copy (`vpr-norm`): 11149 identical, 0 differences. vs base/vpr: 11073 in both, all identical (0 differences). 31 entries only in new (M's feature-macro and `_after`/`_undef` tests and the doc example `macro_in_system_file_fixed`; no baseline). The macro-channel pins write no Viper.
+4. `rejections.py edg-backend-cm/rejections.txt --base base/rejections.txt --bin-dir build -j 2`: 6311 lines vs 6218; `comm`: 0 base lines missing or changed; 93 added = 61 `forall_not_reject_*` (Q's) + 32 `macro_channel_*` pins, each `cerastes-program_macro_in_system_file` at its `expect:` line (user_header: the header's line 5). No MISMATCH.
+5. Probes (no Silicon, hook): z01_stdio_inject.c, z05_body_injected_contract_own.c, m09, m10 all rc 2 `program_macro_in_system_file`; the 8 feature-macro tests (4 accepted + 4 `_wrong` twins) rc 3 (accepted, hook). With Silicon: z01 rc 2 (refused: `putchar` expanded in /usr/include/stdio.h:622); `macro_channel_feature_posix.c` rc 0 verified; its `_wrong` twin rc 1 (postcondition at L20).
+6. See the file list above.
+
+## Notes for the orchestrator
+- The M sections of internal/encoding.md and the record's wording name V2's hook (`seq_in_vlibc_source_file`, "Commit M, cut without V2, makes both functions return false") as left by edg-backend-m3; I did not edit them. In M's tree that text describes a V2 that is not there yet.
+- Q's il-inventory ends at line 9794; M's section was appended (the v2 diff did not apply by context, appended by hand).
+- selftest count is 260 here (m3's 273 had V1/V2 checks).
+- The tests with `<string.h>` (`macro_channel_*abs_path*`, `feature_gnu_source*`) run against glibc's header in this tree (vlibc pin 1636715 has no shim): regen and rejections accept them. Note the feature_gnu_source comment says "vlibc's <string.h>" (true only after V1).
+- Processes: none left. Scratch: build/m4.6/s3/edg-backend-cm/ (diffs, logs, vpr-norm, probes); raw vpr removed. State: edg-backend-cm-state.md.

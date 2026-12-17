@@ -1,0 +1,28 @@
+# lint-owner-6 report 1 (M4.6 s3): QL4's blocking 1 closed in the lint; proofs green; installed
+
+**Outcome [R]:** `scripts/lint_viper.py` and `scripts/test_lint_viper.py` are changed and installed (`.new` then `mv`, after the live sha was checked equal to my base `fdaa81c5...`; live now `2d880551...` / `9cf247b1...`, byte-equal to the scratch copies every proof ran on). QL4's probe `qa_prior_quant_guard_ternary.vpr` is REFUSED at line 73 ("the prior's quantifiers are conjuncts of their own"); so is `qf2` (and `qa2`, which the base already refused). `q0` (faithful), `qb`, `qe1`, `qf3` stay clean as before (deferred class / `?:` in a parenthesis). The time box (30 min) was exceeded by the proofs' wall time only (full test run 14m49s, two CLI runs 35 min); the work itself was done in about 25 min.
+
+## The fix (`lint_viper.py`)
+- `split_guard(rest, strict=False)` (:11201): with `strict`, a guard (the text before the first top-level `==>`) holding a `?` outside every parenthesis (`_top_level_has(parts[0], "?")`) gives `(None, None)`: not a guarded quantifier. The same `?` rule as the flattenings, at the `==>`.
+- Passed `True` at the four places that split a guard in the `f__wf` row / prior path: `_flatten_and_keeping_quantifiers`' whole-conjunct test (:13842), `wf_assert_verdict`'s `guarded` (:13894), the prior-conjunct test (:13905), the conclusion test (:13911).
+- **Why `strict` and not a plain change of `split_guard` [R]:** I first changed `split_guard` for every caller; 45 existing tests failed (`test_the_guard_of_a_positive_ensures_in_a_program_is_one_parenthesis` and the `contract_line_verdict` guard tests), because the clauses' own readers refuse such a guard in their own words ("the guard is one parenthesis", `_guard_problem`); the plain change turned that message into "a user quantifier is a clause of its own". No test was edited; the 16 other callers of `split_guard` keep the plain reading and their messages.
+- Effect on the loop rows [R, `loopprobe2.py`]: `_flatten_and_keeping_quantifiers("Q && true ? false : true ==> Q1")` used to return the text whole (guard split first, the `?` test after); it now raises (the `?`/`==>` mix refusal), so `loop_prior_verdict` is None for such a prior. A guarded quantifier conjunct `(G ==> Q)` in a loop prior was already refused by the old code (it is no `FORALL_RE.match` conjunct), so the loop row's difference is the flattening only.
+
+## Tests (`QuantifierReRead3Tests`, 3 new; no existing test or expect line touched)
+- `test_a_guard_with_a_question_mark_outside_every_parenthesis_is_no_guard_where_a_row_reads_one`: `split_guard(text, True)[1]` is None for 5 guards (`true ? false : true`, over a formal, two parentheses, `&&` then `?:`, `<==>`), the plain reading keeps the `?:` ones; 4 faithful guards (`(true ? false : true)`, `true`, `(p_n__1 <= 3)`, a printer's `?:` in a parenthesis) and the unguarded quantifier are kept.
+- `test_a_flattening_keeps_a_guarded_quantifier_whole_only_without_a_question_mark_in_its_guard` (the loop row): 3 texts raise `ValueError`; 5 faithful texts keep their part counts; `loop_prior_verdict` is None for the `?` prior and not None for the faithful one, for `invariant` and `assert`.
+- `test_a_framing_row_prior_quantifier_guarded_by_an_unparenthesized_ternary_is_refused` (QL4's probe, on the three base programs' framing rows): the row's own quantifier added to its prior under guard `true ? false : true` and under `true && true ? false : true` is refused at the row; the controls `true` and `(true ? false : true)` are not refused for that reason.
+
+## Proofs (all `CERASTES_JOBS=1`; logs in `build/m4.6/s3/lint-owner-6/`)
+- Probes (`probe.py`, QL4's `p/`): 16 refused; clean: `q0`, `qb`, `qe1`, `qf3` (as in QL4's account: faithful, the deferred false-conjunct class, the parenthesized `?:`).
+- Weakening (`mut6.py`, `mut6.log`; 5 mutants, each run on `QuantifierReRead2Tests` + `QuantifierReRead3Tests`): CAUGHT: the `strict` check removed (25 failures), the flattening's whole-test not strict (3), the prior-conjunct test not strict (9). **Two SURVIVORS, both redundant [R]:** `guarded` not strict (it is only called after the strict pre-filter that decides whether a conjunct is a guarded quantifier) and the conclusion test not strict (a `?` outside every parenthesis anywhere in the row's line is already refused by `wf_assert_verdict`'s line-level `?` test at its top, which is why QL4's `qf1` was refused). Kept as defence in depth.
+- `QuantifierReRead2Tests` + `QuantifierReRead3Tests`: OK (ran with the scratch lint).
+- `python3 scripts/test_lint_viper.py` in full: **2385 tests OK** (889 s; the base had 2382).
+- CLI lint (`cli.sh`): `m2/vpr` 11336 files clean, `base/vpr` 11073 files clean, 0 refused rows (`cli-m2_vpr.log`, `cli-base_vpr.log`; EXIT=0). Not run (not asked): `q3/selftest`, `test_lint_mutate.py`, `test_viper_tokens.py`, `format.sh`.
+- Cost measurement is QL4's: 0 of 16,544 guarded quantifiers in the corpora hold a `?` outside every parenthesis of the guard [QL4, not re-measured]; the CLI runs above confirm 0 refusals.
+
+## Noticed, not fixed
+- Nothing new. The framing places against the function's `requires` and the `&& false` form stay as lint-owner-5 reported.
+
+## Files and processes
+Changed (installed): `scripts/lint_viper.py`, `scripts/test_lint_viper.py`. Scratch `build/m4.6/s3/lint-owner-6/` (`lint_viper.new`, `test_lint_viper.new`, `sc/` tree, probes, `mut6.py`); state `build/m4.6/s3/lint-owner-6-state.md`. No process of mine is running (`ps` checked: no lint, test, java, cli.sh); a stray `until` waiter I started by mistake was killed.

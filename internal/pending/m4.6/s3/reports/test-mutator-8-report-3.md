@@ -1,0 +1,34 @@
+# test-mutator-8 report 3 (Audit V2's test items: S4, S1, S2/B1). 2026-12-16
+
+**Outcome.** 16 new test files (+ one in a subdirectory) written in `tests/vlibc/negative/`, all with the generator `build/m4.6/s3/test-mutator-8/gen_audit.py` (idempotent; extends `gen.py`). Nothing run through `run_tests.py` or Silicon. Probes through the regeneration hook on `frozen/v2p` (log `build/m4.6/s3/test-mutator-8/probe3.log`) confirm every outcome that exists today; the pre-registered ones are marked. `run_tests.py --check-headers`: 9923 of 9943 ok; the 20 bad headers are all `unknown cerastes diagnostic cerastes-program_macro_in_system_file` (the macro-channel tag is not in `src/backend/diagnostics.def` yet): 17 are other agents (test-mutator-9 and a doc example), 3 are mine (the three `string_src_macro_*` pins below). They turn green when the tag lands. [R]
+
+## S4: the tests section 11 lists as missing
+| item of section 11 | status |
+|---|---|
+| must-verify of accepted forms | The option's directory holds only must-fail files (the harness requires an `error`/`rejected` expectation under `negative/`), so each accepted form is a copy of a real body with the accepted form plus ONE seeded fault: the one error is the fault, and a refused form would add a `byte_range` error. **New:** `string_src_forms_return_parameter.c` (`return __dest;`), `..._implicit_conversion.c` (C implicit `void *` to `char *`/`const char *`), `..._two_returns.c` (an early return), `..._repeat_contract.c` (the identical contract repeated), `..._call_defined.c` (strcpy that calls `vlibc_strlen` and `vlibc_memcpy`; `return __dest + 1;`, the error is `__r == __dest` at the return). Hook probes: all encode (exit 3); Silicon outcomes **not run** (the call one is the least sure: the audit verified its correct body in 51 s, `sil/call1.c.txt`). **Not pinned:** `const` added at the conversion (a non-const `void *` that is only read exists in none of the six bodies) and the conversion as a call argument (needs a callee with a byte contract that holds for the fault; the audit's `e_arg_conv` is a macro-injected probe): no twin of the directory can reach them with a fast single fault. |
+| `must_init`: read before the first store | **New** `string_src_must_init_read_before_store.c`: `error uninitialized` at the read (audit `sil/init3.c.txt` got it once per function). |
+| `must_init`: return without the last store | Not pinned: the audit's Silicon gave TWO errors (the marker's postcondition and the ordinary one) at one line, which the one-error-per-test rule cannot hold cleanly; the read case pins the marker's binding. |
+| a definition that calls itself, no measure | **New** `string_src_recursive_no_measure.c`: `rejected missing_decreases` at the declarator (probe: line 11). |
+| a copy of the file in a user tree named `src/string.c` | **New** `user_tree/src/string.c` (a user file, no option: refused as a user's definition; probed). |
+| a user header named `string.c` | **New** `string_src_user_tree_included.c` includes that file and expects the refusal `@ tests/vlibc/negative/user_tree/src/string.c:L10` (probed). |
+| a macro of a user file that expands to the definition | **New** `string_src_macro_user_expands_definition.c` (probed: refused, "cannot define it"). |
+| the option on a file outside the directory | **Already exists**: `VlibcSourceFixtureTests` (test_run_tests.py): outside file, copy, symlink, relative paths, with twins. |
+| `sizeof` of a byte parameter | S1 below. |
+| a definition put in a vlibc source by a program macro; a helper body rewritten by a program macro | S2/B1 below. |
+| (the audit says "none of the 26 is of the kind that times out") | The new twins avoid it too: no seeded fault needs `__vlibc_bytes_equal` refuted. |
+Already in the tree before this round (the audit read 26 of them): the path rule, `#line`, C++, the standard name, `inline`, `static`, the contract (no header, repeated differently, repeated marker, macro over a contract identifier), the allocator, the byte-parameter refusals, the seven seeded faults (part-v2-tests.md).
+
+## S1 (pre-registered, fail today by design)
+`string_src_memset_{sizeof_parameter,sizeof_dereference,sizeof_conversion,alignof_typeof}.c`: `sizeof(__s)`, `sizeof(*__s)`, `sizeof((int*)__s)`, `alignof(typeof(__s))` in a definition's body, `rejected cerastes-byte_range` at the expression's line (L14), option header, each in a cheap memset-shaped body whose invariant names no pointer. Today the hook shows them encoded (exit 3), as the audit says; each header says `PRE-REGISTERED, fails today by design`. The line is the statement `size_t z = <form>;`.
+
+## S2/B1 (pre-registered, tag `cerastes-program_macro_in_system_file`)
+- `string_src_macro_glue_inject_right_strlen.c`: the audit's `zd3_glue_inject_right_strlen.c` (own `vlibc_strlen`, right body, put at `alloc_glue.h` through `vlibc_glue_lock(...)`): one error at the `#define` (L10).
+- `string_src_macro_glue_inject_wrong_memcmp_helpers_true.c`: `zd2_...`: two program macros, each expanded inside a protected file: `#define return return true ? true :` (L10, expanded in `<string.h>`) and the glue macro (L13, expanded in `alloc_glue.h`): two expectations, one per macro (the design's "once per macro"). If the fix reports only one of the two the second expect line is wrong: **a decision for test-mutator-9/the orchestrator when the fix lands**.
+- `string_src_macro_return_twin.c`: the audit's 7.2 twin form: under the option, `#define return return true ? true :` before `<vlibc/string.h>`, `#undef return`, wrong `vlibc_memcmp { return 0; }` (converted once per parameter, so only the macro is at fault): one error at the `#define` (L10). Hook: encodes today (exit 3), so today it would end verified or UNCLEAR on Silicon.
+- Names: all under `tests/vlibc/negative/` with the prefix `string_src_macro_` (the existing `string_src_macro_over_contract.c` is mine too); test-mutator-9's files are `string_macro_*` and `tests/annotations/negative/macro_channel_*`; none touched.
+- A harness inventory case (`test_every_twin_of_a_vlibc_source_names_the_option_except_the_two_that_must_not`) lists the files that rightly carry no option; I added the four new no-option names (installed via `.new` + `mv`; `VlibcSourceFixtureTests` 9/9 OK).
+
+## Decisions / notes for the orchestrator
+1. The pins whose tag does not exist yet make `--check-headers` and any `run_tests.py` over `tests/vlibc` report bad headers until the fix adds the tag (test-mutator-9's do the same); say if you want mine staged outside the tree instead (copies are in `build/m4.6/s3/test-mutator-8/pending/`).
+2. `string_src_forms_*` and the `must_init` twin are written against the audit's Silicon observations, not run: their lines (invariant / return / read) are the first thing to check at the first run.
+3. Processes of mine: none running.

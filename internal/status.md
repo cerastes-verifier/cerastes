@@ -21,6 +21,68 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 3 (2026-12-16/17): Commits Q, M, 3 and CI; an unsoundness on `main` fixed first on your word (question 624); V2 built and audited, its commit moves to session 4; 3 of 9 sessions used, a tenth likely
+
+**Outcome.** **Commit Q** (`e49cf210`): question 597's lift (a negated `cerastes_forall` as the right operand of `||`
+in a read `pure` function's `ensures`, record 0075 item 14) and the lint's rules for its rows. **Commit M** (`3d170ba3`):
+**a hole on pushed `main` closed**: a program macro expanded inside a system header could inject a body cerastes never
+verifies and a contract it trusts (`#define putchar(c) putchar(c); int lie(...) ... extern int putchar(c)` before
+`<stdio.h>` made a wrong program verify; reproduced on `main`). Now refused (`program_macro_in_system_file`, decision
+0011 item 4), from EDG's macro invocation records (a configuration option of our build; no EDG change). **Commit 3**
+(`91cc5de9`): Part V's V1 (record 0075 items 12 to 14; vlibc's `<string.h>` at `3e4d20f`) and the harness's
+process-group kill. **Commit CI** (`a76eb7c4`): the three macOS failures of CI run 49829029622. V2 (item 15) is built
+and audited in the worktree, not committed. **The full check at `a76eb7c4` is green** on the box (`CERASTES_LONG=1`):
+27,933 tests passed, 0 failed, 12 skipped; the VIR self-test 4,487 passed; the lint 11,322 files clean.
+
+**What I need from you** (handoff §2 and §8): (1) put aside your two edits in the main checkout (they block the merge),
+then merge and push; (2) re-run vlibc's macOS jobs (they never started); (3) §8: a tenth session (default: accept), and
+verified text read with the front end's system-header leniency (not shown unsound; default: refuse it in session 4).
+
+**The crash and its cause.** At 14:10 New York the orchestrator died with every agent: the workstation ran out of memory
+(kernel and systemd-oomd logs). Three z3 provers, orphaned by `viper_mutate.py`'s timeouts (which killed only the JVM),
+had grown to 15.5 GB beside four live Silicon runs. Restarted from the state log within 30 minutes; nothing committed
+was lost. Your rule ("if you kill a run make sure that you cleanup everything") is now in the harness (every tool runs
+in a session of its own, killed with its descendants after it exits, on a timeout and on a stop), in every briefing,
+and in a watchdog for the session.
+
+**Audits** (`internal/pending/m4.6/s3/`): Q PASS; V1 (1 blocking: a program-written `restrict` counted; fixed), its
+re-read V1b PASS, which found the macro channel; V2 (1 blocking: the same channel; V2's own rules clean); M (1 blocking:
+the `#if` classifier blind to comments), re-reads M2 (1: a digit separator in skipped groups) and M3 PASS; the lint's
+re-reads QL to QL4 (4, 3, 2, 2 blocking, each a shape the lint admitted that only a lowering bug would print; all
+fixed) and a closure check QL5 PASS. No audit found a wrong program that verifies with today's code after
+the fixes.
+
+**Your answers this session:** 617 (`strcmp` over arrays is slow: pin it, spike next), 623 (two existing tests' Viper
+grows because libc++'s `<array>` reaches `<cstring>`: accept), 624 (fix the macro channel first), 625 (fix the lint's
+last two gaps now). Settled without you, for review: 615, 616, 618 to 622, 626 (the macro fix's configuration option is not the EDG stop).
+
+**Deviations.** The macro fix and its four audits are outside the plan (your order). Commits M and 3 were assembled and
+proven in worktrees of their own from the audited snapshots. The harness changes (the process kill, its tests) are
+outside the plan's file list (your rule). Two lint unit fixtures changed (a guard the encoder never prints; an
+assertion of the stricter kill); no `expect:` line of a committed test. `str_call_range_owns.c` moved to the long tier
+(macOS past 300 s), its PR-tier coverage lost. `s61_c_strcmp_vacuity_fail.vpr` and `strcmp`-and-`strlen` callers over
+three parameters or arrays left out (they fail or verify correctly but past the limits). Runs outside the plan's budget:
+the D1 cost measure, the macro probes, the corpus lints of each lint round.
+
+**Expectation corrections** (question 160): `string_reject_byte_range_null.c` (L13 to L15; renamed `_void_expr`);
+none else in session 3's tests.
+
+**Cuts.** V2's commit (to session 4). Question 617's spike (to session 4).
+
+**Surprises.** The macro channel on `main`. A second OOM crash with the run cap kept (the first, 2026-12-05, was about
+50 parallel runs; this one orphaned provers the cap cannot see). Five lint rounds, each
+finding the next shape. libc++'s `<array>` reaching `<cstring>`. vlibc's macOS jobs never starting.
+
+**Machines.**
+- **This workstation:** agents and watchdog stopped (it killed nothing); no process of the session left; no container
+  created; zombies 0 before, 0 after; worktrees, branch `m4.6-vlibc`, vlibc's build trees and snapshot refs removed
+  (kept: `refs/tmp/m4.6-s3-final`, V2's tree); disk 283 GB used before, 277 GB after; `build/m4.6/s3/` (19 GB) left
+  for `build/m4.6/cleanup-s3.sh` (the session's `rm -rf` was refused; handoff §2).
+- **The box:** container `m4.6-s3-check` (`--init`) removed; no process left; zombies 0 before, 0 after; bundle, refs
+  and scratch deleted; the lane and the check's log kept; disk 470 GB used before, 469 GB after.
+
+**Next session's first step:** the CI run of your push (macOS first), then V2 to Commit 4 (handoff §3).
+
 ## M4.6, session 2 (2026-12-16): Parts A and B committed (Commits 1 and 2); 2 of 9 sessions used, on the expected count; the full check green at Commit 2
 
 **Outcome.** **Commit 1** (`7f1b1e35`, Part A): character cells pinned by 96 tests; an array initialized from a

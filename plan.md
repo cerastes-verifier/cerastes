@@ -189,7 +189,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **9** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction); session 2 done 2026-12-16 (Commits 1 and 2: Parts A and B) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **9** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction); session 2 done 2026-12-16 (Commits 1 and 2: Parts A and B); session 3 done 2026-12-17 (Commits Q, M, 3, CI: question 597's lift, the macro channel closed on the owner's order (question 624), Part V's V1; V2 to session 4; a tenth session likely, asked) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
