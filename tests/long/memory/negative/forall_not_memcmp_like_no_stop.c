@@ -1,11 +1,11 @@
 // expect: error invariant-preserved @ L28
 // mode: c23, c++20
+// timeout: 900
 // twin: tests/memory/forall_not_memcmp_like.c
 // Pins: 0075 item 14 (S61 `s61_c_memcmp_noeq_fail`): the loop does not stop at a difference (`while (i < n)`): the invariant `forall(same_at, a, b, 0, i)` is not preserved: invariant-preserved at the clause
-// Pre-registered from record 0075 item 14 (the 597 lift: a `!cerastes_forall` as the right operand of `||` in a read `pure` function's `ensures`), before the code: invariant-preserved at the invariant
+// Pre-registered from record 0075 item 14 (the 597 lift: a `!cerastes_forall` as the right operand of `||` in a read `pure` function's `ensures`), before the code: invariant-preserved at the invariant Moved to tests/long/ in M4.6 session 4 (record 0057: Silicon did not finish within 300 s on GitHub's Linux runner, CI run 50053083070, both modes; 19 s (c23) on the x86-64 workstation; the added timeout line moved the code down, so the blank line after the includes was removed and the expect line stays L28)
 #include <cerastes.h>
 #include <stddef.h>
-
 CERASTES_PURE bool same_at(size_t k, const char *a, const char *b, size_t i, size_t n)
 {
   return !(i <= k && k < n) || a[k] == b[k];
