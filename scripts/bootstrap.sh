@@ -122,7 +122,7 @@ case "$BUILD_COMPILER" in
   *) die "CERASTES_BUILD_COMPILER=$BUILD_COMPILER: clang or gcc" ;;
 esac
 if [[ "$PLATFORM" == Darwin-* && -n "$CLANG_MAJOR" ]]; then
-  clang --version 2>&1 | head -1 | grep -q "^Apple clang version $CLANG_MAJOR\." \
+  grep -q "^Apple clang version $CLANG_MAJOR\." <<<"$(clang --version 2>&1 | head -1)" \
     || die "clang is not Apple clang $CLANG_MAJOR: $(clang --version 2>&1 | head -1)"
 fi
 printf 'CERASTES_CLANG_MAJOR=%s\nCERASTES_GCC_MAJOR=%s\nCERASTES_BUILD_COMPILER=%s\n' \
@@ -150,7 +150,7 @@ if [[ "$PLATFORM" == Linux-* ]]; then
     command -v "$tool" >/dev/null || die "$tool is missing (on the runner scripts/ci-linux.sh installs it; decision 0031)"
   done
   JAVA_HOME="${JAVA_HOME_17_X64:-/usr/lib/jvm/java-17-openjdk-amd64}"
-  "$JAVA_HOME/bin/java" -version 2>&1 | head -1 | grep -q '"17\.' \
+  grep -q '"17\.' <<<"$("$JAVA_HOME/bin/java" -version 2>&1 | head -1)" \
     || die "no JDK 17 at $JAVA_HOME (set JAVA_HOME_17_X64, as GitHub's runner does)"
   JDK_FORMULA="jdk17 $("$JAVA_HOME/bin/java" -version 2>&1 | sed -n 2p)"
   SBT_DIR="$TOOLS/sbt-$SBT_VERSION"
@@ -375,7 +375,7 @@ if [[ ! -x "$Z3_EXE" ]]; then
   unzip -q "$zip" -d "$TOOLS"
   rm -f "$zip"
 fi
-"$Z3_EXE" --version | grep -q "Z3 version $Z3_VERSION" || die "$Z3_EXE is not Z3 $Z3_VERSION"
+grep -q "Z3 version $Z3_VERSION" <<<"$("$Z3_EXE" --version)" || die "$Z3_EXE is not Z3 $Z3_VERSION"
 
 # ---- 5a. clang-format (the code style's formatter, decision 0051) ---------------
 # The official PyPI wheel, one per platform, checked against its pinned SHA-256; only the
@@ -397,7 +397,7 @@ fi
 # run: the wheel is deleted after unpacking, so a later run can still tell the binary is the pinned one.
 [[ "$(sha256_of "$CLANG_FORMAT_EXE")" == "$CLANG_FORMAT_BIN_SHA256" ]] \
   || die "$CLANG_FORMAT_EXE is not the pinned binary (SHA-256 mismatch); delete $CLANG_FORMAT_DIR and run scripts/bootstrap.sh"
-"$CLANG_FORMAT_EXE" --version | grep -q "^clang-format version $CLANG_FORMAT_VERSION\$" \
+grep -q "^clang-format version $CLANG_FORMAT_VERSION\$" <<<"$("$CLANG_FORMAT_EXE" --version)" \
   || die "$CLANG_FORMAT_EXE is not clang-format $CLANG_FORMAT_VERSION"
 
 # ---- 5b. Documentation dependencies (doc/node_modules) ------------------------
@@ -503,12 +503,12 @@ printf '%s\n' "$compilers_now" > "$COMPILERS_STAMP"
 if [[ "$PLATFORM" == Linux-* ]]; then
   CLANG_CC="$(command -v "clang-$CLANG_MAJOR")"
   CLANG_CXX="$(command -v "clang++-$CLANG_MAJOR")"
-  "$CLANG_CXX" --version 2>&1 | head -1 | grep -q "clang version $CLANG_MAJOR\\." \
+  grep -q "clang version $CLANG_MAJOR\\." <<<"$("$CLANG_CXX" --version 2>&1 | head -1)" \
     || die "$CLANG_CXX is not clang $CLANG_MAJOR"
 else
   CLANG_CC="$(xcrun -f clang)"
   CLANG_CXX="$(xcrun -f clang++)"
-  "$CLANG_CXX" --version 2>&1 | head -1 | grep -q 'Apple clang' || die "$CLANG_CXX is not Apple clang"
+  grep -q 'Apple clang' <<<"$("$CLANG_CXX" --version 2>&1 | head -1)" || die "$CLANG_CXX is not Apple clang"
 fi
 # A GCC says so on its first line (Homebrew's "(Homebrew GCC 16.2.0)") or, as Ubuntu's
 # "gcc-16 (Ubuntu 16-20260322-1ubuntu1) 16.0.1" does not, names the FSF on its second.
@@ -516,7 +516,7 @@ is_gcc() {
   local out
   out="$("$1" --version 2>&1)" || return 1
   [[ "$(sed -n 1p <<<"$out")" != *clang* ]] || return 1
-  sed -n 1p <<<"$out" | grep -q 'GCC' || sed -n 2p <<<"$out" | grep -q 'Free Software Foundation'
+  grep -q 'GCC' <<<"$(sed -n 1p <<<"$out")" || grep -q 'Free Software Foundation' <<<"$(sed -n 2p <<<"$out")"
 }
 GCC_CC=""
 GCC_CXX=""

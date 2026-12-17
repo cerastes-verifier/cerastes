@@ -38,7 +38,7 @@ if [[ -z "${CERASTES_CLANG_FORMAT:-}" ]]; then
 fi
 CF="${CERASTES_CLANG_FORMAT:-}"
 [[ -x "$CF" ]] || { echo "format.sh: no pinned clang-format; run scripts/bootstrap.sh" >&2; exit 2; }
-"$CF" --version | grep -q "clang-format version $WANT\$" \
+grep -q "clang-format version $WANT\$" <<<"$("$CF" --version)" \
   || { echo "format.sh: $CF is not clang-format $WANT; run scripts/bootstrap.sh" >&2; exit 2; }
 
 cd "$ROOT"
