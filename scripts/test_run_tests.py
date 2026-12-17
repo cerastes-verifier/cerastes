@@ -328,7 +328,7 @@ class NothingLeftBehindTests(unittest.TestCase):
 
     def kill_child(self):
         if self.pidfile.exists() and self.pidfile.read_text().strip():
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.kill(int(self.pidfile.read_text()), signal.SIGKILL)
 
     def assert_child_gone(self):
@@ -341,7 +341,7 @@ class NothingLeftBehindTests(unittest.TestCase):
     @staticmethod
     def kill_only_the_tool(pid, reaped=False):
         if not reaped:
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.kill(pid, signal.SIGKILL)
 
     def weakened(self):
@@ -520,12 +520,12 @@ class NothingLeftBehindTests(unittest.TestCase):
     def kill_tool(self, proc, pids):
         """Cleanup of a case: the tool's own session and the fake Silicon's processes of that run (read when it started: the
         pid files are rewritten by the next run of the same case)."""
-        with contextlib.suppress(ProcessLookupError):
+        with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(proc.pid, signal.SIGKILL)
         for pid in pids:
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(pid, signal.SIGKILL)
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.kill(pid, signal.SIGKILL)
         proc.wait()
         proc.stdout.close()
@@ -744,7 +744,7 @@ class NothingLeftBehindTests(unittest.TestCase):
             time.sleep(0.05)
         left = [p for p in pids if self.alive(p)]
         for p in left:
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.kill(p, signal.SIGKILL)
         self.assertEqual(left, [], "children of the killed driver outlived the run")
 
@@ -760,7 +760,7 @@ class NothingLeftBehindTests(unittest.TestCase):
         """What `kill_process_tree` did before QL3's fix: the victims come from the process table alone."""
         for pid, _ppid, pgid, sid in rt.process_table():
             if sid == root or pgid == root or (pid == root and not reaped):
-                with contextlib.suppress(ProcessLookupError):
+                with contextlib.suppress(ProcessLookupError, PermissionError):
                     os.kill(pid, signal.SIGKILL)
 
     def timed(self, run):
@@ -900,11 +900,11 @@ class NothingLeftBehindTests(unittest.TestCase):
 
         def cleanup():
             for pid in pids:
-                with contextlib.suppress(ProcessLookupError):
+                with contextlib.suppress(ProcessLookupError, PermissionError):
                     os.killpg(pid, signal.SIGKILL)
-                with contextlib.suppress(ProcessLookupError):
+                with contextlib.suppress(ProcessLookupError, PermissionError):
                     os.kill(pid, signal.SIGKILL)
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(proc.pid, signal.SIGKILL)
 
         self.addCleanup(cleanup)
@@ -971,9 +971,9 @@ class NothingLeftBehindTests(unittest.TestCase):
 
         def cleanup():
             for pid in pids:
-                with contextlib.suppress(ProcessLookupError):
+                with contextlib.suppress(ProcessLookupError, PermissionError):
                     os.kill(pid, signal.SIGKILL)
-            with contextlib.suppress(ProcessLookupError):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(proc.pid, signal.SIGKILL)
 
         self.addCleanup(cleanup)
@@ -989,10 +989,11 @@ class NothingLeftBehindTests(unittest.TestCase):
 
     @staticmethod
     def ppid_of(pid):
-        for line in Path(f"/proc/{pid}/status").read_text().splitlines():
-            if line.startswith("PPid:"):
-                return int(line.split()[1])
-        raise AssertionError(f"no PPid for {pid}")
+        # portable (no /proc on macOS): the parent pid as `ps` reports it
+        run = subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, text=True, timeout=30)
+        if run.returncode != 0 or not run.stdout.strip():
+            raise AssertionError(f"no PPid for {pid}: {run.stdout}{run.stderr}")
+        return int(run.stdout.split()[0])
 
     def test_a_stop_leaves_a_child_the_harness_had_before_it_installed_its_handlers_and_kills_the_one_it_started(self):
         stub, inherited, own = self.inherited("")
@@ -20732,11 +20733,17 @@ class SystemIncludeRouteTests(unittest.TestCase):
         return run.stdout.split()
 
     def system_directory_of(self, mode, header):
-        """The first of the driver's own system include directories that holds `header`: read from the command line the
-        driver itself builds (`--cerastes_print_edg_command`), so that no platform's path is written in the test."""
-        found = [w[len("--sys_include="):] for w in self.edg_words(mode)
-                 if w.startswith("--sys_include=") and (Path(w[len("--sys_include="):]) / header).is_file()]
-        self.assertTrue(found, f"no system include directory of the driver holds {header} ({mode})")
+        """The first of the driver's own system include directories that holds `header` and does not lie under another of
+        them, read from the command line the driver itself builds (`--cerastes_print_edg_command`), so that no platform's
+        path is written in the test.  A directory under another system directory (macOS: the SDK's `usr/include/c++/v1`
+        below `usr/include`) stays a system file by path when `-I` takes it out of the list, so `-I` of it refuses
+        nothing: the path rule and the front end agree, and it cannot be this test's route."""
+        sys_dirs = [w[len("--sys_include="):] for w in self.edg_words(mode) if w.startswith("--sys_include=")]
+        real = [Path(d).resolve() for d in sys_dirs]
+        found = [d for d, r in zip(sys_dirs, real)
+                 if (Path(d) / header).is_file() and not any(o != r and o in r.parents for o in real)]
+        if not found:
+            self.skipTest(f"no system include directory of the driver holds {header} outside every other system directory ({mode})")
         return found[0]
 
     def run_driver(self, text, mode, *options):
