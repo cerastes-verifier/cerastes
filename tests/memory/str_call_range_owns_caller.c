@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0075 item 6 (iii): the caller of an owns_range parameter's function: the range is handed over and given back (the callee is declared; its body is str_call_range_owns.c)
+// Pins: 0075 item 6 (iii): the caller of an owns_range parameter's function: the range is handed over and given back (the callee is declared; its body is tests/long/memory/str_call_range_owns.c)
 // Pre-registered from record 0075 item 6 (iii) (Part B), before any run: verifies in both modes. Split out of str_call_range_owns.c (b3 run, time)
 #include <cerastes.h>
 #include <stddef.h>

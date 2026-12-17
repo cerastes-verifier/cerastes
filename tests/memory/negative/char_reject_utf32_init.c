@@ -5,9 +5,9 @@
 // Pre-registered from record 0075 item 2 (Part A), before any run: rejected cerastes-unsupported_declaration at the marked line
 #include <cerastes.h>
 #include <stddef.h>
-#include <uchar.h>
+#include "../headers/char_wide_types.h"
 int f(void)
 {
-  [[maybe_unused]] char32_t s[] = U"abc";  // <- here
+  [[maybe_unused]] wide32_t s[] = U"abc";  // <- here
   return 0;
 }

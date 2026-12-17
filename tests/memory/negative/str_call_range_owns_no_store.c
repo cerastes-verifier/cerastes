@@ -1,6 +1,6 @@
 // expect: error out-of-bounds @ L26
 // mode: c23, c++20
-// twin: tests/memory/str_call_range_owns.c
+// twin: tests/long/memory/str_call_range_owns.c
 // Pins: 0075 item 6 (iii): an owns_range parameter whose contents are unknown, without the store of a zero before the call: no ground term of a zero cell
 // Pre-registered from record 0075 item 6 (iii) (Part B), before any run: out-of-bounds at the marked line
 #include <cerastes.h>
