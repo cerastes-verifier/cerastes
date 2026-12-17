@@ -73,6 +73,12 @@ target_compile_definitions(edg_config INTERFACE
   # out of the cerastes front end.
   FULLY_RESOLVED_MACRO_POSITIONS=1
   INCLUDE_EDG_TEST_ATTRIBUTES=0
+  # M4.6 session 3 (decision 0011 item 4, "No program macro inside a trusted file"; question 624): one record
+  # per macro invocation (the invoked macro, its parent invocation, the original position of its name) is
+  # in the IL header, so the back end sees every macro of the program that a system, library or
+  # <cerastes.h> text invokes, an erasing one included.  Layout-affecting (a_source_position gains
+  # macro_context); needs RECORD_MACROS_IN_IL and FULLY_RESOLVED_MACRO_POSITIONS (above).
+  MACRO_INVOCATION_TREE_IN_IL=1
   # M4.4b2 (decision 0024, amending 0002): the file scope's source_sequence_list is the only IL record of a
   # file-scope _Static_assert / static_assert (block scope has the iek_static_assertion statement entity).  It
   # also turns on GENERATE_LINKAGE_SPEC_BLOCKS and GENERATE_MICROSOFT_IF_EXISTS_ENTRIES (host_envir.h:1734-1768)

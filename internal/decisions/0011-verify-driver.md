@@ -61,6 +61,48 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      directories. Headers are verified again in every unit that includes them.
    - The bodies of `predicate` and `pure` functions are specification, not code: they are never executed
      (0006 item 8) and are not encoded in M3; their meaning comes with M4.5f.
+   - **No program macro inside a trusted file** (M4.6 session 3, question 624; the design
+     `internal/pending/m4.6/s3/part-m-encoder.md`). What cerastes reads at a position in a system file, a library
+     file (0030 item 4) or `<cerastes.h>` (a **protected** file; vlibc's own source files join the class with record
+     0075 item 15) is that file's own text. A macro the program defines (in a verified file, or on the command line, except the
+     driver's own `__CERASTES__`) that is invoked from the text of a protected file (the text itself, or the
+     replacement list of a macro that file defines) rewrites it, and because this item and item 5 decide by
+     position, it made wrong programs verify: a function injected through `#define putchar(c) putchar(c); int lie(int
+     x) ... extern int putchar(c)` before `<stdio.h>` kept a trusted contract and lost its body (also with the
+     contract in the program's own file and only the body injected), and `#define return return true ? false :`
+     before vlibc's `<string.h>` rewrote its helpers' bodies so that a trusted contract claimed something false. Such
+     a program is undefined in C23 (7.1.2: a macro named like a keyword; 7.1.3: a reserved identifier or a library
+     name whose header is included) and is refused (`program_macro_in_system_file`, at the program's `#define`, or
+     at no position for a `-D` macro; once per macro). **Decided from the front end's macro invocation records**
+     (EDG's configuration option `MACRO_INVOCATION_TREE_IN_IL`, set in `edg_config`, decision 0002; no change to EDG):
+     a record whose macro is program-defined and whose name's original position lies in a protected file is a
+     violation. The positions of tokens alone cannot decide it: a macro that expands to nothing leaves no token.
+     **Exempt:** an invocation whose outermost invocation lies in a `#if` or `#elif` directive of a protected file
+     (feature-test macros: `_GNU_SOURCE`, `_POSIX_C_SOURCE`, `_FORTIFY_SOURCE`, `NDEBUG`, `_LIBCPP_HARDENING_MODE`),
+     recognised by reading the file from its top with the state of block comments and (in C++) raw string literals
+     kept, so that a line that begins `#if` inside a comment or a literal is not a directive (Audit M B1), and with
+     continuations joined; where the file's text alone cannot fix the front end's reading (a backslash followed by
+     blanks before a newline, `R"` in C, a lone quote, a digit separator), every reading of the whole file is taken, a
+     line is exempt only if all of them agree, and a file whose readings disagree on where any logical line starts or in
+     which state has no exempt line at all (re-read M2: the front end reads a quote after a digit one way in live text
+     and another inside a skipped group, which no single reading of the file reproduces; one constructed shape is still
+     read as a directive, `#elif 0 0'1 0'1 /* '` after `#if 0`, and only because the front end refuses that line as
+     its error #14 in both languages, which `cerastes verify` cannot lower: it passes no EDG option through, item 2;
+     no protected file on the session's machine holds such a line (re-read M3)); a file with a lone carriage return or a `??/` trigraph has no exempt line; any other
+     shape is not exempt (fail closed). A violation with no position at all (no ancestor with one) is reported with
+     the line unknown. Predefined macros are not program-defined. A name inside the
+     replacement list of a predefined or command-line macro has no position of its own: it is decided by its nearest
+     ancestor whose position is known (in a protected file: a violation; in the program's text: none), and with no such
+     ancestor it is a violation (fail closed; `#define unsigned signed` before `<stddef.h>` reaches `size_t` only
+     through `__SIZE_TYPE__`'s text and is refused). An invocation record the walk does not expect (missing, or with no
+     macro and a parent) is an internal error. The refusal is wider than C's undefined cases: a documented
+     customisation macro of a third-party header installed under a system directory (an X-macro `.def` file) is
+     refused too, the strict reading the owner chose (question 624). The check is the last gate before the Viper is written: it reports
+     only when nothing else was reported (a refused program stays refused; the existing rejection pins keep their
+     one error). Every rule that reads a position as its author (this item, item 5, the specification-marker check,
+     `restrict` from a library declaration, a library contract's identity, vlibc's source path, `<cerastes.h>`'s
+     recognition) rests on it. Not covered, as before: a file that changes on disk during the run; `#line`,
+     linemarkers and `#pragma GCC system_header` (above); a user header named like a system one (decided by path).
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its
@@ -224,3 +266,5 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 *2026-11-24, amended by 0061 (M4.5e1c): item 4 — the body of a `pure` function that `cerastes_forall` names is read as part of that annotation; items 7 and 10 — `forall_function` and `forall_argument_mismatch` are new tags, and an obligation inside `f` is reported at the `forall` with a note at `f` (0061 items 3, 4, 7).*
 
 *2026-11-24, amended by 0062 (M4.5e1d): item 4 — a read `pure` function's body is verified (0062 item 2); item 7 — a call of a `pure` function in an annotation is an application, not `call_in_annotation`; item 9 — a read `pure` function counts as one function verified (owner, question 281), and the driver accepts Silicon's axiomatisation warning for a `pf_` function before the verdict (owner, question 275; 0062 item 11); item 10 — `precondition`, `postcondition`, `termination`, `permission` and `overflow` gain the forms a `pure` function gives them, and the tag `pure_function` (0062 items 7, 9-11).; item 11 — Silicon is also given `--numberOfParallelVerifiers` min(hardware threads, 16), in the driver and in the harness (owner, question 286: its default of one prover per thread cost every run on the 172-thread x86-64 box about 33 s of startup; on a 16-thread Mac nothing changes).*
+
+*2026-12-16, amended in M4.6 session 3 (question 624): item 4 — no program macro inside a trusted file (`program_macro_in_system_file`); item 5's trust of a function in a system file rests on it.*

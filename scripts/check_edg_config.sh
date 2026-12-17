@@ -50,6 +50,8 @@ require DEFAULT_REMOVE_UNNEEDED_ENTITIES 0
 require MAINTAIN_NEEDED_FLAGS 1
 require SAME_REPR_INTS_INTERCHANGEABLE_IN_IL 0
 require FULLY_RESOLVED_MACRO_POSITIONS 1
+# M4.6 session 3 (decision 0011 item 4, question 624): one invocation record per macro in the IL header; the macro-channel gate reads them.
+require MACRO_INVOCATION_TREE_IN_IL 1
 require INCLUDE_EDG_TEST_ATTRIBUTES 0
 # M4.4b2 (decision 0024): the source sequence lists, and the two macros they turn on.
 require GENERATE_SOURCE_SEQUENCE_LISTS 1

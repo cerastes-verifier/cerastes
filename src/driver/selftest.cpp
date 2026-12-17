@@ -17,6 +17,7 @@
 #include "check.h"
 #include "emit.h"
 #include "lower.h"
+#include "macro_channel.h"
 #include "pipeline.h"
 #include "report.h"
 #include "silicon.h"
@@ -1212,10 +1213,82 @@ void test_internal_inconsistency(Checks& c)
 
 } // namespace
 
+// Decision 0011 item 4, "No program macro inside a trusted file": the exemption of a program macro that a protected file expands only in
+// an `#if` or `#elif` directive (feature-test macros) is read from the file's own line, with continuations joined; every other shape is
+// not exempt (fail closed).
+void test_directive_classifier(Checks& c)
+{
+    auto is_if = [](const std::string& text, unsigned long line)
+    {
+        return line_is_if_or_elif_directive(text, line);
+    };
+    const std::string plain {"int a;\n#if _GNU_SOURCE\nint b;\n#endif\n"};
+    c.expect(!is_if(plain, 1U), "a line of code is not an #if line");
+    c.expect(is_if(plain, 2U), "`#if X` is an #if line");
+    c.expect(!is_if(plain, 3U) && !is_if(plain, 4U), "the lines after it are not");
+    c.expect(!is_if(plain, 0U) && !is_if(plain, 99U), "a line outside the file is not exempt (fail closed)");
+    c.expect(is_if("  #  if (X > 1)\n", 1U), "blanks before the `#` and after it are skipped");
+    c.expect(is_if("\t#\tif(X)\n", 1U), "tabs are blanks, and `if(` ends the keyword");
+    c.expect(is_if("#elif X\n", 1U), "`#elif` is an #if line");
+    c.expect(is_if("#if\n", 1U) && is_if("#if", 1U), "`#if` alone, with or without the newline");
+    c.expect(is_if("#if X\r\n", 1U), "a CR before the newline is ignored");
+    c.expect(!is_if("#ifdef X\n", 1U), "`#ifdef` is no #if line: it expands nothing");
+    c.expect(!is_if("#ifndef X\n", 1U), "`#ifndef` is none");
+    c.expect(!is_if("#elifdef X\n", 1U) && !is_if("#elifndef X\n", 1U), "`#elifdef` and `#elifndef` are none");
+    c.expect(!is_if("#define X (Y)\n", 1U), "a `#define` line is not exempt");
+    c.expect(!is_if("#include X\n", 1U) && !is_if("#line X\n", 1U) && !is_if("#pragma X\n", 1U),
+             "nor an include, line or pragma");
+    c.expect(!is_if("# \n", 1U) && !is_if("#\n", 1U), "a `#` alone is none");
+    c.expect(!is_if("/* c */ #if X\n", 1U), "a comment before the `#` is not exempt (fail closed)");
+    c.expect(!is_if("x #if X\n", 1U), "text before the `#` is not exempt");
+    c.expect(is_if("#if A || \\\n    B\n", 2U), "the continuation line of an #if is the #if");
+    c.expect(is_if("#if A || \\\r\n    B || \\\r\n    C\n", 3U), "two continuations, CRLF");
+    c.expect(!is_if("#define X \\\n#if Y\n", 2U),
+             "a line that begins `#if` inside a #define's continuation is not an #if");
+    c.expect(!is_if("int a; \\\n#if Y\n", 2U), "a continuation of code is not an #if either");
+    c.expect(!is_if("#if A\n    B\n", 2U), "a line after an #if without a continuation is not");
+    c.expect(!is_if("", 1U), "an empty file");
+    // Audit M B1: a line that begins inside a comment or a literal is code or text, not a directive.
+    c.expect(!is_if("/* a comment that shows a directive:\n#if X */ int y = PROG;\n", 2U),
+             "the tail of a block comment, then code, is not an #if");
+    c.expect(!is_if("/* a comment that shows a directive:\n#elif X */ int y = PROG;\n", 2U), "nor is an #elif there");
+    c.expect(!is_if("const char* s = R\"x(a\n#if X)x\"; int y = PROG;\n", 2U),
+             "the tail of a C++ raw string literal, then code, is not an #if");
+    c.expect(!is_if("const char* s = R\"x(a\n#elif X)x\"; int y = PROG;\n", 2U), "nor is an #elif there");
+    c.expect(!is_if("/* a\nb\n#if X\n*/\n", 3U), "a line in the middle of a comment is not an #if");
+    c.expect(is_if("/* closed */\n#if X\n", 2U), "a real #if after a closed comment is an #if");
+    c.expect(is_if("/* a\nb */\n#if X\n", 3U), "and after a comment of several lines");
+    c.expect(is_if("// c\n#if X\n", 2U), "and after a line comment");
+    c.expect(!is_if("// c \\\n#if X\n", 2U), "a line comment continued by a backslash takes the next line");
+    c.expect(is_if("/* \" */\n#if X\n", 2U), "a quote inside a comment is nothing");
+    c.expect(is_if("char* s = \"/*\";\n#if X\n", 2U), "a comment opener inside a string is nothing");
+    c.expect(is_if("char c = '\"';\n#if X\n", 2U), "a double quote in a character literal is nothing");
+    c.expect(is_if("const char* s = R\"x(a)x\";\n#if X\n", 2U), "a raw string closed on its line leaves code");
+    c.expect(!is_if("#if A /* c\n*/ B\n", 2U),
+             "the line after a comment's start in a directive is not exempt (fail closed)");
+    c.expect(!is_if("int a; \\ \n#if Y\n", 2U),
+             "a backslash and blanks before the newline may splice: the next line is not exempt (fail closed)");
+    c.expect(!is_if("#error don't /*\n#if X */ int y = PROG;\n", 2U),
+             "a lone quote may leave the rest of its line to the lexer: a comment may open (fail closed)");
+    c.expect(!is_if("int a = 1'0; /* c\n#if X */ int y = PROG;\n", 2U),
+             "a quote after a number may be a digit separator (fail closed)");
+    // Audit M2 B1': the front end reads `'` after a number as a digit separator in live text and as the start of a character literal in a
+    // skipped group, so no whole-file reading is its reading; readings that disagree on where a line starts leave no exempt line.
+    const std::string mixed {"#if 0\n0'1 /* '\n#endif\nint z = 0'1 /*/ '\n#if 1 */ ; int PROG;\n"};
+    c.expect(!is_if(mixed, 5U), "a line the digit-separator readings place in a comment and in code is not exempt");
+    c.expect(!is_if(mixed, 1U) && !is_if(mixed, 3U), "and no other line of that file is exempt either");
+    c.expect(is_if("#if 0\n0'1 /* c */\n#endif\n#if X\n", 4U),
+             "the control: the same quote with its comment closed stays exempt");
+    c.expect(is_if("int a = 0'1;\n#if X\n", 2U), "a digit separator that changes no line start leaves the #if exempt");
+    c.expect(!is_if("#if X\r int y = PROG;\n", 1U), "a lone carriage return makes the file unclassifiable");
+    c.expect(!is_if("#if X ?\?/\nB\n", 1U), "a trigraph backslash makes the file unclassifiable");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
+    test_directive_classifier(c);
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);

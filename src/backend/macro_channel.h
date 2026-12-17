@@ -1,0 +1,31 @@
+// Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// Decision 0011 item 4, "No program macro inside a trusted file" (M4.6 session 3, question 624).  What cerastes reads at a
+// position of a system file, a library file, <cerastes.h> or one of vlibc's own sources (a protected file) is that file's own
+// text.  A macro the program defines (in a verified file that is not protected, or on the command line) that is invoked from
+// the text of a protected file rewrites it; every rule that reads a position as its author (item 5's trust of system bodies
+// and contracts, the specification-marker check, `restrict` from a library declaration, a library contract's identity,
+// vlibc's source path, <cerastes.h>'s recognition) would then trust text the program wrote.  The decision is read from EDG's
+// macro invocation records (MACRO_INVOCATION_TREE_IN_IL, cmake/EdgFrontEnd.cmake), which hold one record per invocation
+// actually performed, an erasing one included.
+#pragma once
+// No EDG headers: the driver's unit tests (`cerastes --selftest`) use the directive classifier without a front end.
+
+#include <string>
+
+namespace cerastes {
+
+// Reports `program_macro_in_system_file` once per program-defined macro that a protected file invokes (not in an `#if` or
+// `#elif` line of that file) and returns whether it reported any.  Verify mode only (the caller checks); called after the
+// encoder and only when nothing else was reported (decision 0011 item 4: the last gate before the Viper is written).
+bool report_program_macros_in_protected_files();
+
+// The directive classifier, exposed for the driver's self-test: whether line `line` (1-based) of `text` belongs to a logical
+// line that, after backslash-newline continuations are joined, begins in code (not inside a block comment, a line comment,
+// a string or character literal or a C++ raw string literal, read from the top of the text) with blanks, `#`, blanks, then `if`
+// or `elif` and a character that is not part of an identifier.  Where the text can be read two ways it is read both and the
+// line must qualify in each.  Anything else, a line beyond the text included, is false (fail closed).
+bool line_is_if_or_elif_directive(const std::string& text, unsigned long line);
+
+} // namespace cerastes

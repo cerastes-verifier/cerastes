@@ -40,6 +40,7 @@
 #include "il_names.h"
 #include "il_query.h"
 #include "lower.h"
+#include "macro_channel.h"
 #include "render.h"
 #include "seq_class.h"
 #include "verify_config.h"
@@ -41832,6 +41833,15 @@ void verify_encode()
     Encoder enc;
     enc.run(collect_entities());
     if (reported_count() != 0U)
+    {
+        return;
+    }
+    // Decision 0011 item 4, "No program macro inside a trusted file" (question 624): the last gate before the Viper is written.  Every rule that
+    // reads a position as its author (item 5's trust of system bodies and contracts, the specification-marker check, `restrict` from a library
+    // declaration, a library contract's identity, vlibc's source path, <cerastes.h>'s recognition) assumes that a token at a protected position
+    // is that file's own; a macro of the program invoked from a protected file's text breaks it.  Reported only when nothing else was, so that
+    // a program refused for another reason keeps that error alone.
+    if (report_program_macros_in_protected_files())
     {
         return;
     }

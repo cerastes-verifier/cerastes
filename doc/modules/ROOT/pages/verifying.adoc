@@ -107,6 +107,32 @@ your code cannot turn the checks off. A `#line` directive in a verified file is
 rejected for the same reason. A function declared in a system file is used only
 through a contract; its body is never read.
 
+[[macro-in-system-file]]
+Because a system file is trusted for what it says, your program may not change
+what one says. A macro of yours, defined in your code or with `-D`, that a system
+header, a library header or `cerastes.h` expands would rewrite that header's text,
+so the program is rejected at the macro's definition
+(`program_macro_in_system_file`). C mostly forbids such a macro too (a macro named
+like a keyword, or like a library name, defined before its header is included),
+but the rule is wider: a macro that a header installed under a system directory
+documents for you to define, such as the entry list an X-macro file expands, is
+refused as well.
+Feature-test macros such as `_GNU_SOURCE`, `_POSIX_C_SOURCE` and `NDEBUG`, which
+a header reads only in its `#if` lines, are allowed. To repair the program,
+delete the macro, or give it a name of your own.
+
+[source,c]
+----
+include::example$verifying/macro_in_system_file_rejected.c[tag=source]
+----
+
+Without the macro the program verifies:
+
+[source,c]
+----
+include::example$verifying/macro_in_system_file_fixed.c[tag=source]
+----
+
 A directory you give with `-I` is a user directory, even if it holds
 library code.
 

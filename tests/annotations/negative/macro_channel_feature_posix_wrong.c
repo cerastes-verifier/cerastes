@@ -1,0 +1,21 @@
+// expect: error postcondition @ L20
+// mode: c23, c++20
+// twin: tests/annotations/macro_channel_feature_posix.c
+// Pins: 0011 item 4 (question 624): the feature-macro positive with ONE seeded fault, a postcondition (`x <= 4`) that fails for x == 5: the verifier really checked the body under the feature macro, so the positive's verdict is not a refusal turned into silence
+// Pre-registered from record 0011 item 4's sub-item and part-m-encoder.md section 5 item 12 (question 624), before any run on the fix: `error postcondition` at the return (the path of x == 5 reaches it with r == 5)
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#include <stdio.h>
+#include <stdlib.h>
+#include <cerastes.h>
+
+int small(int x)
+    CERASTES_REQUIRES(0 <= x && x <= 10)
+    CERASTES_ENSURES(r, r == x && x <= 4)
+{
+  if (x > 5) {
+    abort();
+  }
+  return x;  // <- here
+}
