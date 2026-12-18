@@ -39,6 +39,7 @@ if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG
   set(CERASTES_VLIBC_SOURCE_DIR "${CERASTES_VLIBC_DIR}/src")
   set(CERASTES_VLIBC_SOURCE_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/tests/vlibc/negative")
   set(CERASTES_LIBRARY_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/scripts/testdata/library_fixture/include")
+  set(CERASTES_SYSTEM_FIXTURE_DIR "${CMAKE_SOURCE_DIR}/scripts/testdata/system_fixture/include")
   configure_file(tool_paths.h.in "${CMAKE_CURRENT_BINARY_DIR}/tool_paths.h" @ONLY)
   add_executable(cerastes
     verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp)

@@ -1264,6 +1264,31 @@ is not detected). The precise rule, reported by the front end itself, is planned
 a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
 by design: a program can make the two builds differ on purpose that way, as the header itself does.
 
+[#machine-files]
+== Conditions on the files of the verifying machine
+
+`+__has_include+`, `+__has_include_next+` and `+__has_embed+` ask whether a file exists where the
+program is compiled, and `#embed` copies a file's bytes into it. A proof that holds because of such an
+answer would be a fact of the machine that runs cerastes, not of your program, so cerastes rejects them
+with `cerastes-unsupported_expression`:
+
+* written anywhere in your own files (the file you verify and every header that is not a system
+  header), a skipped `+#if 0+` group included;
+* evaluated in any other way that your program controls: an operator that a macro forms by pasting
+  tokens (`+#define H(x) __has_##x+`), one in a macro you define on the command line (`-D`), one in a
+  system header's macro that your code invokes, and one that a macro of yours forms or names inside a
+  system header's own condition. cerastes reads the front end's record of every macro expansion for
+  this, and reports the line of your code that evaluates the operator (or, when a system header
+  evaluates it, the `#define` of your macro).
+
+A system header's own use, such as `+#if __has_include(<...>)+` in the C or pass:[C++] library, is kept:
+the system headers are part of the environment that cerastes trusts.
+
+[source,c]
+----
+include::example$verifying/has_include_pasted_rejected.c[tag=source]
+----
+
 [#keep-vpr]
 == Keeping the Viper program
 

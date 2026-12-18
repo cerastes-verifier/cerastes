@@ -710,4 +710,291 @@ bool report_program_macros_in_protected_files()
     return any;
 }
 
+#if !EXTRA_SOURCE_POSITIONS_IN_IL
+// clang-format off
+#error "record 0075 item 10 (l) reads the end of an operator's parentheses (a_macro_invocation_record.end): set EXTRA_SOURCE_POSITIONS_IN_IL"
+// clang-format on
+#endif
+
+namespace {
+
+bool is_file_query(a_macro_ptr m)
+{
+    const std::string n {macro_name_of(m)};
+    return n == "__has_include" || n == "__has_include_next" || n == "__has_embed";
+}
+
+// The outermost invocation of record `i` (`i` itself when it occurred in program text); 0 when the tree is inconsistent (`tree.problem`).
+a_macro_invocation_record_index root_of(Tree& tree, a_macro_invocation_record_index i)
+{
+    for (unsigned long guard {0U}; guard <= il_header.max_macro_invocation_depth + 1U; ++guard)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr)
+        {
+            return 0;
+        }
+        if (r->assoc_macro == nullptr)
+        {
+            tree.problem =
+                "the macro invocation record " + std::to_string(i) + " is a placeholder inside an invocation";
+            return 0;
+        }
+        if (r->parent_macro_index == NO_PARENT_MACRO_INVOCATION)
+        {
+            return i;
+        }
+        // A parent is recorded before its children (macro.c, register_macro_invocation); anything else is unexpected.
+        if (r->parent_macro_index < NO_PARENT_MACRO_INVOCATION || r->parent_macro_index >= i)
+        {
+            tree.problem = "the macro invocation record " + std::to_string(i) + " has the parent " +
+                           std::to_string(r->parent_macro_index);
+            return 0;
+        }
+        i = r->parent_macro_index;
+    }
+    tree.problem = "the macro invocation tree is deeper than its recorded depth";
+    return 0;
+}
+
+bool in_verified_text(const a_simple_source_position& p)
+{
+    return p.seq != 0U && seq_in_verified_file(p.seq);
+}
+
+DiagPos place_of(const a_simple_source_position& s)
+{
+    a_source_position p {};
+    p.seq = s.seq;
+    p.column = s.column;
+    return diag_position(p);
+}
+
+} // namespace
+
+void report_file_queries_of_the_program(const std::set<std::pair<std::string, unsigned long>>& written)
+{
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    std::map<a_macro_ptr, bool> program_defined;
+    auto from_program = [&](a_macro_ptr m)
+    {
+        auto it {program_defined.find(m)};
+        if (it == program_defined.end())
+        {
+            it = program_defined.emplace(m, is_program_defined(m)).first;
+        }
+        return it->second;
+    };
+    std::vector<a_macro_invocation_record_index> operators;
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r != nullptr && r->assoc_macro != nullptr && is_file_query(r->assoc_macro))
+        {
+            operators.push_back(i);
+        }
+    }
+    for (a_macro_invocation_record_index k : operators)
+    {
+        if (!tree.problem.empty())
+        {
+            break;
+        }
+        a_macro_invocation_record_ptr op {tree.at(k)};
+        if (op == nullptr)
+        {
+            break;
+        }
+        const std::string name {macro_name_of(op->assoc_macro)};
+        if (op->start.seq != 0U)
+        {
+            // Written where (h) refused it (`__has_include` itself, or the written left operand of `__has_include ## _next`): refused
+            // on that line already.
+            const Where w {physical_where(op->start.seq)};
+            if (w.file != nullptr && w.file->full_name != nullptr &&
+                written.count({std::string(w.file->full_name), static_cast<unsigned long>(w.line)}) != 0U)
+            {
+                continue;
+            }
+        }
+        const a_macro_invocation_record_index root {root_of(tree, k)};
+        if (root == 0)
+        {
+            break;
+        }
+        // The records of the evaluation, in index order.  The front end records an operator after it has read the operand, so every
+        // invocation made while it read the operand lies between the operator's name and the operator's own record.  For an operator
+        // that is its own root: the run of records just before it whose roots lie at or after its name (a root with no position is
+        // taken, and steers); the end of the parentheses is no bound, since a macro of the program can supply the `)` and the record's
+        // `end` is then that macro's line (Audit 1, issue 1).  For an operator nested in a root: every record from the root to the
+        // operator, whatever its root (an operand read from the text after the root's expansion is a root of its own, recorded in
+        // between: Audit 1, issue 2).  Then the rest of the root's expansion: the records after the operator whose root is the root.
+        std::vector<a_macro_invocation_record_ptr> members;
+        bool unplaced_operand {false};
+        if (root == k)
+        {
+            std::vector<a_macro_invocation_record_ptr> operand;
+            // an operator with no position is steered (below) whatever its operand
+            for (a_macro_invocation_record_index j {k - 1}; j > 0 && op->start.seq != 0U; --j)
+            {
+                a_macro_invocation_record_ptr r {tree.at(j)};
+                if (r == nullptr)
+                {
+                    break;
+                }
+                if (r->assoc_macro == nullptr)
+                {
+                    continue; // a placeholder for a multi-level pop
+                }
+                const a_macro_invocation_record_index jr {root_of(tree, j)};
+                a_macro_invocation_record_ptr rr {jr != 0 ? tree.at(jr) : nullptr};
+                if (rr == nullptr)
+                {
+                    break;
+                }
+                if (rr->start.seq == 0U)
+                {
+                    unplaced_operand = true;
+                }
+                else if (std::make_pair(rr->start.seq, rr->start.column) <
+                         std::make_pair(op->start.seq, op->start.column))
+                {
+                    break;
+                }
+                operand.push_back(r);
+            }
+            members.assign(operand.rbegin(), operand.rend());
+            members.push_back(op);
+        }
+        else
+        {
+            for (a_macro_invocation_record_index j {root}; j <= k; ++j)
+            {
+                a_macro_invocation_record_ptr r {tree.at(j)};
+                if (r == nullptr)
+                {
+                    break;
+                }
+                if (r->assoc_macro != nullptr)
+                {
+                    members.push_back(r);
+                }
+            }
+        }
+        for (a_macro_invocation_record_index j {k + 1}; j < count; ++j)
+        {
+            a_macro_invocation_record_ptr r {tree.at(j)};
+            if (r == nullptr)
+            {
+                break;
+            }
+            if (r->assoc_macro == nullptr)
+            {
+                continue;
+            }
+            if (root_of(tree, j) != root)
+            {
+                break;
+            }
+            members.push_back(r);
+        }
+        if (!tree.problem.empty())
+        {
+            break;
+        }
+        a_macro_invocation_record_ptr top {tree.at(root)};
+        bool steered {top->start.seq == 0U || unplaced_operand};
+        for (a_macro_invocation_record_ptr r : members)
+        {
+            if (from_program(r->assoc_macro) || in_verified_text(r->start))
+            {
+                steered = true;
+            }
+        }
+        // An operand written as text has no record (re-read 2, issue 1: a system header that ends with the bare operator name, the
+        // operand in the includer's text).  `end` is the original position of the `)` (of the token after it, for `__has_embed`):
+        // one in the program's text steers; and an operator that is its own root keeps its operand only between its name and that
+        // end, in the same file, so an end that is unknown, before the name or in another file (an operand finished across a file's
+        // end, or a `)` from a macro, whose record decides above) steers too.
+        if (in_verified_text(op->end))
+        {
+            steered = true;
+        }
+        if (root == k && op->start.seq != 0U)
+        {
+            const Where from {physical_where(op->start.seq)};
+            const Where to {op->end.seq != 0U ? physical_where(op->end.seq) : Where()};
+            if (to.file == nullptr || to.file != from.file ||
+                std::make_pair(op->end.seq, op->end.column) < std::make_pair(op->start.seq, op->start.column))
+            {
+                steered = true;
+            }
+        }
+        if (!steered)
+        {
+            continue;
+        }
+        const std::string what {
+            "`" + name +
+            "` evaluated through a macro or the program's text (formed by pasting tokens, in the expansion of a macro of the program, "
+            "of the command line or of a system header that the program's text invokes, or with a macro or text of the program in its "
+            "operand: a condition on which files exist on the machine that verifies, which a proof must not state: M8, record 0075 "
+            "item 10 (l), question 647)"};
+        // Where: the program's line that evaluates it, else the first record in the program's text, else the end of the operand in
+        // the program's text, else the `#define` of its macro of the program, else the operator's own place (a system file's line,
+        // naming a command-line macro that steers it), else no position.
+        DiagPos at;
+        bool placed {false};
+        if (in_verified_text(top->start))
+        {
+            at = place_of(top->start);
+            placed = true;
+        }
+        for (a_macro_invocation_record_ptr r : members)
+        {
+            if (!placed && in_verified_text(r->start))
+            {
+                at = place_of(r->start);
+                placed = true;
+            }
+        }
+        if (!placed && in_verified_text(op->end))
+        {
+            at = place_of(op->end);
+            placed = true;
+        }
+        std::string through;
+        for (a_macro_invocation_record_ptr r : members)
+        {
+            if (placed || !from_program(r->assoc_macro))
+            {
+                continue;
+            }
+            if (r->assoc_macro->source_corresp.decl_position.seq != 0U)
+            {
+                at = diag_position(r->assoc_macro->source_corresp.decl_position);
+                placed = true;
+            }
+            else if (through.empty())
+            {
+                through =
+                    " (through the macro \"" + macro_name_of(r->assoc_macro) + "\", " +
+                    (r->assoc_macro->is_command_line_definition ? "defined on the command line" : "of the program") +
+                    ")";
+            }
+        }
+        if (!placed && op->start.seq != 0U)
+        {
+            at = place_of(op->start);
+        }
+        report_at(Diag::unsupported_expression, at, {what + through});
+    }
+    if (!tree.problem.empty())
+    {
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
+    }
+}
+
 } // namespace cerastes

@@ -1,0 +1,48 @@
+=== p_a.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_a.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_b.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_b.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_c.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_c.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_d.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_d.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_e.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_e.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_f.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_f.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_g.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_g.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_h.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_h.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3

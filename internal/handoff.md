@@ -66,6 +66,17 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
 6. **Start M4.6 session 6:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
    orchestrator --model opus --effort xhigh`, first message `M4.6, session 6, Commit 6 (Part C2), then Parts P and H
    (.claude/plans/m4-6-chars-and-strings.md §5; internal/handoff.md §3)`.
+7. **The side session of 2026-12-18** (question 647) is on the branch `side-has-include` (worktree
+   `.claude/worktrees/side-has-include`, based on `cfe85aa1`, not pushed). Its code and tests touch nothing of C2's
+   (`src/backend/macro_channel.*`, `annotation_checks.cpp`, `src/driver/verify_main.cpp`, `CMakeLists.txt` and
+   `tool_paths.h.in` of `src/driver`, `scripts/run_tests.py`, `scripts/testdata/system_fixture/`, `tests/README.md`,
+   `tests/memory/**/lit_*has*`, `verifying.adoc`); `scripts/test_run_tests.py` is in session 6's tree too (other hunks);
+   its documents (record 0075 item 10, `questions.md` 647 and 648, `status.md`, this file, `notes/m8.md`) are ones
+   session 6 also writes at its close, so a merge after session 6 may conflict there (keep both texts; renumber 647
+   and 648 if session 6 used those numbers). Merge it into `main` (`git merge side-has-include`: a fast-forward while
+   `main` is `cfe85aa1`), then push. Your uncommitted "a" answers in the main checkout's copy of this file are logged
+   (647, 648): put them aside first (`git checkout -- internal/handoff.md`). Its full check (`9453aa23`, clang4) was
+   red only on one Silicon timeout, its Viper the base's; every later step green (`status.md`, §3 "Timeouts").
 
 ## 3. The next session's first steps
 
@@ -98,6 +109,8 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
   green run's). Commit Q's `forall_not_memcmp_like_inverted.c` and `forall_not_or_chain_wrong.c` take 179 and 160 s of
   300 on a quiet box: move them to `tests/long/` or give them faster faults (test-mutator). `array_struct_init_zero.c`
   and `string_memcpy_string_wrong.c` take 52 and 76 s: if either times out again, investigate (Silicon, Z3), not load.
+  **`string_memcpy_string_wrong.c` [c++20] timed out again** in the side session's full check (its Viper the base's,
+  82 s on a rerun, the box's load 47 to 145 on 172 cores; `internal/pending/side-has-include/full-check.txt`).
 - **Re-read FIX5's two should-fix items** (`internal/pending/m4.6/s5/auditor-fix5-report.md`; fail closed or sound),
   with C1's lane below: (1) question 640's refusal sees only an atom on `*p`: with `owns(s[0])`, `owns(s[1])` or
   `owns(*(s + 1))`, `f("abc")` is accepted and fails `permission`; with `reads(s[1])` it verifies (a read share of an
@@ -179,17 +192,18 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
 `internal/notes/m8.md` (its last blocks), `internal/notes/s14.md`, `internal/notes/s15.md`, `internal/notes/m4.8.md`,
 `internal/notes/s12.md`, `internal/notes/s13.md`, `internal/notes/s9.md`, `internal/notes/m5.md`,
 `internal/notes/m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's. `internal/notes/m4.6.md`
-"Session 2" to "Session 5" hold what later parts must know. From session 5 (all fail closed but one;
+"Session 2" to "Session 5" hold what later parts must know. From session 5 (all fail closed;
 `internal/pending/m4.6/s5/status-details.md`, "Limits listed"):
-- **Not fail closed (your answer 642):** `__has_include`, `__has_include_next` and `__has_embed` built by token
-  pasting in a verified file are evaluated, so a verdict can depend on which files exist on the verifying machine
-  (§8 question 2).
+- **Closed by the side session of 2026-12-18** (question 647, record 0075 item 10 (l)): the pasted `__has_include`,
+  `__has_include_next` and `__has_embed`, the one item that was not fail closed, without an EDG change.
 - **Internal errors (exit 3):** a recursive function that holds a literal and lends it to a callee that keeps it
   (home: Commit 6, whose parked row maps it to `permission`); a group kept inside a loop body (M8,
   `internal/notes/m8.md`); C2 only: a pointer local tied to a `const` array passed to a function that holds it (M8).
 - **C2 only:** a folded `K[c]` is read only at a single integer constant (home M8).
 - **Speed:** long literals are slow (a 256-byte literal: 30 to 41 s; home M8).
 - **The front end hangs** on `my_strlen("abc" + 4294967296)` (stock `cpfe` too; not chased, `internal/notes/m8.md`).
+- **The front end hangs** on `__has_embed("f" limit(M))` with `M` a macro (the side session's re-read 2, note 1; no
+  verdict; not chased, upstream not checked).
 - **The lint's listed acceptances:** `ensures false` for a holder's group; a void holder's end run replaced by a
   mapped `assert false`.
 - **Older (sessions 3 and 4):** the lint's limits in record 0075 item 14's 597 block; two branches of the macro
@@ -221,30 +235,6 @@ Commit 6, then Commits 7 and 8 (the plan's text for Parts P and H), each a split
 
 ## 8. Questions for the owner
 
-1. **The nightly full check has been cancelled at GitHub's six-hour job limit every night since 2026-12-12.** Not a
-   soundness matter: a cancelled job reports no result, so it cannot report a false green.
-   - *The facts.* Every scheduled run since 49037158884 (2026-12-12) has its Linux and macOS jobs cancelled at
-     `timeout-minutes: 360` (`.github/workflows/ci.yml`, line 86), the maximum for GitHub-hosted runners. Windows is
-     green. The pull-request tier (`CERASTES_CHECK_BASE`) still finishes on push. The full check with the long tier
-     took 2 h 38 min on the box with 24 jobs. So for a week the only full checks have been each session's own run on the
-     box or this workstation.
-   - *Options.*
-     - (a) **Recommended:** split the nightly's test stage into two jobs per platform (for example `tests/long` and the
-       tree's halves by directory), each under the limit. This is a workflow change of about an hour, done in a side
-       session or at the start of session 6.
-     - (b) Drop the long tier from the nightly and keep it in each session's box check.
-     - (c) Leave it as it is.
-   - *Recommendation:* (a), because a nightly that never finishes hides a macOS-only regression for days. *If you say
-     nothing:* (c), since a workflow change is yours to approve.
-2. **When should the pasted form of `__has_include` be closed?** **Not fail closed**, on `e51c70e7` and on `main` before
-   it (your answer 642 refused the written forms and listed the pasted ones).
-   - *The facts.* A macro that builds the operator by pasting tokens (`#define H(x) __has_##x` then
-     `#if H(include)("x.bin")`) is evaluated by the front end. A verdict can then depend on whether a file exists on
-     the machine that verifies. Nothing in `tests/`, `doc/`, vlibc or `cerastes.h` does this. The fix is a hook in the
-     EDG fork where it evaluates the three operators, which refuses them in a verified file. That is an EDG change,
-     which the plan's §9 makes a stop for an M4.6 part.
-   - *Options.*
-     - (a) **Recommended:** a side session on the EDG fork (a small commit with its test, then a pin move and the
-       tests' expectations), at any time, about 2 to 3 hours.
-     - (b) M8, as listed.
-   - *Recommendation:* (a): it is the one open item that is not fail closed. *If you say nothing:* (b).
+None open. Your "a" answers to session 5's two questions are logged: question 1 (the nightly's split) as 648, still
+owed (a side session or session 6's start); question 2 (the pasted `__has_include`) as 647, built by the side session
+of 2026-12-18 without the EDG hook (§2 step 7, `internal/status.md`).
