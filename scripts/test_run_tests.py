@@ -10740,6 +10740,15 @@ class NativeCommandTests(unittest.TestCase):
         cmd = rt.native_command("/x/clang", "c", "c23", "/inc", "/vlibc/include", "t/a.c")
         self.assertEqual(cmd[1:4], ["-x", "c", "-std=c23"])
 
+    def test_the_system_fixture_is_on_the_path_only_for_a_test_that_names_it(self):
+        # record 0075 item 10 (l): such a test includes a fixture header, which the ordinary compilers must find as cerastes does
+        plain = rt.native_command("/x/clang", "c", "c23", "/inc", "/vlibc/include", "t/a.c")
+        self.assertNotIn("-isystem", plain)
+        cmd = rt.native_command("/x/clang", "c", "c23", "/inc", "/vlibc/include", "t/a.c", system_fixture=True)
+        self.assertEqual(cmd[cmd.index("-isystem") + 1], str(rt.SYSTEM_FIXTURE_DIR))
+        self.assertEqual(cmd, plain[:-4] + ["-isystem", str(rt.SYSTEM_FIXTURE_DIR)] + plain[-4:])
+        self.assertEqual(rt.SYSTEM_FIXTURE_OPTION, SYSTEM_FIXTURE_HOOK)
+
     def test_vlibcs_include_directory_is_on_the_path_and_its_shim_directory_is_not(self):
         # decision 0046: `<vlibc/stdlib.h>` must build natively; `include/vlibc` (the shim directory) on the path
         # would make a bare `<stdlib.h>` reach vlibc's header in front of the system's
@@ -15341,6 +15350,8 @@ class VerifyRunTests(FakeVerifierCase):
 # Record 0075 item 15: the one self-test hook a test names in `// verify-options:` (the driver reads tests/vlibc/negative as a
 # second vlibc source directory under it; additive, so scripts/regen_vpr.py's own hook still combines with it).
 VLIBC_SOURCE_HOOK = "--cerastes_verify_selftest=vlibc_source_fixture"
+# Record 0075 item 10 (l): the other, which makes scripts/testdata/system_fixture/include a system directory (additive too).
+SYSTEM_FIXTURE_HOOK = "--cerastes_verify_selftest=system_fixture"
 
 
 class VerifyOptionsHeaderTests(unittest.TestCase):
@@ -15356,8 +15367,8 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
     def parse(self, text, suffix=".c"):
         return rt.parse_header(text, suffix)
 
-    def test_the_allow_list_holds_the_two_strict_options_and_the_vlibc_source_hook(self):
-        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK))
+    def test_the_allow_list_holds_the_two_strict_options_and_the_two_fixture_hooks(self):
+        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK, SYSTEM_FIXTURE_HOOK))
 
     def test_a_macro_definition_is_taken_like_a_strict_option_by_every_verify_kind(self):
         # record 0074 item 18: `-D<name>[=<value>]`, the name and the value attached to the word
@@ -15431,8 +15442,8 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
         with self.assertRaises(rt.HeaderError):
             self.parse("// expect: verified\n// verify-options: -DA=1\n", ".vpr")
 
-    def test_the_allow_list_holds_the_two_strict_options_and_the_vlibc_source_hook_in_the_second_reading(self):
-        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK))
+    def test_the_allow_list_holds_the_two_strict_options_and_the_two_fixture_hooks_in_the_second_reading(self):
+        self.assertEqual(rt.VERIFY_OPTIONS_ALLOWED, ("--strict-init", "--strict-owner", VLIBC_SOURCE_HOOK, SYSTEM_FIXTURE_HOOK))
 
     def test_strict_owner_is_taken_like_strict_init_by_every_verify_kind(self):
         # record 0058 item 3: the same header line, kinds and suffixes as --strict-init (twin of
@@ -15497,7 +15508,9 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
                      "--cerastes_verify_selftest=VLIBC_SOURCE_FIXTURE", "--cerastes_verify_selftest=vlibc_source",
                      "--cerastes_verify_selftest=", "--cerastes_verify_selftest", "--cerastes-verify-selftest=vlibc_source_fixture",
                      "--cerastes_verify_selftests=vlibc_source_fixture", "-cerastes_verify_selftest=vlibc_source_fixture",
-                     "cerastes_verify_selftest=vlibc_source_fixture", "vlibc_source_fixture"):
+                     "cerastes_verify_selftest=vlibc_source_fixture", "vlibc_source_fixture",
+                     "--cerastes_verify_selftest=system_fixtur", "--cerastes_verify_selftest=system_fixtures",
+                     "--cerastes_verify_selftest=SYSTEM_FIXTURE", "--cerastes_verify_selftest=system", "system_fixture"):
             with self.subTest(word), self.assertRaises(rt.HeaderError) as ctx:
                 self.parse("// expect: verified\n// verify-options: " + word + "\n")
             self.assertIn("does not allow", str(ctx.exception))
@@ -15625,7 +15638,8 @@ class VerifyOptionsHeaderTests(unittest.TestCase):
 
     def test_the_readme_documents_it(self):
         text = (REAL_ROOT / "tests" / "README.md").read_text()
-        for needle in ("verify-options:", "--strict-init", "--strict-owner", "VERIFY_OPTIONS_ALLOWED", VLIBC_SOURCE_HOOK):
+        for needle in ("verify-options:", "--strict-init", "--strict-owner", "VERIFY_OPTIONS_ALLOWED", VLIBC_SOURCE_HOOK,
+                       SYSTEM_FIXTURE_HOOK):
             with self.subTest(needle):
                 self.assertIn(needle, text)
 
@@ -18178,6 +18192,93 @@ int f(int x)
             with self.subTest(mode):
                 self.byte_refused("lib_byte_float.h", "a parameter that is neither `[const] void *` nor an integer "
                                   "type", mode)
+
+
+SYSTEM_FIXTURE_DIR = REAL_ROOT / "scripts" / "testdata" / "system_fixture" / "include"
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class SystemFixtureTests(unittest.TestCase):
+    """Record 0075 item 10 (l): `--cerastes_verify_selftest=system_fixture` makes scripts/testdata/system_fixture/include, and
+    only it, a system directory (last on the front end's system include path and among the back end's system directories),
+    so that tests/memory holds system headers of the shapes the rule refuses or keeps.  Each case has a twin that differs in
+    one thing: the same program without the option, or a program whose file query the program does or does not steer."""
+
+    HOOK = SYSTEM_FIXTURE_HOOK
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def verify(self, text, *options, mode="c23", name="p.c"):
+        src = self.tmp / name
+        src.write_text(text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(src), rt.VERIFY_STD_OPTIONS[mode], *options],
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    OWN = ("#include <cerastes.h>\n#define PROGFLAG 1\n#include <sysfix_has_own.h>\n"
+           "int own(void) CERASTES_ENSURES(r, r == 2) { return SYSFIX_OWN + SYSFIX_OWN_FLAG; }\n")
+    STEERED = ("#include <cerastes.h>\n#define PROGHDR \"p.c\"\n#include <sysfix_has_operand.h>\n"
+               "int f(void) CERASTES_ENSURES(r, r == SYSFIX_OPERAND) { return SYSFIX_OPERAND; }\n")
+
+    def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
+        names = sorted(p.name for p in SYSTEM_FIXTURE_DIR.glob("*.h"))
+        self.assertEqual(names, ["sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
+                                 "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h"])
+        self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
+        tests = "".join(p.read_text() for p in (REAL_ROOT / "tests" / "memory").rglob("*.c"))
+        for name in names:
+            with self.subTest(name):
+                self.assertIn(f"<{name}>", tests, f"{name} is used by no test")
+
+    def test_without_the_option_the_fixture_is_not_on_the_include_path(self):
+        # twin of every case below: the same program with no option cannot see the header at all
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode):
+                run = self.verify(self.OWN, self.REGEN, mode=mode)
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn("sysfix_has_own.h", run.stderr)
+
+    def test_a_system_headers_own_file_queries_are_kept_and_a_steered_one_is_refused(self):
+        # the fixture is system text: its written `__has_include` is not refused by the scan of written tokens (item 10 (h)),
+        # and its own evaluations pass (l), up to Silicon, which the regeneration hook stops (exit 3); twin: the program's macro
+        # in the operand of the same kind of evaluation is refused (exit 2) at the program's #define
+        for mode in ("c23", "c++20"):
+            for order in ((self.HOOK, self.REGEN), (self.REGEN, self.HOOK)):
+                with self.subTest(mode=mode, order=order):
+                    run = self.verify(self.OWN, *order, mode=mode)
+                    self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+                    self.assertIn("Silicon did not finish within 0 seconds", run.stderr)
+                    steered = self.verify(self.STEERED, *order, mode=mode)
+                    self.assertEqual(steered.returncode, 2, steered.stdout + steered.stderr)
+                    self.assertIn(f'{os.sep}p.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated '
+                                  'through a macro', steered.stderr)
+                    self.assertEqual(steered.stderr.count("error #"), 1, steered.stderr)
+
+    def test_the_success_line_names_the_option(self):
+        # the run ends `verified` like any other and says it ran with the option
+        run = self.verify(self.OWN, self.HOOK)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+        self.assertIn(": verified (", run.stdout)
+        self.assertIn("system_fixture", run.stdout)
+
+    def test_a_fixture_header_is_a_system_file_and_cannot_be_verified(self):
+        # a system file is never the subject of a run; twin: a copy of it outside the fixture is the program's own file
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(SYSTEM_FIXTURE_DIR / "sysfix_has_own.h"),
+                              rt.VERIFY_STD_OPTIONS["c23"], self.HOOK, self.REGEN],
+                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("is a system file", run.stderr)
+        copy = self.verify((SYSTEM_FIXTURE_DIR / "sysfix_has_own.h").read_text() + "int one(void) { return 1; }\n",
+                           self.HOOK, self.REGEN, name="copy.c")
+        self.assertNotIn("is a system file", copy.stderr)
+        self.assertEqual(copy.returncode, 2, copy.stdout + copy.stderr)
+        self.assertIn("error #cerastes-unsupported_expression", copy.stderr)
 
 
 class VlibcSourceFixtureTests(unittest.TestCase):

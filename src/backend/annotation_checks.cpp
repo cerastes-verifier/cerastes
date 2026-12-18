@@ -38,6 +38,7 @@
 #include "expr_tree.h"
 #include "il_names.h"
 #include "il_query.h"
+#include "macro_channel.h"
 #include "options.h"
 #include "pp_scan.h"
 #include "render.h"
@@ -2407,7 +2408,9 @@ void check_preprocessor_operators()
     }
     std::set<std::string> done;         // one read per file, whatever the number of inclusions
     std::set<std::string> refused_here; // the triggers the scan refused where they are written
-    std::vector<DiagPos> places;        // the first place of each token of the program's own files
+    // Record 0075 item 10 (l): the lines (a file's full name, a line) where a written `__has_*` operator is refused below
+    std::set<std::pair<std::string, unsigned long>> written_queries;
+    std::vector<DiagPos> places; // the first place of each token of the program's own files
     PpPool pool;
     std::map<std::string, size_t> own_first;
     for (a_source_file_ptr f : records)
@@ -2467,6 +2470,10 @@ void check_preprocessor_operators()
                 p.full_name = f->full_name;
                 p.line = v.line;
                 p.col = v.col;
+                if (v.name != "#embed")
+                {
+                    written_queries.insert({std::string(f->full_name), v.line});
+                }
                 report_at(
                     Diag::unsupported_expression, p,
                     {v.name == "#embed"
@@ -2663,6 +2670,13 @@ void check_preprocessor_operators()
                   {(target ? "\"" + t + "\"" : "the macro \"" + t + "\" (its expansion uses _Pragma or __COUNTER__)") +
                    " (which token pasting can form from the identifiers " + spelled +
                    " of the program and of the macros it can reach)"});
+    }
+    // Record 0075 item 10 (l), question 647: an evaluation of one of the three operators that the scan above cannot see (formed by
+    // pasting, in a macro of the command line or of a system header, steered by a macro of the program), read from the front end's
+    // macro invocation records; one on a line the scan refused is not reported again.
+    if (verify_config().on)
+    {
+        report_file_queries_of_the_program(written_queries);
     }
 }
 

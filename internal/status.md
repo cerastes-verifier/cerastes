@@ -21,6 +21,29 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## Side session (2026-12-18): file queries the program steers (question 647, record 0075 item 10 (l)); branch `side-has-include`; no EDG change
+
+**Outcome.** Handoff §8 question 2 after session 5 (your "a": a side session) is built, but not as the option said: the
+front end's macro invocation records (in the IL since record 0011 item 4) already hold every evaluation of
+`__has_include`, `__has_include_next` and `__has_embed`, a pasted one included, so the back end reads them
+(`report_file_queries_of_the_program`, `src/backend/macro_channel.cpp`, called from `check_preprocessor_operators`)
+and refuses every evaluation that is not a system file's own, at the program's line that evaluates it (else at the
+program macro's `#define`). The EDG fork and the pin are untouched (settled with the advisor; question 647). The same
+rule closes routes nothing refused before: a `-D` macro that holds an operator, a system macro invoked from the
+program's text, a macro of the program that forms or names one inside a system header's condition or operand. The
+soundness-auditor's first read (`internal/pending/side-has-include/auditor-report-1.md`) found two operand routes of the
+first cut open; both are repaired and pinned. **New test-only option** `--cerastes_verify_selftest=system_fixture`
+(`scripts/testdata/system_fixture/include` a system directory; `SystemFixtureTests`), so the system-header routes have
+repository tests. Pins: fifteen `tests/memory/negative/lit_reject_has_*` (seven from the program's text, eight through
+the fixture), two positives with error twins, the doc section "Conditions on the files of the verifying machine"
+(`verifying.adoc`, with its example); every existing `expect:` line unchanged. One question-160 correction of a new
+test: `lit_reject_has_include_sys_tail.c`'s line moved from 11 to 12 after its first run (its designed refusal, at the
+marked line; the pre-registered line was miscounted). The auditor's re-read 2 found one more route (a system header
+ending with the bare operator name, the operand in the program's text): closed by the record's end, pinned by
+`_sys_tail` (a mutant without the check reaches Silicon). A front-end hang that is not this change's: `__has_embed(...
+limit(M))` with `M` a macro never returns (the auditor's re-read 2, note 1; not chased; handoff §5). Question 648 logs
+your "a" to §8 question 1 (the nightly's split): not done here, still owed.
+
 ## M4.6, session 5 (2026-12-17/18): Commit 5 (Part C1, string literals) and its self-test fix; questions 633 and 634 built; Part C2 built and audited but parked after a compaction (question 645); 5 of 10 sessions used
 
 **Outcome.** **Commit 5** (`e51c70e7`, record 0075 items 8 to 10): a string literal read as a value is read-only

@@ -331,11 +331,16 @@ _TIMEOUT_RE = re.compile(r"^//\s*timeout:\s*(.*?)\s*$")
 _VERIFY_OPTIONS_NEAR_RE = re.compile(r"^//\s*verify[-_ ]?options?\b", re.IGNORECASE)
 # The options a `// verify-options:` line may name: a closed list, like VERIFY_WARNING_TAGS, so that a
 # misspelling is a header error and a new driver option is added here with its self-test.
-# `--cerastes_verify_selftest=vlibc_source_fixture` (record 0075 item 15) is the one self-test hook a test may name: it is
+# `--cerastes_verify_selftest=vlibc_source_fixture` (record 0075 item 15) is one of the two self-test hooks a test may name: it is
 # additive (it does not replace the hook scripts/regen_vpr.py appends) and reads one compiled-in directory, tests/vlibc/negative,
 # as a second vlibc source directory, so the must-fail twins there are verified as vlibc's own sources; the driver refuses a
-# file outside that directory (exit 2).  Every other hook stays out of the list: a test never names it.
-VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner", "--cerastes_verify_selftest=vlibc_source_fixture")
+# file outside that directory (exit 2).  `--cerastes_verify_selftest=system_fixture` (record 0075 item 10 (l)) is the other: also
+# additive, it makes one compiled-in directory, scripts/testdata/system_fixture/include, a system directory, so that tests can hold
+# system headers of shapes no header cerastes reads has.  Every other hook stays out of the list: a test never names it.
+SYSTEM_FIXTURE_OPTION = "--cerastes_verify_selftest=system_fixture"
+SYSTEM_FIXTURE_DIR = ROOT / "scripts" / "testdata" / "system_fixture" / "include"
+VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner", "--cerastes_verify_selftest=vlibc_source_fixture",
+                          SYSTEM_FIXTURE_OPTION)
 # A macro definition `-D<name>[(<params>)][=<value>]` (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma`
 # from the command line): the name, the optional parameter list of identifiers (no spaces: `-D'X(m)=_Pragma(#m)'`) and the
 # optional value attached to the word, as in the driver's usage text.  A `-D <name>` with a space, a `-U` and `-D__CERASTES__`
@@ -2184,12 +2189,15 @@ def vlibc_include_dir(env: dict[str, str]) -> str:
 
 
 def native_command(exe: str, lang: str, mode: str, include_dir: str, vlibc_include: str,
-                   path: str) -> list[str]:
+                   path: str, system_fixture: bool = False) -> list[str]:
     """The ordinary-compiler check of one file in one mode.  `__CERASTES__` is
     undefined so that <cerastes.h> expands the annotations to nothing.  vlibc's
-    `include/` is on the path for `<vlibc/...>`; the shim directory is not."""
+    `include/` is on the path for `<vlibc/...>`; the shim directory is not.  A test that
+    names the system fixture (record 0075 item 10 (l)) gets its directory as a system one,
+    as `cerastes verify` does."""
+    fixture = ["-isystem", str(SYSTEM_FIXTURE_DIR)] if system_fixture else []
     return [exe, "-x", lang, f"-std={NATIVE_STD[mode]}", "-Wall", "-Wextra", "-Werror",
-            "-U__CERASTES__", "-I", include_dir, "-I", vlibc_include, "-c", "-o", "/dev/null", path]
+            "-U__CERASTES__", "-I", include_dir, "-I", vlibc_include, *fixture, "-c", "-o", "/dev/null", path]
 
 
 @functools.lru_cache(maxsize=1)
@@ -2316,7 +2324,8 @@ def run_native(path: Path, exp: Expectation, env: dict[str, str],
                 continue
             with setup.lock:
                 setup.runs[comp.family] = setup.runs.get(comp.family, 0) + 1
-            cmd = native_command(comp.exe(lang), lang, mode, setup.include_dir, setup.vlibc_include_dir, rel(path))
+            cmd = native_command(comp.exe(lang), lang, mode, setup.include_dir, setup.vlibc_include_dir, rel(path),
+                                 system_fixture=SYSTEM_FIXTURE_OPTION in exp.verify_options)
             run = run_tool(cmd, native_env(env, comp.family), NATIVE_TIMEOUT_S)
             output = run.stdout + run.stderr
             problems = []

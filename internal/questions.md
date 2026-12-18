@@ -2863,3 +2863,32 @@ unsound option; record 0075 holds each):
   the close:** the load 191 and the 27 CI containers were seen five minutes after the second run ended, not during it;
   the box's recorded load (`sar -q`, 10-minute samples) reached 262 during its tests step and 232 during the green
   third run's, so the cause of the five timeouts is not confirmed (handoff §3).
+
+## Side session (2026-12-18): handoff §8 after M4.6 session 5 (answered (a) by the owner)
+
+- **647. When should the pasted form of `__has_include` be closed?** (handoff §8 question 2 after M4.6 session 5; the
+  owner's "a", written in the main checkout's `internal/handoff.md`: a side session at any time). **Not fail closed
+  before this answer** (older than session 5's Commit 5; answer 642 refused the written forms only). **Built, in a
+  different way from the option's text, settled with the advisor:** the option planned a hook in the EDG fork, a pin
+  move and the tests' expectations. The side session found that the front end's macro invocation records, in the IL
+  since M4.6 session 3 (record 0011 item 4), already hold every evaluation of the three operators, a pasted one
+  included (`internal/pending/side-has-include/`), so the fix is cerastes's alone: record 0075 item 10 (l). The EDG fork,
+  the pin and every existing `expect:` line are unchanged. **Wider than the question, by the same rule:** a command-line
+  macro that holds an operator (`-DHAVE=__has_include(<x.h>)`, which verified before), a system macro that the
+  program's text invokes, a macro of the program that forms an operator inside a system header's condition, and a
+  macro of the program in the operand of a system header's own operator are refused too (each accepted on the base:
+  `ctr/probe-base.out`); a system header's own evaluations stay accepted. Reported at the program's line that
+  evaluates the operator; an operator written where (h) already refused it is not reported twice. **Audit 1** (the
+  soundness-auditor) found two operand routes of the first cut open (a macro of the program that supplies the `)`; an
+  operand read after a system macro that names the operator); both repaired and pinned before the commit; its re-read 2
+  found the operand written as text across a system header's end (closed by the record's end, pinned). **Settled with
+  the advisor, fail closed, for your review:** a test-only option, `--cerastes_verify_selftest=system_fixture`, makes the
+  one compiled-in directory `scripts/testdata/system_fixture/include` a system directory, so that the repository's tests
+  hold the system-header routes (no header cerastes reads has those shapes); it gives system trust to that fixed directory
+  of cerastes's own tree only, never to a path a user supplies. A library file's operator is refused (written or not), so
+  record 0075 item 10 (h)'s "system and library files keep theirs" holds for system files only (the behaviour kept, the
+  record's text corrected in (l)).
+- **648. The nightly full check cancelled at GitHub's six-hour limit** (handoff §8 question 1 after M4.6 session 5).
+  Not a soundness matter. **The owner's "a":** split the nightly's test stage into jobs under the limit (for example
+  `tests/long` and the tree's halves by directory), a workflow change of about an hour in a side session or at the start
+  of session 6. **Not done by the side session of question 647** (not asked of it): still owed.

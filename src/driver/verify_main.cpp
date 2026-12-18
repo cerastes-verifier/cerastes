@@ -91,6 +91,8 @@ struct Args
     std::string hook;
     // `--cerastes_verify_selftest=vlibc_source_fixture` (decision 0075 item 15): additive, it does not replace the hook.
     bool vlibc_source_fixture {false};
+    // `--cerastes_verify_selftest=system_fixture` (decision 0075 item 10 (l)): additive too.
+    bool system_fixture {false};
 };
 
 int refuse(const std::string& message)
@@ -119,6 +121,11 @@ int refuse(const std::string& message)
 // second vlibc source directory, so that a must-fail twin of one of vlibc's sources defining a `vlibc_` function is verified as one; a file in any
 // other directory is refused.  Additive (it does not replace the hook, so it combines with `silicon_timeout`); the success line names it.  It adds no
 // trust to a contract: the definition is still checked against the header's, and no other unit reads a definition's body.
+// system_fixture (decision 0075 item 10 (l); handled before is_hook, see parse_args): cerastes's scripts/testdata/system_fixture/include (compiled
+// in) becomes a system directory, last on the front end's system include path and among the back end's system directories, so that the tests can
+// hold system headers of shapes no header cerastes reads has (a system header's `__has_include` whose operand a macro of the program steers).
+// System trust for that one fixed directory of cerastes's own tree, never for a path from the command line or the environment.  Additive (it
+// combines with `silicon_timeout`); refused when the directory does not exist; the success line names it.
 bool is_hook(const std::string& h)
 {
     if (h == "library_fixture" || h == "drop_assert" || h == "weaken_invariant" || h == "constant_without_expr" ||
@@ -251,6 +258,10 @@ int parse_args(int argc, char** argv, Args& a)
         else if (s == "--cerastes_verify_selftest=vlibc_source_fixture")
         {
             a.vlibc_source_fixture = true;
+        }
+        else if (s == "--cerastes_verify_selftest=system_fixture")
+        {
+            a.system_fixture = true;
         }
         else if (s.rfind("--cerastes_verify_selftest=", 0U) == 0U)
         {
@@ -463,6 +474,7 @@ struct EdgCommand
     std::vector<std::string> sys_includes;
     std::vector<std::string> library_dirs;
     std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
+    std::string system_fixture_dir;             // decision 0075 item 10 (l): "" unless the self-test option names it
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
 };
 
@@ -542,6 +554,18 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // include/ holds <cerastes.h>; as a system include directory, diagnostics for macros used in the caller's file
     // still point at the caller's file (as scripts/cerastes-fe.sh does).
     edg.push_back(std::string("--sys_include=") + CERASTES_TOOL_INCLUDE_DIR);
+    // Decision 0075 item 10 (l): the system fixture, last, so that no other header resolves differently.
+    if (a.system_fixture)
+    {
+        out.system_fixture_dir = cerastes::canonical_path(CERASTES_TOOL_SYSTEM_FIXTURE_DIR);
+        if (out.system_fixture_dir.empty())
+        {
+            out.rc = refuse(std::string("the system_fixture self-test option needs the directory ") +
+                            CERASTES_TOOL_SYSTEM_FIXTURE_DIR);
+            return out;
+        }
+        edg.push_back("--sys_include=" + out.system_fixture_dir);
+    }
     edg.push_back(c_mode ? "--c23" : "--c++20");
     edg.push_back("--display_error_number");
     // One line per diagnostic whatever the length of the path (EDG would wrap it before the error number), so that a
@@ -697,6 +721,10 @@ int verify_command(int argc, char** argv)
     cfg.vlibc_source_dirs = cmd.vlibc_source_dirs;
     // The vlibc directories are not among the platform's: system_dirs is the platform's only (a file below a library directory is never system).
     cfg.system_dirs = cerastes::system_directories(sys_includes, a.includes, library_dirs);
+    if (!cmd.system_fixture_dir.empty())
+    {
+        cfg.system_dirs.push_back(cmd.system_fixture_dir); // decision 0075 item 10 (l): the test-only system fixture
+    }
     cfg.cerastes_header = cerastes::canonical_path(std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h");
 
     // A system file is never the subject of a run (item 4): verifying one would check, and trust, nothing of ours.
@@ -803,6 +831,11 @@ int verify_command(int argc, char** argv)
     {
         po.note += (po.note.empty() ? "" : ", ");
         po.note += "self-test hook vlibc_source_fixture";
+    }
+    if (a.system_fixture)
+    {
+        po.note += (po.note.empty() ? "" : ", ");
+        po.note += "self-test hook system_fixture";
     }
     po.timeout_seconds = a.hook == "silicon_timeout" ? 0 : a.timeout;
     po.primary_file = a.file;

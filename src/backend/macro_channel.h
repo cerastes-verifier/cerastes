@@ -12,7 +12,9 @@
 #pragma once
 // No EDG headers: the driver's unit tests (`cerastes --selftest`) use the directive classifier without a front end.
 
+#include <set>
 #include <string>
+#include <utility>
 
 namespace cerastes {
 
@@ -20,6 +22,14 @@ namespace cerastes {
 // `#elif` line of that file) and returns whether it reported any.  Verify mode only (the caller checks); called after the
 // encoder and only when nothing else was reported (decision 0011 item 4: the last gate before the Viper is written).
 bool report_program_macros_in_protected_files();
+
+// Record 0075 item 10 (l) (question 647): reports `unsupported_expression` for every evaluation of `__has_embed`, `__has_include`
+// or `__has_include_next` that is not a system file's own, read from the macro invocation records, however the operator was
+// formed (a paste, a macro of the program or of the command line, a system macro the program invokes, a macro of the program in
+// the operand).  An evaluation whose operator name lies on a line in `written` (a file's full name and a 1-based line where the
+// scan of written tokens refused a written operator, item 10 (h)) is not reported again.  Verify mode only (the caller checks).
+// An inconsistent invocation tree is an internal error (exit status 3), never a skip.
+void report_file_queries_of_the_program(const std::set<std::pair<std::string, unsigned long>>& written);
 
 // The directive classifier, exposed for the driver's self-test: whether line `line` (1-based) of `text` belongs to a logical
 // line that, after backslash-newline continuations are joined, begins in code (not inside a block comment, a line comment,

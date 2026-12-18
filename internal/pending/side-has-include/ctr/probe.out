@@ -1,0 +1,62 @@
+=== p_a.c --std=c23
+"p_a.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_a.c".
+exit 2
+=== p_a.c --std=c++20
+"p_a.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_a.c".
+exit 2
+=== p_b.c --std=c23
+"p_b.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_b.c".
+exit 2
+=== p_b.c --std=c++20
+"p_b.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_b.c".
+exit 2
+=== p_c.c --std=c23
+"p_c.c", line 3: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_c.c".
+exit 2
+=== p_c.c --std=c++20
+"p_c.c", line 3: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_c.c".
+exit 2
+=== p_d.c --std=c23
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_d.c --std=c++20
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+exit 3
+=== p_e.c --std=c23
+"p_e.c", line 3: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_e.c".
+exit 2
+=== p_e.c --std=c++20
+"p_e.c", line 3: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_e.c".
+exit 2
+=== p_f.c --std=c23
+"p_f.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_f.c".
+exit 2
+=== p_f.c --std=c++20
+"p_f.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_f.c".
+exit 2
+=== p_g.c --std=c23
+"p_g.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_g.c".
+exit 2
+=== p_g.c --std=c++20
+"p_g.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_g.c".
+exit 2
+=== p_h.c --std=c23
+"p_h.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_h.c".
+exit 2
+=== p_h.c --std=c++20
+"p_h.c", line 2: error #cerastes-unsupported_expression: `__has_include` evaluated through a macro (formed by pasting tokens, in the expansion of a macro of the program, of the command line or of a sy
+1 error detected in the compilation of "p_h.c".
+exit 2

@@ -26,5 +26,8 @@
 // The fixed directory of the `library_fixture` self-test hook (decision 0046 item 10): a second library directory
 // for the harness's own tests; no other directory can be given library trust.
 #define CERASTES_TOOL_LIBRARY_FIXTURE_DIR "@CERASTES_LIBRARY_FIXTURE_DIR@"
+// The fixed directory of the `system_fixture` self-test option (decision 0075 item 10 (l)): a system directory for the
+// harness's own tests; no other directory can be given system trust by an option.
+#define CERASTES_TOOL_SYSTEM_FIXTURE_DIR "@CERASTES_SYSTEM_FIXTURE_DIR@"
 // EDG's data directory (EDG reads it from the environment variable EDG_BASE; the driver sets that itself).
 #define CERASTES_TOOL_EDG_BASE "@CERASTES_EDG_BASE@"

@@ -296,7 +296,7 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       `__has_include` and `__has_include_next` (the owner's answer 642; system and library files keep theirs). A form a
       macro builds by pasting tokens (`#define H(x) __has_##x`) is not covered: the front end evaluates it before any
       token reaches cerastes, and its fix is a hook in the EDG fork where the operator is evaluated (listed; a later
-      session; re-read C1b's blocking 2). (i) In a
+      session; re-read C1b's blocking 2). **Closed by (l)**, without the hook. (i) In a
       function that holds a literal, every amount a call lends is capped at the group share, `min(m, write / (L + 1)) /
       (n + 1)` (the lowering cannot tell which pointer is a literal's, so the cap is on every lend there; a function that
       holds none keeps its text), and for an argument written as a literal the dividend is that literal's liveness
@@ -308,6 +308,57 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       "writes to a string literal". (k) Question 640's single-cell-atom refusal is of a literal **written** as the
       argument; a pointer local tied to a literal passed to such a parameter is an ordinary pointer argument (a read share
       of one cell: sound). Record (a)'s "a template instantiated twice is two" is moot while templates are refused.
+    - **Amended by the side session of 2026-12-18** (the owner's "a" to handoff §8 question 2 after session 5; question
+      647). (l) **Every evaluation of `__has_embed`, `__has_include` or `__has_include_next` that the program steers is
+      refused, however the operator was formed** (M8, tag `unsupported_expression`). (h)'s scan of written tokens stays
+      (it also covers a skipped group). Beside it the back end reads the front end's macro invocation records
+      (`MACRO_INVOCATION_TREE_IN_IL`, on since record 0011 item 4): the front end records each evaluation of one of the
+      three operators as an invocation of that predefined macro, with the original position of its name and the
+      invocation in whose expansion it occurred, and it makes that record after it has read the operand. The records of
+      an evaluation are: for an operator that no expansion holds (its own root), the run of records just before its own
+      whose roots lie at or after its name (the invocations made while the operand was read; a root with no position is
+      taken and steers); for an operator nested in an outermost invocation (its root), every record from the root to the
+      operator, whatever its root (an operand read from the text after the root's expansion is a root of its own,
+      recorded in between); in both cases then the rest of the root's expansion. An evaluation is accepted only when it
+      is a system file's own: its root has a position, every one of its records has a position in a system file or none
+      (a name in the replacement list of a predefined macro, decided by its invocation), and none is an invocation of a
+      macro of the program (record 0011 item 4's test: the command line's, one with no position, one of a verified file
+      that is not a library file). An operand written as text has no record, so the operator record's `end` (the original
+      position of its `)`; for `__has_embed`, of the token after it) is read too: an end in a verified file steers, and an
+      operator that is its own root keeps its operand only when its end is known, after its name and in the same file
+      (an operand finished across a file's end, the auditor's re-read 2: a system header that ends with the bare operator
+      name, the operand in the includer's text). Every other evaluation is refused: an operator a macro forms by pasting (`#define
+      H(x) __has_##x`, `CAT(__has_, include)`); one in a command-line macro (`-DHAVE=__has_include(<x.h>)`, which nothing
+      refused before); one in a system macro that the program's own text invokes; one a macro of the program forms
+      inside a system header's `#if` line (record 0011 item 4 exempts that line); a macro of the program in the operand
+      of a system header's operator, written there, through a system macro's parameter, after a system macro that names
+      the operator (`#define ALIAS __has_include`, `#if ALIAS(PROGHDR)`), or with a `)` of its own (`#define PROGHDR
+      "x") || (0`). It is reported once per place: at the root if the root lies in a verified file (the program's line
+      that evaluates it: an `#if`, an `#elif` or code), else at the first record in a verified file, else at the end of
+      the operand in a verified file, else at the `#define` of the program's macro, else at the operator in the system
+      file, naming the command-line macro that steers it.
+      An operator whose name lies on a line where (h) refused a written operator is not reported again (the program is
+      refused on that line already; a second operator of that line shows once the first is gone). An operator in a
+      skipped group, or in an `#elif` after a taken group, is not evaluated and has no record. A library file's operator
+      is refused, written ((h)'s scan reads library files: `own_source_file`) or not ((l): a library file is verified
+      text), so (h)'s "system and library files keep theirs" holds for system files only. The hook in the EDG fork that
+      (h) planned was not needed and was not made: (h)'s "the front end evaluates it before any token reaches cerastes"
+      missed these records. **The system fixture** (a test-only option, settled with the advisor): `cerastes verify
+      --cerastes_verify_selftest=system_fixture` makes the one compiled-in directory `scripts/testdata/system_fixture/
+      include` a system directory, last on the front end's system include path and in the back end's system
+      directories, so that the repository's tests can hold system headers of the shapes above (no header cerastes reads
+      has them). It gives system trust to that fixed directory of cerastes's own tree and to no path a user can supply,
+      is additive (it combines with the regeneration hook `silicon_timeout`), is refused when the directory is missing,
+      and is named on the success line. **Facts** (the side session's probes on `cfe85aa1`'s front end, C23 and C++20,
+      kept in `internal/pending/side-has-include/`): every route above has its record; a root operator's `end` is the
+      original position of the `)` and lies in a macro's `#define` when a macro supplies it (Audit 1, issue 1: so it is
+      no bound); the front end removes a record only on its Microsoft preprocessor's paths (`macro.c`, the two calls of
+      `revert_macro_invocation_record`), which `cerastes verify` never takes (it refuses every option it does not know
+      and runs the front end in clang mode). Audit 1 (`internal/pending/side-has-include/auditor-report-1.md`) found the
+      two operand routes of an earlier cut open (the `end` bound; a scan of the root's subtree only); both are refused
+      and pinned. Its re-read 2 (`auditor-report-2.md`) found the operand written as text across a file's end; refused
+      and pinned (`lit_reject_has_include_sys_tail.c`), and noted a front-end hang that is not this item's
+      (`__has_embed(... limit(M))` with `M` a macro: listed, not chased).
 11. **`const` arrays** (question 580). An array whose elements are `const` integers or characters, with an
     initializer: (a) **a local** is an ordinary local array, as a `const` scalar local is an ordinary cell today (a
     write is the front end's error; a laundering conversion is refused by 0040 item 2); (b) **a global or a `static`
@@ -671,7 +722,7 @@ length the encoder supplies at each call, **string literals** and `const` arrays
   initializer that a predefined, command-line, system-header or library-header macro produces, or that is parenthesized
   (`= ("abc")`) (a program's own macro is accepted since question 637). Found in session 5 (Part C1): a literal in a
   default argument; `#embed`, and `__has_embed`, `__has_include` and `__has_include_next` written in a verified file
-  (question 642); a literal as any pointer value item 10 does not list (question 638).
+  (question 642) or evaluated where the program steers them (item 10 (l), question 647); a literal as any pointer value item 10 does not list (question 638).
 - **S15:** `const` structure objects and members, `const` array members and compound literals, a `const` array of
   structures, pointers or rows (ruling 352), `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a
   `const` place, `free` of or an allocation cast to a pointer to `const`, pointer conversions that change
