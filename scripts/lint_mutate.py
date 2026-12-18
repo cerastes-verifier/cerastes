@@ -136,6 +136,35 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   lit-search-end         the end `offset_of(LIT_k()) + N` of a search over a literal's cells one more, or one less
   lit-guard-literal      the second literal of a guarded liveness row `(LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)` another one
 
+  Part C2's read-only classes (record 0075 items 9, 11 and 18; the rows of a tagged `GB_` block held at `write / 2`: `program_start`'s group, a holder's group in `requires`, `ensures` and loop invariants, its rows at a return and
+  before a call; run them with --scope contracts, `program_start` alone is the trusted scope):
+  ro-share-whole         the share of one group row (`write / 2`) dropped: the whole permission
+  ro-share-smaller       the share of one group row as `write / 3`
+  ro-share-larger        the share of one group row as `write / 1`
+  ro-group-row-dropped   one row of a group (a permission row, the flag row, a value row, the zero rest, the liveness row) of a `requires`, an `ensures` or `program_start` dropped
+  ro-group-row-doubled   one such row stated twice
+  ro-group-dropped       the whole group of one block dropped from a `requires`, an `ensures` or `program_start`
+  ro-count-more          the cell count `(k < N)` of one quantified row one more
+  ro-count-less          the cell count of one quantified row one less
+  ro-value-changed       one value row's constant another, in a method that is not `program_start` (in `program_start` only when another method states the same block)
+  ro-value-moved         one value row's cell index one further
+  ro-rest-bound          the lower bound `(n <= k)` of a zero-rest row one less
+  ro-field-swapped       a permission row over the other field (`v_int` for `d_int` and back)
+  ro-block-swapped       one row of a group over another tagged block
+  ro-return-row-dropped  one of the three rows a holder asserts at a return or before a call dropped
+  ro-return-run-dropped  a whole run of such rows (at one `return`, or before one call) dropped
+  ro-return-share        a row of such a run at `write / 3`
+  ro-return-whole        the liveness row of such a run at the whole permission (`>= write`)
+  ro-tag-dropped         the tag `// cerastes:read-only-global GB_K` of one block removed
+  ro-tag-doubled         the tag stated twice
+  ro-store-added         a field store `loc(block_of(ga_K), offset_of(ga_K) + 0).v_F := 0` added after the address local's assignment (a method that holds the block)
+  ro-store-expression    a store whose receiver is an expression over a local tied to the block (`t := loc(block_of(ga_K), ...)`, `loc(block_of(t), ...).v_F := 0`) added after the address local's assignment (Audit CL3 S1)
+  ro-label-renamed       a holder's `label l_end` and its `goto l_end` renamed `l_fin` and the rows of its returns dropped (Audit CL3 B1)
+  ro-label-removed       a holder's `label l_end` removed and the rows of its returns dropped (Audit CL3 B1)
+  ro-facts-moved         the global facts row of a holder's `requires` moved behind the groups (Audit CL3 S2)
+  ro-group-moved         one block's group in `program_start` moved to the end of its rows, or behind another global's rows (Audit CL3 S2)
+  ro-clause-value-added  a row `requires`/`ensures loc(GB_K(), 0).v_F == <another value>` added behind the group of K in a holder's contract (Audit CL3 S3)
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -179,7 +208,10 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "lit-facts-dropped", "lit-facts-count", "lit-facts-bound-lt", "lit-facts-liveness", "lit-group-row-dropped", "lit-group-row-doubled", "lit-share-larger", "lit-share-smaller",
            "lit-share-whole", "lit-count-more", "lit-count-less", "lit-value-changed", "lit-value-moved", "lit-literal-swapped", "lit-field-swapped",
            "lit-return-row-dropped", "lit-return-run-dropped", "lit-return-only-held", "lit-value-offset-literal", "lit-return-row-doubled", "lit-return-share", "lit-return-whole", "lit-cap-share", "lit-cap-swapped", "lit-ghost-length", "lit-search-end",
-           "lit-guard-literal")
+           "lit-guard-literal",
+           "ro-share-whole", "ro-share-smaller", "ro-share-larger", "ro-group-row-dropped", "ro-group-row-doubled", "ro-group-dropped", "ro-count-more", "ro-count-less", "ro-value-changed", "ro-value-moved",
+           "ro-rest-bound", "ro-field-swapped", "ro-block-swapped", "ro-return-row-dropped", "ro-return-run-dropped", "ro-return-share", "ro-return-whole", "ro-tag-dropped", "ro-tag-doubled", "ro-store-added",
+           "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -187,7 +219,8 @@ TIE_CLASSES = frozenset(CLASSES[CLASSES.index("tie-true"):CLASSES.index("k-bindi
 K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("scalar-tie-root-swapped")])
 SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
 STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES.index("lit-facts-dropped")])
-LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):])
+LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index("ro-share-whole")])
+RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):])
 CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -1123,6 +1156,217 @@ def lit_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], 
     return out
 
 
+# the rows of the read-only blocks, as the lowering writes them (part-c2-vir.md 2.2 and 2.4); each regex reads one row, `g` the block
+_G = r"(?P<g>GB_[A-Za-z0-9_$']+)\(\)"
+_RQ = rf"forall k: Int :: \{{ loc\((?P=g)\(\), k\) \}} \(\((?P<lo>[0-9]+) <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> "
+RO_PERM_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant|assert) forall k: Int :: \{{ loc\({_G}, k\) \}} \(\(0 <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> acc\(loc\((?P=g)\(\), k\)\.(?P<f>[vd]_[a-z]+), write / (?P<d>[0-9]+)\)$")
+RO_FLAG_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) forall k: Int :: \{{ loc\({_G}, k\) \}} \(\(0 <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> loc\((?P=g)\(\), k\)\.d_[a-z]+$")
+RO_VALUE_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) loc\({_G}, (?P<j>[0-9]+)\)\.v_(?P<f>[a-z]+) == (?P<c>[0-9]+|\(-[0-9]+\))$")
+RO_REST_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) forall k: Int :: \{{ loc\({_G}, k\) \}} \((?P<lo>[0-9]+) <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> \(loc\((?P=g)\(\), k\)\.v_[a-z]+ == 0\)$".replace("\\((?P<lo>", "\\(\\((?P<lo>"))
+RO_LIVE_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) acc\(lvloc\({_G}\)\.lv, write / (?P<d>[0-9]+)\)$")
+RO_RETURN_LIVE = re.compile(rf"^(?P<ind>\s*)assert perm\(lvloc\({_G}\)\.lv\) >= \(write / (?P<d>[0-9]+)\)$")
+RO_TAG = re.compile(r"^(?P<ind>\s*)// cerastes:read-only-global (?P<g>GB_[A-Za-z0-9_$']+)$")
+RO_ADDR = re.compile(r"^(?P<ind>\s*)(?P<a>ga_[A-Za-z0-9_$']+) := loc\((?P<g>GB_[A-Za-z0-9_$']+)\(\), 0\)$")
+
+
+def ro_runs(lines: list[str], owner: dict[int, "Method"]) -> list[list[tuple[int, str, str]]]:
+    """The runs of the rows a holder asserts of a tagged block (consecutive `assert` rows: the two quantified permission rows and the liveness row), each a list of (line, block, kind `V`/`D`/`L`)."""
+    runs: list[list[tuple[int, str, str]]] = []
+    cur: list[tuple[int, str, str]] = []
+    for n, text in enumerate(lines, start=1):
+        m = RO_PERM_ROW.match(text)
+        if m is not None and m.group("kw") != "assert":
+            m = None
+        live = RO_RETURN_LIVE.match(text) if m is None else None
+        if (m is not None or live is not None) and n in owner:
+            cur.append((n, (m or live).group("g"), "L" if live is not None else ("V" if m.group("f").startswith("v_") else "D")))
+        elif cur:
+            runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    return runs
+
+
+def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The read-only classes: one row of a tagged block changed at a time, in the methods the scope names (`program_start` only under `trusted`)."""
+    tags = [(n, m.group("g")) for n, text in enumerate(lines, start=1) if (m := RO_TAG.match(text))]
+    if not tags:
+        return []
+    tagged = [g for _n, g in tags]
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, m) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = m
+    holders: dict[str, set[str]] = {}
+    for n, text in enumerate(lines, start=1):
+        if n in owner and re.match(r"^\s*(requires|ensures|invariant) ", text):
+            for g in re.findall(r"(GB_[A-Za-z0-9_$']+)\(\)", text):
+                holders.setdefault(g, set()).add(owner[n].name)
+    out: list[Mutant] = []
+
+    def want(c: str) -> bool:
+        return c in classes
+
+    def another(g: str) -> str:
+        return next((x for x in tagged if x != g), g)
+
+    for n, tg in tags:
+        if want("ro-tag-dropped"):
+            out.append(Mutant("ro-tag-dropped", n, f"the tag of {tg} removed", drops={n}))
+        if want("ro-tag-doubled"):
+            out.append(Mutant("ro-tag-doubled", n, f"the tag of {tg} stated twice", double_after=n))
+    groups: dict[tuple[str, str, str], list[int]] = {}  # (method, clause kind, block) -> its group rows
+    for n, text in enumerate(lines, start=1):
+        m = owner.get(n)
+        if m is None or "GB_" not in text:
+            continue
+        if scope != "contracts" and m.has_body:
+            continue
+        tag = m.name
+        row = None
+        for kind, rx in (("perm", RO_PERM_ROW), ("flag", RO_FLAG_ROW), ("value", RO_VALUE_ROW), ("rest", RO_REST_ROW), ("live", RO_LIVE_ROW)):
+            row = rx.match(text)
+            if row is not None and row.group("kw") != "assert":
+                break
+            row = None
+        if row is None:
+            continue
+        g = row.group("g")
+        is_start = m.name == "program_start"
+        groups.setdefault((m.name, row.group("kw"), g), []).append(n)
+        if want("ro-group-row-dropped"):
+            out.append(Mutant("ro-group-row-dropped", n, f"{tag}: a {kind} row of the group of {g} dropped", drops={n}))
+        if want("ro-group-row-doubled"):
+            out.append(Mutant("ro-group-row-doubled", n, f"{tag}: a {kind} row of the group of {g} stated twice", double_after=n))
+        if kind in ("perm", "live"):
+            d = int(row.group("d"))
+            if want("ro-share-whole"):
+                out.append(Mutant("ro-share-whole", n, f"{tag}: a {kind} row of {g} at the whole permission", {n: text.replace(f", write / {d})", ")", 1)}))
+            if want("ro-share-smaller"):
+                out.append(Mutant("ro-share-smaller", n, f"{tag}: a {kind} row of {g} at `write / {d + 1}`", {n: text.replace(f"write / {d})", f"write / {d + 1})", 1)}))
+            if want("ro-share-larger"):
+                out.append(Mutant("ro-share-larger", n, f"{tag}: a {kind} row of {g} at `write / {d - 1}`", {n: text.replace(f"write / {d})", f"write / {max(d - 1, 1)})", 1)}))
+        if kind in ("perm", "flag", "rest"):
+            cells = int(row.group("n"))
+            if want("ro-count-more"):
+                out.append(Mutant("ro-count-more", n, f"{tag}: a {kind} row of {g} over one cell more", {n: text.replace(f"(k < {cells})", f"(k < {cells + 1})", 1)}))
+            if want("ro-count-less") and cells > 1:
+                out.append(Mutant("ro-count-less", n, f"{tag}: a {kind} row of {g} over one cell less", {n: text.replace(f"(k < {cells})", f"(k < {cells - 1})", 1)}))
+        if kind == "rest" and want("ro-rest-bound") and int(row.group("lo")) > 0:
+            lo = int(row.group("lo"))
+            out.append(Mutant("ro-rest-bound", n, f"{tag}: the zero rest of {g} from the cell {lo - 1}", {n: text.replace(f"(({lo} <= k)", f"(({lo - 1} <= k)", 1)}))
+        if kind == "value":
+            c = int(row.group("c").strip("()"))
+            others = holders.get(g, set()) - {"program_start"}
+            if want("ro-value-changed") and (not is_start or others):
+                new = c + 1 if c < 127 else c - 1
+                out.append(Mutant("ro-value-changed", n, f"{tag}: the value row {row.group('j')} of {g} as {new}", {n: text[:text.rindex("== ") + 3] + (f"({new})" if new < 0 else str(new))}))
+            if want("ro-value-moved"):
+                j = int(row.group("j"))
+                out.append(Mutant("ro-value-moved", n, f"{tag}: a value row of {g} at the cell {j + 1}", {n: text.replace(f"{g}(), {j})", f"{g}(), {j + 1})", 1)}))
+        if kind == "perm" and want("ro-field-swapped"):
+            f = row.group("f")
+            out.append(Mutant("ro-field-swapped", n, f"{tag}: a permission row of {g} over the other field", {n: text.replace(f".{f},", ".%s," % (("d" if f.startswith("v") else "v") + f[1:]), 1)}))
+        if want("ro-block-swapped") and len(tagged) > 1:
+            out.append(Mutant("ro-block-swapped", n, f"{tag}: a {kind} row of {g} over {another(g)}", {n: text.replace(f"{g}()", f"{another(g)}()")}))
+    if want("ro-group-dropped"):
+        for (mname, kw, g), rows in groups.items():
+            if kw != "invariant":
+                out.append(Mutant("ro-group-dropped", rows[0], f"{mname}: the group of {g} dropped from the `{kw}` rows", drops=set(rows)))
+    if scope == "contracts" and (want("ro-return-row-dropped") or want("ro-return-run-dropped") or want("ro-return-share") or want("ro-return-whole")):
+        for run in ro_runs(lines, owner):
+            mname = owner[run[0][0]].name
+            if want("ro-return-run-dropped"):
+                out.append(Mutant("ro-return-run-dropped", run[0][0], f"{mname}: a run of rows ({len(run)} rows) dropped", drops={n for n, _g, _k in run}))
+            for n, g, kind in run:
+                text = lines[n - 1]
+                if want("ro-return-row-dropped"):
+                    out.append(Mutant("ro-return-row-dropped", n, f"{mname}: a {kind} row of {g} dropped from its run", drops={n}))
+                if want("ro-return-share"):
+                    out.append(Mutant("ro-return-share", n, f"{mname}: a {kind} row of {g} at `write / 3`", {n: text.replace("write / 2)", "write / 3)", 1)}))
+                if kind == "L" and want("ro-return-whole"):
+                    out.append(Mutant("ro-return-whole", n, f"{mname}: the liveness row of {g} at the whole permission", {n: text.replace(">= (write / 2)", ">= write", 1)}))
+    if want("ro-group-moved"):
+        ps_ens = [n for n in sorted(owner) if owner[n].name == "program_start" and re.match(r"^\s*ensures ", lines[n - 1])]
+        rest = ps_ens[1:]
+        for g in tagged:
+            rows = groups.get(("program_start", "ensures", g), [])
+            others = [n for n in rest if n not in rows]
+            if not rows or not others or rest != list(range(rest[0], rest[0] + len(rest))):
+                continue
+            behind = any(n > rows[-1] for n in others)
+            order = (others + rows) if behind else (rows + others)
+            desc = f"program_start: the group of {g} moved " + ("behind the rows that follow it" if behind else "in front of the rows before it")
+            out.append(Mutant("ro-group-moved", rows[0], desc, {pos: lines[src - 1] for pos, src in zip(rest, order)}))
+    if scope == "contracts" and want("ro-facts-moved"):
+        for meth in meths:
+            if not meth.has_body or meth.name == "program_start":
+                continue
+            held = [n for (mname, kw, _g), rr in groups.items() if mname == meth.name and kw == "requires" for n in rr]
+            facts = next((n for n in meth.rows if re.match(r"^\s*requires \(\(?len\(GB_", lines[n - 1])), None)
+            if facts is None or not held or facts > min(held):
+                continue
+            span = list(range(facts, max(held) + 1))
+            if any(not re.match(r"^\s*requires ", lines[n - 1]) for n in span):
+                continue
+            order = span[1:] + span[:1]
+            out.append(Mutant("ro-facts-moved", facts, f"{meth.name}: the facts row of the `requires` moved behind the groups", {pos: lines[src - 1] for pos, src in zip(span, order)}))
+    if scope == "contracts" and want("ro-clause-value-added"):
+        for (mname, kw, g), rows in groups.items():
+            if mname == "program_start" or kw == "invariant":
+                continue
+            val = next((RO_VALUE_ROW.match(lines[n - 1]) for n in rows if RO_VALUE_ROW.match(lines[n - 1])), None)
+            if val is None:
+                continue
+            c = int(val.group("c").strip("()"))
+            new = c + 1 if c < 127 else c - 1
+            out.append(Mutant("ro-clause-value-added", rows[-1], f"{mname}: a `{kw}` row stating another value for cell 0 of {g} added behind its group",
+                              inserts=[(max(rows), f"{val.group('ind')}{kw} loc({g}(), 0).v_{val.group('f')} == " + (f"({new})" if new < 0 else str(new)), max(rows))]))
+    if scope == "contracts" and (want("ro-label-renamed") or want("ro-label-removed")):
+        for meth in meths:
+            if not meth.has_body or meth.name == "program_start":
+                continue
+            span = [n for n in owner if owner[n] is meth]
+            label = next((n for n in span if lines[n - 1] == "  label l_end"), None)
+            gotos = [n for n in span if lines[n - 1] == "  goto l_end"]
+            exits = set(gotos) | ({label} if label else set())
+            def before_exit(run: list[tuple[int, str, str]]) -> bool:
+                x = run[-1][0] + 1
+                while x <= len(lines) and lines[x - 1].lstrip().startswith("assert "):
+                    x += 1
+                return x in exits
+
+            returns = [r for r in ro_runs(lines, owner) if owner[r[0][0]] is meth and before_exit(r)]
+            if label is None or not returns:
+                continue
+            drops = {n for r in returns for n, _g, _k in r}
+            if want("ro-label-renamed"):
+                out.append(Mutant("ro-label-renamed", label, f"{meth.name}: `label l_end` and its gotos renamed `l_fin`, the rows of the returns dropped",
+                                  {n: lines[n - 1].replace("l_end", "l_fin") for n in exits}, drops=set(drops)))
+            if want("ro-label-removed"):
+                out.append(Mutant("ro-label-removed", label, f"{meth.name}: `label l_end` removed, the rows of the returns dropped", drops=drops | {label}))
+    if scope == "contracts" and want("ro-store-expression"):
+        for n, text in enumerate(lines, start=1):
+            am = RO_ADDR.match(text)
+            if am is not None and am.group("g") in tagged and n in owner and owner[n].has_body:
+                fm = next((RO_PERM_ROW.match(lines[x - 1]) for x in range(owner[n].line, len(lines) + 1) if x in owner and owner[x] is owner[n] and RO_PERM_ROW.match(lines[x - 1])), None)
+                if fm is not None:
+                    a, ind = am.group("a"), am.group("ind")
+                    out.append(Mutant("ro-store-expression", n, f"{owner[n].name}: a store through an expression over a local tied to {am.group('g')}",
+                                      inserts=[(n, f"{ind}t__ro := loc(block_of({a}), offset_of({a}) + 0)", 0), (n, f"{ind}loc(block_of(t__ro), offset_of(t__ro) + 0).{fm.group('f').replace('d_', 'v_')} := 0", 0)]))
+    if scope == "contracts" and want("ro-store-added"):
+        for n, text in enumerate(lines, start=1):
+            am = RO_ADDR.match(text)
+            if am is not None and am.group("g") in tagged and n in owner and owner[n].has_body:
+                fm = next((RO_PERM_ROW.match(lines[x - 1]) for x in range(owner[n].line, len(lines) + 1) if x in owner and owner[x] is owner[n] and RO_PERM_ROW.match(lines[x - 1])), None)
+                if fm is not None:
+                    out.append(Mutant("ro-store-added", n, f"{owner[n].name}: a store into {am.group('g')} after its address local's assignment",
+                                      inserts=[(n, f"{am.group('ind')}loc(block_of({am.group('a')}), offset_of({am.group('a')}) + 0).{fm.group('f').replace('d_', 'v_')} := 0", 0)]))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -1137,6 +1381,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
             out += string_mutants(lines, meth, classes)
     if classes & LIT_CLASSES:
         out += lit_mutants(lines, meths, classes, scope)
+    if classes & RO_CLASSES:
+        out += ro_mutants(lines, meths, classes, scope)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

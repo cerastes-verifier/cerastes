@@ -1,0 +1,74 @@
+32	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+33	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+34	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+34	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+35	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+35	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+36	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+36	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+37	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+37	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+38	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+38	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+39	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+39	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+40	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: well-formedness of the trusted contract of program_start for `T`
+40	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	9	18	internal check: Silicon's own check of the trusted contract of program_start for `T`
+45	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+48	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+49	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+50	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+51	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+52	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+53	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+54	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+55	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	12	5	internal check: well-formedness of the contract of `get`
+56	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+56	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+57	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+57	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+58	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+58	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+59	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+59	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+60	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+60	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+61	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+61	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+62	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+62	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+63	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+63	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+64	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get`
+64	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: Silicon's own check of the postcondition of `get`
+65	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	13	5	internal check: well-formedness of the contract of `get`
+65	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	13	5	internal check: Silicon's own check of the postcondition of `get`
+72	assert.failed	out-of-bounds	tests/memory/negative/const_array_contract_wrong_ensures.c	15	11	reads `T[i]`, whose index may be outside `T`
+73	assert.failed	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	15	11	reads `T[i]` without owning it: `get` needs `reads(T)` or `owns(T)` in its contract
+74	assert.failed	uninitialized	tests/memory/negative/const_array_contract_wrong_ensures.c	15	11	`T[i]` may be read here before it is given a value
+76	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	15	3	`get` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+77	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	15	3	`get` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+78	assert.failed	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	15	3	`get` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+79	assert.failed	postcondition	tests/memory/negative/const_array_contract_wrong_ensures.c	15	3	the postcondition of `get` may not hold	tests/memory/negative/const_array_contract_wrong_ensures.c:13:this is the postcondition
+81	assert.failed	missing-return	tests/memory/negative/const_array_contract_wrong_ensures.c	16	1	control may reach the end of `get` without returning a value
+87	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	18	5	internal check: well-formedness of the contract of `main`
+87	postcondition.violated	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	18	5	internal check: Silicon's own check of the postcondition of `main`
+93	call.precondition	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	18	5	internal check: Silicon's own check of the call of program_start
+95	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	20	14	the call of `get` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+96	assert.failed[insufficient.permission]	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	20	14	the call of `get` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+97	assert.failed	permission	tests/memory/negative/const_array_contract_wrong_ensures.c	20	14	the call of `get` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+98	assert.failed	precondition	tests/memory/negative/const_array_contract_wrong_ensures.c	20	14	the precondition of `get` may not hold	tests/memory/negative/const_array_contract_wrong_ensures.c:12:this is the requirement of `get`
+99	call.precondition	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	20	14	internal check: Silicon's own check of the precondition of `get`
+103	assert.failed	missing-return	tests/memory/negative/const_array_contract_wrong_ensures.c	23	1	control may reach the end of `main` without returning a value
+109	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+110	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+111	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+112	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+113	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+114	not.wellformed	internal	tests/memory/negative/const_array_contract_wrong_ensures.c	11	5	internal check: well-formedness of the contract of `get (well-formedness)`
+117	assert.failed	out-of-bounds	tests/memory/negative/const_array_contract_wrong_ensures.c	12	43	the contract of `get` reads `T[i]`, whose index may be outside `T`
+118	assert.failed	out-of-bounds	tests/memory/negative/const_array_contract_wrong_ensures.c	13	31	the contract of `get` reads `T[i]`, whose index may be outside `T`

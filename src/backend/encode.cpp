@@ -498,6 +498,8 @@ private:
     std::map<a_variable_ptr, NamedInfo> named_;
     // file-scope variables rejected at their declaration: uses are not diagnosed again
     std::set<a_variable_ptr> rejected_globals_;
+    // the read-only blocks (`Global::read_only`) whose initializer cells are read (record 0075 item 11 (d), rule E)
+    std::set<const vir::Global*> read_only_ready_;
     a_variable_ptr encoding_named_ {nullptr}; // the named constant whose initializer is being encoded
 
     // Mutable globals and `static` locals (decision 0041): the variables that are blocks of the program, by variable.
@@ -828,8 +830,116 @@ private:
         Member,
         Literal
     };
+    // The text array_vtype gives a `const` array that reaches it from a site other than the three of record 0075 item 11 (a local, a global, a `static` local: const_array_gate), each naming its home (S15).
+    static std::string const_array_site_text(DepthSite site)
+    {
+        switch (site)
+        {
+            case DepthSite::RowParam:
+                return "a `const` row parameter (S15, ruling 352, decision 0064 item 13)";
+            case DepthSite::Member:
+                return "a `const` array member (S15, decision 0063 item 2)";
+            case DepthSite::Literal:
+                return "a `const` array compound literal (S15, decision 0063 item 12)";
+            default:
+                return "a `const` array reached through a typedef, an alias, `typeof` or `decltype`, or a `const` row (S15: write the array declarator; record 0075 item 11)";
+        }
+    }
+
+    // Where a `const` array of integers or characters is declared (record 0075 item 11).
+    enum class ConstSite
+    {
+        Local,
+        Global,
+        StaticLocal
+    };
+    struct ConstGate
+    {
+        bool ok {false};
+        bool is_const {false}; // the array is a `const` object (or `constexpr`): the gate applies
+        VType fail;            // the refusal (diag and name), when !ok
+    };
+    // The one test of a `const` array at its three sites (record 0075 item 11, "Amended before C2's code" (a)): it is a local, a global or a `static` local array of
+    // one dimension whose element is a character or an integer (not `bool`, not an enumeration, not a structure or a pointer), written with an array declarator, with a
+    // bound and an initializer.  Every row is a positive identification and its own refusal; `volatile` and `_Atomic` stay array_vtype's first test.  `is_const` false: not
+    // a `const` object, the gate has nothing to say.  The bound's own rules (a variable length or zero-length array) are array_vtype's, read next.
+    ConstGate const_array_gate(a_variable_ptr v, ConstSite site)
+    {
+        ConstGate g;
+        a_type_ptr t {skip_typerefs(v->type)};
+        if (t == nullptr || t->kind != tk_array)
+        {
+            return g;
+        }
+        const a_type_qualifier_set q {f_get_type_qualifiers(v->type, TRUE) |
+                                      f_get_type_qualifiers(t->variant.array.element_type, TRUE)};
+        g.is_const = (q & TQ_CONST) != 0U || v->is_constexpr;
+        if (!g.is_const)
+        {
+            return g;
+        }
+        g.fail.diag = Diag::unsupported_type;
+        g.fail.name = render_type(t);
+        auto no = [&](const std::string& why, Diag d = Diag::unsupported_type) -> ConstGate
+        {
+            g.fail.diag = d;
+            g.fail.name += " (" + why + ", record 0075 item 11)";
+            return g;
+        };
+        if ((q & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
+        {
+            // array_vtype's text, unchanged
+            g.fail.name += (q & TQ_VOLATILE) != 0U ? " (a `volatile` element type: M8, decision 0059 item 2)"
+                                                   : " (an `_Atomic` element type: M8, decision 0059 item 2)";
+            return g;
+        }
+        if (!written_as_array_declarator(v->type))
+        {
+            return no(
+                "a `const` array reached through a typedef, an alias, `typeof` or `decltype` (S15: write the array declarator)");
+        }
+        a_type_ptr elem {t->variant.array.element_type};
+        a_type_ptr et {elem != nullptr ? skip_typerefs(elem) : nullptr};
+        if (et == nullptr)
+        {
+            return no("a `const` array whose element type this version cannot read (S15)");
+        }
+        if (et->kind == tk_array)
+        {
+            return no("a `const` array of arrays, a matrix (S15, ruling 352)");
+        }
+        if (is_struct_kind(et) || et->kind == tk_struct || et->kind == tk_class || et->kind == tk_union)
+        {
+            return no("a `const` array of structures (S15)");
+        }
+        if (et->kind == tk_pointer)
+        {
+            return no(
+                "a `const` array of pointers (S15: its elements would be addresses; `const char *names[] = {...}` is an array of pointers to `const`, not a `const` array)");
+        }
+        if (et->kind != tk_integer || is_bool_type(et) || et->variant.integer.enum_type)
+        {
+            return no("a `const` array of `bool`, of an enumeration or of anything but integers and characters (S15)");
+        }
+        if (site != ConstSite::Local)
+        {
+            const bool has_init {v->init_kind == initk_static || v->init_kind == initk_function_local ||
+                                 v->init_kind == initk_dynamic};
+            if (!has_init)
+            {
+                return no(
+                    "a `const` array without an initializer (S15: a global or `static` local `const` array of integers or characters is built from its braced list or string)",
+                    Diag::unsupported_declaration);
+            }
+        }
+        g.ok = true;
+        return g;
+    }
+
+    // `const_ok` (record 0075 item 11, Part C2): the caller is one of the three sites of a `const` array of integers or characters (a local, a global, a `static` local) and
+    // const_array_gate has said ok; every other caller leaves it false, and a `const` array reaching array_vtype there is refused with the text of its site.
     VType array_vtype(a_type_ptr type, bool aggregate_elements = false, bool rows_ok = true,
-                      DepthSite site = DepthSite::Local)
+                      DepthSite site = DepthSite::Local, bool const_ok = false)
     {
         VType r;
         r.diag = Diag::unsupported_declaration;
@@ -843,13 +953,13 @@ private:
             return r;
         }
         const a_type_qualifier_set q {f_get_type_qualifiers(type, TRUE) | f_get_type_qualifiers(elem, TRUE)};
-        if ((q & (TQ_CONST | TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
+        if ((q & (TQ_CONST | TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U &&
+            !((q & (TQ_VOLATILE | TQ_C11_ATOMIC)) == 0U && const_ok))
         {
             r.diag = Diag::unsupported_type;
-            r.name += (q & TQ_VOLATILE) != 0U ? " (a `volatile` element type: M8, decision 0059 item 2)"
-                      : (q & TQ_C11_ATOMIC) != 0U
-                          ? " (an `_Atomic` element type: M8, decision 0059 item 2)"
-                          : " (a `const` array of integers or characters: M4.6; any other: S15, decision 0059 item 2)";
+            r.name += (q & TQ_VOLATILE) != 0U     ? " (a `volatile` element type: M8, decision 0059 item 2)"
+                      : (q & TQ_C11_ATOMIC) != 0U ? " (an `_Atomic` element type: M8, decision 0059 item 2)"
+                                                  : " (" + const_array_site_text(site) + ")";
             return r;
         }
         // A bound that names a local constant (C++ `const int N = 4; int a[N];`) is read through the array's bound referrer as N's own checked constant
@@ -1214,14 +1324,25 @@ private:
     // typedefs on the way must be declared in a verified file: a system header's array typedef has a bound this unit does not check as written.  Then item
     // 2's array rules, which array_vtype applies (a `const` or `volatile` element, a variable length or zero-length array, an array of arrays or of structures,
     // an element that is not a scalar).
-    std::string array_type_reason(a_type_ptr type)
+    // `size_operand`: the type is the operand of `sizeof` or `_Alignof` (the front end turns `sizeof K` in an array bound into the type operand): a one-dimensional array of `const` integers or
+    // characters is the size of the block `K` names (record 0075 item 11), its value the front end's; every other `const` array stays refused.
+    std::string array_type_reason(a_type_ptr type, bool size_operand = false)
     {
         std::string why {array_typedef_reason(type)};
         if (!why.empty())
         {
             return why;
         }
-        const VType r {array_vtype(type, true, true)};
+        bool const_ok {false};
+        if (size_operand)
+        {
+            a_type_ptr t {skip_typerefs(type)};
+            a_type_ptr et {t != nullptr && t->kind == tk_array && t->variant.array.element_type != nullptr
+                               ? skip_typerefs(t->variant.array.element_type)
+                               : nullptr};
+            const_ok = et != nullptr && et->kind == tk_integer && !is_bool_type(et) && !et->variant.integer.enum_type;
+        }
+        const VType r {array_vtype(type, true, true, DepthSite::Local, const_ok)};
         return r.ok ? std::string() : r.name;
     }
 
@@ -1263,9 +1384,25 @@ private:
                                       f_get_type_qualifiers(t->variant.array.element_type, TRUE)};
         if (!mutable_obj || (q & TQ_CONST) != 0U)
         {
-            r.diag = Diag::unsupported_type; // array_vtype's tag for a qualified element (a local's)
-            r.name += " (a `const` array of integers or characters: M4.6; any other: S15, decision 0063 item 2)";
-            return r;
+            // record 0075 item 11 (Part C2): a `const` array of integers or characters is a read-only block, any other `const` array S15; the gate is the one test
+            const ConstGate gate {const_array_gate(
+                v, v->source_corresp.enclosing_routine != nullptr ? ConstSite::StaticLocal : ConstSite::Global)};
+            if (!gate.is_const || !gate.ok)
+            {
+                if (!gate.is_const)
+                {
+                    r.diag = Diag::unsupported_type;
+                    r.name += " (a `const` object this version cannot read as an array, S15)";
+                    return r;
+                }
+                return gate.fail;
+            }
+            if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
+            {
+                r.name += " (" + why + ")";
+                return r;
+            }
+            return array_vtype(v->type, false, true, DepthSite::Static, true);
         }
         if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
         {
@@ -1763,6 +1900,13 @@ private:
                 reject(
                     Diag::unsupported_annotation, e->position,
                     "a global array in the function of a quantifier (a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                return nullptr;
+            }
+            if (ag->read_only && cx_.old_depth > 0)
+            {
+                reject(Diag::unsupported_annotation, e->position,
+                       "an element of the `const` array `" + ag->c_name +
+                           "` under `old` (it is never written, so `old(K[i])` is `K[i]`: M8, record 0075 item 11)");
                 return nullptr;
             }
             return contract_element_finish(e, index, b_.global_addr(ag, loc_of(base->position)), ag->c_name, true);
@@ -2355,9 +2499,13 @@ private:
             // liveness row of its own.  `&g[i]` is read here too, in code.
             if (cx_.const_depth > cx_.addr_const)
             {
-                reject(Diag::unsupported_expression, e->position,
-                       "the value of the variable \"" + ag->c_name +
-                           "\" in a constant expression (a mutable variable is never one)");
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    ag->read_only
+                        ? "an element of the `const` array \"" + ag->c_name +
+                              "\" in a constant expression whose index is not a literal constant, or a pointer form of one (the front end folded it: M8, record 0075 item 11)"
+                        : "the value of the variable \"" + ag->c_name +
+                              "\" in a constant expression (a mutable variable is never one)");
                 return false;
             }
             if (cx_.forall != nullptr)
@@ -2365,6 +2513,13 @@ private:
                 reject(
                     Diag::unsupported_expression, e->position,
                     "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                return false;
+            }
+            if (ag->read_only && cx_.old_depth > 0)
+            {
+                reject(Diag::unsupported_annotation, e->position,
+                       "an element of the `const` array `" + ag->c_name +
+                           "` under `old` (it is never written, so `old(K[i])` is `K[i]`: M8, record 0075 item 11)");
                 return false;
             }
             base_expr = b_.global_addr(ag, loc_of(base->position));
@@ -2996,6 +3151,15 @@ private:
         {
             return nullptr;
         }
+        if (vir::Global* rg {ro_block_of_address(ro_site_key(base))}; rg != nullptr)
+        {
+            // record 0075 item 11 (c), (d): the places of a read-only block's address are `K[e]`, the decay as a call argument and a pointer local's value; `K + i` is none of them (and a folded
+            // `*(K + 1)` is the pointer form of a read the front end folded: M8); `&K[i]` is the written form
+            reject(Diag::unsupported_expression, e->position,
+                   "pointer arithmetic on the `const` array `" + rg->c_name +
+                       "` (`K + i`, `*(K + 1)`: M8, record 0075 item 11; write `K[i]` or `&K[i]`)");
+            return nullptr;
+        }
         ElemBase eb;
         if (!element_base(e, base, true, &eb))
         {
@@ -3084,6 +3248,10 @@ private:
         // The decay of a global or `static` local array (decision 0063 item 5): the address of its element 0 over the array's block, `ElemAddr(GlobalAddr(g), 0)`.
         if (vir::Global* ag {global_of(av)}; ag != nullptr && ag->type.is_array())
         {
+            if (!ro_address_site_ok(e, ag, e->position))
+            {
+                return nullptr;
+            }
             if (cx_.const_depth > cx_.addr_const)
             {
                 if (!rejection_on_line(e->position))
@@ -3306,6 +3474,81 @@ private:
         return finish(e, b_.elem_value(sv, k, ix, l));
     }
 
+    // Rule E (record 0075 item 11 (d)): the front end folds a read of a `const` array at a constant in-range index to the initializer's value (C always; C++ a `constexpr` one), and its
+    // written tree, `K[1]`, is read here under a constant context.  An element of a read-only block at a literal constant index is the literal of its initializer cell: no memory read, no
+    // holder (the cells come from `Global::elems` alone, the source of `program_start`, every holder's group and this).  `*refused` is set after a rejection; null with it unset: not this form
+    // (a local array, a mutable global, a variable index: the callers' own rules apply, and element_base refuses a read-only block's other forms under a constant context).
+    const Expr* folded_const_element(an_expr_node_ptr e, bool* refused)
+    {
+        auto ops {operands_of(e)};
+        if (ops.size() != 2U)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr base {nullptr};
+        an_expr_node_ptr index {nullptr};
+        if (ops[0U]->type != nullptr && has_type_kind(ops[0U]->type, tk_pointer))
+        {
+            base = ops[0U];
+            index = ops[1U];
+        }
+        else if (ops[1U]->type != nullptr && has_type_kind(ops[1U]->type, tk_pointer))
+        {
+            base = ops[1U];
+            index = ops[0U];
+        }
+        else
+        {
+            return nullptr;
+        }
+        a_variable_ptr av {decayed_array_variable(base)};
+        vir::Global* g {av != nullptr && rejected_globals_.count(av) == 0U ? global_of(av) : nullptr};
+        if (g == nullptr || !g->read_only || !g->type.is_array())
+        {
+            return nullptr;
+        }
+        auto refuse = [&](const std::string& why) -> const Expr*
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "an element of the `const` array `" + g->c_name + "` in a constant expression " + why +
+                       " (the front end folded it: M8, record 0075 item 11)");
+            *refused = true;
+            return nullptr;
+        };
+        an_expr_node_ptr in {peel_generated_conversions(index)};
+        if (in == nullptr || in->kind != enk_constant || in->variant.constant.ptr == nullptr ||
+            in->variant.constant.ptr->kind != ck_integer || is_pointer_type(in->variant.constant.ptr->type) ||
+            in->variant.constant.ptr->expr != nullptr || in->variant.constant.ptr->local_expr_ref)
+        {
+            return refuse("whose index is not a literal constant");
+        }
+        const std::string idx {decimal_value(in->variant.constant.ptr)};
+        if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U)
+        {
+            return refuse("whose index is out of the array");
+        }
+        const unsigned long long k {std::strtoull(idx.c_str(), nullptr, 10)};
+        if (k >= g->type.count)
+        {
+            return refuse("whose index is out of the array");
+        }
+        if (read_only_ready_.count(g) == 0U || g->type.element == nullptr || !g->type.element->is_int())
+        {
+            return refuse("of a block whose cells are not read yet");
+        }
+        std::string text {"0"}; // the zero rest (record 0063 item 9)
+        if (k < g->elems.size())
+        {
+            if (g->elems[k].kind != vir::GlobalInit::Value)
+            {
+                return refuse("whose cell has no known value");
+            }
+            text = g->elems[k].value;
+        }
+        const Expr* lit {value_literal(*g->type.element, text, e->position)};
+        return finish(e, lit);
+    }
+
     // `a[i]` as a read.
     const Expr* subscript_read(an_expr_node_ptr e)
     {
@@ -3316,6 +3559,14 @@ private:
                 Diag::unsupported_expression, e->position,
                 "a row of an array of arrays used as a value (a row is used as a pointer, `m[i]` as an argument or an initializer, or indexed, `m[i][j]`; decision 0064 item 5)");
             return nullptr;
+        }
+        if (cx_.const_depth > cx_.addr_const)
+        {
+            bool refused {false};
+            if (const Expr* lit {folded_const_element(e, &refused)}; lit != nullptr || refused)
+            {
+                return lit;
+            }
         }
         bool value_elem {false};
         const Expr* ev {elem_value_read(e, &value_elem)};
@@ -5181,6 +5432,90 @@ private:
         }
         return true;
     }
+    // ---- the address of a read-only block (record 0075 item 11 (c), Part C2) --------------------------------------------------------------------------------------------
+    // The places a read-only block's address may stand: a call argument, the initial or assigned value of a pointer local to plain `char`.  Each registers the node (the written tree: a folded
+    // address constant is its `expr`, generated conversions peeled) in `ro_sites_`; the readers of such an address (the decay of K, `&K[i]`) refuse a node no site registered: `return K`, `K == p`,
+    // a store of it, a conditional's arm, `K + 1`, a member, a global's initializer.
+    std::set<an_expr_node_ptr> ro_sites_;
+    an_expr_node_ptr ro_site_key(an_expr_node_ptr n) const
+    {
+        for (int guard {0}; n != nullptr && guard < 4; ++guard)
+        {
+            n = peel_generated_conversions(peel_value(n));
+            if (n != nullptr && n->kind == enk_constant && n->variant.constant.ptr != nullptr &&
+                n->variant.constant.ptr->kind == ck_address &&
+                (n->variant.constant.ptr->expr != nullptr || n->variant.constant.ptr->local_expr_ref))
+            {
+                n = expr_node_from_constant(n->variant.constant.ptr);
+                continue;
+            }
+            break;
+        }
+        return n;
+    }
+    // The read-only block whose address `key` is: the decay `K` or `&K[i]`.
+    vir::Global* ro_block_of_address(an_expr_node_ptr key) const
+    {
+        if (key == nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr base {key};
+        if (key->kind == enk_operation && key->variant.operation.kind == eok_address_of &&
+            key->variant.operation.operands != nullptr && key->variant.operation.operands->next == nullptr &&
+            is_subscript_node(peel_place(key->variant.operation.operands)))
+        {
+            auto sub {operands_of(peel_place(key->variant.operation.operands))};
+            base = nullptr;
+            for (an_expr_node_ptr o : sub)
+            {
+                if (o->type != nullptr && has_type_kind(o->type, tk_pointer))
+                {
+                    base = peel_generated_conversions(o);
+                }
+            }
+        }
+        a_variable_ptr av {decayed_array_variable(base)};
+        vir::Global* g {av != nullptr && rejected_globals_.count(av) == 0U ? global_of(av) : nullptr};
+        return g != nullptr && g->read_only ? g : nullptr;
+    }
+    void register_ro_address(an_expr_node_ptr n)
+    {
+        an_expr_node_ptr key {ro_site_key(n)};
+        if (ro_block_of_address(key) != nullptr && literal_context_ok())
+        {
+            ro_sites_.insert(key);
+        }
+    }
+    // The value of a pointer local `v` that is the address of a read-only block, with the local's own address taken (`const int *p = K; const int **pp = &p;`): the pointer would be read back from
+    // memory, where no holder knows what it points to (record 0075 item 11 (c)).  False after the report.
+    bool ro_local_value_ok(a_variable_ptr v, an_expr_node_ptr value, const a_source_position& pos)
+    {
+        vir::Global* g {ro_block_of_address(ro_site_key(value))};
+        if (g == nullptr || v == nullptr || !v->address_taken)
+        {
+            return true;
+        }
+        reject(
+            Diag::unsupported_expression, pos,
+            "a pointer local whose address is taken, tied to the `const` array `" + g->c_name +
+                "` (the pointer would be read back from memory, where no holder knows what it points to: M8, record 0075 item 11)");
+        return false;
+    }
+    // The refusal of the address of the read-only block `g` where no site registered it (`key`: the node read).  False after the report.
+    bool ro_address_site_ok(an_expr_node_ptr key, const vir::Global* g, const a_source_position& pos)
+    {
+        if (g == nullptr || !g->read_only || ro_sites_.count(key) != 0U)
+        {
+            return true;
+        }
+        reject(
+            Diag::unsupported_expression, pos,
+            "the address of the `const` array `" + g->c_name +
+                "` outside a read, a call argument or a pointer local's initial or assigned value (`return K`, `K == p`, `K + 1`, a store of it, a conditional's arm, a member, a global's initializer: M8, record 0075 item 11)");
+        return false;
+    }
+
     // Registers the literal `n` is, when it is one, as the value of a site; false after a report (the literal is not program text, or a wide or UTF literal), the tag the site's own.  A node that is
     // no literal, or a place where no literal is read, registers nothing: the reader refuses it.
     bool register_literal(an_expr_node_ptr n, Diag tag = Diag::unsupported_expression)
@@ -9663,6 +9998,7 @@ private:
                                     : "trusted, never verified: declared in a system file";
         }
         const size_t rejected_before {rejected_.size()};
+        contract_fn_has_body_ = has_body_here;
         encode_contract(r, f);
         check_marker_atoms(r, f, rejected_.size() != rejected_before);
         check_not_invalidating(r, f, rejected_.size() != rejected_before);
@@ -10099,9 +10435,42 @@ private:
         return b_.instance(pf, v, name, e->loc);
     }
 
+    // Whether the function whose contract encode_contract reads has a body in this unit (set by function_of just before: record 0075 items 9 and 11, a contract that names a read-only block).
+    bool contract_fn_has_body_ {true};
+
+    // Record 0075 items 9 and 11 (Part C2): the contract of a function that holds nothing of the program's memory (a function with no body, `main`, a `pure` function, a lemma) or that reads a read-only
+    // block in a place a holder cannot frame (a `decreases`) names none.  False, reported at the clause, when `x` does.
+    bool contract_names_no_read_only(const Expr* x, const vir::Function* f, a_routine_ptr r, bool has_body,
+                                     const a_source_position& at, bool measure)
+    {
+        std::vector<int> ids;
+        vir::read_only_in_expr(x, ids);
+        if (ids.empty())
+        {
+            return true;
+        }
+        const char* why {
+            measure    ? "a function's `decreases`"
+            : f->lemma ? "the contract of a lemma"
+            : f->pure  ? "the contract of a `pure` function"
+            : !has_body
+                ? "the contract of a function with no body (a trusted contract would read cells it holds nothing of)"
+            : is_main(r)
+                ? "the contract of `main` (it holds every read-only block from `program_start`, not from its contract)"
+                : nullptr};
+        if (why == nullptr)
+        {
+            return true;
+        }
+        reject(f->lemma && !measure ? Diag::unsupported_expression : Diag::unsupported_annotation, at,
+               std::string("a read of a `const` array in ") + why + " (M8, record 0075 items 9 and 11)");
+        return false;
+    }
+
     void encode_contract(a_routine_ptr r, vir::Function* f)
     {
         const size_t rejected_start {rejected_.size()};
+        const bool has_body_here {contract_fn_has_body_};
         Ctx saved {std::move(cx_)};
         cx_ = Ctx();
         cx_.routine = r;
@@ -10135,7 +10504,15 @@ private:
                     continue;
                 }
                 // The termination measure of the function (decision 0013): one or more integer expressions.
+                const size_t measures_before {f->decreases_.size()};
                 encode_measure(a, f->decreases_);
+                for (size_t m {measures_before}; m < f->decreases_.size(); ++m)
+                {
+                    if (!contract_names_no_read_only(f->decreases_[m].expr, f, r, has_body_here, a->position, true))
+                    {
+                        break;
+                    }
+                }
                 continue;
             }
             an_expr_node_ptr arg {nullptr};
@@ -10196,6 +10573,11 @@ private:
                 // A clause without a node is a clause that was reported.  Reported where is not known here (a predicate's refusal is the predicate's own, and a
                 // second use of it adds none), so the run records the clause and `check_dropped_clauses` makes the end of it fail closed when nothing was reported
                 // at all (record 0070 item 1, trap 6): a clause is never dropped silently.
+                drop_clause(arg->position);
+                continue;
+            }
+            if (!contract_names_no_read_only(c, f, r, has_body_here, clause_at, false))
+            {
                 drop_clause(arg->position);
                 continue;
             }
@@ -13338,6 +13720,14 @@ private:
                             "a global array in the function of a quantifier (a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
                         return nullptr;
                     }
+                    if (ag->read_only)
+                    {
+                        reject(
+                            Diag::unsupported_annotation, ops[i]->position,
+                            "the `const` array `" + ag->c_name + "` as an argument of \"" + name +
+                                "\" (a read-only block under a `pure` application or a quantifier: M8, record 0075 item 11)");
+                        return nullptr;
+                    }
                     if (ag->type.element == nullptr || pty.pointee == nullptr || !(*ag->type.element == *pty.pointee))
                     {
                         reject(Diag::unsupported_expression, ops[i]->position,
@@ -15249,7 +15639,7 @@ private:
             skip_typerefs(t)->kind == tk_array)
         {
             note_typedef_uses(t);
-            const std::string arr_why {array_type_reason(t)};
+            const std::string arr_why {array_type_reason(t, true)};
             if (!arr_why.empty())
             {
                 reject(Diag::unsupported_type, at,
@@ -15969,6 +16359,18 @@ private:
     {
         return (f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U || v->is_constexpr;
     }
+    // An array of `const` elements, or a `constexpr` one (record 0075 item 11): the array's own qualifiers do not show the element's.
+    static bool is_const_array_object(a_variable_ptr v)
+    {
+        a_type_ptr t {skip_typerefs(v->type)};
+        if (t == nullptr || t->kind != tk_array)
+        {
+            return false;
+        }
+        return ((f_get_type_qualifiers(v->type, TRUE) | f_get_type_qualifiers(t->variant.array.element_type, TRUE)) &
+                TQ_CONST) != 0U ||
+               v->is_constexpr;
+    }
 
     // Classifies and encodes the file-scope variables of verified files (decision 0017 items 1, 2, 4): each is a named constant
     // (added to the program, in source order) or rejected at its declaration.
@@ -16096,7 +16498,7 @@ private:
         }
         // The type first, so that the message names the real reason (an array of const is not "not const").
         // decision 0041: a mutable global is a block of the program, a pointer one included
-        const bool mutable_obj {!is_const_object(v)};
+        const bool mutable_obj {!is_const_object(v) && !is_const_array_object(v)};
         VType vt {global_vtype(v, mutable_obj)};
         if (!vt.ok && !mutable_obj && is_pointer_type(v->type) && !vt.silent)
         {
@@ -16115,6 +16517,12 @@ private:
         if (mutable_obj)
         {
             encode_mutable_global(v, c_mode, vt);
+            return;
+        }
+        if (vt.t.is_array())
+        {
+            // record 0075 item 11 (Part C2): a `const` array of integers or characters, the gate said ok: a read-only block
+            encode_read_only_global(v, c_mode, vt);
             return;
         }
         if (v->source_corresp.is_class_member)
@@ -16306,6 +16714,54 @@ private:
         {
             return;
         }
+        pend_global_init(v, g, p);
+    }
+
+    // A `const` global array of integers or characters (record 0075 item 11 (b), Part C2): a read-only block.  `read_only` is set once, here, before the initializer is read
+    // (it is read after every global exists, with the others'), and cleared by nothing; a refused initializer leaves the variable in rejected_globals_ and nothing names it.
+    void encode_read_only_global(a_variable_ptr v, bool c_mode, const VType& vt)
+    {
+        const a_source_position p {v->source_corresp.decl_position};
+        vir::Global* g {make_global(v, vt, nullptr)};
+        if (g == nullptr)
+        {
+            return;
+        }
+        g->read_only = true;
+        // read now, not with the pending globals: no address stands in its cells, and a later constant (`constexpr int N = K[2];`) reads it at its own place in the file
+        a_constant_ptr c {nullptr};
+        bool dynamic {false};
+        switch (v->init_kind)
+        {
+            case initk_static:
+                c = v->initializer.constant;
+                if (c == nullptr)
+                {
+                    reject(Diag::unsupported_declaration, p, "an initializer this version cannot read");
+                    rejected_globals_.insert(v);
+                    return;
+                }
+                break;
+            case initk_dynamic:
+                dynamic = true;
+                break;
+            default:
+                // the gate refused a `const` array without an initializer first
+                reject(Diag::unsupported_declaration, p,
+                       "a `const` global array whose initialization this version cannot read");
+                rejected_globals_.insert(v);
+                return;
+        }
+        Ctx saved {std::move(cx_)};
+        cx_ = Ctx();
+        cx_.stmt_pos = p;
+        read_global_init(v, g, c, dynamic, c_mode);
+        cx_ = std::move(saved);
+    }
+
+    // The initializer of the global `g` of `v`, read later by resolve_global_inits.
+    void pend_global_init(a_variable_ptr v, vir::Global* g, const a_source_position& p)
+    {
         PendingGlobal pg {v, g, nullptr, false};
         switch (v->init_kind)
         {
@@ -16385,6 +16841,15 @@ private:
                     Diag::unsupported_expression, pos,
                     "the address of a variable that is not a global or a `static` local of this unit (decision 0041 item 5)");
             }
+            return nullptr;
+        }
+        if (g->read_only)
+        {
+            // record 0075 item 11 (c): the pointer would be read back from memory, where no holder knows what it points to
+            reject(
+                Diag::unsupported_expression, pos,
+                "the address of the `const` array `" + g->c_name +
+                    "` as the initial value of a global or `static` pointer, or as an element's or a member's (M8, record 0075 item 11: the pointer would be read back from memory, where no holder knows what it points to)");
             return nullptr;
         }
         // The address of an ARRAY global is accepted as exactly its decay (decision 0063 item 9, audit round 1 S7 (c)), recognized by the constant's `expr`: `&g[k]` (a
@@ -18081,6 +18546,17 @@ private:
             {
                 return refuse("an array initialized with parentheses (M7)");
             }
+            if (c->kind == ck_aggregate && c->expr != nullptr && c->expr->kind == enk_initializer)
+            {
+                // C++: the front end folds a list that names the array itself (`const int K[2] = {1, K[0]};`) to a constant list of repeated values, which would read as a range designator
+                a_dynamic_init_ptr orig {c->expr->variant.initializer.dyn_init};
+                if (orig != nullptr && orig->kind == dik_nonconstant_aggregate &&
+                    orig->variant.constant.ptr != nullptr && list_names_variable(orig->variant.constant.ptr, v))
+                {
+                    return refuse(
+                        "a global or `static` local array whose initializer names the array itself (`const int K[2] = {1, K[0]};`: M8, decision 0063 item 9)");
+                }
+            }
             // a string literal is the braced list of its bytes (decision 0075 item 2)
             if (c->kind == ck_string ? !string_array_elems(v, et, count, c, elems, p)
                                      : !collect_array_elems(count, c, elems, p))
@@ -18112,9 +18588,15 @@ private:
             g->elems.push_back(std::move(leaf));
         }
         // The values are known where the unit can know them (item 9): internal linkage and a `static` local, and C's external linkage with an initializer.
-        if (!local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
+        // A read-only block's values are always known (record 0075 item 11 (b)): a `const` object cannot be written before `main` (another unit's dynamic initializer writing it is undefined).
+        if (!g->read_only && !local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
         {
             make_unknown(g);
+        }
+        if (g->read_only)
+        {
+            read_only_ready_.insert(
+                g); // its cells are read: a folded read of one is its initializer's cell (folded_const_element)
         }
         return true;
     }
@@ -18162,15 +18644,18 @@ private:
     // code: the initializer runs once, before `main` (`program_start`).
     void static_local_decl(a_variable_ptr v, const a_source_position& at)
     {
-        if (is_const_object(v))
+        const bool const_obj {is_const_object(v) || is_const_array_object(v)};
+        const bool array_obj {skip_typerefs(v->type)->kind == tk_array};
+        if (const_obj && !array_obj)
         {
             reject(
                 Diag::unsupported_declaration, at,
-                "a `static const` or `static constexpr` local variable (a `const` array of integers or characters: M4.6; any other `const` array or `const` object: S15, decision 0041 item 2)");
+                "a `static const` or `static constexpr` local variable that is not an array (a `const` object as a cell: S15, decision 0041 item 2; a `const` array of integers or characters is built, record 0075 item 11)");
             cx_.rejected_vars.insert(v);
             return;
         }
-        VType vt {global_vtype(v, true)};
+        // record 0075 item 11 (Part C2): a `static` local `const` array of integers or characters is a read-only block (const_array_gate, in global_array_vtype); every other `const` array is S15
+        VType vt {global_vtype(v, !const_obj)};
         if (!vt.ok || vt.t.is_void())
         {
             if (vt.ok)
@@ -18187,6 +18672,7 @@ private:
             cx_.rejected_vars.insert(v);
             return;
         }
+        g->read_only = const_obj; // the gate said ok: a read-only block, set once (record 0075 item 11 (b))
         a_constant_ptr c {nullptr};
         bool dynamic {false};
         bool bad {false};
@@ -18277,7 +18763,8 @@ private:
         std::map<const vir::Function*, std::vector<vir::Global*>> by_owner;
         for (const vir::Global& g : prog_.globals())
         {
-            if (g.owner != nullptr)
+            // a read-only `static` local is held by the VIR's computed holders, never by an `owns` atom (record 0075 item 11 (b)): a write permission nothing could supply
+            if (g.owner != nullptr && !g.read_only)
             {
                 by_owner[g.owner].push_back(const_cast<vir::Global*>(&g));
             }
@@ -18442,11 +18929,13 @@ private:
         {
             return;
         }
-        if (spec_scan_self()->global_of(e->variant.variable.ptr) != nullptr)
+        if (const vir::Global* g {spec_scan_self()->global_of(e->variant.variable.ptr)}; g != nullptr)
         {
             spec_scan_self()->reject(
                 Diag::unsupported_expression, e->position,
-                "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
+                g->read_only
+                    ? "a pure, predicate or lemma function that names a read-only block (a `const` array: M8, record 0075 item 9)"
+                    : "a pure or predicate function that reads or writes a global variable (decision 0041 item 12)");
         }
     }
     // The first parameter marker (`owning`, `ref_to_uninit`, `must_init`) on a parameter of the function type `t` (typedefs skipped), or null.
@@ -20396,6 +20885,14 @@ private:
         {
             if (vir::Global* g = global_place(a))
             {
+                if (g->read_only)
+                {
+                    reject(
+                        Diag::unsupported_annotation, e->position,
+                        "\"" + name + "\" of the `const` array `" + g->c_name +
+                            "` (a read-only block is held through its implicit read group wherever it is named, record 0075 item 9; an explicit atom on a `const` place: S15, record 0075 item 11)");
+                    return nullptr;
+                }
                 const vir::AtomKind gk {fn == SpecFn::owns ? vir::AtomKind::Owns : vir::AtomKind::Reads};
                 const Expr* atom {b_.global_atom(gk, b_.global_addr(g, loc_of(e->position)), -1, loc_of(e->position))};
                 atom_pos_[atom] = e->position;
@@ -23457,6 +23954,14 @@ private:
                 if (ag != nullptr && ag->type.is_array() && rejected_globals_.count(av) == 0U)
                 {
                     // a named global or `static` local array outside a contract (decision 0063 item 1): `GlobalAddr` of it, as the base `g[i]` has
+                    if (ag->read_only)
+                    {
+                        reject(
+                            Diag::unsupported_annotation, use->position,
+                            "the `const` array `" + ag->c_name +
+                                "` as an argument of a quantifier (a read-only block under a quantifier: M8, record 0075 item 11)");
+                        return nullptr;
+                    }
                     if (ag->type.element == nullptr || !(*ag->type.element == *pm.type.pointee))
                     {
                         mismatch(render_type(use->type));
@@ -24955,6 +25460,10 @@ private:
                                         : nullptr;
             }
             const DefaultArgScope default_arg {default_arg_depth_, from_default[i]};
+            if (pty.is_ptr())
+            {
+                register_ro_address(ops[i]); // record 0075 item 11 (c): a read-only block's address as a call argument
+            }
             // record 0075 items 6 (i), 8 and 10 (Part C1): a string literal, or a pointer into one, as an argument is a site of a literal block where the parameter holds a string atom (the call
             // is shaped by its root), a range atom (the literal's extent) or no atom (the callee knows nothing about it); a parameter with a single-cell atom is refused (question 640)
             if (is_string_literal_argument(ops[i]) || literal_address_value(ops[i]) != nullptr)
@@ -27230,6 +27739,14 @@ private:
             }
             if (vir::Global* g = global_of(gv))
             {
+                if (g->type.is_array() && g->read_only)
+                {
+                    reject(Diag::unsupported_expression, e->position,
+                           "the address of the `const` array `" + g->c_name + "`, `&" + g->c_name +
+                               "` (S15, record 0075 item 11: `" + g->c_name + "` and `&" + g->c_name +
+                               "[i]` are accepted)");
+                    return nullptr;
+                }
                 if (g->type.is_array())
                 {
                     reject(Diag::unsupported_expression, e->position,
@@ -27247,6 +27764,14 @@ private:
                     return nullptr;
                 }
                 return finish(e, b_.global_addr(g, loc_of(e->position)));
+            }
+        }
+        if (is_subscript_node(o))
+        {
+            // record 0075 item 11 (c): `&K[i]` of a read-only block stands only where a site registered it
+            if (vir::Global* rg {ro_block_of_address(e)}; rg != nullptr && !ro_address_site_ok(e, rg, e->position))
+            {
+                return nullptr;
             }
         }
         if (cx_.contract && is_subscript_node(o))
@@ -34189,7 +34714,12 @@ private:
                     continue;
                 }
             }
-            VType vt {array_local ? array_vtype(v->type, true) : vtype_object(v->type)};
+            // record 0075 item 11 (a), Part C2: a local `const` array of integers or characters is an ordinary local array (const_array_gate); any other `const` array is S15
+            const ConstGate const_gate {array_local ? const_array_gate(v, ConstSite::Local) : ConstGate()};
+            VType vt {array_local ? (const_gate.is_const && !const_gate.ok
+                                         ? const_gate.fail
+                                         : array_vtype(v->type, true, true, DepthSite::Local, const_gate.is_const))
+                                  : vtype_object(v->type)};
             if (!vt.ok || vt.t.is_void())
             {
                 if (vt.ok)
@@ -34392,6 +34922,33 @@ private:
                      const a_source_position& at, Out& out)
     {
         cx_.declaring = v;
+        if (var->type.is_ptr() && v != nullptr && !var->is_param_copy && !var->owning && !var->ref_to_uninit &&
+            !var->compound_literal)
+        {
+            // record 0075 item 11 (c): the initial value of a pointer local is a site of a read-only block's address (item 6 (iv)'s tie)
+            bool tied_ok {true};
+            if (init_expr != nullptr)
+            {
+                tied_ok = ro_local_value_ok(v, init_expr, at);
+                register_ro_address(init_expr);
+            }
+            else if (init_constant != nullptr)
+            {
+                an_expr_node node {};
+                node.kind = enk_constant;
+                node.type = init_constant->type;
+                node.variant.constant.ptr = init_constant;
+                node.position = at;
+                tied_ok = ro_local_value_ok(v, &node, at);
+                register_ro_address(&node);
+            }
+            if (!tied_ok)
+            {
+                cx_.declaring = nullptr;
+                cx_.pending.erase(v);
+                return;
+            }
+        }
         // record 0075 item 10 (Part C1): the initial value of a pointer local to plain `char` is a site of a string literal (a literal at any other declaration's initializer stays refused)
         if (var->type.is_ptr() && v != nullptr && edg_pointer_to_character(v->type) && !var->is_param_copy &&
             !var->owning && !var->ref_to_uninit && !var->compound_literal)
@@ -36683,6 +37240,20 @@ private:
             check_self_assignment(e, ops);
             const bool target_ok {assign_target(ops[0U], p)};
             // record 0075 item 10 (Part C1): the assigned value of a pointer local or parameter copy to plain `char` is a site of a string literal
+            if (target_ok && p->v != nullptr && p->target.is_ptr())
+            {
+                // record 0075 item 11 (c): the assigned value of a pointer local (not a parameter's copy: its atoms describe what the caller passed)
+                if (!p->v->is_param_copy && !p->v->owning)
+                {
+                    an_expr_node_ptr lhs {peel_value(ops[0U])};
+                    if (lhs != nullptr && lhs->kind == enk_variable && lhs->variant.variable.ptr != nullptr &&
+                        !ro_local_value_ok(lhs->variant.variable.ptr, ops[1U], e->position))
+                    {
+                        return AssignRes::rejected;
+                    }
+                    register_ro_address(ops[1U]);
+                }
+            }
             if (target_ok && p->v != nullptr && p->target.is_ptr() && byte_char_pointer(ops[0U]->type, nullptr) &&
                 !register_literal(ops[1U]))
             {

@@ -31414,7 +31414,7 @@ def string_map(text):
             ident, cat = kinds[k]
             if k == "assert" and "forall" in code and "acc(" in code:
                 ident, cat = "assert.failed[insufficient.permission]", "permission"
-            elif k == "assert" and re.match(r"^\s*assert perm\(lvloc\(block_of\(LIT_[0-9]+\(\)\)\)\.lv\) >= ", code):
+            elif k == "assert" and re.match(r"^\s*assert perm\(lvloc\((?:block_of\(LIT_[0-9]+\(\)\)|GB_[\w$']+\(\))\)\.lv\) >= ", code):
                 cat = "permission"  # a holder's return row of a literal block's group (record 0075 item 10 (i)): a plain `assert.failed`
             rows.append((i, ident, cat))
             if k == "ensures":
@@ -34127,6 +34127,698 @@ class LiteralBlockTests(unittest.TestCase):
         # with no literal block, a `main` that does not call it is no concern of this rule
         plain = (STRING_DATA / "str_array.vpr").read_text(encoding="utf-8")
         self.assertNotIn("LIT_", plain)
+
+
+READ_ONLY_DATA = Path(__file__).resolve().parent / "testdata" / "part_c2"
+
+
+class ReadOnlyBlockTests(unittest.TestCase):
+    """Record 0075 items 9, 11 and 18 (M4.6 Part C2; part-c2-vir.md section 4; rules RO1 to RO6 of the lint's "Read-only blocks" section): a `const` array is a tagged `GB_` block held at `write / 2` by `program_start` and, as the
+    same group, by every function that names it or calls one that does.  The base programs are the emitter's own files (`scripts/testdata/part_c2/emitted_*.vpr`, copies of the frozen c2 VIR self-test's output and of the regeneration's
+    `const_array_shared_callers`): `ro_table` (one block, three holders, a loop in two of them, calls in a loop), `ro_two_blocks`, `ro_chain` (a holder by edge), `ro_lit_mix2` (a block and two literals), `ro_zero_rest`, `ro_char_high`
+    (two blocks of two field types), `ro_mix_mutable` (a mutable array beside), `ro_lend_conflict` and `shared_callers` (a call of two holders in one expression).  Every twin edits one thing and must be refused inside the method
+    it edits (or at `program_start`) with that rule's reason."""
+
+    FILES = ("ro_table", "ro_two_blocks", "ro_chain", "ro_lit_mix2", "ro_zero_rest", "ro_char_high", "ro_mix_mutable", "ro_lend_conflict", "ro_contract_read", "ro_strlen_array", "shared_callers", "contract_const_index")
+    TEXT = {n: (READ_ONLY_DATA / f"emitted_{n}.vpr").read_text(encoding="utf-8") for n in FILES}
+    MAP = {n: (READ_ONLY_DATA / f"emitted_{n}.vpr.map").read_text(encoding="utf-8") for n in FILES}
+
+    @staticmethod
+    def problems(text, mp=None):
+        return lv.lint_vpr(text, string_map(text) if mp is None else mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def span(lines, name):
+        first = next(i for i, l in enumerate(lines) if l.startswith(f"method {name}("))
+        last = next((i for i in range(first + 1, len(lines)) if lines[i].startswith(("method ", "// C/C++", "// well-formedness", "// cerastes:trusted"))), len(lines))
+        return first + 1, last
+
+    @staticmethod
+    def edit(text, n, new):
+        lines = text.split("\n")
+        lines[n - 1:n] = [] if new is None else (new if isinstance(new, list) else [new])
+        return "\n".join(lines)
+
+    @staticmethod
+    def drop(text, ns):
+        lines = text.split("\n")
+        for n in sorted(ns, reverse=True):
+            del lines[n - 1]
+        return "\n".join(lines)
+
+    def refused(self, text, label="", fragment="", lo=None, hi=None, mp=None):
+        probs = self.problems(text, mp)
+        hits = [p for p in probs if fragment in p and (lo is None or lo <= int(p.split(":")[1]) <= hi)]
+        self.assertTrue(hits, (label, fragment, lo, hi, [p[:240] for p in probs]))
+        return hits
+
+    def refused_within(self, text, method, label="", fragment=""):
+        lo, hi = self.span(text.split("\n"), method)
+        return self.refused(text, label, fragment, lo, hi)
+
+    def clean(self, text, label=""):
+        probs = self.problems(text)
+        self.assertEqual(probs, [], (label, [p[:300] for p in probs]))
+
+    def rows(self, text, method, kw, block=None):
+        """1-based lines of the `kw` rows (`requires`, `ensures`, `invariant`) of `method` that name a block (`block` or any) and are no facts row."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        head = {"requires": "  requires ", "ensures": "  ensures ", "invariant": "    invariant "}[kw]
+        want = f"{block}()" if block else "GB_"
+        return [n for n in range(lo, hi + 1) if lines[n - 1].startswith(head) and want in lines[n - 1] and "len(GB_" not in lines[n - 1]]
+
+    def body_rows(self, text, method, block=None):
+        """The 1-based lines of each maximal run of the rows a holder asserts of a block (the two quantified permission rows and the liveness row) in the body of `method`."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        pat = re.compile(r"^\s+assert (?:forall k: Int :: \{ loc\(GB_[\w]+\(\), k\) \} .* ==> acc\(loc\(GB_[\w]+\(\), k\)\.[vd]_\w+, write / 2\)|perm\(lvloc\(GB_[\w]+\(\)\)\.lv\) >= \(write / 2\))$")
+        runs, cur = [], []
+        for n in range(lo, hi + 1):
+            if pat.match(lines[n - 1]) and (block is None or f"{block}()" in lines[n - 1]):
+                cur.append(n)
+            elif cur:
+                runs.append(cur)
+                cur = []
+        if cur:
+            runs.append(cur)
+        return runs
+
+    def line_of(self, text, method, prefix):
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        return next(n for n in range(lo, hi + 1) if lines[n - 1].startswith(prefix))
+
+    # --- the base programs
+    def test_the_emitted_programs_are_clean_with_their_own_maps_and_with_a_derived_one(self):
+        for n in self.FILES:
+            with self.subTest(program=n):
+                self.assertEqual(lv.lint_vpr(self.TEXT[n], self.MAP[n], "t.vpr", "t.vpr.map"), [], n)
+                if n != "ro_lend_conflict":
+                    self.clean(self.TEXT[n], n)
+
+    def test_the_tables_and_holders_the_rules_read(self):
+        src, decls, _p, _b = lv.masked_source(self.TEXT["ro_char_high"])
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual(ro.tagged, ["GB_U__0", "GB_C__1"])
+        self.assertEqual(ro.table["GB_U__0"], lv.ROBlock("GB_U__0", 3, "uchar", (200, 255)))
+        self.assertEqual(ro.table["GB_C__1"], lv.ROBlock("GB_C__1", 2, "schar", (-5, 127)))
+        src, decls, _p, _b = lv.masked_source(self.TEXT["ro_chain"])
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual(ro.held["f_g__0"], ["GB_K__0"])
+        self.assertEqual(ro.held["f_f__1"], ["GB_K__0"])  # by its call of g, naming nothing itself
+
+    def test_a_program_with_no_tag_reads_no_rule_of_this_section(self):
+        src, decls, _p, _b = lv.masked_source((STRING_DATA / "str_array.vpr").read_text(encoding="utf-8"))
+        ro = lv.lint_read_only(src, decls, lambda _l, _w: None)
+        self.assertEqual((ro.tagged, ro.masked, ro.table), ([], set(), {}))
+
+    # --- RO1: the tags
+    def test_the_tags_are_pinned(self):
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        ta, tb = (next(n for n, l in enumerate(lines, start=1) if l.strip() == f"// cerastes:read-only-global GB_{x}__{i}") for x, i in (("A", 0), ("B", 1)))
+        cases = [
+            ("a tag twice", ta, ["  // cerastes:read-only-global GB_A__0", "  // cerastes:read-only-global GB_A__0"], "twice"),
+            ("tags out of order", ta, ["  // cerastes:read-only-global GB_B__1", "  // cerastes:read-only-global GB_A__0"], "declaration order"),
+            ("a tag of an undeclared block", tb, "  // cerastes:read-only-global GB_C__2", "names no `unique function GB_"),
+            ("a tag with no name", tb, "  // cerastes:read-only-global", "stands alone on its line"),
+            ("a tag with a second word", tb, "  // cerastes:read-only-global GB_B__1 extra", "stands alone on its line"),
+            ("the second block untagged", tb, None, "no `// cerastes:read-only-global` tag names"),
+            ("the first block untagged", ta, None, "no `// cerastes:read-only-global` tag names"),
+        ]
+        for label, n, new, frag in cases:
+            with self.subTest(case=label):
+                self.refused(self.edit(t, n, new), label, frag)
+        # a tag in a method, or on a line of code
+        body = self.line_of(t, "f_main__1", "  program_start()")
+        self.refused(self.edit(t, body, ["  // cerastes:read-only-global GB_A__0", lines[body - 1]]), "a tag in a body", "stands only in the head of `method program_start`")
+        self.refused(self.edit(t, ta, "  ensures true // cerastes:read-only-global GB_A__0"), "a tag on a line of code", "stands alone on its line")
+        # a tag that names a block whose group is missing: both groups of `A` dropped
+        group_a = [n for n in self.rows(t, "program_start", "ensures", "GB_A__0")]
+        self.refused(self.drop(t, group_a), "the group of A dropped", "exactly one group")
+
+    def test_a_tag_on_a_mutable_array_is_refused(self):
+        t = self.TEXT["ro_mix_mutable"]
+        lines = t.split("\n")
+        decl = [l for l in lines if l.strip().startswith("unique function GB_")]
+        self.assertEqual(len(decl), 2, decl)
+        mutable = next(l.strip().split()[2].split("(")[0] for l in decl if "read-only" not in l and f"// cerastes:read-only-global {l.strip().split()[2].split('(')[0]}" not in t)
+        tag = next(n for n, l in enumerate(lines, start=1) if l.strip().startswith("// cerastes:read-only-global"))
+        self.refused(self.edit(t, tag, ["  // cerastes:read-only-global " + mutable, lines[tag - 1]] if mutable < "GB_T" else [lines[tag - 1], "  // cerastes:read-only-global " + mutable]), "a tag on a mutable array", "")
+
+    def test_a_share_on_the_rows_of_an_untagged_block_is_refused_wherever_it_stands(self):
+        t = self.TEXT["ro_table"]
+        tag = next(n for n, l in enumerate(t.split("\n"), start=1) if l.strip().startswith("// cerastes:read-only-global"))
+        self.refused(self.edit(t, tag, None), "the tag dropped", "no `// cerastes:read-only-global` tag names")
+        # a hand-written line in a body of a program with no tag at all
+        plain = self.TEXT["ro_mix_mutable"]
+        lines = plain.split("\n")
+        n = self.line_of(plain, "f_main__0", "  program_start()")
+        g = next(l.strip().split()[2].split("(")[0] for l in lines if l.strip().startswith("unique function GB_") and f"// cerastes:read-only-global {l.strip().split()[2].split('(')[0]}" not in plain)
+        self.refused(self.edit(plain, n + 1, [lines[n], f"  assert perm(lvloc({g}()).lv) >= (write / 2)"]), "a share on a mutable block's liveness", "which no `// cerastes:read-only-global` tag names")
+
+    # --- RO2: program_start
+    def start_rows(self, text, block):
+        return self.rows(text, "program_start", "ensures", block)
+
+    def test_each_edit_of_a_group_in_program_start_is_refused(self):
+        for name, block in (("ro_table", "GB_T__0"), ("ro_zero_rest", "GB_K__0"), ("ro_char_high", "GB_C__1")):
+            t = self.TEXT[name]
+            lines = t.split("\n")
+            rows = self.start_rows(t, block)
+            self.assertGreaterEqual(len(rows), 5)
+            for r in rows:
+                row = lines[r - 1]
+                edits = []
+                if "write / 2" in row:
+                    edits += [("share write / 3", row.replace("write / 2", "write / 3")), ("share write / 4", row.replace("write / 2", "write / 4")), ("share write / 1", row.replace("write / 2", "write / 1")),
+                              ("the whole permission", row.replace(", write / 2", "").replace("write / 2", "write"))]
+                edits += [("the row dropped", None), ("the row twice", [row, row])]
+                if "== " in row and "forall" not in row and ".v_" in row:
+                    c = int(re.search(r"== \(?(-?\d+)\)?$", row).group(1))
+                    edits += [("a value out of the field's range", re.sub(r"== \(?-?\d+\)?$", "== 300000000000000000000", row))]
+                if "forall" in row and "(k <" in row:
+                    edits += [("one cell more", re.sub(r"\(k < (\d+)\)", lambda m: f"(k < {int(m.group(1)) + 1})", row)), ("one cell less", re.sub(r"\(k < (\d+)\)", lambda m: f"(k < {int(m.group(1)) - 1})", row))]
+                for label, new in edits:
+                    with self.subTest(program=name, row=r - rows[0], case=label):
+                        text = self.edit(t, r, new)
+                        self.assertNotEqual(text, t)
+                        self.refused(text, f"{name} {label}")
+
+    def test_a_value_that_program_start_states_is_the_one_every_holder_must_state(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        r = next(n for n in self.start_rows(t, "GB_T__0") if re.search(r"loc\(GB_T__0\(\), 2\)\.v_int == 4$", lines[n - 1]))
+        text = self.edit(t, r, lines[r - 1].replace("== 4", "== 5"))
+        for method in ("f_lookup__0", "f_sum__1"):
+            self.refused_within(text, method, f"{method}: program_start says 5, the holder 4", "byte for byte")
+
+    def test_two_rows_of_a_group_swapped_and_a_second_group_are_refused(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        rows = self.start_rows(t, "GB_T__0")
+        swapped = self.edit(self.edit(t, rows[3], lines[rows[4] - 1]), rows[4], lines[rows[3] - 1])
+        self.refused(swapped, "two value rows swapped")
+        self.refused(self.edit(t, rows[-1], [lines[rows[-1] - 1]] + [lines[n - 1] for n in rows]), "a second group", "second group")
+        # the first row of a group moved after the others
+        self.refused(self.edit(self.edit(t, rows[0], None), rows[-1], [lines[rows[-1] - 1], lines[rows[0] - 1]]), "the first row last")
+
+    def test_a_block_of_no_cells_and_a_block_of_a_field_that_is_no_integer_are_refused(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        first = self.start_rows(t, "GB_T__0")[0]
+        self.refused(self.edit(t, first, lines[first - 1].replace("(k < 8)", "(k < 0)")), "a block of no cells", "a decimal count of at least one")
+        self.refused(self.edit(t, first, lines[first - 1].replace("(k < 8)", "(k < 08)")), "a count with a leading zero", "a decimal count of at least one")
+        for field in ("bool", "ptr_int", "enum_1_color", "float"):
+            text = t
+            for r in self.start_rows(t, "GB_T__0")[:2]:
+                text = self.edit(text, r, text.split("\n")[r - 1].replace("_int,", f"_{field},"))
+            with self.subTest(field=field):
+                self.refused(text, f"the field {field}", "the cell field")
+
+    def test_the_zero_rest_is_the_rest_of_a_partly_listed_block_and_nothing_else(self):
+        t = self.TEXT["ro_zero_rest"]
+        lines = t.split("\n")
+        rows = self.start_rows(t, "GB_K__0")
+        rest = next(n for n in rows if "== 0)" in lines[n - 1] and "forall" in lines[n - 1])
+        self.refused(self.drop(t, [rest]), "the zero rest dropped")
+        self.refused(self.edit(t, rest, lines[rest - 1].replace("(2 <= k)", "(1 <= k)")), "the rest from the wrong cell")
+        self.refused(self.edit(t, rest, lines[rest - 1].replace("(k < 8)", "(k < 9)")), "the rest to the wrong cell")
+        self.refused(self.edit(t, rest, lines[rest - 1].replace("== 0)", "== 1)")), "the rest not zero")
+        # a block listed in full has no rest row
+        full = self.TEXT["ro_table"]
+        fl = full.split("\n")
+        last_value = [n for n in self.start_rows(full, "GB_T__0") if re.search(r"loc\(GB_T__0\(\), 7\)\.v_int ==", fl[n - 1])][0]
+        self.refused(self.edit(full, last_value, [fl[last_value - 1], "  ensures forall k: Int :: { loc(GB_T__0(), k) } ((8 <= k) && (k < 8)) ==> (loc(GB_T__0(), k).v_int == 0)"]), "a rest row of a full block")
+
+    def test_the_facts_row_and_the_group_agree_on_the_cell_count(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        facts = next(n for n in range(1, len(lines)) if lines[n - 1].startswith("  ensures (len(GB_T__0()) == 8)"))
+        self.refused(self.edit(t, facts, lines[facts - 1].replace("== 8", "== 9")), "a longer block in the facts row", "len(GB_T__0())")
+
+    # --- RO3: holders, contracts and loops
+    def test_each_edit_of_a_holders_group_is_refused_inside_the_holder(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        for method in ("f_lookup__0", "f_sum__1"):
+            for kw in ("requires", "ensures"):
+                rows = self.rows(t, method, kw, "GB_T__0")
+                self.assertEqual(len(rows), 12, (method, kw))
+                for r in rows:
+                    row = lines[r - 1]
+                    edits = [("the row dropped", None), ("the row twice", [row, row])]
+                    if "write / 2" in row:
+                        edits += [("share write / 3", row.replace("write / 2", "write / 3")), ("the whole permission", row.replace(", write / 2", ""))]
+                    if re.search(r"\.v_int == \d+$", row) and "forall" not in row:
+                        edits += [("another value", re.sub(r"== (\d+)$", lambda m: f"== {int(m.group(1)) + 1}", row))]
+                    if "forall" in row:
+                        edits += [("another count", row.replace("(k < 8)", "(k < 7)", 1))]
+                    for label, new in edits:
+                        with self.subTest(method=method, kw=kw, row=r - rows[0], case=label):
+                            self.refused_within(self.edit(t, r, new), method, f"{method} {kw} {label}")
+                # the whole group dropped, or doubled
+                self.refused_within(self.drop(t, rows), method, f"{method}: the {kw} group dropped", "hold the groups")
+                self.refused_within(self.edit(t, rows[-1], [lines[n - 1] for n in rows] + [lines[rows[-1] - 1]]), method, f"{method}: the {kw} group twice")
+
+    def test_the_groups_of_two_blocks_stand_in_tag_order_and_together(self):
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        for kw in ("requires", "ensures"):
+            a, b = self.rows(t, "f_sum2__0", kw, "GB_A__0"), self.rows(t, "f_sum2__0", kw, "GB_B__0".replace("0", "1"))
+            self.assertTrue(a and b and a[-1] + 1 == b[0], (kw, a, b))
+            swapped = self.drop(t, a + b)
+            swapped = self.edit(swapped, a[0], [lines[n - 1] for n in b + a])
+            self.refused_within(swapped, "f_sum2__0", f"{kw}: the groups of A and B swapped", "tag order")
+            self.refused_within(self.drop(t, b), "f_sum2__0", f"{kw}: the group of B dropped")
+            self.refused_within(self.edit(t, b[0], ["  " + kw + " true", lines[b[0] - 1]]), "f_sum2__0", f"{kw}: a clause between the groups", "stand together")
+
+    def test_a_group_in_a_method_that_holds_nothing_or_in_the_wrong_kind_of_method_is_refused(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        reqs, enss = self.rows(t, "f_lookup__0", "requires", "GB_T__0"), self.rows(t, "f_lookup__0", "ensures", "GB_T__0")
+        group_r, group_e = [lines[n - 1] for n in reqs], [lines[n - 1] for n in enss]
+        # a method that names nothing and calls nothing, given the groups
+        idle = ["// C/C++ function `idle`", "method f_idle__9() returns (res: Int)", lines[next(n for n in range(1, len(lines)) if lines[n - 1].startswith("method f_lookup__0")) + 0].replace("f_lookup__0(p_i__0: Int)", "f_idle__9()")]
+        facts = next(l for l in lines if l.startswith("  requires (len(GB_T__0()) == 8)"))
+        body = ["  ensures ((-2147483648) <= res) && (res <= 2147483647)", "  decreases", "{", "  res := 0", "  goto l_end", "  assert false", "  label l_end", "}", ""]
+        method = lambda rq, en: "\n".join(["// C/C++ function `idle`", "method f_idle__9() returns (res: Int)", facts, *rq, "  ensures ((-2147483648) <= res) && (res <= 2147483647)", *en, "  decreases", "{", "  res := 0", "  goto l_end", "  assert false", "  label l_end", "}", ""])
+        main = next(n for n in range(1, len(lines)) if lines[n - 1] == "// C/C++ function `main`")
+        base = "\n".join(lines[:main - 1]) + "\n" + method([], []) + "\n" + "\n".join(lines[main - 1:])
+        self.clean(base, "an idle method with no group")
+        self.refused_within("\n".join(lines[:main - 1]) + "\n" + method(group_r, group_e) + "\n" + "\n".join(lines[main - 1:]), "f_idle__9", "the groups in a method that holds nothing", "hold the groups")
+        self.refused_within("\n".join(lines[:main - 1]) + "\n" + method([], group_e) + "\n" + "\n".join(lines[main - 1:]), "f_idle__9", "the group in the ensures only")
+        # the entry's contract, a `__wf` method's contract
+        head = next(n for n in range(1, len(lines)) if lines[n - 1].startswith("method f_main__2("))
+        self.refused_within(self.edit(t, head + 1, [lines[head], *group_r]), "f_main__2", "the groups in the entry's requires", "holds the read-only blocks from `program_start`")
+        wf = next(n for n in range(1, len(lines)) if lines[n - 1].startswith("method f_lookup__0__wf("))
+        self.refused_within(self.edit(t, wf + 1, [lines[wf], *group_r]), "f_lookup__0__wf", "the groups in a `__wf` method", "hold no read-only block")
+
+    def test_a_caller_holds_what_its_callee_holds(self):
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        # f holds the block only through its call of g: dropping its groups, requires or ensures, is refused
+        for kw in ("requires", "ensures"):
+            rows = self.rows(t, "f_f__1", kw, "GB_K__0")
+            self.assertTrue(rows)
+            self.refused_within(self.drop(t, rows), "f_f__1", f"f: the {kw} group dropped", "hold the groups")
+
+    def test_a_loop_carries_the_whole_group_of_what_its_method_holds_or_none(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        rows = self.rows(t, "f_sum__1", "invariant", "GB_T__0")
+        self.assertEqual(len(rows), 12)
+        for r in rows[:3] + rows[-1:]:
+            self.refused_within(self.drop(t, [r]), "f_sum__1", f"a loop row {r - rows[0]} dropped")
+        self.refused_within(self.edit(t, rows[-1], [lines[n - 1] for n in rows] + [lines[rows[-1] - 1]]), "f_sum__1", "a loop with the group twice")
+        self.refused_within(self.edit(t, rows[1], lines[rows[1] - 1].replace("write / 2", "write / 3")), "f_sum__1", "a loop at another share")
+        # a loop with no group is the lowering's own choice (a loop that touches no memory): the lint takes it; Silicon refuses a loop that needs the group
+        self.clean(self.drop(t, rows), "a loop with no group")
+        # a loop of the entry carries every block
+        t2 = self.TEXT["ro_two_blocks"]
+        l2 = t2.split("\n")
+        loops = self.rows(t2, "f_sum2__0", "invariant", "GB_B__1")
+        if loops:
+            self.refused_within(self.drop(t2, loops), "f_sum2__0", "a loop that carries one of two held blocks")
+
+    def test_no_row_of_a_group_is_in_the_old_or_snapshot_form(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        rows = self.rows(t, "f_sum__1", "invariant", "GB_T__0")
+        r = rows[3]
+        self.refused_within(self.edit(t, r, lines[r - 1].replace("loc(GB_T__0(), 0).v_int", "old(loc(GB_T__0(), 0).v_int)")), "f_sum__1", "an old form of a value row")
+
+    # --- RO3a: the rows at a return and at a call
+    def test_each_return_row_of_a_holder_is_needed_and_pinned(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        for method in ("f_lookup__0", "f_sum__1"):
+            runs = self.body_rows(t, method)
+            run = runs[-1]
+            self.assertEqual(len(run), 3, (method, runs))
+            for i, r in enumerate(run):
+                row = lines[r - 1]
+                edits = [("the row dropped", None), ("the row twice", [row, row]), ("the share /3", row.replace("write / 2", "write / 3"))]
+                if i == 2:
+                    edits += [("the whole permission", row.replace(">= (write / 2)", ">= write")), ("a positivity", row.replace(">= (write / 2)", "> none"))]
+                for label, new in edits:
+                    with self.subTest(method=method, row=i, case=label):
+                        self.refused_within(self.edit(t, r, new), method, f"{method} return row {i} {label}")
+            with self.subTest(method=method, case="the whole run dropped"):
+                self.refused_within(self.drop(t, run), method, f"{method}: the run dropped", "asserts the rows of the read-only groups it holds first")
+            with self.subTest(method=method, case="the rows swapped"):
+                self.refused_within(self.edit(self.edit(t, run[0], lines[run[1] - 1]), run[1], lines[run[0] - 1]), method, f"{method}: the first two rows swapped")
+
+    def test_the_rows_of_a_return_are_no_use_of_a_block_and_the_entry_has_none(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        run = self.body_rows(t, "f_lookup__0")[-1]
+        goto = self.line_of(t, "f_main__2", "  goto l_end")
+        self.refused_within(self.edit(t, goto, [lines[n - 1] for n in run] + [lines[goto - 1]]), "f_main__2", "return rows in the entry", "no return rows")
+        # a run in the middle of a body, before no return and no call
+        at = self.line_of(t, "f_lookup__0", "  v_i__0 := p_i__0")
+        self.refused_within(self.edit(t, at, [lines[n - 1] for n in run] + [lines[at - 1]]), "f_lookup__0", "a run before a plain assignment", "stand at a `return`")
+
+    def test_the_rows_of_two_blocks_are_in_tag_order_at_a_return(self):
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        run = self.body_rows(t, "f_sum2__0")[-1]
+        self.assertEqual(len(run), 6)
+        swapped = [lines[n - 1] for n in run[3:] + run[:3]]
+        self.refused_within(self.edit(self.drop(t, run[1:]), run[0], swapped), "f_sum2__0", "the rows of B before A", "tag order")
+        self.refused_within(self.drop(t, run[3:]), "f_sum2__0", "the rows of B dropped", "return")
+
+    def test_every_call_of_a_holder_carries_its_rows(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        for method, callee in (("f_main__2", "f_sum__1"), ("f_main__2", "f_lookup__0")):
+            call = self.line_of(t, method, f"  t__") if False else next(n for n in range(*self.span(lines, method)) if f":= {callee}(" in lines[n - 1])
+            runs = [r for r in self.body_rows(t, method) if r[-1] < call]
+            run = runs[-1]
+            with self.subTest(callee=callee):
+                self.refused_within(self.drop(t, run), method, f"the rows before the call of {callee} dropped", f"call of `{callee}`")
+                self.refused_within(self.drop(t, run[:2]), method, f"two of the rows before the call of {callee} dropped")
+                self.refused_within(self.edit(t, run[-1], [lines[n - 1] for n in run] + [lines[run[-1] - 1]]), method, f"the rows twice before the call of {callee}")
+        # the rows of one call do not stand for the call of a function that holds nothing, nor for a call after a brace
+        t2 = self.TEXT["shared_callers"]
+        l2 = t2.split("\n")
+        main = self.span(l2, "f_main__2")
+        runs = [r for r in self.body_rows(t2, "f_main__2")]
+        self.assertGreaterEqual(len(runs), 3)
+        for i, run in enumerate(runs):
+            with self.subTest(case="shared_callers", run=i):
+                self.refused_within(self.drop(t2, run), "f_main__2", f"shared_callers: run {i} dropped")
+
+    def test_the_map_entries_of_the_rows_at_a_return_and_before_a_call_are_pinned(self):
+        t, mp = self.TEXT["ro_table"], self.MAP["ro_table"]
+        lines = t.split("\n")
+        rows = [r.split("\t") for r in mp.strip().split("\n")]
+        self.assertEqual(lv.lint_vpr(t, mp, "t.vpr", "t.vpr.map"), [])
+        call = next(n for n in range(*self.span(lines, "f_main__2")) if ":= f_sum__1(" in lines[n - 1])
+        sites = {"return": self.body_rows(t, "f_lookup__0")[-1], "call": [r for r in self.body_rows(t, "f_main__2") if r[-1] < call][-1]}
+        marked, plain = "assert.failed[insufficient.permission]", "assert.failed"
+
+        def mapped(n, change):
+            out = []
+            for r in rows:
+                out += ["\t".join(x) for x in (change(r) if int(r[0]) == n else [r])]
+            return "\n".join(out) + "\n"
+
+        for site, (v, d, lvr) in sites.items():
+            entry = lambda n: next(r for r in rows if int(r[0]) == n)
+            self.assertEqual((entry(v)[1], entry(v)[2], entry(d)[1], entry(d)[2], entry(lvr)[1], entry(lvr)[2]), (marked, "permission", marked, "permission", plain, "permission"), site)
+            for label, n, change in (
+                ("the value row unmarked", v, lambda r: [[r[0], plain] + r[2:]]),
+                ("the flag row unmarked", d, lambda r: [[r[0], plain] + r[2:]]),
+                ("the liveness row marked", lvr, lambda r: [[r[0], marked] + r[2:]]),
+                ("the value row in another category", v, lambda r: [r[:2] + ["check"] + r[3:]]),
+                ("the flag row in another category", d, lambda r: [r[:2] + ["check"] + r[3:]]),
+                ("the liveness row in another category", lvr, lambda r: [r[:2] + ["check"] + r[3:]]),
+                ("the value row with no entry", v, lambda r: []),
+                ("the liveness row with no entry", lvr, lambda r: []),
+                ("the value row with a second entry", v, lambda r: [r, [r[0], "assert.failed", "permission"] + r[3:]]),
+                ("the liveness row with a second entry", lvr, lambda r: [r, [r[0], "assert.failed", "permission"] + r[3:]]),
+            ):
+                with self.subTest(site=site, case=label):
+                    probs = lv.lint_vpr(t, mapped(n, change), "t.vpr", "t.vpr.map")
+                    self.assertTrue([p for p in probs if f"line {n} " in p or p.startswith(f"t.vpr:{n}:")], (site, label, [p[:200] for p in probs]))
+
+    def test_the_rows_before_a_call_are_those_of_the_blocks_its_callee_holds_in_tag_order(self):
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        call = next(n for n in range(*self.span(lines, "f_main__1")) if ":= f_sum2__0(" in lines[n - 1])
+        run = [r for r in self.body_rows(t, "f_main__1") if r[-1] < call][-1]
+        self.assertEqual(len(run), 6)
+        self.refused_within(self.drop(t, run[3:]), "f_main__1", "the rows of B dropped before the call", "the rows before the call of `f_sum2__0`")
+        self.refused_within(self.drop(t, run[:3]), "f_main__1", "the rows of A dropped before the call", "the rows before the call of `f_sum2__0`")
+        swapped = self.edit(self.drop(t, run[1:]), run[0], [lines[n - 1] for n in run[3:] + run[:3]])
+        self.refused_within(swapped, "f_main__1", "the rows of B before A", "tag order")
+
+    def test_a_loop_of_a_method_that_holds_two_blocks_carries_both_in_tag_order_or_none(self):
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        reqs = {b: [lines[n - 1].replace("  requires ", "    invariant ", 1) for n in self.rows(t, "f_sum2__0", "requires", b)] for b in ("GB_A__0", "GB_B__1")}
+        decl = self.line_of(t, "f_sum2__0", "  var ga_A__0: Ref")
+        # a loop of its own at the head of the body: `while (v_z__9 < 1)` with the invariants given
+        def with_loop(invariants):
+            text = self.edit(t, decl, [lines[decl - 1], "  var v_z__9: Int"])
+            at = self.line_of(text, "f_sum2__0", "  ga_A__0 := loc(GB_A__0(), 0)")
+            loop = ["  v_z__9 := 0", "  while (v_z__9 < 1)", *invariants, "    invariant (v_z__9 >= 0) && (v_z__9 <= 1)", "    decreases 1 - v_z__9", "  {", "    v_z__9 := v_z__9 + 1", "  }"]
+            return self.edit(text, at, [text.split("\n")[at - 1], *loop])
+
+        both = reqs["GB_A__0"] + reqs["GB_B__1"]
+        self.clean(with_loop(both), "both groups")
+        self.clean(with_loop([]), "no group")
+        self.refused_within(with_loop(reqs["GB_A__0"]), "f_sum2__0", "only the first block", "the invariants of a loop hold the groups of every read-only block the method holds")
+        self.refused_within(with_loop(reqs["GB_B__1"]), "f_sum2__0", "only the second block", "the invariants of a loop hold the groups of every read-only block the method holds")
+        self.refused_within(with_loop(reqs["GB_B__1"] + reqs["GB_A__0"]), "f_sum2__0", "the blocks in the other order", "the invariants of a loop hold the groups of every read-only block the method holds")
+
+    # --- RO4, RO5: no assumption, no write
+    def test_a_write_to_a_block_is_refused(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        at = self.line_of(t, "f_lookup__0", "  v_i__0 := p_i__0")
+        store = ["  loc(block_of(ga_T__0), offset_of(ga_T__0) + 0).v_int := 0"]
+        self.refused_within(self.edit(t, at, store + [lines[at - 1]]), "f_lookup__0", "a store through the cell", "a store through a read-only block's address")
+        # through a temporary assigned from the cell's address, through a copy of it
+        decl = self.line_of(t, "f_lookup__0", "  var ga_T__0: Ref")
+        for label, stmts in (("a temporary", ["  t__9 := loc(block_of(ga_T__0), offset_of(ga_T__0) + 0)", "  t__9.v_int := 0"]),
+                             ("a copy of it", ["  t__9 := loc(block_of(ga_T__0), offset_of(ga_T__0) + 0)", "  t__8 := t__9", "  t__8.v_int := 0"]),
+                             ("the flag field", ["  t__9 := loc(block_of(ga_T__0), offset_of(ga_T__0) + 0)", "  t__9.d_int := false"])):
+            with self.subTest(case=label):
+                text = self.edit(t, decl, [lines[decl - 1], "  var t__9: Ref", "  var t__8: Ref"])
+                at2 = self.line_of(text, "f_lookup__0", "  v_i__0 := p_i__0")
+                self.refused_within(self.edit(text, at2, stmts + [text.split("\n")[at2 - 1]]), "f_lookup__0", label, "a store through a read-only block's address")
+        # the same statements on a temporary that is not the block's are no concern of this rule
+        text = self.edit(t, decl, [lines[decl - 1], "  var t__9: Ref"])
+        at3 = self.line_of(text, "f_lookup__0", "  v_i__0 := p_i__0")
+        self.assertEqual([p for p in self.problems(self.edit(text, at3, ["  t__9 := null", "  t__9.v_int := 0", text.split("\n")[at3 - 1]])) if "a store through a read-only" in p], [])
+
+    def test_a_statement_that_names_a_block_is_an_assertion_an_assignment_a_call_a_branch_or_a_loop_head(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        at = self.line_of(t, "f_lookup__0", "  v_i__0 := p_i__0")
+        for stmt in ("  quasihavoc loc(block_of(ga_T__0), offset_of(ga_T__0) + 0).v_int", "  fold loc(block_of(ga_T__0), offset_of(ga_T__0) + 0).v_int", "  goto loc(block_of(ga_T__0), 0)"):
+            with self.subTest(stmt=stmt):
+                self.refused_within(self.edit(t, at, [stmt, lines[at - 1]]), "f_lookup__0", stmt, "is not an assertion")
+        # the end of a holder's body: `assert false` after the last `goto l_end` stands for a function that returns a value; without it the end needs its rows
+        end = self.line_of(t, "f_lookup__0", "  assert false")
+        self.refused_within(self.drop(t, [end]), "f_lookup__0", "the end of the body without `assert false` and without rows", "the end of a holder's body asserts the rows")
+
+    def test_no_permission_row_over_a_block_but_its_group_and_no_exhale_or_inhale(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        at = self.line_of(t, "f_lookup__0", "  v_i__0 := p_i__0")
+        for label, stmt, frag in (("an exhale of a cell", "  exhale acc(loc(GB_T__0(), 0).v_int, write / 2)", "of a read-only block"),
+                                  ("an inhale of a cell", "  inhale acc(loc(GB_T__0(), 0).v_int, write / 2) // cerastes:inhale-ok test", "of a read-only block"),
+                                  ("an assume", "  assume loc(GB_T__0(), 0).v_int == 3 // cerastes:inhale-ok test", "of a read-only block"),
+                                  ("the address local assigned again", "  ga_T__0 := loc(GB_T__0(), 1)", "uses a read-only block's address")):
+            with self.subTest(case=label):
+                self.refused_within(self.edit(t, at, [stmt, lines[at - 1]]), "f_lookup__0", label, frag)
+        # an `acc` row of a cell in a contract that is not the group
+        req = self.rows(t, "f_lookup__0", "requires", "GB_T__0")[0]
+        self.refused_within(self.edit(t, req, [lines[req - 1], "  requires acc(loc(GB_T__0(), 0).v_int, write / 2)"]), "f_lookup__0", "a cell's permission as a contract row", "permission row that names the read-only block")
+        self.refused_within(self.edit(t, req, [lines[req - 1], "  requires perm(loc(GB_T__0(), 0).v_int) > none"]), "f_lookup__0", "a perm row", "permission row that names the read-only block")
+
+    def test_a_bodyless_method_assumes_nothing_of_a_block(self):
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        main = next(n for n in range(1, len(lines)) if lines[n - 1] == "// C/C++ function `main`")
+
+        def with_fact(row):
+            method = ["// cerastes:trusted-contract a function defined elsewhere", "method f_fact__9() returns (res: Int)", "  requires (len(GB_T__0()) == 8) && (lvloc(GB_T__0()) == loc(GB_T__0(), (-2)))", f"  ensures {row}", "  decreases _", ""]
+            return "\n".join(lines[:main - 1] + method + lines[main - 1:])
+
+        self.clean(with_fact("res == 1"), "a trusted method of no block")
+        self.refused_within(with_fact("loc(GB_T__0(), 0).v_int == 7"), "f_fact__9", "an assumed fact about a cell", "states a fact about a read-only block")
+        self.refused_within(with_fact("res == loc(GB_T__0(), 0).v_int"), "f_fact__9", "an assumed fact that reads a cell", "states a fact about a read-only block")
+
+    def test_a_contract_read_is_the_framed_chain_and_nothing_else(self):
+        t = self.TEXT["ro_contract_read"]
+        lines = t.split("\n")
+        self.clean(t)
+        row = next(n for n, l in enumerate(lines, start=1) if l.startswith("  assert res == ((((block_of(loc(GB_T__0()"))
+        for label, new in (("the bound dropped", lines[row - 1].replace("(offset_of(loc(GB_T__0(), 0 + p_i__0)) < 4)", "true")), ("the bound at the wrong count", lines[row - 1].replace("< 4)", "< 5)")),
+                           ("the else branch", lines[row - 1].replace(": 0)", ": 1)")), ("the cell at another index", lines[row - 1].replace("loc(GB_T__0(), 0 + p_i__0).v_int", "loc(GB_T__0(), 1 + p_i__0).v_int")),
+                           ("the other field", lines[row - 1].replace(".v_int :", ".d_int :"))):
+            with self.subTest(case=label):
+                self.assertNotEqual(new, lines[row - 1])
+                self.refused(self.edit(t, row, new), label, "framed read")
+
+    def test_a_contract_read_at_a_constant_index_is_the_folded_chain_and_nothing_else(self):
+        t = self.TEXT["contract_const_index"]
+        lines = t.split("\n")
+        self.assertEqual(lv.lint_vpr(t, self.MAP["contract_const_index"], "t.vpr", "t.vpr.map"), [])
+        row = next(n for n, l in enumerate(lines, start=1) if "(GB_T__0() == GB_T__0())" in l)
+        text = lines[row - 1]
+        for label, new in (("the block test of another block", text.replace("(GB_T__0() == GB_T__0())", "(GB_T__0() == GB_Q__0())")), ("the bound dropped", text.replace("(offset_of(loc(GB_T__0(), 0)) < 4)", "true")),
+                           ("the count at another value", text.replace("< 4)) ?", "< 5)) ?")), ("the else branch", text.replace(": 0) > 0", ": 1) > 0")),
+                           ("the cell at another index", text.replace("? loc(GB_T__0(), 0).v_int", "? loc(GB_T__0(), 1).v_int")), ("the other field", text.replace("loc(GB_T__0(), 0).v_int : 0", "loc(GB_T__0(), 0).d_int : 0"))):
+            with self.subTest(case=label):
+                self.assertNotEqual(new, text)
+                self.refused(self.edit(t, row, new), label, "in a place the lowering does not write it")
+
+    # --- Audit CL3 (M4.6 session 6): B1 the end of a holder, S1 the root of a store, S2 the position of the groups, S3 a clause row that names a block, N1 the token stage
+    def tokens_problems(self, texts):
+        """[(the lint's problems, the token stage's problems)] of each text: `lint_vpr` and the token-level check (record 0067 item 17) that `lint_viper.py <file>` also runs, one JVM for all of the texts.  The return rule
+        leans on that stage for the lines the lint's own rules read one thing per line (`goto l_end;`, `if (true) { goto l_end }`), so the tests that pin it run both."""
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for i, text in enumerate(texts):
+                path = Path(tmp) / f"t{i}.vpr"
+                path.write_text(text, encoding="utf-8")
+                paths.append(path)
+            with mock.patch.object(lv, "TOKEN_CHECK", True):
+                tokens, error = lv.token_check_files(paths)
+            self.assertIsNone(error)
+            return [(lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map"), tokens.get(str(path), [])) for text, path in zip(texts, paths)]
+
+    def test_a_holder_ends_in_exactly_one_label_l_end_so_its_return_rows_cannot_be_dropped_whole(self):
+        # Audit CL3 B1: a body with no `label l_end` (or a renamed one) has no `goto l_end` and no end to check; Silicon verifies such a body.  A direct holder (`f_g__0` names K) and a holder by its edge (`f_f__1`)
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        cases, texts = [], []
+        for method in ("f_g__0", "f_f__1"):
+            lo, hi = self.span(lines, method)
+            goto = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  goto l_end")
+            label = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  label l_end")
+            self.assertEqual((lines[goto], lines[label - 2]), ("  assert false", "  assert false"))
+            run = self.body_rows(t, method)[-1]
+            renamed = "\n".join(l.replace("l_end", "l_fin") if n in (goto, label) else l for n, l in enumerate(lines, start=1))
+            for case, text in (("the label and its goto renamed, the run dropped", self.drop(renamed, run)),
+                               ("the label and its goto renamed, the run kept", renamed),
+                               ("no label, no goto, no `assert false`, the run dropped", self.drop(t, run + [goto, goto + 1, label])),
+                               ("no label, the run dropped", self.drop(t, run + [label])),
+                               ("no label only", self.drop(t, [label])),
+                               ("a second `label l_end`", self.edit(t, label, [lines[label - 1], "  label l_end"]))):
+                cases.append((method, case))
+                texts.append(text)
+        for (method, case), (found, _tokens) in zip(cases, self.tokens_problems(texts)):
+            lo, hi = self.span(lines, method)
+            hits = [x for x in found if "exactly one `label l_end`" in x and lo <= int(x.split(":")[1]) <= hi + 4]
+            self.assertTrue(hits, (method, case, [x[:200] for x in found]))
+        # the unedited holders are clean through both stages
+        self.assertEqual(self.tokens_problems([t]), [([], [])])
+
+    def test_the_return_rule_holds_through_the_token_stage_for_the_one_thing_per_line_forms(self):
+        # Audit CL3 N1: dropped rows with a `goto l_end` that the lint's own rules do not read as a `return` are refused only by the token stage; the control proves the stage ran and is quiet on the emitted program
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_g__0")
+        goto = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  goto l_end")
+        run = self.body_rows(t, "f_g__0")[-1]
+        base = self.drop(t, run)
+        variants = [("a `;` after the goto", self.edit(base, goto - len(run), "  goto l_end;")),
+                    ("the goto in a one-line `if`", self.edit(base, goto - len(run), "  if (true) { goto l_end }")),
+                    ("a statement and the goto on one line", self.edit(base, goto - len(run), "  res := res; goto l_end"))]
+        results = self.tokens_problems([text for _label, text in variants] + [t])
+        for (label, _text), (found, tokens) in zip(variants, results):
+            self.assertTrue(found or tokens, label)
+        self.assertEqual(results[-1], ([], []))
+
+    def test_a_store_names_its_receiver_as_one_local(self):
+        # Audit CL3 S1: the lowering writes `<local>.<field> := ...`; a receiver that is an expression is no store it writes, and over a local tied to a block it is a store through the block
+        t = self.TEXT["ro_table"]
+        lines = t.split("\n")
+        decl = self.line_of(t, "f_lookup__0", "  var ga_T__0: Ref")
+        text = self.edit(t, decl, [lines[decl - 1], "  var t__9: Ref"])
+        at = self.line_of(text, "f_lookup__0", "  v_i__0 := p_i__0")
+        keep = text.split("\n")[at - 1]
+        tied = "  t__9 := loc(block_of(ga_T__0), offset_of(ga_T__0) + 1)"
+        for label, stmts, frag in (("a value store through loc(block_of(t), ...) of a tied temporary", [tied, "  loc(block_of(t__9), offset_of(t__9) + 0).v_int := 9"], "a store through a read-only block's address"),
+                                   ("a flag store through it", [tied, "  loc(block_of(t__9), offset_of(t__9) + 0).d_int := false"], "a store through a read-only block's address"),
+                                   ("a parenthesised receiver of a tied temporary", [tied, "  (t__9).v_int := 9"], "a store through a read-only block's address"),
+                                   ("a store through member(..) of a tied temporary", [tied, "  member(t__9, 0).v_int := 9"], "a store through a read-only block's address"),
+                                   ("loc(block_of(t), ...) of a temporary tied to nothing", ["  t__9 := null", "  loc(block_of(t__9), offset_of(t__9) + 0).v_int := 9"], "not a local"),
+                                   ("member(..) of a temporary tied to nothing", ["  t__9 := null", "  member(t__9, 0).v_int := 9"], "not a local"),
+                                   ("a parenthesised receiver of a temporary tied to nothing", ["  t__9 := null", "  (t__9).v_int := 9"], "not a local")):
+            with self.subTest(case=label):
+                self.refused_within(self.edit(text, at, stmts + [keep]), "f_lookup__0", label, frag)
+        # a store through a local that is tied to nothing is the lowering's own and no concern of this rule
+        self.assertEqual([x for x in self.problems(self.edit(text, at, ["  t__9 := null", "  t__9.v_int := 0", keep])) if "store" in x], [])
+
+    def test_a_group_stands_where_the_encoder_writes_it(self):
+        # Audit CL3 S2: in a holder's `requires` the global facts row comes first and the groups after it; in `program_start` each global's rows stand together, in the declaration order of the blocks
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        facts = self.line_of(t, "f_sum2__0", "  requires ((len(GB_A__0())")
+        last = max(self.rows(t, "f_sum2__0", "requires"))
+        moved = "\n".join(lines[:facts - 1] + lines[facts:last] + [lines[facts - 1]] + lines[last:])
+        self.refused_within(moved, "f_sum2__0", "the facts row after the groups", "the global facts row of the `requires` comes before the groups")
+        t2 = self.TEXT["ro_mix_mutable"]
+        l2 = t2.split("\n")
+        lo, hi = self.span(l2, "program_start")
+        e = [n for n in range(lo, hi + 1) if l2[n - 1].startswith("  ensures ")]
+        self.assertEqual(len(e), 14, e)  # the facts row, g's six rows, T's seven rows
+        g, tt = e[1:7], e[7:14]
+
+        def reorder(order):
+            return "\n".join(l2[:e[0] - 1] + [l2[n - 1] for n in order] + l2[e[-1]:])
+
+        for label, order in (("g's last two rows after T's group (T's group inside g's rows)", [e[0]] + g[:4] + tt + g[4:]),
+                             ("g's group after T's group", [e[0]] + tt + g),
+                             ("T's group in the middle of g's rows", [e[0]] + g[:3] + tt + g[3:]),
+                             ("g's first row after T's group", [e[0]] + g[1:] + tt + g[:1])):
+            with self.subTest(case=label):
+                self.refused_within(reorder(order), "program_start", label, "stand out of place")
+        self.clean(reorder([e[0]] + g + tt), "the emitted order")
+
+    def test_a_clause_row_that_names_a_block_is_its_group_the_facts_row_or_the_framed_read(self):
+        # Audit CL3 S3: a value row, a conjunction with `false`, a quantified value row in a holder's `requires`, `ensures` or a loop's invariants; the entry's contract; a `__wf` method's guard row
+        t = self.TEXT["ro_two_blocks"]
+        lines = t.split("\n")
+        req = max(self.rows(t, "f_sum2__0", "requires"))
+        ens = max(self.rows(t, "f_sum2__0", "ensures"))
+        extra = ("  {kw} loc(GB_A__0(), 0).v_int == 99", "  {kw} false && (len(GB_A__0()) == 2)", "  {kw} forall k: Int :: {{ loc(GB_A__0(), k) }} ((0 <= k) && (k < 2)) ==> loc(GB_A__0(), k).v_int == 99",
+                 "  {kw} loc(GB_A__0(), 0).v_int == loc(GB_A__0(), 0).v_int", "  {kw} len(GB_B__1()) == 2")
+        for kw, at in (("requires", req), ("ensures", ens)):
+            for row in extra:
+                with self.subTest(kw=kw, row=row):
+                    self.refused_within(self.edit(t, at, [lines[at - 1], row.format(kw=kw)]), "f_sum2__0", row, "neither its group nor the contract's framed read")
+        t1 = self.TEXT["ro_table"]
+        l1 = t1.split("\n")
+        inv = self.rows(t1, "f_sum__1", "invariant", "GB_T__0")[-1]
+        self.refused_within(self.edit(t1, inv, [l1[inv - 1], "    invariant loc(GB_T__0(), 0).v_int == 99"]), "f_sum__1", "a value row among a loop's invariants", "neither its group nor the contract's framed read")
+        main = self.span(l1, "f_main__2")[0]
+        for row in ("  requires loc(GB_T__0(), 0).v_int == 99", "  requires false && (len(GB_T__0()) == 8)"):
+            self.refused_within(self.edit(t1, main + 1, [row, l1[main]]), "f_main__2", row, "neither its group nor the contract's framed read")
+        # the framed read of a user's clause (`requires`, `ensures`) and the guard row of its definedness check stand; each edit of them is refused
+        t3 = self.TEXT["ro_contract_read"]
+        l3 = t3.split("\n")
+        wf = next(n for n, l in enumerate(l3, start=1) if l.startswith("  requires (((block_of(loc(GB_T__0(), 0 + p_i__0))") and "==> (hv_e0_post == hv_e0_pre)" in l)
+        guard = l3[wf - 1].replace("  requires ", "").split(" ==> ")[0]
+        self.clean(t3, "the emitted guard row")
+        for label, new in (("the guard alone", "  requires " + guard), ("a conjunct after the equation", l3[wf - 1] + " && false"), ("the equation false", "  requires " + guard + " ==> (false)"),
+                           ("the equation about a block", "  requires " + guard + " ==> (loc(GB_T__0(), 0).v_int == 1)"), ("the guard's bound changed", l3[wf - 1].replace("< 4)) ==>", "< 5)) ==>")),
+                           ("the guard negated", "  requires !(" + guard + ") ==> (hv_e0_post == hv_e0_pre)")):
+            with self.subTest(case=label):
+                self.assertNotEqual(new, l3[wf - 1])
+                self.refused_within(self.edit(t3, wf, new), "f_get__0__wf", label, "this row")
+
+    # --- RO6: the lend/hold row
+    def test_the_lend_row_is_one_assert_false_with_one_entry(self):
+        t = self.TEXT["ro_lend_conflict"]
+        mp = self.MAP["ro_lend_conflict"]
+        rows = [r.split("\t") for r in mp.strip().split("\n")]
+        lend = next(r for r in rows if lv.RO_LEND_TEXT in r[-1])
+        n = int(lend[0])
+        self.assertEqual(t.split("\n")[n - 1].strip(), "assert false")
+        self.assertEqual((lend[1], lend[2]), ("assert.failed", "permission"))
+
+        def remap(change):
+            out = []
+            for r in rows:
+                out += ["\t".join(x) for x in change(r)]
+            return "\n".join(out) + "\n"
+
+        for label, change in (("another category", lambda r: [r[:2] + ["check"] + r[3:]] if r is lend else [r]),
+                              ("another id", lambda r: [["assert.failed[insufficient.permission]"] and [r[0], "assert.failed[insufficient.permission]"] + r[2:]] if r is lend else [r]),
+                              ("a second entry", lambda r: [r, [r[0], "assert.failed", "permission"] + r[3:]] if r is lend else [r]),
+                              ("the text on another line", lambda r: [r, [str(int(r[0]) - 1)] + r[1:]] if r is lend else [r])):
+            with self.subTest(case=label):
+                probs = lv.lint_vpr(t, remap(change), "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if "lent and held" in p or "not what" in p or "expected" in p or "two entries" in p], (label, [p[:240] for p in probs]))
 
 
 if __name__ == "__main__":

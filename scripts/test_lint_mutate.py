@@ -1035,5 +1035,166 @@ class LitClassTests(unittest.TestCase):
         for cls in self.CLASSES:
             self.assertIn(cls, out.getvalue())
 
+
+class RoClassTests(unittest.TestCase):
+    """Part C2's read-only classes (record 0075 items 9, 11 and 18; the lint's "Read-only blocks" rules RO1 to RO6): each class generates the mutants it says on the rows of a tagged block and on nothing else, and the real lint refuses
+    every one of them (a blind lint does not).  `scripts/testdata/part_c2/emitted_*.vpr` are the emitter's own output (frozen/c2's VIR self-test: `ro_two_blocks`, two blocks and one holder; `ro_table`, three holders and calls in a loop;
+    `ro_zero_rest`, `ro_char_high`, `ro_lit_mix2`, `ro_mix_mutable`, `ro_chain`, `ro_strlen_array`, `ro_lend_conflict`, `ro_contract_read`; and the regeneration's `const_array_shared_callers`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c2"
+    CLASSES = sorted(lm.RO_CLASSES)
+
+    def lines(self, name="emitted_ro_two_blocks.vpr"):
+        return (self.DATA / name).read_text().split("\n")
+
+    def muts(self, cls, name="emitted_ro_two_blocks.vpr", scope="contracts"):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_classes_are_the_twenty_six_of_part_c2_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 26)
+        self.assertTrue(lm.RO_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.RO_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES | lm.TIE_CLASSES | lm.K_CLASSES | lm.SCALAR_TIE_CLASSES | lm.STRING_CLASSES | lm.LIT_CLASSES))
+        self.assertEqual(len(lm.LIT_CLASSES), 27)
+
+    def test_each_class_generates_its_mutants_on_the_rows_of_a_tagged_block_only(self):
+        # emitted_ro_two_blocks.vpr: two blocks of 4 cells, the holder sum2 (a loop), the entry main (a loop, a call of sum2)
+        contracts = {"ro-rest-bound": 0, "ro-block-swapped": 36, "ro-count-less": 18, "ro-count-more": 18, "ro-field-swapped": 12, "ro-group-dropped": 6, "ro-group-row-doubled": 36, "ro-group-row-dropped": 36, "ro-return-row-dropped": 12,
+                     "ro-return-run-dropped": 2, "ro-return-share": 12, "ro-return-whole": 4, "ro-share-larger": 18, "ro-share-smaller": 18, "ro-share-whole": 18, "ro-store-added": 4, "ro-tag-doubled": 2, "ro-tag-dropped": 2,
+                     "ro-value-changed": 12, "ro-value-moved": 12, "ro-store-expression": 4, "ro-label-renamed": 1, "ro-label-removed": 1, "ro-facts-moved": 1, "ro-group-moved": 2, "ro-clause-value-added": 4}
+        trusted = {"ro-rest-bound": 0, "ro-block-swapped": 12, "ro-count-less": 6, "ro-count-more": 6, "ro-field-swapped": 4, "ro-group-dropped": 2, "ro-group-row-doubled": 12, "ro-group-row-dropped": 12, "ro-return-row-dropped": 0,
+                   "ro-return-run-dropped": 0, "ro-return-share": 0, "ro-return-whole": 0, "ro-share-larger": 6, "ro-share-smaller": 6, "ro-share-whole": 6, "ro-store-added": 0, "ro-tag-doubled": 2, "ro-tag-dropped": 2,
+                   "ro-value-changed": 4, "ro-value-moved": 4, "ro-store-expression": 0, "ro-label-renamed": 0, "ro-label-removed": 0, "ro-facts-moved": 0, "ro-group-moved": 2, "ro-clause-value-added": 0}
+        self.assertEqual(sorted(contracts), self.CLASSES)
+        for scope, want in (("contracts", contracts), ("trusted", trusted)):
+            muts = lm.generate(self.lines(), lm.RO_CLASSES, scope)
+            for cls, n in want.items():
+                with self.subTest(scope=scope, cls=cls):
+                    self.assertEqual(sum(1 for m in muts if m.cls == cls), n)
+        # the trusted scope reaches `program_start` (and the tags in its head) only
+        lines = self.lines()
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+        last = next(i for i in range(first, len(lines)) if lines[i].startswith("// C/C++"))
+        for m in lm.generate(lines, lm.RO_CLASSES, "trusted"):
+            self.assertTrue(first <= m.line <= last, m.desc)
+        # a program with no tagged block has no read-only mutant; a mutable array's rows are no concern (ro_mix_mutable: the store class reaches the tagged block only)
+        plain = [l for l in lines if "read-only-global" not in l]
+        self.assertEqual(lm.generate(plain, lm.RO_CLASSES, "contracts"), [])
+        mix = self.lines("emitted_ro_mix_mutable.vpr")
+        for m in lm.generate(mix, frozenset({"ro-store-added"}), "contracts"):
+            self.assertIn("GB_T__1", m.desc)
+        self.assertEqual(lm.generate((Path(__file__).resolve().parent / "testdata" / "part_s" / "str_offset.vpr").read_text().split("\n"), lm.RO_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines()
+
+        def change(cls, k=0, name="emitted_ro_two_blocks.vpr"):
+            m = self.muts(cls, name)[k]
+            (n, text), = m.edits.items()
+            return self.lines(name)[n - 1], text
+
+        old, new = change("ro-share-whole")
+        self.assertEqual(new, old.replace(", write / 2)", ")", 1))
+        old, new = change("ro-share-smaller")
+        self.assertEqual(new, old.replace("write / 2)", "write / 3)", 1))
+        old, new = change("ro-share-larger")
+        self.assertEqual(new, old.replace("write / 2)", "write / 1)", 1))
+        old, new = change("ro-count-more")
+        self.assertEqual(re.sub(r"\(k < ([0-9]+)\)", lambda x: f"(k < {int(x.group(1)) - 1})", new, count=1), old)
+        old, new = change("ro-count-less", 2)
+        self.assertEqual(re.sub(r"\(k < ([0-9]+)\)", lambda x: f"(k < {int(x.group(1)) + 1})", new, count=1), old)
+        old, new = change("ro-field-swapped")
+        self.assertTrue((".v_int, write" in old and new == old.replace(".v_int,", ".d_int,", 1)) or (".d_int, write" in old and new == old.replace(".d_int,", ".v_int,", 1)), (old, new))
+        old, new = change("ro-return-whole")
+        self.assertEqual(new, old.replace(">= (write / 2)", ">= write"))
+        old, new = change("ro-return-share")
+        self.assertEqual(new, old.replace("write / 2)", "write / 3)", 1))
+        old, new = change("ro-block-swapped")
+        self.assertEqual(new.count("GB_"), old.count("GB_"))
+        self.assertNotEqual(new, old)
+        for cls in ("ro-group-row-dropped", "ro-return-row-dropped", "ro-tag-dropped"):
+            self.assertTrue(all(len(m.drops) == 1 and not m.edits for m in self.muts(cls)), cls)
+        for cls in ("ro-group-row-doubled", "ro-tag-doubled"):
+            self.assertTrue(all(m.double_after and not m.edits for m in self.muts(cls)), cls)
+        # a whole run, a whole group
+        self.assertTrue(all(len(m.drops) in (3, 6) and not m.edits for m in self.muts("ro-return-run-dropped")))
+        self.assertTrue(all(len(m.drops) >= 5 and not m.edits for m in self.muts("ro-group-dropped")))
+        # the zero rest is moved one cell down, the cell index one further, a constant another one
+        old, new = change("ro-rest-bound", 0, "emitted_ro_zero_rest.vpr")
+        self.assertEqual(new, old.replace("((2 <= k)", "((1 <= k)", 1))
+        old, new = change("ro-value-moved")
+        self.assertRegex(new, r"\.v_int == ")
+        self.assertNotEqual(old, new)
+        # `program_start`'s constants are the encoder's own: changed only where another method states the block
+        trusted = self.muts("ro-value-changed", scope="trusted")
+        self.assertEqual(len(trusted), 4)
+        zero = self.lines("emitted_ro_zero_rest.vpr")
+        self.assertEqual(lm.generate(zero, frozenset({"ro-value-changed"}), "trusted"), [])
+
+    def test_the_store_class_inserts_a_store_and_keeps_the_map_consistent(self):
+        text0, map0 = (self.DATA / "emitted_ro_table.vpr").read_text(), (self.DATA / "emitted_ro_table.vpr.map").read_text()
+        lines = text0.split("\n")
+        stores = self.muts("ro-store-added", "emitted_ro_table.vpr")
+        self.assertEqual(len(stores), 3)
+        for m in stores:
+            self.assertTrue(m.inserts and not m.edits and not m.drops)
+            mt, mm = lm.apply(lines, map0, m)
+            self.assertEqual(len(mt.split("\n")), len(lines) + 1)
+            (after, ins, _t), = m.inserts
+            self.assertRegex(ins, r"^\s+loc\(block_of\(ga_T__0\), offset_of\(ga_T__0\) \+ 0\)\.v_int := 0$")
+            self.assertEqual(mt.split("\n")[after], ins)
+            self.assertEqual(sum(1 for e in mm.split("\n") if e.strip()), sum(1 for e in map0.split("\n") if e.strip()))
+
+    def test_the_audit_cl3_classes_change_what_they_say_and_apply_cleanly(self):
+        # B1: the label and its goto renamed (or the label removed) and the return run dropped; S1: a tied temporary and a store through an expression over it; S2: a facts row or a group moved by permuting the
+        # texts of its own lines (the map stays aligned); S3: a value row added behind a group
+        name = "emitted_ro_chain.vpr"
+        text0, map0 = (self.DATA / name).read_text(), (self.DATA / (name + ".map")).read_text()
+        lines = text0.split("\n")
+        for m in self.muts("ro-label-renamed", name):
+            self.assertEqual(sorted(l.strip() for l in m.edits.values()), ["goto l_fin"] * (len(m.edits) - 1) + ["label l_fin"])
+            self.assertEqual(len(m.drops), 3)
+        for m in self.muts("ro-label-removed", name):
+            self.assertEqual(len(m.drops), 4)
+            self.assertTrue(any(lines[n - 1] == "  label l_end" for n in m.drops))
+        for m in self.muts("ro-store-expression", name):
+            (a, t1, _x), (b, t2, _y) = m.inserts
+            self.assertEqual(a, b)
+            self.assertRegex(t1, r"^\s+t__ro := loc\(block_of\(ga_K__0\), offset_of\(ga_K__0\) \+ 0\)$")
+            self.assertRegex(t2, r"^\s+loc\(block_of\(t__ro\), offset_of\(t__ro\) \+ 0\)\.v_int := 0$")
+            mt, mm = lm.apply(lines, map0, m)
+            self.assertEqual(len(mt.split("\n")), len(lines) + 2)
+        for m in self.muts("ro-facts-moved", name):
+            self.assertEqual(sorted(m.edits.values()), sorted(lines[n - 1] for n in m.edits))
+            self.assertEqual(len(m.edits), 1 + 6)  # the facts row and K's six group rows
+            self.assertFalse(m.drops or m.inserts)
+        for m in self.muts("ro-clause-value-added", name):
+            (after, ins, t), = m.inserts
+            self.assertRegex(ins, r"^\s+(requires|ensures) loc\(GB_K__0\(\), 0\)\.v_int == 8$")
+            self.assertEqual(after, t)
+        self.assertTrue(self.muts("ro-group-moved", "emitted_ro_two_blocks.vpr"))
+        for m in self.muts("ro-group-moved", "emitted_ro_two_blocks.vpr"):
+            self.assertEqual(sorted(m.edits.values()), sorted(self.lines("emitted_ro_two_blocks.vpr")[n - 1] for n in m.edits))
+        # a one-block program has no group to move in `program_start`, a program without a holder's body has nothing to rename
+        self.assertEqual(self.muts("ro-group-moved", "emitted_ro_chain.vpr"), [])
+        self.assertEqual(self.muts("ro-group-moved", "emitted_ro_zero_rest.vpr"), [])
+
+    def test_the_real_lint_refuses_every_read_only_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for f in sorted(self.DATA.glob("emitted_*")):
+                (corpus / f.name).write_text(f.read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "7", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "7", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        for cls in self.CLASSES:
+            self.assertIn(cls, out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

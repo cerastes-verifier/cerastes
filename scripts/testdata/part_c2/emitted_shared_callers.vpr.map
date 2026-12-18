@@ -1,0 +1,138 @@
+32	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	8	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+46	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+47	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+48	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+49	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+50	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+51	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+52	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+53	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+54	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+55	not.wellformed	internal	tests/memory/const_array_shared_callers.c	11	5	internal check: well-formedness of the contract of `low`
+56	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+56	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+57	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+57	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+58	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+58	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+59	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+59	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+60	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+60	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+61	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+61	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+62	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+62	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+63	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+63	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+64	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low`
+64	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: Silicon's own check of the postcondition of `low`
+65	not.wellformed	internal	tests/memory/const_array_shared_callers.c	12	5	internal check: well-formedness of the contract of `low`
+65	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	12	5	internal check: Silicon's own check of the postcondition of `low`
+72	assert.failed	out-of-bounds	tests/memory/const_array_shared_callers.c	14	11	reads `K[i]`, whose index may be outside `K`
+73	assert.failed	permission	tests/memory/const_array_shared_callers.c	14	11	reads `K[i]` without owning it: `low` needs `reads(K)` or `owns(K)` in its contract
+74	assert.failed	uninitialized	tests/memory/const_array_shared_callers.c	14	11	`K[i]` may be read here before it is given a value
+76	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	14	3	`low` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+77	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	14	3	`low` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+78	assert.failed	permission	tests/memory/const_array_shared_callers.c	14	3	`low` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+79	assert.failed	postcondition	tests/memory/const_array_shared_callers.c	14	3	the postcondition of `low` may not hold	tests/memory/const_array_shared_callers.c:12:this is the postcondition
+81	assert.failed	missing-return	tests/memory/const_array_shared_callers.c	15	1	control may reach the end of `low` without returning a value
+87	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+88	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+89	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+90	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+91	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+92	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+93	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+94	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+95	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+96	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+97	not.wellformed	internal	tests/memory/const_array_shared_callers.c	18	5	internal check: well-formedness of the contract of `high`
+98	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+98	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+99	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+99	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+100	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+100	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+101	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+101	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+102	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+102	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+103	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+103	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+104	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+104	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+105	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+105	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+106	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high`
+106	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: Silicon's own check of the postcondition of `high`
+107	not.wellformed	internal	tests/memory/const_array_shared_callers.c	19	5	internal check: well-formedness of the contract of `high`
+107	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	19	5	internal check: Silicon's own check of the postcondition of `high`
+114	assert.failed	overflow	tests/memory/const_array_shared_callers.c	21	14	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+115	assert.failed	out-of-bounds	tests/memory/const_array_shared_callers.c	21	11	reads `K[3 - i]`, whose index may be outside `K`
+116	assert.failed	permission	tests/memory/const_array_shared_callers.c	21	11	reads `K[3 - i]` without owning it: `high` needs `reads(K)` or `owns(K)` in its contract
+117	assert.failed	uninitialized	tests/memory/const_array_shared_callers.c	21	11	`K[3 - i]` may be read here before it is given a value
+119	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	21	3	`high` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+120	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	21	3	`high` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+121	assert.failed	permission	tests/memory/const_array_shared_callers.c	21	3	`high` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+122	assert.failed	postcondition	tests/memory/const_array_shared_callers.c	21	3	the postcondition of `high` may not hold	tests/memory/const_array_shared_callers.c:19:this is the postcondition
+124	assert.failed	missing-return	tests/memory/const_array_shared_callers.c	22	1	control may reach the end of `high` without returning a value
+130	not.wellformed	internal	tests/memory/const_array_shared_callers.c	24	5	internal check: well-formedness of the contract of `main`
+130	postcondition.violated	internal	tests/memory/const_array_shared_callers.c	24	5	internal check: Silicon's own check of the postcondition of `main`
+141	call.precondition	internal	tests/memory/const_array_shared_callers.c	24	5	internal check: Silicon's own check of the call of program_start
+143	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	26	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+144	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	26	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+145	assert.failed	permission	tests/memory/const_array_shared_callers.c	26	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+146	assert.failed	precondition	tests/memory/const_array_shared_callers.c	26	14	the precondition of `low` may not hold	tests/memory/const_array_shared_callers.c:11:this is the requirement of `low`
+147	call.precondition	internal	tests/memory/const_array_shared_callers.c	26	14	internal check: Silicon's own check of the precondition of `low`
+149	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	27	15	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+150	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	27	15	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+151	assert.failed	permission	tests/memory/const_array_shared_callers.c	27	15	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+152	assert.failed	precondition	tests/memory/const_array_shared_callers.c	27	15	the precondition of `high` may not hold	tests/memory/const_array_shared_callers.c:18:this is the requirement of `high`
+153	call.precondition	internal	tests/memory/const_array_shared_callers.c	27	15	internal check: Silicon's own check of the precondition of `high`
+155	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	28	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+156	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	28	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+157	assert.failed	permission	tests/memory/const_array_shared_callers.c	28	14	the call of `low` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+158	assert.failed	precondition	tests/memory/const_array_shared_callers.c	28	14	the precondition of `low` may not hold	tests/memory/const_array_shared_callers.c:11:this is the requirement of `low`
+159	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	28	24	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+160	assert.failed[insufficient.permission]	permission	tests/memory/const_array_shared_callers.c	28	24	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+161	assert.failed	permission	tests/memory/const_array_shared_callers.c	28	24	the call of `high` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+162	assert.failed	precondition	tests/memory/const_array_shared_callers.c	28	24	the precondition of `high` may not hold	tests/memory/const_array_shared_callers.c:18:this is the requirement of `high`
+163	call.precondition	internal	tests/memory/const_array_shared_callers.c	28	14	internal check: Silicon's own check of the precondition of `low`
+164	call.precondition	internal	tests/memory/const_array_shared_callers.c	28	24	internal check: Silicon's own check of the precondition of `high`
+165	assert.failed	overflow	tests/memory/const_array_shared_callers.c	28	18	signed `int` addition may overflow
+167	assert.failed	check	tests/memory/const_array_shared_callers.c	29	55	this `check` may not hold
+168	assert.failed	check	tests/memory/const_array_shared_callers.c	30	35	this `check` may not hold
+169	assert.failed	out-of-bounds	tests/memory/const_array_shared_callers.c	31	19	reads `K[0]`, whose index may be outside `K`
+170	assert.failed	permission	tests/memory/const_array_shared_callers.c	31	19	reads `K[0]` without owning it: `main` needs `reads(K)` or `owns(K)` in its contract
+171	assert.failed	uninitialized	tests/memory/const_array_shared_callers.c	31	19	`K[0]` may be read here before it is given a value
+172	assert.failed	out-of-bounds	tests/memory/const_array_shared_callers.c	31	26	reads `K[3]`, whose index may be outside `K`
+173	assert.failed	permission	tests/memory/const_array_shared_callers.c	31	26	reads `K[3]` without owning it: `main` needs `reads(K)` or `owns(K)` in its contract
+174	assert.failed	uninitialized	tests/memory/const_array_shared_callers.c	31	26	`K[3]` may be read here before it is given a value
+175	assert.failed	overflow	tests/memory/const_array_shared_callers.c	31	23	signed `int` addition may overflow
+176	assert.failed	check	tests/memory/const_array_shared_callers.c	31	35	this `check` may not hold
+179	assert.failed	missing-return	tests/memory/const_array_shared_callers.c	36	1	control may reach the end of `main` without returning a value
+185	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low (well-formedness)`
+186	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low (well-formedness)`
+187	not.wellformed	internal	tests/memory/const_array_shared_callers.c	10	5	internal check: well-formedness of the contract of `low (well-formedness)`
+195	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high (well-formedness)`
+196	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high (well-formedness)`
+197	not.wellformed	internal	tests/memory/const_array_shared_callers.c	17	5	internal check: well-formedness of the contract of `high (well-formedness)`

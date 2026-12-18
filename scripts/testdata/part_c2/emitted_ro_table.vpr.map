@@ -1,0 +1,231 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+35	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+37	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+38	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+39	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+40	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+41	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+41	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+42	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+42	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+43	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+44	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+45	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `T`
+46	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `T`
+51	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+52	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+53	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+54	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+55	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+56	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+57	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+58	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+59	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+60	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+61	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+62	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+63	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+64	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+65	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `lookup`
+66	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+66	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+67	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+67	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+68	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+68	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+69	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+69	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+70	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+70	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+71	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+71	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+72	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+72	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+73	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+73	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+74	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+74	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+75	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+75	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+76	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+76	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+77	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+77	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+78	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup`
+78	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the postcondition of `lookup`
+79	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `lookup`
+79	postcondition.violated	internal	t.c	27	3	internal check: Silicon's own check of the postcondition of `lookup`
+86	assert.failed	out-of-bounds	t.c	31	3	reads an element of the array, whose index may be outside `T`
+87	assert.failed	permission	t.c	31	3	reads an element of the array without owning it: `lookup` needs `reads(T)` or `owns(T)` in its contract
+88	assert.failed	uninitialized	t.c	31	3	the object the pointer points to may be read here before it is given a value
+90	assert.failed[insufficient.permission]	permission	t.c	32	3	`lookup` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+91	assert.failed[insufficient.permission]	permission	t.c	32	3	`lookup` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+92	assert.failed	permission	t.c	32	3	`lookup` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+93	assert.failed	postcondition	t.c	32	3	the postcondition of `lookup` may not hold	t.c:27:this is the postcondition
+95	assert.failed	missing-return	t.c	34	3	control may reach the end of `lookup` without returning a value
+101	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+102	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+103	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+104	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+105	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+106	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+107	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+108	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+109	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+110	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+111	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+112	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+113	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+114	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+114	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+115	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+115	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+116	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+116	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+117	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+117	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+118	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+118	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+119	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+119	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+120	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+120	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+121	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+121	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+122	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+122	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+123	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+123	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+124	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+124	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+125	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+125	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+126	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum`
+126	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `sum`
+127	not.wellformed	internal	t.c	43	3	internal check: well-formedness of the contract of `sum`
+127	postcondition.violated	internal	t.c	43	3	internal check: Silicon's own check of the postcondition of `sum`
+137	invariant.not.established	internal	t.c	84	3	internal check: automatic range invariant of `s`
+137	invariant.not.preserved	internal	t.c	84	3	internal check: automatic range invariant of `s`
+138	invariant.not.established	internal	t.c	84	3	internal check: automatic range invariant of `i`
+138	invariant.not.preserved	internal	t.c	84	3	internal check: automatic range invariant of `i`
+139	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	t.c	84	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	invariant-entry	t.c	67	3	this loop invariant may not hold on entry
+151	invariant.not.preserved	invariant-preserved	t.c	67	3	this loop invariant may not be preserved by an iteration
+152	invariant.not.established	invariant-entry	t.c	71	3	this loop invariant may not hold on entry
+152	invariant.not.preserved	invariant-preserved	t.c	71	3	this loop invariant may not be preserved by an iteration
+153	invariant.not.established	overflow	t.c	75	3	signed `int` multiplication may overflow
+153	invariant.not.preserved	overflow	t.c	75	3	signed `int` multiplication may overflow
+154	invariant.not.established	invariant-entry	t.c	77	3	this loop invariant may not hold on entry
+154	invariant.not.preserved	invariant-preserved	t.c	77	3	this loop invariant may not be preserved by an iteration
+155	invariant.not.established	overflow	t.c	80	3	signed `int` subtraction may overflow
+155	invariant.not.preserved	overflow	t.c	80	3	signed `int` subtraction may overflow
+156	termination.failed	termination	t.c	81	3	the measure of this loop may not decrease, or may not be bounded below by zero
+158	assert.failed	out-of-bounds	t.c	54	3	reads an element of the array, whose index may be outside `T`
+159	assert.failed	permission	t.c	54	3	reads an element of the array without owning it: `sum` needs `reads(T)` or `owns(T)` in its contract
+160	assert.failed	uninitialized	t.c	54	3	the object the pointer points to may be read here before it is given a value
+161	assert.failed	overflow	t.c	55	3	signed `int` addition may overflow
+163	assert.failed	overflow	t.c	48	3	signed `int` addition may overflow
+167	assert.failed[insufficient.permission]	permission	t.c	90	3	`sum` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+168	assert.failed[insufficient.permission]	permission	t.c	90	3	`sum` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+169	assert.failed	permission	t.c	90	3	`sum` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+170	assert.failed	postcondition	t.c	90	3	the postcondition of `sum` may not hold	t.c:43:this is the postcondition
+172	assert.failed	missing-return	t.c	93	3	control may reach the end of `sum` without returning a value
+178	not.wellformed	internal	t.c	94	3	internal check: well-formedness of the contract of `main`
+178	postcondition.violated	internal	t.c	94	3	internal check: Silicon's own check of the postcondition of `main`
+188	call.precondition	internal	t.c	94	3	internal check: Silicon's own check of the call of program_start
+193	invariant.not.established	internal	t.c	136	3	internal check: automatic range invariant of `s`
+193	invariant.not.preserved	internal	t.c	136	3	internal check: automatic range invariant of `s`
+194	invariant.not.established	internal	t.c	136	3	internal check: automatic range invariant of `i`
+194	invariant.not.preserved	internal	t.c	136	3	internal check: automatic range invariant of `i`
+195	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.established	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.preserved	internal	t.c	136	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+207	invariant.not.established	invariant-entry	t.c	119	3	this loop invariant may not hold on entry
+207	invariant.not.preserved	invariant-preserved	t.c	119	3	this loop invariant may not be preserved by an iteration
+208	invariant.not.established	invariant-entry	t.c	123	3	this loop invariant may not hold on entry
+208	invariant.not.preserved	invariant-preserved	t.c	123	3	this loop invariant may not be preserved by an iteration
+209	invariant.not.established	overflow	t.c	127	3	signed `int` multiplication may overflow
+209	invariant.not.preserved	overflow	t.c	127	3	signed `int` multiplication may overflow
+210	invariant.not.established	invariant-entry	t.c	129	3	this loop invariant may not hold on entry
+210	invariant.not.preserved	invariant-preserved	t.c	129	3	this loop invariant may not be preserved by an iteration
+211	invariant.not.established	overflow	t.c	132	3	signed `int` subtraction may overflow
+211	invariant.not.preserved	overflow	t.c	132	3	signed `int` subtraction may overflow
+212	termination.failed	termination	t.c	133	3	the measure of this loop may not decrease, or may not be bounded below by zero
+214	assert.failed[insufficient.permission]	permission	t.c	103	3	the call of `lookup` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+215	assert.failed[insufficient.permission]	permission	t.c	103	3	the call of `lookup` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+216	assert.failed	permission	t.c	103	3	the call of `lookup` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+217	assert.failed	precondition	t.c	103	3	the precondition of `lookup` may not hold	t.c:19:this is the requirement of `lookup`
+218	call.precondition	internal	t.c	103	3	internal check: Silicon's own check of the precondition of `lookup`
+220	assert.failed	overflow	t.c	107	3	signed `int` addition may overflow
+222	assert.failed	overflow	t.c	100	3	signed `int` addition may overflow
+225	assert.failed	out-of-bounds	t.c	140	3	reads `T[2]`, whose index may be outside `T`
+226	assert.failed	permission	t.c	140	3	reads `T[2]` without owning it: `main` needs `reads(T)` or `owns(T)` in its contract
+227	assert.failed	uninitialized	t.c	140	3	`T[2]` may be read here before it is given a value
+228	assert.failed	check	t.c	143	3	this `check` may not hold
+229	assert.failed[insufficient.permission]	permission	t.c	149	3	the call of `sum` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+230	assert.failed[insufficient.permission]	permission	t.c	149	3	the call of `sum` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+231	assert.failed	permission	t.c	149	3	the call of `sum` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+232	call.precondition	internal	t.c	149	3	internal check: Silicon's own check of the precondition of `sum`
+234	assert.failed	check	t.c	154	3	this `check` may not hold
+237	assert.failed	missing-return	t.c	159	3	control may reach the end of `main` without returning a value
+243	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup (well-formedness)`
+244	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup (well-formedness)`
+245	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `lookup (well-formedness)`
+253	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum (well-formedness)`
+254	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `sum (well-formedness)`

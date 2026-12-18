@@ -928,6 +928,11 @@ public:
             out_.literals = prog_.literals().size();
             lit_holders_ = literal_holders(prog_);
         }
+        if (prog_.has_read_only())
+        {
+            // record 0075 item 11 (b): the read-only globals each function holds (the same fixed point, over the body, the contract and the loop clauses; the entry holds them all)
+            ro_holders_ = read_only_holders(prog_);
+        }
         heap_ = is_heap_program(); // decision 0047 item 7: any view call or block site in any contract
         // Decision 0050 item 4: a vlibc heap program holds ANY function of vlibc's allocator, an allocation view or the deallocation view `vlibc_free`: only there are a block's
         // allocator (the value of its token) checked and carried through loops; every other program's Viper is unchanged.
@@ -1918,6 +1923,10 @@ private:
             m.trusted_reason =
                 "program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first";
         }
+        if (prog_.has_read_only())
+        {
+            m.trusted_reason += " (a read-only block holds its values at write / 2: record 0075 item 11)";
+        }
         m.decreases_assumed = true; // 0013 item 5
         m.head_comment = globals_witness();
         for (const Global& g : prog_.globals())
@@ -1932,6 +1941,13 @@ private:
                     tag += "/" + std::to_string(k);
                 }
                 m.tags.push_back(tag);
+            }
+        }
+        for (const Global& g : prog_.globals())
+        {
+            if (g.read_only)
+            {
+                m.tags.push_back("cerastes:read-only-global " + g.viper_name());
             }
         }
         auto clause = [&](E expr, const SrcLoc& at, const std::string& what)
@@ -2025,6 +2041,15 @@ private:
                                           ArrLeaf {chain_ref(recv, ls[li].path), ls[li].element, ls[li].count,
                                                    ls[li].path, g.c_name + "." + ls[li].text, ls[li].text},
                                           gl, m, clause);
+                }
+                continue;
+            }
+            if (t.is_array() && g.read_only)
+            {
+                // record 0075 item 11 (b): the group of a read-only block, at `write / 2`, the one builder every holder uses
+                for (E& row : read_only_group_rows(g))
+                {
+                    m.ensures_.push_back(clause(std::move(row), g.loc, "`" + g.c_name + "`"));
                 }
                 continue;
             }
@@ -2350,7 +2375,7 @@ private:
     template <class Clause>
     void array_start_rows(const E& blk, const Type& et, unsigned long long count, const std::vector<GlobalLeaf>& elems,
                           ArrayRest rest, const SrcLoc& gloc, const std::string& what, bool with_liveness,
-                          low::LMethod& m, const Clause& clause)
+                          low::LMethod& m, const Clause& clause, const E& share = nullptr)
     {
         const std::string sfx {use_cell_type(et)};
         const E k {low::var("k")};
@@ -2361,8 +2386,10 @@ private:
                                  low::bin(low::BinOp::Lt, k, low::int_lit(std::to_string(count))))};
             return low::forall_("k", {slot}, low::implies(in, body));
         };
-        m.ensures_.push_back(clause(quant(0, low::acc(slot, "v_" + sfx)), gloc, what));
-        m.ensures_.push_back(clause(quant(0, low::acc(slot, "d_" + sfx)), gloc, what));
+        m.ensures_.push_back(
+            clause(quant(0, share ? low::acc(slot, "v_" + sfx, share) : low::acc(slot, "v_" + sfx)), gloc, what));
+        m.ensures_.push_back(
+            clause(quant(0, share ? low::acc(slot, "d_" + sfx, share) : low::acc(slot, "d_" + sfx)), gloc, what));
         m.ensures_.push_back(clause(quant(0, cell_flag(slot, et)), gloc, what));
         if (rest == ArrayRest::Unknown)
         {
@@ -2408,7 +2435,9 @@ private:
         }
         if (with_liveness)
         {
-            m.ensures_.push_back(clause(low::acc(low::dom("lvloc", {blk}), "lv"), gloc, what));
+            m.ensures_.push_back(clause(share ? low::acc(low::dom("lvloc", {blk}), "lv", share)
+                                              : low::acc(low::dom("lvloc", {blk}), "lv"),
+                                        gloc, what));
         }
     }
 
@@ -6463,6 +6492,8 @@ private:
         {
             carried = carried || (*inv_arrays_)[i].global == ag;
         }
+        // record 0075 item 11 (b): a read-only block is carried by its group (the loop's own `invariant` lines before the user's: held_group_rows), never as an array place; the read is the named one
+        carried = carried || (ag != nullptr && ag->read_only);
         if (ag != nullptr && !carried)
         {
             const LV b {lower(*ea.a, env, guard, gdep, full)};
@@ -13370,6 +13401,86 @@ private:
         return rows;
     }
     std::map<const Function*, std::vector<int>> lit_holders_;
+    std::map<const Function*, std::vector<int>> ro_holders_;
+    // The read-only globals the function holds (ascending ids; empty: none)
+    const std::vector<int>& held_globals(const Function& f) const
+    {
+        static const std::vector<int> none;
+        const auto it {ro_holders_.find(&f)};
+        return it == ro_holders_.end() ? none : it->second;
+    }
+    // Whether the function holds any block's group, a string literal's or a read-only global's
+    bool holds_blocks(const Function& f) const
+    {
+        return !held_literals(f).empty() || !held_globals(f).empty();
+    }
+    // The fixed share of a read-only global's group (record 0075 item 11 (b)): `write / 2`.  The aliasing argument is the record's: a literal's block is an unconstrained term, and a cell both held at
+    // `write / 2` and through a literal sums to at most `write` only when the literal is the only one, and never provably at a receiver.
+    static E read_only_share()
+    {
+        return low::perm_div(low::write_perm(), 2);
+    }
+    // The rows of a read-only global's group, the same text everywhere (program_start's ensures, a holder's requires and ensures, a loop's invariants): the rows of `array_start_rows` over the
+    // known array, the two permission rows and the liveness cell at `write / 2`, each its own clause.  One builder, so a holder's rows are program_start's byte for byte.
+    std::vector<E> read_only_group_rows(const Global& g)
+    {
+        if (!g.read_only || !g.type.is_array() || g.type.element == nullptr || g.rest != ArrayRest::Zero ||
+            !is_known_scalar_elems(g))
+        {
+            internal_error(g.loc,
+                           "a read-only global without known values reached program_start (record 0075 item 11)");
+            return {};
+        }
+        low::LMethod scratch;
+        auto keep = [&](E expr, const SrcLoc&, const std::string&)
+        {
+            low::LClause c;
+            c.expr = std::move(expr);
+            return c;
+        };
+        array_start_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc, "", true, scratch,
+                         keep, read_only_share());
+        std::vector<E> rows;
+        for (low::LClause& c : scratch.ensures_)
+        {
+            rows.push_back(std::move(c.expr));
+        }
+        return rows;
+    }
+    static bool is_known_scalar_elems(const Global& g)
+    {
+        if (!g.type.element->is_int() || g.type.element->int_type == nullptr || g.type.element->int_type->is_enum ||
+            g.elems.size() > static_cast<size_t>(g.type.count))
+        {
+            return false;
+        }
+        for (const GlobalLeaf& l : g.elems)
+        {
+            if (l.kind != GlobalInit::Value)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // The groups a function holds, as the rows of one method's `requires`, `ensures` or a loop's invariants: the read-only globals' (ascending ids), then the string literals' (program_start's
+    // order).  A function that holds neither gets none.
+    std::vector<E> held_group_rows(const Function& f)
+    {
+        std::vector<E> rows;
+        for (const int id : held_globals(f))
+        {
+            for (E& r : read_only_group_rows(prog_.globals()[static_cast<size_t>(id)]))
+            {
+                rows.push_back(std::move(r));
+            }
+        }
+        for (E& r : literal_group_rows_of(held_literals(f)))
+        {
+            rows.push_back(std::move(r));
+        }
+        return rows;
+    }
     // Whether the address a store writes through is a literal itself (`*"abc" = 'x'`) or an element of one (`"abc"[0] = 'x'`): the store's permission row is the one that fails (no group has `write`)
     static bool literal_rooted(const Expr* a)
     {
@@ -14906,6 +15017,31 @@ private:
                 }
             }
         }
+        // Record 0075 item 11 (b): a read `K[e]` of a read-only block the function holds is framed by the index being inside the block alone (the group the method holds supplies the permission; no
+        // atom exists to frame it).  `ro_read` is the block when that disjunct is the read's only one: its `__wf` row is then an `out-of-bounds` row.  A read through anything else is unchanged.
+        const Global* ro_read {nullptr};
+        if (elem && ea != nullptr)
+        {
+            const Expr* base {ea->a};
+            while (base != nullptr && base->kind == Expr::Kind::ReportAt)
+            {
+                base = base->a;
+            }
+            if (base != nullptr && base->kind == Expr::Kind::GlobalAddr && base->global != nullptr &&
+                base->global->read_only && base->global->type.element != nullptr &&
+                use_cell_type(*base->global->type.element) == sfx)
+            {
+                const Global& g {*base->global};
+                const std::vector<int>& held {held_globals(*cf_)};
+                if (std::find(held.begin(), held.end(), g.id) == held.end())
+                {
+                    internal_error(
+                        e.loc, "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+                }
+                ds.push_back(leaf_meets(p, global_ref(g.id), low::int_lit(std::to_string(g.type.count)), E(), {}));
+                ro_read = ds.size() == 1U ? &g : nullptr;
+            }
+        }
         bool trivial {false};
         for (const E& d : ds)
         {
@@ -14978,7 +15114,18 @@ private:
                                           ea->b->c_text + ")";
                 }
                 const char* what_read {elem || struct_elem ? "an element of a pointer" : "a pointer's object"};
-                obl(full, guard, gdep, any, {}, meta("permission", e.loc, unowned_read_text(read_text, what_read)));
+                if (ro_read != nullptr)
+                {
+                    obl(full, guard, gdep, any, {},
+                        meta("out-of-bounds", e.loc,
+                             "the contract of `" + cf_->c_name + "` reads " +
+                                 quoted(read_text, "an element of a read-only block") +
+                                 ", whose index may be outside `" + ro_read->c_name + "`"));
+                }
+                else
+                {
+                    obl(full, guard, gdep, any, {}, meta("permission", e.loc, unowned_read_text(read_text, what_read)));
+                }
             }
             if (unf_ > 0 && !unf_link_)
             {
@@ -17528,6 +17675,53 @@ private:
         return any ? low::not_(none) : low::bool_lit(false);
     }
 
+    // Audit C2 issue 3 (should-fix), record 0075 items 9 and 11: a callee that holds a read-only global needs its whole group in its `requires`, and an earlier callee may have kept part of the
+    // share this function holds (a `requires` atom over the block's cells that it never gave back).  Silicon's own check of the callee's precondition is an internal error (exit 3), so the
+    // caller asserts its group for each such block as marked rows at the call (`permission`), before everything else the call checks.  It is done for a callee with no `requires` atom as well,
+    // so it comes before `call_atoms`.  Only read-only globals: a string literal's holders keep their text (listed to the orchestrator).
+    void held_group_call_rows(const Expr& e, const Function& callee, const std::vector<LV>& args, const Deps& pre,
+                              Full& full)
+    {
+        if (fn_.f == nullptr || !prog_.has_read_only() || held_globals(callee).empty())
+        {
+            return;
+        }
+        const Function& me {*fn_.f};
+        const std::vector<int>& mine {held_globals(me)};
+        Deps adep;
+        for (const LV& a : args)
+        {
+            adep = join(adep, a.dep);
+        }
+        for (const int id : held_globals(callee))
+        {
+            if (std::find(mine.begin(), mine.end(), id) == mine.end())
+            {
+                continue;
+            }
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            const std::vector<E> rows {read_only_group_rows(g)};
+            if (rows.size() < 3U)
+            {
+                internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
+                return;
+            }
+            const std::string text {"the call of `" + callee.c_name + "` needs the share of the read-only array `" +
+                                    g.c_name + "` that `" + me.c_name +
+                                    "` holds, but a callee may have kept part of it (record 0075 item 9)"};
+            obl(full, nullptr, adep, low::bool_lit(true), {},
+                meta("internal", e.loc, "internal check: the rows of the group a call needs"), &pre.ex);
+            std::vector<low::LStmt> stmts;
+            emit_marked_row(stmts, rows[0U], meta("permission", e.loc, text));
+            emit_marked_row(stmts, rows[1U], meta("permission", e.loc, text));
+            emit_assert(
+                stmts,
+                low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
+                meta("permission", e.loc, text));
+            full.obls.back().stmts = std::move(stmts);
+        }
+    }
+
     // The explicit checks of the permissions a callee's atoms need at a call (decision 0037 item 8): each part of each atom under its guard,
     // the separation of atoms that must not share a cell, the case splits, the amounts' bounds and the sums over the cells they are taken from.
     // They are obligations of the call with the exact set PRE(c), in the order they are created.  Returns the ghost amounts, one per `requires`
@@ -17827,6 +18021,81 @@ private:
         for (size_t i {0U}; i < n; ++i)
         {
             any_arrays = any_arrays || site_has_arrays(fa.sites[i]);
+        }
+        // Record 0075 item 11 (b), design 2.10, and item 9 for a string literal: a callee that holds a read-only block `K` or a string literal (it names it, or calls a function that does) and
+        // receives a pointer rooted at the same block for a range or a string parameter needs the whole group in its `requires`, while the call lends a share of the same cells out of what the
+        // caller holds: the caller cannot give both.  Silicon's own precondition failure there is an internal error, so the conflict is a mapped row of its own (`permission`, `assert false`),
+        // one per such argument; M8.  The root of a string argument is its `StrArg::root`; of any other, the argument peeled of `ReportAt`, `ElemAddr` and `MemberAddr`.
+        if ((prog_.has_read_only() && !held_globals(callee).empty()) ||
+            (prog_.has_literals() && !held_literals(callee).empty()))
+        {
+            std::set<int> said;
+            for (size_t i {0U}; i < n; ++i)
+            {
+                const int key {site_key(fa.sites[i])};
+                if (key < 0 || static_cast<size_t>(key) >= e.args.size() || !said.insert(key).second)
+                {
+                    continue;
+                }
+                const Expr* root {e.args[static_cast<size_t>(key)]};
+                for (const StrArg& sa : e.str_args)
+                {
+                    if (sa.param == key && sa.root != nullptr)
+                    {
+                        root = sa.root;
+                    }
+                }
+                for (;;)
+                {
+                    while (root != nullptr && root->kind == Expr::Kind::ReportAt)
+                    {
+                        root = root->a;
+                    }
+                    if (root != nullptr && (root->kind == Expr::Kind::ElemAddr || root->kind == Expr::Kind::MemberAddr))
+                    {
+                        root = root->a;
+                        continue;
+                    }
+                    break;
+                }
+                if (root == nullptr)
+                {
+                    continue;
+                }
+                std::string what;
+                std::string why;
+                if (root->kind == Expr::Kind::GlobalAddr && root->global != nullptr && root->global->read_only)
+                {
+                    const std::vector<int>& held {held_globals(callee)};
+                    if (std::find(held.begin(), held.end(), root->global->id) == held.end())
+                    {
+                        continue;
+                    }
+                    what = "`" + root->global->c_name + "`";
+                    why = "cerastes cannot lend and hold one read-only array in a call (record 0075 item 11: M8)";
+                }
+                else if (root->kind == Expr::Kind::LiteralAddr && root->literal != nullptr)
+                {
+                    const std::vector<int>& held {held_literals(callee)};
+                    if (std::find(held.begin(), held.end(), root->literal->id) == held.end())
+                    {
+                        continue;
+                    }
+                    what = "the string literal " + literal_display(*root->literal);
+                    why = "cerastes cannot lend and hold one string literal in a call (record 0075 item 9: M8)";
+                }
+                else
+                {
+                    continue;
+                }
+                obl(full, nullptr, adep, low::bool_lit(false), {},
+                    meta("permission", e.loc,
+                         "passes " + what + " to `" + callee.c_name + "` as a range or a string, but `" +
+                             callee.c_name + "` (or a function it calls) " +
+                             (root->kind == Expr::Kind::LiteralAddr ? "names it" : "reads " + what) +
+                             " itself: " + why),
+                    &pre.ex);
+            }
         }
         for (size_t i {0U}; i < n; ++i)
         { // the requires atoms come first in `sites`
@@ -18986,6 +19255,7 @@ private:
         call_pre_both_ = args_write_cell;
         // Record 0065 item 11 (Part X, question 343): the well-formedness of a structure pointer the call passes, as a row of its own before the callee's rows
         struct_pointer_rows(e, callee, args, pre, full);
+        held_group_call_rows(e, callee, args, pre, full);
         // the base of a range atom, bound to a local, is what the call passes for that parameter (record 0060 item 8: the callee's quantifiers are then instantiated at a variable)
         std::vector<E> bound_args;
         std::vector<E> amounts {call_atoms(e, callee, args, cenv, pre, full, &bound_args)};
@@ -23775,6 +24045,25 @@ private:
         {
             return;
         }
+        // Audit C2 issue 3 (should-fix), record 0075 items 9 and 11: a holder of a read-only global gives its group back at every return as well, the groups in id order, before the literals'
+        for (const int id : held_globals(f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            const std::vector<E> rows {read_only_group_rows(g)};
+            if (rows.size() < 3U)
+            {
+                internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
+                return;
+            }
+            const std::string text {"`" + f.c_name + "` does not give back the share of the read-only array `" +
+                                    g.c_name + "` it holds (record 0075 item 9)"};
+            emit_marked_row(out, rows[0U], meta("permission", at, text));
+            emit_marked_row(out, rows[1U], meta("permission", at, text));
+            emit_assert(
+                out,
+                low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
+                meta("permission", at, text));
+        }
         for (const int id : held_literals(f))
         {
             const Literal& lit {literal_by_id(id)};
@@ -23926,7 +24215,7 @@ private:
             return true;
         }
         // record 0075 item 10 (b): a call of a function that holds a string literal needs the literals' groups, so a loop that only calls one carries them
-        if (e->kind == Expr::Kind::Call && e->callee != nullptr && !held_literals(*e->callee).empty())
+        if (e->kind == Expr::Kind::Call && e->callee != nullptr && holds_blocks(*e->callee))
         {
             return true;
         }
@@ -27315,6 +27604,10 @@ private:
         {
             for (const Global& g : prog_.globals())
             {
+                if (g.read_only)
+                {
+                    continue; // record 0075 item 11 (b): a read-only block is carried by its group (held_group_rows), never as an array place (`kl_` and `old[lh]` rows are full share)
+                }
                 if (g.type.is_struct() && g.type.struct_type != nullptr && has_array_member(*g.type.struct_type))
                 {
                     // an array leaf of a struct global: `main` holds it from program_start; the struct global's liveness is its cell place's (the liveness-only place when it has no cell)
@@ -28584,7 +28877,7 @@ private:
         // record 0075 item 10 (b): a loop of a holder that touches memory, or leaves the loop by a `return` or a jump out of it, carries the groups of every literal the function holds (the entry:
         // every literal), after the automatic invariants and before the user's; a literal's cells never change, so the text is the group's as it stands.  A loop that carries none frames them
         // out, and fails at its first read or call (fail closed)
-        if (!held_literals(*fn_.f).empty())
+        if (holds_blocks(*fn_.f))
         {
             bool carry {stmt_touches(&s)};
             if (!carry)
@@ -28602,7 +28895,7 @@ private:
             }
             if (carry)
             {
-                for (E& row : literal_group_rows_of(held_literals(*fn_.f)))
+                for (E& row : held_group_rows(*fn_.f))
                 {
                     w.invariants.push_back(auto_invariant(std::move(row), s.loc));
                 }
@@ -32823,10 +33116,10 @@ private:
                 m.requires_.push_back(clause_checks(wf_expr(lv.var, &lv.type), f.loc, false, f.c_name));
             }
         }
-        // record 0075 item 10 (b): the groups of the literals this function holds (the entry gets them from program_start), before the user's clauses
+        // record 0075 item 10 (b), item 11 (b): the groups of the read-only globals and the literals this function holds (the entry gets them from program_start), before the user's clauses
         if (&f != prog_.entry())
         {
-            for (E& row : literal_group_rows_of(held_literals(f)))
+            for (E& row : held_group_rows(f))
             {
                 m.requires_.push_back(clause_checks(std::move(row), f.loc, false, f.c_name));
             }
@@ -32868,10 +33161,10 @@ private:
             // before every user clause (decision 0052 item 2): the output amounts are in (none, write]
             m.ensures_.push_back(clause_checks(out_bounds(out_name(j)), f.loc, true, f.c_name));
         }
-        // record 0075 item 10 (b): the groups of the held literals come back, before the user's `ensures`
+        // record 0075 item 10 (b), item 11 (b): the groups of the held blocks come back, before the user's `ensures`
         if (&f != prog_.entry())
         {
-            for (E& row : literal_group_rows_of(held_literals(f)))
+            for (E& row : held_group_rows(f))
             {
                 m.ensures_.push_back(clause_checks(std::move(row), f.loc, true, f.c_name));
             }
@@ -35570,6 +35863,18 @@ private:
                     if (base == kNoPlaceKey)
                     {
                         continue; // an array member's element: no tie of its two states (a listed false alarm: a `reads(p->a)` element compared across the call)
+                    }
+                    // Record 0075 item 11 (b): an element of a read-only block is never written, so its two states agree wherever the address is inside the block
+                    if (const Expr* rb {elem_of(kr).addr->a}; rb != nullptr && rb->kind == Expr::Kind::GlobalAddr &&
+                                                              rb->global != nullptr && rb->global->read_only &&
+                                                              path.empty())
+                    {
+                        facts_.push_back(
+                            low::implies(leaf_meets(addr, global_ref(rb->global->id),
+                                                    low::int_lit(std::to_string(rb->global->type.count)), E(), {}),
+                                         low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                                  low::var(ghost_name(kr, path, false)))));
+                        continue;
                     }
                     for (int i {0}; i < fa.nreq; ++i)
                     {

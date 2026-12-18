@@ -1031,6 +1031,11 @@ struct Global
     // `--strict-init` the encoder checks its stores.
     bool owning {false};
     bool ref_to_uninit {false};
+    // Record 0075 item 11 (b) (M4.6 Part C2): a `const` array of integers or characters with an initializer, global or `static` local, is a READ-ONLY BLOCK: a `GB_` block like any array global's (unique,
+    // its facts the global facts), whose cells, flags and liveness `program_start` hands the program at `write / 2` (never more), and which every function that names it, in its body or its annotations, or
+    // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  check_program (K1 to
+    // K13) refuses anything that is not a one-dimensional array of integer or character cells with known values, and every use that could write it or let its address leave the positions of K2.
+    bool read_only {false};
 
     bool is_static_local() const
     {
@@ -1364,6 +1369,18 @@ public:
     {
         return !literals_.empty();
     }
+    // Record 0075 item 11 (M4.6 Part C2): whether any global is a read-only block (`Global::read_only`).
+    bool has_read_only() const
+    {
+        for (const Global& g : globals_)
+        {
+            if (g.read_only)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     // The global-namespace `main` (decision 0041 item 4), or null: the function whose method calls `program_start()` first.  Set by the encoder; it
     // must be a function of this Program (check_program).
     void set_entry(const Function* f)
@@ -1585,6 +1602,24 @@ void literals_in_stmt(const Stmt* s, std::vector<int>& out);
 // recursion need nothing more).  A function with no body, a `pure` function, a predicate, a lemma and a function whose set is empty hold nothing (an empty entry); the ENTRY holds ALL of the Program's
 // literals (program_start gives them to it), a function that names none included.  Computed once from the VIR for check_program and the lowering alike: no encoder edge can be missed.
 std::map<const Function*, std::vector<int>> literal_holders(const Program& p);
+// Record 0075 item 11 (M4.6 Part C2): what each function holds, by kind.  `literals`: C1's set (literal_holders' value).  `globals`: the ids (ascending) of the read-only globals (`Global::read_only`)
+// that the function names anywhere in its body, in its `requires_` or in its `ensures_` (dead code included), with those of every function it calls (the same least fixed point, one for both kinds); a
+// function with no body, a `pure` function, a predicate and a lemma hold nothing; the ENTRY holds every read-only global and every literal of the Program, named or not.  A function that holds nothing
+// has no entry.  `read_only_holders(p)` is the `globals` part (an empty entry omitted).
+struct Held
+{
+    std::vector<int> literals;
+    std::vector<int> globals;
+    bool empty() const
+    {
+        return literals.empty() && globals.empty();
+    }
+};
+std::map<const Function*, Held> held_blocks(const Program& p);
+std::map<const Function*, std::vector<int>> read_only_holders(const Program& p);
+// The ids of the `GlobalAddr` nodes of read-only globals anywhere in `s` / `e` (dead code included, as literals_in_stmt walks), each possibly repeated.
+void read_only_in_expr(const Expr* e, std::vector<int>& out);
+void read_only_in_stmt(const Stmt* s, std::vector<int>& out);
 std::vector<int> strongly_connected(const std::vector<std::vector<int>>& adj);
 std::map<const Function*, int> call_cycles(const Program& p);
 

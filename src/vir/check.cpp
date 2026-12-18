@@ -316,6 +316,7 @@ public:
             function(f);
         }
         literal_holder_rules();
+        read_only_rules();
         application_graph();
         predicate_cycle_rule();
         node_predicate_rule();
@@ -8880,6 +8881,479 @@ private:
         }
     }
 
+    // ---- Record 0075 item 11 (b) (M4.6 Part C2): the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
+    // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it
+    // (a read `K[e]`, a call argument or a string argument's root, a pointer local's value), every other node over it is refused with the rule's text.
+
+    enum class RoAllow
+    {
+        No,   // no position
+        Read, // the operand of a Deref: `ElemAddr(K, e)` (Subscript or Add form) only
+        Arg,  // a call argument, a pointer local's initial or assigned value: `ElemAddr(K, e)` only
+        Root  // the root of a string argument: the bare `GlobalAddr(K)` only
+    };
+
+    struct RoCx
+    {
+        const Function* f {nullptr};
+        bool old {false};       // under `Old` (K7)
+        bool quant {false};     // inside a quantifier (K7)
+        bool apply_arg {false}; // an argument of an `Apply` (K7)
+        bool contract {false};  // a `requires` or an `ensures` (K8, K9)
+        bool decreases {false}; // a function's `decreases` (K7)
+    };
+
+    static const Expr* ro_peel(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+        {
+            x = x->a;
+        }
+        return x;
+    }
+
+    static bool ro_global(const Expr* x)
+    {
+        x = ro_peel(x);
+        return x != nullptr && x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only;
+    }
+
+    // the node a place or an address is rooted at, peeling `ReportAt`, `ElemAddr` and `MemberAddr`, when it is a read-only block's address; null otherwise
+    static const Expr* ro_root(const Expr* x)
+    {
+        for (;;)
+        {
+            x = ro_peel(x);
+            if (x == nullptr)
+            {
+                return nullptr;
+            }
+            if (x->kind == Expr::Kind::ElemAddr || x->kind == Expr::Kind::MemberAddr)
+            {
+                x = x->a;
+                continue;
+            }
+            return ro_global(x) ? x : nullptr;
+        }
+    }
+
+    // K1: what a read-only block is
+    void ro_k1(const Global& g)
+    {
+        if (!g.read_only)
+        {
+            return;
+        }
+        const std::string name {"the read-only block '" + g.c_name + "'"};
+        auto bad = [&](const std::string& why)
+        {
+            err(g.loc,
+                name + " is " + why +
+                    ": a read-only block that is not a one-dimensional array of integers or characters with known values (record 0075 item 11)");
+        };
+        if (!g.type.is_array() || g.type.element == nullptr || g.type.count < 1U)
+        {
+            bad("not an array with at least one element");
+            return;
+        }
+        const Type& el {*g.type.element};
+        if (!el.is_int() || el.int_type == nullptr || el.int_type->is_enum)
+        {
+            bad("an array whose element is not an integer or character type (a `bool`, an enumeration, a pointer, a structure or a row)");
+            return;
+        }
+        if (g.elems.size() > static_cast<size_t>(g.type.count))
+        {
+            bad("an array with more listed values than elements");
+            return;
+        }
+        if (g.rest != ArrayRest::Zero || !g.leaves.empty() || g.init != nullptr || g.target != nullptr || g.owning ||
+            g.ref_to_uninit)
+        {
+            bad("an array whose rest is not zero, or that carries a scalar's or a member's initial value, a target or an ownership marker");
+            return;
+        }
+        for (size_t i {0U}; i < g.elems.size(); ++i)
+        {
+            const GlobalLeaf& l {g.elems[i]};
+            // `l.init` is the literal of the leaf's own value (every array global's, mutable or not: the prologue checks it, decision 0041 item 5); the value rows read `l.value`
+            if (l.kind != GlobalInit::Value || l.target != nullptr || !l.elems.empty() || !l.leaves.empty() ||
+                l.rest != ArrayRest::Zero)
+            {
+                bad("an array whose element " + std::to_string(i) + " has no known value");
+                return;
+            }
+            if (!dec::valid(l.value) || !dec::in_range(l.value, dec::range_of(*el.int_type)))
+            {
+                bad("an array whose element " + std::to_string(i) + " has the value '" + l.value +
+                    "', outside the element type");
+                return;
+            }
+        }
+    }
+
+    // Report a use of a read-only block's address that its function or its clause cannot hold (K6 to K9, K7): false when reported
+    bool ro_use_ok(const Expr& e, const RoCx& cx)
+    {
+        const Function* f {cx.f};
+        if (f != nullptr && (f->pure || f->predicate || f->lemma))
+        {
+            err(e.loc,
+                "'" + f->c_name +
+                    "', a `pure` function, a predicate or a lemma, names a read-only block (record 0075 item 9: M8)");
+            return false;
+        }
+        if (f != nullptr && cx.contract && f->body == nullptr)
+        {
+            err(e.loc, "the contract of '" + f->c_name +
+                           "', which has no body, names a read-only block (record 0075 item 9: M8)");
+            return false;
+        }
+        if (f != nullptr && cx.contract && f == prog_.entry())
+        {
+            err(e.loc, "the contract of '" + f->c_name +
+                           "', the entry function, names a read-only block (record 0075 item 9: M8)");
+            return false;
+        }
+        if (cx.decreases || cx.old || cx.quant || cx.apply_arg)
+        {
+            err(e.loc,
+                "a read-only block under `old`, in a quantifier, as the argument of a `pure` application or in a `decreases` (record 0075 item 11: M8)");
+            return false;
+        }
+        return true;
+    }
+
+    // whether the callee's contract holds an owning atom of the kind K5 lists over its parameter `j`
+    static bool ro_owns_param(const Expr* x, int j)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::Atom &&
+            (x->atom == AtomKind::Owns || x->atom == AtomKind::OwnsRange || x->atom == AtomKind::OwnsBlock))
+        {
+            const Expr* a {ro_peel(x->a)};
+            if (a != nullptr && a->kind == Expr::Kind::Formal && a->index == j)
+            {
+                return true;
+            }
+        }
+        for (const Expr* c : {x->a, x->b, x->c})
+        {
+            if (ro_owns_param(c, j))
+            {
+                return true;
+            }
+        }
+        for (const Expr* c : x->args)
+        {
+            if (ro_owns_param(c, j))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void ro_walk(const Expr* e, RoAllow allow, RoCx cx)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        switch (e->kind)
+        {
+            case Expr::Kind::ReportAt:
+                ro_walk(e->a, allow, cx);
+                return;
+            case Expr::Kind::GlobalAddr:
+                if (ro_global(e) && ro_use_ok(*e, cx) && allow != RoAllow::Root)
+                {
+                    err(e->loc,
+                        "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                }
+                return;
+            case Expr::Kind::ElemAddr:
+                if (ro_global(e->a))
+                {
+                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || allow == RoAllow::Arg) &&
+                                               (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
+                    {
+                        err(e->loc,
+                            "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                    }
+                }
+                else
+                {
+                    ro_walk(e->a, RoAllow::No, cx);
+                }
+                ro_walk(e->b, RoAllow::No, cx);
+                return;
+            case Expr::Kind::Deref:
+                ro_walk(e->a, RoAllow::Read, cx);
+                return;
+            case Expr::Kind::Old:
+                cx.old = true;
+                ro_walk(e->a, RoAllow::No, cx);
+                return;
+            case Expr::Kind::Forall:
+                cx.quant = true;
+                for (const Expr* x : {e->a, e->b, e->c})
+                {
+                    ro_walk(x, RoAllow::No, cx);
+                }
+                for (const Expr* x : e->args)
+                {
+                    ro_walk(x, RoAllow::No, cx);
+                }
+                return;
+            case Expr::Kind::Apply:
+            {
+                RoCx inner {cx};
+                inner.apply_arg = true;
+                for (const Expr* x : {e->a, e->b, e->c})
+                {
+                    ro_walk(x, RoAllow::No, inner);
+                }
+                for (const Expr* x : e->args)
+                {
+                    ro_walk(x, RoAllow::No, inner);
+                }
+                return;
+            }
+            case Expr::Kind::Atom:
+                if (ro_root(e->a) != nullptr)
+                {
+                    err(e->loc,
+                        "a permission atom on a read-only block, which a function holds implicitly (record 0075 item 9)");
+                }
+                else
+                {
+                    ro_walk(e->a, RoAllow::No, cx);
+                }
+                ro_walk(e->b, RoAllow::No, cx);
+                ro_walk(e->c, RoAllow::No, cx);
+                return;
+            case Expr::Kind::StoreE:
+                if (ro_root(e->c) != nullptr)
+                {
+                    err(e->loc, "a write to a read-only block (record 0075 item 11)");
+                }
+                else
+                {
+                    ro_walk(e->c, RoAllow::No, cx);
+                }
+                ro_walk(e->a, RoAllow::No, cx);
+                ro_walk(e->b, RoAllow::No, cx);
+                return;
+            case Expr::Kind::Call:
+            {
+                for (size_t k {0U}; k < e->args.size(); ++k)
+                {
+                    ro_walk(e->args[k], RoAllow::Arg, cx);
+                    if (e->callee != nullptr && ro_root(e->args[k]) != nullptr)
+                    {
+                        const Function& g {*e->callee};
+                        bool owned {false};
+                        for (const Clause& c : g.requires_)
+                        {
+                            owned = owned || ro_owns_param(c.expr, static_cast<int>(k));
+                        }
+                        for (const Clause& c : g.ensures_)
+                        {
+                            owned = owned || ro_owns_param(c.expr, static_cast<int>(k));
+                        }
+                        if (owned)
+                        {
+                            err(e->loc, "a read-only block passed to '" + g.c_name +
+                                            "', which owns what it is passed (record 0075 item 11)");
+                        }
+                    }
+                }
+                for (const StrArg& sa : e->str_args)
+                {
+                    ro_walk(sa.root, RoAllow::Root, cx);
+                }
+                for (const Expr* x : {e->a, e->b, e->c})
+                {
+                    ro_walk(x, RoAllow::No, cx);
+                }
+                return;
+            }
+            default:
+                break;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            ro_walk(x, RoAllow::No, cx);
+        }
+        for (const Expr* x : e->args)
+        {
+            ro_walk(x, RoAllow::No, cx);
+        }
+        for (const StrArg& sa : e->str_args)
+        {
+            ro_walk(sa.root, RoAllow::No, cx);
+        }
+    }
+
+    void ro_clauses(const std::vector<Clause>& cs, const RoCx& cx)
+    {
+        for (const Clause& c : cs)
+        {
+            ro_walk(c.expr, RoAllow::No, cx);
+        }
+    }
+
+    void ro_stmt(const Stmt* s, const RoCx& cx)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        switch (s->kind)
+        {
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+                // K2 (c): the value of a pointer local that is not a cell
+                ro_walk(s->expr,
+                        s->var != nullptr && s->var->type.is_ptr() && !s->var->address_taken && !s->var->ghost
+                            ? RoAllow::Arg
+                            : RoAllow::No,
+                        cx);
+                break;
+            case Stmt::Kind::Store:
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+                if (ro_root(s->addr) != nullptr)
+                {
+                    err(s->loc, "a write to a read-only block (record 0075 item 11)");
+                }
+                else
+                {
+                    ro_walk(s->addr, RoAllow::No, cx);
+                }
+                ro_walk(s->expr, RoAllow::No, cx);
+                break;
+            default:
+                ro_walk(s->expr, RoAllow::No, cx);
+                ro_walk(s->addr, RoAllow::No, cx);
+                break;
+        }
+        ro_clauses(s->invariants, cx);
+        ro_clauses(s->measure, cx);
+        ro_stmt(s->then_body, cx);
+        ro_stmt(s->else_body, cx);
+        ro_stmt(s->body, cx);
+        ro_stmt(s->step, cx);
+        for (const Stmt* c : s->stmts)
+        {
+            ro_stmt(c, cx);
+        }
+    }
+
+    // K12: no global's initial address is a read-only block
+    void ro_target(const Global& g, const GlobalLeaf& l)
+    {
+        if (l.target != nullptr && l.target->read_only)
+        {
+            err(l.loc.known() ? l.loc : g.loc, "'" + g.c_name +
+                                                   "' is initialized with the address of the read-only block '" +
+                                                   l.target->c_name + "' (record 0075 item 11: M8)");
+        }
+        for (const GlobalLeaf& x : l.elems)
+        {
+            ro_target(g, x);
+        }
+        for (const GlobalLeaf& x : l.leaves)
+        {
+            ro_target(g, x);
+        }
+    }
+
+    void read_only_rules()
+    {
+        if (!prog_.has_read_only())
+        {
+            return;
+        }
+        for (const Global& g : prog_.globals())
+        {
+            ro_k1(g);
+            if (g.target != nullptr && g.target->read_only)
+            {
+                err(g.loc, "'" + g.c_name + "' is initialized with the address of the read-only block '" +
+                               g.target->c_name + "' (record 0075 item 11: M8)");
+            }
+            for (const GlobalLeaf& l : g.elems)
+            {
+                ro_target(g, l);
+            }
+            for (const GlobalLeaf& l : g.leaves)
+            {
+                ro_target(g, l);
+            }
+            RoCx cx;
+            ro_walk(g.init, RoAllow::No, cx);
+            for (const GlobalLeaf& l : g.elems)
+            {
+                ro_walk(l.init, RoAllow::No, cx);
+            }
+            for (const GlobalLeaf& l : g.leaves)
+            {
+                ro_walk(l.init, RoAllow::No, cx);
+            }
+        }
+        for (const NamedConst& c : prog_.named_consts())
+        {
+            ro_walk(c.init, RoAllow::No, RoCx {});
+        }
+        for (const Function& f : prog_.functions())
+        {
+            RoCx cx;
+            cx.f = &f;
+            RoCx cc {cx};
+            cc.contract = true;
+            ro_clauses(f.requires_, cc);
+            ro_clauses(f.ensures_, cc);
+            RoCx cd {cx};
+            cd.decreases = true;
+            ro_clauses(f.decreases_, cd);
+            ro_walk(f.pure_body, RoAllow::No, cx);
+            for (const PredicateBody::ValueClause& v : f.pbody.clauses)
+            {
+                ro_walk(v.lhs, RoAllow::No, cx);
+                ro_walk(v.rhs, RoAllow::No, cx);
+            }
+            for (const NamedConst& c : f.local_consts())
+            {
+                ro_walk(c.init, RoAllow::No, cx);
+            }
+            ro_stmt(f.body, cx);
+        }
+        // K6: a `pure` function, a predicate and a lemma hold no read-only block: none names one (the walk above) and none calls a function that holds one
+        const std::map<const Function*, std::vector<int>> holders {read_only_holders(prog_)};
+        for (const Function& f : prog_.functions())
+        {
+            if (f.body == nullptr || !(f.pure || f.predicate || f.lemma))
+            {
+                continue;
+            }
+            std::vector<const Function*> callees;
+            calls_in_stmt(f.body, callees, false, true);
+            for (const Function* c : callees)
+            {
+                if (holders.count(c) != 0U)
+                {
+                    err(f.loc, "'" + f.c_name + "', a `pure` function, a predicate or a lemma, calls '" + c->c_name +
+                                   "', which names or reaches a read-only block (record 0075 item 9: M8)");
+                }
+            }
+        }
+    }
+
     // L4: a `pure` function, a predicate and a lemma hold no literal: none names one (L3) and none calls a function that holds one (the lemma's call is a statement of its body).  The entry holds all
     // the literals and is exempt (it is none of the three).
     void literal_holder_rules()
@@ -9835,6 +10309,16 @@ private:
             {
                 err(s.loc,
                     "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function that holds a string literal (it names one, calls a function that does, or is the entry function of a program with string literals), which the loop would carry beside the instance (record 0070 item 11, record 0075 item 9: M8)");
+            }
+        }
+        // Record 0075 item 11 (M4.6 Part C2): a read-only block's group is the same kind of carrier: refused in a function that holds one (the entry function is refused below)
+        if (prog_.has_read_only() && fn_ != nullptr && fn_ != prog_.entry())
+        {
+            const std::map<const Function*, std::vector<int>> holders {read_only_holders(prog_)};
+            if (holders.count(fn_) != 0U)
+            {
+                err(s.loc,
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function that holds a read-only block (it names one or calls a function that does), which the loop would carry beside the instance (record 0070 item 11, record 0075 item 9: M8)");
             }
         }
         if (fn_ == prog_.entry() && !prog_.globals().empty())

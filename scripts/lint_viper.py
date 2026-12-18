@@ -2374,16 +2374,16 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
 _GB_ROOT_RE = re.compile(r"(GB_[\w$']+)\(\)")
 
 
-def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0) -> tuple[bool, list[str] | None]:
+def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0, read_only: dict | None = None) -> tuple[bool, list[str] | None]:
     """`program_start`'s rows and the global facts of every method (`_lint_globals_rows`); a group of rows is read under the tables of the structure type that `program_start`'s head
     names for its global (record 0064 item 17), and the run's own tables are back when it is done."""
     try:
-        return _lint_globals_rows(src, decls, add, literals)
+        return _lint_globals_rows(src, decls, add, literals, read_only)
     finally:
         _restore_tables(_DEFAULT_TABLES)
 
 
-def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0) -> tuple[bool, list[str] | None]:
+def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0, read_only: dict | None = None) -> tuple[bool, list[str] | None]:
     ok_domains = [d for d in decls if d.kind == "domain" and lint_domain(src, d, lambda _l, _w: None)]
     in_domain: set[int] = set()
     for d in ok_domains:
@@ -2576,6 +2576,10 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
                 if not lleaves and not sarrs.get(g):
                     row_problems.append((lln, f"the liveness row of `{g}` stands alone, and no array member of it has a row group: a structure global with no cell leaf "
                                               "is its liveness cell and the groups of its array members (decision 0063 item 9)"))
+            for g, b in (read_only or {}).items():
+                # a read-only block's group was read by `lint_read_only` (record 0075 item 11): to this rule it is an array global of its `n` cells
+                if g in gbs and g not in rows and g not in srows and g not in arows:
+                    arows[g] = (d.line, b.suffix, b.n, [])
             # the facts follow the rows: with a row that is wrong or missing the expected facts are unknown, and the row is the problem
             missing = [g for g in gbs if g not in rows and g not in srows and g not in arows]
             facts_atoms = None if row_problems or missing or not gbs else global_facts_atoms_of(
@@ -19463,6 +19467,627 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
     return out
 
 
+# ---------------------------------------------------------------------------
+# Read-only blocks (record 0075 items 9, 11 and 18; M4.6 Part C2): a `const` array as a `GB_` block held at `write / 2`
+# ---------------------------------------------------------------------------
+
+# A `const` array of integers or characters with an initializer is a `unique function GB_<name>(): Block` like any array global, but its cells, flags and liveness cell are handed to the program at
+# `write / 2` by `program_start` (never more, so no program can write them), and every function that names it (or calls one that does) holds the same GROUP, as the same text, in its `requires`, its
+# `ensures` and the loops that carry it (`part-c2-vir.md` sections 2 and 4).  The tag `// cerastes:read-only-global GB_<name>` in `program_start`'s head is the claim the rows are checked against (the
+# lint cannot know the C source: the values of the group are trusted as a global's initial value is, decision 0041 item 3).  The rule is positive identification, row by row:
+#   RO1 the tags: one per read-only block, each naming a declared `unique function GB_...`, once, in declaration order, in the head of `program_start`; a `write / D` on the rows of a block that no tag names, anywhere, is
+#       refused (an untagged block is held at `write`);
+#   RO2 `program_start`: for each tagged block, in tag order, exactly one group: the value-permission and flag-permission rows at the literal share `write / 2`, the flag row, one value row per listed cell (`i = 0 ... n-1`,
+#       each a literal of the field's own range, in order), the zero-rest quantifier `(n <= k) && (k < N)` iff `n < N`, the liveness row at `write / 2`; no range row, no `WF`, no unknown value; `N` the facts row's;
+#   RO3 a holder (a method with a body that is not `program_start`, a `__wf` method or the entry): the group of exactly the tagged blocks its text names or its callees hold (the least fixed point over the file's call
+#       statements), byte for byte `program_start`'s rows, once, together, in tag order, in its `requires` and in its `ensures`; a loop's invariants hold the whole groups of the blocks the method holds (the entry's: of all),
+#       or none; a bodyless method, a `__wf` method and the entry's contract hold none;
+#   RO3a every `return` of a holder asserts its groups' permission rows first (`assert` of the value-permission row, the flag-permission row, `assert perm(lvloc(GB_K()).lv) >= (write / 2)` per block, in tag order), and so does
+#       every call of a function that holds a block, in the caller (the callee's blocks, in tag order); a run of such rows stands only at one of the two, the entry has none at a return;
+#   RO4 no other assumption: no `acc` or `perm` row that names a tagged block outside RO2 and RO3's rows, no `exhale` or `inhale` of one;
+#   RO5 code: a tagged block's cells are read only (`loc(block_of(ga_K), offset_of(ga_K) + <index>)` as an operand), `ga_K := loc(GB_K(), 0)` is the only assignment to a `ga_` local of a block, and no field store has a
+#       receiver that is the block's address or a local that was assigned from it;
+#   RO6 the lend/hold row (`assert false` of a call that lends a block its callee holds): one `assert.failed` entry, the category `permission`, and its text (`cannot lend and hold one read-only array`) on no other line.
+RO_TAG_WORD = "cerastes:read-only-global"
+RO_TAG_RE = re.compile(r"^//[ \t]*cerastes:read-only-global[ \t]+(?P<name>GB_[A-Za-z0-9_$']+)[ \t]*$")
+RO_GROUP_HEAD_RE = re.compile(r"^forallk:Int::\{loc\((GB_[\w$']+)\(\),k\)\}\(\(0<=k\)&&\(k<([0-9]+)\)\)==>acc\(loc\(\1\(\),k\)\.v_([\w$']+),write/2\)$")
+RO_GB_WORD_RE = re.compile(r"(?<![\w$'])GB_[\w$']*")
+RO_DIVISION_RE = re.compile(r"write\s*/")
+RO_LEND_TEXT = "cerastes cannot lend and hold one read-only array"
+RO_LVLOC_DISJUNCT_RE = re.compile(r"\(lvloc\(block_of\([A-Za-z_$][\w$']*\)\) == lvloc\(GB_[\w$']+\(\)\)\)")
+
+
+@dataclasses.dataclass
+class ROBlock:
+    """One tagged block as `program_start` states it: `n` cells, the field suffix, the listed values (the rest of the `n` are zero)."""
+    name: str
+    n: int
+    suffix: str
+    values: tuple[int, ...]
+
+
+@dataclasses.dataclass
+class ReadOnlyRows:
+    """What `lint_read_only` found: the tagged blocks in order, their table, the lines it read (the other rules do not read them again), the blocks each method holds, and the lines of its permission rows at a return
+    or a call (the position map pins them: the two quantified rows carry the marked entry, the liveness row a plain `assert.failed`, both `permission`)."""
+    tagged: list[str] = dataclasses.field(default_factory=list)
+    table: dict[str, ROBlock] = dataclasses.field(default_factory=dict)
+    masked: set[int] = dataclasses.field(default_factory=set)
+    held: dict[str, list[str]] = dataclasses.field(default_factory=dict)
+    marked_rows: set[int] = dataclasses.field(default_factory=set)
+    plain_rows: set[int] = dataclasses.field(default_factory=set)
+    lend_rows: set[int] = dataclasses.field(default_factory=set)
+
+
+def ro_group_texts(b: ROBlock) -> list[str]:
+    """The rows of one tagged block's group, whitespace out, every parenthesis kept (part-c2-vir.md 2.2): the value and flag permission rows at `write / 2`, the flag row, one value row per listed cell, the zero rest
+    (only when a cell is not listed), the liveness row at `write / 2`."""
+    nm, f = b.name, b.suffix
+    head = f"forallk:Int::{{loc({nm}(),k)}}((0<=k)&&(k<{b.n}))==>"
+    rows = [head + f"acc(loc({nm}(),k).v_{f},write/2)", head + f"acc(loc({nm}(),k).d_{f},write/2)", head + f"loc({nm}(),k).d_{f}"]
+    rows += [f"loc({nm}(),{j}).v_{f}==" + (f"({c})" if c < 0 else str(c)) for j, c in enumerate(b.values)]
+    if len(b.values) < b.n:
+        rows.append(f"forallk:Int::{{loc({nm}(),k)}}(({len(b.values)}<=k)&&(k<{b.n}))==>(loc({nm}(),k).v_{f}==0)")
+    rows.append(f"acc(lvloc({nm}()).lv,write/2)")
+    return rows
+
+
+def ro_name_re(name: str) -> "re.Pattern[str]":
+    """The words that name the block `name` in a method: `GB_K` itself and its address local `ga_K`."""
+    return re.compile(r"(?<![\w$'])(?:GB|ga)_" + re.escape(name[len("GB_"):]) + r"(?![\w$'])")
+
+
+def ro_is_facts_row(text: str) -> bool:
+    """The global facts row (`len(GB_x()) == N && lvloc(GB_x()) == loc(GB_x(), -2)` for each global): no tagged block is used by it."""
+    t = re.sub(r"[()\s]", "", text)
+    return re.fullmatch(r"(?:lenGB_[\w$']+==[0-9]+&&lvlocGB_[\w$']+==locGB_[\w$']+,-2)(?:&&lenGB_[\w$']+==[0-9]+&&lvlocGB_[\w$']+==locGB_[\w$']+,-2)*", t) is not None
+
+
+def ro_row_kind(code: str, table: dict[str, ROBlock]) -> tuple[str, str] | None:
+    """(block, kind) when the body line `code` is exactly one of the three rows a holder asserts of a tagged block: `V` the value-permission row, `D` the flag-permission row, `L` the liveness row `assert perm(lvloc(GB_K()).lv) >= (write / 2)`."""
+    s = LIT_BLANKS_RE.sub("", code)
+    if not s.startswith("assert") or "GB_" not in s:
+        return None
+    body = s[len("assert"):]
+    gm = RO_GB_WORD_RE.search(body)
+    if gm is None or gm.group() not in table:
+        return None
+    name = gm.group()
+    rows = ro_group_texts(table[name])
+    if body == rows[0]:
+        return name, "V"
+    if body == rows[1]:
+        return name, "D"
+    if body == f"perm(lvloc({name}()).lv)>=(write/2)":
+        return name, "L"
+    return None
+
+
+def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str], None]) -> tuple[ROBlock | None, int]:
+    """Read the group of `program_start` that starts at `rows[i]` (line and whitespace-free text): (the block, the index after its last row) or (None, the index after the rows that name the same block) with the problem added."""
+    ln, t = rows[i]
+    m = RO_GROUP_HEAD_RE.match(t)
+    name = RO_GB_WORD_RE.search(t).group() if RO_GB_WORD_RE.search(t) else "?"
+
+    def skip(j: int) -> int:
+        while j < len(rows) and RO_GB_WORD_RE.search(rows[j][1]) is not None and RO_GB_WORD_RE.search(rows[j][1]).group() == name:
+            j += 1
+        return max(j, i + 1)
+
+    if m is None:
+        add(ln, f"the first row of the group of the read-only block `{name}` is `forall k: Int :: {{ loc({name}(), k) }} ((0 <= k) && (k < N)) ==> acc(loc({name}(), k).v_F, write / 2)` (the share is the literal `write / 2`, "
+                "record 0075 item 11)")
+        return None, skip(i + 1)
+    n_text, f = m.group(2), m.group(3)
+    n = int(n_text)
+    if str(n) != n_text or n < 1:
+        add(ln, f"the read-only block `{name}` has {n_text} cells: a decimal count of at least one (record 0075 item 11)")
+        return None, skip(i + 1)
+    if f not in VIEW_INT_RANGES:
+        add(ln, f"the read-only block `{name}` has the cell field `v_{f}`: a read-only block is an array of integers or characters of a field `{'`, `'.join(VIEW_INT_RANGES)}` (record 0075 item 11)")
+        return None, skip(i + 1)
+    lo, hi = VIEW_INT_RANGES[f]
+    values: list[int] = []
+    j = i + 3
+    vre = re.compile(rf"^loc\({re.escape(name)}\(\),([0-9]+)\)\.v_{re.escape(f)}==(?:([0-9]+)|\((-[0-9]+)\))$")
+    while j < len(rows) and (vm := vre.match(rows[j][1])) is not None:
+        c = int(vm.group(3)) if vm.group(3) is not None else int(vm.group(2))
+        if str(int(vm.group(1))) != vm.group(1) or int(vm.group(1)) != len(values) or str(c if c >= 0 else -c) != (vm.group(2) or vm.group(3)[1:]) or (vm.group(3) is not None and c >= 0):
+            add(rows[j][0], f"value row {len(values)} of the group of `{name}` is `loc({name}(), {len(values)}).v_{f} == <literal>` (a row stated twice, moved or written another way, record 0075 item 11)")
+            return None, skip(j + 1)
+        if not lo <= c <= hi:
+            add(rows[j][0], f"value row {len(values)} of the group of `{name}` holds {c}, outside the range {lo} to {hi} of `v_{f}` (record 0075 item 11)")
+            return None, skip(j + 1)
+        values.append(c)
+        j += 1
+    if len(values) > n:
+        add(rows[i][0], f"the group of `{name}` lists {len(values)} values for {n} cells (record 0075 item 11)")
+        return None, skip(j)
+    block = ROBlock(name, n, f, tuple(values))
+    want = ro_group_texts(block)
+    got = [t for _l, t in rows[i:i + len(want)]]
+    if got != want:
+        at = next((x for x in range(len(want)) if x >= len(got) or got[x] != want[x]), 0)
+        add(rows[i + at][0] if i + at < len(rows) else ln, f"the group of the read-only block `{name}` is not the text of a group at `write / 2` (row {at}: the value and flag permissions, the flag row, one value row per listed cell, "
+                                                           "the zero rest only when a cell is not listed, the liveness row; nothing else; record 0075 item 11, part-c2-vir.md 2.2)")
+        return None, skip(i + max(at, 1))
+    return block, i + len(want)
+
+
+def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Callable[[int, str], None], where: str, orig: dict[int, str] | None = None,
+                 names_in: dict[str, "re.Pattern[str]"] | None = None) -> tuple[list[tuple[str, int, int]], set[int]]:
+    """The groups of a method's clause rows (a `requires`, an `ensures` or one loop's invariants; line and whitespace-free text): [(block, first line, index of its first row)] and the lines consumed.  A group is exactly
+    `ro_group_texts` of `program_start`'s block; a row of a group that does not start one, a group of another share or of an untagged block, and a permission row over a tagged block that is none are problems.
+    With `orig` (the rows' own text by line) and `names_in`, a row that names a tagged block and is none of the group, the global facts row and a clause with the framed read of an element is a problem too (Audit CL3 S3)."""
+    found: list[tuple[str, int, int]] = []
+    consumed: set[int] = set()
+    i = 0
+    while i < len(rows):
+        ln, t = rows[i]
+        names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
+        tagged_names = [x for x in names if x in table]
+        if not tagged_names:
+            if RO_GROUP_HEAD_RE.match(t) is not None:
+                add(ln, f"{where}: a group at `write / 2` of a block that no `// cerastes:read-only-global` tag names (record 0075 item 11)")
+            i += 1
+            continue
+        name = tagged_names[0]
+        want = ro_group_texts(table[name])
+        if t == want[0]:
+            got = [x for _l, x in rows[i:i + len(want)]]
+            if got != want:
+                at = next((x for x in range(len(want)) if x >= len(got) or got[x] != want[x]), 0)
+                add(rows[min(i + at, len(rows) - 1)][0], f"{where}: the group of the read-only block `{name}` is `program_start`'s rows, byte for byte (row {at} differs or is missing; record 0075 item 11, part-c2-vir.md 2.4)")
+                i += max(at, 1)
+                continue
+            found.append((name, ln, i))
+            consumed.update(l for l, _t in rows[i:i + len(want)])
+            i += len(want)
+            continue
+        if ro_is_facts_row(t):
+            i += 1
+            continue
+        if re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
+            add(ln, f"{where}: a permission row that names the read-only block `{name}` and is not its group (record 0075 item 11: a function holds a read-only block only as the group, `write / 2` of its cells, once; part-c2-vir.md section 4, RO4)")
+        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in)) is not None:
+            add(ln, f"{where}: this row {why} (record 0075 item 11, Audit CL3 S3: the rows of a clause that name a block are its group, the facts row and the framed read; nothing is assumed of a block but program_start's rows)")
+        i += 1
+    return found, consumed
+
+
+def ro_boundary(code: str) -> bool:
+    """A line that ends the straight-line window of a call's rows: a brace, a label, a jump, a loop or a branch, a declaration, or a statement that is not an assertion, an assignment or a call."""
+    s = code.strip()
+    return s.startswith(("{", "}", "label ", "goto ", "while ", "while(", "if ", "if(", "else", "var ", "exhale ", "inhale ", "assume ", "fold ", "unfold ", "quasihavoc", "package ", "apply "))
+
+
+def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> ReadOnlyRows:
+    """The rules RO1 to RO6 above.  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses run on the source without them."""
+    out = ReadOnlyRows()
+    in_domain: set[int] = set()
+    for d in decls:
+        if d.kind == "domain" and lint_domain(src, d, lambda _l, _w: None):
+            in_domain.update(range(d.line + 1, block_close_line(src, d) + 1))
+    gbs: list[str] = []
+    for n, code in enumerate(src.code, start=1):
+        if (m := GB_DECL_RE.match(code)) is not None and n in in_domain and m.group("name") not in gbs:
+            gbs.append(m.group("name"))
+    methods = [d for d in decls if d.kind == "method"]
+    ps = [d for d in methods if d.name == PROGRAM_START]
+    # --- RO1: the tags
+    tag_lines = [n for n, c in enumerate(src.comments, start=1) if RO_TAG_WORD in c]
+    head_end = 0
+    if len(ps) == 1 and ps[0].has_body is False:
+        cl = clause_texts(src, ps[0])
+        head_end = cl[0][1] if cl else ps[0].end_line + 1
+    tagged: list[str] = []
+    for n in tag_lines:
+        m = RO_TAG_RE.match(src.comments[n - 1].strip())
+        if m is None or src.code[n - 1].strip() != "":
+            add(n, f"`// {RO_TAG_WORD}` stands alone on its line, followed by the name of the block: `// {RO_TAG_WORD} GB_<name>` (record 0075 item 11)")
+        elif not (len(ps) == 1 and ps[0].line < n < head_end):
+            add(n, f"`// {RO_TAG_WORD}` stands only in the head of `method program_start`, before its first clause (record 0075 item 11)")
+        elif m.group("name") not in gbs:
+            add(n, f"`// {RO_TAG_WORD} {m.group('name')}` names no `unique function GB_...(): Block` declared in `domain Block` (record 0075 item 11)")
+        elif m.group("name") in tagged:
+            add(n, f"`{m.group('name')}` is tagged `// {RO_TAG_WORD}` twice (record 0075 item 11)")
+        else:
+            tagged.append(m.group("name"))
+    if tagged != [g for g in gbs if g in tagged]:
+        add(tag_lines[0], f"the `// {RO_TAG_WORD}` tags are in the declaration order of the blocks (record 0075 item 11), found {tagged}")
+    # a share on the rows of a block that no tag names is refused wherever it stands: an untagged block is held at `write`
+    for n, code in enumerate(src.code, start=1):
+        if RO_DIVISION_RE.search(code) is None:
+            continue
+        for gm in RO_GB_WORD_RE.finditer(code):
+            g = gm.group()
+            if g in gbs and g not in tagged and (re.search(rf"acc\([^;]*(?<![\w$']){re.escape(g)}\(\)[^;]*,\s*write\s*/", code) or re.search(rf"perm\(lvloc\({re.escape(g)}\(\)\)\.lv\)\s*>=\s*\(write\s*/", code)):
+                add(n, f"a share `write / D` on the rows of `{g}`, which no `// {RO_TAG_WORD}` tag names: a block that is not read-only is held at `write` (record 0075 item 11)")
+                break
+    if not tagged:
+        return out
+    out.tagged = tagged
+    # --- RO2: `program_start`'s groups
+    for d in ps:
+        ens = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "ensures"]
+        i = 0
+        order: list[str] = []
+        facts = ens[0][1] if ens and ro_is_facts_row(ens[0][1]) else ""
+        while i < len(ens):
+            ln, t = ens[i]
+            names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
+            if RO_GROUP_HEAD_RE.match(t) is not None and RO_GB_WORD_RE.search(t).group() in tagged:
+                block, j = ro_parse_group(ens, i, add)
+                out.masked.update(l for l, _t in ens[i:j])
+                if block is not None:
+                    if block.name in out.table:
+                        add(ln, f"a second group for the read-only block `{block.name}` in `program_start` (two groups would hold the block at `write`: `main` could write it; record 0075 item 11)")
+                    else:
+                        out.table[block.name] = block
+                        order.append(block.name)
+                i = j
+                continue
+            if any(x in tagged for x in names) and not ro_is_facts_row(t) and not any(x not in tagged for x in names):
+                add(ln, "`program_start`: a row that names a read-only block and is not its group (the group is the rows of record 0075 item 11, in one run, once; the facts row is the global facts row)")
+                out.masked.add(ln)
+            i += 1
+        if order != tagged:
+            add(d.line, f"`program_start` holds exactly one group for each read-only block, in the order of the tags {tagged} (found {order}; record 0075 item 11)")
+        # Audit CL3 S2: where the encoder writes the groups.  It writes the rows of each global in the declaration order of the blocks, one global's rows together (a mutable array's group, a read-only block's): the
+        # first block a row names, in order, runs without a break, and no global's rows come back after another's or stand before an earlier-declared global's
+        seen_owner: list[str] = []
+        for ln, t in ens:
+            m_owner = RO_GB_WORD_RE.search(t)
+            if ro_is_facts_row(t) or m_owner is None or m_owner.group() not in gbs:
+                continue
+            g_owner = m_owner.group()
+            if seen_owner and seen_owner[-1] == g_owner:
+                continue
+            if g_owner in seen_owner or (seen_owner and gbs.index(g_owner) < gbs.index(seen_owner[-1])):
+                add(ln, f"`program_start`: the rows of `{g_owner}` stand out of place: the encoder writes the rows of each global together, in the declaration order of the blocks "
+                        f"(the rows of {seen_owner[-1]} come before; a read-only block's group is not inside or before another global's rows; record 0075 item 11, Audit CL3 S2)")
+                break
+            seen_owner.append(g_owner)
+        for b in out.table.values():
+            fm = re.search(rf"len\({re.escape(b.name)}\(\)\)==([0-9]+)", facts)
+            if fm is None or int(fm.group(1)) != b.n:
+                add(d.line, f"the global facts row of `program_start` says `len({b.name}()) == {fm.group(1) if fm else '?'}` where the group of `{b.name}` has {b.n} cells (record 0075 item 11)")
+    table = out.table
+    if len(table) != len(tagged):
+        return out  # `program_start` is refused for it; the rules below read its table
+    names_in = {t: ro_name_re(t) for t in tagged}
+    method_names = {d.name for d in methods}
+    entry_names = {d.name for d in methods if d.has_body and first_statement(src, d)[0] == "program_start()"}
+    # --- the call graph and the blocks each method's text names (outside the rows read by the rules here)
+    group_rows: dict[str, tuple[list[tuple[str, int, int]], list[tuple[str, int, int]], set[int]]] = {}
+    named: dict[str, set[str]] = {}
+    calls: dict[str, set[str]] = {}
+    pre_masked: set[int] = set()
+    for d in methods:
+        if d.name == PROGRAM_START:
+            continue
+        reqs = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "requires"]
+        ens = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "ensures"]
+        quiet = lambda _l, _w: None
+        _gr, c1 = ro_scan_rows(reqs, table, quiet, "")
+        _ge, c2 = ro_scan_rows(ens, table, quiet, "")
+        loop_consumed: set[int] = set()
+        if d.has_body:
+            for lp in _lit_loops(src, d):
+                _x, c3 = ro_scan_rows([(ln, LIT_BLANKS_RE.sub("", t)) for ln, t in lp], table, quiet, "")
+                loop_consumed |= c3
+        pre_masked |= c1 | c2 | loop_consumed
+        ns: set[str] = set()
+        cs: set[str] = set()
+        end = d.end_line or d.line
+        for n in range(d.line, end + 1):
+            if n in c1 or n in c2 or n in loop_consumed:
+                continue
+            code = src.code[n - 1]
+            if n == d.line:
+                continue
+            if d.has_body and n > d.body_line:
+                c = CallStatement().match(code)
+                if c is not None and c.group("name") in method_names:
+                    cs.add(c.group("name"))
+                if ro_row_kind(code, table) is not None:
+                    continue
+            if CLAUSE_START_RE.match(code) and ro_is_facts_row(CLAUSE_START_RE.sub("", code, count=1)):
+                continue
+            s = RO_LVLOC_DISJUNCT_RE.sub("", code)
+            if re.fullmatch(r"\s*ga_[\w$']+ := loc\(GB_[\w$']+\(\), 0\)\s*", s) or re.fullmatch(r"\s*var ga_[\w$']+: Ref\s*", s):
+                continue
+            for t, rx in names_in.items():
+                if rx.search(s):
+                    ns.add(t)
+        named[d.name], calls[d.name] = ns, cs
+    holds: dict[str, set[str]] = {name: set(ns) for name, ns in named.items()}
+    changed = True
+    while changed:
+        changed = False
+        for name, cs in calls.items():
+            new = set(holds[name])
+            for c in cs:
+                if c in holds and c != PROGRAM_START:
+                    new |= holds[c]
+            if new != holds[name]:
+                holds[name], changed = new, True
+    # --- RO3: every other method's contract and loops
+    for d in methods:
+        if d.name == PROGRAM_START:
+            continue
+        is_entry = d.name in entry_names
+        holder_ok = d.has_body and not d.name.endswith("__wf") and not is_entry
+        want = [t for t in tagged if t in holds.get(d.name, set())] if holder_ok else []
+        out.held[d.name] = [t for t in tagged if t in holds.get(d.name, set())]
+        for kw in ("requires", "ensures"):
+            rows = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == kw]
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in)
+            out.masked |= consumed
+            if kw == "ensures" and not d.has_body:
+                for ln, rt in rows:
+                    if ln not in consumed and any(rx.search(rt) for rx in names_in.values()) and not ro_is_facts_row(rt):
+                        add(ln, f"`method {d.name}`: a bodyless method's `ensures` is assumed, and this one states a fact about a read-only block (record 0075 item 11: nothing is assumed of a block but program_start's rows)")
+            got = [f[0] for f in found]
+            if kw == "requires" and found and any(ro_is_facts_row(t) and i > found[0][2] for i, (_ln, t) in enumerate(rows)):
+                add(found[0][1], f"`method {d.name}`: the global facts row of the `requires` comes before the groups of the read-only blocks (record 0075 item 11, Audit CL3 S2)")
+            if got != want:
+                why = ("the entry method holds the read-only blocks from `program_start` and names none in its contract" if is_entry
+                       else "a bodyless method and a definition check (`__wf`) hold no read-only block" if not holder_ok
+                       else "a holder's contract holds the group of exactly the blocks its text names and its callees hold, once, in tag order")
+                add(found[0][1] if found else d.line, f"`method {d.name}`: the `{kw}` hold the groups of {got}, and {why} (here {want}; record 0075 item 11, part-c2-vir.md 1.4)")
+            elif any(found[k + 1][2] != found[k][2] + len(ro_group_texts(table[found[k][0]])) for k in range(len(found) - 1)):
+                add(found[0][1], f"`method {d.name}`: the groups of the read-only blocks stand together among the `{kw}` rows, in one run (record 0075 item 11)")
+        if not d.has_body:
+            continue
+        all_ids = tagged if is_entry else want
+        for lp in _lit_loops(src, d):
+            rows = [(ln, LIT_BLANKS_RE.sub("", t)) for ln, t in lp]
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` loop", dict(lp), names_in)
+            out.masked |= consumed
+            got = [f[0] for f in found]
+            if got and got != all_ids:
+                add(found[0][1], f"`method {d.name}`: the invariants of a loop hold the groups of every read-only block the method holds, once, in tag order, or none (here {all_ids}; found {got}; record 0075 item 11)")
+    out.masked |= pre_masked
+    # --- RO3a, RO4, RO5, RO6: a method's body
+    for d in methods:
+        if not d.has_body or d.name == PROGRAM_START:
+            continue
+        end = d.end_line or d.line
+        is_entry = d.name in entry_names
+        wf = d.name.endswith("__wf")
+        want = [] if (is_entry or wf) else [t for t in tagged if t in holds.get(d.name, set())]
+        ro_body(src, d, end, table, tagged, names_in, holds, method_names, want, is_entry, wf, out, add)
+    return out
+
+
+def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: list[str], names_in: dict[str, "re.Pattern[str]"], holds: dict[str, set[str]],
+            method_names: set[str], want: list[str], is_entry: bool, wf: bool, out: ReadOnlyRows, add: Callable[[int, str], None]) -> None:
+    """The statements of one method body: the rows at its returns and calls (RO3a), the lines that name a tagged block (RO4, RO5), the lend/hold row (RO6)."""
+    lines = range(d.body_line + 1, end + 1)
+    kinds = {n: ro_row_kind(src.code[n - 1], table) for n in lines}
+    exits: set[int] = set()
+    pending: list[tuple[int, list[str]]] = []  # the runs of rows that stand before a call and wait for it, in order (an expression of two calls asserts the rows of both first)
+
+    def drop_pending() -> None:
+        for start, names in pending:
+            add(start, f"`method {d.name}`: rows of a read-only block's group stand at a `return` or before a call of a function that holds the block, with no brace, label, jump, loop or branch between, and nowhere else (record 0075 item 11)")
+        pending.clear()
+
+    n = d.body_line + 1
+    while n <= end:
+        code = src.code[n - 1]
+        if kinds.get(n) is not None:
+            start = n
+            run: list[tuple[int, str, str]] = []
+            while n <= end and kinds.get(n) is not None:
+                run.append((n, kinds[n][0], kinds[n][1]))
+                n += 1
+            for ln, _b, kind in run:
+                out.masked.add(ln)
+                (out.plain_rows if kind == "L" else out.marked_rows).add(ln)
+            names = [b for _l, b, k in run if k == "V"]
+            shape = [(b, k) for b in names for k in "VDL"]
+            if [(b, k) for _l, b, k in run] != shape or names != sorted(set(names), key=tagged.index):
+                add(start, f"`method {d.name}`: the rows a holder asserts of the read-only blocks are, per block in tag order, the value-permission row, the flag-permission row and the liveness row of its group, each once (record 0075 item 11)")
+                continue
+            m = n
+            while m <= end and src.code[m - 1].lstrip().startswith("assert "):
+                m += 1
+            if m <= end and re.match(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$", src.code[m - 1]) is not None:
+                exits.add(m)
+                if names != want:
+                    add(start, f"`method {d.name}`: the rows at a return are those of the read-only blocks the method holds, in tag order (here {want}, found {names}; record 0075 item 11)" if not is_entry
+                        else f"`method {d.name}`: the entry method has no return rows (it holds the read-only blocks from `program_start`; record 0075 item 11)")
+                continue
+            pending.append((start, names))
+            continue
+        c = CallStatement().match(code)
+        if c is not None and c.group("name") in method_names and c.group("name") != PROGRAM_START:
+            need = [x for x in tagged if x in holds.get(c.group("name"), set())]
+            if need and not wf:
+                if not pending:
+                    add(n, f"`method {d.name}`: the call of `{c.group('name')}`, which holds the read-only blocks {need}, asserts the rows of their groups first (record 0075 item 11: every call of a holder carries its rows)")
+                else:
+                    start, names = pending.pop(0)
+                    if names != need:
+                        add(start, f"`method {d.name}`: the rows before the call of `{c.group('name')}` are those of the read-only blocks it holds, in tag order (here {need}, found {names}; record 0075 item 11)")
+        elif ro_boundary(code):
+            drop_pending()
+        n += 1
+    drop_pending()
+    if want:
+        for x in lines:
+            if re.match(r"^\s*goto\s+l_end\s*$", src.code[x - 1]) is not None and x not in exits:
+                add(x, f"`method {d.name}`: a `return` of a holder asserts the rows of the read-only groups it holds first (here {want}), among the `assert` rows of its postcondition just before this `goto` (record 0075 item 11)")
+        labels = [x for x in lines if re.match(r"^\s*label\s+l_end\s*$", src.code[x - 1]) is not None]
+        if len(labels) != 1:
+            # Audit CL3 B1: a body with no `label l_end` (or a renamed one) has no end and no `goto l_end` to check, so the return rows could be dropped whole
+            add(d.line, f"`method {d.name}`: a holder's body ends in exactly one `label l_end` (here {len(labels)}; record 0075 item 11, Audit CL3 B1)")
+        elif labels[0] not in exits:
+            above = next((y for y in range(labels[0] - 1, d.body_line, -1) if src.code[y - 1].strip()), 0)
+            if above == 0 or src.code[above - 1].strip() != "assert false":
+                add(labels[0], f"`method {d.name}`: the end of a holder's body asserts the rows of the read-only groups it holds first (here {want}) unless it ends in `assert false` (record 0075 item 11)")
+    # RO4 and RO5: the lines that name a tagged block
+    tainted: set[str] = set()
+    assigned: list[tuple[set[str], str]] = []
+    for x in lines:
+        am = re.match(r"^\s*(?P<l>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(?P<r>.*)$", src.code[x - 1])
+        if am is not None:
+            assigned.append(({v.strip() for v in am.group("l").split(",")}, am.group("r")))
+    changed = True
+    while changed:
+        changed = False
+        for lhs, rhs in assigned:
+            if not lhs <= tainted and (any(rx.search(rhs) for rx in names_in.values()) or any(re.search(rf"(?<![\w$']){re.escape(v)}(?![\w$'])", rhs) for v in tainted)):
+                tainted |= lhs
+                changed = True
+    for x in lines:
+        code = src.code[x - 1]
+        if x in out.masked:
+            continue
+        s = RO_LVLOC_DISJUNCT_RE.sub("@gl", code) if code.lstrip().startswith("assert ") else code
+        hits = [t for t, rx in names_in.items() if rx.search(s)]
+        stripped = s.strip()
+        if re.match(r"^(?:in|ex)hale\b|^assume\b", stripped) and hits:
+            add(x, f"`method {d.name}`: `{stripped.split()[0]}` of a read-only block (record 0075 item 11: nothing is taken from or given to a block outside its group)")
+            continue
+        sm = re.match(r"^(?P<lhs>[^:]*?\.(?:v_[\w$']+|d_[\w$']+|lv|tok))\s*:=", stripped)
+        if sm is not None:
+            # Audit CL3 S1: the store's root is identified positively.  The lowering writes every field store as `<local>.<field> := ...` (the 11,254 stores of the VIR self-test and the 55,952 of the regeneration have this
+            # one shape); a receiver that is any other expression (`loc(block_of(t), ...)`, `member(..)`) is no store the lowering writes, and one that reaches a tagged block's address by any word is a store through it
+            lhs = sm.group("lhs")
+            recv = re.fullmatch(r"(?P<r>[A-Za-z_$][\w$']*)\.(?:v_[\w$']+|d_[\w$']+|lv|tok)", lhs)
+            if any(rx.search(lhs) for rx in names_in.values()) or any(w in tainted for w in re.findall(r"[A-Za-z_$][\w$']*", lhs)):
+                add(x, f"`method {d.name}`: a store through a read-only block's address (a field store whose receiver is `{lhs}`, the block's cell or a local assigned from it); no function writes a `const` array (record 0075 item 11, RO5)")
+            elif recv is None:
+                add(x, f"`method {d.name}`: a field store whose receiver is `{lhs}`, not a local: the lowering writes `<local>.<field> := ...` and no other store, and a receiver that is an expression can reach a read-only block (record 0075 item 11, RO5, Audit CL3 S1)")
+            continue
+        if not hits or wf:
+            continue
+        why = ro_body_line_problem(s, hits, table, names_in, method_names)
+        if why is not None:
+            add(x, f"`method {d.name}`: this line {why} (record 0075 item 11)")
+    # RO6: the lend/hold row
+    for x in lines:
+        if src.code[x - 1].strip() == "assert false" and x > d.body_line:
+            prev = next((y for y in range(x - 1, d.body_line, -1) if src.code[y - 1].strip()), 0)
+            if prev and src.code[prev - 1].strip().startswith("goto "):
+                continue
+            out.lend_rows.add(x)
+
+
+def ro_strip_reads(rest: str, t: str, table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"]) -> tuple[str, str | None]:
+    """`rest` with every framed read of the tagged block `t` replaced by `@cread` (part-c2-vir.md 2.8), else (`rest`, why one is no framed read): the contract's read of an element is
+    `((((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)) ? L.v_F : 0)`, `L` being `loc(GB_K(), 0 + <index>)`."""
+    b0 = table[t]
+    # the contract's read of an element (part-c2-vir.md 2.8): `((((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)) ? L.v_F : 0)`, `L` being `loc(GB_K(), 0 + <index>)`
+    cm = re.compile(rf"\(\(\(\({re.escape(t)}\(\) == {re.escape(t)}\(\)\) && \(0 <= offset_of\(loc\({re.escape(t)}\(\), (?P<c>[0-9]+|\(-[0-9]+\))\)\)\)\) && \(offset_of\(loc\({re.escape(t)}\(\), (?P=c)\)\) < {b0.n}\)\) \? loc\({re.escape(t)}\(\), (?P=c)\)\.v_{re.escape(b0.suffix)} : 0\)")
+    rest = cm.sub("@cread", rest)  # a read at a constant index folds `block_of(loc(K, c)) == K` to `K == K` and drops the `0 +`
+    lead = f"((((block_of(loc({t}(), 0 + "
+    while True:
+        first = rest.rfind(lead)
+        if first < 0:
+            break
+        at = first + len("((((block_of(")
+        j, depth = at + len("loc("), 1
+        while j < len(rest) and depth:
+            depth += (rest[j] == "(") - (rest[j] == ")")
+            j += 1
+        loc_text = rest[at:j]
+        b = table[t]
+        chain = f"((((block_of({loc_text}) == {t}()) && (0 <= offset_of({loc_text}))) && (offset_of({loc_text}) < {b.n})) ? {loc_text}.v_{b.suffix} : 0)"
+        if depth != 0 or rest[first:first + len(chain)] != chain or any(rx.search(loc_text[len(f"loc({t}(), 0 + "):]) for rx in names_in.values()):
+            return rest, "reads `GB_K` in a place that is not the contract's framed read of an element (in bounds, the cell, else 0)"
+        rest = rest[:first] + "@cread" + rest[first + len(chain):]
+    return rest, None
+
+
+
+def ro_guard_row(text: str, t: str, table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"]) -> str | None:
+    """For the row a contract's definedness check (`__wf`) states for the havoc of a clause that reads an element of the tagged block `t` (part-c2-vir.md 2.8): `(G) ==> (v_post == v_pre)`, `G` the bounds of the framed read
+    (`((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)`, `L` being `loc(GB_K(), 0 + <index>)`; the lowering writes no such row for a constant index): "" for exactly that row, a reason when the row
+    starts like one and is not, None when it is not such a row at all."""
+    b = table[t]
+    m = re.match(rf"\(\(\(block_of\(loc\({re.escape(t)}\(\), 0 \+ ", text)
+    if m is not None:
+        at = len("(((block_of(")
+        j, depth = at + len("loc("), 1
+        while j < len(text) and depth:
+            depth += (text[j] == "(") - (text[j] == ")")
+            j += 1
+        loc_text = text[at:j]
+        left = f"(((block_of({loc_text}) == {t}()) && (0 <= offset_of({loc_text}))) && (offset_of({loc_text}) < {b.n}))"
+        index = loc_text[len(f"loc({t}(), 0 + "):-1]
+    else:
+        return None
+    if text.startswith(left + " ==> (") and re.fullmatch(r"[A-Za-z_$][\w$']* == [A-Za-z_$][\w$']*\)", text[len(left) + len(" ==> ("):]) is not None:
+        return "" if not any(rx.search(index) for rx in names_in.values()) else "names a read-only block's address in the index of its bounds guard"
+    return "starts like the bounds guard of a framed read and is not `(guard) ==> (v_post == v_pre)`"
+
+
+def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"]) -> str | None:
+    """Why a row of a holder's `requires`, `ensures` or a loop's invariants that names a tagged block is none of the lowering's, else None (Audit CL3 S3): the rows the encoder writes there that name a block are its group (read
+    by `ro_scan_rows`), the global facts row, and a user's clause that reads an element, in which the block's name stands only in the contract's framed read of an element (`ro_strip_reads`)."""
+    rest = text.strip()
+    for t in names:
+        if t in table and (g := ro_guard_row(rest, t, table, names_in)) is not None:
+            return None if g == "" else g
+    for t in names:
+        if t in table:
+            rest, why = ro_strip_reads(rest, t, table, names_in)
+            if why is not None:
+                return why
+    if any(rx.search(rest) for rx in names_in.values()):
+        return "names a read-only block in a place that is neither its group nor the contract's framed read of an element"
+    return None
+
+
+def ro_body_line_problem(code: str, hits: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], method_names: set[str]) -> str | None:
+    """Why a line of a method body that names a tagged block is none of the lowering's, else None: the address local's one assignment `ga_K := loc(GB_K(), 0)`, its declaration, or an assertion, an `if`, a loop head, an assignment
+    to a local or a temporary or the call of a method of the file, in which the block's address stands only as the cell `loc(block_of(ga_K), offset_of(ga_K) + <index>)`, `offset_of(ga_K)` or `len(block_of(ga_K))`."""
+    s = code.strip()
+    for t in hits:
+        a = "ga_" + t[len("GB_"):]
+        if s == f"{a} := loc({t}(), 0)" or s == f"var {a}: Ref":
+            hits = [h for h in hits if h != t]
+    if not hits:
+        return None
+    c = CallStatement().match(s)
+    is_call = c is not None and c.group("name") in method_names
+    if not (s.startswith(("assert ", "if (", "while (", "invariant ", "decreases ")) or re.match(r"^[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*\s*:=\s", s) or is_call):
+        return "is not an assertion, an `if`, a loop head or clause, an assignment to a local or a temporary, or the call of a method of the file (the only statements that name a read-only block)"
+    rest = s
+    for t in hits:
+        a = "ga_" + t[len("GB_"):]
+        if t in table:
+            rest, why = ro_strip_reads(rest, t, table, names_in)
+            if why is not None:
+                return why
+        prefix = f"loc(block_of({a}), offset_of({a}) + "
+        while True:
+            at = rest.rfind(prefix)
+            if at < 0:
+                break
+            j, depth = at + len("loc("), 1
+            while j < len(rest) and depth:
+                depth += (rest[j] == "(") - (rest[j] == ")")
+                j += 1
+            if depth != 0:
+                return "has an unbalanced cell address of a read-only block"
+            index = rest[at + len(prefix):j - 1]
+            if any(rx.search(index) for rx in names_in.values()):
+                return "reads a cell of a read-only block whose index names a block's address"
+            rest = rest[:at] + "@loc" + rest[j:]
+        rest = re.sub(rf"offset_of\({re.escape(a)}\)", "@off", rest)
+        rest = re.sub(rf"len\(block_of\({re.escape(a)}\)\)", "@len", rest)
+    if any(rx.search(rest) for rx in names_in.values()):
+        return ("uses a read-only block's address in a place the lowering does not write it: only in `loc(block_of(ga_K), offset_of(ga_K) + <index>)`, `offset_of(ga_K)` and `len(block_of(ga_K))` "
+                "(a read), or as `ga_K := loc(GB_K(), 0)`")
+    return None
+
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -19596,6 +20221,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     for lineno, why in seq_problems:
         add(lineno, why)
     lits = lint_literals(src, decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
+    ro = lint_read_only(src, decls, add)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
+    lits.masked |= ro.masked
     full = src
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
@@ -19746,7 +20373,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_integer_range_consistency(src, decls, add)
     lint_body_global_cells(src, decls, add)
     lint_body_index_rows(src, decls, add)
-    has_globals, global_facts = lint_globals(src, decls, add, lits.count)
+    has_globals, global_facts = lint_globals(src, decls, add, lits.count, ro.table)
     quantified = classify_quantified_lines(src, decls)
     lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | string_rows.wildcard | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
     lint_ghost_domain_use(src, decls, ghost_domain_decls, add)
@@ -19775,12 +20402,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
-        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns)
+        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows)
         problems.append(f"{name}: no position map ({map_name or name + MAP_SUFFIX})")
         return problems
     entries, map_problems = parse_map(map_text, map_name or name + MAP_SUFFIX)
     problems += map_problems
-    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns)
+    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows)
     lint_not_invalidating_rows(src, decls, entries, add)
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries:
@@ -19813,6 +20440,17 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         want_reason = "insufficient.permission" if lineno in lits.marked_returns else ""
         if any(e.expected_reason != want_reason or e.category != "permission" for e in by_line.get(lineno, [])):
             add(lineno, "a holder's return row of a literal block's group has the map entry `assert.failed" + ("[insufficient.permission]" if want_reason else "") + "` with the category `permission` (record 0075 item 10 (i), Amended after Audit C1)")
+    for lineno in sorted(ro.marked_rows | ro.plain_rows):
+        # the permission rows of a read-only block's group at a return or before a call (record 0075 item 11): as a literal's, one entry, `assert.failed`, the category `permission`; the two quantified rows are the marked rows
+        want_reason = "insufficient.permission" if lineno in ro.marked_rows else ""
+        rows = by_line.get(lineno, [])
+        if len(rows) != 1 or rows[0].error_id != "assert.failed" or rows[0].expected_reason != want_reason or rows[0].category != "permission":
+            add(lineno, "a permission row of a read-only block's group at a return or before a call has exactly one map entry, `assert.failed" + ("[insufficient.permission]" if want_reason else "") + "` with the category `permission` (record 0075 item 11)")
+    for lineno, group in sorted(by_line.items()):
+        # RO6: the lend/hold row is an `assert false` with one `assert.failed` entry of the category `permission`, and its text stands on no other line
+        for e in group:
+            if RO_LEND_TEXT in e.message and not (lineno in ro.lend_rows and len(group) == 1 and e.error_id == "assert.failed" and e.category == "permission" and e.expected_reason == ""):
+                problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for {name} line {lineno} says a read-only array is lent and held at once, which is the one `assert false` row of a call (one `assert.failed` entry, the category `permission`; record 0075 item 11)")
     for lineno, group in sorted(by_line.items()):
         if lineno not in bound_lines:
             for e in group:

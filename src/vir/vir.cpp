@@ -3865,42 +3865,72 @@ void literals_in_stmt(const Stmt* s, std::vector<int>& out)
     }
 }
 
-std::map<const Function*, std::vector<int>> literal_holders(const Program& p)
+void read_only_in_expr(const Expr* e, std::vector<int>& out)
 {
-    std::map<const Function*, std::set<int>> named;
-    std::map<const Function*, std::vector<const Function*>> calls;
-    for (const Function& f : p.functions())
+    if (e == nullptr)
     {
-        // a function with no body, a `pure` function, a predicate and a lemma hold nothing (check_program refuses a literal in the last three)
-        if (f.body == nullptr || f.pure || f.predicate || f.lemma)
-        {
-            continue;
-        }
-        std::vector<int> ids;
-        literals_in_stmt(f.body, ids);
-        named[&f].insert(ids.begin(), ids.end());
-        std::vector<const Function*> callees;
-        calls_in_stmt(f.body, callees, false, true);
-        calls[&f] = std::move(callees);
+        return;
     }
-    if (p.entry() != nullptr && p.entry()->body != nullptr)
+    if (e->kind == Expr::Kind::GlobalAddr && e->global != nullptr && e->global->read_only)
     {
-        std::set<int>& all {named[p.entry()]};
-        for (const Literal& l : p.literals())
-        {
-            all.insert(l.id);
-        }
+        out.push_back(e->global->id);
     }
-    // the least fixed point: holders(f) = named(f) union holders(c) for every callee c
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        read_only_in_expr(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        read_only_in_expr(x, out);
+    }
+    for (const StrArg& sa : e->str_args)
+    {
+        read_only_in_expr(sa.root, out);
+    }
+}
+
+void read_only_in_stmt(const Stmt* s, std::vector<int>& out)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    read_only_in_expr(s->expr, out);
+    read_only_in_expr(s->addr, out);
+    for (const Clause& c : s->invariants)
+    {
+        read_only_in_expr(c.expr, out);
+    }
+    for (const Clause& c : s->measure)
+    {
+        read_only_in_expr(c.expr, out);
+    }
+    read_only_in_stmt(s->then_body, out);
+    read_only_in_stmt(s->else_body, out);
+    read_only_in_stmt(s->body, out);
+    read_only_in_stmt(s->step, out);
+    for (const Stmt* c : s->stmts)
+    {
+        read_only_in_stmt(c, out);
+    }
+}
+
+namespace {
+
+// The least fixed point shared by both kinds of held block: holders(f) = named(f) union holders(c) for every callee c (recursion and mutual recursion need nothing more).  `named` holds only the functions
+// that can hold (a body, not `pure`, not a predicate, not a lemma); `calls` the callees of each of them.
+void holder_closure(std::map<const Function*, std::set<int>>& named,
+                    const std::map<const Function*, std::vector<const Function*>>& calls)
+{
     for (bool changed {true}; changed;)
     {
         changed = false;
         for (auto& [f, set] : named)
         {
-            for (const Function* c : calls[f])
+            for (const Function* c : calls.at(f))
             {
                 const auto it {named.find(c)};
-                if (it == named.end())
+                if (it == named.end() || &it->second == &set)
                 {
                     continue;
                 }
@@ -3911,12 +3941,97 @@ std::map<const Function*, std::vector<int>> literal_holders(const Program& p)
             }
         }
     }
-    std::map<const Function*, std::vector<int>> out;
-    for (const auto& [f, set] : named)
+}
+
+} // namespace
+
+std::map<const Function*, Held> held_blocks(const Program& p)
+{
+    std::map<const Function*, std::set<int>> lits;
+    std::map<const Function*, std::set<int>> globs;
+    std::map<const Function*, std::vector<const Function*>> calls;
+    for (const Function& f : p.functions())
+    {
+        // a function with no body, a `pure` function, a predicate and a lemma hold nothing (check_program refuses a literal or a read-only block in the last three)
+        if (f.body == nullptr || f.pure || f.predicate || f.lemma)
+        {
+            continue;
+        }
+        std::vector<int> ids;
+        literals_in_stmt(f.body, ids);
+        lits[&f].insert(ids.begin(), ids.end());
+        std::vector<int> gids;
+        read_only_in_stmt(f.body, gids);
+        for (const Clause& c : f.requires_)
+        {
+            read_only_in_expr(c.expr, gids);
+        }
+        for (const Clause& c : f.ensures_)
+        {
+            read_only_in_expr(c.expr, gids);
+        }
+        globs[&f].insert(gids.begin(), gids.end());
+        std::vector<const Function*> callees;
+        calls_in_stmt(f.body, callees, false, true);
+        calls[&f] = std::move(callees);
+    }
+    if (p.entry() != nullptr && p.entry()->body != nullptr)
+    {
+        std::set<int>& all {lits[p.entry()]};
+        for (const Literal& l : p.literals())
+        {
+            all.insert(l.id);
+        }
+        std::set<int>& allg {globs[p.entry()]};
+        for (const Global& g : p.globals())
+        {
+            if (g.read_only)
+            {
+                allg.insert(g.id);
+            }
+        }
+    }
+    holder_closure(lits, calls);
+    holder_closure(globs, calls);
+    std::map<const Function*, Held> out;
+    for (const auto& [f, set] : lits)
     {
         if (!set.empty())
         {
-            out[f] = std::vector<int>(set.begin(), set.end());
+            out[f].literals = std::vector<int>(set.begin(), set.end());
+        }
+    }
+    for (const auto& [f, set] : globs)
+    {
+        if (!set.empty())
+        {
+            out[f].globals = std::vector<int>(set.begin(), set.end());
+        }
+    }
+    return out;
+}
+
+std::map<const Function*, std::vector<int>> literal_holders(const Program& p)
+{
+    std::map<const Function*, std::vector<int>> out;
+    for (auto& [f, h] : held_blocks(p))
+    {
+        if (!h.literals.empty())
+        {
+            out[f] = std::move(h.literals);
+        }
+    }
+    return out;
+}
+
+std::map<const Function*, std::vector<int>> read_only_holders(const Program& p)
+{
+    std::map<const Function*, std::vector<int>> out;
+    for (auto& [f, h] : held_blocks(p))
+    {
+        if (!h.globals.empty())
+        {
+            out[f] = std::move(h.globals);
         }
     }
     return out;
