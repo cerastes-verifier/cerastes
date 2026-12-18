@@ -311,13 +311,48 @@ class NothingLeftBehindTests(unittest.TestCase):
         try:
             stat = Path(f"/proc/{pid}/stat").read_text()
         except (FileNotFoundError, ProcessLookupError):
-            # gone (a /proc entry can vanish while it is read), or no /proc (macOS): the signal test; a zombie there is reaped at once by launchd
-            try:
-                os.kill(pid, 0)
-            except ProcessLookupError:
-                return False
-            return True
+            # gone (a /proc entry can vanish while it is read), or no /proc (macOS)
+            return NothingLeftBehindTests.alive_without_proc(pid)
         return stat.rsplit(")", 1)[1].split()[0] != "Z"
+
+    @staticmethod
+    def alive_without_proc(pid):
+        # the signal test, then `ps`'s state: a process that stopped is a zombie until its parent reaps it, and the signal test still succeeds on one
+        # (launchd reaps only what it adopted: a stub that is the test's own child stays a zombie until the test waits for it; CI run 50332903393)
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        run = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, timeout=30)
+        return run.returncode == 0 and bool(run.stdout.strip()) and not run.stdout.strip().startswith("Z")
+
+    def zombie_child(self):
+        """A child of this test that has exited and that the test has not waited for: a zombie, as the stub is after it stops at SIGTERM when it is the
+        test's own child."""
+        proc = subprocess.Popen(["sh", "-c", "exit 0"])
+        self.addCleanup(proc.wait)
+        deadline = time.monotonic() + self.PID_WAIT_S
+        while subprocess.run(["ps", "-o", "stat=", "-p", str(proc.pid)], capture_output=True, text=True, timeout=30).stdout.strip()[:1] != "Z":
+            self.assertLess(time.monotonic(), deadline, "the child did not become a zombie")
+            time.sleep(0.05)
+        return proc
+
+    def test_without_proc_a_zombie_child_is_dead_and_a_running_one_and_a_reaped_one_are_told_apart(self):
+        zombie = self.zombie_child()
+        self.assertFalse(self.alive_without_proc(zombie.pid), "a zombie must be reported dead")
+        running = subprocess.Popen(["sleep", "600"])
+        self.addCleanup(running.wait)
+        self.addCleanup(running.kill)
+        self.assertTrue(self.alive_without_proc(running.pid), "a running process must be reported alive")
+        zombie.wait()
+        self.assertFalse(self.alive_without_proc(zombie.pid), "a reaped process must be reported dead")
+
+    def test_twin_the_signal_test_alone_says_a_zombie_child_is_alive(self):
+        # the branch as it was before this fix: the case's zombie is real, and the signal test succeeds on it
+        zombie = self.zombie_child()
+        os.kill(zombie.pid, 0)
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(zombie.pid)], capture_output=True, text=True, timeout=30).stdout.strip()
+        self.assertTrue(state.startswith("Z"), f"the twin's child must be a zombie that the signal test cannot see: {state!r}")
 
     def child(self):
         deadline = time.monotonic() + self.PID_WAIT_S
