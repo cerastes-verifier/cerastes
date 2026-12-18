@@ -554,7 +554,7 @@ void define_lit_cases()
            k.fail("out-of-bounds", rx->loc);
            k.fail("permission", rx->loc);
        });
-    // void use(char *s) {}   void h() { use("abc"); }   |   void own(char *s) requires(owns(*s)) ensures(owns(*s)) {}   void h() { own("abc"); }
+    // void use(char *s) {}   void h() { use("abc"); }   |   void own(char *s) requires(owns(*s)) ensures(owns(*s)) {}   void h() { char *q = "abc"; own(q); }
     lc("lit_param_no_atom",
        "a literal for a pointer parameter that holds no atom: a constant Ref, nothing more known: verifies",
        [=](Kit& k)
@@ -567,7 +567,7 @@ void define_lit_cases()
            k.done(h);
        });
     lc("lit_param_owned_fail",
-       "a literal for a parameter with `owns(*s)`: the caller owns nothing of it (the groups are shares of `write / (L + 1)`): the call's permission rows fail",
+       "a pointer local tied to a literal passed for a parameter with `owns(*s)`: the caller owns nothing of it (the groups are shares of `write / (L + 1)`): the call's permission rows fail",
        [=](Kit& k)
        {
            Function* o {k.fn("own", k.vd, {{"s", CP(k)}})};
@@ -576,8 +576,9 @@ void define_lit_cases()
            o->body = k.blkc({});
            k.done(o);
            Function* h {k.fn("h", k.vd)};
-           const Expr* c {k.call(o, {lit(k, S("abc"))})};
-           h->body = k.blkc({k.es(c)});
+           auto [q, d] {plocal(k, h, "q", lit(k, S("abc")))};
+           const Expr* c {k.call(o, {k.pn(q)})};
+           h->body = k.blkc({d, k.es(c)});
            k.done(h);
            k.fail_only("permission", c->loc, 10U,
                        3U); // the write row of the value cell (the third of the callee's own rows)
