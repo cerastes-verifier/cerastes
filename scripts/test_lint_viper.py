@@ -21004,8 +21004,10 @@ class ArrayViewTests(unittest.TestCase):
             if "p_n__0) && (p_n__0 <=" in line and line.lstrip().startswith("requires"):
                 out.append(line)
             else:
-                out.append(line.replace("_int", "_" + suffix).replace("-2147483648", str(lo)).replace("2147483647", str(hi))
-                           .replace("whole block of `int`", "whole block of `" + next(iter(sorted(lv.ARRAY_VIEW_TYPE_NAMES.get(suffix, {"int"})))) + "`"))
+                out.append(line.replace("_int", "_" + suffix).replace("(-2147483648)", str(lo) if lo >= 0 else f"({lo})").replace("2147483647", str(hi))
+                           .replace("whole block of `int`", "whole block of `" + next(iter(sorted(lv.ARRAY_VIEW_TYPE_NAMES.get(suffix, {"int"})))) + "`")
+                           # (HL B2: a counted malloc view's reason names the element type of its rows)
+                           .replace("an array of `int` of n elements", "an array of `" + next(iter(sorted(lv.ARRAY_VIEW_TYPE_NAMES.get(suffix, {"int"})))) + "` of n elements"))
         return "\n".join(out)
 
     @staticmethod
@@ -34796,6 +34798,88 @@ class ReadOnlyBlockTests(unittest.TestCase):
                 self.assertNotEqual(new, l3[wf - 1])
                 self.refused_within(self.edit(t3, wf, new), "f_get__0__wf", label, "this row")
 
+    def test_a_goto_in_a_body_names_a_label_the_lowering_writes_once(self):
+        # lint-owner-c4 decision 1 (Audit CL3 R4b): `goto l_ret` before an `assert false` and `label l_ret` leaves the holder's return rows behind and verifies nowhere only by luck; every `goto` of a body of a tagged file goes to
+        # `l_end`, `l_brk__N`, `l_cont__N`, `l_case__N_M`, `l_default__N` or `l_user_<name>__N`, whose label stands once in the body
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_g__0")
+        goto = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  goto l_end")
+        run = self.body_rows(t, "f_g__0")[-1]
+        r4b = self.edit(self.drop(t, run), goto - len(run), ["  goto l_ret", "  assert false", "  label l_ret"])
+        self.refused_within(r4b, "f_g__0", "R4b: a jump to a label of another name, rows dropped", "a `goto l_ret`")
+        self.refused_within(self.edit(t, goto, "  goto l_fin"), "f_g__0", "a goto of another name, rows kept", "a `goto l_fin`")
+        for target in ("l_brk__3", "l_user_L__4", "l_case__1_2"):
+            with self.subTest(target=target):
+                self.refused_within(self.edit(t, goto, [f"  goto {target}", lines[goto - 1]]), "f_g__0", "a goto whose label is nowhere", "whose label stands 0 times")
+        for label in ("l_brk__3", "l_user_L__4"):
+            twice = self.edit(t, goto, [f"  goto {label}", f"  label {label}", f"  label {label}", lines[goto - 1]])
+            self.refused_within(twice, "f_g__0", "a label stated twice", "whose label stands 2 times")
+        # the family the lowering writes, each with its label once: clean
+        for label in ("l_brk__3", "l_cont__3", "l_case__3_1", "l_default__3", "l_user_L__3"):
+            with self.subTest(clean=label):
+                self.clean(self.edit(t, run[0] - 1, [lines[run[0] - 2], f"  goto {label}", f"  label {label}"]), label)
+
+    def test_a_holders_label_l_end_is_at_the_top_level_and_last_whatever_the_base_rule_says(self):
+        # Audit CL4 SF1 (A6, A6b, A6c): rows and `label l_end` moved to the top of the body, or the label put in a dead `if` at the top or at the end; `lint_leak_row_placement` refuses these too, the read-only rule stands on its own
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_g__0")
+        goto = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  goto l_end")
+        label = goto + 2
+        self.assertEqual(lines[label - 1], "  label l_end")
+        run = self.body_rows(t, "f_g__0")[-1]
+        first = next(n for n in range(lo, hi + 1) if lines[n - 1].startswith("  ga_K__0 :=")) + 1
+        dead = ["  if (false) {", "    assert false", "    label l_end", "  }"]
+        a6 = self.edit(self.drop(t, run + [goto, goto + 1, label]), first, [lines[n - 1] for n in run] + ["  label l_end"])
+        a6b = self.edit(self.drop(t, run + [goto, goto + 1, label]), first, dead)
+        a6c = "\n".join([l for n, l in enumerate(lines, start=1) if n not in set(run) | {goto, goto + 1, label}][:label - len(run) - 3] + dead + ["}"] + lines[label:])
+        for name, text in (("A6 rows and the label at the top", a6), ("A6b a dead if with the label at the top", a6b), ("A6c a dead if with the label at the end", a6c)):
+            with self.subTest(case=name):
+                probs = self.problems(text)
+                self.assertTrue([x for x in probs if "label l_end` stands at the top level" in x or "exactly one `label l_end`" in x], (name, [x[:200] for x in probs]))
+        # with the base's rule out of the way (the lint of this section alone) the same text is still refused: the condition is `ro_body`'s own
+        src = lv.split_source(a6b)
+        problems = []
+        decls = lv.declarations(src)
+        lv.lint_read_only(src, decls, lambda n, why: problems.append(why))
+        self.assertTrue([x for x in problems if "top level" in x], problems)
+
+    def test_a_store_through_a_local_that_was_compared_with_a_blocks_address_is_refused(self):
+        # Audit CL4 SF2 (S1a): `if (al == loc(block_of(ga_K), ...)) { al.v_int := 9 }`; the local is tied to the block by the condition, as by an assignment
+        t = self.TEXT["ro_chain"]
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_g__0")
+        decl = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  var ga_K__0: Ref")
+        text = self.edit(t, decl, [lines[decl - 1], "  var al__0: Ref"])
+        at = next(n for n, l in enumerate(text.split("\n"), start=1) if l.startswith("  assert forall k: Int") and n > decl)
+        ls = text.split("\n")
+        cond = "loc(block_of(ga_K__0), offset_of(ga_K__0) + 0)"
+        for label, stmts in (("an alias by an if", [f"  if (al__0 == {cond}) {{", "    al__0.v_int := 9", "  }"]),
+                             ("an alias by an if, the other order", [f"  if ({cond} == al__0) {{", "    al__0.v_int := 9", "  }"]),
+                             ("an alias by `!=`", [f"  if (al__0 != {cond}) {{", "  }", "  al__0.d_int := true"]),
+                             ("an alias asserted", [f"  assert al__0 == {cond}", "  al__0.v_int := 9"])):
+            with self.subTest(case=label):
+                self.refused_within(self.edit(text, at, stmts + [ls[at - 1]]), "f_g__0", label, "a store through a read-only block's address")
+        # a local that was compared with null only, or never, is the lowering's own store
+        for label, stmts in (("compared with null", ["  if (al__0 == null) {", "  }", "  al__0.v_int := 9"]), ("never compared", ["  al__0.v_int := 9"])):
+            with self.subTest(case=label):
+                self.assertEqual([x for x in self.problems(self.edit(text, at, stmts + [ls[at - 1]])) if "store" in x], [])
+
+    def test_the_guard_row_of_a_definedness_check_stands_in_a_wf_requires_only(self):
+        # Audit CL4 SF3 (S3a): `(guard) ==> (v_post == v_pre)` as a holder's `ensures` or `requires` or a loop's invariant is no row the lowering writes
+        t = self.TEXT["ro_contract_read"]
+        lines = t.split("\n")
+        wf = next(n for n, l in enumerate(lines, start=1) if l.startswith("  requires (((block_of(loc(GB_T__0(), 0 + p_i__0))") and "==> (hv_e0_post == hv_e0_pre)" in l)
+        row = lines[wf - 1].replace("  requires ", "")
+        self.clean(t)
+        holder_req = max(self.rows(t, "f_get__0", "requires"))
+        holder_ens = max(self.rows(t, "f_get__0", "ensures"))
+        for kw, at in (("requires", holder_req), ("ensures", holder_ens)):
+            with self.subTest(kw=kw):
+                self.refused_within(self.edit(t, at, [lines[at - 1], f"  {kw} {row}"]), "f_get__0", f"the guard row in a holder's {kw}", "neither its group nor the contract's framed read")
+        self.refused_within(self.edit(t, wf, [lines[wf - 1], f"  ensures {row}"]), "f_get__0__wf", "the guard row in a definedness method's ensures", "neither its group nor the contract's framed read")
+
     # --- RO6: the lend/hold row
     def test_the_lend_row_is_one_assert_false_with_one_entry(self):
         t = self.TEXT["ro_lend_conflict"]
@@ -34819,6 +34903,359 @@ class ReadOnlyBlockTests(unittest.TestCase):
             with self.subTest(case=label):
                 probs = lv.lint_vpr(t, remap(change), "t.vpr", "t.vpr.map")
                 self.assertTrue([p for p in probs if "lent and held" in p or "not what" in p or "expected" in p or "two entries" in p], (label, [p[:240] for p in probs]))
+
+
+PART_H_DATA = Path(__file__).resolve().parent / "testdata" / "part_h"
+
+
+class PartHViewTests(unittest.TestCase):
+    """Record 0075 item 16 (M4.6 Part H): the counted `malloc` and `calloc` views of a character element and `calloc`'s zero row.  The base programs are the emitter's own files (`scripts/testdata/part_h/emitted_*.vpr`):
+    the VIR self-test's `st_hc_*`, `st_hcstr_*`, `st_hcconst_*` cases (their reasons are the cases' own) and the regeneration's `heap_char_*` tests (the encoder's reasons).  Every twin edits one thing and must be refused once, in
+    the method it edits, as a view that is not the pinned text; the zero row is pinned to `[0, n)`, inside the `res != null` implication, in a `calloc` view whose reason says so and in no `malloc` view (Audit H issue 1)."""
+
+    FILES = ("st_hc_calloc_schar_roundtrip", "st_hc_calloc_uchar_zero_read", "st_hc_calloc_loop_zero", "st_hc_malloc_uchar_roundtrip", "st_hc_malloc_loop_no_zero", "st_hcstr_calloc_strlen", "st_hcstr_malloc_built",
+             "st_hcconst_calloc_16_zero_last", "st_hcconst_malloc_16", "heap_char_strcpy_into", "heap_char_calloc_nsizeof", "heap_char_fill_loop", "heap_char_mixed_one_function", "heap_char_borrow_range",
+             "heap_char_calloc_string_offset")
+    TEXT = {n: (PART_H_DATA / f"emitted_{n}.vpr").read_text(encoding="utf-8") for n in FILES}
+    MAP = {n: (PART_H_DATA / f"emitted_{n}.vpr.map").read_text(encoding="utf-8") for n in FILES}
+    REASON = "is not the trusted typed view of decision 0047"
+    ZERO = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
+
+    @staticmethod
+    def problems(text, mp=None):
+        return lv.lint_vpr(text, string_map(text) if mp is None else mp, "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def calloc_row(text, nth=0):
+        """The 1-based line of the `nth` counted `calloc` view's second `ensures`, and its zero row's text."""
+        lines = text.split("\n")
+        heads = [n for n, l in enumerate(lines, start=1) if re.match(r"^method f_calloc__[0-9]+\(p_n__0: Int\)", l)]
+        n = next(x for x in range(heads[nth], heads[nth] + 8) if lines[x - 1].startswith("  ensures (!(res == null)) ==> ("))
+        return n, lines
+
+    def refused_view(self, text, label, fragment="", method=None):
+        probs = self.problems(text)
+        hits = [p for p in probs if self.REASON in p and fragment in p and (method is None or f"`method {method}`" in p)]
+        self.assertTrue(hits, (label, fragment, [p[:200] for p in probs]))
+        self.assertEqual(len([p for p in probs if self.REASON in p and (method is None or f"`method {method}`" in p)]), 1, (label, [p[:200] for p in probs]))
+
+    def test_the_emitted_programs_are_clean_with_their_own_maps(self):
+        for n in self.FILES:
+            with self.subTest(program=n):
+                self.assertEqual(lv.lint_vpr(self.TEXT[n], self.MAP[n], "t.vpr", "t.vpr.map"), [])
+
+    def test_a_counted_calloc_view_carries_the_zero_row_last_and_exactly(self):
+        for name in ("st_hc_calloc_schar_roundtrip", "heap_char_calloc_string_offset"):
+            t = self.TEXT[name]
+            n, lines = self.calloc_row(t)
+            row = lines[n - 1]
+            m = re.search(r" && (\(forall k: Int :: \{ loc\(block_of\(res\), k\) \} \(\(0 <= k\) && \(k < p_n__0\)\) ==> \(loc\(block_of\(res\), k\)\.d_schar && \(loc\(block_of\(res\), k\)\.v_schar == 0\)\)\))\)$", row)
+            self.assertIsNotNone(m, name)
+            z, head = m.group(1), row[:m.start()]
+
+            def with_row(new_row, extra=()):
+                out = list(lines)
+                out[n - 1:n] = [new_row, *extra]
+                return "\n".join(out)
+
+            cell = "loc(block_of(res), k)"
+            for label, new in (("the zero row dropped", head + ")"),
+                               ("the zero row over [0, n + 1)", head + " && " + z.replace("(k < p_n__0)", "(k <= p_n__0)") + ")"),
+                               ("the zero row over [0, n + 1) written as a sum", head + " && " + z.replace("(k < p_n__0)", "(k < (p_n__0 + 1))") + ")"),
+                               ("the zero row from the cell 1", head + " && " + z.replace("(0 <= k)", "(1 <= k)") + ")"),
+                               ("the zero row's bound the length of the block", head + " && " + z.replace("(k < p_n__0)", f"(k < len(block_of(res)))") + ")"),
+                               ("the value 1", head + " && " + z.replace("v_schar == 0", "v_schar == 1") + ")"),
+                               ("the value row without the flag", head + " && " + z.replace(f"({cell}.d_schar && ({cell}.v_schar == 0))", f"({cell}.v_schar == 0)") + ")"),
+                               ("the flag alone", head + " && " + z.replace(f"({cell}.d_schar && ({cell}.v_schar == 0))", f"{cell}.d_schar") + ")"),
+                               ("the zero row twice", head + " && " + z + " && " + z + ")"),
+                               ("the zero row before the last row of the block", head[:head.rindex(" && ")] + " && " + z + head[head.rindex(" && "):] + ")"),
+                               ("the zero row under a disjunction", head + " && (" + z + " || false))"),
+                               ("the zero row as an implication of its guard", head + " && (true ==> " + z + "))"),
+                               ("the trigger changed", head + " && " + z.replace("{ loc(block_of(res), k) }", "{ loc(block_of(res), 0) }") + ")"),
+                               ("another binder name", head + " && " + z.replace("forall k: Int", "forall j: Int") + ")")):
+                with self.subTest(program=name, case=label):
+                    self.refused_view(self.edit_line(t, n, new), label, "the block part is not exactly what an array-allocated")
+            with self.subTest(program=name, case="the zero row outside the implication"):
+                self.refused_view("\n".join(lines[:n - 1] + [head + ")", "  ensures " + z] + lines[n:]), "outside", "its header, its clauses")
+            with self.subTest(program=name, case="the zero row on the first ensures"):
+                self.refused_view("\n".join(lines[:n - 2] + [lines[n - 2] + " && " + z] + lines[n - 1:]), "first", "")
+
+    @staticmethod
+    def edit_line(text, n, new):
+        lines = text.split("\n")
+        lines[n - 1] = new
+        return "\n".join(lines)
+
+    def test_the_zero_row_stands_in_no_malloc_view_and_in_no_view_of_a_wider_element(self):
+        t = self.TEXT["st_hc_malloc_uchar_roundtrip"]
+        lines = t.split("\n")
+        n = next(x for x, l in enumerate(lines, start=1) if l.startswith("  ensures (!(res == null)) ==> ("))
+        zero = self.ZERO.replace("schar", "uchar")
+        self.refused_view(self.edit_line(t, n, lines[n - 1][:-1] + zero + ")"), "a zero row in a malloc view", "the block part is not exactly what an array-allocated")
+        # a counted view of the `int` family named `calloc` (the encoder cannot build it: M8) and a calloc view of the wider character-like fields
+        c = self.TEXT["st_hc_calloc_schar_roundtrip"]
+        for suffix, lo, hi in (("int", -2**31, 2**31 - 1), ("short", -2**15, 2**15 - 1), ("uint", 0, 2**32 - 1)):
+            text = c.replace("_schar", "_" + suffix).replace("(-128)", f"({lo})").replace("<= 127", f"<= {hi}")
+            text = "\n".join("field v_" + suffix + ": Int" if l == "field v_schar: Int" else ("field d_" + suffix + ": Bool" if l == "field d_schar: Bool" else l) for l in text.split("\n"))
+            with self.subTest(suffix=suffix):
+                self.refused_view(text, f"a calloc view of {suffix}", "a counted `calloc` view of the element suffix", "f_calloc__0")
+
+    def test_a_reason_says_what_the_view_assumes(self):
+        for name in ("st_hc_calloc_schar_roundtrip", "heap_char_calloc_string_offset", "st_hc_calloc_uchar_zero_read"):
+            t = self.TEXT[name]
+            lines = t.split("\n")
+            n, _ = self.calloc_row(t)
+            tag = next(x for x in range(n, 0, -1) if lines[x - 1].startswith("// cerastes:trusted-contract") and "calloc" in lines[x - 1] and "typed view: an array of" in lines[x - 1])
+            reason = lines[tag - 1]
+            other = "unsigned char" if "signed char" in reason and "unsigned char" not in reason else "signed char"
+            mine = "unsigned char" if "unsigned char" in reason else "signed char"
+            variants = [("the element type swapped", reason.replace(mine, other)), ("a zero claim removed", reason.replace(", every element zero", "")),
+                        ("a second `typed view:` clause", reason.replace("; typed view:", "; typed view: one int, decision 0047; typed view:", 1))]
+            if reason.endswith("every element zero"):
+                variants.append(("a trailing word", reason + " and more"))
+            for label, new in variants:
+                if new == reason:
+                    continue
+                with self.subTest(program=name, case=label):
+                    self.refused_view(self.edit_line(t, tag, new), label)
+            # a reason that no longer says `typed view:` leaves the method a claimed view of nothing: refused at its head
+            probs = self.problems(self.edit_line(t, tag, reason.replace("; typed view:", ";")))
+            self.assertTrue([x for x in probs if "not as a typed view" in x or "not a view of" in x], (name, [x[:160] for x in probs]))
+        t = self.TEXT["heap_char_fill_loop"]
+        lines = t.split("\n")
+        tag = next(x for x, l in enumerate(lines, start=1) if "malloc" in l and "typed view: an array of" in l and l.startswith("// cerastes:trusted-contract"))
+        self.refused_view(self.edit_line(t, tag, lines[tag - 1] + ", every element zero"), "a malloc view that claims every element zero", "every element is zero")
+
+    def test_the_whole_block_free_view_names_a_character_by_its_view_name(self):
+        for name, good in (("st_hc_calloc_schar_roundtrip", "signed char"), ("st_hc_malloc_uchar_roundtrip", "unsigned char")):
+            t = self.TEXT[name]
+            lines = t.split("\n")
+            tag = next(x for x, l in enumerate(lines, start=1) if l.startswith("// cerastes:trusted-contract") and "the whole block of" in l)
+            other = "unsigned char" if good == "signed char" else "signed char"
+            for new_name in ("char", other, "int", "uint8_t"):
+                with self.subTest(program=name, named=new_name):
+                    self.refused_view(self.edit_line(t, tag, lines[tag - 1].replace(f"`{good}`", f"`{new_name}`")), new_name, "its tag names the element type")
+
+    def test_a_character_view_of_a_unit_of_literals_needs_no_global_facts(self):
+        # `heap_char_strcpy_into` has `program_start` (a string literal) and no `GB_` global: its views have no leading global-facts `requires`; a view that has one is refused
+        t = self.TEXT["heap_char_strcpy_into"]
+        self.assertEqual(lv.lint_vpr(t, self.MAP["heap_char_strcpy_into"], "t.vpr", "t.vpr.map"), [])
+        lines = t.split("\n")
+        head = next(n for n, l in enumerate(lines, start=1) if re.match(r"^method f_malloc__[0-9]+\(p_n__0: Int\)", l))
+        self.refused_view("\n".join(lines[:head] + ["  requires (len(GB_x__0()) == 1) && (lvloc(GB_x__0()) == loc(GB_x__0(), (-2)))"] + lines[head:]), "a facts row in a unit without globals", "its header, its clauses")
+
+    def test_a_call_result_may_be_tied_to_a_literal_block_and_to_nothing_else_of_its_shape(self):
+        # `strcpy(buf, "abc")`: the lowering writes the empty branch `if (t == LIT_1()) { }` as a ground term, beside `if (t == v_buf) { }`
+        t = self.TEXT["heap_char_strcpy_into"]
+        lines = t.split("\n")
+        n = next(x for x, l in enumerate(lines, start=1) if l.strip() == "if (t__9 == LIT_1()) { }" or re.fullmatch(r"\s*if \(t__[0-9]+ == LIT_1\(\)\) \{ \}", l))
+        mp = self.MAP["heap_char_strcpy_into"]
+        self.assertEqual(lv.lint_vpr(t, mp, "t.vpr", "t.vpr.map"), [])
+        for label, new in (("a literal that is not declared", lines[n - 1].replace("LIT_1", "LIT_7")), ("a different comparison", lines[n - 1].replace("==", "!=")), ("a store in the branch", lines[n - 1].replace("{ }", "{ t__0 := 1 }")),
+                           ("the literal on the left", re.sub(r"\(t__([0-9]+) == LIT_1\(\)\)", r"(LIT_1() == t__\1)", lines[n - 1])), ("an inhale in the branch", lines[n - 1].replace("{ }", "{ inhale false }"))):
+            with self.subTest(case=label):
+                self.assertNotEqual(new, lines[n - 1])
+                probs = lv.lint_vpr(self.edit_line(t, n, new), mp, "t.vpr", "t.vpr.map")
+                self.assertTrue([x for x in probs if int(x.split(":")[1]) == n], (label, [x[:200] for x in probs]))
+
+    def test_the_end_of_a_string_search_over_a_counted_block_is_the_blocks_own_length(self):
+        # Audit H's open point (part-h-vir.md 7.4): the marked wildcard row and `str_fz`'s end over a `HeapBlock` root are `len(block_of(t))` and nothing else
+        t = self.TEXT["st_hcstr_calloc_strlen"]
+        lines = t.split("\n")
+        row = next(n for n, l in enumerate(lines, start=1) if "wildcard" in l and l.lstrip().startswith("assert"))
+        call = row + 1
+        self.assertIn("str_fz_schar(", lines[call - 1])
+        for label, edits in (("the call's end one more", {call: ("len(block_of(t__2)))", "len(block_of(t__2)) + 1)")}), ("the call's end another sum", {call: ("len(block_of(t__2)))", "offset_of(t__2) + 3)")}),
+                             ("the call's end another block", {call: ("len(block_of(t__2)))", "len(block_of(t__1)))")}), ("the row's end one more", {row: ("(k < len(block_of(t__2)))", "(k < (len(block_of(t__2)) + 1))")}),
+                             ("the row's end a sum", {row: ("(k < len(block_of(t__2)))", "(k < (offset_of(t__2) + 3))")}), ("the row's end one less", {row: ("(k < len(block_of(t__2)))", "(k < (len(block_of(t__2)) - 1))")})):
+            with self.subTest(case=label):
+                out = list(lines)
+                for n, (old, new) in edits.items():
+                    self.assertIn(old, out[n - 1])
+                    out[n - 1] = out[n - 1].replace(old, new)
+                probs = lv.lint_vpr("\n".join(out), self.MAP["st_hcstr_calloc_strlen"], "t.vpr", "t.vpr.map")
+                self.assertTrue([x for x in probs if int(x.split(":")[1]) in (row, call)], (label, [x[:200] for x in probs]))
+
+
+HEAP_VIEWS_DATA = Path(__file__).resolve().parent / "testdata" / "heap_views"
+
+
+class ArrayViewRegroupTests(unittest.TestCase):
+    """Re-read HL, B1, B2 and SF2.  `norm_viper` drops the grouping parentheses, so a counted view's row whose tokens kept their order and whose parentheses moved compared equal to the emitter's: `((0 <= k) && (k < N)) ==> C` as
+    `((0 <= k) && ((k < N) ==> C))` states `0 <= k` of EVERY `k` (the view's own `loc(block_of(res), (-1))` instantiates it, so its `ensures` is false and a false assertion verifies).  Each twin edits one row of one view
+    of the emitter's own files (the character views of `testdata/part_h`, the `int` views of `testdata/heap_views`) and must be refused in that view; the second half pins the reason of a counted `malloc` view to its rows' element type
+    (T5c: `int` rows under a `signed char` tag) and the empty branch on a literal to the lowering's temporary, once, after a call."""
+
+    VIEW_HEAD = re.compile(r"^method f_(?P<routine>malloc|calloc|free)__[0-9]+\((?:p_n__0: Int\) returns \(res: Ref|p_ptr__0: Ref)\)$")
+    ROW_START = re.compile(r"\(forall k: Int :: \{ loc\(block_of\((?:res|p_ptr__0)\), k\) \} \(\(0 <= k\) && \(k < ")
+    GROUPING = "not written with the emitter's own grouping"
+    PROGRAMS = (("part_h", "st_hc_calloc_uchar_zero_read"), ("part_h", "st_hc_calloc_schar_roundtrip"), ("part_h", "st_hc_malloc_uchar_roundtrip"), ("part_h", "heap_char_borrow_range"),
+                ("part_h", "heap_char_calloc_nsizeof"), ("heap_views", "array_rows"), ("heap_views", "malloc_counted_size_t"))
+
+    @classmethod
+    def load(cls, kind, name):
+        path = PART_H_DATA / f"emitted_{name}.vpr" if kind == "part_h" else HEAP_VIEWS_DATA / f"{name}.vpr"
+        return path.read_text(encoding="utf-8"), Path(str(path) + ".map").read_text(encoding="utf-8")
+
+    @staticmethod
+    def close(text, start):
+        depth = 0
+        for i in range(start, len(text)):
+            depth += (text[i] == "(") - (text[i] == ")")
+            if depth == 0:
+                return i
+        raise AssertionError("unbalanced")
+
+    def views(self, lines):
+        """(method name, line index of its head) of every view method of the program."""
+        return [(self.VIEW_HEAD.match(l), i) for i, l in enumerate(lines) if self.VIEW_HEAD.match(l)]
+
+    def rows_of(self, lines):
+        """(line index, start, end) of every quantified row of every view method, the rows of one clause in order."""
+        out = []
+        for hm, i in self.views(lines):
+            j = i + 1
+            while lines[j].lstrip().startswith(("requires ", "ensures ")):
+                for rm in self.ROW_START.finditer(lines[j]):
+                    out.append((j, rm.start(), self.close(lines[j], rm.start()), hm.group(0)))
+                j += 1
+        return out
+
+    def refused_in(self, text, mp, method, fragment, label):
+        """`text` (the program edited in place, so its own map `mp` stands) is refused as the view `method` that is not the pinned text, with `fragment` in the reason."""
+        probs = lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+        hits = [x for x in probs if f"`method {method}` is not the trusted typed view" in x and fragment in x]
+        self.assertTrue(hits, (label, [x[:200] for x in probs]))
+
+    def edit(self, lines, j, new):
+        out = list(lines)
+        out[j] = new
+        return "\n".join(out)
+
+    def test_the_emitted_views_are_clean(self):
+        for kind, name in self.PROGRAMS:
+            text, mp = self.load(kind, name)
+            with self.subTest(program=name):
+                self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+
+    def test_a_row_whose_antecedent_is_regrouped_is_refused_in_every_view(self):
+        # HL V1, V1r, V3, V3m, V3i: `((0 <= k) && (k < N)) ==> C` as `((0 <= k) && ((k < N) ==> C))`, each quantified row of each counted `malloc`, counted `calloc` and whole-block `free` view in turn
+        seen = 0
+        for kind, name in self.PROGRAMS:
+            text, mp = self.load(kind, name)
+            lines = text.split("\n")
+            for j, s, e, head in self.rows_of(lines):
+                inner = lines[j][s + 1:e]
+                cut = inner.index("} ") + 2
+                a = self.close(inner, cut)
+                ante, body = inner[cut:a + 1], inner[a + 1:][len(" ==> "):]
+                upper = ante[len("((0 <= k) && "):-1]
+                new = lines[j][:s] + "(" + inner[:cut] + f"((0 <= k) && ({upper} ==> {body}))" + ")" + lines[j][e + 1:]
+                with self.subTest(program=name, line=j + 1):
+                    method = head[len("method "):head.index("(")]
+                    self.refused_in(self.edit(lines, j, new), mp, method, self.GROUPING, f"{name}:{j + 1}")
+                seen += 1
+        self.assertGreater(seen, 40)
+
+    def test_the_zero_rows_consequent_regrouped_is_refused(self):
+        # HL V2 (`((G ==> C.d) && (C.v == 0))`: the value 0 for every k outside the range guard) and V2b (`((C.d && C.v) == 0)`)
+        for kind, name in (("part_h", "st_hc_calloc_uchar_zero_read"), ("part_h", "st_hc_calloc_schar_roundtrip"), ("part_h", "heap_char_calloc_nsizeof")):
+            text, mp = self.load(kind, name)
+            lines = text.split("\n")
+            zero = [(j, s, e, h) for j, s, e, h in self.rows_of(lines) if "== 0))" in lines[j][s:e + 1] and "f_calloc" in h]
+            self.assertTrue(zero, name)
+            for j, s, e, head in zero:
+                inner = lines[j][s + 1:e]
+                cut = inner.index("} ") + 2
+                a = self.close(inner, cut)
+                ante, body = inner[cut:a + 1], inner[a + 1:][len(" ==> "):]
+                d, v = body[1:-1].split(" && ", 1)
+                for label, new_body in (("V2: the implication over the flag alone", f"(({ante} ==> {d}) && {v})"), ("V2b: the pair compared with 0", f"(({d} && {v[1:-len(' == 0)')] if False else v[1:v.rindex(' == 0')]}) == 0)")):
+                    new = lines[j][:s] + "(" + inner[:cut] + new_body + ")" + lines[j][e + 1:]
+                    with self.subTest(program=name, case=label):
+                        method = head[len("method "):head.index("(")]
+                        self.refused_in(self.edit(lines, j, new), mp, method, "", label)
+
+    def test_the_first_clause_regrouped_is_refused(self):
+        # HL V5 and V5i: `(res == null) || (((A) && (B)) && (C))` as `((res == null) || (A)) && ((B) && (C))`: the offset facts then hold of a null result; the same in the `requires` of a `free` view
+        for kind, name in self.PROGRAMS:
+            text, mp = self.load(kind, name)
+            lines = text.split("\n")
+            done = 0
+            for hm, i in self.views(lines):
+                x = "res" if hm.group("routine") != "free" else "p_ptr__0"
+                kw = "requires" if hm.group("routine") == "free" else "ensures"
+                for j in range(i + 1, i + 6):
+                    wf = f"({x} == null) || ((({x} == loc(block_of({x}), offset_of({x}))) && (0 <= offset_of({x}))) && (offset_of({x}) <= len(block_of({x}))))"
+                    if lines[j] == f"  {kw} {wf}":
+                        new = f"(({x} == null) || ({x} == loc(block_of({x}), offset_of({x})))) && ((0 <= offset_of({x})) && (offset_of({x}) <= len(block_of({x}))))"
+                        with self.subTest(program=name, view=hm.group(0)):
+                            method = hm.group(0)[len("method "):hm.group(0).index("(")]
+                            self.refused_in(self.edit(lines, j, f"  {kw} {new}"), mp, method, "its first clause is not the pointer's well-formedness as the emitter writes it", name)
+                        done += 1
+                        break
+            self.assertGreaterEqual(done, 2, name)
+
+    def test_a_counted_malloc_views_reason_names_its_rows_element_and_nothing_else(self):
+        # HL B2 (T1, T2b, T5, T5b, T5c, T6, T6b): int rows under a `signed char` 1-byte tag, `schar` rows under the `unsigned char` tag, the free view's text, a second clause, a wrong size, the record clause of the other kind of element
+        checked = 0
+        for kind, name in self.PROGRAMS:
+            text, mp = self.load(kind, name)
+            lines = text.split("\n")
+            for hm, i in self.views(lines):
+                if hm.group("routine") != "malloc":
+                    continue
+                tag = i - 1
+                while not lines[tag].startswith("// cerastes:trusted-contract"):
+                    tag -= 1
+                reason = lines[tag]
+                m = re.search(r"; typed view: an array of (?:`(?P<st>[^`]+)` of n elements, record 0065 item 16|(?P<en>[^`()]+) \((?P<bytes>[0-9]+) bytes each\), a count n of them, decisions 0047 and 0065 item 16(?P<rec>, record 0075 item 16)?)$", reason)
+                self.assertIsNotNone(m, reason)
+                element = m.group("st") or m.group("en")
+                other = "signed char" if element != "signed char" else "unsigned char"
+                variants = [(f"the element named `{other}`", reason[:m.start()] + m.group(0).replace(element, other, 1)),
+                            ("the element named `int`" if element != "int" else "the element named `long`", reason[:m.start()] + m.group(0).replace(element, "int" if element != "int" else "long", 1)),
+                            ("the whole-block free view's text", reason[:m.start()] + f"; typed view: the whole block of `{element}` elements, every element owned (decision 0065 item 17)"),
+                            ("a second `typed view:` clause", reason[:m.start()] + "; typed view: one int (4 bytes), decision 0047" + m.group(0)),
+                            ("a trailing word", reason + " and more"), ("the calloc view's claim", reason + ", every element zero")]
+                if m.group("st") is not None:
+                    variants.append(("the record of a character view on a self-test text", reason.replace("record 0065", "record 0075")))
+                if m.group("bytes") is not None:
+                    variants.append(("a wrong size", reason[:m.start("bytes")] + ("4" if m.group("bytes") != "4" else "1") + reason[m.end("bytes"):]))
+                    variants.append(("the record clause flipped", reason[:m.start("rec")] + reason[m.end("rec"):] if m.group("rec") else reason + ", record 0075 item 16"))
+                for label, new in variants:
+                    self.assertNotEqual(new, reason, label)
+                    with self.subTest(program=name, case=label):
+                        method = hm.group(0)[len("method "):hm.group(0).index("(")]
+                        self.refused_in(self.edit(lines, tag, new), mp, method, "", f"{name}: {label}")
+                    checked += 1
+        self.assertGreater(checked, 25)
+
+    def test_an_empty_branch_on_a_literal_is_the_lowerings_ground_term_of_a_call_result_once(self):
+        # HL SF2: `if (t__j == LIT_k()) { }` after `t__j := f_<name>(...)` (and after the other ground terms of `t__j`), each text once; any other identifier, a copy and a line with no call above are refused
+        text = PartHViewTests.TEXT["heap_char_strcpy_into"]
+        mp = PartHViewTests.MAP["heap_char_strcpy_into"]
+        lines = text.split("\n")
+        n = next(x for x, l in enumerate(lines) if re.fullmatch(r"\s*if \(t__[0-9]+ == LIT_1\(\)\) \{ \}", l))
+        t = re.search(r"\((t__[0-9]+) ==", lines[n]).group(1)
+        call = next(x for x in range(n, 0, -1) if lines[x].lstrip().startswith(f"{t} := f_"))
+        self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+        shifting = {"a copy of the line": lines[:n + 1] + [lines[n]] + lines[n + 1:],
+                    "a statement between the call and the ground terms": lines[:call + 1] + ["  t__99 := 0"] + lines[call + 1:],
+                    "the line before the call": lines[:call] + [lines[n]] + lines[call:n] + lines[n + 1:],
+                    "the call an assignment of another value": lines[:call] + [f"  {t} := t__4"] + lines[call + 1:]}
+        same_length = {"a variable instead of the temporary": lines[n].replace(t, "v_buf__1"), "the null pointer": lines[n].replace(t, "null"),
+                       "another temporary": lines[n].replace(t, "t__2")}
+        for label, new_lines in shifting.items():
+            with self.subTest(case=label):
+                probs = lv.lint_vpr("\n".join(new_lines), string_map("\n".join(new_lines)), "t.vpr", "t.vpr.map")
+                self.assertTrue([x for x in probs if "LIT" in x or "literal" in x or "ground term" in x], (label, [x[:200] for x in probs]))
+        for label, new in same_length.items():
+            with self.subTest(case=label):
+                out = list(lines)
+                out[n] = new
+                probs = lv.lint_vpr("\n".join(out), mp, "t.vpr", "t.vpr.map")
+                self.assertTrue([x for x in probs if int(x.split(":")[1]) == n + 1], (label, [x[:200] for x in probs]))
 
 
 if __name__ == "__main__":

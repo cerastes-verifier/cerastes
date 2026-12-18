@@ -9165,7 +9165,7 @@ private:
     // Record 0065 items 16 and 17 (Part H1): `count` is the counted view's `n` (`len(block_of(p)) == n`, the cells quantified over `[0, n)`), `whole` the deallocation view of an array-allocated
     // type (no length fact, the cells quantified over `[0, len(block_of(p)))`).  Both are for a scalar pointee in `Uninit` mode (a view's result or parameter), and null/false give today's text
     E block_conj(const E& p, const Type& pt, const std::string& text, BlockMode mode, const E& kept_guard, bool vlibc,
-                 const E& count = nullptr, bool whole = false, bool with_live = true)
+                 const E& count = nullptr, bool whole = false, bool with_live = true, bool zero_line = false)
     {
         E r {low::bin(low::BinOp::Ne, p, low::null_())};
         r = low::and_(r, wf_expr(p));
@@ -9195,6 +9195,17 @@ private:
                                               return low::implies(cell_flag(slot, et),
                                                                   range_check(cell_value(slot, et), *et.int_type));
                                           }));
+            if (zero_line)
+            {
+                // record 0075 item 16: calloc's zero line, ONE quantified row over `[0, n)`: the flag set and the value 0
+                r = low::and_(r, block_forall(p, hi,
+                                              [&](const E& slot)
+                                              {
+                                                  return low::and_(cell_flag(slot, et),
+                                                                   low::bin(low::BinOp::Eq, cell_value(slot, et),
+                                                                            low::int_lit("0")));
+                                              }));
+            }
             return r;
         }
         r = low::and_(r, block_lens(p, *pt.pointee));
@@ -9361,7 +9372,8 @@ private:
             count = lower(*e.b, env, guard, gdep, full != nullptr ? *full : scratch);
         }
         const bool whole {cf_->deallocates && e.b == nullptr && array_allocated(block_pointee(site))};
-        if ((e.b != nullptr || whole) && block_mode(*cf_, site) != BlockMode::Uninit)
+        // record 0075 item 16: calloc's counted view (`zero_line`) has no `ref_to_uninit` result, so its block is `Plain`; the counted lines state no flag and the zero line states them all
+        if ((e.b != nullptr || whole) && block_mode(*cf_, site) != (e.zero_line ? BlockMode::Plain : BlockMode::Uninit))
         {
             internal_error(
                 e.loc,
@@ -9400,7 +9412,7 @@ private:
             kept = site_guard(*partner, env);
         }
         E conj {block_conj(p, block_ptr_type(site), e.a->c_text, block_mode(*cf_, site), kept,
-                           cf_->allocator == Allocator::Vlibc || e.vlibc_block, count.e, whole)};
+                           cf_->allocator == Allocator::Vlibc || e.vlibc_block, count.e, whole, true, e.zero_line)};
         if (closure_cover(atoms_of(*cf_), site, env))
         {
             // decision 0055 item 3 (audit S6, S3): the closure of an output atom that an implicit atom can cover is the implicit atom's own closure, and is not given again
@@ -17922,6 +17934,19 @@ private:
                         return;
                     }
                     end = plus(literal_offset(root.literal->id), low::int_lit(std::to_string(root.literal->size())));
+                }
+                else if (sa->kind == StrRoot::HeapBlock)
+                {
+                    // record 0075 item 6 (iii) over a counted heap block (item 16): the block of the bound value runs to `len(block_of(t))` (its offset is 0: the counted view's rows); the root is the
+                    // call of the counted view (the encoder's initializer), kept for check_program's identification and not read here
+                    if (root.kind != Expr::Kind::Call)
+                    {
+                        internal_error(
+                            e.loc,
+                            "a string argument whose heap-block root is no call of a counted view reached lowering (record 0075 item 6 (iii))");
+                        return;
+                    }
+                    end = low::dom("len", {block_of(t)});
                 }
                 else if (sa->kind == StrRoot::Array)
                 {
@@ -33200,7 +33225,7 @@ private:
                 if (at != std::string::npos)
                 {
                     m.trusted_reason.resize(at);
-                    m.trusted_reason += marker + "the whole block of `" + f.params[0U].type.pointee->str() +
+                    m.trusted_reason += marker + "the whole block of `" + f.params[0U].type.pointee->view_name() +
                                         "` elements, every element owned (decision 0065 item 17)";
                 }
             }

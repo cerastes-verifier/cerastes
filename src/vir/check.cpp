@@ -3692,9 +3692,10 @@ private:
         {
             why = "is in a view of vlibc's allocator (a counted vlibc view is M8)";
         }
-        else if (f.result_init != InitMarker::RefToUninit)
+        else if (a.zero_line ? f.result_init != InitMarker::None : f.result_init != InitMarker::RefToUninit)
         {
-            why = "is in a view whose result is not `ref_to_uninit` (a counted `calloc` is M8)";
+            why = a.zero_line ? "is a zero-filling view (calloc's) whose result is `ref_to_uninit`"
+                              : "is in a view whose result is not `ref_to_uninit`";
         }
         else if (f.deallocates || f.noreturn || !f.ret.is_ptr())
         {
@@ -3714,10 +3715,17 @@ private:
         }
         else if (pointee == nullptr || !pointee->is_int() || pointee->int_type == nullptr ||
                  pointee->int_type->is_enum ||
-                 !(pointee->int_type->bits == 16 || pointee->int_type->bits == 32 || pointee->int_type->bits == 64))
+                 !(pointee->int_type->bits == 8 || pointee->int_type->bits == 16 || pointee->int_type->bits == 32 ||
+                   pointee->int_type->bits == 64))
         {
             why =
-                "is of a pointer to something other than `short`, `int`, `long`, `long long` or their unsigned forms (a character, `bool`, an enumeration, a floating type, a pointer: M4.6, M4.8; a structure: M8)";
+                "is of a pointer to something other than `short`, `int`, `long`, `long long`, a character type (`char`, `signed char`, `unsigned char`) or their unsigned forms (`bool`, an enumeration, a floating type, a pointer: M4.8; a structure: M8)";
+        }
+        else if (a.zero_line && pointee->int_type->bits != 8)
+        {
+            // record 0075 item 16: calloc's zero line is built for a character element only (all bits zero is the value 0 of a type without padding bits; a wider calloc is M8)
+            why =
+                "carries the zero-fill mark on an element that is not a character type (`char`, `signed char`, `unsigned char`; a wider `calloc` is M8)";
         }
         if (why != nullptr)
         {
@@ -6636,6 +6644,11 @@ private:
                 {
                     err(e.loc, "a permission atom is not a bool");
                 }
+                if (e.zero_line && (e.atom != AtomKind::OwnsBlock || e.b == nullptr))
+                {
+                    err(e.loc,
+                        "the zero-fill mark on a permission atom that is not a counted `owns_block` (record 0075 item 16)");
+                }
                 if (e.vlibc_block && e.atom != AtomKind::OwnsBlock)
                 {
                     err(e.loc,
@@ -9522,6 +9535,30 @@ private:
                 case StrRoot::LiteralBlock:
                     literal_str_arg(e, a, pt);
                     break;
+                case StrRoot::HeapBlock:
+                {
+                    // record 0075 items 6 (iii) and 16: the root is the call of the counted view that made the block: a bodiless, trusted allocation view of the platform's allocator whose `ensures`
+                    // holds a counted atom on the result, of a pointer to the callee's character type (never an enumeration, 8 bits)
+                    bool view {false};
+                    if (r.kind == Expr::Kind::Call && r.callee != nullptr && r.callee->body == nullptr &&
+                        !r.callee->trusted_reason.empty() && r.callee->allocator == Allocator::Platform &&
+                        r.callee->ret == pt)
+                    {
+                        for (const AtomSite& s : contract_block_atoms(*r.callee))
+                        {
+                            view = view || (s.in_ensures && s.atom->b != nullptr && s.atom->a != nullptr &&
+                                            s.atom->a->kind == Expr::Kind::Result);
+                        }
+                    }
+                    const Type* elem {pt.pointee};
+                    if (!view || elem == nullptr || !elem->is_int() || elem->int_type == nullptr ||
+                        elem->int_type->bits != 8 || elem->int_type->is_enum)
+                    {
+                        err(e.loc,
+                            "a string argument whose root is not the call of a counted allocation view of the callee's character type (record 0075 items 6 (iii), 16)");
+                    }
+                    break;
+                }
             }
         }
     }

@@ -4830,11 +4830,14 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
 # `>=` or missing, a range wider or narrower than the count, a changed trigger, another binder, a dropped or added conjunct, a clause beyond the pinned
 # ones, a vlibc form (M8) and a program with globals (not built) are all refused.  The element type is one of the six standard integer suffixes that
 # record 0065 item 16 accepts (not a character type, `bool`, an enumeration or a pointer).
-ARRAY_VIEW_SUFFIXES = ("short", "ushort", "int", "uint", "long", "ulong")
+ARRAY_VIEW_SUFFIXES = ("schar", "uchar", "short", "ushort", "int", "uint", "long", "ulong")
 ARRAY_VIEW_COUNT = "p_n__0"
 # the reason tail of the whole-block `free` view (lower.cpp, audit H1 issue 4): the element type's own name (`Type::str()`, so a C spelling) between backticks
 WHOLE_BLOCK_FREE_TAIL_RE = re.compile(r"; typed view: the whole block of `(?P<t>[^`]+)` elements, every element owned \(decision 0065 item 17\)")
 ARRAY_VIEW_TYPE_NAMES = {
+    # record 0075 item 16 (Part H): a character view names its element by `Type::view_name()`, `signed char` or `unsigned char`, whichever spelling made the type
+    "schar": {"signed char"},
+    "uchar": {"unsigned char"},
     "short": {"short", "short int", "signed short", "signed short int"},
     "ushort": {"unsigned short", "unsigned short int", "ushort"},
     "int": {"int", "signed int"},
@@ -4844,6 +4847,18 @@ ARRAY_VIEW_TYPE_NAMES = {
 }
 # the count's own type range, the first `requires` of the counted view: `size_t`'s (what the encoder passes: the count of a `malloc(n * sizeof(T))`, a `calloc`'s
 # `nmemb` and its conversion to `size_t`), and `int`'s (the VIR self-test cases' view, whose count is a plain `int` formal)
+# Re-read HL (B1, B2): the first clause and every conjunct of the block part are also compared as written (whitespace and the outer wrap of a conjunct aside), because `norm_viper` drops the grouping
+# parentheses (`((0 <= k) && ((k < n) ==> C))` has the tokens of `((0 <= k) && (k < n)) ==> C`), and a counted `malloc` view's reason is read as a `calloc` view's is: one `typed view:` clause, the encoder's
+# text (the element's size in bytes, `record 0075 item 16` for a character alone) or the self-test's, naming a C spelling of the rows' element type.
+# record 0075 item 16 (d): the zero row of a counted `calloc` view, the last conjunct of its block part, in the one place it stands: `[0, n)` under the view's `res != null` implication; and the two texts a view's reason that
+# claims it may end in (the encoder's, and the VIR self-test's own cases')
+ARRAY_VIEW_ZERO_SUFFIXES = ("schar", "uchar")
+ARRAY_VIEW_ZERO_TAIL_RES = (r"; typed view: an array of (?P<t>signed char|unsigned char) \(1 bytes each\), a count n of them, decisions 0047 and 0065 item 16, record 0075 item 16, every element zero",
+                            r"; typed view: an array of `(?P<t>signed char|unsigned char)` of n elements, record 0075 item 16")
+# the reason tails of a counted `malloc` view (HL B2): the encoder's (the element's size in bytes, and `record 0075 item 16` for a character element alone) and the VIR self-test's
+ARRAY_VIEW_MALLOC_TAIL_RES = (r"; typed view: an array of (?P<t>[^`()]+) \((?P<bytes>[0-9]+) bytes each\), a count n of them, decisions 0047 and 0065 item 16(?P<rec>, record 0075 item 16)?",
+                              r"; typed view: an array of `(?P<t>[^`]+)` of n elements, record 0065 item 16")
+ARRAY_VIEW_BYTES = {"schar": "1", "uchar": "1", "short": "2", "ushort": "2", "int": "4", "uint": "4", "long": "8", "ulong": "8"}
 ARRAY_VIEW_COUNT_RANGES = ("(0 <= p_n__0) && (p_n__0 <= 18446744073709551615)", "((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)")
 
 
@@ -4851,16 +4866,18 @@ def _array_view_rows(root: str, hi: str, suffix: str) -> list[str]:
     """The three quantified rows of an array-allocated block `block_of(root)` over `[0, hi)` for the field suffix `suffix`."""
     lo_t, hi_t = VIEW_INT_RANGES[suffix]
     cell = f"loc(block_of({root}), k)"
-    head = f"forall k: Int :: {{ {cell} }} (0 <= k) && (k < {hi}) ==> "
+    head = f"forall k: Int :: {{ {cell} }} ((0 <= k) && (k < {hi})) ==> "
+    # the emitter's own grouping (HL B1): `((0 <= k) && (k < N)) ==> BODY`, a negative bound in parentheses, the range as one conjunction in the flag's implication
+    lo_s = str(lo_t) if lo_t >= 0 else f"({lo_t})"
     return [head + f"acc({cell}.v_{suffix})", head + f"acc({cell}.d_{suffix})",
-            head + f"({cell}.d_{suffix} ==> (({lo_t}) <= {cell}.v_{suffix}) && ({cell}.v_{suffix} <= {hi_t}))"]
+            head + f"({cell}.d_{suffix} ==> (({lo_s} <= {cell}.v_{suffix}) && ({cell}.v_{suffix} <= {hi_t})))"]
 
 
 def array_view_candidate(src: Source, d: Decl, routine: str) -> bool:
     """Whether the view `d` is of the array family (so that its refusal is `array_view_problem`'s): a `malloc` with the formal `p_n__0`, or a `free`
     whose block part is quantified over `[0, len(block_of(p_ptr__0)))`."""
     text = " ".join(src.code[n - 1] for n in range(d.line, d.end_line + 1))
-    if routine == "malloc":
+    if routine in ("malloc", "calloc"):
         return f"({ARRAY_VIEW_COUNT}:" in text.replace(" ", "")
     return routine == "free" and re.search(r"forallk:Int::\{loc\(block_of\(p_ptr__0\),k\)\}\(*0<=k\)*&&\(*k<len\(block_of\(p_ptr__0\)\)", text.replace(" ", "")) is not None
 
@@ -4883,7 +4900,7 @@ def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, s
         if global_facts is not None and sorted(norm_viper(lines[1][len("requires "):]).split("&&")) != global_facts:
             return "its leading `requires` is not the global facts of the program (`len(GB_x()) == 1 && lvloc(GB_x()) == loc(GB_x(), -2)` for each global, as every method takes them)"
         lines = lines[:1] + lines[2:]
-    counted = routine == "malloc"
+    counted = routine in ("malloc", "calloc")
     root = "res" if counted else "p_ptr__0"
     header = f"method {d.name}({ARRAY_VIEW_COUNT}: Int) returns (res: Ref)" if counted else f"method {d.name}(p_ptr__0: Ref)"
     keyword = "ensures" if counted else "requires"
@@ -4899,11 +4916,16 @@ def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, s
     first, second = first_line[len(keyword) + 1:], second_line[len(keyword) + 1:]
     if norm_viper(first) != norm_viper(_view_wf(root)):
         return "its first clause is not the pointer's well-formedness"
+    if "".join(_strip_wrap(first).split()) != "".join(_view_wf(root).split()):
+        # HL B1 (V5, V5i): the same tokens regrouped (`(res == null || wf) && offsets` says the offsets of a null result) are another formula
+        return "its first clause is not the pointer's well-formedness as the emitter writes it (the grouping of the `||` and the `&&` chain is part of the formula)"
     try:
         implies = _split_top(_strip_wrap(second), "==>")
         if len(implies) != 2 or norm_viper(implies[0]) != norm_viper(f"!({root} == null)"):
             return f"its second clause is not `!({root} == null) ==> <the block>`"
-        atoms = [norm_viper(a) for a in _flatten_and(implies[1])]
+        raw_atoms = _flatten_and(implies[1])
+        atoms = [norm_viper(a) for a in raw_atoms]
+        grouped_atoms = ["".join(_strip_wrap(a).split()) for a in raw_atoms]
     except ValueError as e:
         return str(e)
     prefix = [f"{root} != null", _view_wf(root), f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)", f"loc(block_of({root}), (-1)).tok",
@@ -4923,13 +4945,55 @@ def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, s
     if suffix not in declared["v"] or suffix not in declared["d"]:
         return f"the field suffix `{suffix}` is not declared (`field v_{suffix}` and `field d_{suffix}`)"
     hi = ARRAY_VIEW_COUNT if counted else f"len(block_of({root}))"
-    want = [norm_viper(a) for a in [*prefix, *_array_view_rows(root, hi, suffix)]]
+    rows = _array_view_rows(root, hi, suffix)
+    if routine == "calloc":
+        # record 0075 item 16 (d): a counted `calloc` view promises every element of the block a value and the value 0, one more conjunct, only for a character element (the wider element is M8)
+        if suffix not in ARRAY_VIEW_ZERO_SUFFIXES:
+            return f"a counted `calloc` view of the element suffix `{suffix}`: only a character type has the zero row (record 0075 item 16 (d)); a wider element is M8"
+        cell = f"loc(block_of({root}), k)"
+        rows.append(f"forall k: Int :: {{ {cell} }} ((0 <= k) && (k < {hi})) ==> ({cell}.d_{suffix} && ({cell}.v_{suffix} == 0))")
+    want = [norm_viper(a) for a in [*prefix, *rows]]
+    # HL B1: `norm_viper` drops every grouping parenthesis, so a row whose parentheses moved (`((0 <= k) && ((k < n) ==> C))` for `((0 <= k) && (k < n)) ==> C`, which states `0 <= k` of every k)
+    # compares equal to the emitter's: each conjunct is compared again as written, whitespace and outer wrapping aside, with the emitter's own grouping
+    grouped_want = ["".join(_strip_wrap(a).split()) for a in [*prefix, *rows]]
+    if atoms == want and grouped_atoms != grouped_want:
+        return ("the block part's conjuncts are not written with the emitter's own grouping (a regrouped row is another formula: `((0 <= k) && (k < n)) ==> C` as `((0 <= k) && ((k < n) ==> C))` "
+                "states `0 <= k` of every `k`; the quantified rows are `forall k: Int :: { loc(block_of(" + root + "), k) } ((0 <= k) && (k < " + hi + ")) ==> BODY`)")
     if atoms != want:
         return (f"the block part is not exactly what an array-allocated `{suffix}` gives: the pointer, its well-formedness, offset 0, the token and its value, "
                 "the liveness equation and cell, "
                 + (f"`len(block_of(res)) == {ARRAY_VIEW_COUNT}`" if counted else "no length fact")
                 + f", then the value permission, the flag permission and the type's range under the flag, each over `[0, {hi})` with the trigger "
-                  f"`loc(block_of({root}), k)`, once, and nothing else")
+                  f"`loc(block_of({root}), k)`, once, " + ("and for `calloc` (a character element only) the zero row `forall k :: { loc(block_of(res), k) } 0 <= k && k < p_n__0 ==> (loc(block_of(res), k).d_T && (loc(block_of(res), k).v_T == 0))` last, "
+                                                            "once, and in no other view, " if routine == "calloc" else "") + "and nothing else")
+    if counted:
+        # the reason says what the view assumes: a `calloc` view that carries the zero row says so in the encoder's words (or the self-test's), a `malloc` view never claims it
+        tag = trusted_tag(src, d.line)
+        reason = tag.group("reason") if tag is not None and tag.group("reason") else ""
+        if routine == "calloc":
+            tails = [re.search(rx, reason) for rx in ARRAY_VIEW_ZERO_TAIL_RES]
+            if reason.count("typed view:") != 1 or not any(tm is not None and tm.end() == len(reason) and tm.group("t") in ARRAY_VIEW_TYPE_NAMES[suffix] for tm in tails):
+                return ("its tag does not end with a counted calloc view's own text `; typed view: an array of <signed char|unsigned char> (1 bytes each), a count n of them, decisions 0047 and 0065 item 16, record 0075 item 16, every element zero` "
+                        "(or the VIR self-test's `; typed view: an array of `<T>` of n elements, record 0075 item 16`) naming the element type of its rows")
+        elif "every element zero" in reason:
+            return "a counted `malloc` view whose tag says every element is zero (the zero row stands in a `calloc` view alone; a `malloc` block's contents are indeterminate)"
+        else:
+            # HL B2: the tag says the element type of the rows (the only place that says `1 bytes each`): exactly one `typed view:` clause, the encoder's text (the element's size, `record 0075 item 16` for a
+            # character element alone) or the self-test's, ending the reason, naming a C spelling of the rows' suffix
+            matches = [re.search(rx, reason) for rx in ARRAY_VIEW_MALLOC_TAIL_RES]
+            ok = reason.count("typed view:") == 1
+            for i, tm in enumerate(matches):
+                if tm is None or tm.end() != len(reason) or tm.group("t") not in ARRAY_VIEW_TYPE_NAMES[suffix]:
+                    continue
+                if i == 0 and (tm.group("bytes") != ARRAY_VIEW_BYTES[suffix] or (tm.group("rec") is not None) != (suffix in ARRAY_VIEW_ZERO_SUFFIXES)):
+                    continue
+                break
+            else:
+                ok = False
+            if not ok:
+                return ("its tag does not end with a counted malloc view's own text `; typed view: an array of <T> (<size> bytes each), a count n of them, decisions 0047 and 0065 item 16` "
+                        "(`, record 0075 item 16` after it for a character element) or the VIR self-test's `; typed view: an array of `<T>` of n elements, record 0065 item 16`, "
+                        "naming the element type (and size) of its rows")
     if not counted:
         # audit H1, issue 4: the whole-block free view says what it assumes, in the lowering's exact text (the one-object text "one int (4 bytes), decision 0047" is the
         # one-cell view's and is wrong here: the view owns every element)
@@ -4979,7 +5043,7 @@ def lint_views(src: Source, decls: list[Decl], add: Callable[[int, str], None], 
         vlibc = routine.startswith("vlibc_")
         base = routine[len("vlibc_"):] if vlibc else routine
         why = view_problem(src, d, base, declared, has_globals, global_facts, vlibc)
-        if why is not None and base in ("malloc", "free") and array_view_candidate(src, d, base):
+        if why is not None and base in ("malloc", "calloc", "free") and array_view_candidate(src, d, base):
             # record 0065 items 16 and 17 (Part H1): the views of an array-allocated type; a refusal of this family is reported with its own reason
             why = array_view_problem(src, d, base, declared, has_globals, vlibc, global_facts)
         elif why is None and base == "free":
@@ -14546,9 +14610,10 @@ def array_view_suffixes(src: Source, decls: list[Decl]) -> set[str]:
         if m:
             declared[m.group("kind")].add(m.group("suffix"))
     out: set[str] = set()
-    has_globals = any(e.kind == "method" and e.name == PROGRAM_START for e in decls)
+    # the views of a unit take the global facts as a leading `requires` only when the unit has `GB_` globals (`lint_globals`' answer): a unit of string literals has a `program_start` and no facts row (record 0075 item 18)
+    has_globals = any(GB_DECL_RE.match(code) for code in src.code)
     for d in decls:
-        if d.kind != "method" or d.has_body or (vm := VIEW_NAME_RE.match(d.name)) is None or vm.group("routine") not in ("malloc", "free"):
+        if d.kind != "method" or d.has_body or (vm := VIEW_NAME_RE.match(d.name)) is None or vm.group("routine") not in ("malloc", "calloc", "free"):
             continue
         if array_view_candidate(src, d, vm.group("routine")) and array_view_problem(src, d, vm.group("routine"), declared, has_globals) is None:
             sm = re.search(r"\.v_(" + "|".join(ARRAY_VIEW_SUFFIXES) + r")\)", "".join(src.code[d.line - 1:d.end_line]).replace(" ", ""))
@@ -19132,6 +19197,35 @@ def _lit_runs(cl: list[tuple[int, str]]) -> list[list[tuple[int, int, str]]]:
     return runs
 
 
+LIT_EMPTY_IF_RE = re.compile(r"if \((?P<t>t__[0-9]+) == LIT_[0-9]+\(\)\) \{ \}")
+
+
+def lit_empty_if_problem(src: Source, n: int, d: Decl, method_names: set[str]) -> str | None:
+    """HL SF2: why the line `n` (`if (t__<j> == LIT_<k>()) { }`, an empty branch that assumes nothing) is not the lowering's ground term, else None.  The lowering writes it only for the result temporary of a call
+    that it assigned just above (`t__<j> := f_<name>(...)`), after the call and after the other ground terms of the same temporary, each text once: another identifier, a line with no call above, or a copy of a line
+    already written for the temporary is refused (`lit_body_line_problem` reads one line at a time)."""
+    code = src.code[n - 1].strip()
+    m = LIT_EMPTY_IF_RE.fullmatch(code)
+    if m is None:
+        return "is an empty branch on a literal block that is not `if (t__<j> == LIT_<k>()) { }` for a temporary `t__<j>`"
+    t = m.group("t")
+    seen = {code}
+    i = n - 1
+    while i > d.body_line:
+        prev = src.code[i - 1].strip()
+        pm = re.fullmatch(r"if \(" + t + r" == [^{}]+\) \{ \}", prev)
+        if pm is None:
+            break
+        if prev in seen:
+            return f"repeats the ground term `{prev}` written for the result of one call"
+        seen.add(prev)
+        i -= 1
+    call = re.fullmatch(t + r" := (?P<name>[A-Za-z_$][\w$']*)\(.*\)", src.code[i - 1].strip()) if i > d.body_line else None
+    if call is None or call.group("name") not in method_names:
+        return f"is `if ({t} == LIT_k()) {{ }}` where no call just above assigned `{t}` (`{t} := f_<name>(...)`): the lowering writes the ground terms of a call's result right after the call"
+    return None
+
+
 def lit_body_line_problem(code: str, declared: set[int], method_names: set[str]) -> str | None:
     """Why a line of a method body that names a `LIT_` function is none of the lowering's (R5), else None: the statement is an `assert`, an assignment to a local or a temporary, the call of a method of the file or an `if`
     (never an `inhale`, an `exhale`, a field store or a `var`), and the literal's pointer stands only in the places the lowering writes it."""
@@ -19150,6 +19244,10 @@ def lit_body_line_problem(code: str, declared: set[int], method_names: set[str])
     rest = re.sub(r"LIT_[0-9]+\(\) (?:==|!=) null|null (?:==|!=) LIT_[0-9]+\(\)", "@cmp", rest)
     # the guarded liveness row of a read through a literal's address: `assert (LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)`, the same k twice, the whole statement
     if re.fullmatch(r"assert \(LIT_([0-9]+)\(\) != null\) ==> \(perm\(lvloc\(block_of\(LIT_\1\(\)\)\)\.lv\) > none\)", s):
+        return None
+    # the pointer equality the lowering writes as a ground term for a call's result: `if (<temporary> == LIT_k()) { }` (an empty branch: it assumes nothing; strcpy's result beside a literal source, M4.6 Part H's heap_char_strcpy_into)
+    if re.fullmatch(r"if \([A-Za-z_$][\w$']* == LIT_[0-9]+\(\)\) \{ \}", s):
+        # (the identifier and the place are read by `lit_empty_if_problem`, which has the lines around it: HL SF2)
         return None
     if LIT_WORD_RE.search(rest) is None:
         return None
@@ -19458,6 +19556,8 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
         if d is not None and d.kind == "method" and d.has_body and n > d.body_line and not d.name.endswith("__wf") and d.name != PROGRAM_START:
             if (why := lit_body_line_problem(code, declared, method_names)) is not None:
                 add(n, f"`method {d.name}`: this line {why} (record 0075 item 18)")
+            elif re.search(r"\bLIT_[0-9]+\(\)\) \{ \}\s*$", code) is not None and re.match(r"\s*if \(", code) is not None and (why := lit_empty_if_problem(src, n, d, method_names)) is not None:
+                add(n, f"`method {d.name}`: this line {why} (record 0075 item 18)")
             elif (why := lit_search_end_problem(code, out.table)) is not None:
                 add(n, f"`method {d.name}`: {why} (record 0075 items 6 (iv) and 18)")
             continue
@@ -19494,6 +19594,7 @@ RO_GROUP_HEAD_RE = re.compile(r"^forallk:Int::\{loc\((GB_[\w$']+)\(\),k\)\}\(\(0
 RO_GB_WORD_RE = re.compile(r"(?<![\w$'])GB_[\w$']*")
 RO_DIVISION_RE = re.compile(r"write\s*/")
 RO_LEND_TEXT = "cerastes cannot lend and hold one read-only array"
+RO_GOTO_TARGET_RE = re.compile(r"l_end|l_brk__[0-9]+|l_cont__[0-9]+|l_case__[0-9]+_[0-9]+|l_default__[0-9]+|l_user_[\w$']+__[0-9]+")
 RO_LVLOC_DISJUNCT_RE = re.compile(r"\(lvloc\(block_of\([A-Za-z_$][\w$']*\)\) == lvloc\(GB_[\w$']+\(\)\)\)")
 
 
@@ -19615,7 +19716,7 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
 
 
 def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Callable[[int, str], None], where: str, orig: dict[int, str] | None = None,
-                 names_in: dict[str, "re.Pattern[str]"] | None = None) -> tuple[list[tuple[str, int, int]], set[int]]:
+                 names_in: dict[str, "re.Pattern[str]"] | None = None, guard_ok: bool = False) -> tuple[list[tuple[str, int, int]], set[int]]:
     """The groups of a method's clause rows (a `requires`, an `ensures` or one loop's invariants; line and whitespace-free text): [(block, first line, index of its first row)] and the lines consumed.  A group is exactly
     `ro_group_texts` of `program_start`'s block; a row of a group that does not start one, a group of another share or of an untagged block, and a permission row over a tagged block that is none are problems.
     With `orig` (the rows' own text by line) and `names_in`, a row that names a tagged block and is none of the group, the global facts row and a clause with the framed read of an element is a problem too (Audit CL3 S3)."""
@@ -19649,7 +19750,7 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
             continue
         if re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
             add(ln, f"{where}: a permission row that names the read-only block `{name}` and is not its group (record 0075 item 11: a function holds a read-only block only as the group, `write / 2` of its cells, once; part-c2-vir.md section 4, RO4)")
-        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in)) is not None:
+        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok)) is not None:
             add(ln, f"{where}: this row {why} (record 0075 item 11, Audit CL3 S3: the rows of a clause that name a block are its group, the facts row and the framed read; nothing is assumed of a block but program_start's rows)")
         i += 1
     return found, consumed
@@ -19822,7 +19923,8 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         out.held[d.name] = [t for t in tagged if t in holds.get(d.name, set())]
         for kw in ("requires", "ensures"):
             rows = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == kw]
-            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in)
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in,
+                                          kw == "requires" and d.name.endswith("__wf"))
             out.masked |= consumed
             if kw == "ensures" and not d.has_body:
                 for ln, rt in rows:
@@ -19861,11 +19963,37 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
     return out
 
 
+def ro_label_is_last_at_top(src: Source, d: Decl, label: int, end: int) -> bool:
+    """Whether `label l_end` (line `label`) of the body of `d` is at brace depth 0 of the body and only `assert` rows and the closing brace follow it (the base's `lint_leak_row_placement` says so too; the read-only rule does not lean on it)."""
+    depth = 0
+    for x in range(d.body_line + 1, label):
+        code = src.code[x - 1].strip()
+        if code.startswith("}"):
+            depth -= 1
+        if code.endswith("{"):
+            depth += 1
+    if depth != 0:
+        return False
+    after = [src.code[x - 1].strip() for x in range(label + 1, end + 1) if src.code[x - 1].strip()]
+    return bool(after) and after[-1] == "}" and all(c.startswith("assert ") for c in after[:-1])
+
+
 def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: list[str], names_in: dict[str, "re.Pattern[str]"], holds: dict[str, set[str]],
             method_names: set[str], want: list[str], is_entry: bool, wf: bool, out: ReadOnlyRows, add: Callable[[int, str], None]) -> None:
     """The statements of one method body: the rows at its returns and calls (RO3a), the lines that name a tagged block (RO4, RO5), the lend/hold row (RO6)."""
     lines = range(d.body_line + 1, end + 1)
     kinds = {n: ro_row_kind(src.code[n - 1], table) for n in lines}
+    # Decision 1 of lint-owner-c4's report 1 (after Audit CL3 R4b): a `goto` in a body of a tagged file jumps to a label the lowering writes (`l_end`, a `break`, `continue`, `case` or `default` of a `switch`, a user label) and
+    # the label stands once in the body; a jump to any other name could leave a holder's return rows behind
+    labels_in = [m.group(1) for n in lines if (m := re.match(r"^\s*label\s+(\S+)\s*$", src.code[n - 1])) is not None]
+    for n in lines:
+        gm = re.match(r"^\s*goto\s+(\S+)\s*$", src.code[n - 1])
+        if gm is None:
+            continue
+        if RO_GOTO_TARGET_RE.fullmatch(gm.group(1)) is None:
+            add(n, f"`method {d.name}`: a `goto {gm.group(1)}`: the lowering jumps only to `l_end`, `l_brk__N`, `l_cont__N`, `l_case__N_M`, `l_default__N` and `l_user_<name>__N` (record 0075 item 11, lint-owner-c4 decision 1)")
+        elif labels_in.count(gm.group(1)) != 1:
+            add(n, f"`method {d.name}`: a `goto {gm.group(1)}` whose label stands {labels_in.count(gm.group(1))} times in the body, not once (record 0075 item 11, lint-owner-c4 decision 1)")
     exits: set[int] = set()
     pending: list[tuple[int, list[str]]] = []  # the runs of rows that stand before a call and wait for it, in order (an expression of two calls asserts the rows of both first)
 
@@ -19924,6 +20052,8 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         if len(labels) != 1:
             # Audit CL3 B1: a body with no `label l_end` (or a renamed one) has no end and no `goto l_end` to check, so the return rows could be dropped whole
             add(d.line, f"`method {d.name}`: a holder's body ends in exactly one `label l_end` (here {len(labels)}; record 0075 item 11, Audit CL3 B1)")
+        elif not ro_label_is_last_at_top(src, d, labels[0], end):
+            add(labels[0], f"`method {d.name}`: a holder's `label l_end` stands at the top level of its body, with only `assert` rows after it, so that every path ends through it (record 0075 item 11, Audit CL4 SF1)")
         elif labels[0] not in exits:
             above = next((y for y in range(labels[0] - 1, d.body_line, -1) if src.code[y - 1].strip()), 0)
             if above == 0 or src.code[above - 1].strip() != "assert false":
@@ -19935,6 +20065,15 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         am = re.match(r"^\s*(?P<l>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(?P<r>.*)$", src.code[x - 1])
         if am is not None:
             assigned.append(({v.strip() for v in am.group("l").split(",")}, am.group("r")))
+    # Audit CL4 SF2: a local compared equal or unequal with a block's address (or with a local tied to one) in a condition could be that address under the branch: it is tied to the block too
+    for x in lines:
+        code = RO_LVLOC_DISJUNCT_RE.sub("@gl", src.code[x - 1])
+        if x in out.masked or ("==" not in code and "!=" not in code):
+            continue
+        if any(rx.search(code) for rx in names_in.values()) or any(re.search(rf"(?<![\w$']){re.escape(v)}(?![\w$'])", code) for v in tainted):
+            for cm in re.finditer(r"(?<![\w$'.])([A-Za-z_$][\w$']*)\s*[!=]=|[!=]=\s*([A-Za-z_$][\w$']*)(?![\w$'(])", code):
+                if (cm.group(1) or cm.group(2)) != "null":
+                    tainted.add(cm.group(1) or cm.group(2))
     changed = True
     while changed:
         changed = False
@@ -20026,12 +20165,12 @@ def ro_guard_row(text: str, t: str, table: dict[str, ROBlock], names_in: dict[st
     return "starts like the bounds guard of a framed read and is not `(guard) ==> (v_post == v_pre)`"
 
 
-def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"]) -> str | None:
+def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], guard_ok: bool = False) -> str | None:
     """Why a row of a holder's `requires`, `ensures` or a loop's invariants that names a tagged block is none of the lowering's, else None (Audit CL3 S3): the rows the encoder writes there that name a block are its group (read
     by `ro_scan_rows`), the global facts row, and a user's clause that reads an element, in which the block's name stands only in the contract's framed read of an element (`ro_strip_reads`)."""
     rest = text.strip()
     for t in names:
-        if t in table and (g := ro_guard_row(rest, t, table, names_in)) is not None:
+        if guard_ok and t in table and (g := ro_guard_row(rest, t, table, names_in)) is not None:
             return None if g == "" else g
     for t in names:
         if t in table:

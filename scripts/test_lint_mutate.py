@@ -1196,5 +1196,168 @@ class RoClassTests(unittest.TestCase):
             self.assertIn(cls, out.getvalue())
 
 
+class ChClassTests(unittest.TestCase):
+    """Part H's character-buffer classes (record 0075 item 16; the lint's counted `malloc` and `calloc` views of a character element, the zero row of `calloc`): each class changes one thing of a trusted view, the real lint refuses every
+    mutant and a blind one does not.  `scripts/testdata/part_h/emitted_*` are the emitter's output (the VIR self-test's `st_*` cases and the regeneration's `heap_char_*` tests)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_h"
+    CLASSES = sorted(lm.CH_CLASSES)
+
+    def lines(self, name):
+        return (self.DATA / name).read_text().split("\n")
+
+    def muts(self, cls, name):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), "trusted") if m.cls == cls]
+
+    def test_the_classes_are_the_eleven_of_part_h_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 11)
+        self.assertTrue(lm.CH_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.CH_CLASSES & (lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.OFFSET_CLASSES | lm.CALL_CLASSES))
+        self.assertEqual(len(lm.RO_CLASSES), 26)
+
+    def test_each_class_generates_its_mutants_on_the_views_of_a_character_element_only(self):
+        # emitted_st_hc_calloc_schar_roundtrip.vpr: one counted calloc view of `signed char` and the whole-block free view; emitted_st_hc_malloc_uchar_roundtrip.vpr: one counted malloc view of `unsigned char` and a free view
+        calloc, malloc = "emitted_st_hc_calloc_schar_roundtrip.vpr", "emitted_st_hc_malloc_uchar_roundtrip.vpr"
+        for cls in self.CLASSES:
+            with self.subTest(cls=cls):
+                if cls in ("ch-zero-in-malloc", "ch-tag-zero-claimed"):
+                    self.assertEqual((len(self.muts(cls, calloc)), len(self.muts(cls, malloc))), (0, 1))
+                elif cls == "ch-free-name-char":
+                    self.assertEqual((len(self.muts(cls, calloc)), len(self.muts(cls, malloc))), (1, 1))
+                else:
+                    self.assertEqual((len(self.muts(cls, calloc)), len(self.muts(cls, malloc))), (1, 0))
+        plain = (Path(__file__).resolve().parent / "testdata" / "heap_views" / "malloc_counted_int.vpr").read_text().split("\n")
+        self.assertEqual(lm.generate(plain, lm.CH_CLASSES, "trusted"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        name = "emitted_st_hc_calloc_schar_roundtrip.vpr"
+        lines = self.lines(name)
+
+        def change(cls):
+            m, = self.muts(cls, name)
+            (n, text), = m.edits.items()
+            return lines[n - 1], text, m
+
+        old, new, _ = change("ch-zero-dropped")
+        self.assertEqual(new[:-1] + ZERO_SCHAR + ")", old)
+        old, new, _ = change("ch-zero-widened")
+        self.assertEqual(new.replace("(k < (p_n__0 + 1))", "(k < p_n__0)"), old)
+        old, new, _ = change("ch-zero-narrowed")
+        self.assertEqual(new.replace("(1 <= k)", "(0 <= k)"), old)
+        old, new, _ = change("ch-zero-value")
+        self.assertEqual(new.replace("v_schar == 1", "v_schar == 0"), old)
+        old, new, _ = change("ch-zero-flag-dropped")
+        self.assertEqual(old.count("d_schar"), new.count("d_schar") + 1)
+        old, new, _ = change("ch-zero-doubled")
+        self.assertEqual(new.count("v_schar == 0"), 2)
+        old, new, m = change("ch-zero-outside")
+        (after, ins, _t), = m.inserts
+        self.assertTrue(ins.startswith("  ensures (forall k: Int ::"))
+        self.assertNotIn("v_schar == 0", new)
+        old, new, _ = change("ch-tag-type-swapped")
+        self.assertIn("unsigned char", new)
+        self.assertNotIn("an array of `signed char`", new)
+        m, = self.muts("ch-free-name-char", name)
+        (n, text), = m.edits.items()
+        self.assertIn("the whole block of `char` elements", text)
+        m, = self.muts("ch-zero-in-malloc", "emitted_st_hc_malloc_uchar_roundtrip.vpr")
+        (n, text), = m.edits.items()
+        self.assertEqual(text.count("v_uchar == 0"), 1)
+        m, = self.muts("ch-tag-zero-claimed", "emitted_st_hc_malloc_uchar_roundtrip.vpr")
+        (n, text), = m.edits.items()
+        self.assertTrue(text.endswith(", every element zero"))
+
+    def test_the_real_lint_refuses_every_character_view_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for f in sorted(self.DATA.glob("emitted_*")):
+                (corpus / f.name).write_text(f.read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "2", "--seed", "3", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "2", "--seed", "3", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        for cls in self.CLASSES:
+            self.assertIn(cls, out.getvalue())
+
+
+class AvClassTests(unittest.TestCase):
+    """HL B1 and B2: the array views' classes act on the counted `malloc`/`calloc` views and the whole-block `free` view of ANY element (the six wider types of `testdata/heap_views` as well as the characters of
+    `testdata/part_h`): one row's grouping (`av-ante-regrouped`, `av-conseq-regrouped`, `av-wf-regrouped`) or one reason of a counted `malloc` view (`av-tag-*`) changed.  The real lint refuses every mutant;
+    a blind one (and the lint of Re-read HL, which compared through `norm_viper` and read no `malloc` reason) does not."""
+
+    PART_H = Path(__file__).resolve().parent / "testdata" / "part_h"
+    VIEWS = Path(__file__).resolve().parent / "testdata" / "heap_views"
+    CLASSES = sorted(lm.AV_CLASSES)
+
+    def muts(self, cls, path):
+        return [m for m in lm.generate(path.read_text().split("\n"), frozenset({cls}), "trusted") if m.cls == cls]
+
+    def test_the_classes_are_the_seven_of_hl_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 7)
+        self.assertTrue(lm.AV_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.AV_CLASSES & (lm.CH_CLASSES | lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.OFFSET_CLASSES | lm.CALL_CLASSES))
+        self.assertEqual(len(lm.CH_CLASSES), 11)
+
+    def test_each_class_generates_on_the_views_of_every_element_type(self):
+        calloc = self.PART_H / "emitted_st_hc_calloc_uchar_zero_read.vpr"
+        counted_int = self.VIEWS / "malloc_counted_size_t.vpr"
+        self_test_int = self.VIEWS / "array_rows.vpr"
+        got = {cls: (len(self.muts(cls, calloc)), len(self.muts(cls, counted_int)), len(self.muts(cls, self_test_int))) for cls in self.CLASSES}
+        # (a calloc view of uchar, the encoder's malloc view of int, the self-test's malloc view of int); each file has one free view
+        self.assertEqual(got["av-wf-regrouped"], (2, 2, 2))
+        self.assertEqual(got["av-ante-regrouped"], (7, 6, 6))
+        self.assertEqual(got["av-conseq-regrouped"], (1, 0, 0))
+        self.assertEqual((got["av-tag-type"], got["av-tag-size"], got["av-tag-record"], got["av-tag-tail"]),
+                         ((0, 1, 1), (0, 1, 0), (0, 1, 0), (0, 1, 0)))
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        path = self.VIEWS / "malloc_counted_size_t.vpr"
+        lines = path.read_text().split("\n")
+        for cls in ("av-ante-regrouped", "av-wf-regrouped"):
+            for m in self.muts(cls, path):
+                (n, text), = m.edits.items()
+                self.assertNotEqual(lines[n - 1], text)
+                # the same tokens in the same order: only the parentheses moved
+                self.assertEqual(re.sub(r"[\s()]", "", lines[n - 1]), re.sub(r"[\s()]", "", text), cls)
+        m, = self.muts("av-tag-size", path)
+        (n, text), = m.edits.items()
+        self.assertIn("(1 bytes each)", text)
+        m, = self.muts("av-tag-tail", path)
+        (n, text), = m.edits.items()
+        self.assertTrue(text.endswith("elements, every element owned (decision 0065 item 17)"))
+        m, = self.muts("av-tag-type", path)
+        (n, text), = m.edits.items()
+        self.assertIn("an array of signed char (", text)
+
+    def test_the_real_lint_refuses_every_array_view_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for f in ("emitted_st_hc_calloc_uchar_zero_read.vpr", "emitted_st_hc_malloc_uchar_roundtrip.vpr", "emitted_heap_char_borrow_range.vpr"):
+                for suffix in ("", ".map"):
+                    (corpus / (f + suffix)).write_text((self.PART_H / (f + suffix)).read_text())
+            for f in ("array_rows.vpr", "malloc_counted_size_t.vpr"):
+                for suffix in ("", ".map"):
+                    (corpus / (f + suffix)).write_text((self.VIEWS / (f + suffix)).read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "3", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "3", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        for cls in self.CLASSES:
+            self.assertIn(cls, out.getvalue())
+
+
+ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
+
+
 if __name__ == "__main__":
     unittest.main()

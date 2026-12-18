@@ -623,6 +623,43 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     initializes or is assigned to a pointer to `T`: the n-slot block of 0065 with a character element; `calloc` adds
     the zero line (every element initialized to 0, one quantified row). `free`, loops and borrows as for an `int`
     block; the block is a range for calls (item 6 (iii)). `malloc(n)` for any other target: M8.
+    - **Amended before H's code** (M4.6 session 6; the designs `internal/pending/m4.6/s6/h/part-h-encoder.md` and
+      `part-h-vir.md`; the owner's answers 647 and 648). (a) **The character types** are `char`, `signed char` and
+      `unsigned char`, through typedefs (`uint8_t`, and C23's `char8_t`, a typedef of `unsigned char`); C++'s `char8_t`, `wchar_t`,
+      `char16_t`, `char32_t`, `bool` and an enumeration stay refused (M8). `char` and `signed char` are one VIR integer type (VIR interns by width and
+      signedness) and `unsigned char` another; the views' texts name them by `signed char`/`unsigned char` whichever
+      spelling made the type first. (b) **The spellings, in `counted_size`'s order:** `calloc(n, K)` with `K` an integer
+      constant of value 1 (`calloc(n, 1)`, `calloc(n, sizeof(T))`, `calloc(n, sizeof *p)`: the front end folds each to
+      `1UL`); then a constant size (the one-object path for `malloc(sizeof(T))`, `malloc(1)`, `calloc(1, 1)`); then the
+      multiply `n * sizeof(T)`, whose H1 refusals all fire first (a count after `sizeof`, `sizeof` of an expression,
+      another type's size, a product count), the character types now reaching `Counted`; then **the bare byte count**
+      `malloc(n)`, for a character target only: an integer expression that is not a product (through every cast), a
+      call, an effect or a `volatile` read (0065 item 16's predicates of the multiply path, reused); `malloc(n + 1)` is
+      accepted, `malloc(w * h)` and `malloc(strlen(s) + 1)` are refused (the user names the count first).
+      **Literal counts** (answer 648): `malloc(K)`, `calloc(K, 1)`, `malloc(K * sizeof(T))` with `K` an integer constant
+      `>= 2` and a character target are a counted block of `K` slots (`K` is the front end's folded constant, so
+      `(char *)malloc(sizeof(int))` is a block of `sizeof(int)` characters: the exact byte count); `K == 1` keeps the
+      one-object path; `K == 0` and
+      every other target keep today's refusal ("a constant allocation size other than sizeof(T)", M8). Refused (M8):
+      `calloc(n, K)` with `K != 1`, `calloc(n, m)`, `calloc(1, n)`, `calloc(sizeof(char), n)`, a `vlibc_` allocator of a
+      count, `realloc`. (c) **The count's rows:** the count is encoded through the ordinary expression path before the
+      view, so a negative signed count is record 0022's `conversion` at its conversion to `size_t` and a count that
+      overflows in its own type draws its own `overflow` row; `n * sizeof(char)` is `n * 1` and cannot overflow; a
+      count of 0 gives an empty block (`p[0]` is `out-of-bounds`, `free` accepted). (d) **`calloc`'s zero line** rides the
+      counted atom (`counted_block_atom(.., zero_line)`): the lowering adds one quantified row, under `res != null`, that
+      every cell of the block holds a value and the value 0 (C23 7.24.3.2 with 6.2.6.2: all bits zero is the value 0 of
+      a character type, which has no padding); a zero-line view carries no uninitialized-result marker (the checker
+      refuses both together). The same row for a wider element stays M8. (e) **A string root** (item 6 (iii)):
+      `StrRoot::HeapBlock`, the counted view's call, for a pointer local **declared** with the allocation as its
+      initializer; its `end` is the block's length; a pointer assigned the allocation after its declaration is not a
+      root (the string call is refused, the range calls are not), and the callee's character type must be the block's
+      (an `unsigned char` block is not a string for `strlen(const char *)`). A `malloc` block holds no values, so a
+      string call over it fails `str_fz`'s row unless the proof holds a zero cell (a store, or `calloc`'s line). (f) **A
+      counted block stored into an owner** (a structure's `CERASTES_OWNING char *` member) fails the owner rows'
+      `permission` ("an owner of an array: M8"), as an `int` block does; answer 647 re-expects
+      `own_payload_reject_string.c` from its first run. A unit with a counted character block beside a one-object `char`
+      owner verifies both (the one-object view keeps its length 1). (g) Nothing changes for an existing program; the
+      self-test case `h1a_check_char_element` flips to a lowering case (F4).
 17. **`main(int argc, char **argv)`** (and `char *argv[]`; amends 0041 item 4 and 0028 item 5). It is the entry.
     `program_start` takes both and ensures, after the globals' rows: `0 <= argc`; a read share of `argv[0 .. argc]`
     with its flags and liveness (C does not say the array may be written); `argv[argc] == NULL`; each `argv[i]` below

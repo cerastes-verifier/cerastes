@@ -1,0 +1,134 @@
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen`
+45	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen`
+46	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen`
+47	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+48	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+49	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+50	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+51	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+52	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+53	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+54	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+55	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+56	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+57	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of `mylen`
+58	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen`
+58	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `mylen`
+59	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+59	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+60	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+60	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+61	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+61	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+62	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+62	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+63	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+63	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+64	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+64	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+65	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+65	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+66	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+66	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+67	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+67	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+68	not.wellformed	internal	t.c	13	3	internal check: well-formedness of the contract of `mylen`
+68	postcondition.violated	internal	t.c	13	3	internal check: Silicon's own check of the postcondition of `mylen`
+77	assert.failed[insufficient.permission]	permission	t.c	37	3	this loop begins without the permission to every element of the range
+78	assert.failed[insufficient.permission]	permission	t.c	37	3	this loop begins without the permission to every element of the range
+81	invariant.not.established	internal	t.c	37	3	internal check: automatic range invariant of `i`
+81	invariant.not.preserved	internal	t.c	37	3	internal check: automatic range invariant of `i`
+82	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	t.c	37	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	invariant-entry	t.c	25	3	this loop invariant may not hold on entry
+88	invariant.not.preserved	invariant-preserved	t.c	25	3	this loop invariant may not be preserved by an iteration
+89	invariant.not.established	overflow	t.c	29	3	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+89	invariant.not.preserved	overflow	t.c	29	3	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+90	termination.failed	termination	t.c	30	3	the measure of this loop may not decrease, or may not be bounded below by zero
+92	assert.failed	null-dereference	t.c	18	3	dereferences `s`, which may be null
+93	assert.failed	lifetime	t.c	18	3	uses `s` after the object it points to may have ended
+94	assert.failed	out-of-bounds	t.c	18	3	reads an element outside the object `s` points into
+95	assert.failed	permission	t.c	18	3	reads the object the pointer points to without owning it: the object it points to may have ended
+96	assert.failed	uninitialized	t.c	18	3	the object the pointer points to may be read here before it is given a value
+100	assert.failed	overflow	t.c	33	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+102	assert.failed	permission	t.c	36	3	an iteration of this loop ends without the permission to `*s` that it began with
+103	assert.failed[insufficient.permission]	permission	t.c	36	3	an iteration of this loop ends without the permission to the range that it began with
+104	assert.failed[insufficient.permission]	permission	t.c	36	3	an iteration of this loop ends without the permission to the range that it began with
+108	assert.failed[insufficient.permission]	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+109	assert.failed[insufficient.permission]	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+110	assert.failed	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+111	assert.failed	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+112	assert.failed	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+113	assert.failed	permission	t.c	41	3	returns without the permission to read the range it borrowed	t.c:13:this is the postcondition
+114	assert.failed	postcondition	t.c	41	3	the postcondition of `mylen` may not hold	t.c:13:this is the postcondition
+116	assert.failed	missing-return	t.c	43	3	control may reach the end of `mylen` without returning a value
+118	assert.failed	leak	t.c	43	3	`mylen` may return while it still owns an allocation that its `ensures` does not hand back
+124	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `calloc`
+125	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `calloc`
+126	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `calloc`
+126	postcondition.violated	internal	t.c	44	3	internal check: Silicon's own check of the postcondition of `calloc`
+127	not.wellformed	internal	t.c	57	3	internal check: well-formedness of the contract of `calloc`
+127	postcondition.violated	internal	t.c	57	3	internal check: Silicon's own check of the postcondition of `calloc`
+133	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `free`
+134	not.wellformed	internal	t.c	67	3	internal check: well-formedness of the contract of `free`
+139	not.wellformed	internal	t.c	69	3	internal check: well-formedness of the contract of `g`
+140	not.wellformed	internal	t.c	74	3	internal check: well-formedness of the contract of `g`
+141	not.wellformed	internal	t.c	69	3	internal check: well-formedness of the contract of `g`
+141	postcondition.violated	internal	t.c	69	3	internal check: Silicon's own check of the postcondition of `g`
+142	not.wellformed	internal	t.c	78	3	internal check: well-formedness of the contract of `g`
+142	postcondition.violated	internal	t.c	78	3	internal check: Silicon's own check of the postcondition of `g`
+158	assert.failed	precondition	t.c	82	3	the precondition of `calloc` may not hold	t.c:49:this is the requirement of `calloc`
+159	call.precondition	internal	t.c	82	3	internal check: Silicon's own check of the precondition of `calloc`
+160	assert.failed	lifetime	t.c	82	3	uses the pointer after the object it points to may have ended
+162	assert.failed	lifetime	t.c	84	3	uses `p` after the object it points to may have ended
+165	assert.failed	postcondition	t.c	88	3	the postcondition of `g` may not hold	t.c:78:this is the postcondition
+169	assert.failed[insufficient.permission]	permission	t.c	91	3	searches `p` for the terminator of the string passed to `mylen` without holding every element up to the end of its buffer: a callee may have kept them
+170	application.precondition	out-of-bounds	t.c	91	3	the buffer passed as a string is not shown to hold a terminator
+171	assert.failed	internal	t.c	91	3	internal check: the length passed for `s` of `mylen` is in range
+173	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+174	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+175	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+177	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+178	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+179	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+180	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+181	assert.failed	uninitialized	t.c	91	3	passes `p` to `mylen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+182	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+183	assert.failed	permission	t.c	91	3	calls `mylen`, which needs to read the range the pointer points to, without the permission to read it
+184	assert.failed	precondition	t.c	91	3	passes `p` as a string, but the element at the end of its length may no longer be 0	t.c:4:this is the requirement of `mylen`
+185	assert.failed	precondition	t.c	91	3	passes `p` as a string, but an element before its terminator may have been set to 0	t.c:4:this is the requirement of `mylen`
+186	assert.failed	lifetime	t.c	90	3	uses `p` after the object it points to may have ended
+187	call.precondition	internal	t.c	91	3	internal check: Silicon's own check of the precondition of `mylen`
+189	assert.failed	internal	t.c	96	3	frees `p`, which may not point to an allocation
+190	assert.failed	invalid-free	t.c	96	3	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+191	assert.failed	invalid-free	t.c	96	3	frees `p`, which may not be the start of an allocation
+192	assert.failed	internal	t.c	96	3	the liveness cell of a block is at slot -2
+193	assert.failed	invalid-free	t.c	96	3	frees `p` while a pointer to it may still be in use elsewhere
+198	assert.failed[insufficient.permission]	invalid-free	t.c	96	3	frees `p` without owning all of it: `*p` is not owned here
+204	assert.failed[insufficient.permission]	invalid-free	t.c	96	3	frees `p` without owning all of it: `*p` is not owned here
+209	assert.failed	internal	t.c	96	3	the range of the value under its flag
+210	call.precondition	internal	t.c	96	3	internal check: Silicon's own check of the precondition of `free`
+212	assert.failed	postcondition	t.c	99	3	the postcondition of `g` may not hold	t.c:78:this is the postcondition
+214	assert.failed	missing-return	t.c	102	3	control may reach the end of `g` without returning a value
+216	assert.failed	leak	t.c	102	3	`g` may return while it still owns an allocation that its `ensures` does not hand back
+221	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen (well-formedness)`
+222	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen (well-formedness)`
+223	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen (well-formedness)`
+224	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `mylen (well-formedness)`
+227	assert.failed	overflow	t.c	4	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+228	assert.failed	overflow	t.c	7	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+233	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `calloc (well-formedness)`
+234	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `calloc (well-formedness)`
+242	not.wellformed	internal	t.c	59	3	internal check: well-formedness of the contract of `free (well-formedness)`
+250	not.wellformed	internal	t.c	69	3	internal check: well-formedness of the contract of `g (well-formedness)`
+251	not.wellformed	internal	t.c	69	3	internal check: well-formedness of the contract of `g (well-formedness)`

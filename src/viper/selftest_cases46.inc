@@ -123,11 +123,20 @@ void define_h1a_cases()
            cview(k, k.i32, 8);
        });
     // the element types: a character (M4.6), bool, an enumeration, a 128-bit integer, a structure (M8)
-    rc("h1a_check_char_element",
-       "a counted `owns_block` atom is of a pointer to something other than `short`, `int`, `long`",
+    // record 0075 item 16 (M4.6 Part H): a character is a counted element now; the case flips to an accepted program (the checker's own acceptance: a bodiless view lowers and verifies)
+    lc("h1a_check_char_element",
+       "a counted `owns_block` atom of a pointer to `unsigned char` is accepted (record 0075 item 16)",
        [=](Kit& k)
        {
-           cview(k, k.u8, 0);
+           // the counted view in the shape the encoder builds (the lint's pinned text), not `cview`'s shortened reason text
+           heap_alloc_counted_view(k, "malloc", k.u8);
+       });
+    lc("h1a_check_signed_char_element",
+       "a counted `owns_block` atom of a pointer to `signed char` (`char`) is accepted (record 0075 item 16)",
+       [=](Kit& k)
+       {
+           // the counted view in the shape the encoder builds (the lint's pinned text), not `cview`'s shortened reason text
+           heap_alloc_counted_view(k, "malloc", k.i8);
        });
     rc("h1a_check_bool_element",
        "a counted `owns_block` atom is of a pointer to something other than `short`, `int`, `long`",

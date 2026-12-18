@@ -1,0 +1,174 @@
+33	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	20	5	internal check: well-formedness of the contract of `fill_c`
+34	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	21	5	internal check: well-formedness of the contract of `fill_c`
+35	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	20	5	internal check: well-formedness of the contract of `fill_c`
+35	postcondition.violated	internal	tests/memory/heap_char_fill_loop.c	20	5	internal check: Silicon's own check of the postcondition of `fill_c`
+36	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	22	5	internal check: well-formedness of the contract of `fill_c`
+36	postcondition.violated	internal	tests/memory/heap_char_fill_loop.c	22	5	internal check: Silicon's own check of the postcondition of `fill_c`
+54	assert.failed	conversion	tests/memory/heap_char_fill_loop.c	24	28	the value may not fit in `unsigned long` (a conversion must be exact)
+55	assert.failed	conversion	tests/memory/heap_char_fill_loop.c	24	28	the value may not fit in `unsigned long` (a conversion must be exact)
+56	assert.failed	precondition	tests/memory/heap_char_fill_loop.c	24	27	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+57	call.precondition	internal	tests/memory/heap_char_fill_loop.c	24	27	internal check: Silicon's own check of the precondition of `malloc`
+58	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	24	27	uses the pointer after the object it points to may have ended
+60	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	25	7	uses `p` after the object it points to may have ended
+62	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	26	12	negating the smallest value of `int` overflows
+64	assert.failed	postcondition	tests/memory/heap_char_fill_loop.c	26	5	the postcondition of `fill_c` may not hold	tests/memory/heap_char_fill_loop.c:22:this is the postcondition
+78	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	31	3	this loop begins without the permission to `*p`
+79	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	31	3	this loop begins without the permission to `*p`
+81	assert.failed	permission	tests/memory/heap_char_fill_loop.c	29	57	in `is_seven_c`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_fill_loop.c:12:this is the operation in `is_seven_c`
+84	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: automatic range invariant of `i`
+84	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: automatic range invariant of `i`
+85	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	31	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	invariant-entry	tests/memory/heap_char_fill_loop.c	29	3	this loop invariant may not hold on entry
+93	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_fill_loop.c	29	3	this loop invariant may not be preserved by an iteration
+94	invariant.not.established	uninitialized	tests/memory/heap_char_fill_loop.c	29	57	in `is_seven_c`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_fill_loop.c:12:this is the operation in `is_seven_c`
+94	invariant.not.preserved	uninitialized	tests/memory/heap_char_fill_loop.c	29	57	in `is_seven_c`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_fill_loop.c:12:this is the operation in `is_seven_c`
+95	invariant.not.established	invariant-entry	tests/memory/heap_char_fill_loop.c	29	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_fill_loop.c	29	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	overflow	tests/memory/heap_char_fill_loop.c	30	24	signed `int` subtraction may overflow
+96	invariant.not.preserved	overflow	tests/memory/heap_char_fill_loop.c	30	24	signed `int` subtraction may overflow
+97	termination.failed	termination	tests/memory/heap_char_fill_loop.c	30	3	the measure of this loop may not decrease, or may not be bounded below by zero
+99	assert.failed	null-dereference	tests/memory/heap_char_fill_loop.c	32	10	dereferences `p`, which may be null
+100	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	32	10	uses `p` after the object it points to may have ended
+101	assert.failed	out-of-bounds	tests/memory/heap_char_fill_loop.c	32	10	writes `p[i]` outside the object `p` points into
+102	assert.failed	conversion	tests/memory/heap_char_fill_loop.c	32	12	the value may not fit in `char` (a conversion to a signed type must be exact)
+104	assert.failed	permission	tests/memory/heap_char_fill_loop.c	32	10	writes `p[i]` without owning it: the object it points to may have ended
+107	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	33	6	signed `int` addition may overflow
+110	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	34	3	an iteration of this loop ends without the permission to `*p` that it began with
+111	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	34	3	an iteration of this loop ends without the permission to `*p` that it began with
+114	assert.failed	permission	tests/memory/heap_char_fill_loop.c	34	3	an iteration of this loop ends without the permission to `*p` that it began with
+117	assert.failed	permission	tests/memory/heap_char_fill_loop.c	34	3	an iteration of this loop ends without the allocation `*p` that it began with
+119	assert.failed	permission	tests/memory/heap_char_fill_loop.c	29	57	in `is_seven_c`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_fill_loop.c:12:this is the operation in `is_seven_c`
+121	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	35	15	signed `int` subtraction may overflow
+122	assert.failed	null-dereference	tests/memory/heap_char_fill_loop.c	35	12	dereferences `p`, which may be null
+123	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	35	12	uses `p` after the object it points to may have ended
+124	assert.failed	out-of-bounds	tests/memory/heap_char_fill_loop.c	35	12	reads `p[n - 1]` outside the object `p` points into
+125	assert.failed	permission	tests/memory/heap_char_fill_loop.c	35	12	reads `p[n - 1]` without owning it: the object it points to may have ended
+126	assert.failed	uninitialized	tests/memory/heap_char_fill_loop.c	35	12	`p[n - 1]` may be read here before it is given a value
+128	assert.failed	internal	tests/memory/heap_char_fill_loop.c	36	7	frees `p`, which may not point to an allocation
+129	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	36	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+130	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	36	7	frees `p`, which may not be the start of an allocation
+131	assert.failed	internal	tests/memory/heap_char_fill_loop.c	36	7	the liveness cell of a block is at slot -2
+132	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	36	7	frees `p` while a pointer to it may still be in use elsewhere
+137	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_fill_loop.c	36	7	frees `p` without owning all of it: `*p` is not owned here
+143	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_fill_loop.c	36	7	frees `p` without owning all of it: `*p` is not owned here
+148	assert.failed	internal	tests/memory/heap_char_fill_loop.c	36	7	the range of the value under its flag
+149	call.precondition	internal	tests/memory/heap_char_fill_loop.c	36	7	internal check: Silicon's own check of the precondition of `free`
+151	assert.failed	postcondition	tests/memory/heap_char_fill_loop.c	37	3	the postcondition of `fill_c` may not hold	tests/memory/heap_char_fill_loop.c:22:this is the postcondition
+153	assert.failed	missing-return	tests/memory/heap_char_fill_loop.c	38	1	control may reach the end of `fill_c` without returning a value
+155	assert.failed	leak	tests/memory/heap_char_fill_loop.c	38	1	`fill_c` may return while it still owns an allocation that its `ensures` does not hand back
+160	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	40	5	internal check: well-formedness of the contract of `fill_u`
+161	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	41	5	internal check: well-formedness of the contract of `fill_u`
+162	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	40	5	internal check: well-formedness of the contract of `fill_u`
+162	postcondition.violated	internal	tests/memory/heap_char_fill_loop.c	40	5	internal check: Silicon's own check of the postcondition of `fill_u`
+163	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	42	5	internal check: well-formedness of the contract of `fill_u`
+163	postcondition.violated	internal	tests/memory/heap_char_fill_loop.c	42	5	internal check: Silicon's own check of the postcondition of `fill_u`
+181	assert.failed	conversion	tests/memory/heap_char_fill_loop.c	44	46	the value may not fit in `unsigned long` (a conversion must be exact)
+182	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	44	48	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+183	assert.failed	conversion	tests/memory/heap_char_fill_loop.c	44	46	the value may not fit in `unsigned long` (a conversion must be exact)
+184	assert.failed	precondition	tests/memory/heap_char_fill_loop.c	44	45	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+185	call.precondition	internal	tests/memory/heap_char_fill_loop.c	44	45	internal check: Silicon's own check of the precondition of `malloc`
+186	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	44	45	uses the pointer after the object it points to may have ended
+188	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	45	7	uses `p` after the object it points to may have ended
+190	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	46	12	negating the smallest value of `int` overflows
+192	assert.failed	postcondition	tests/memory/heap_char_fill_loop.c	46	5	the postcondition of `fill_u` may not hold	tests/memory/heap_char_fill_loop.c:42:this is the postcondition
+206	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	51	3	this loop begins without the permission to `*p`
+207	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	51	3	this loop begins without the permission to `*p`
+209	assert.failed	permission	tests/memory/heap_char_fill_loop.c	49	57	in `is_seven_u`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_fill_loop.c:17:this is the operation in `is_seven_u`
+212	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: automatic range invariant of `i`
+212	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: automatic range invariant of `i`
+213	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+213	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+214	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+214	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+215	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+215	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.established	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.preserved	internal	tests/memory/heap_char_fill_loop.c	51	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+221	invariant.not.established	invariant-entry	tests/memory/heap_char_fill_loop.c	49	3	this loop invariant may not hold on entry
+221	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_fill_loop.c	49	3	this loop invariant may not be preserved by an iteration
+222	invariant.not.established	uninitialized	tests/memory/heap_char_fill_loop.c	49	57	in `is_seven_u`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_fill_loop.c:17:this is the operation in `is_seven_u`
+222	invariant.not.preserved	uninitialized	tests/memory/heap_char_fill_loop.c	49	57	in `is_seven_u`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_fill_loop.c:17:this is the operation in `is_seven_u`
+223	invariant.not.established	invariant-entry	tests/memory/heap_char_fill_loop.c	49	3	this loop invariant may not hold on entry
+223	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_fill_loop.c	49	3	this loop invariant may not be preserved by an iteration
+224	invariant.not.established	overflow	tests/memory/heap_char_fill_loop.c	50	24	signed `int` subtraction may overflow
+224	invariant.not.preserved	overflow	tests/memory/heap_char_fill_loop.c	50	24	signed `int` subtraction may overflow
+225	termination.failed	termination	tests/memory/heap_char_fill_loop.c	50	3	the measure of this loop may not decrease, or may not be bounded below by zero
+227	assert.failed	null-dereference	tests/memory/heap_char_fill_loop.c	52	10	dereferences `p`, which may be null
+228	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	52	10	uses `p` after the object it points to may have ended
+229	assert.failed	out-of-bounds	tests/memory/heap_char_fill_loop.c	52	10	writes `p[i]` outside the object `p` points into
+231	assert.failed	permission	tests/memory/heap_char_fill_loop.c	52	10	writes `p[i]` without owning it: the object it points to may have ended
+234	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	53	6	signed `int` addition may overflow
+237	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	54	3	an iteration of this loop ends without the permission to `*p` that it began with
+238	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_fill_loop.c	54	3	an iteration of this loop ends without the permission to `*p` that it began with
+241	assert.failed	permission	tests/memory/heap_char_fill_loop.c	54	3	an iteration of this loop ends without the permission to `*p` that it began with
+244	assert.failed	permission	tests/memory/heap_char_fill_loop.c	54	3	an iteration of this loop ends without the allocation `*p` that it began with
+246	assert.failed	permission	tests/memory/heap_char_fill_loop.c	49	57	in `is_seven_u`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_fill_loop.c:17:this is the operation in `is_seven_u`
+248	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	55	15	signed `int` subtraction may overflow
+249	assert.failed	null-dereference	tests/memory/heap_char_fill_loop.c	55	12	dereferences `p`, which may be null
+250	assert.failed	lifetime	tests/memory/heap_char_fill_loop.c	55	12	uses `p` after the object it points to may have ended
+251	assert.failed	out-of-bounds	tests/memory/heap_char_fill_loop.c	55	12	reads `p[n - 1]` outside the object `p` points into
+252	assert.failed	permission	tests/memory/heap_char_fill_loop.c	55	12	reads `p[n - 1]` without owning it: the object it points to may have ended
+253	assert.failed	uninitialized	tests/memory/heap_char_fill_loop.c	55	12	`p[n - 1]` may be read here before it is given a value
+255	assert.failed	internal	tests/memory/heap_char_fill_loop.c	56	7	frees `p`, which may not point to an allocation
+256	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	56	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+257	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	56	7	frees `p`, which may not be the start of an allocation
+258	assert.failed	internal	tests/memory/heap_char_fill_loop.c	56	7	the liveness cell of a block is at slot -2
+259	assert.failed	invalid-free	tests/memory/heap_char_fill_loop.c	56	7	frees `p` while a pointer to it may still be in use elsewhere
+264	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_fill_loop.c	56	7	frees `p` without owning all of it: `*p` is not owned here
+270	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_fill_loop.c	56	7	frees `p` without owning all of it: `*p` is not owned here
+275	assert.failed	internal	tests/memory/heap_char_fill_loop.c	56	7	the range of the value under its flag
+276	call.precondition	internal	tests/memory/heap_char_fill_loop.c	56	7	internal check: Silicon's own check of the precondition of `free`
+278	assert.failed	postcondition	tests/memory/heap_char_fill_loop.c	57	3	the postcondition of `fill_u` may not hold	tests/memory/heap_char_fill_loop.c:42:this is the postcondition
+280	assert.failed	missing-return	tests/memory/heap_char_fill_loop.c	58	1	control may reach the end of `fill_u` without returning a value
+282	assert.failed	leak	tests/memory/heap_char_fill_loop.c	58	1	`fill_u` may return while it still owns an allocation that its `ensures` does not hand back
+288	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+289	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+290	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+290	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+291	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+291	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+297	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+298	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+304	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+305	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+306	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+306	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+307	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+307	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+313	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+314	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+319	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	20	5	internal check: well-formedness of the contract of `fill_c (well-formedness)`
+320	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	20	5	internal check: well-formedness of the contract of `fill_c (well-formedness)`
+323	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	22	30	negating the smallest value of `int` overflows
+328	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	40	5	internal check: well-formedness of the contract of `fill_u (well-formedness)`
+329	not.wellformed	internal	tests/memory/heap_char_fill_loop.c	40	5	internal check: well-formedness of the contract of `fill_u (well-formedness)`
+332	assert.failed	overflow	tests/memory/heap_char_fill_loop.c	42	30	negating the smallest value of `int` overflows
+337	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+338	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+346	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+354	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+355	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+363	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

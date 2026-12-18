@@ -1,0 +1,215 @@
+31	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump`
+32	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump`
+33	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump`
+34	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+35	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+36	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+37	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+38	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+39	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+40	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+41	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+42	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+43	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	16	5	internal check: well-formedness of the contract of `bump`
+44	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+44	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+45	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+45	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+46	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+46	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+47	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+47	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+48	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+48	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+49	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+49	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+50	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+50	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+51	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+51	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+52	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+52	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+53	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: well-formedness of the contract of `bump`
+53	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	17	5	internal check: Silicon's own check of the postcondition of `bump`
+61	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	19	7	signed `int` subtraction may overflow
+62	assert.failed	null-dereference	tests/memory/heap_char_borrow_range.c	19	12	dereferences `q`, which may be null
+63	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	19	12	uses `q` after the object it points to may have ended
+64	assert.failed	out-of-bounds	tests/memory/heap_char_borrow_range.c	19	12	writes `q[n - 1]` outside the object `q` points into
+65	assert.failed	conversion	tests/memory/heap_char_borrow_range.c	19	14	the value may not fit in `char` (a conversion to a signed type must be exact)
+67	assert.failed	permission	tests/memory/heap_char_borrow_range.c	19	12	writes `q[n - 1]` without owning it: the object it points to may have ended
+70	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+71	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+72	assert.failed	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+73	assert.failed	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+74	assert.failed	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+75	assert.failed	permission	tests/memory/heap_char_borrow_range.c	20	1	returns without owning `q[0..n)`, which its contract promises	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+76	assert.failed	postcondition	tests/memory/heap_char_borrow_range.c	20	1	the postcondition of `bump` may not hold	tests/memory/heap_char_borrow_range.c:17:this is the postcondition
+78	assert.failed	leak	tests/memory/heap_char_borrow_range.c	20	1	`bump` may return while it still owns an allocation that its `ensures` does not hand back
+83	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look`
+84	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look`
+85	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look`
+86	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+87	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+88	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+89	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+90	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+91	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+92	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+93	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+94	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+95	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	23	5	internal check: well-formedness of the contract of `look`
+96	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look`
+96	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: Silicon's own check of the postcondition of `look`
+97	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+97	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+98	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+98	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+99	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+99	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+100	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+100	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+101	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+101	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+102	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+102	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+103	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+103	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+104	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+104	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+105	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: well-formedness of the contract of `look`
+105	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	24	5	internal check: Silicon's own check of the postcondition of `look`
+112	assert.failed	null-dereference	tests/memory/heap_char_borrow_range.c	27	11	dereferences `q`, which may be null
+113	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	27	11	uses `q` after the object it points to may have ended
+114	assert.failed	out-of-bounds	tests/memory/heap_char_borrow_range.c	27	11	reads `q[0]` outside the object `q` points into
+115	assert.failed	permission	tests/memory/heap_char_borrow_range.c	27	11	reads `q[0]` without owning it: the object it points to may have ended
+116	assert.failed	uninitialized	tests/memory/heap_char_borrow_range.c	27	11	`q[0]` may be read here before it is given a value
+118	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+119	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+120	assert.failed	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+121	assert.failed	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+122	assert.failed	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+123	assert.failed	permission	tests/memory/heap_char_borrow_range.c	27	3	returns without the permission to read `q[0..n)` it borrowed	tests/memory/heap_char_borrow_range.c:24:this is the postcondition
+125	assert.failed	missing-return	tests/memory/heap_char_borrow_range.c	28	1	control may reach the end of `look` without returning a value
+127	assert.failed	leak	tests/memory/heap_char_borrow_range.c	28	1	`look` may return while it still owns an allocation that its `ensures` does not hand back
+132	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	30	5	internal check: well-formedness of the contract of `borrow_then_free`
+133	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	31	5	internal check: well-formedness of the contract of `borrow_then_free`
+134	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	30	5	internal check: well-formedness of the contract of `borrow_then_free`
+134	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	30	5	internal check: Silicon's own check of the postcondition of `borrow_then_free`
+135	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	32	5	internal check: well-formedness of the contract of `borrow_then_free`
+135	postcondition.violated	internal	tests/memory/heap_char_borrow_range.c	32	5	internal check: Silicon's own check of the postcondition of `borrow_then_free`
+161	assert.failed	conversion	tests/memory/heap_char_borrow_range.c	34	28	the value may not fit in `unsigned long` (a conversion must be exact)
+162	assert.failed	conversion	tests/memory/heap_char_borrow_range.c	34	28	the value may not fit in `unsigned long` (a conversion must be exact)
+163	assert.failed	precondition	tests/memory/heap_char_borrow_range.c	34	27	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+164	call.precondition	internal	tests/memory/heap_char_borrow_range.c	34	27	internal check: Silicon's own check of the precondition of `malloc`
+165	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	34	27	uses the pointer after the object it points to may have ended
+167	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	35	7	uses `p` after the object it points to may have ended
+169	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	36	12	negating the smallest value of `int` overflows
+171	assert.failed	postcondition	tests/memory/heap_char_borrow_range.c	36	5	the postcondition of `borrow_then_free` may not hold	tests/memory/heap_char_borrow_range.c:32:this is the postcondition
+185	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	41	3	this loop begins without the permission to `*p`
+186	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	41	3	this loop begins without the permission to `*p`
+188	assert.failed	permission	tests/memory/heap_char_borrow_range.c	39	57	in `zero_at`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_borrow_range.c:12:this is the operation in `zero_at`
+191	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: automatic range invariant of `i`
+191	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: automatic range invariant of `i`
+192	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+192	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.established	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.preserved	internal	tests/memory/heap_char_borrow_range.c	41	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.established	invariant-entry	tests/memory/heap_char_borrow_range.c	39	3	this loop invariant may not hold on entry
+200	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_borrow_range.c	39	3	this loop invariant may not be preserved by an iteration
+201	invariant.not.established	uninitialized	tests/memory/heap_char_borrow_range.c	39	57	in `zero_at`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_borrow_range.c:12:this is the operation in `zero_at`
+201	invariant.not.preserved	uninitialized	tests/memory/heap_char_borrow_range.c	39	57	in `zero_at`: this loop invariant reads `a[k]` before it is given a value	tests/memory/heap_char_borrow_range.c:12:this is the operation in `zero_at`
+202	invariant.not.established	invariant-entry	tests/memory/heap_char_borrow_range.c	39	3	this loop invariant may not hold on entry
+202	invariant.not.preserved	invariant-preserved	tests/memory/heap_char_borrow_range.c	39	3	this loop invariant may not be preserved by an iteration
+203	invariant.not.established	overflow	tests/memory/heap_char_borrow_range.c	40	24	signed `int` subtraction may overflow
+203	invariant.not.preserved	overflow	tests/memory/heap_char_borrow_range.c	40	24	signed `int` subtraction may overflow
+204	termination.failed	termination	tests/memory/heap_char_borrow_range.c	40	3	the measure of this loop may not decrease, or may not be bounded below by zero
+206	assert.failed	null-dereference	tests/memory/heap_char_borrow_range.c	42	10	dereferences `p`, which may be null
+207	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	42	10	uses `p` after the object it points to may have ended
+208	assert.failed	out-of-bounds	tests/memory/heap_char_borrow_range.c	42	10	writes `p[i]` outside the object `p` points into
+209	assert.failed	conversion	tests/memory/heap_char_borrow_range.c	42	12	the value may not fit in `char` (a conversion to a signed type must be exact)
+211	assert.failed	permission	tests/memory/heap_char_borrow_range.c	42	10	writes `p[i]` without owning it: the object it points to may have ended
+214	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	43	11	signed `int` addition may overflow
+217	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	44	3	an iteration of this loop ends without the permission to `*p` that it began with
+218	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	44	3	an iteration of this loop ends without the permission to `*p` that it began with
+221	assert.failed	permission	tests/memory/heap_char_borrow_range.c	44	3	an iteration of this loop ends without the permission to `*p` that it began with
+224	assert.failed	permission	tests/memory/heap_char_borrow_range.c	44	3	an iteration of this loop ends without the allocation `*p` that it began with
+226	assert.failed	permission	tests/memory/heap_char_borrow_range.c	39	57	in `zero_at`: this loop invariant reads `a[k]`, which this loop does not hold	tests/memory/heap_char_borrow_range.c:12:this is the operation in `zero_at`
+230	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+231	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+233	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+234	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+235	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+236	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+237	assert.failed	uninitialized	tests/memory/heap_char_borrow_range.c	45	7	passes `p` to `bump`, whose parameter `q` needs every element of `q[0..n)` to have a value; it may not have one here
+238	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+239	assert.failed	permission	tests/memory/heap_char_borrow_range.c	45	7	calls `bump`, which needs to own `p[0..n)`, without owning it
+240	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	45	8	uses `p` after the object it points to may have ended
+241	assert.failed	precondition	tests/memory/heap_char_borrow_range.c	45	7	the precondition of `bump` may not hold	tests/memory/heap_char_borrow_range.c:16:this is the requirement of `bump`
+242	call.precondition	internal	tests/memory/heap_char_borrow_range.c	45	7	internal check: Silicon's own check of the precondition of `bump`
+245	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+246	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+247	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+249	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+250	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+251	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+252	assert.failed[insufficient.permission]	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+253	assert.failed	uninitialized	tests/memory/heap_char_borrow_range.c	46	18	passes `p` to `look`, whose parameter `q` needs every element of `q[0..n)` to have a value; it may not have one here
+254	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+255	assert.failed	permission	tests/memory/heap_char_borrow_range.c	46	18	calls `look`, which needs to read `p[0..n)`, without the permission to read it
+256	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	46	19	uses `p` after the object it points to may have ended
+257	assert.failed	precondition	tests/memory/heap_char_borrow_range.c	46	18	the precondition of `look` may not hold	tests/memory/heap_char_borrow_range.c:23:this is the requirement of `look`
+258	call.precondition	internal	tests/memory/heap_char_borrow_range.c	46	18	internal check: Silicon's own check of the precondition of `look`
+260	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	48	15	signed `int` subtraction may overflow
+261	assert.failed	null-dereference	tests/memory/heap_char_borrow_range.c	48	12	dereferences `p`, which may be null
+262	assert.failed	lifetime	tests/memory/heap_char_borrow_range.c	48	12	uses `p` after the object it points to may have ended
+263	assert.failed	out-of-bounds	tests/memory/heap_char_borrow_range.c	48	12	reads `p[n - 1]` outside the object `p` points into
+264	assert.failed	permission	tests/memory/heap_char_borrow_range.c	48	12	reads `p[n - 1]` without owning it: the object it points to may have ended
+265	assert.failed	uninitialized	tests/memory/heap_char_borrow_range.c	48	12	`p[n - 1]` may be read here before it is given a value
+267	assert.failed	internal	tests/memory/heap_char_borrow_range.c	49	7	frees `p`, which may not point to an allocation
+268	assert.failed	invalid-free	tests/memory/heap_char_borrow_range.c	49	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+269	assert.failed	invalid-free	tests/memory/heap_char_borrow_range.c	49	7	frees `p`, which may not be the start of an allocation
+270	assert.failed	internal	tests/memory/heap_char_borrow_range.c	49	7	the liveness cell of a block is at slot -2
+271	assert.failed	invalid-free	tests/memory/heap_char_borrow_range.c	49	7	frees `p` while a pointer to it may still be in use elsewhere
+276	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_borrow_range.c	49	7	frees `p` without owning all of it: `*p` is not owned here
+282	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_borrow_range.c	49	7	frees `p` without owning all of it: `*p` is not owned here
+287	assert.failed	internal	tests/memory/heap_char_borrow_range.c	49	7	the range of the value under its flag
+288	call.precondition	internal	tests/memory/heap_char_borrow_range.c	49	7	internal check: Silicon's own check of the precondition of `free`
+290	assert.failed	postcondition	tests/memory/heap_char_borrow_range.c	50	3	the postcondition of `borrow_then_free` may not hold	tests/memory/heap_char_borrow_range.c:32:this is the postcondition
+292	assert.failed	missing-return	tests/memory/heap_char_borrow_range.c	51	1	control may reach the end of `borrow_then_free` without returning a value
+294	assert.failed	leak	tests/memory/heap_char_borrow_range.c	51	1	`borrow_then_free` may return while it still owns an allocation that its `ensures` does not hand back
+300	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+301	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+302	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+302	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+303	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+303	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+309	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+310	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+315	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+316	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+317	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+318	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	15	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+321	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	17	55	signed `int` subtraction may overflow
+322	assert.failed	permission	tests/memory/heap_char_borrow_range.c	17	52	the contract of `bump` reads `q[n - 1]` without owning it
+327	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look (well-formedness)`
+328	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look (well-formedness)`
+329	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look (well-formedness)`
+330	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	22	5	internal check: well-formedness of the contract of `look (well-formedness)`
+338	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	30	5	internal check: well-formedness of the contract of `borrow_then_free (well-formedness)`
+339	not.wellformed	internal	tests/memory/heap_char_borrow_range.c	30	5	internal check: well-formedness of the contract of `borrow_then_free (well-formedness)`
+342	assert.failed	overflow	tests/memory/heap_char_borrow_range.c	32	40	negating the smallest value of `int` overflows
+347	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+348	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+356	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

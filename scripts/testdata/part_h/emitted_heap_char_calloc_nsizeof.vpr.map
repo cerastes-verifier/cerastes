@@ -1,0 +1,166 @@
+33	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	10	5	internal check: well-formedness of the contract of `zero_char`
+34	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	11	5	internal check: well-formedness of the contract of `zero_char`
+35	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	10	5	internal check: well-formedness of the contract of `zero_char`
+35	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	10	5	internal check: Silicon's own check of the postcondition of `zero_char`
+36	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	12	5	internal check: well-formedness of the contract of `zero_char`
+36	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	12	5	internal check: Silicon's own check of the postcondition of `zero_char`
+47	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	14	28	the value may not fit in `unsigned long` (a conversion must be exact)
+48	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	14	28	the value may not fit in `unsigned long` (a conversion must be exact)
+49	assert.failed	precondition	tests/memory/heap_char_calloc_nsizeof.c	14	27	the precondition of `calloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:48:this is the requirement of `calloc`
+50	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	14	27	internal check: Silicon's own check of the precondition of `calloc`
+51	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	14	27	uses the pointer after the object it points to may have ended
+53	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	15	7	uses `p` after the object it points to may have ended
+55	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	16	12	negating the smallest value of `int` overflows
+57	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	16	5	the postcondition of `zero_char` may not hold	tests/memory/heap_char_calloc_nsizeof.c:12:this is the postcondition
+60	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	18	18	signed `int` subtraction may overflow
+61	assert.failed	null-dereference	tests/memory/heap_char_calloc_nsizeof.c	18	15	dereferences `p`, which may be null
+62	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	18	15	uses `p` after the object it points to may have ended
+63	assert.failed	out-of-bounds	tests/memory/heap_char_calloc_nsizeof.c	18	15	reads `p[n - 1]` outside the object `p` points into
+64	assert.failed	permission	tests/memory/heap_char_calloc_nsizeof.c	18	15	reads `p[n - 1]` without owning it: the object it points to may have ended
+65	assert.failed	uninitialized	tests/memory/heap_char_calloc_nsizeof.c	18	15	`p[n - 1]` may be read here before it is given a value
+67	assert.failed	check	tests/memory/heap_char_calloc_nsizeof.c	19	28	this `check` may not hold
+68	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p`, which may not point to an allocation
+69	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+70	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p`, which may not be the start of an allocation
+71	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	20	7	the liveness cell of a block is at slot -2
+72	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p` while a pointer to it may still be in use elsewhere
+77	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+83	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+88	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	20	7	the range of the value under its flag
+89	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	20	7	internal check: Silicon's own check of the precondition of `free`
+91	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	21	3	the postcondition of `zero_char` may not hold	tests/memory/heap_char_calloc_nsizeof.c:12:this is the postcondition
+93	assert.failed	missing-return	tests/memory/heap_char_calloc_nsizeof.c	22	1	control may reach the end of `zero_char` without returning a value
+95	assert.failed	leak	tests/memory/heap_char_calloc_nsizeof.c	22	1	`zero_char` may return while it still owns an allocation that its `ensures` does not hand back
+100	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	24	5	internal check: well-formedness of the contract of `zero_signed`
+101	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	25	5	internal check: well-formedness of the contract of `zero_signed`
+102	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	24	5	internal check: well-formedness of the contract of `zero_signed`
+102	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	24	5	internal check: Silicon's own check of the postcondition of `zero_signed`
+103	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	26	5	internal check: well-formedness of the contract of `zero_signed`
+103	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	26	5	internal check: Silicon's own check of the postcondition of `zero_signed`
+114	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	28	42	the value may not fit in `unsigned long` (a conversion must be exact)
+115	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	28	42	the value may not fit in `unsigned long` (a conversion must be exact)
+116	assert.failed	precondition	tests/memory/heap_char_calloc_nsizeof.c	28	41	the precondition of `calloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:48:this is the requirement of `calloc`
+117	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	28	41	internal check: Silicon's own check of the precondition of `calloc`
+118	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	28	41	uses the pointer after the object it points to may have ended
+120	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	29	7	uses `p` after the object it points to may have ended
+122	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	30	12	negating the smallest value of `int` overflows
+124	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	30	5	the postcondition of `zero_signed` may not hold	tests/memory/heap_char_calloc_nsizeof.c:26:this is the postcondition
+127	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	32	18	signed `int` subtraction may overflow
+128	assert.failed	null-dereference	tests/memory/heap_char_calloc_nsizeof.c	32	15	dereferences `p`, which may be null
+129	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	32	15	uses `p` after the object it points to may have ended
+130	assert.failed	out-of-bounds	tests/memory/heap_char_calloc_nsizeof.c	32	15	reads `p[n - 1]` outside the object `p` points into
+131	assert.failed	permission	tests/memory/heap_char_calloc_nsizeof.c	32	15	reads `p[n - 1]` without owning it: the object it points to may have ended
+132	assert.failed	uninitialized	tests/memory/heap_char_calloc_nsizeof.c	32	15	`p[n - 1]` may be read here before it is given a value
+134	assert.failed	check	tests/memory/heap_char_calloc_nsizeof.c	33	28	this `check` may not hold
+135	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p`, which may not point to an allocation
+136	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+137	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p`, which may not be the start of an allocation
+138	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	34	7	the liveness cell of a block is at slot -2
+139	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p` while a pointer to it may still be in use elsewhere
+144	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p` without owning all of it: `*p` is not owned here
+150	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	34	7	frees `p` without owning all of it: `*p` is not owned here
+155	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	34	7	the range of the value under its flag
+156	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	34	7	internal check: Silicon's own check of the precondition of `free`
+158	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	35	3	the postcondition of `zero_signed` may not hold	tests/memory/heap_char_calloc_nsizeof.c:26:this is the postcondition
+160	assert.failed	missing-return	tests/memory/heap_char_calloc_nsizeof.c	36	1	control may reach the end of `zero_signed` without returning a value
+162	assert.failed	leak	tests/memory/heap_char_calloc_nsizeof.c	36	1	`zero_signed` may return while it still owns an allocation that its `ensures` does not hand back
+167	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	38	5	internal check: well-formedness of the contract of `zero_unsigned`
+168	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	39	5	internal check: well-formedness of the contract of `zero_unsigned`
+169	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	38	5	internal check: well-formedness of the contract of `zero_unsigned`
+169	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	38	5	internal check: Silicon's own check of the postcondition of `zero_unsigned`
+170	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	40	5	internal check: well-formedness of the contract of `zero_unsigned`
+170	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	40	5	internal check: Silicon's own check of the postcondition of `zero_unsigned`
+181	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	42	46	the value may not fit in `unsigned long` (a conversion must be exact)
+182	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	42	46	the value may not fit in `unsigned long` (a conversion must be exact)
+183	assert.failed	precondition	tests/memory/heap_char_calloc_nsizeof.c	42	45	the precondition of `calloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:48:this is the requirement of `calloc`
+184	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	42	45	internal check: Silicon's own check of the precondition of `calloc`
+185	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	42	45	uses the pointer after the object it points to may have ended
+187	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	43	7	uses `p` after the object it points to may have ended
+189	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	44	12	negating the smallest value of `int` overflows
+191	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	44	5	the postcondition of `zero_unsigned` may not hold	tests/memory/heap_char_calloc_nsizeof.c:40:this is the postcondition
+194	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	46	18	signed `int` subtraction may overflow
+195	assert.failed	null-dereference	tests/memory/heap_char_calloc_nsizeof.c	46	15	dereferences `p`, which may be null
+196	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	46	15	uses `p` after the object it points to may have ended
+197	assert.failed	out-of-bounds	tests/memory/heap_char_calloc_nsizeof.c	46	15	reads `p[n - 1]` outside the object `p` points into
+198	assert.failed	permission	tests/memory/heap_char_calloc_nsizeof.c	46	15	reads `p[n - 1]` without owning it: the object it points to may have ended
+199	assert.failed	uninitialized	tests/memory/heap_char_calloc_nsizeof.c	46	15	`p[n - 1]` may be read here before it is given a value
+201	assert.failed	check	tests/memory/heap_char_calloc_nsizeof.c	47	28	this `check` may not hold
+202	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p`, which may not point to an allocation
+203	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+204	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p`, which may not be the start of an allocation
+205	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	48	7	the liveness cell of a block is at slot -2
+206	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p` while a pointer to it may still be in use elsewhere
+211	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p` without owning all of it: `*p` is not owned here
+217	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	48	7	frees `p` without owning all of it: `*p` is not owned here
+222	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	48	7	the range of the value under its flag
+223	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	48	7	internal check: Silicon's own check of the precondition of `free`
+225	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	49	3	the postcondition of `zero_unsigned` may not hold	tests/memory/heap_char_calloc_nsizeof.c:40:this is the postcondition
+227	assert.failed	missing-return	tests/memory/heap_char_calloc_nsizeof.c	50	1	control may reach the end of `zero_unsigned` without returning a value
+229	assert.failed	leak	tests/memory/heap_char_calloc_nsizeof.c	50	1	`zero_unsigned` may return while it still owns an allocation that its `ensures` does not hand back
+234	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	52	5	internal check: well-formedness of the contract of `zero_by_object`
+235	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	53	5	internal check: well-formedness of the contract of `zero_by_object`
+236	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	52	5	internal check: well-formedness of the contract of `zero_by_object`
+236	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	52	5	internal check: Silicon's own check of the postcondition of `zero_by_object`
+237	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	54	5	internal check: well-formedness of the contract of `zero_by_object`
+237	postcondition.violated	internal	tests/memory/heap_char_calloc_nsizeof.c	54	5	internal check: Silicon's own check of the postcondition of `zero_by_object`
+248	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	56	28	the value may not fit in `unsigned long` (a conversion must be exact)
+249	assert.failed	conversion	tests/memory/heap_char_calloc_nsizeof.c	56	28	the value may not fit in `unsigned long` (a conversion must be exact)
+250	assert.failed	precondition	tests/memory/heap_char_calloc_nsizeof.c	56	27	the precondition of `calloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:48:this is the requirement of `calloc`
+251	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	56	27	internal check: Silicon's own check of the precondition of `calloc`
+252	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	56	27	uses the pointer after the object it points to may have ended
+254	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	57	7	uses `q` after the object it points to may have ended
+256	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	58	12	negating the smallest value of `int` overflows
+258	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	58	5	the postcondition of `zero_by_object` may not hold	tests/memory/heap_char_calloc_nsizeof.c:54:this is the postcondition
+261	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	60	18	signed `int` subtraction may overflow
+262	assert.failed	null-dereference	tests/memory/heap_char_calloc_nsizeof.c	60	15	dereferences `q`, which may be null
+263	assert.failed	lifetime	tests/memory/heap_char_calloc_nsizeof.c	60	15	uses `q` after the object it points to may have ended
+264	assert.failed	out-of-bounds	tests/memory/heap_char_calloc_nsizeof.c	60	15	reads `q[n - 1]` outside the object `q` points into
+265	assert.failed	permission	tests/memory/heap_char_calloc_nsizeof.c	60	15	reads `q[n - 1]` without owning it: the object it points to may have ended
+266	assert.failed	uninitialized	tests/memory/heap_char_calloc_nsizeof.c	60	15	`q[n - 1]` may be read here before it is given a value
+268	assert.failed	check	tests/memory/heap_char_calloc_nsizeof.c	61	28	this `check` may not hold
+269	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q`, which may not point to an allocation
+270	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+271	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q`, which may not be the start of an allocation
+272	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	62	7	the liveness cell of a block is at slot -2
+273	assert.failed	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q` while a pointer to it may still be in use elsewhere
+278	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q` without owning all of it: `*q` is not owned here
+284	assert.failed[insufficient.permission]	invalid-free	tests/memory/heap_char_calloc_nsizeof.c	62	7	frees `q` without owning all of it: `*q` is not owned here
+289	assert.failed	internal	tests/memory/heap_char_calloc_nsizeof.c	62	7	the range of the value under its flag
+290	call.precondition	internal	tests/memory/heap_char_calloc_nsizeof.c	62	7	internal check: Silicon's own check of the precondition of `free`
+292	assert.failed	postcondition	tests/memory/heap_char_calloc_nsizeof.c	63	3	the postcondition of `zero_by_object` may not hold	tests/memory/heap_char_calloc_nsizeof.c:54:this is the postcondition
+294	assert.failed	missing-return	tests/memory/heap_char_calloc_nsizeof.c	64	1	control may reach the end of `zero_by_object` without returning a value
+296	assert.failed	leak	tests/memory/heap_char_calloc_nsizeof.c	64	1	`zero_by_object` may return while it still owns an allocation that its `ensures` does not hand back
+302	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+303	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+304	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+304	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+305	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+305	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+311	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+312	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+318	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+319	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+320	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+320	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+321	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+321	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+327	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+328	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+333	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	10	5	internal check: well-formedness of the contract of `zero_char (well-formedness)`
+334	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	10	5	internal check: well-formedness of the contract of `zero_char (well-formedness)`
+337	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	12	30	negating the smallest value of `int` overflows
+342	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	24	5	internal check: well-formedness of the contract of `zero_signed (well-formedness)`
+343	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	24	5	internal check: well-formedness of the contract of `zero_signed (well-formedness)`
+346	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	26	30	negating the smallest value of `int` overflows
+351	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	38	5	internal check: well-formedness of the contract of `zero_unsigned (well-formedness)`
+352	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	38	5	internal check: well-formedness of the contract of `zero_unsigned (well-formedness)`
+355	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	40	30	negating the smallest value of `int` overflows
+360	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	52	5	internal check: well-formedness of the contract of `zero_by_object (well-formedness)`
+361	not.wellformed	internal	tests/memory/heap_char_calloc_nsizeof.c	52	5	internal check: well-formedness of the contract of `zero_by_object (well-formedness)`
+364	assert.failed	overflow	tests/memory/heap_char_calloc_nsizeof.c	54	30	negating the smallest value of `int` overflows
+369	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+370	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+378	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+386	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+387	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+395	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

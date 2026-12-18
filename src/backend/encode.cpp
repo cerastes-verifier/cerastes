@@ -21959,7 +21959,9 @@ private:
     }
     // The root of the string argument `a` (a VIR argument as built; only `ReportAt` is peeled): positive identification of the shapes of record 0075 item 6 that Part B builds.  `pointee` is the callee
     // parameter's pointee (the character type the root must have).  The root is handed to the VIR (`StrArg`), never an index, an offset or a length: the lowering derives them from the bound argument.
-    StrShape string_shape(const Expr* a, const vir::Type& pointee)
+    // `declaration`: `a` is a pointer local's initializer (initializer()), where the allocation of a counted block of characters is a root of its own (item 6 (iii), item 16 (e)); an argument of a call
+    // never is (`strlen(calloc(n, 1))` names no buffer).
+    StrShape string_shape(const Expr* a, const vir::Type& pointee, bool declaration = false)
     {
         StrShape r;
         while (a != nullptr && a->kind == Expr::Kind::ReportAt)
@@ -21992,6 +21994,29 @@ private:
             // front-end type (a `char8_t` array cannot become a `const unsigned char *`), so the VIR types being equal is the test
             return et != nullptr && et->is_int() && !et->int_type->is_enum && *et == pointee;
         };
+        if (declaration)
+        {
+            // record 0075 items 6 (iii) and 16 (e): a pointer local DECLARED with the allocation of a counted block of characters as its initializer: `comma(checked, call(view, {count}))` (the
+            // second operand of every counted allocation is the call of the counted view).  Positive identification on the VIR shape, never the IL: the call of a counted view of a character type of
+            // the callee's.  The root is the view's call; `end` is the block's length (the lowering reads it from the bound pointer).
+            const Expr* h {a};
+            while (h != nullptr && (h->kind == Expr::Kind::Comma || h->kind == Expr::Kind::ReportAt))
+            {
+                h = h->kind == Expr::Kind::Comma ? h->b : h->a;
+            }
+            if (h != nullptr && h->kind == Expr::Kind::Call && h->callee != nullptr && counted_heap_view(h->callee))
+            {
+                if (!h->callee->ret.is_ptr() || !element_ok(h->callee->ret.pointee))
+                {
+                    r.why = "the character type of the buffer is not the callee's";
+                    return r;
+                }
+                r.ok = true;
+                r.arg.kind = vir::StrRoot::HeapBlock;
+                r.arg.root = h;
+                return r;
+            }
+        }
         if (base->kind == Expr::Kind::LiteralAddr && base->literal != nullptr)
         {
             // record 0075 item 6 (i) over a literal (Part C1): the literal itself, or a pointer into it at a constant offset (`"abc" + 1`, `&"abc"[1]`), `0 <= c <= size - 1`; the lowering reads `c` from the
@@ -31320,6 +31345,19 @@ private:
     };
     std::vector<HeapView> heap_views_;
 
+    // Whether `f` is a counted heap view this translation unit built (record 0065 item 16, record 0075 item 16): the function a block's allocation calls.
+    bool counted_heap_view(const vir::Function* f) const
+    {
+        for (const HeapView& v : heap_views_)
+        {
+            if (v.counted && v.fn == f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // `T *` for the zero test of one leaf of calloc's block: the leaf at `path` of the struct (or the object itself) under the result.
     // `elem` >= 0: the leaf is an array member of scalars (decision 0064 item 15) and the clause is about its element `elem` (`result->a[elem] == 0`), `leaf` the element's type.
     const Expr* heap_zero_clause(vir::Function* f, const std::vector<int>& path, const vir::Type& leaf, const SrcLoc& l,
@@ -31353,11 +31391,15 @@ private:
                              const vir::Type* count_type = nullptr)
     {
         const bool counted {count_type != nullptr};
-        if (counted && (!sh.allocation || sh.zeroed || sh.size_params.size() != 1U || !pointee.is_int() ||
-                        !count_type->is_int() || sh.allocator != vir::Allocator::Platform))
+        // a counted view is the platform `malloc`'s of an integer type (record 0065 item 16), or the platform `calloc`'s of a character type (record 0075 item 16: the zero line of a block of characters), with an
+        // integer count
+        if (counted && (!sh.allocation ||
+                        !(sh.zeroed ? (sh.size_params.size() == 2U && edg_character_type(edg_pointee))
+                                    : sh.size_params.size() == 1U) ||
+                        !pointee.is_int() || !count_type->is_int() || sh.allocator != vir::Allocator::Platform))
         {
             internal_error(
-                "heap_view: a counted view is the platform malloc's, of an integer type, with an integer count (record 0065 item 16)");
+                "heap_view: a counted view is the platform malloc's, of an integer type, or the platform calloc's, of a character type, with an integer count (record 0065 item 16, record 0075 item 16)");
         }
         if (vir_type_has_aggregate_array(pointee))
         {
@@ -31381,10 +31423,13 @@ private:
         f->allocator = sh.allocator;
         const std::string element_bytes {
             std::to_string(static_cast<unsigned long long>(size_of_type(skip_typerefs(edg_pointee))))};
-        f->trusted_reason = counted ? sh.reason + "; typed view: an array of " + pointee.str() + " (" + element_bytes +
-                                          " bytes each), a count n of them, decisions 0047 and 0065 item 16"
-                                    : sh.reason + "; typed view: one " + pointee.str() + " (" + element_bytes +
-                                          " bytes), decision 0047";
+        f->trusted_reason =
+            counted
+                ? sh.reason + "; typed view: an array of " + pointee.view_name() + " (" + element_bytes +
+                      " bytes each), a count n of them, decisions 0047 and 0065 item 16" +
+                      (edg_character_type(edg_pointee) ? ", record 0075 item 16" : "") +
+                      (sh.zeroed ? ", every element zero" : "")
+                : sh.reason + "; typed view: one " + pointee.str() + " (" + element_bytes + " bytes), decision 0047";
         if (sh.allocation)
         {
             // ensures r == NULL || owns_block(r) [&& every leaf is zero]
@@ -31403,13 +31448,14 @@ private:
                     vir::Clause {b_.binary(vir::BinaryOp::Le, b_.int_const(*count_type, "0", l), n0, l), l});
                 const Expr* n1 {b_.formal(*f, k, l)};
                 b_.text(n1, "n");
-                rhs = b_.counted_block_atom(b_.result(*f, l), n1, l);
+                // calloc's zero line rides the atom (record 0075 item 16 (d)): the lowering adds the one quantified row under `res != null`
+                rhs = b_.counted_block_atom(b_.result(*f, l), n1, l, sh.zeroed);
             }
             else
             {
                 rhs = b_.atom(vir::AtomKind::OwnsBlock, b_.result(*f, l), -1, l);
             }
-            if (sh.zeroed)
+            if (sh.zeroed && !counted)
             {
                 if (pointee.is_struct())
                 {
@@ -31531,8 +31577,39 @@ private:
         return false;
     }
 
+    // What counted_size hands the builder for the two spellings that are not a product (record 0075 item 16): `count` the operand the count is read from (`malloc(n)`: the size argument;
+    // `calloc(n, 1)`: the first), `extra` the operand that is checked but not read (`calloc`'s element size: encoded for its own rows, its value is the constant 1), `literal` the count's decimal
+    // value when the operand is a constant `K >= 2` (answer 648: a block of `K` slots, the view's count the constant).
+    struct CountedSpelling
+    {
+        an_expr_node_ptr count {nullptr};
+        an_expr_node_ptr extra {nullptr};
+        std::string literal;
+    };
+
+    // The decimal text of an integer constant that is a small non-negative number: its value; false for anything else (a number of more than 19 digits is left to the one-object path's refusal).
+    static bool small_constant_value(const std::string& d, unsigned long long* v)
+    {
+        if (d.empty() || d.size() > 19U)
+        {
+            return false;
+        }
+        for (char c : d)
+        {
+            if (c < '0' || c > '9')
+            {
+                return false;
+            }
+        }
+        *v = std::stoull(d);
+        return true;
+    }
+
+    // `sp` is set (count non-null) for the bare count, the two-argument count and a literal count (see CountedSpelling), left empty for the multiply spelling.  The order is the point (record 0075 item 16
+    // "Amended before H's code" (b)): a `calloc` is taken before the one-size-parameter test refuses it; a constant size and vlibc's allocator are answered before a bare count is read; the multiply
+    // spelling's refusals all fire before its element type; the bare count only after those, for a character target only.
     CountedSize counted_size(an_expr_node_ptr call, const std::vector<an_expr_node_ptr>& ops, const std::string& name,
-                             a_type_ptr pt, const HeapShape& sh)
+                             a_type_ptr pt, const HeapShape& sh, CountedSpelling* sp)
     {
         const auto refuse = [&](const std::string& text)
         {
@@ -31544,9 +31621,105 @@ private:
             return at < ops.size() && ops[at]->kind == enk_constant && ops[at]->variant.constant.ptr != nullptr &&
                    ops[at]->variant.constant.ptr->kind == ck_integer;
         };
+        // the count is read twice (by the size argument's own rows and as the view's argument): both reads must give one value.  first_effect follows only operations; a compound literal in the count,
+        // `(int){n++}` or `(int){bump(&c)}`, is an enk_temp_init node whose initializer writes or calls: literal_write_under finds it (with_calls: a call in a literal element counts here, unlike in
+        // the lists' rule).  False after a rejection.
+        const auto count_is_repeatable = [&](an_expr_node_ptr c)
+        {
+            if (first_effect(c) != nullptr || literal_write_under(c, 0, true) != nullptr)
+            {
+                refuse(
+                    "a count with a side effect or a call (it is read twice, once by the size and once by the block's length): assign it to a local first (decision 0065 item 1)");
+                return false;
+            }
+            if (reads_volatile(c))
+            {
+                refuse(
+                    "a `volatile` count (it is read twice, once by the size and once by the block's length, and a `volatile` read may give two values): read it into a local first (decision 0065 item 1)");
+                return false;
+            }
+            return true;
+        };
+        const bool chr {edg_character_type(pt)};
+        if (sh.zeroed && sh.size_params.size() == 2U)
+        {
+            if (!chr)
+            {
+                // `calloc(n, sizeof(T))` of a wider type: the zero line is M8's.  Constant arguments keep the one-object path (`calloc(1, sizeof(T))`).
+                for (int k : sh.size_params)
+                {
+                    if (!constant_integer(static_cast<size_t>(k) + 1U))
+                    {
+                        return refuse(
+                            "`" + name +
+                            "` of a count (the zero line of a counted block of a type other than a character type: M8, decision 0065 item 1; `calloc(n, 1)` of a character type is built, record 0075 item 16); "
+                            "the counted spelling is `(T *)malloc(n * sizeof(T))`, whose block holds indeterminate values");
+                    }
+                }
+                return CountedSize::NotCounted;
+            }
+            // a character target: `calloc(n, 1)` and `calloc(n, sizeof(T))` (the front end folds both to the constant `1UL`), the zero line of a block of `n` characters (record 0075 item 16)
+            // the count is the routine's first size parameter and the element size its second, read through `size_params` (0-based; operand k + 1 of the call): only `calloc`'s (0, 1) is built, any
+            // other position pair is a shape this code has not been written for
+            if (sh.size_params[0U] != 0 || sh.size_params[1U] != 1)
+            {
+                internal_error(
+                    "counted_size: a zero-filling allocation whose size parameters are not (0, 1): the count and the element size are read at those positions (record 0075 item 16)");
+            }
+            const size_t count_at {static_cast<size_t>(sh.size_params[0U]) + 1U};
+            const size_t esize_at {static_cast<size_t>(sh.size_params[1U]) + 1U};
+            if (ops.size() <= esize_at)
+            {
+                // a call that does not match the declaration: allocation_view reports it
+                return CountedSize::NotCounted;
+            }
+            if (!constant_integer(esize_at))
+            {
+                return refuse(
+                    "`" + name +
+                    "` whose second argument is not the constant `1` or `sizeof(T)` of the pointer's character type (`calloc(n, m)`, `calloc(sizeof(char), n)`, `calloc(1, n)`: M8, record 0075 item 16)");
+            }
+            unsigned long long esize {0U};
+            const bool esize_ok {small_constant_value(decimal_value(ops[esize_at]->variant.constant.ptr), &esize)};
+            if (constant_integer(count_at))
+            {
+                // both constants: `calloc(1, 1)` is the one object; `calloc(K, 1)` with `K >= 2` is a literal count (answer 648); any other (`calloc(0, 1)`, `calloc(4, 4)`, `calloc(1, 16)`) is the
+                // one-object path's refusal, today's text
+                unsigned long long k {0U};
+                if (esize_ok && esize == 1U && sh.allocator == vir::Allocator::Platform &&
+                    small_constant_value(decimal_value(ops[count_at]->variant.constant.ptr), &k) && k >= 2U)
+                {
+                    sp->count = ops[count_at];
+                    sp->extra = ops[esize_at];
+                    sp->literal = std::to_string(k);
+                    return CountedSize::Counted;
+                }
+                return CountedSize::NotCounted;
+            }
+            if (!esize_ok || esize != 1U)
+            {
+                return refuse("`" + name + "` of a count with the element size " +
+                              (esize_ok ? std::to_string(esize) : std::string {"?"}) + " for a pointer to `" +
+                              render_type(pt) +
+                              "` (1 byte): write `calloc(n, 1)` or `calloc(n, sizeof(T))` (record 0075 item 16)");
+            }
+            if (sh.allocator == vir::Allocator::Vlibc)
+            {
+                return refuse(
+                    "`" + name +
+                    "` of a count: a counted allocation through vlibc's allocator is M8 (decision 0065 item 1); the counted spelling is `(T *)malloc(n * sizeof(T))`");
+            }
+            if (!count_is_repeatable(ops[count_at]))
+            {
+                return CountedSize::Refused;
+            }
+            sp->count = ops[count_at];
+            sp->extra = ops[esize_at];
+            return CountedSize::Counted;
+        }
         if (sh.zeroed || sh.size_params.size() != 1U)
         {
-            // `calloc(n, sizeof(T))`: the zero line of a counted block is M8's.  Constant arguments keep the one-object path (`calloc(1, sizeof(T))`).
+            // another shape of allocation (the one-object path reports a call that does not match its declaration).  Constant arguments keep it.
             for (int k : sh.size_params)
             {
                 if (!constant_integer(static_cast<size_t>(k) + 1U))
@@ -31560,9 +31733,23 @@ private:
             return CountedSize::NotCounted;
         }
         const size_t at {static_cast<size_t>(sh.size_params[0]) + 1U};
-        if (at >= ops.size() || constant_integer(at))
+        if (at >= ops.size())
         {
-            // a constant size, or a call that does not match the declaration: the one-object path
+            // a call that does not match the declaration: the one-object path
+            return CountedSize::NotCounted;
+        }
+        if (constant_integer(at))
+        {
+            // a constant size: the one-object path (`malloc(sizeof(T))`, `malloc(1)`); for a character target a constant `K >= 2` is a literal count, a block of `K` slots (answer 648).  `K == 1` is the
+            // one object, `K == 0` and the other targets keep today's refusal; vlibc's allocator keeps it too.
+            unsigned long long k {0U};
+            if (chr && sh.allocator == vir::Allocator::Platform &&
+                small_constant_value(decimal_value(ops[at]->variant.constant.ptr), &k) && k >= 2U)
+            {
+                sp->count = ops[at];
+                sp->literal = std::to_string(k);
+                return CountedSize::Counted;
+            }
             return CountedSize::NotCounted;
         }
         if (sh.allocator == vir::Allocator::Vlibc)
@@ -31576,13 +31763,48 @@ private:
         an_expr_node_ptr m {peel_generated_conversions(ops[at])};
         if (m->kind != enk_operation || m->variant.operation.kind != eok_multiply || operands_of(m).size() != 2U)
         {
-            if (m->kind == enk_variable || (m->kind == enk_operation && is_call_kind(m->variant.operation.kind)))
+            if (!chr)
             {
-                return refuse("an allocation whose size is a bare variable or a call: write " + spelling + home);
+                const std::string bytes {
+                    "; `malloc(n)` counts bytes, a counted allocation only for a character target (record 0075 item 16)"};
+                if (m->kind == enk_variable || (m->kind == enk_operation && is_call_kind(m->variant.operation.kind)))
+                {
+                    return refuse("an allocation whose size is a bare variable or a call: write " + spelling + home +
+                                  bytes);
+                }
+                return refuse(
+                    "an allocation size that is not `count * sizeof(T)` for the pointer's type (a sum, a product with another factor, a constant factor)" +
+                    home + bytes);
             }
-            return refuse(
-                "an allocation size that is not `count * sizeof(T)` for the pointer's type (a sum, a product with another factor, a constant factor)" +
-                home);
+            // The bare byte count of a character target, `malloc(n)` (record 0075 item 16): an integer expression that is not a product, a call, an effect or a `volatile` read
+            a_type_ptr mt {m->type != nullptr ? skip_typerefs(m->type) : nullptr};
+            if (mt == nullptr || mt->kind != tk_integer || is_bool_type(mt) || mt->variant.integer.enum_type)
+            {
+                return refuse(
+                    "an allocation whose size is not an integer count (`bool`, an enumeration or another type): read it into an integer local first (record 0075 item 16)" +
+                    home);
+            }
+            // a count of more than one factor (`malloc(w * h)` written with a cast, `malloc((size_t)(w * h))`): look through every cast, as the product's count is
+            an_expr_node_ptr c {m};
+            for (int guard {0};
+                 c != nullptr && guard < 16 && c->kind == enk_operation &&
+                 (c->variant.operation.kind == eok_cast || c->variant.operation.kind == eok_bool_cast) &&
+                 c->variant.operation.operands != nullptr && c->variant.operation.operands->next == nullptr;
+                 ++guard)
+            {
+                c = c->variant.operation.operands;
+            }
+            if (c != nullptr && c->kind == enk_operation && c->variant.operation.kind == eok_multiply)
+            {
+                return refuse(
+                    "a count that is itself a product (`malloc(w * h)`, `n * m * sizeof(T)`): a count of more than one factor is M8 (decision 0065 item 16); assign the count to a local first");
+            }
+            if (!count_is_repeatable(ops[at]))
+            {
+                return CountedSize::Refused;
+            }
+            sp->count = ops[at];
+            return CountedSize::Counted;
         }
         const std::vector<an_expr_node_ptr> mo {operands_of(m)};
         an_expr_node_ptr right {folded_sizeof(mo[1U])};
@@ -31595,7 +31817,9 @@ private:
             }
             return refuse(
                 "an allocation size that is not `count * sizeof(T)` for the pointer's type (a product with another factor, a constant factor, no `sizeof`)" +
-                home);
+                home +
+                (chr ? "; for a character target a product count is refused too: write `size_t len = w * h;` and `malloc(len)` (record 0075 item 16)"
+                     : ""));
         }
         const auto& si {right->variant.sizeof_info};
         if (!si.is_type)
@@ -31638,12 +31862,7 @@ private:
             !pt->variant.integer.char16_t_type && !pt->variant.integer.char32_t_type)
         {
             const an_integer_kind ik {pt->variant.integer.int_kind};
-            if (ik == ik_char || ik == ik_signed_char || ik == ik_unsigned_char)
-            {
-                return refuse("a counted allocation of a character type (`" + name +
-                              "(n * sizeof(char))`: M4.6, decision 0065 item 1)");
-            }
-            if (!(ik >= ik_short && ik <= ik_unsigned_long_long))
+            if (!chr && !(ik >= ik_short && ik <= ik_unsigned_long_long))
             {
                 return refuse(
                     "a counted allocation of this integer type (`__int128`, `_BitInt`: M8, decision 0065 item 1); the element type is `short`, `int`, `long`, `long long` or an unsigned form");
@@ -31665,17 +31884,9 @@ private:
                 "a counted allocation of this element type (`bool`, an enumeration, a wide character type, a floating-point type, a union: M8, decision 0065 item 1); the element type is `short`, `int`, `long`, `long long` or an unsigned form");
         }
         // The count is read twice (the product's rows, the view's argument): both reads must give one value.
-        // first_effect follows only operations; a compound literal in the count, `(int){n++}` or `(int){bump(&c)}`, is an enk_temp_init node whose initializer
-        // writes or calls: literal_write_under finds it (with_calls: a call in a literal element counts here, unlike in the lists' rule)
-        if (first_effect(mo[0U]) != nullptr || literal_write_under(mo[0U], 0, true) != nullptr)
+        if (!count_is_repeatable(mo[0U]))
         {
-            return refuse(
-                "a count with a side effect or a call (it is read twice, once by the size and once by the block's length): assign it to a local first (decision 0065 item 1)");
-        }
-        if (reads_volatile(mo[0U]))
-        {
-            return refuse(
-                "a `volatile` count (it is read twice, once by the size and once by the block's length, and a `volatile` read may give two values): read it into a local first (decision 0065 item 1)");
+            return CountedSize::Refused;
         }
         return CountedSize::Counted;
     }
@@ -31713,6 +31924,54 @@ private:
         }
         const SrcLoc l {loc_of(call->position)};
         return b_.comma(prod, b_.call(v, {count}, l), l);
+    }
+
+    // The counted call of a spelling that is not a product (record 0075 item 16): `malloc(n)`, `calloc(n, 1)`, and a literal count `K >= 2` (`malloc(K)`, `calloc(K, 1)`).  `(checked, view(count))`:
+    // the count operand is encoded as written through expr() (so a negative `int` count draws record 0022's `conversion` at its conversion to `size_t`, and a count that overflows in its own type its
+    // `overflow`) and stands BEFORE the view's call; the view's argument is that same value (the count is read twice: counted_size has refused every count with an effect, a call or a `volatile` read).
+    // A literal count's argument is the constant itself, whose own expression (the written product `K * sizeof(T)` of a macro, say) stays in `checked`.  `calloc`'s element-size operand is encoded for its
+    // own rows and stands first when it is more than a constant.
+    const Expr* counted_count_allocation(an_expr_node_ptr cast, an_expr_node_ptr call, a_routine_ptr r,
+                                         const HeapShape& sh, a_type_ptr pt, const vir::Type& pointee,
+                                         const CountedSpelling& sp)
+    {
+        const Expr* extra {sp.extra != nullptr ? expr(sp.extra) : nullptr};
+        if (sp.extra != nullptr && extra == nullptr)
+        {
+            return nullptr;
+        }
+        const Expr* prod {expr(sp.count)};
+        if (prod == nullptr)
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(call->position)};
+        const Expr* core {prod};
+        while (core != nullptr && core->kind == Expr::Kind::ReportAt)
+        {
+            core = core->a;
+        }
+        if (core == nullptr || !core->type.is_int() || !prod->type.is_int())
+        {
+            reject(Diag::unsupported_expression, call->position,
+                   "an allocation size whose count this version cannot read as an integer (record 0075 item 16)");
+            return nullptr;
+        }
+        if (!sp.literal.empty())
+        {
+            core = b_.int_const(prod->type, sp.literal, l);
+        }
+        vir::Function* v {heap_view(r, sh, pointee, pt, &core->type)};
+        if (!allocation_context_ok(v, cast, call, rname(r)))
+        {
+            return nullptr;
+        }
+        const Expr* c {b_.comma(prod, b_.call(v, {core}, l), l)};
+        if (extra != nullptr && extra->kind != Expr::Kind::Const)
+        {
+            c = b_.comma(extra, c, l); // a plain constant has no check to keep
+        }
+        return c;
     }
 
     // decision 0047 item 8 (audit S6), 0052 item 4, 0058 item 3: where the result of an allocation may stand under --strict-init and --strict-owner.  False after a rejection.
@@ -31790,13 +32049,18 @@ private:
         const std::vector<an_expr_node_ptr> ops {operands_of(call)};
         // Record 0065 item 1 (Part H1): a size that is not a constant is the counted spelling `n * sizeof(T)` or refused with its own text, before anything is encoded.
         {
-            const CountedSize cs {counted_size(call, ops, name, pt, sh)};
+            CountedSpelling sp;
+            const CountedSize cs {counted_size(call, ops, name, pt, sh, &sp)};
             if (cs == CountedSize::Refused)
             {
                 return nullptr;
             }
             if (cs == CountedSize::Counted)
             {
+                if (sp.count != nullptr)
+                {
+                    return counted_count_allocation(cast, call, r, sh, pt, *to.t.pointee, sp);
+                }
                 return counted_allocation(cast, call, r, sh, pt, *to.t.pointee,
                                           ops[static_cast<size_t>(sh.size_params[0]) + 1U]);
             }
@@ -31932,9 +32196,10 @@ private:
                        "(4)`, a discarded or tested result, an argument "
                        "to a `void *` parameter): write `(T *)" +
                        name + "(sizeof(T))`" +
-                       (sh.zeroed || sh.allocator != vir::Allocator::Platform
-                            ? std::string {}
-                            : ", or `(T *)" + name + "(n * sizeof(T))` for an array") +
+                       (sh.allocator != vir::Allocator::Platform ? std::string {}
+                        : sh.zeroed ? ", or `(char *)" + name + "(n, 1)` for an array of characters"
+                                    : ", or `(T *)" + name + "(n * sizeof(T))` for an array (`(char *)" + name +
+                                          "(n)` for characters)") +
                        " (decisions 0047 item 11 and 0065 item 1; `void *` objects: M4.7, M8)");
             return nullptr;
         }
@@ -35015,7 +35280,7 @@ private:
         if (var->type.is_ptr() && var->type.pointee != nullptr && v != nullptr && edg_pointer_to_character(v->type) &&
             !var->is_param_copy && !var->owning && !var->ref_to_uninit && !var->compound_literal)
         {
-            if (StrShape sh {string_shape(x, *var->type.pointee)}; sh.ok)
+            if (StrShape sh {string_shape(x, *var->type.pointee, true)}; sh.ok)
             {
                 if (sh.arg.kind == vir::StrRoot::LiteralConst)
                 {

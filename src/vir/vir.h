@@ -193,6 +193,9 @@ struct Type
     // "bool", "void", the int type's name, the struct's C name ("struct S"), the pointee's followed by "*" ("int*",
     // "bool**"), or the element's followed by "[count]" ("int[3]"), or `cerastes_seq(` the element's `)` for a sequence
     std::string str() const;
+    // The spelling of an element type in a typed view's reason text (the lint pins it): `str()`, except that an 8-bit integer type is `signed char` or `unsigned char` whatever name its first use gave
+    // the shared type (`char` and `signed char` are one type; record 0075 item 16)
+    std::string view_name() const;
 };
 
 // A member of a C structure, in declaration order (decision 0043 item 2): `type` is a Bool or Int (an enumeration included), an accepted
@@ -474,7 +477,8 @@ enum class StrRoot
     Array,
     RangeParam,
     LiteralConst,
-    LiteralBlock
+    LiteralBlock,
+    HeapBlock
 };
 
 struct StrArg
@@ -732,6 +736,8 @@ struct Expr
     // OwnsBlock: spelled `cerastes_owns_vlibc_block` (decision 0052 item 7): the block is vlibc's (its token's value is
     // `false`, decision 0050 item 3), not the platform's.
     bool vlibc_block {false};
+    // OwnsBlock with a count `b` only (record 0075 item 16, M4.6 Part H): `calloc`'s counted view.  The block's `Uninit` lines, then ONE quantified zero line over `[0, n)`: every cell's flag set and its value 0.
+    bool zero_line {false};
     // Forall, Bound (record 0061 item 5): the bound variable's id (a Bound and a ForallArg name the Forall that binds them by this id; quantifiers do not nest, so two quantifiers may share an id) and,
     // for Forall, its integer type (a Bound's `type` is the same) and `f`'s name (messages only).
     int bound_id {-1};
@@ -1907,7 +1913,7 @@ public:
     // A COUNTED block atom (record 0065 items 16 and 21, M4.5e2 Part H1): `owns_block(ptr, count)`, an `OwnsBlock` atom whose `b` is the count (an `Int` `Formal` of the view).
     // check_program accepts it only on the `Result` of a bodiless, trusted, platform allocation view with `result_init` `RefToUninit` (counted_block_rule in check.cpp).
     // c_text: "owns_block(p, n)" when both operands have a spelling (the plain atom's text otherwise).
-    const Expr* counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc);
+    const Expr* counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc, bool zero_line = false);
     // An atom on a global (decision 0041): `ptr` is a GlobalAddr; c_text "owns(g)" / "reads(g)".  `implicit` marks the Owns the encoder adds for a `static`
     // local (item 12).  Same as atom() otherwise (the atom's `a` is the GlobalAddr).
     const Expr* global_atom(AtomKind kind, const Expr* global_addr, int amount, SrcLoc loc, bool implicit = false);

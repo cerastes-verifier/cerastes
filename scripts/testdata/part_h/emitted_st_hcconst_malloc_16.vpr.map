@@ -1,0 +1,39 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc`
+35	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `malloc`
+37	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `malloc`
+37	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `malloc`
+43	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free`
+44	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the contract of `free`
+58	assert.failed	precondition	t.c	49	3	the precondition of `malloc` may not hold	t.c:6:this is the requirement of `malloc`
+59	call.precondition	internal	t.c	49	3	internal check: Silicon's own check of the precondition of `malloc`
+60	assert.failed	lifetime	t.c	49	3	uses the pointer after the object it points to may have ended
+62	assert.failed	lifetime	t.c	51	3	uses `p` after the object it points to may have ended
+64	assert.failed	null-dereference	t.c	32	3	dereferences `p`, which may be null
+65	assert.failed	lifetime	t.c	32	3	uses `p` after the object it points to may have ended
+66	assert.failed	out-of-bounds	t.c	32	3	writes `p[0]` outside the object `p` points into
+68	assert.failed	permission	t.c	32	3	writes `p[0]` without owning it: the object it points to may have ended
+71	assert.failed	null-dereference	t.c	37	3	dereferences `p`, which may be null
+72	assert.failed	lifetime	t.c	37	3	uses `p` after the object it points to may have ended
+73	assert.failed	out-of-bounds	t.c	37	3	writes `p[15]` outside the object `p` points into
+75	assert.failed	permission	t.c	37	3	writes `p[15]` without owning it: the object it points to may have ended
+78	assert.failed	null-dereference	t.c	41	3	dereferences `p`, which may be null
+79	assert.failed	lifetime	t.c	41	3	uses `p` after the object it points to may have ended
+80	assert.failed	out-of-bounds	t.c	41	3	reads `p[15]` outside the object `p` points into
+81	assert.failed	permission	t.c	41	3	reads `p[15]` without owning it: the object it points to may have ended
+82	assert.failed	uninitialized	t.c	41	3	`p[15]` may be read here before it is given a value
+83	assert.failed	check	t.c	44	3	this `check` may not hold
+84	assert.failed	internal	t.c	46	3	frees `p`, which may not point to an allocation
+85	assert.failed	invalid-free	t.c	46	3	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+86	assert.failed	invalid-free	t.c	46	3	frees `p`, which may not be the start of an allocation
+87	assert.failed	internal	t.c	46	3	the liveness cell of a block is at slot -2
+88	assert.failed	invalid-free	t.c	46	3	frees `p` while a pointer to it may still be in use elsewhere
+93	assert.failed[insufficient.permission]	invalid-free	t.c	46	3	frees `p` without owning all of it: `*p` is not owned here
+99	assert.failed[insufficient.permission]	invalid-free	t.c	46	3	frees `p` without owning all of it: `*p` is not owned here
+104	assert.failed	internal	t.c	46	3	the range of the value under its flag
+105	call.precondition	internal	t.c	46	3	internal check: Silicon's own check of the precondition of `free`
+108	assert.failed	leak	t.c	58	3	`g` may return while it still owns an allocation that its `ensures` does not hand back
+113	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+114	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+122	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free (well-formedness)`

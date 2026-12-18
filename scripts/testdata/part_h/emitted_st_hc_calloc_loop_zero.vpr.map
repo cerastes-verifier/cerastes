@@ -1,0 +1,64 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `calloc`
+35	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `calloc`
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `calloc`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `calloc`
+37	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `calloc`
+37	postcondition.violated	internal	t.c	14	3	internal check: Silicon's own check of the postcondition of `calloc`
+43	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free`
+44	not.wellformed	internal	t.c	24	3	internal check: well-formedness of the contract of `free`
+49	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `f`
+66	assert.failed	precondition	t.c	69	3	the precondition of `calloc` may not hold	t.c:6:this is the requirement of `calloc`
+67	call.precondition	internal	t.c	69	3	internal check: Silicon's own check of the precondition of `calloc`
+68	assert.failed	lifetime	t.c	69	3	uses the pointer after the object it points to may have ended
+70	assert.failed	lifetime	t.c	71	3	uses `p` after the object it points to may have ended
+83	assert.failed[insufficient.permission]	permission	t.c	62	3	this loop begins without the permission to `*p`
+84	assert.failed[insufficient.permission]	permission	t.c	62	3	this loop begins without the permission to `*p`
+88	invariant.not.established	internal	t.c	62	3	internal check: automatic range invariant of `i`
+88	invariant.not.preserved	internal	t.c	62	3	internal check: automatic range invariant of `i`
+89	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	t.c	62	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	invariant-entry	t.c	48	3	this loop invariant may not hold on entry
+97	invariant.not.preserved	invariant-preserved	t.c	48	3	this loop invariant may not be preserved by an iteration
+98	invariant.not.established	overflow	t.c	51	3	signed `int` subtraction may overflow
+98	invariant.not.preserved	overflow	t.c	51	3	signed `int` subtraction may overflow
+99	termination.failed	termination	t.c	52	3	the measure of this loop may not decrease, or may not be bounded below by zero
+101	assert.failed	null-dereference	t.c	37	3	dereferences `p`, which may be null
+102	assert.failed	lifetime	t.c	37	3	uses `p` after the object it points to may have ended
+103	assert.failed	out-of-bounds	t.c	37	3	reads an element outside the object `p` points into
+104	assert.failed	permission	t.c	37	3	reads the object the pointer points to without owning it: the object it points to may have ended
+105	assert.failed	uninitialized	t.c	37	3	the object the pointer points to may be read here before it is given a value
+106	assert.failed	check	t.c	55	3	this `check` may not hold
+107	assert.failed	overflow	t.c	58	3	signed `int` addition may overflow
+110	assert.failed[insufficient.permission]	permission	t.c	61	3	an iteration of this loop ends without the permission to `*p` that it began with
+111	assert.failed[insufficient.permission]	permission	t.c	61	3	an iteration of this loop ends without the permission to `*p` that it began with
+114	assert.failed	permission	t.c	61	3	an iteration of this loop ends without the permission to `*p` that it began with
+117	assert.failed	permission	t.c	61	3	an iteration of this loop ends without the allocation `*p` that it began with
+120	assert.failed	internal	t.c	66	3	frees `p`, which may not point to an allocation
+121	assert.failed	invalid-free	t.c	66	3	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+122	assert.failed	invalid-free	t.c	66	3	frees `p`, which may not be the start of an allocation
+123	assert.failed	internal	t.c	66	3	the liveness cell of a block is at slot -2
+124	assert.failed	invalid-free	t.c	66	3	frees `p` while a pointer to it may still be in use elsewhere
+129	assert.failed[insufficient.permission]	invalid-free	t.c	66	3	frees `p` without owning all of it: `*p` is not owned here
+135	assert.failed[insufficient.permission]	invalid-free	t.c	66	3	frees `p` without owning all of it: `*p` is not owned here
+140	assert.failed	internal	t.c	66	3	the range of the value under its flag
+141	call.precondition	internal	t.c	66	3	internal check: Silicon's own check of the precondition of `free`
+144	assert.failed	leak	t.c	78	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+149	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `calloc (well-formedness)`
+150	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `calloc (well-formedness)`
+158	not.wellformed	internal	t.c	16	3	internal check: well-formedness of the contract of `free (well-formedness)`
+166	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -165,6 +165,28 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   ro-group-moved         one block's group in `program_start` moved to the end of its rows, or behind another global's rows (Audit CL3 S2)
   ro-clause-value-added  a row `requires`/`ensures loc(GB_K(), 0).v_F == <another value>` added behind the group of K in a holder's contract (Audit CL3 S3)
 
+  Part H's character-buffer classes (record 0075 item 16: the counted `malloc`/`calloc` views of a character element and the calloc view's zero row; they act on the trusted view methods, so both scopes reach them):
+  ch-zero-dropped        the zero row of a counted `calloc` view dropped
+  ch-zero-widened        the zero row over `[0, n + 1)` (Audit H issue 1: `k <= n`)
+  ch-zero-narrowed       the zero row from the cell 1
+  ch-zero-value          the zero row's value `== 1`
+  ch-zero-flag-dropped   the zero row without the flag (`d_T &&` removed: a cell that may hold nothing)
+  ch-zero-doubled        the zero row stated twice in the block part
+  ch-zero-outside        the zero row moved out of the `res != null` implication into an `ensures` of its own
+  ch-zero-in-malloc      the zero row added to a counted `malloc` view of a character element
+  ch-tag-zero-claimed    the reason of a counted `malloc` view of a character ends `, every element zero`
+  ch-tag-type-swapped    the element type in the reason of a counted `calloc` view named the other character type
+  ch-free-name-char      the whole-block `free` view of a character element names it `char` (the encoder writes `signed char`)
+
+  The array views' classes (HL B1 and B2: the counted `malloc`/`calloc` views and the whole-block `free` view of ANY element type; the rows' grouping and the `malloc` view's reason):
+  av-ante-regrouped      a quantified row `((0 <= k) && (k < N)) ==> C` as `((0 <= k) && ((k < N) ==> C))` (the lower bound then holds of every `k`)
+  av-conseq-regrouped    the zero row `ANTE ==> (D && (V == 0))` as `(ANTE ==> D) && (V == 0)` (the value 0 of every `k`)
+  av-wf-regrouped        the pointer's well-formedness `(p == null) || (((A) && (B)) && (C))` as `((p == null) || (A)) && ((B) && (C))` (the offsets of a null pointer)
+  av-tag-type            the element type in the reason of a counted `malloc` view named another type (`int` for a `signed char` view, `signed char` for the others)
+  av-tag-size            the size in bytes in the encoder's reason of a counted `malloc` view another number
+  av-tag-record          `, record 0075 item 16` dropped from the encoder's reason of a counted `malloc` view of a character, or added to one of another element
+  av-tag-tail            the reason of a counted `malloc` view ends with the whole-block `free` view's text instead of its own
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -211,7 +233,10 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "lit-guard-literal",
            "ro-share-whole", "ro-share-smaller", "ro-share-larger", "ro-group-row-dropped", "ro-group-row-doubled", "ro-group-dropped", "ro-count-more", "ro-count-less", "ro-value-changed", "ro-value-moved",
            "ro-rest-bound", "ro-field-swapped", "ro-block-swapped", "ro-return-row-dropped", "ro-return-run-dropped", "ro-return-share", "ro-return-whole", "ro-tag-dropped", "ro-tag-doubled", "ro-store-added",
-           "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added")
+           "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added",
+           "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
+           "ch-free-name-char",
+           "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -220,7 +245,9 @@ K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("
 SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
 STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES.index("lit-facts-dropped")])
 LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index("ro-share-whole")])
-RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):])
+RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ch-zero-dropped")])
+CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
+AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):])
 CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -1367,6 +1394,173 @@ def ro_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], s
     return out
 
 
+CH_ZERO_ROW = re.compile(r" && (?P<z>\(forall k: Int :: \{ loc\(block_of\(res\), k\) \} \(\(0 <= k\) && \(k < p_n__0\)\) ==> \(loc\(block_of\(res\), k\)\.d_(?P<t>schar|uchar) && \(loc\(block_of\(res\), k\)\.v_(?P=t) == 0\)\)\))\)$")
+CH_COUNTED_HEAD = re.compile(r"^method f_(?P<r>malloc|calloc)__[0-9]+\(p_n__0: Int\) returns \(res: Ref\)$")
+CH_BLOCK_ROW = re.compile(r"^  ensures \(!\(res == null\)\) ==> \(.*\.v_(?P<t>schar|uchar)\)\).*$")
+CH_FREE_TAG = re.compile(r"^// cerastes:trusted-contract vlibc: free .*; typed view: the whole block of `(?P<t>signed char|unsigned char)` elements")
+
+
+def ch_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The character-buffer classes (Part H): one row or tag of a counted view of a character element changed at a time."""
+    out: list[Mutant] = []
+
+    def want(c: str) -> bool:
+        return c in classes
+
+    for meth in meths:
+        head = lines[meth.line - 1]
+        hm = CH_COUNTED_HEAD.match(head)
+        if meth.has_body or hm is None:
+            if not meth.has_body and meth.name.startswith("f_free__"):
+                tag = meth.line - 1
+                while tag > 0 and lines[tag - 1].lstrip().startswith("//"):
+                    tm = CH_FREE_TAG.match(lines[tag - 1])
+                    if tm is not None and want("ch-free-name-char"):
+                        out.append(Mutant("ch-free-name-char", tag, f"{meth.name}: the tag names the element `char`", {tag: lines[tag - 1].replace(f"`{tm.group('t')}`", "`char`", 1)}))
+                    tag -= 1
+            continue
+        routine = hm.group("r")
+        block = next((n for n in meth.rows if CH_BLOCK_ROW.match(lines[n - 1])), None)
+        tags = [n for n in range(meth.line - 1, max(meth.line - 4, 0), -1) if lines[n - 1].lstrip().startswith("// cerastes:trusted-contract")]
+        if block is None:
+            continue
+        text = lines[block - 1]
+        zm = CH_ZERO_ROW.search(text)
+        suffix = CH_BLOCK_ROW.match(text).group("t")
+        if routine == "calloc" and zm is not None:
+            z, t = zm.group("z"), zm.group("t")
+            head_text = text[:zm.start()]
+
+            def edit(c: str, desc: str, new_z: str | None, **kw) -> None:
+                if want(c):
+                    out.append(Mutant(c, block, f"{meth.name}: {desc}", {block: head_text + ("" if new_z is None else " && " + new_z) + ")"}, **kw))
+
+            edit("ch-zero-dropped", "the zero row dropped", None)
+            edit("ch-zero-widened", "the zero row over one cell more", z.replace("(k < p_n__0)", "(k < (p_n__0 + 1))", 1))
+            edit("ch-zero-narrowed", "the zero row from the cell 1", z.replace("(0 <= k)", "(1 <= k)", 1))
+            edit("ch-zero-value", "the zero row's value 1", z.replace(" == 0)", " == 1)", 1))
+            edit("ch-zero-flag-dropped", "the zero row without the flag", z.replace(f"(loc(block_of(res), k).d_{t} && (loc(block_of(res), k).v_{t} == 0))", f"(loc(block_of(res), k).v_{t} == 0)", 1))
+            edit("ch-zero-doubled", "the zero row twice", z + " && " + z)
+            if want("ch-zero-outside"):
+                out.append(Mutant("ch-zero-outside", block, f"{meth.name}: the zero row in an `ensures` of its own, outside the implication", {block: head_text + ")"}, inserts=[(block, f"  ensures {z}", block)]))
+            if want("ch-tag-type-swapped") and tags:
+                n = tags[0]
+                other = "unsigned char" if t == "schar" else "signed char"
+                mine = "signed char" if t == "schar" else "unsigned char"
+                if mine in lines[n - 1]:
+                    out.append(Mutant("ch-tag-type-swapped", n, f"{meth.name}: the reason names `{other}` for the {t} rows", {n: lines[n - 1].replace(mine, other, 1)}))
+        if routine == "malloc" and zm is None and want("ch-zero-in-malloc"):
+            t = suffix
+            z = f"(forall k: Int :: {{ loc(block_of(res), k) }} ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_{t} && (loc(block_of(res), k).v_{t} == 0)))"
+            out.append(Mutant("ch-zero-in-malloc", block, f"{meth.name}: a zero row in a counted malloc view", {block: text[:-1] + " && " + z + ")"}))
+        if routine == "malloc" and tags and want("ch-tag-zero-claimed"):
+            out.append(Mutant("ch-tag-zero-claimed", tags[0], f"{meth.name}: the reason claims every element zero", {tags[0]: lines[tags[0] - 1] + ", every element zero"}))
+    return out
+
+
+AV_COUNTED_HEAD = re.compile(r"^method f_(?P<r>malloc|calloc)__[0-9]+\(p_n__0: Int\) returns \(res: Ref\)$")
+AV_FREE_HEAD = re.compile(r"^method f_free__[0-9]+\(p_ptr__0: Ref\)$")
+AV_ROW_START = re.compile(r"\(forall k: Int :: \{ loc\(block_of\((?:res|p_ptr__0)\), k\) \} \(\(0 <= k\) && \(k < ")
+AV_CLAUSE = re.compile(r"^(?P<kw>\s*(?:requires|ensures) )(?P<text>.*)$")
+AV_MALLOC_TAG = re.compile(r"; typed view: an array of (?:`(?P<st>[^`]+)` of n elements|(?P<en>[^`()]+) \((?P<bytes>[0-9]+) bytes each\), a count n of them, decisions 0047 and 0065 item 16(?P<rec>, record 0075 item 16)?)")
+
+
+def _paren_end(text: str, start: int) -> int:
+    """The index of the `)` that closes the `(` at `start`, or -1."""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _top_and(text: str) -> tuple[str, str] | None:
+    """`text` (a parenthesized `X && Y`, as the emitter writes a pair) as (X, Y), or None."""
+    if not text.startswith("(") or _paren_end(text, 0) != len(text) - 1:
+        return None
+    inner, depth = text[1:-1], 0
+    for i, ch in enumerate(inner):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and inner.startswith(" && ", i):
+            return inner[:i], inner[i + 4:]
+    return None
+
+
+def av_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The array-view classes (HL B1, B2): one row's grouping or one reason's text of a counted `malloc`/`calloc` view or a whole-block `free` view (any element type) changed at a time."""
+    out: list[Mutant] = []
+
+    def want(c: str) -> bool:
+        return c in classes
+
+    for meth in meths:
+        if meth.has_body:
+            continue
+        head = lines[meth.line - 1]
+        hm = AV_COUNTED_HEAD.match(head)
+        if hm is None and AV_FREE_HEAD.match(head) is None:
+            continue
+        for n in meth.rows:
+            cm = AV_CLAUSE.match(lines[n - 1])
+            if cm is None:
+                continue
+            kw, text = cm.group("kw"), cm.group("text")
+            x = "res" if hm is not None else "p_ptr__0"
+            wf = f"({x} == null) || ((({x} == loc(block_of({x}), offset_of({x}))) && (0 <= offset_of({x}))) && (offset_of({x}) <= len(block_of({x}))))"
+            if text == wf and want("av-wf-regrouped"):
+                new = f"(({x} == null) || ({x} == loc(block_of({x}), offset_of({x})))) && ((0 <= offset_of({x})) && (offset_of({x}) <= len(block_of({x}))))"
+                out.append(Mutant("av-wf-regrouped", n, f"{meth.name}: the well-formedness regrouped", {n: kw + new}))
+            for rm in AV_ROW_START.finditer(text):
+                s = rm.start()
+                e = _paren_end(text, s)
+                inner = text[s + 1:e]
+                cut = inner.index("} ") + 2
+                a = _paren_end(inner, cut)
+                ante, rest = inner[cut:a + 1], inner[a + 1:]
+                if e < 0 or not rest.startswith(" ==> "):
+                    continue
+                body = rest[len(" ==> "):]
+                upper = ante[len("((0 <= k) && "):-1]
+                if want("av-ante-regrouped"):
+                    new = "(" + inner[:cut] + f"((0 <= k) && ({upper} ==> {body}))" + ")"
+                    out.append(Mutant("av-ante-regrouped", n, f"{meth.name}: a row's antecedent regrouped", {n: kw + text[:s] + new + text[e + 1:]}))
+                pair = _top_and(body)
+                if pair is not None and want("av-conseq-regrouped"):
+                    new = "(" + inner[:cut] + f"(({ante} ==> {pair[0]}) && {pair[1]})" + ")"
+                    out.append(Mutant("av-conseq-regrouped", n, f"{meth.name}: the zero row's consequent regrouped", {n: kw + text[:s] + new + text[e + 1:]}))
+        if hm is None or hm.group("r") != "malloc":
+            continue
+        tags = [n for n in range(meth.line - 1, max(meth.line - 4, 0), -1) if lines[n - 1].lstrip().startswith("// cerastes:trusted-contract")]
+        if not tags:
+            continue
+        n = tags[0]
+        tag = lines[n - 1]
+        tm = AV_MALLOC_TAG.search(tag)
+        if tm is None:
+            continue
+        name = tm.group("st") or tm.group("en")
+        other = "int" if name != "int" else "signed char"
+        if want("av-tag-type"):
+            out.append(Mutant("av-tag-type", n, f"{meth.name}: the reason names `{other}` for the rows of `{name}`", {n: tag[:tm.start()] + tm.group(0).replace(name, other, 1) + tag[tm.end():]}))
+        if tm.group("bytes") is not None:
+            if want("av-tag-size"):
+                size = "4" if tm.group("bytes") != "4" else "1"
+                out.append(Mutant("av-tag-size", n, f"{meth.name}: the reason says {size} bytes each", {n: tag[:tm.start("bytes")] + size + tag[tm.end("bytes"):]}))
+            if want("av-tag-record"):
+                if tm.group("rec") is not None:
+                    new = tag[:tm.start("rec")] + tag[tm.end("rec"):]
+                else:
+                    new = tag[:tm.end()] + ", record 0075 item 16" + tag[tm.end():]
+                out.append(Mutant("av-tag-record", n, f"{meth.name}: the record clause of the reason flipped", {n: new}))
+        if want("av-tag-tail") and tm.end() == len(tag):
+            out.append(Mutant("av-tag-tail", n, f"{meth.name}: the reason ends with the free view's text", {n: tag[:tm.start()] + f"; typed view: the whole block of `{name}` elements, every element owned (decision 0065 item 17)"}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -1383,6 +1577,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += lit_mutants(lines, meths, classes, scope)
     if classes & RO_CLASSES:
         out += ro_mutants(lines, meths, classes, scope)
+    if classes & CH_CLASSES:
+        out += ch_mutants(lines, meths, classes)
+    if classes & AV_CLASSES:
+        out += av_mutants(lines, meths, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

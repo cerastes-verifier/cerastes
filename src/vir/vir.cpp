@@ -10,6 +10,15 @@
 
 namespace cerastes::vir {
 
+std::string Type::view_name() const
+{
+    if (kind == Kind::Int && int_type != nullptr && !int_type->is_enum && int_type->bits == 8)
+    {
+        return int_type->is_signed ? "signed char" : "unsigned char";
+    }
+    return str();
+}
+
 std::string Type::str() const
 {
     switch (kind)
@@ -1083,11 +1092,14 @@ const Expr* Builder::atom(AtomKind kind, const Expr* ptr, int amount, SrcLoc loc
     return e;
 }
 
-const Expr* Builder::counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc)
+const Expr* Builder::counted_block_atom(const Expr* ptr, const Expr* count, SrcLoc loc, bool zero_line)
 {
     const Expr* atom_node {atom(AtomKind::OwnsBlock, ptr, -1, std::move(loc))};
     Expr* e {const_cast<Expr*>(atom_node)};
-    e->b = count; // record 0065 item 16: the count is the block's length
+    // record 0065 item 16: the count is the block's length
+    e->b = count;
+    // record 0075 item 16: calloc's zero line
+    e->zero_line = zero_line;
     if (ptr != nullptr && count != nullptr && !ptr->c_text.empty() && !count->c_text.empty())
     {
         e->c_text = "owns_block(" + ptr->c_text + ", " + count->c_text + ")";
