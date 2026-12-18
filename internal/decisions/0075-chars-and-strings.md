@@ -308,6 +308,18 @@ length the encoder supplies at each call, **string literals** and `const` arrays
       "writes to a string literal". (k) Question 640's single-cell-atom refusal is of a literal **written** as the
       argument; a pointer local tied to a literal passed to such a parameter is an ordinary pointer argument (a read share
       of one cell: sound). Record (a)'s "a template instantiated twice is two" is moot while templates are refused.
+    - **Amended in session 6** (question 649; the re-read FIX5's issue 1, `internal/pending/m4.6/s5/auditor-fix5-report.md`;
+      the design `internal/pending/m4.6/s6/649/design-640.md`, whose widening was not taken). (l) An **element atom**
+      (`reads(p[k])`, `owns(p[k])`, `reads(*(p + k))`, `owns(*(p + k))`, `k` a constant or an index expression, `p[0]`
+      included) is record 0065 item 9's range of one element, the same VIR atom as the written
+      `reads_range(p + k, 1)`, so a literal written as its argument is (c)'s read-range site and is accepted: a read atom lends a read share of that cell of the literal,
+      bounded by the literal's extent (a cell past it fails `permission` at the call), and an owned one fails
+      `permission` at the call (a literal is never owned). Only `*p` written as a cell atom (`reads(*p)`, `owns(*p)`) is
+      the single-cell kind question 640 refuses: the two spellings of the first cell differ, fail closed either way. A
+      lend of a literal to a range atom at a nonzero offset had no test before this amendment (Part C1's tests lend at
+      offset 0); session 6 pins both spellings, and Audit 649 (`internal/pending/m4.6/s6/649/auditor-649-report.md`) found
+      no wrong verdict in 110 probes. Listed (fail closed): a lend past the extent to a callee that itself holds a
+      literal is the mapped `permission` plus an internal error (exit 3), and with three literals held it can time out.
 11. **`const` arrays** (question 580). An array whose elements are `const` integers or characters, with an
     initializer: (a) **a local** is an ordinary local array, as a `const` scalar local is an ordinary cell today (a
     write is the front end's error; a laundering conversion is refused by 0040 item 2); (b) **a global or a `static`
