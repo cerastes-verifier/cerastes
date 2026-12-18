@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cstdio>
 #include <cstdlib>
 #include <cctype>
 #include <cstring>
@@ -186,7 +187,7 @@ std::string describe_operation(an_expr_operator_kind k)
         case eok_pdiff:
             return "a difference of pointers, `p - q`, inside an expression the front end folded to a constant (M8, decision 0065 items 1 and 2)";
         case eok_array_to_pointer:
-            return "an array used as a pointer that is not a named array (a string literal: M4.6; a row of an array of arrays used as a pointer, `m[i]`: M4.5e1e2, decision 0064 item 5)";
+            return "an array used as a pointer that is not a named array (a string literal at a place item 10 of record 0075 does not list: M8; a row of an array of arrays used as a pointer, `m[i]`: M4.5e1e2, decision 0064 item 5)";
         case eok_dot_field:
         case eok_points_to_field:
             return "a member access";
@@ -1835,7 +1836,7 @@ private:
                 Diag::unsupported_expression, e->position,
                 decay_of_row_parameter_deref(base)
                     ? row_parameter_only_text()
-                    : "an element of an array that is not a global array, an array member or a pointer parameter in a contract (a string literal: M4.6; decisions 0059 item 1, 0060 item 1)");
+                    : "an element of an array that is not a global array, an array member or a pointer parameter in a contract (a string literal in a contract: M8, record 0075 items 9 and 10; decisions 0059 item 1, 0060 item 1)");
             return nullptr;
         }
         const char* const beyond {
@@ -2328,6 +2329,11 @@ private:
     };
     bool element_base(an_expr_node_ptr e, an_expr_node_ptr base, bool arith, ElemBase* out)
     {
+        // the base of a subscript is a site of a string literal (record 0075 item 10); the base of a pointer addition is not: `"abc" + n` is a value, a site of its own wherever it stands
+        if (!arith && !register_literal(base))
+        {
+            return false;
+        }
         auto say = [&](const char* subscript, const char* arithmetic) -> std::string
         {
             return arith ? arithmetic : subscript;
@@ -2377,7 +2383,10 @@ private:
                 const char* n {av->source_corresp.name};
                 reject(Diag::unsupported_expression, e->position,
                        say("an element of \"", "pointer arithmetic on \"") + (n ? n : "?") +
-                           "\", which is not an array local of this function");
+                           "\", which is not an array local of this function" +
+                           (n == nullptr || std::strcmp(n, "__func__") == 0
+                                ? " (the name of the function read as a value: M8, record 0075 item 8)"
+                                : ""));
                 return false;
             }
             // An element that reads (or writes) the array being declared, `int a[2] = {1, a[0]};` (decision 0059 item 3), as a local initialized from itself.
@@ -2462,14 +2471,14 @@ private:
                                                                                  : std::string("the row");
         }
         else if (base->kind == enk_operation && base->variant.operation.kind == eok_array_to_pointer &&
-                 array_literal_of_decay(base) == nullptr)
+                 array_literal_of_decay(base) == nullptr && literal_of_decay(base) == nullptr)
         {
             reject(
                 Diag::unsupported_expression, e->position,
                 decay_of_row_parameter_deref(base)
                     ? row_parameter_only_text()
-                    : say("an element of an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1)",
-                          "pointer arithmetic on an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal: M4.6, decision 0063 item 1)"));
+                    : say("an element of an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal at a place item 10 of record 0075 does not list: M8; decision 0063 item 1)",
+                          "pointer arithmetic on an array that is not a local, a global or a `static` local array, an array member or a compound literal's (a string literal at a place item 10 of record 0075 does not list: M8; decision 0063 item 1)"));
             return false;
         }
         else
@@ -3101,7 +3110,10 @@ private:
         {
             const char* n {av->source_corresp.name};
             reject(Diag::unsupported_expression, e->position,
-                   std::string("the array \"") + (n ? n : "?") + "\", which is not an array local of this function");
+                   std::string("the array \"") + (n ? n : "?") + "\", which is not an array local of this function" +
+                       (n == nullptr || std::strcmp(n, "__func__") == 0
+                            ? " (the name of the function read as a value: M8, record 0075 item 8)"
+                            : ""));
             return nullptr;
         }
         const SrcLoc l {loc_of(e->position)};
@@ -3537,6 +3549,21 @@ private:
         an_expr_node_ptr mn {av == nullptr ? array_member_of_decay(decay) : nullptr};
         if (av == nullptr && mn == nullptr)
         {
+            // record 0075 item 10 (Part C1): the address of a string literal is never null either (-Waddress, -Wpointer-bool-conversion)
+            if (an_expr_node_ptr ls {literal_address_value(decay)};
+                ls != nullptr && ls->variant.constant.ptr != nullptr)
+            {
+                const a_constant_ptr c {ls->variant.constant.ptr};
+                std::vector<int> bytes;
+                for (unsigned long long k {0U}; k + 1U < static_cast<unsigned long long>(c->variant.string.length); ++k)
+                {
+                    bytes.push_back(static_cast<unsigned char>(c->variant.string.value[k]));
+                }
+                literal_refused_.insert(ls);
+                reject_args(Diag::array_address_null_test, operand->position,
+                            {"of the string literal " + literal_spelling(bytes), what});
+                return true;
+            }
             return false;
         }
         detected_.insert(decay); // the decay itself is not reported again (operation: eok_array_to_pointer)
@@ -3678,7 +3705,7 @@ private:
     // that is a macro argument have the same constant as a written one, and a static-storage constant carries no position of its own.  The text is read from the physical file and must be
     // (the whole range, nothing else, no comment): `=` then one or more `"..."` (adjacent literals, white space between), or `= {` literals `}`; in C++ also `(` literals `)` and `{` literals `}`
     // (direct initialization).  A prefix (`L`, `u8`), an identifier, a parenthesis after `=`, a comment, a line splice or a text that cannot be read: false (fail closed).
-    static bool initializer_is_written_literals(const a_source_range& r)
+    static bool initializer_is_written_literals(const a_source_range& r, std::string* macro = nullptr)
     {
         std::string path1;
         std::string path2;
@@ -3761,7 +3788,21 @@ private:
             return false;
         }
         size_t literals {0U};
-        while (i < text.size() && text[i] == '"')
+        // Part C1 (question 637): a lone identifier stands for an object-like macro of the program whose body is quoted literals; the caller reads its definition line
+        // (macro_body_is_literals).  Nothing else may stand beside it.
+        if (macro != nullptr && i < text.size() &&
+            (std::isalpha(static_cast<unsigned char>(text[i])) != 0 || text[i] == '_'))
+        {
+            const size_t b {i};
+            while (i < text.size() && (std::isalnum(static_cast<unsigned char>(text[i])) != 0 || text[i] == '_'))
+            {
+                ++i;
+            }
+            *macro = text.substr(b, i - b);
+            blank();
+            literals = 1U;
+        }
+        while ((macro == nullptr || macro->empty()) && i < text.size() && text[i] == '"')
         {
             ++i;
             while (i < text.size() && text[i] != '"')
@@ -3796,6 +3837,416 @@ private:
         return i == text.size();
     }
 
+    // ---- string literals as values (record 0075 items 8 to 10, M4.6 Part C1) ------------------------------------------------------------------------------------------------
+    // Decode `text`, one or more ordinary quoted string literals with white space between them and nothing else (no comment, no identifier, no prefix, no line splice, no trigraph), as C
+    // translation phase 5 does: the escapes `\\ \' \" \? \a \b \f \n \r \t \v`, one to three octal digits, `\x` and its hex digits (value at most 255), and `\u`, `\U` as UTF-8.  False for
+    // anything else (never accepting a text it did not understand); `*out` holds the unsigned bytes, no terminator.
+    static bool decode_quoted_literals(const std::string& text, std::vector<int>* out)
+    {
+        out->clear();
+        size_t i {0U};
+        size_t lits {0U};
+        auto hexval = [](char c) -> int
+        {
+            if (c >= '0' && c <= '9')
+            {
+                return c - '0';
+            }
+            if (c >= 'a' && c <= 'f')
+            {
+                return c - 'a' + 10;
+            }
+            if (c >= 'A' && c <= 'F')
+            {
+                return c - 'A' + 10;
+            }
+            return -1;
+        };
+        auto utf8 = [&](unsigned long cp) -> bool
+        {
+            if (cp > 0x10FFFFUL || (cp >= 0xD800UL && cp <= 0xDFFFUL))
+            {
+                return false;
+            }
+            if (cp < 0x80UL)
+            {
+                out->push_back(static_cast<int>(cp));
+            }
+            else if (cp < 0x800UL)
+            {
+                out->push_back(static_cast<int>(0xC0UL | (cp >> 6U)));
+                out->push_back(static_cast<int>(0x80UL | (cp & 0x3FUL)));
+            }
+            else if (cp < 0x10000UL)
+            {
+                out->push_back(static_cast<int>(0xE0UL | (cp >> 12U)));
+                out->push_back(static_cast<int>(0x80UL | ((cp >> 6U) & 0x3FUL)));
+                out->push_back(static_cast<int>(0x80UL | (cp & 0x3FUL)));
+            }
+            else
+            {
+                out->push_back(static_cast<int>(0xF0UL | (cp >> 18U)));
+                out->push_back(static_cast<int>(0x80UL | ((cp >> 12U) & 0x3FUL)));
+                out->push_back(static_cast<int>(0x80UL | ((cp >> 6U) & 0x3FUL)));
+                out->push_back(static_cast<int>(0x80UL | (cp & 0x3FUL)));
+            }
+            return true;
+        };
+        for (;;)
+        {
+            while (i < text.size() && (text[i] == ' ' || text[i] == '\t' || text[i] == '\n'))
+            {
+                ++i;
+            }
+            if (i == text.size())
+            {
+                break;
+            }
+            if (text[i] != '"')
+            {
+                return false;
+            }
+            ++i;
+            for (;;)
+            {
+                if (i >= text.size() || text[i] == '\n')
+                {
+                    return false;
+                }
+                const char c {text[i]};
+                if (c == '"')
+                {
+                    ++i;
+                    break;
+                }
+                if (c == '?' && i + 1U < text.size() && text[i + 1U] == '?')
+                {
+                    return false; // a trigraph is never read here
+                }
+                if (c != '\\')
+                {
+                    out->push_back(static_cast<unsigned char>(c));
+                    ++i;
+                    continue;
+                }
+                ++i;
+                if (i >= text.size())
+                {
+                    return false;
+                }
+                const char e {text[i]};
+                ++i;
+                switch (e)
+                {
+                    case '\\':
+                    case '\'':
+                    case '"':
+                    case '?':
+                        out->push_back(e);
+                        break;
+                    case 'a':
+                        out->push_back(7);
+                        break;
+                    case 'b':
+                        out->push_back(8);
+                        break;
+                    case 'f':
+                        out->push_back(12);
+                        break;
+                    case 'n':
+                        out->push_back(10);
+                        break;
+                    case 'r':
+                        out->push_back(13);
+                        break;
+                    case 't':
+                        out->push_back(9);
+                        break;
+                    case 'v':
+                        out->push_back(11);
+                        break;
+                    case 'x':
+                    {
+                        unsigned long v {0U};
+                        size_t digits {0U};
+                        while (i < text.size() && hexval(text[i]) >= 0)
+                        {
+                            v = v * 16U + static_cast<unsigned long>(hexval(text[i]));
+                            if (v > 255U)
+                            {
+                                return false;
+                            }
+                            ++digits;
+                            ++i;
+                        }
+                        if (digits == 0U)
+                        {
+                            return false;
+                        }
+                        out->push_back(static_cast<int>(v));
+                        break;
+                    }
+                    case 'u':
+                    case 'U':
+                    {
+                        const size_t want {e == 'u' ? 4U : 8U};
+                        unsigned long v {0U};
+                        for (size_t k {0U}; k < want; ++k)
+                        {
+                            if (i >= text.size() || hexval(text[i]) < 0)
+                            {
+                                return false;
+                            }
+                            v = v * 16U + static_cast<unsigned long>(hexval(text[i]));
+                            ++i;
+                        }
+                        if (!utf8(v))
+                        {
+                            return false;
+                        }
+                        break;
+                    }
+                    default:
+                        if (e >= '0' && e <= '7')
+                        {
+                            unsigned long v {static_cast<unsigned long>(e - '0')};
+                            for (int k {0}; k < 2 && i < text.size() && text[i] >= '0' && text[i] <= '7'; ++k)
+                            {
+                                v = v * 8U + static_cast<unsigned long>(text[i] - '0');
+                                ++i;
+                            }
+                            if (v > 255U)
+                            {
+                                return false;
+                            }
+                            out->push_back(static_cast<int>(v));
+                            break;
+                        }
+                        return false; // `\e` and every other escape: not read
+                }
+            }
+            ++lits;
+        }
+        return lits != 0U;
+    }
+
+    // Whether the physical file of sequence number `seq` is a file the program is verified from: placed (readable by the caller), not a system file, not a library file, not one of vlibc's sources
+    // and not <cerastes.h> (a system file); record 0075 item 10 (d).
+    static bool literal_file_ok(a_seq_number seq)
+    {
+        std::string path;
+        unsigned long line {0U};
+        return physical_place(seq, &path, &line) && seq_in_verified_file(seq) && !seq_in_library_file(seq) &&
+               !seq_in_vlibc_source_file(seq);
+    }
+
+    // The source text from (`s1`, `c1`) through (`s2`, `c2`), end inclusive (columns in characters), the lines joined by '\n'; false when the span is not one file's lines in order or cannot be read.
+    static bool source_span_text(a_seq_number s1, unsigned long c1, a_seq_number s2, unsigned long c2,
+                                 std::string* text)
+    {
+        std::string path1;
+        std::string path2;
+        unsigned long line1 {0U};
+        unsigned long line2 {0U};
+        std::vector<std::string> lines;
+        if (!physical_place(s1, &path1, &line1) || !physical_place(s2, &path2, &line2) || path1 != path2 ||
+            line1 == 0U || line2 < line1 || !file_lines(path1, &lines) || line2 > lines.size() || c1 == 0U || c2 == 0U)
+        {
+            return false;
+        }
+        text->clear();
+        for (unsigned long l {line1}; l <= line2; ++l)
+        {
+            const std::string& ln {lines[l - 1U]};
+            const size_t b {l == line1 ? column_offset(ln, c1) : 0U};
+            size_t e {ln.size()};
+            if (l == line2)
+            {
+                e = column_offset(ln, c2);
+                if (e < ln.size())
+                {
+                    ++e;
+                    while (e < ln.size() && (static_cast<unsigned char>(ln[e]) & 0xC0U) == 0x80U)
+                    {
+                        ++e;
+                    }
+                }
+            }
+            if (b > e)
+            {
+                return false;
+            }
+            *text += ln.substr(b, e - b);
+            if (l != line2)
+            {
+                *text += '\n';
+            }
+        }
+        return true;
+    }
+
+    // Record 0075 item 10 (d), question 637: positive identification of a written string literal.  `str` is a `ck_string` constant and (`start`, `end`) the range of the node that holds it.  The literal is
+    // program text exactly when (1) it is an ORDINARY literal (`literal_kind` exactly SCLK_ORDINARY_STRING_LITERAL, `character_kind` chk_char, not a function-name token, not an `#embed`
+    // expansion), (2) the range's ORIGINAL positions (`orig_seq`, `orig_column`: where the tokens were really written, in a macro's definition or in its argument; 0 for a predefined or a
+    // command-line macro, which have no written place) lie in one file the program is verified from and in order, and (3) the text there is one or more ordinary quoted literals, white
+    // space between, whose decoded bytes are exactly the front end's bytes (`value[0 .. length - 1)`, with `value[length - 1] == 0`).  Everything else is refused: `__FILE__`, `__DATE__`, `__TIME__`,
+    // `__VERSION__`, `-D`, stringizing (`#x`: the text is the argument, the bytes have quotes added), a concatenation across macros, a literal of a system, library or vlibc-source file.
+    // `kind_wrong` tells a literal of another kind (a wide, UTF or raw one) from one that is not program text.
+    static bool literal_is_program_text(const a_source_position& start, const a_source_position& end,
+                                        a_constant_ptr str, bool* kind_wrong = nullptr)
+    {
+        if (kind_wrong != nullptr)
+        {
+            *kind_wrong = false;
+        }
+        if (str == nullptr || str->kind != ck_string)
+        {
+            return false;
+        }
+        if (str->character_kind != chk_char || str->variant.string.literal_kind != SCLK_ORDINARY_STRING_LITERAL ||
+            str->variant.string.func_name_tok || str->variant.string.embed_expansion)
+        {
+            if (kind_wrong != nullptr)
+            {
+                *kind_wrong = true;
+            }
+            return false;
+        }
+        const unsigned long long length {static_cast<unsigned long long>(str->variant.string.length)};
+        if (length == 0U || str->variant.string.value == nullptr || str->variant.string.value[length - 1U] != '\0')
+        {
+            return false;
+        }
+        if (start.orig_seq == 0U || start.orig_column == 0U || end.orig_seq == 0U || end.orig_column == 0U ||
+            !literal_file_ok(start.orig_seq) || !literal_file_ok(end.orig_seq))
+        {
+            return false;
+        }
+        std::string text;
+        if (!source_span_text(start.orig_seq, start.orig_column, end.orig_seq, end.orig_column, &text))
+        {
+            return false;
+        }
+        // parentheses the program wrote around the literal (`("ab" "cd")[2]`: the node's range covers them) are not part of its text
+        for (;;)
+        {
+            size_t b {0U};
+            size_t e {text.size()};
+            while (b < e && (text[b] == ' ' || text[b] == '\t' || text[b] == '\n'))
+            {
+                ++b;
+            }
+            while (e > b && (text[e - 1U] == ' ' || text[e - 1U] == '\t' || text[e - 1U] == '\n'))
+            {
+                --e;
+            }
+            if (e - b >= 2U && text[b] == '(' && text[e - 1U] == ')')
+            {
+                text = text.substr(b + 1U, e - b - 2U);
+            }
+            else
+            {
+                break;
+            }
+        }
+        std::vector<int> bytes;
+        if (!decode_quoted_literals(text, &bytes) || bytes.size() + 1U != length)
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < bytes.size(); ++k)
+        {
+            if (bytes[k] != static_cast<unsigned char>(str->variant.string.value[k]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Part A's array initializer written with a macro of the program (`char s[] = MSG;`, question 637): the file-scope string constant carries no range of its own, so the DEFINITION in force at the use is
+    // identified through the macro invocation record of the initializer's expansion (`end.macro_context`, MACRO_INVOCATION_TREE_IN_IL), never by searching the text for a `#define`.  `name` is the lone
+    // identifier of the initializer, `range` the initializer range (`end` is the position of the macro name that expanded: seq and column are the invocation's own).  Accepted only when (1) the record is
+    // that of an invocation made directly in the program's text (no parent: a macro invoked by another macro's expansion is refused), at the position of the range's end, (2) its macro is the in-force
+    // `#define` entry (not an `#undef`, not predefined, not defined on the command line), object-like, named `name`, (3) the definition's replacement text lies in a file the program verifies (the shared
+    // `literal_file_ok`) and (4) is exactly one or more quoted ordinary literals (`decode_quoted_literals`) whose bytes equal the front end's.  A redefinition after `#undef`, a macro defined twice and a
+    // definition in a skipped `#if` group resolve to the entry the front end used; a function-like macro of the same name is not object-like.
+    static bool macro_body_is_literals(const std::string& name, const a_source_range& range, a_constant_ptr str)
+    {
+        const a_source_position& end {range.end};
+        if (str == nullptr || str->kind != ck_string || end.macro_context == NO_PARENT_MACRO_INVOCATION ||
+            end.macro_context >= il_header.num_macro_invocation_records)
+        {
+            return false;
+        }
+        const unsigned long long length {static_cast<unsigned long long>(str->variant.string.length)};
+        if (length == 0U || str->variant.string.value == nullptr || str->variant.string.value[length - 1U] != '\0')
+        {
+            return false;
+        }
+        a_macro_invocation_record_ptr r {nullptr};
+        set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, end.macro_context, r);
+        if (r == nullptr || r->assoc_macro == nullptr || r->parent_macro_index != NO_PARENT_MACRO_INVOCATION ||
+            r->start.seq != end.seq || r->start.column != end.column)
+        {
+            return false;
+        }
+        const a_macro_ptr m {r->assoc_macro};
+        // the macro's name, as the entry holds it (its own `name`, else the word after `#define` in its text)
+        std::string macro_name;
+        if (m->source_corresp.name != nullptr)
+        {
+            macro_name = m->source_corresp.name;
+        }
+        else if (m->text != nullptr && std::strncmp(m->text, "#define", 7U) == 0)
+        {
+            const char* t {m->text + 7};
+            while (*t == ' ' || *t == '\t')
+            {
+                ++t;
+            }
+            const char* e {t};
+            while (std::isalnum(static_cast<unsigned char>(*e)) != 0 || *e == '_')
+            {
+                ++e;
+            }
+            macro_name.assign(t, e);
+        }
+        // the invocation's own text (name to name's last character) is the macro's name, and the initializer's identifier token begins it (the range's end is the invocation's first character)
+        std::string invoked;
+        if (m->is_undef || m->is_predefined || m->is_command_line_definition || !m->object_like || macro_name.empty() ||
+            macro_name.compare(0U, name.size(), name) != 0 ||
+            !source_span_text(r->start.seq, r->start.column, r->end.seq, r->end.column, &invoked) ||
+            invoked != macro_name)
+        {
+            return false;
+        }
+        const a_source_position& rs {m->replacement_text_range.start};
+        const a_source_position& re {m->replacement_text_range.end};
+        if (rs.seq == 0U || re.seq == 0U || !literal_file_ok(rs.seq) || !literal_file_ok(re.seq))
+        {
+            return false;
+        }
+        std::string text;
+        if (!source_span_text(rs.seq, rs.column, re.seq, re.column, &text))
+        {
+            return false;
+        }
+        std::vector<int> bytes;
+        if (!decode_quoted_literals(text, &bytes) || bytes.size() + 1U != length)
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < bytes.size(); ++k)
+        {
+            if (bytes[k] != static_cast<unsigned char>(str->variant.string.value[k]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // Decision 0075 item 2: the elements `char s[N] = "abc"` writes, as the braced list of the literal's bytes would: element k is byte k of the constant (its length counts the
     // terminator when it fits, and any embedded zero: `ck_string`, il_def.h:5055), read as the element type's value (EDG holds the bytes unsigned: a byte of 128 or more is that
     // value minus 256 for plain `char` and `signed char`); the elements the constant does not reach are zero (the caller's fill).  Positively identified: (1) an ORDINARY, non-raw
@@ -3827,11 +4278,15 @@ private:
                 "an array of this element type initialized from a string literal (M8, decision 0075 item 2: the element is `char`, `signed char` or `unsigned char`)");
             return false;
         }
-        if (v == nullptr || !initializer_is_written_literals(v->initializer_range))
+        // question 637: a literal written out, or the body of a macro of the program (`#define MSG "abc"`, `char s[] = MSG;`), is program text; `__FILE__`, `__DATE__`, `__TIME__`, `__VERSION__`, a
+        // `-D` macro, a macro of a system or library header, a function-like macro, a stringizing and a parenthesized initializer are not (their bytes may be facts of the translation environment)
+        std::string macro;
+        if (v == nullptr || !initializer_is_written_literals(v->initializer_range, &macro) ||
+            (!macro.empty() && !macro_body_is_literals(macro, v->initializer_range, str)))
         {
             reject(
                 Diag::unsupported_declaration, at,
-                "an array initialized from a string literal that a macro produces, or from a parenthesized one (a macro's bytes may be a fact of the translation environment, as __DATE__, __TIME__, __FILE__ and __VERSION__ are; write the literal itself, braces around it are allowed; M8, decision 0075 item 2)");
+                "an array initialized from a string literal that is not written out in the program's own text, or from a parenthesized one (a predefined macro such as __DATE__, __TIME__, __FILE__ or __VERSION__, a macro defined on the command line or in a system or library header, a function-like macro, a \"#\" stringizing or a paste: its bytes may be facts of the translation environment; a literal, or an object-like macro of the program whose body is quoted literals, is accepted, braces around it are allowed; M8, decision 0075 item 2)");
             return false;
         }
         const unsigned long long length {static_cast<unsigned long long>(str->variant.string.length)};
@@ -4586,6 +5041,305 @@ private:
         {
             enum_conv_ok_.insert(n);
         }
+    }
+
+    // ---- string literals as values: sites, identification, blocks (record 0075 items 8 to 10, M4.6 Part C1) -------------------------------------------------------------
+    // A literal is read at the places of item 10 and nowhere else.  A SITE registers the canonical string node (the innermost `enk_constant` of a `ck_string`: one per written occurrence, while
+    // the constant itself is pooled by content in the front end, so it is never the key) in `literal_sites_`; the readers (the array-to-pointer decay of a string node, the folded address
+    // constant's written tree) build a `LiteralAddr` only for a registered node whose text, kind and type pass the tests below, and refuse every other one.  A refused literal makes no block.
+    std::set<an_expr_node_ptr> literal_sites_;
+    std::set<an_expr_node_ptr> literal_refused_; // reported already (a site's own refusal), read silently
+    // Greater than zero while the operand of a call that the front end generated from a default argument is encoded (`generated_default_arg`):
+    // every literal registered then is refused (item 10 (g)).
+    unsigned default_arg_depth_ {0U};
+    struct DefaultArgScope
+    {
+        unsigned& depth;
+        explicit DefaultArgScope(unsigned& d, bool active) : depth {d}, on {active}
+        {
+            if (on)
+            {
+                ++depth;
+            }
+        }
+        ~DefaultArgScope()
+        {
+            if (on)
+            {
+                --depth;
+            }
+        }
+        DefaultArgScope(const DefaultArgScope&) = delete;
+        DefaultArgScope& operator=(const DefaultArgScope&) = delete;
+        bool on;
+    };
+    std::map<an_expr_node_ptr, vir::Literal*> lit_blocks_; // looked up, never iterated
+
+    // The canonical string node of the literal an expression is, through the shapes the front end gives it: the node itself, a folded address constant (its written tree), a generated cast, the decay, `p + n`
+    // and `&p[n]` over a literal.  Null for anything else (a written cast, a conditional, a call ...): such a literal is no site.
+    an_expr_node_ptr literal_node_of(an_expr_node_ptr n) const
+    {
+        for (int guard {0}; n != nullptr && guard < 16; ++guard)
+        {
+            n = peel_value(n);
+            if (n == nullptr)
+            {
+                return nullptr;
+            }
+            if (n->kind == enk_constant)
+            {
+                a_constant_ptr c {n->variant.constant.ptr};
+                if (c == nullptr)
+                {
+                    return nullptr;
+                }
+                if (c->kind == ck_string)
+                {
+                    return n;
+                }
+                if (c->kind == ck_address && c->variant.address.kind == abk_constant &&
+                    c->variant.address.variant.constant != nullptr &&
+                    c->variant.address.variant.constant->kind == ck_string && (c->expr != nullptr || c->local_expr_ref))
+                {
+                    n = expr_node_from_constant(c);
+                    continue;
+                }
+                return nullptr;
+            }
+            if (n->kind != enk_operation)
+            {
+                return nullptr;
+            }
+            const an_expr_operator_kind k {n->variant.operation.kind};
+            const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+            if (((k == eok_cast && n->compiler_generated) || k == eok_array_to_pointer || k == eok_address_of) &&
+                ops.size() == 1U)
+            {
+                n = ops[0U];
+            }
+            else if ((k == eok_padd || k == eok_subscript) && ops.size() == 2U)
+            {
+                if (ops[0U]->type != nullptr && has_type_kind(ops[0U]->type, tk_pointer))
+                {
+                    n = ops[0U];
+                }
+                else if (ops[1U]->type != nullptr && has_type_kind(ops[1U]->type, tk_pointer))
+                {
+                    n = ops[1U];
+                }
+                else
+                {
+                    return nullptr;
+                }
+            }
+            else
+            {
+                return nullptr;
+            }
+        }
+        return nullptr;
+    }
+    // The string node of `n` when `n` itself is a POINTER (the address of a literal, or into one), not a character read through it (`"abc"[i]` is a `char`).
+    an_expr_node_ptr literal_address_value(an_expr_node_ptr n) const
+    {
+        return n != nullptr && n->type != nullptr && has_type_kind(n->type, tk_pointer) ? literal_node_of(n) : nullptr;
+    }
+    // The string node an array-to-pointer decay `e` is the decay of (its operand: an `enk_constant` of a `ck_string`), or null.
+    an_expr_node_ptr literal_of_decay(an_expr_node_ptr e) const
+    {
+        if (e == nullptr || e->kind != enk_operation || e->variant.operation.kind != eok_array_to_pointer ||
+            e->variant.operation.operands == nullptr || e->variant.operation.operands->next != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr o {peel_value(e->variant.operation.operands)};
+        return o != nullptr && o->kind == enk_constant && o->variant.constant.ptr != nullptr &&
+                       o->variant.constant.ptr->kind == ck_string
+                   ? o
+                   : nullptr;
+    }
+    // Where a literal may be read at all: code of an ordinary function.  Not a contract, an annotation, a loop clause, the function of a quantifier, a `pure` function, a predicate, a lemma, a ghost
+    // function, nor the value of a case label or the condition of a static assertion (the front end evaluates those).
+    bool literal_context_ok() const
+    {
+        return cx_.fn != nullptr && !cx_.contract && !cx_.annotation && !cx_.loop_clause && cx_.forall == nullptr &&
+               !cx_.pure_body && cx_.pure_fn == nullptr && !cx_.case_value && !cx_.fn->pure && !cx_.fn->lemma &&
+               !cx_.fn->predicate && (cx_.routine == nullptr || !routine_is_spec_only(cx_.routine));
+    }
+    // The tests of item 10 (c) and (d) on the written text of a string node, without building anything: false with the text of the refusal in `*why`.
+    bool literal_check(an_expr_node_ptr s, std::string* why) const
+    {
+        bool kind_wrong {false};
+        if (s == nullptr || s->variant.constant.ptr == nullptr ||
+            !literal_is_program_text(s->expr_range.start, s->expr_range.end, s->variant.constant.ptr, &kind_wrong))
+        {
+            *why =
+                kind_wrong
+                    ? "a wide, UTF-8 (`u8`), UTF-16, UTF-32 or raw string literal (M8, record 0075 item 2)"
+                    : "a string literal that is not written out in the program's own text (a predefined macro such as __FILE__, __DATE__, __TIME__ or __VERSION__, a macro defined on the command line or in a system or library header, a \"#\" stringizing or a paste: its bytes may be facts of the translation environment; a literal, or the body of a macro of the program, is accepted: M8, record 0075 item 10)";
+            return false;
+        }
+        return true;
+    }
+    // Registers the literal `n` is, when it is one, as the value of a site; false after a report (the literal is not program text, or a wide or UTF literal), the tag the site's own.  A node that is
+    // no literal, or a place where no literal is read, registers nothing: the reader refuses it.
+    bool register_literal(an_expr_node_ptr n, Diag tag = Diag::unsupported_expression)
+    {
+        an_expr_node_ptr s {literal_address_value(n)};
+        if (s == nullptr || !literal_context_ok())
+        {
+            return true;
+        }
+        if (default_arg_depth_ != 0U)
+        {
+            // record 0075 item 10 (g): every call that uses a default argument holds the same front-end tree, so the literal would be one block
+            // for every call, while C++ evaluates the default at each call ([dcl.fct.default]/9) and leaves it unspecified whether the evaluations
+            // give one object ([lex.string]/9).  Keyed on the front end's flag, so a default shared by several calls (`= id("abc")`) is refused too.
+            reject(
+                tag, n->position,
+                "a string literal in a default argument (each call may evaluate it to another object: M8, record 0075 item 10 (g))");
+            literal_refused_.insert(s);
+            return false;
+        }
+        std::string why;
+        if (!literal_check(s, &why))
+        {
+            reject(tag, n->position, why);
+            literal_refused_.insert(s);
+            return false;
+        }
+        literal_sites_.insert(s);
+        return true;
+    }
+    // The refusal of a literal read where no site registered it, by what the place is.
+    void refuse_literal(const a_source_position& pos)
+    {
+        if (cx_.contract || cx_.annotation || cx_.loop_clause || cx_.forall != nullptr)
+        {
+            reject(
+                Diag::unsupported_expression, pos,
+                "a string literal in a contract or an annotation (a literal is read in code only: M8, record 0075 items 9 and 10)");
+        }
+        else if (cx_.pure_body || cx_.pure_fn != nullptr ||
+                 (cx_.fn != nullptr && (cx_.fn->pure || cx_.fn->lemma || cx_.fn->predicate)) ||
+                 (cx_.routine != nullptr && routine_is_spec_only(cx_.routine)))
+        {
+            reject(Diag::unsupported_expression, pos,
+                   "a string literal in a \"pure\" function, a predicate or a lemma (record 0075 item 9: M8)");
+        }
+        else if (cx_.case_value)
+        {
+            reject(
+                Diag::unsupported_expression, pos,
+                "a string literal in a static assertion's condition or a case label (the front end evaluates it: M8, record 0075 item 10)");
+        }
+        else
+        {
+            reject(
+                Diag::unsupported_expression, pos,
+                "a string literal as a value at this place (a literal is read-only static storage: it is the argument for a string, range or byte-range parameter or for a pointer parameter that holds no atom, the initial or assigned value of a pointer local or parameter to \"char\", the base of a subscript, an indirection or a pointer addition, or a returned value; a conditional's arm, a cast of a literal, a member or an array of pointers initialized with one, a global or `static` pointer initialized with one, a comparison operand or any other place: M8, record 0075 item 10)");
+        }
+    }
+    // The C spelling of a literal's bytes for messages (`"abc"`, cut after 24 bytes).
+    static std::string literal_spelling(const std::vector<int>& bytes)
+    {
+        std::string t {"\""};
+        size_t shown {0U};
+        for (int b : bytes)
+        {
+            if (shown++ == 24U)
+            {
+                t += "...";
+                break;
+            }
+            switch (b)
+            {
+                case '"':
+                    t += "\\\"";
+                    break;
+                case '\\':
+                    t += "\\\\";
+                    break;
+                case '\n':
+                    t += "\\n";
+                    break;
+                case '\t':
+                    t += "\\t";
+                    break;
+                case '\r':
+                    t += "\\r";
+                    break;
+                default:
+                    if (b >= 32 && b < 127)
+                    {
+                        t += static_cast<char>(b);
+                    }
+                    else
+                    {
+                        char buf[8];
+                        std::snprintf(buf, sizeof buf, "\\%03o", static_cast<unsigned>(b));
+                        t += buf;
+                    }
+                    break;
+            }
+        }
+        return t + "\"";
+    }
+    // The block of the registered string node `s` (one per node), created at its first read; null after a report.  The cell type is plain `char`'s: the 8-bit signed IntType; the bytes are the front
+    // end's (unsigned, an embedded zero kept, no terminator: the VIR adds it and reads a byte b >= 128 as b - 256, `literal_cell`).
+    vir::Literal* literal_block(an_expr_node_ptr s, const a_source_position& pos)
+    {
+        if (auto it {lit_blocks_.find(s)}; it != lit_blocks_.end())
+        {
+            return it->second;
+        }
+        std::string why;
+        if (!literal_check(s, &why))
+        {
+            reject(Diag::unsupported_expression, pos, why);
+            return nullptr;
+        }
+        a_constant_ptr c {s->variant.constant.ptr};
+        const unsigned long long length {static_cast<unsigned long long>(c->variant.string.length)};
+        std::vector<int> bytes;
+        bytes.reserve(static_cast<size_t>(length));
+        for (unsigned long long k {0U}; k + 1U < length; ++k)
+        {
+            bytes.push_back(static_cast<unsigned char>(c->variant.string.value[k]));
+        }
+        vir::Literal* lit {
+            prog_.add_literal(std::move(bytes), vir::Type::integer(prog_.int_type("char", 8, true)), loc_of(pos))};
+        lit_blocks_[s] = lit;
+        return lit;
+    }
+    // The value of the decay `e` of the string node `s`: `LIT_k()`, the address of cell 0 of the occurrence's block, where a site registered it and the pointer's type is `char *` or `const char *`.
+    const Expr* literal_decay(an_expr_node_ptr e, an_expr_node_ptr s)
+    {
+        if (literal_refused_.count(s) != 0U)
+        {
+            return nullptr;
+        }
+        if (literal_sites_.count(s) == 0U || !literal_context_ok())
+        {
+            refuse_literal(e->position);
+            return nullptr;
+        }
+        a_type_qualifier_set q {0U};
+        if (!byte_char_pointer(e->type, &q) || (q & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                "a string literal converted to a pointer to something other than \"char\" or \"const char\" (\"unsigned char *\", \"signed char *\": -Wpointer-sign; M8, record 0075 item 10)");
+            return nullptr;
+        }
+        vir::Literal* lit {literal_block(s, e->position)};
+        if (lit == nullptr)
+        {
+            return nullptr;
+        }
+        std::vector<int> bytes {lit->bytes};
+        const Expr* x {b_.text(b_.literal_addr(lit, loc_of(e->position)), literal_spelling(bytes))};
+        return finish(e, x);
     }
 
     static bool is_enum_type(const vir::Type& t)
@@ -14121,6 +14875,13 @@ private:
         {
             return address_constant(c, pos); // `&g` (decision 0041 items 5-6)
         }
+        if (c->kind == ck_address && c->variant.address.kind == abk_constant &&
+            c->variant.address.variant.constant != nullptr && c->variant.address.variant.constant->kind == ck_string)
+        {
+            // the address of a string literal (record 0075 items 8 to 10, Part C1): read from the written tree like `&g`; with no written tree (the initial value of a global or `static` pointer)
+            // address_target gives it its refusal
+            return address_constant(c, pos);
+        }
         if (c->kind != ck_integer)
         {
             reject(Diag::unsupported_expression, pos, "a constant that is not an integer or a bool");
@@ -15584,7 +16345,11 @@ private:
         }
         if (ad.kind == abk_constant || ad.kind == abk_temporary)
         {
-            reject(Diag::unsupported_expression, pos, "the address of a string literal (M4.6) or of a constant (S15)");
+            reject(
+                Diag::unsupported_expression, pos,
+                ad.kind == abk_constant
+                    ? "the address of a string literal as the initial value of a global or `static` pointer, or as a member's or an array element's initial value (a literal in memory: M8, record 0075 item 10)"
+                    : "the address of a temporary or of a constant (S15)");
             return nullptr;
         }
         if (ad.kind != abk_variable || ad.variant.variable == nullptr)
@@ -18026,6 +18791,8 @@ private:
         {
             return nullptr;
         }
+        // record 0075 item 10 (g): whatever encodes a default argument's tree, by any path that reaches `expr`, refuses a literal in it (see `register_literal`)
+        const DefaultArgScope default_arg_scope {default_arg_depth_, e->generated_default_arg != 0};
         if (cx_.byte_defn != nullptr && !cx_.contract && !cx_.byte_params.empty() && byte_param_in_type(e->type))
         {
             // record 0075 item 15 (Audit V2 S1): the type of this node is `typeof`/`decltype` of an expression that names a `void *` parameter
@@ -18262,7 +19029,7 @@ private:
         {
             an_expr_node_ptr d {peel_generated_conversions(n)};
             return decayed_array_variable(d) != nullptr || array_member_of_decay(d) != nullptr ||
-                   index_address(d, nullptr) || row_of_decay(d) != nullptr;
+                   index_address(d, nullptr) || row_of_decay(d) != nullptr || literal_address_value(d) != nullptr;
         };
         if ((op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne) &&
             ((decays(ops[0U]) && is_zero_constant(peel_generated_conversions(ops[1U]))) ||
@@ -20220,13 +20987,13 @@ private:
         const std::string head {"the argument for `" + pname + "` of \"" + callee + "\" "};
         a_type_qualifier_set pq {0U};
         bool pc {false};
-        if (is_string_literal_argument(arg))
+        // record 0075 items 10 and 12 (Part C1): a literal for a byte-range routine's `void *` is the folded constant of its conversion; its written tree is that generated conversion over the literal's
+        // decay (`memcpy(d, "abc", 4)`), the pointer to plain `char` the checks below read; the operand is a site
+        if (arg != nullptr && arg->kind == enk_constant && literal_address_value(arg) != nullptr &&
+            arg->variant.constant.ptr != nullptr && arg->variant.constant.ptr->kind == ck_address &&
+            (arg->variant.constant.ptr->expr != nullptr || arg->variant.constant.ptr->local_expr_ref))
         {
-            reject_string(
-                arg->position,
-                head +
-                    "is a string literal (record 0075 item 8: string literals are read-only static storage, Part C of M4.6)");
-            return nullptr;
+            arg = peel_value(expr_node_from_constant(arg->variant.constant.ptr));
         }
         if (arg == nullptr || arg->kind != enk_operation || arg->variant.operation.kind != eok_cast ||
             operands_of(arg).size() != 1U || !byte_void_pointer(arg->type, 0U, &pc) || pc != param_const)
@@ -20238,6 +21005,10 @@ private:
             return nullptr;
         }
         an_expr_node_ptr operand {operands_of(arg)[0U]};
+        if (!register_literal(operand, Diag::string))
+        {
+            return nullptr;
+        }
         if (!byte_char_pointer(operand->type, &pq))
         {
             reject_byte_range(
@@ -20724,6 +21495,34 @@ private:
             // front-end type (a `char8_t` array cannot become a `const unsigned char *`), so the VIR types being equal is the test
             return et != nullptr && et->is_int() && !et->int_type->is_enum && *et == pointee;
         };
+        if (base->kind == Expr::Kind::LiteralAddr && base->literal != nullptr)
+        {
+            // record 0075 item 6 (i) over a literal (Part C1): the literal itself, or a pointer into it at a constant offset (`"abc" + 1`, `&"abc"[1]`), `0 <= c <= size - 1`; the lowering reads `c` from the
+            // argument and computes the constant ghost from the bytes (nothing is assumed)
+            if (a != base)
+            {
+                if (a->b == nullptr || a->b->kind != Expr::Kind::Const || a->b->value.empty() ||
+                    a->b->value[0U] == '-' || a->b->value.size() > 9U)
+                {
+                    r.why = "the argument is a pointer into a string literal at an offset that is not a constant";
+                    return r;
+                }
+                if (std::strtoul(a->b->value.c_str(), nullptr, 10) > base->literal->bytes.size())
+                {
+                    r.why = "the argument is a pointer past the terminator of a string literal";
+                    return r;
+                }
+            }
+            if (!element_ok(&base->literal->element))
+            {
+                r.why = "the string literal's character type is not the callee's";
+                return r;
+            }
+            r.ok = true;
+            r.arg.kind = vir::StrRoot::LiteralConst;
+            r.arg.root = base;
+            return r;
+        }
         if (base->kind == Expr::Kind::Local && base->var != nullptr)
         {
             const vir::Var* v {base->var};
@@ -23767,7 +24566,11 @@ private:
                 return nullptr;
             }
         }
-        reject(Diag::unsupported_expression, e->position, "a conversion to or from a pointer type");
+        reject(
+            Diag::unsupported_expression, e->position,
+            literal_address_value(operand) != nullptr
+                ? "a conversion of a string literal to anything but \"char *\" and \"const char *\" (a cast of a literal, an integer, \"unsigned char *\", \"signed char *\", \"void *\": -Wpointer-sign; M8, record 0075 item 10)"
+                : "a conversion to or from a pointer type");
         return nullptr;
     }
 
@@ -23882,8 +24685,21 @@ private:
         const std::string name {rname(callee)};
         if (cx_.const_depth > 0)
         {
-            reject(Diag::unsupported_expression, e->position,
-                   "a call of \"" + name + "\" that the compiler evaluated at compile time");
+            // record 0075 item 10 (Part C1): C++ folds `strlen("literal")`; the encoder reads what was written, so the call stays refused, now with its home
+            bool on_literal {false};
+            for (size_t i {1U}; i < ops.size(); ++i)
+            {
+                on_literal =
+                    on_literal || is_string_literal_argument(ops[i]) || literal_address_value(ops[i]) != nullptr;
+            }
+            reject(
+                Diag::unsupported_expression, e->position,
+                "a call of \"" + name + "\" that the compiler evaluated at compile time" +
+                    (on_literal
+                         ? (il_header.source_language == sl_C
+                                ? " (a call on a string literal that the compiler folds, such as a built-in: write the call on a pointer variable; M8, record 0075 item 10)"
+                                : " (a call on a string literal that C++ folds: write the call on a pointer variable, or verify the program in C; M8, record 0075 item 10)")
+                         : ""));
             return nullptr;
         }
         if ((cx_.contract || cx_.loop_clause || cx_.annotation) && !library_callee_ok(callee, e->position, name))
@@ -24044,6 +24860,13 @@ private:
                    "a call whose arguments do not match the declaration of \"" + name + "\"");
             return nullptr;
         }
+        // record 0075 item 10 (g): which operands are the front end's copies of a default argument, read once before any path replaces or peels an operand (a byte-range
+        // argument below becomes its inner operand, which does not carry the flag)
+        std::vector<bool> from_default(ops.size(), false);
+        for (size_t i {1U}; i < ops.size(); ++i)
+        {
+            from_default[i] = ops[i]->generated_default_arg != 0;
+        }
         // Record 0075 item 12: a byte-range routine (`memcpy`) takes each `void *` as the pointer to plain `char` it was converted from, and its `void *` result is discarded or converted to a pointer to plain `char`
         const ByteShape* const bshape {byte_shape_of(callee)};
         if (bshape != nullptr)
@@ -24055,6 +24878,7 @@ private:
                 {
                     continue;
                 }
+                const DefaultArgScope default_arg {default_arg_depth_, from_default[i]};
                 const std::string& pn {f->params[i - 1U].name};
                 if (an_expr_node_ptr operand {byte_argument(name, pn.empty() ? "arg" + std::to_string(i) : pn,
                                                             bshape->params[i - 1U].is_const, ops[i])};
@@ -24130,14 +24954,42 @@ private:
                                         ? cx_.row_arg->variant.constant.ptr
                                         : nullptr;
             }
-            // record 0075 item 6 (i): a string literal for a string parameter is Part C's (item 8); tested on the IL, before the argument is read
-            if (vir::string_atom_of(*f, static_cast<int>(i - 1U)) != nullptr && is_string_literal_argument(ops[i]))
+            const DefaultArgScope default_arg {default_arg_depth_, from_default[i]};
+            // record 0075 items 6 (i), 8 and 10 (Part C1): a string literal, or a pointer into one, as an argument is a site of a literal block where the parameter holds a string atom (the call
+            // is shaped by its root), a range atom (the literal's extent) or no atom (the callee knows nothing about it); a parameter with a single-cell atom is refused (question 640)
+            if (is_string_literal_argument(ops[i]) || literal_address_value(ops[i]) != nullptr)
             {
-                reject_string(
-                    ops[i]->position,
-                    "a string literal passed as a string (record 0075 item 8: string literals are read-only static storage, Part C of M4.6)");
-                ok = false;
-                continue;
+                const int pi {static_cast<int>(i - 1U)};
+                bool cell_atom {false};
+                bool range_atom {false};
+                for (const vir::AtomSite& st : vir::contract_atoms(*f))
+                {
+                    if (st.atom->a == nullptr || st.atom->a->kind != Expr::Kind::Formal || st.atom->a->index != pi)
+                    {
+                        continue;
+                    }
+                    (vir::is_range_atom(st.atom->atom) ? range_atom : cell_atom) = true;
+                }
+                const bool string_param {vir::string_atom_of(*f, pi) != nullptr};
+                if (default_arg_depth_ != 0U &&
+                    !register_literal(ops[i], string_param || range_atom ? Diag::string : Diag::unsupported_expression))
+                {
+                    ok = false; // record 0075 item 10 (g), reported
+                    continue;
+                }
+                if (!string_param && !range_atom && cell_atom)
+                {
+                    reject(
+                        Diag::unsupported_expression, ops[i]->position,
+                        "a string literal as the argument for a pointer parameter that holds a single-cell atom (`reads(*p)`, `owns(*p)`: a literal holds one read share of each cell, and a single cell is not a string or a range; M8, record 0075 item 10)");
+                    ok = false;
+                    continue;
+                }
+                if (!register_literal(ops[i], string_param || range_atom ? Diag::string : Diag::unsupported_expression))
+                {
+                    ok = false;
+                    continue;
+                }
             }
             // decision 0044 item 5: a struct argument passes its leaves
             const Expr* a {pty.is_struct() ? struct_value(ops[i], pty) : expr(ops[i])};
@@ -24150,7 +25002,7 @@ private:
             }
             // A default argument is the callee's expression, copied into the call: its obligations are reported at
             // the call, with a note at the default argument itself (0012 item 6).
-            if (ops[i]->generated_default_arg)
+            if (from_default[i])
             {
                 a = b_.report_at(a, loc_of(e->position));
             }
@@ -26536,10 +27388,16 @@ private:
                 return nullptr;
             }
         }
+        // `*"abc"` and `*("abc" + n)` (record 0075 item 10): the operand is a string literal site; the front end may have folded the whole dereference to an integer, whose written tree is read here
+        const bool literal_deref {literal_context_ok() && literal_address_value(ops[0U]) != nullptr};
+        if (literal_deref && !register_literal(ops[0U]))
+        {
+            return nullptr;
+        }
         // A loop clause's `*p` is the attribute argument itself, unevaluated, so the front end leaves it an lvalue (P59 item 3, no conversion
         // around it): it is read as the value, as a contract's plain `*p` is (decision 0038 item 6).  `&*p` never gets here (address_of).
         if ((e->is_lvalue && !cx_.loop_clause) || cx_.contract ||
-            (cx_.annotation && !cx_.check_clause && !cx_.loop_clause) || cx_.const_depth > 0)
+            (cx_.annotation && !cx_.check_clause && !cx_.loop_clause) || (cx_.const_depth > 0 && !literal_deref))
         {
             reject(
                 Diag::unsupported_expression, e->position,
@@ -27749,7 +28607,9 @@ private:
                 return comparison(e, vir::BinaryOp::Ne);
             case eok_padd:
             case eok_psubtract:
-                if (pointer_arithmetic_position(true, e == cx_.argument_top))
+                // a registered string literal's `"abc" + n` is read where the front end folded the dereference around it to an integer too (the offset is a constant of the program)
+                if (pointer_arithmetic_position(true, e == cx_.argument_top) ||
+                    (k == eok_padd && literal_context_ok() && literal_sites_.count(literal_node_of(e)) != 0U))
                 {
                     if (cx_.contract)
                     {
@@ -27897,6 +28757,10 @@ private:
                 if (detected_.count(e) != 0U)
                 {
                     return nullptr; // reported as a test of an array's address
+                }
+                if (an_expr_node_ptr ls {literal_of_decay(e)})
+                {
+                    return literal_decay(e, ls); // record 0075 items 8 to 10 (Part C1)
                 }
                 // the array being declared decays inside its own initializer (`{1, g(a)}`): its own rule, which Part D's decay keeps (decision 0059 item 3)
                 if (a_variable_ptr av = array_variable(e);
@@ -33528,6 +34392,31 @@ private:
                      const a_source_position& at, Out& out)
     {
         cx_.declaring = v;
+        // record 0075 item 10 (Part C1): the initial value of a pointer local to plain `char` is a site of a string literal (a literal at any other declaration's initializer stays refused)
+        if (var->type.is_ptr() && v != nullptr && edg_pointer_to_character(v->type) && !var->is_param_copy &&
+            !var->owning && !var->ref_to_uninit && !var->compound_literal)
+        {
+            bool registered {true};
+            if (init_expr != nullptr)
+            {
+                registered = register_literal(init_expr);
+            }
+            else if (init_constant != nullptr)
+            {
+                an_expr_node node {};
+                node.kind = enk_constant;
+                node.type = init_constant->type;
+                node.variant.constant.ptr = init_constant;
+                node.position = at;
+                registered = register_literal(&node);
+            }
+            if (!registered)
+            {
+                cx_.declaring = nullptr;
+                cx_.pending.erase(v);
+                return;
+            }
+        }
         const Expr* x {nullptr};
         if (init_expr != nullptr)
         {
@@ -33569,8 +34458,13 @@ private:
         if (var->type.is_ptr() && var->type.pointee != nullptr && v != nullptr && edg_pointer_to_character(v->type) &&
             !var->is_param_copy && !var->owning && !var->ref_to_uninit && !var->compound_literal)
         {
-            if (const StrShape sh {string_shape(x, *var->type.pointee)}; sh.ok)
+            if (StrShape sh {string_shape(x, *var->type.pointee)}; sh.ok)
             {
+                if (sh.arg.kind == vir::StrRoot::LiteralConst)
+                {
+                    sh.arg.kind = vir::StrRoot::
+                        LiteralBlock; // a pointer local tied to a literal, stepped or not (item 6 (iv)): the root is the block's extent, not an offset
+                }
                 cx_.str_roots[var] = sh.arg;
                 if (sh.local != nullptr)
                 {
@@ -35667,6 +36561,12 @@ private:
             {
                 return false;
             }
+            // `*"abc" = c` and `*("abc" + n) = c` (record 0075 item 10 (j)): the indirection of a literal is a site, as for a read; the store through it is the
+            // lowering's "writes to a string literal"
+            if (literal_context_ok() && literal_address_value(lops[0U]) != nullptr && !register_literal(lops[0U]))
+            {
+                return false;
+            }
             p->addr = expr(lops[0U]);
             if (p->addr == nullptr)
             {
@@ -35782,6 +36682,12 @@ private:
             }
             check_self_assignment(e, ops);
             const bool target_ok {assign_target(ops[0U], p)};
+            // record 0075 item 10 (Part C1): the assigned value of a pointer local or parameter copy to plain `char` is a site of a string literal
+            if (target_ok && p->v != nullptr && p->target.is_ptr() && byte_char_pointer(ops[0U]->type, nullptr) &&
+                !register_literal(ops[1U]))
+            {
+                return AssignRes::rejected;
+            }
             allow_enum_conversion(ops[1U]); // decision 0018 item 6 (iii)
             if (target_ok && ((p->v != nullptr && cx_.ref_marked.count(p->v) != 0U) ||
                               marked_global_target(p->addr) != nullptr || marked_member_addr(p->addr)))
@@ -37208,6 +38114,11 @@ private:
         {
             allow_owner_result(
                 s->expr); // decision 0058 item 3, p4: a function that gives its result's block may return one
+        }
+        // record 0075 item 10 (Part C1): `return "abc";` in a function whose result is a pointer to plain `char` is a site of a string literal
+        if (f->ret.is_ptr() && byte_char_pointer(s->expr->type, nullptr) && !register_literal(s->expr))
+        {
+            return;
         }
         cx_.standalone_calls.insert(peel_place(s->expr)); // record 0069 item 4: a returned value
         cx_.item11_calls.insert(peel_place(

@@ -309,11 +309,13 @@ public:
         {
             global(g);
         }
+        literal_table();
         entry();
         for (const Function& f : prog_.functions())
         {
             function(f);
         }
+        literal_holder_rules();
         application_graph();
         predicate_cycle_rule();
         node_predicate_rule();
@@ -6416,6 +6418,9 @@ private:
                     err(e.loc, "the address of '" + e.var->name + "' has the wrong type");
                 }
                 break;
+            case Expr::Kind::LiteralAddr:
+                literal_addr_rules(e, ctx);
+                break;
             case Expr::Kind::GlobalAddr:
             {
                 const Global* g {e.global};
@@ -8813,6 +8818,153 @@ private:
         }
     }
 
+    // ---- string literals (record 0075 items 8 to 10, "Amended before C1's code"; M4.6 Part C1; rules L1 to L5) ----
+
+    // L1: the table.  Ids are 1 .. L consecutive; each byte 0 .. 255; the element is exactly the 8-bit signed `char` Int type (not an enumeration, not unsigned: C1 builds only the `schar` cell);
+    // the first value site is known.  Equal contents are allowed (one block per occurrence).
+    void literal_table()
+    {
+        int want {1};
+        for (const Literal& l : prog_.literals())
+        {
+            if (l.id != want)
+            {
+                err(l.loc, "the string literals' ids are not 1, 2, 3, ... in order (record 0075 item 8)");
+            }
+            ++want;
+            for (const int b : l.bytes)
+            {
+                if (b < 0 || b > 255)
+                {
+                    err(l.loc, "a string literal with a byte outside 0 .. 255 (record 0075 item 8)");
+                    break;
+                }
+            }
+            if (!l.element.is_int() || l.element.int_type == nullptr || l.element.int_type->bits != 8 ||
+                !l.element.int_type->is_signed || l.element.int_type->is_enum)
+            {
+                err(l.loc, "a string literal whose element is not the 8-bit signed `char` (record 0075 item 8)");
+            }
+            if (!l.loc.known())
+            {
+                err(l.loc, "a string literal without a source position (record 0075 item 8)");
+            }
+        }
+    }
+
+    // L2 and L3: a `LiteralAddr` node, and where it may stand: code only (a statement's expression, a loop condition, C's `assert`) of a function that is no `pure` function, predicate or lemma;
+    // never in a contract, a loop clause, a `check`, ghost code, a quantifier, under `Old`, a named constant, a case value or a global's initializer (the other users of `Ctx::Annot`)
+    void literal_addr_rules(const Expr& e, Ctx ctx)
+    {
+        const Literal* l {e.literal};
+        const auto& ls {prog_.literals()};
+        if (l == nullptr || l->id < 1 || static_cast<size_t>(l->id) > ls.size() ||
+            &ls[static_cast<size_t>(l->id) - 1U] != l)
+        {
+            err(e.loc, "a string literal that is not in the program (record 0075 item 8)");
+            return;
+        }
+        if (!e.type.is_ptr() || e.type.pointee == nullptr || *e.type.pointee != l->element)
+        {
+            err(e.loc, "the address of a string literal has the wrong type (a pointer to the literal's element)");
+        }
+        if (e.a != nullptr || e.b != nullptr || e.c != nullptr || !e.args.empty())
+        {
+            err(e.loc, "a string literal node with operands (record 0075 item 8)");
+        }
+        const bool code {ctx == Ctx::Body || ctx == Ctx::LoopCond || ctx == Ctx::Assert};
+        if (!code || fn_ == nullptr || fn_->pure || fn_->predicate || fn_->lemma || cur_forall_ != nullptr)
+        {
+            err(e.loc,
+                "a string literal outside the code of an ordinary function (in a contract, a loop clause, a `check`, ghost code, a quantifier, a `pure` function, a predicate or a lemma: record 0075 item 9, M8)");
+        }
+    }
+
+    // L4: a `pure` function, a predicate and a lemma hold no literal: none names one (L3) and none calls a function that holds one (the lemma's call is a statement of its body).  The entry holds all
+    // the literals and is exempt (it is none of the three).
+    void literal_holder_rules()
+    {
+        if (!prog_.has_literals())
+        {
+            return;
+        }
+        const std::map<const Function*, std::vector<int>> holders {literal_holders(prog_)};
+        for (const Function& f : prog_.functions())
+        {
+            if (f.body == nullptr || !(f.pure || f.predicate || f.lemma))
+            {
+                continue;
+            }
+            std::vector<const Function*> callees;
+            calls_in_stmt(f.body, callees, false, true);
+            for (const Function* c : callees)
+            {
+                if (holders.count(c) != 0U)
+                {
+                    err(f.loc, "'" + f.c_name + "', a `pure` function, a predicate or a lemma, calls '" + c->c_name +
+                                   "', which names or reaches a string literal (record 0075 item 9: M8)");
+                }
+            }
+        }
+    }
+
+    // L5: the literal forms of a string argument (StrRoot::LiteralConst and LiteralBlock)
+    void literal_str_arg(const Expr& e, const StrArg& a, const Type& pt)
+    {
+        const Expr& r {*a.root};
+        const Literal* l {r.kind == Expr::Kind::LiteralAddr ? r.literal : nullptr};
+        if (l == nullptr || prog_.literals().size() < static_cast<size_t>(l->id) || l->id < 1 ||
+            &prog_.literals()[static_cast<size_t>(l->id) - 1U] != l)
+        {
+            err(e.loc, "a string argument whose root is not a string literal of this program (record 0075 item 6 (i))");
+            return;
+        }
+        if (*pt.pointee != l->element)
+        {
+            err(e.loc,
+                "a string argument that is a literal for a parameter that does not point to `char` (record 0075 item 6)");
+            return;
+        }
+        // a node a macro made is wrapped in `ReportAt` (it keeps the macro's positions for its rows): peel that wrapper only, as Part B's string shape does
+        auto peel = [](const Expr* x)
+        {
+            while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+            {
+                x = x->a;
+            }
+            return x;
+        };
+        const Expr& arg {*peel(e.args[static_cast<size_t>(a.param)])};
+        if (a.kind == StrRoot::LiteralBlock)
+        {
+            return; // any pointer of the callee's type; the lowering reads the literal's extent
+        }
+        if (&arg == &r)
+        {
+            return;
+        }
+        const bool shape {arg.kind == Expr::Kind::ElemAddr && peel(arg.a) == &r && peel(arg.b) != nullptr &&
+                          peel(arg.b)->kind == Expr::Kind::Const &&
+                          (arg.elem_form == ElemForm::Subscript || arg.elem_form == ElemForm::Add)};
+        if (!shape)
+        {
+            err(e.loc,
+                "a string argument that is neither the literal nor `literal + c` (a constant offset) for the literal's root (record 0075 item 6 (i))");
+            return;
+        }
+        const std::string& v {peel(arg.b)->value};
+        bool digits {!v.empty() && v.size() <= 9U};
+        for (const char ch : v)
+        {
+            digits = digits && ch >= '0' && ch <= '9';
+        }
+        if (!digits || static_cast<size_t>(std::stoul(v)) > l->bytes.size())
+        {
+            err(e.loc,
+                "a string argument at a constant offset past the literal's terminator, or not a non-negative constant (record 0075 item 6 (i))");
+        }
+    }
+
     // Rules S9 and S10: the string arguments of a call
     void string_call_rules(const Expr& e, const Function& f)
     {
@@ -8892,6 +9044,10 @@ private:
                     }
                     break;
                 }
+                case StrRoot::LiteralConst:
+                case StrRoot::LiteralBlock:
+                    literal_str_arg(e, a, pt);
+                    break;
             }
         }
     }
@@ -9668,6 +9824,17 @@ private:
                         vp->name +
                         "' (an address-taken variable, a structure or array local, or an address-taken parameter), which the loop would carry beside the instance (record 0070 item 11: M8)");
                 break;
+            }
+        }
+        // Record 0075 item 9 (M4.6 Part C1): a string literal's group is one more carrier beside the instance: refused in a function that holds a literal (it names one or calls a holder) and in
+        // the entry function of a program with literals (it holds every one from `program_start`)
+        if (prog_.has_literals() && fn_ != nullptr)
+        {
+            const std::map<const Function*, std::vector<int>> holders {literal_holders(prog_)};
+            if (holders.count(fn_) != 0U)
+            {
+                err(s.loc,
+                    "a loop whose invariant holds an instance, or that holds a `fold` or an `unfold`, in a function that holds a string literal (it names one, calls a function that does, or is the entry function of a program with string literals), which the loop would carry beside the instance (record 0070 item 11, record 0075 item 9: M8)");
             }
         }
         if (fn_ == prog_.entry() && !prog_.globals().empty())
@@ -10523,7 +10690,8 @@ private:
                 break; // an atom is contract-only
             case Expr::Kind::Null:
             case Expr::Kind::AddrOf:
-                break; // an address is no access to the object (decision 0032)
+            case Expr::Kind::LiteralAddr: // record 0075 item 8: a constant address, no access
+                break;                    // an address is no access to the object (decision 0032)
             // an address of a member is no access to it either; the operand's own reads and writes count (`(*pp)->x`,
             // `(p = q)->x`)
             case Expr::Kind::MemberAddr:

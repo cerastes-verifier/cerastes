@@ -2454,6 +2454,29 @@ void check_preprocessor_operators()
             p.col = v.col;
             report_at(Diag::preprocessor_state_change, p, {unterminated_literal_what(v.name)});
         }
+        // Record 0075 item 10 (h), Audit C1 B2: `#embed`, `__has_embed`, `__has_include` and `__has_include_next` (question 642) in a verified file.  The bytes are a file's of the translation
+        // environment, which a proof must not state (Audit A's B1), and a braced initializer around the directive reached Viper.  Refused at the
+        // directive wherever it is written (a skipped group too), every form: alone in braces, after other elements, with its parameters.
+        if (verify_config().on)
+        {
+            for (const PpIdentifier& v : hazards.embeds)
+            {
+                DiagPos p;
+                p.known = true;
+                p.file = f->file_name ? f->file_name : f->full_name;
+                p.full_name = f->full_name;
+                p.line = v.line;
+                p.col = v.col;
+                report_at(
+                    Diag::unsupported_expression, p,
+                    {v.name == "#embed"
+                         ? "an `#embed` directive (its bytes are those of a file of the machine that verifies, which a proof must not state: M8, record 0075 item 10 (h))"
+                     : v.name == "__has_embed"
+                         ? "`__has_embed` (whether a file can be embedded is a fact of the machine that verifies, which a proof must not state: M8, record 0075 item 10 (h))"
+                         : "`" + v.name +
+                               "` (a condition on which files exist on the verifying machine, which a proof must not state: M8, record 0075 item 10 (h), question 642)"});
+            }
+        }
         // `## __VA_OPT__` (or `## __VA_ARGS__`, `## args` of a named variadic parameter, but not the GNU `, ## __VA_ARGS__`), written in an
         // own file: the front end does not check that this paste forms one token (no #1665), so what it joins is lexed again unchecked
         // (Audit G5); refused wherever it is written, a use or not

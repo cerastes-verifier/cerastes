@@ -1,0 +1,81 @@
+31	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+31	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+32	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+32	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+33	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	7	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+53	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+54	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+54	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+55	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+55	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+56	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+56	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+57	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+57	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+58	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+58	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+59	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+59	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+60	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: well-formedness of the contract of `f`
+60	postcondition.violated	internal	tests/memory/negative/lit_keeping_callee_holder.c	11	6	internal check: Silicon's own check of the postcondition of `f`
+69	assert.failed	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	6	internal check: the length passed for `s` of `eat` is in range
+71	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+72	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+73	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+75	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+76	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+77	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+78	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+79	assert.failed	uninitialized	tests/memory/negative/lit_keeping_callee_holder.c	13	6	passes `"abc"` to `eat`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+80	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+81	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	13	6	calls `eat`, which needs to read the range the pointer points to, without the permission to read it
+82	assert.failed	precondition	tests/memory/negative/lit_keeping_callee_holder.c	13	6	passes `"abc"` as a string, but the element at the end of its length may no longer be 0	tests/memory/negative/lit_keeping_callee_holder.c:9:this is the requirement of `eat`
+83	assert.failed	precondition	tests/memory/negative/lit_keeping_callee_holder.c	13	6	passes `"abc"` as a string, but an element before its terminator may have been set to 0	tests/memory/negative/lit_keeping_callee_holder.c:9:this is the requirement of `eat`
+84	call.precondition	internal	tests/memory/negative/lit_keeping_callee_holder.c	13	6	internal check: Silicon's own check of the precondition of `eat`
+85	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+86	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+87	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+89	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	15	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+90	assert.failed[insufficient.permission]	permission	tests/memory/negative/lit_keeping_callee_holder.c	15	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+91	assert.failed	permission	tests/memory/negative/lit_keeping_callee_holder.c	15	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+98	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat`
+99	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat`
+100	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat`
+101	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+102	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+103	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+104	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+105	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+106	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+107	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+108	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+109	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+110	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+111	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	9	5	internal check: well-formedness of the contract of `eat`
+116	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat (well-formedness)`
+117	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat (well-formedness)`
+118	not.wellformed	internal	tests/memory/negative/lit_keeping_callee_holder.c	8	6	internal check: well-formedness of the contract of `eat (well-formedness)`
+121	assert.failed	overflow	tests/memory/negative/lit_keeping_callee_holder.c	9	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)

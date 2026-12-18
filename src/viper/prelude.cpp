@@ -186,7 +186,7 @@ std::set<std::string> prelude_closure(const std::set<std::string>& used)
 }
 
 std::string memory_prelude_text(const std::map<std::string, std::string>& cell_types,
-                                const std::vector<std::string>& globals, bool heap)
+                                const std::vector<std::string>& globals, bool heap, size_t literals)
 {
     std::string t {
         "\n// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell\n"};
@@ -227,6 +227,12 @@ domain Block {
     for (const std::string& g : globals)
     {
         gb += "  unique function " + g + "(): Block\n";
+    }
+    // The string literals' pointer constants (record 0075 item 8): `LIT_<k>(): Ref`, not `unique`, no axiom (the pointer is an unconstrained Ref; program_start's facts constrain it).  Nothing is added
+    // without literals.
+    for (size_t k {1U}; k <= literals; ++k)
+    {
+        gb += "  function LIT_" + std::to_string(k) + "(): Ref\n";
     }
     const size_t at {t.find("@GLOBALS@")};
     t.replace(at, 9U, gb);

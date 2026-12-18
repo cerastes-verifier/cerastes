@@ -379,6 +379,8 @@ struct LProgram
     // The Viper names of the globals' block constants, `GB_<name>__<id>` (decision 0041 item 4), in declaration order: declared `unique function
     // GB_...(): Block` inside the Block domain (only with `memory`).
     std::vector<std::string> globals;
+    // Record 0075 item 8 (M4.6 Part C1): the number of string literals; the Block domain declares `function LIT_<k>(): Ref` for k = 1 .. literals, after the globals' lines (only with `memory`).
+    size_t literals {0U};
 };
 
 } // namespace cerastes::low

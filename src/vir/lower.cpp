@@ -921,6 +921,13 @@ public:
     LowerResult run()
     {
         compute_cycles();
+        if (prog_.has_literals())
+        {
+            // record 0075 items 8 to 10: the literal blocks, and the literals each function holds (computed from the VIR: no edge of the encoder's can be missed)
+            out_.memory = true;
+            out_.literals = prog_.literals().size();
+            lit_holders_ = literal_holders(prog_);
+        }
         heap_ = is_heap_program(); // decision 0047 item 7: any view call or block site in any contract
         // Decision 0050 item 4: a vlibc heap program holds ANY function of vlibc's allocator, an allocation view or the deallocation view `vlibc_free`: only there are a block's
         // allocator (the value of its token) checked and carried through loops; every other program's Viper is unchanged.
@@ -1892,7 +1899,7 @@ private:
     // pointer, when the unit does not know it), and its liveness cell.  Emitted for every unit with a global (the lint pins one `program_start` per such program); only the entry function calls it.
     void program_start_method()
     {
-        if (!has_globals())
+        if (!has_start())
         {
             return;
         }
@@ -1905,6 +1912,12 @@ private:
         m.name = "program_start";
         m.trusted_reason =
             "program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first";
+        if (prog_.has_literals())
+        {
+            // record 0075 item 8: every string literal block holds its bytes at `write / (L + 1)` (the share is fixed), and its liveness cell
+            m.trusted_reason =
+                "program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first";
+        }
         m.decreases_assumed = true; // 0013 item 5
         m.head_comment = globals_witness();
         for (const Global& g : prog_.globals())
@@ -1945,6 +1958,12 @@ private:
                                             i == 0U ? "the facts of the globals"
                                                     : "the length facts of the arrays of structures of the globals"));
             }
+        }
+        // record 0075 item 8: the pure facts of each string literal, after the globals' facts and before every global's rows
+        for (const Literal& l : prog_.literals())
+        {
+            m.ensures_.push_back(
+                clause(literal_facts_row(l), l.loc, "the string literal `" + literal_name(l.id) + "`"));
         }
         for (const Global& g : prog_.globals())
         {
@@ -2037,6 +2056,14 @@ private:
             }
             row = low::and_(row, low::acc(low::dom("lvloc", {global_block(g.id)}), "lv"));
             m.ensures_.push_back(clause(row, g.loc, "`" + g.c_name + "`"));
+        }
+        // record 0075 item 8: the group of each string literal (after every global's rows): its permissions at the fixed share, the flags, the bytes, the liveness cell
+        for (const Literal& l : prog_.literals())
+        {
+            for (E& row : literal_group_rows(l))
+            {
+                m.ensures_.push_back(clause(std::move(row), l.loc, "the string literal `" + literal_name(l.id) + "`"));
+            }
         }
         // After the allocation methods (they come first, decision 0032 item 4).
         out_.methods.insert(out_.methods.begin() + static_cast<std::ptrdiff_t>(alloc_at_.size()), std::move(m));
@@ -7323,8 +7350,9 @@ private:
     static bool address_or_null(const Expr& e)
     {
         // A MemberAddr is an address formed from its root pointer, whose own liveness was checked at the formation (decision 0043 item 5).
+        // (a string literal's address is a constant of the program, record 0075 item 8: never null, its block never ends)
         if (e.kind == Expr::Kind::AddrOf || e.kind == Expr::Kind::Null || e.kind == Expr::Kind::GlobalAddr ||
-            e.kind == Expr::Kind::MemberAddr)
+            e.kind == Expr::Kind::MemberAddr || e.kind == Expr::Kind::LiteralAddr)
         {
             return true;
         }
@@ -7998,12 +8026,13 @@ private:
                          : (elem && array_global_of(s.addr->a) != nullptr)
                              ? "writes " + quoted(place, "an element of the array") + " without owning it: `" +
                                    fn_.f->c_name + "` needs `owns(" + s.addr->a->global->c_name + ")` in its contract"
-                         : rooted_at_global(*s.addr)
-                             ? "writes `" + place + "` without owning it: `" + fn_.f->c_name + "` needs `owns(" +
-                                   place + ")` in its contract"
+                         : rooted_at_global(*s.addr) ? "writes `" + place + "` without owning it: `" + fn_.f->c_name +
+                                                           "` needs `owns(" + place + ")` in its contract"
+                         : literal_rooted(s.addr)
+                             ? "writes to a string literal: no program may write one (record 0075 item 8)"
                              : "writes " + quoted(place, "the object the pointer points to") +
                                    " without owning it: the object it points to may have ended" +
-                                   one_past_end_clause(s.addr)));
+                                   one_past_end_clause(s.addr) + literal_unit_suffix()));
         if (const Global* og {owning_global_of(s.addr)}; og != nullptr)
         {
             // decision 0054 item 5 (Stores): the leak row and the value rule of an owning global, then the write, then `held_g` follows the value
@@ -13191,6 +13220,175 @@ private:
     {
         return low::dom("loc", {global_block(id), low::int_lit("0")});
     }
+    // ---- string literals (record 0075 items 8 to 10; M4.6 Part C1) ----
+    static std::string literal_name(int id)
+    {
+        return "LIT_" + std::to_string(id);
+    }
+    // `LIT_<id>()`: the pointer to cell 0 of literal `id`, and its block and offset
+    static E literal_ref(int id)
+    {
+        return low::dom(literal_name(id), {});
+    }
+    static E literal_block(int id)
+    {
+        return low::dom("block_of", {literal_ref(id)});
+    }
+    static E literal_offset(int id)
+    {
+        return low::dom("offset_of", {literal_ref(id)});
+    }
+    const Literal& literal_by_id(int id) const
+    {
+        return prog_.literals()[static_cast<size_t>(id) - 1U];
+    }
+    // `has_globals()` or a literal: the unit has a `program_start`
+    bool has_start() const
+    {
+        return !prog_.globals().empty() || prog_.has_literals();
+    }
+    // The literals the function holds (ascending ids; empty: none)
+    const std::vector<int>& held_literals(const Function& f) const
+    {
+        static const std::vector<int> none;
+        const auto it {lit_holders_.find(&f)};
+        return it == lit_holders_.end() ? none : it->second;
+    }
+    // The fixed share of every group: `write / (L + 1)`, `L` the number of literal blocks.  Two literals may share or overlap storage (C23 6.4.5p7), so a cell is covered by at most `L` groups,
+    // at most `L / (L + 1) < write`: no cell ever has `write`, and a store's permission row is never provable.
+    E literal_share() const
+    {
+        return low::perm_div(low::write_perm(), static_cast<int>(prog_.literals().size() + 1U));
+    }
+    // Record 0075 item 10 (i), Audit C1 should-fix 1: the amount a call lends from what the caller holds (the least of a first cell's permissions and the liveness cell, `m`) is capped, in a
+    // function that holds a literal, by the fixed share of one literal group.  `perm` of a cell sums every chunk that may be the same cell, so with equal literals held beside the lent one
+    // (their blocks may alias) it can exceed what the lent literal's own, unquantified liveness chunk holds, and Silicon's exhale then fails inside the call (an internal check, exit 3).
+    // The share of every group is the same number, so the cap is the same whichever literal the lent pointer is in; the lowering cannot tell which pointer is in a literal (a pointer local
+    // tied to one, a parameter), and a smaller amount is always sound (the callee gives back what it was lent, and a keeping callee only keeps less).  The amount a call lends is then
+    // `m / (n + 1)` for `n >= 1` atoms: at most half of one group share, `n / (n + 1)` of it over `n` atoms.  A function that holds no literal keeps its text.
+    template <class Bind>
+    E literal_lend_cap(const E& m, Bind& bind, bool from_literal)
+    {
+        if (held_literals(*fn_.f).empty())
+        {
+            return m;
+        }
+        // a lend from a literal as written: `m` is the liveness cell's permission alone, small enough to appear twice
+        return min_perm(from_literal ? m : bind(m, low::LType::Perm), literal_share());
+    }
+    // The literal as a message names it: its bytes in C's spelling (escapes for the unprintable, an embedded zero, a quote or a backslash), cut after 24 bytes
+    static std::string literal_display(const Literal& l)
+    {
+        static const char* hex {"0123456789abcdef"};
+        std::string out {"\""};
+        const size_t shown {l.bytes.size() < 24U ? l.bytes.size() : 24U};
+        for (size_t i {0U}; i < shown; ++i)
+        {
+            const int b {l.bytes[i]};
+            switch (b)
+            {
+                case '"':
+                    out += "\\\"";
+                    break;
+                case '\\':
+                    out += "\\\\";
+                    break;
+                case '\n':
+                    out += "\\n";
+                    break;
+                case '\t':
+                    out += "\\t";
+                    break;
+                default:
+                    if (b >= 32 && b < 127)
+                    {
+                        out += static_cast<char>(b);
+                    }
+                    else
+                    {
+                        out += "\\x";
+                        out += hex[(b >> 4) & 15];
+                        out += hex[b & 15];
+                    }
+                    break;
+            }
+        }
+        out += shown < l.bytes.size() ? "...\"" : "\"";
+        return out;
+    }
+    // The pure facts row of literal `l`: its pointer is cell 0 of a block that holds at least its `size()` cells, and the block's liveness cell is `loc(b, -2)` (a hypothesis true in the model)
+    E literal_facts_row(const Literal& l) const
+    {
+        const E ref {literal_ref(l.id)};
+        const E b {literal_block(l.id)};
+        const E o {literal_offset(l.id)};
+        const E first {low::and_(low::bin(low::BinOp::Eq, ref, low::dom("loc", {b, o})),
+                                 low::bin(low::BinOp::Le, low::int_lit("0"), o))};
+        const E last {
+            low::and_(low::bin(low::BinOp::Le, low::bin(low::BinOp::Add, o, low::int_lit(std::to_string(l.size()))),
+                               low::dom("len", {b})),
+                      low::bin(low::BinOp::Eq, low::dom("lvloc", {b}), low::dom("loc", {b, low::int_lit("-2")})))};
+        return low::and_(first, last);
+    }
+    // The rows of one literal's group, the same text everywhere (program_start's ensures, a holder's requires and ensures, a loop's invariants), each its own clause: the two quantified
+    // permissions over `[offset, offset + size)`, the flags, one value row per cell (the terminator last), and the liveness cell.
+    std::vector<E> literal_group_rows(const Literal& l)
+    {
+        const std::string sfx {use_cell_type(l.element)};
+        const E b {literal_block(l.id)};
+        const E o {literal_offset(l.id)};
+        const E k {low::var("k")};
+        const E slot {low::dom("loc", {b, k})};
+        const E share {literal_share()};
+        const E in {low::and_(
+            low::bin(low::BinOp::Le, o, k),
+            low::bin(low::BinOp::Lt, k, low::bin(low::BinOp::Add, o, low::int_lit(std::to_string(l.size())))))};
+        std::vector<E> rows;
+        rows.push_back(low::forall_("k", {slot}, low::implies(in, low::acc(slot, "v_" + sfx, share))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in, low::acc(slot, "d_" + sfx, share))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in, low::field(slot, "d_" + sfx))));
+        for (size_t j {0U}; j < l.size(); ++j)
+        {
+            const E cell {low::dom("loc", {b, low::bin(low::BinOp::Add, o, low::int_lit(std::to_string(j)))})};
+            rows.push_back(low::bin(low::BinOp::Eq, low::field(cell, "v_" + sfx),
+                                    low::int_lit(std::to_string(literal_cell(l, j)))));
+        }
+        rows.push_back(low::acc(low::dom("lvloc", {b}), "lv", share));
+        return rows;
+    }
+    // The groups of the literals `ids`, as the rows of one method's `requires`, `ensures` or a loop's invariants
+    std::vector<E> literal_group_rows_of(const std::vector<int>& ids)
+    {
+        std::vector<E> rows;
+        for (const int id : ids)
+        {
+            for (E& r : literal_group_rows(literal_by_id(id)))
+            {
+                rows.push_back(std::move(r));
+            }
+        }
+        return rows;
+    }
+    std::map<const Function*, std::vector<int>> lit_holders_;
+    // Whether the address a store writes through is a literal itself (`*"abc" = 'x'`) or an element of one (`"abc"[0] = 'x'`): the store's permission row is the one that fails (no group has `write`)
+    static bool literal_rooted(const Expr* a)
+    {
+        while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+        {
+            a = a->a;
+        }
+        if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::LiteralAddr;
+    }
+    // A unit with literals says that the object a store's pointer reaches may be one (`p = "abc"; p[0] = 'x'`: the lowering does not know the pointer); a unit without them keeps its text
+    std::string literal_unit_suffix() const
+    {
+        return prog_.has_literals() ? ", or is a string literal, which no program may write" : "";
+    }
+
     // ---- global and `static` arrays (decision 0063, M4.5e1e1 part B) ----
 
     // The array global `a` names by name (`GlobalAddr` of a global of an array type), or null.
@@ -16404,6 +16602,14 @@ private:
                 return comma(e, env, guard, gdep, full);
             case Expr::Kind::Null:
                 return {low::null_(), {}};
+            // record 0075 item 8: `LIT_<id>()`, the pointer to cell 0 of a string literal (no obligation: never null, a constant)
+            case Expr::Kind::LiteralAddr:
+                if (e.literal == nullptr)
+                {
+                    internal_error(e.loc, "the address of a string literal without a literal reached lowering");
+                    return {low::null_(), {}};
+                }
+                return {literal_ref(e.literal->id), {}};
             case Expr::Kind::AddrOf:
             { // the cell's Ref: a pointer value, no obligation of its own (decision 0032 item 6)
                 if (e.var == nullptr || !e.var->address_taken)
@@ -17378,6 +17584,30 @@ private:
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
         };
+        // Audit C1 should-fix 1: whether the argument of a range atom is, as written, a string literal or a constant offset into one (`StrRoot::LiteralConst`, `LiteralBlock`, or a
+        // `LiteralAddr`/`ElemAddr` over one for a read range).  Every lend from a literal's group takes the liveness cell's amount at the same time as the cells', so of the three permissions the
+        // amount is the least of, the liveness cell's is never the larger one: the first cell's two need not be read (three `perm` terms per call over equal literals that may alias are what
+        // made a function with several calls take minutes in Silicon)
+        auto lent_from_literal = [&](const S& x) -> bool
+        {
+            if (!x.range || x.synth || !x.site->via.empty())
+            {
+                return false;
+            }
+            const int param {site_key(*x.site)};
+            if (param < 0 || static_cast<size_t>(param) >= e.args.size())
+            {
+                return false;
+            }
+            for (const StrArg& a : e.str_args)
+            {
+                if (a.param == param)
+                {
+                    return a.kind == StrRoot::LiteralConst || a.kind == StrRoot::LiteralBlock;
+                }
+            }
+            return literal_rooted(e.args[static_cast<size_t>(param)]);
+        };
         // Record 0075 item 6: the ghost length of one string argument.  The argument is bound to `t` (the root of the callee's string atom, bound by the caller of this lambda), and the ghost
         // `g` of the callee is a temporary assigned here from the bound value, the caller's own immutable ghost formals and, for a buffer, the application of `str_fz_<field>` (whose
         // precondition is the row "the buffer holds a terminator").  NOTHING about the ghost is assumed: the callee's atom rows (shape, shares, liveness, the terminator row and the row
@@ -17440,11 +17670,66 @@ private:
                     &pre.ex);
                 init = low::bin(BinOp::Sub, end, ot);
             }
+            else if (sa->kind == StrRoot::LiteralConst)
+            {
+                // record 0075 item 6 (i) over a literal: the argument is the literal or a constant offset `c` into it (check_program's rule L5); the ghost is the constant distance from `c` to the
+                // first zero cell at or after it (an embedded zero ends it), computed from the literal's bytes.  Nothing about it is assumed: every row of the callee's string atom is exhaled with
+                // it (a wrong number could only fail).  No `str_fz`, no marked row: the cells are the literal's own, known.
+                const Literal* lit {root.kind == Expr::Kind::LiteralAddr ? root.literal : nullptr};
+                // (the node a macro made is wrapped in `ReportAt`: peel that wrapper only, as check_program's rule L5 does)
+                auto peel = [](const Expr* x)
+                {
+                    while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+                    {
+                        x = x->a;
+                    }
+                    return x;
+                };
+                const Expr& arg {*peel(e.args[static_cast<size_t>(param)])};
+                size_t c {0U};
+                bool shaped {lit != nullptr};
+                if (shaped && &arg != &root)
+                {
+                    const Expr* cn {peel(arg.b)};
+                    shaped = arg.kind == Expr::Kind::ElemAddr && peel(arg.a) == &root && cn != nullptr &&
+                             cn->kind == Expr::Kind::Const && !cn->value.empty() && cn->value.size() <= 9U &&
+                             cn->value.find_first_not_of("0123456789") == std::string::npos;
+                    if (shaped)
+                    {
+                        c = static_cast<size_t>(std::stoul(cn->value));
+                    }
+                }
+                if (!shaped || c >= lit->size())
+                {
+                    internal_error(
+                        e.loc,
+                        "a literal string argument that is neither the literal nor a constant offset into it reached lowering (record 0075 item 6 (i))");
+                    return;
+                }
+                size_t d {0U};
+                while (c + d < lit->bytes.size() && lit->bytes[c + d] != 0)
+                {
+                    ++d;
+                }
+                init = low::int_lit(std::to_string(d));
+            }
             else
             {
                 // case (iii): a buffer of the caller's: the first zero at or after the bound value below the end of the buffer, from `str_fz_<field>`
                 E end;
-                if (sa->kind == StrRoot::Array)
+                if (sa->kind == StrRoot::LiteralBlock)
+                {
+                    // record 0075 item 6 (iv): a pointer local tied to a literal, stepped or not: the buffer is the literal's own extent, `offset_of(LIT_k()) + size`
+                    if (root.kind != Expr::Kind::LiteralAddr || root.literal == nullptr)
+                    {
+                        internal_error(
+                            e.loc,
+                            "a string argument whose literal root is no string literal reached lowering (record 0075 item 6 (iv))");
+                        return;
+                    }
+                    end = plus(literal_offset(root.literal->id), low::int_lit(std::to_string(root.literal->size())));
+                }
+                else if (sa->kind == StrRoot::Array)
                 {
                     E first;
                     unsigned long long count {0U};
@@ -18079,7 +18364,8 @@ private:
                 // and the caller's own read amounts of the field (audit round 1, S2), else the liveness cell's.  `perm` cannot stand under a quantifier, so the amount is
                 // bound to a `Perm` local, and every row after it names the local.
                 E m {live_perm(x.root)};
-                if (x.site->atom->atom == AtomKind::ReadsRange)
+                const bool from_literal {lent_from_literal(x)};
+                if (x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
                 {
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
                     // amounts of every field the range holds
@@ -18107,6 +18393,7 @@ private:
                     }
                     m = low::ite(low::bin(BinOp::Gt, x.count, low::int_lit("0")), least, m);
                 }
+                m = literal_lend_cap(m, bind, from_literal);
                 amounts.push_back(
                     bind(low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1), low::LType::Perm));
                 continue;
@@ -18152,6 +18439,7 @@ private:
                     m = min_perm(least, m);
                 }
             }
+            m = literal_lend_cap(m, bind, false);
             // an atom with array parts has its amount in the marked rows under a quantifier, where `perm` may not stand: bound to a `Perm` local, as a range atom's is
             // (audit round 3, S2: a call with array parts binds EVERY cell site's amount: a part's marked row adds another `reads` site's amount where that site's cell may lie in its
             // slot, and `perm` may not stand under the row's quantifier)
@@ -23477,11 +23765,36 @@ private:
         }
     }
 
+    // Audit C1 should-fix 2 (record 0075 items 9 and 10 (i)): a holder gives its groups back at every `return` and at the end of a body.  A callee that keeps the string atom or the range of a
+    // literal this function lends it leaves the group short; Silicon's own check of the `ensures` row would say so with a reason the driver does not map (an internal check, exit 3), so the
+    // permission rows of each group are asserted here (`permission`, at the return), as an atom's rows are.  The `ensures` rows stay, the backstop.  The entry has none.
+    void literal_returns(const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& f {*fn_.f};
+        if (&f == prog_.entry())
+        {
+            return;
+        }
+        for (const int id : held_literals(f))
+        {
+            const Literal& lit {literal_by_id(id)};
+            const std::vector<E> rows {literal_group_rows(lit)};
+            const std::string text {"`" + f.c_name + "` does not give back the share of the string literal " +
+                                    literal_display(lit) + " it holds (record 0075 item 9)"};
+            // the quantified value permission and the quantified flag permission, as marked rows (a missing share is `insufficient.permission`); then the liveness cell's, a plain comparison
+            // (`perm` of the unquantified cell: at least the group's share in every model, aliasing included, only if the cell's own chunk holds it).  The value and flag rows follow from holding them.
+            emit_marked_row(out, rows[0U], meta("permission", at, text));
+            emit_marked_row(out, rows[1U], meta("permission", at, text));
+            emit_assert(out, low::bin(low::BinOp::Ge, live_perm(literal_ref(id)), literal_share()),
+                        meta("permission", at, text));
+        }
+    }
     // Assert each user `ensures` at the point where the function returns (0012 item 9), after the permissions it promises (decision 0037 item 10).
     void postconditions(const SrcLoc& at, std::vector<low::LStmt>& out)
     {
         const Function& f {*fn_.f};
         const Env env {contract_env()};
+        literal_returns(at, out);
         atom_returns(at, out, env);
         block_returns(at, out, env);    // decision 0047 item 4: the `owns_block` sites of the `ensures`
         instance_returns(at, out, env); // record 0069 item 4: the instances of the `ensures`
@@ -23609,6 +23922,11 @@ private:
         // A call whose callee has an atom in its `requires` touches memory even with no pointer argument: an atom on a global or an implicit `static`
         // local's (decision 0041; audit SF1).  A callee with a parameter atom has a pointer argument, so nothing changes for programs without globals.
         if (e->kind == Expr::Kind::Call && e->callee != nullptr && requires_atom_count(*e->callee) > 0)
+        {
+            return true;
+        }
+        // record 0075 item 10 (b): a call of a function that holds a string literal needs the literals' groups, so a loop that only calls one carries them
+        if (e->kind == Expr::Kind::Call && e->callee != nullptr && !held_literals(*e->callee).empty())
         {
             return true;
         }
@@ -28263,6 +28581,33 @@ private:
             }
             flag_snaps = flags_kept_entry(s, wbs, loop_number, entry, w.invariants, s.loc);
         }
+        // record 0075 item 10 (b): a loop of a holder that touches memory, or leaves the loop by a `return` or a jump out of it, carries the groups of every literal the function holds (the entry:
+        // every literal), after the automatic invariants and before the user's; a literal's cells never change, so the text is the group's as it stands.  A loop that carries none frames them
+        // out, and fails at its first read or call (fail closed)
+        if (!held_literals(*fn_.f).empty())
+        {
+            bool carry {stmt_touches(&s)};
+            if (!carry)
+            {
+                bool has_return {false};
+                std::set<int> gotos;
+                std::set<int> labels;
+                exits_of(s.body, has_return, gotos, labels);
+                exits_of(s.step, has_return, gotos, labels);
+                carry = has_return;
+                for (const int g : gotos)
+                {
+                    carry = carry || labels.count(g) == 0U;
+                }
+            }
+            if (carry)
+            {
+                for (E& row : literal_group_rows_of(held_literals(*fn_.f)))
+                {
+                    w.invariants.push_back(auto_invariant(std::move(row), s.loc));
+                }
+            }
+        }
         const FramedScope framed {framed_ghosts_, framed_owner_ghosts(s, declared, wbs)};
         E prior; // the conjunction of the user invariants so far
         // Invariants and the measure are lowered in `Inv` mode (decision 0038 item 6): the reads of memory in them are chains over the loop's places.
@@ -32424,6 +32769,11 @@ private:
             {
                 m.requires_.push_back(clause_checks(facts, f.loc, false, f.c_name));
             }
+            // record 0075 item 10 (b): the pure facts of the literals this function holds, right after the globals' facts
+            for (const int id : held_literals(f))
+            {
+                m.requires_.push_back(clause_checks(literal_facts_row(literal_by_id(id)), f.loc, false, f.c_name));
+            }
         }
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -32473,6 +32823,14 @@ private:
                 m.requires_.push_back(clause_checks(wf_expr(lv.var, &lv.type), f.loc, false, f.c_name));
             }
         }
+        // record 0075 item 10 (b): the groups of the literals this function holds (the entry gets them from program_start), before the user's clauses
+        if (&f != prog_.entry())
+        {
+            for (E& row : literal_group_rows_of(held_literals(f)))
+            {
+                m.requires_.push_back(clause_checks(std::move(row), f.loc, false, f.c_name));
+            }
+        }
         const Env cenv {contract_env()};
         for (size_t ci {0U}; ci < f.requires_.size(); ++ci)
         {
@@ -32509,6 +32867,14 @@ private:
         {
             // before every user clause (decision 0052 item 2): the output amounts are in (none, write]
             m.ensures_.push_back(clause_checks(out_bounds(out_name(j)), f.loc, true, f.c_name));
+        }
+        // record 0075 item 10 (b): the groups of the held literals come back, before the user's `ensures`
+        if (&f != prog_.entry())
+        {
+            for (E& row : literal_group_rows_of(held_literals(f)))
+            {
+                m.ensures_.push_back(clause_checks(std::move(row), f.loc, true, f.c_name));
+            }
         }
         for (size_t ci {0U}; ci < f.ensures_.size(); ++ci)
         {
@@ -32624,7 +32990,7 @@ private:
             m.decreases_check = low::Check {"termination.failed", std::move(dm)};
         }
         m.has_body = true;
-        if (&f == prog_.entry() && has_globals())
+        if (&f == prog_.entry() && has_start())
         { // decision 0041 item 4: the globals are given their initial state first
             low::LStmt c;
             c.kind = low::LStmt::Kind::Call;

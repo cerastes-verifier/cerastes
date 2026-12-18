@@ -241,6 +241,73 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     `aak_constant`). As any other pointer value it is a constant `Ref` whose holder knows
     nothing more (a literal read back from memory or returned by a callee is not readable there: `permission`, fail
     closed; M8).
+    - **Amended before C1's code** (M4.6 session 5, 2026-12-17; the designs `internal/pending/m4.6/s5/part-c-encoder.md`
+      and `part-c-vir.md`; the owner's answers 635 to 637). This paragraph wins over items 8 to 10 where they differ.
+      (a) **One literal block per occurrence**, not per byte content: each literal the encoder reads at a value site (one
+      node of the front end's tree: a literal in a loop body is one block, a macro used twice is two, a template
+      instantiated twice is two) is its own block `LIT_<k>`, and `L` counts them. With one block per content two equal
+      literals would be one pointer and `p == q` would verify (the design's probe `c1_same_oneblock_eq.vpr`), which
+      C23 6.4.5p7 leaves unspecified; per occurrence neither `p == q` nor `p != q` is provable, and two literals'
+      addresses are related only by what their contents force (cells they share must hold equal bytes). (b) **The
+      holders are computed from the VIR**: the literals a function's body names, with those of every function it calls
+      (least fixed point over the VIR's call nodes, dead code included); the entry holds all of them from
+      `program_start`; a function with no body, a `pure` function, a predicate and a lemma hold none. No encoder edge
+      can be missed. A holder's **group** for each literal it holds is the fixed share `write / (L + 1)` of each cell and
+      of the liveness, the flags and one value row per byte (plain `char`'s cell value: a byte `b >= 128` is `b - 256`),
+      in its `requires` and its `ensures`, after the pure facts row (its first `requires`); a group is not an atom (no
+      `Perm` formal: no sequencing or separation rule reads it; nothing can write read-only storage). (c) **The value
+      sites, exactly**: the argument for a string parameter (item 6 (i): the ghost is the constant distance from the
+      offset to the first zero byte at or after it, an embedded zero included); for a read range (the literal's extent);
+      for a byte-range routine's `void *` parameter (`memcpy(d, "abc", 4)`, item 12); the initializer or assigned value
+      of a pointer local or parameter copy to plain `char` (`const` or not); the base of a subscript, an indirection or a
+      pointer addition (`"abc"[i]`, `*("abc" + i)`, `&"abc"[n]` and `"abc" + n`, both a pointer into the literal at
+      offset `n`); `return` in a function whose result is a pointer to a character type; the argument for a pointer
+      parameter that holds no atom. The last two are item 10's "as any other pointer value ... a constant `Ref` whose
+      holder knows nothing more"; no other place of that sentence is built: a conditional's arm, a cast of a literal, the
+      initializer of a member, an array element, a global or a `static` pointer, a comparison with anything but a null
+      constant through a pointer local, and a literal in a contract, a loop clause, a `check`, ghost code, a quantifier, a
+      `pure` function, a predicate or a lemma are refused (M8). A literal tested directly (`if ("x")`, `"x" == NULL`) is
+      `array_address_null_test`, as an array is. The pointer's type must be a pointer to plain `char`, `const` or not
+      (an `unsigned char` view, which C allows with a warning, is refused). C++ folds `strlen("literal")` to a constant:
+      refused as today, M8 (the encoder reads what was written). (d) **The written-literal test at every value site and
+      at item 2's array initializers** (the owner, 637): the literal's original range lies in one file the program
+      verifies (not a system or library file, not one of vlibc's sources, not `<cerastes.h>`), and its text there is
+      exactly one or more ordinary quoted literals with white space between (no comment, line splice, trigraph, prefix
+      or identifier) whose decoded bytes (C's escapes; `\u` and `\U` as UTF-8) equal the front end's bytes. So a program's
+      own `#define MSG "abc"` is accepted; `__FILE__`, `__DATE__`, `__TIME__`, `__VERSION__`, a `-D` macro (none has a
+      written position), a macro of a system or library header, stringizing and concatenation across macros are
+      refused. (e) A literal returned by a callee or read back from memory fails the liveness row (`lifetime`), as every
+      pointer no atom covers does, not `permission`; "writes to a string literal" is the text of a store whose address
+      root is the literal itself, and a store into a literal through any other pointer fails that store's permission row
+      with its own text. (f) No size limit: a long literal costs Silicon time per holder, and a timeout is fail closed.
+      The owner's answers 635 and 636 retire the three pins that refused item 6 (i) and a literal `memcpy` source
+      "until Part C".
+    - **Amended after Audit C1** (session 5, `internal/pending/m4.6/s5/auditor-c1-report.md`). (g) **A literal in a default
+      argument is refused** (M8): the front end gives every call that uses the default the same node (and the same tree
+      for a call such as `= id("abc")`), so it would be one block for every call, while C++ evaluates the default at each
+      call and leaves it unspecified whether successive evaluations of a literal give one object ([dcl.fct.default]/9,
+      [lex.string]/9): `g() == g()` verified (B1). The refusal holds on every route that encodes an argument, a byte-range
+      routine's `void *` parameter included (the scope opens wherever a default's tree is encoded: re-read C1b's blocking
+      1, a redeclared `memcmp` with a default literal). Elsewhere one occurrence is one block whether it is evaluated once or in
+      a loop: no annotation can name a literal, so no proof can compare two evaluations of one occurrence. (h) **`#embed`
+      in a verified file is refused** (M8; older than this row, B2): its bytes are a file's of the translation
+      environment, which a proof must not state (Audit A's B1), and a braced initializer around it reached Viper. So are
+      the conditions on which files exist where cerastes runs, written as tokens in a verified file: `__has_embed`,
+      `__has_include` and `__has_include_next` (the owner's answer 642; system and library files keep theirs). A form a
+      macro builds by pasting tokens (`#define H(x) __has_##x`) is not covered: the front end evaluates it before any
+      token reaches cerastes, and its fix is a hook in the EDG fork where the operator is evaluated (listed; a later
+      session; re-read C1b's blocking 2). (i) In a
+      function that holds a literal, every amount a call lends is capped at the group share, `min(m, write / (L + 1)) /
+      (n + 1)` (the lowering cannot tell which pointer is a literal's, so the cap is on every lend there; a function that
+      holds none keeps its text), and for an argument written as a literal the dividend is that literal's liveness
+      permission: equal literals held beside it can no longer push the amount past what the holder holds of that
+      literal's liveness (Silicon's own precondition check failed, exit 3). A holder asserts its groups at every `return`
+      and at the end of its body, a mapped `permission` row ("does not give back the share of the string literal it
+      holds"), before its `ensures` rows, which stay.
+      (j) A store whose address is a literal's indirection (`*"abc" = c`, `*("abc" + 1) = c`) is refused with the text
+      "writes to a string literal". (k) Question 640's single-cell-atom refusal is of a literal **written** as the
+      argument; a pointer local tied to a literal passed to such a parameter is an ordinary pointer argument (a read share
+      of one cell: sound). Record (a)'s "a template instantiated twice is two" is moot while templates are refused.
 11. **`const` arrays** (question 580). An array whose elements are `const` integers or characters, with an
     initializer: (a) **a local** is an ordinary local array, as a `const` scalar local is an ordinary cell today (a
     write is the front end's error; a laundering conversion is refused by 0040 item 2); (b) **a global or a `static`
@@ -248,6 +315,36 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     its cells held at `write / 2` from `program_start`, with item 9's implicit atom and value rows; its initializer
     is a braced constant list or a string literal. It is subscripted, measured by `sizeof` and decays to a pointer to
     `const` for a read range or a string parameter. Everything else `const`: S15.
+    - **Amended before C2's code** (M4.6 session 5; the designs `internal/pending/m4.6/s5/part-c2-encoder.md` and
+      `part-c2-vir.md`). (a) **The elements** are integers or characters; a `bool` or enumeration element, a structure, a
+      pointer, a row, and a `volatile` or `_Atomic` element are refused (S15); a C++ `constexpr` array is a `const` one.
+      (b) **A read-only global** (`Global::read_only`) is a `GB_` block whose `program_start` rows are 0063's array rows
+      (the two quantified permissions, the flags, one value row per listed element, the zero rest, the liveness) at
+      `write / 2`; the holders are C1's fixed point generalized to read-only blocks, over the body, the contract and the
+      loop clauses (the entry holds them all); a holder's group is those rows byte for byte, in its `requires` and its
+      `ensures`, with no ghost amount and no atom; a loop carries the groups its function holds. A contract or loop
+      clause may read `K[i]` (the contract read's framing takes the group), but not under `old`, in a quantifier, as a
+      `pure` argument or in a measure (M8); a `pure` function, a predicate, a lemma, a bodyless contract and `main`'s
+      contract that name K are refused (M8, item 9). (c) **The places of K's address**: a read `K[e]`; the decay as the
+      argument of a read range or a string parameter (item 6 (iii): `str_fz` over the held share, half of it lent); a
+      pointer local's initializer (item 6 (iv)'s tie). `&K`, an `owns` or `reads` atom on K (item 9's implicit group is
+      its only atom; S15), a store, `return K`, `K == p`, a pointer to K stored in memory or returned are refused; a call
+      whose callee holds K and receives a pointer rooted at K is refused by a mapped failing row (`permission`: the
+      held share cannot be both lent and held; M8). (d) **A folded read**: the C front end folds `K[c]` at a constant
+      in-range index to the initializer's value; the encoder reads that as the cell's own value (one source,
+      `Global::elems`, for `program_start`, every group and this), with no memory read and no holder; a pointer form
+      under a folded constant (`*(K + 1)`) is refused. (e) **Aliasing**: two read-only blocks are distinct `unique`
+      constants; a literal's block is unconstrained, and a cell both held at `write / 2` and held through a literal sums
+      to at most `write` only when `L = 1` and never provably at a receiver, so no store into either verifies **on a
+      reachable path**: a branch that assumes a literal's pointer equals K's (`if (p == q)` over two pointer locals) can
+      make the sum `write` there and pass a store's permission row (Audit C2 issue 4), and it is sound only because a
+      named object is distinct from every literal's array in C and C++, so no conforming execution reaches that branch;
+      a test pins the dead branch. A constant index that rule (d) reads must be written as one integer constant (a
+      literal, an enumerator, a macro naming one); `K[N - 1]` and other constant expressions are refused (listed, M8:
+      the front end folds the read and the encoder cannot name the cell positively). (f) A
+      local `const` array is an ordinary local array, its folded reads included (d); a `static const` scalar stays S15.
+      (g) Not built: a `const` array as `memcpy`'s source (refused today for any global array: `byte_range`), a loop that
+      carries only the blocks it reaches, a size limit.
 
 **The library (Part V)**
 
@@ -571,7 +668,10 @@ length the encoder supplies at each call, **string literals** and `const` arrays
   not item 11's `const` array). `assert`'s expansion, which names one of them, stays the non-value site P93 (a)
   tells apart, accepted as today. Found in session 2 (Part A): by the consumer
   rule, a C23 `u8` literal and a C++ raw string literal initializing a character array; by Audit A's B1, a string
-  initializer that a macro produces (predefined or user) or that is parenthesized (`= ("abc")`).
+  initializer that a predefined, command-line, system-header or library-header macro produces, or that is parenthesized
+  (`= ("abc")`) (a program's own macro is accepted since question 637). Found in session 5 (Part C1): a literal in a
+  default argument; `#embed`, and `__has_embed`, `__has_include` and `__has_include_next` written in a verified file
+  (question 642); a literal as any pointer value item 10 does not list (question 638).
 - **S15:** `const` structure objects and members, `const` array members and compound literals, a `const` array of
   structures, pointers or rows (ruling 352), `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a
   `const` place, `free` of or an allocation cast to a pointer to `const`, pointer conversions that change

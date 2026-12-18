@@ -46,7 +46,7 @@ std::string sequence_prelude_text();
 // (`// cerastes:domain-ok 0028`, `// cerastes:axiom-ok <record>`).  The fields come in the sorted order of the keys.
 // `heap` (decision 0047 item 7): a heap program also declares `field tok: Bool` (the free token of a heap block at slot -1), right before `field lv`; no other program has it.
 std::string memory_prelude_text(const std::map<std::string, std::string>& cell_types,
-                                const std::vector<std::string>& globals = {}, bool heap = false);
+                                const std::vector<std::string>& globals = {}, bool heap = false, size_t literals = 0U);
 
 // The prelude functions that `name` calls.
 std::set<std::string> prelude_closure(const std::set<std::string>& used);

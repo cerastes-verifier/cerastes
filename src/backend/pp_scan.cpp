@@ -683,6 +683,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             }
             if (was_after_hash && directive_name(name))
             {
+                if (name == "embed" && hazards != nullptr)
+                {
+                    hazards->embeds.push_back({"#embed", sp.line[start], sp.col[start]});
+                }
                 header_ok = include_like(name);
                 if (name == "define")
                 {
@@ -693,6 +697,11 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                 continue;
             }
             out.push_back({name, sp.line[start], sp.col[start]});
+            if ((name == "__has_embed" || name == "__has_include" || name == "__has_include_next") &&
+                hazards != nullptr)
+            {
+                hazards->embeds.push_back({name, sp.line[start], sp.col[start]});
+            }
             if (define_stage == 3)
             {
                 params.insert(name); // a parameter of the macro
@@ -899,6 +908,9 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
         ha.unterminated.insert(ha.unterminated.end(), hb.unterminated.begin(), hb.unterminated.end());
         sort_unique(ha.unterminated);
         hazards->unterminated.insert(hazards->unterminated.end(), ha.unterminated.begin(), ha.unterminated.end());
+        ha.embeds.insert(ha.embeds.end(), hb.embeds.begin(), hb.embeds.end());
+        sort_unique(ha.embeds);
+        hazards->embeds.insert(hazards->embeds.end(), ha.embeds.begin(), ha.embeds.end());
     }
     return ok_a && ok_b;
 }

@@ -328,6 +328,21 @@ receiver, a name that is not applied) is refused.  B2: the word `exists` stands 
 a line of an ordinary method's body, in a file that holds the block of that name in its fixed text.  B4: the ghost-binding line carries exactly one position-map entry, `application.precondition` (Silicon's "Precondition of function ... might not hold": the
 row "the buffer holds a zero" is `str_fz_<cell>`'s own precondition), the category `out-of-bounds` and the one text `APPLICATION_MESSAGE`, and no other line may carry that id (the other line kinds' own id sets refuse it as before).  At Part B's proof the emitter's text added two forms: the marked `wildcard` row before an application ends in the binding's end or in that end in one pair of parentheses (the printer parenthesizes a bound inside `k < ...`), and a user's C++ `CERASTES_CHECK(s[cerastes_strlen(s)] == 0)` prints the text of a terminator row over a `v_` local declared above and a ghost length of the method, which is a plain checked assert and is no atom row.  Audit BL (M4.6 Part B): a row the string rules recognise by normalized text is also the grouping the lowering prints (`str_row_norm`: a `forall` row is one top-level implication, so `X && (Y ==> C)` is no nonzero row); only a row that names a ghost length (`sl_*`, or a temporary a binding line writes) is held to the atom rules, a plain `assert` or clause of a cell against 0 that names none is a user's check; each string argument of a call carries its rows, contiguous above the call (`_string_call_problem`: the binding of the ghost, NEW-P or NEW-Q right above it, NEW-B, NEW-T and NEW-N between it and the call, no branch, label, `goto`, heap write or write of the ghost or the pointer between, and of the calls only the call lines of other calls of the full expression (`t__<k> := name(args)` or `name(args)` over temporaries of their own: `_foreign_call_ok`; session 3, re-read BL2 should-fix 2), an own ghost `sl_<stem>` with the pointer `p_<stem>` of the caller); no statement writes an `sl_*` formal.
 
+String literal blocks (record 0075 items 8 to 10 and 18, M4.6 Part C1; `lint_literals`, `_lit_run_problems`, `lit_body_line_problem`, `lit_search_end_problem`, `_literal_const_problem`; the section "String literal blocks" says each rule in full).  A literal's
+block is `function LIT_<k>(): Ref` of `domain Block` (`k` = 1, 2, ... in order, each once, no `unique`, no axiom), and what a program may assume about it is exactly `program_start`'s rows and, as the same text, a holder's: R2, `program_start` holds the
+facts row of each literal (right after the global facts row, first without globals) and, as its last `ensures` rows, one group per literal (the value and flag permissions and the flag row over the cells, one value row per cell, a signed byte, the
+last the terminator `0`, the liveness row), each exactly once, every share `write / (L + 1)` with `L` the number of declared literals, the facts' cell count the group's; R3, a method with a body that is neither the entry, a `__wf` method nor
+`program_start` holds exactly the literals its body names and its callees hold (the least fixed point over the call statements of the file) as the same facts rows (first among its `requires`, after the global facts row) and groups (once, in id
+order, in the `requires`, the `ensures` and, together or not at all, in each loop's invariants; a `noreturn` method's `ensures false` has none), a bodyless method, a `__wf` method and the entry hold none in their contract; R4, no other line
+names a `LIT_` function; R5, a method body names one only as the whole value of a local or a temporary, a call argument, a comparison with `null`, inside `loc(block_of(LIT_k()), offset_of(LIT_k()) + <index>)`, `offset_of` or `len(block_of(..))`, and in an
+`assert`, an `if`, an assignment or a call of a method of the file; the end of a `str_fz_<cell>` search over a literal is `offset_of(LIT_k()) + N` with the group's `N`, and the ghost length of a string literal passed as a string
+(`t := <n>`, record 0075 item 6 (i), `StrRoot::LiteralConst`) is the distance from the literal's cell to its first zero in `program_start`'s own bytes (an embedded zero ends it).  The rows are read here and blanked for every other rule that reads
+a method's clauses.  Frozen/c1b's lowering (record 0075 item 10 (i), "Amended after Audit C1"; `_lit_return_rows`, `_capped_dividend_ok`) added three forms, each admitted by exact text: in a holder (a method that holds a literal, and the entry) a lent amount
+`min(E, write / (L + 1)) / N` (`(E < (write / D)) ? E : (write / D)`, `D` = L + 1, `E` the liveness `perm(lvloc(block_of(X)).lv)` or a `Perm` local assigned once to what a range atom's amount may divide: only ever smaller); at a holder's `return` and at the end of its body
+the rows `assert <the group's value-permission row>`, `assert <its flag-permission row>` (both marked rows, `assert.failed[insufficient.permission]`, category `permission`) and `assert perm(lvloc(block_of(LIT_k())).lv) >= (write / D)` (a plain `assert.failed`, `permission`) of each literal the
+method holds, in id order, as one run, just before a `goto` or `label l_end`; and `assert (LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)` (the guarded liveness row of a read through a literal's address).  Not checked, and it cannot be: that the bytes of a group
+are the source's (trusted, as a global's initial value is).
+
 Ghost locals (record 0074 items 13, 15, 17 and 19, M4.5f3 Part G; `lint_ghost_locals`, `ghost_method_top_vars`, `ghost_value_problem`, `ghost_getter_units`).  A ghost `Int` local is an ordinary local (no rule).  A ghost sequence local
 is `  var v_<name>__<k>: Seq[Int]` in the run of `var` lines at the top of a method with a body (once; a `Seq[Int]` anywhere else is the bracket gate's); an assignment to one is `v_<name>__<k> := <value>`, the value a sequence of the
 grammar of integers, booleans and sequences over the method's variables, the eight `sq_` functions, `c_div`, `c_rem`, `c_udiv`, `c_urem`, the guarded getter applications, the applications of the `pure` functions of the file (arity and
@@ -2359,16 +2374,16 @@ def member_sarr_global_group(clauses: list[tuple[str, int, str]], i: int, end: i
 _GB_ROOT_RE = re.compile(r"(GB_[\w$']+)\(\)")
 
 
-def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, list[str] | None]:
+def lint_globals(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0) -> tuple[bool, list[str] | None]:
     """`program_start`'s rows and the global facts of every method (`_lint_globals_rows`); a group of rows is read under the tables of the structure type that `program_start`'s head
     names for its global (record 0064 item 17), and the run's own tables are back when it is done."""
     try:
-        return _lint_globals_rows(src, decls, add)
+        return _lint_globals_rows(src, decls, add, literals)
     finally:
         _restore_tables(_DEFAULT_TABLES)
 
 
-def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> tuple[bool, list[str] | None]:
+def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: int = 0) -> tuple[bool, list[str] | None]:
     ok_domains = [d for d in decls if d.kind == "domain" and lint_domain(src, d, lambda _l, _w: None)]
     in_domain: set[int] = set()
     for d in ok_domains:
@@ -2389,17 +2404,17 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         else:
             gbs[m.group("name")] = lineno
     ps = [d for d in decls if d.kind == "method" and d.name == PROGRAM_START]
-    if not gbs:
+    if not gbs and not literals:
         for d in ps:
             add(d.line, "`method program_start` in a program with no `unique function GB_...`: it exists only for globals "
                         "(decision 0041 item 4)")
         return False, None
-    if len(ps) != 1:
+    if len(ps) != 1 and gbs:
         add(min(gbs.values()), "a program with globals (`unique function GB_...`) has exactly one `method program_start()` "
                                f"(decision 0041 item 4), found {len(ps)}")
     fields = {m.group("suffix"): m.group("type") for l in src.code if (m := FIELD_DECL_RE.match(l))}
     counts = struct_array_counts(src, decls)
-    facts_atoms: list[str] | None = global_facts_atoms(list(gbs))  # replaced below by the unit's facts, with the struct globals' lengths and slot facts
+    facts_atoms: list[str] | None = global_facts_atoms(list(gbs)) if gbs else None  # a program of literal blocks alone has no global facts row (record 0075 item 18); replaced below by the unit's facts, with the struct globals' lengths and slot facts
     for d in ps:
         want_head = "method program_start()"
         header = " ".join(src.code[d.line - 1].split())
@@ -2563,10 +2578,10 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
                                               "is its liveness cell and the groups of its array members (decision 0063 item 9)"))
             # the facts follow the rows: with a row that is wrong or missing the expected facts are unknown, and the row is the problem
             missing = [g for g in gbs if g not in rows and g not in srows and g not in arows]
-            facts_atoms = None if row_problems or missing else global_facts_atoms_of(
+            facts_atoms = None if row_problems or missing or not gbs else global_facts_atoms_of(
                 list(gbs), {g: lv for g, (_l, lv) in srows.items()}, {g: n for g, (_l, _s, n, _t) in arows.items()},
                 {g: {k: v[2] for k, v in arrs.items()} for g, arrs in sarrs.items()})
-            if facts_atoms is not None and (len(clauses) < 2 or sorted(norm_viper(clauses[0][2]).split("&&")) != facts_atoms):
+            if gbs and facts_atoms is not None and (len(clauses) < 2 or sorted(norm_viper(clauses[0][2]).split("&&")) != facts_atoms):
                 problem = ("its first `ensures` row must be the global facts: `len(GB_x()) == 1 && lvloc(GB_x()) == loc(GB_x(), -2)` "
                            "for each declared `GB_x` (`len(GB_x()) == N` for an array global of N elements, decision 0063 item 15), each once, and "
                            "for each struct global the member lengths `len(member(X, k)) == 1` of every "
@@ -2647,7 +2662,7 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
                 f"`method {d.name}` of a program with globals must take the global facts as its first `requires` "
                 "(`len(GB_x()) == 1 && lvloc(GB_x()) == loc(GB_x(), -2)` for each global, before the amounts' rows; "
                 "decision 0041 item 4)")
-    return True, facts_atoms
+    return bool(gbs), facts_atoms
 
 
 # The ghost amounts (decision 0037 items 6 and 14): a method's `Perm` formals are the amounts of the atoms of its contract.
@@ -3053,10 +3068,38 @@ def _range_amount_slot_ok(leaves: list[str], slot: str, big: str, formals: froze
     return required <= set(leaves) and all(leaf in required or leaf in formals for leaf in leaves)
 
 
+class PermCap(NamedTuple):
+    """What a method that holds a literal block may cap a lent amount with (record 0075 item 10 (i), "Amended after Audit C1"): the share `D` = L + 1 and the `Perm` locals of the method with the
+    right-hand sides they are assigned (`lint_perm_locals` builds it for a holder only; None everywhere else, so a method that holds none keeps the old text exactly)."""
+    share: int
+    locals: dict[str, list[str]]
+
+
+def _capped_dividend_ok(d: str, formals: frozenset[str], slots: dict[str, str] | None, offsets: dict[str, set[str]] | None, cap: PermCap) -> bool:
+    """`(E < (write / D)) ? E : (write / D)`, the dividend of a lent amount in a holder of a literal block (the lend's cap, `lower.cpp` `literal_lend_cap`; part-c-vir.md, il-analyst-c3 report 1 item 5): `D` is
+    the holder's share `L + 1`, and `E` is either the liveness `perm(lvloc(block_of(X)).lv)` of a variable, or a `Perm` local of the method assigned exactly once, to what a range atom's amount may divide
+    (`_range_amount_inner`: the liveness or the minimum over the first slot).  Only ever smaller than `E` (a minimum), so it can lend no more than the amount it caps; the share, the shape and the single assignment
+    are pinned, nothing else is accepted."""
+    cond = _split_conditional(d)
+    if cond is None:
+        return False
+    c, a, b = cond
+    sa = _sq(a)
+    if _sq(b) != f"write/{cap.share}" or _sq(c) != sa + f"<(write/{cap.share})":
+        return False
+    if RANGE_LIVENESS_RE.match(sa):
+        return True
+    rhs = cap.locals.get(sa)
+    return rhs is not None and len(rhs) == 1 and _range_amount_inner(rhs[0], formals, slots, offsets)
+
+
 def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
-                             offsets: dict[str, set[str]] | None = None) -> bool:
-    """`_range_amount_inner`, or `g ? <that> : write` for a guarded atom (`g` plain: no permission, quantifier or heap read)."""
+                             offsets: dict[str, set[str]] | None = None, cap: PermCap | None = None) -> bool:
+    """`_range_amount_inner`, or `g ? <that> : write` for a guarded atom (`g` plain: no permission, quantifier or heap read); in a holder of a literal block also the capped dividend
+    (`_capped_dividend_ok`)."""
     if _range_amount_inner(d, formals, slots, offsets):
+        return True
+    if cap is not None and _capped_dividend_ok(d, formals, slots, offsets, cap):
         return True
     cond = _split_conditional(d)
     if cond is None or _sq(cond[2]) != "write":
@@ -3066,7 +3109,7 @@ def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slot
 
 
 def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
-                  offsets: dict[str, set[str]] | None = None) -> bool:
+                  offsets: dict[str, set[str]] | None = None, cap: PermCap | None = None) -> bool:
     """Whether `text` is `perm(...)`, `none`, `write` or a conditional `c ? a : b` of those (parentheses anywhere), or the amount of
     a range atom's call row divided by a decimal literal of 2 or more: `perm(lvloc(block_of(B)).lv) / (N + 1)`, with the guard
     `(g ? perm(...) : write)` and, for `reads_range`, the minimum over the first slot (decision 0060 item 6: `range_amount_dividend_ok`).
@@ -3076,7 +3119,7 @@ def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[
         return True
     div = _perm_divisor(text)
     if div is not None:
-        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots, offsets)
+        return div[1] >= 2 and range_amount_dividend_ok(div[0], formals, slots, offsets, cap)
     m = PERM_CALL_RE.match(text)
     if m:
         depth = 0
@@ -3113,7 +3156,7 @@ def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[
             nested -= 1
     if colon < 0:
         return False
-    return perm_value_ok(text[q + 1:colon], formals, slots, offsets) and perm_value_ok(text[colon + 1:], formals, slots, offsets)
+    return perm_value_ok(text[q + 1:colon], formals, slots, offsets, cap) and perm_value_ok(text[colon + 1:], formals, slots, offsets, cap)
 
 
 def while_loops(src: Source, d: Decl):
@@ -3388,7 +3431,7 @@ def _offset_amount_windows(src: Source, d: Decl, by_name: dict[str, Decl]) -> li
     return out
 
 
-def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], None], lits: "LiteralRows | None" = None) -> None:
     """Decision 0038 item 9: the amounts of a loop's invariant are `Perm` locals that snapshot what the method holds.  A
     local is assigned only `perm(...)`, `none`, `write` or a conditional of those (an assignment of anything else, `wildcard`
     included, could give the invariant an amount that the method does not hold or above `write`); it is never assigned inside
@@ -3402,6 +3445,14 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
         formals = frozenset(m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f)))
         slots = member_bound_slots(src, d)
         windows = _offset_amount_windows(src, d, by_name)
+        cap: PermCap | None = None
+        if lits is not None and d.name in lits.cap_methods:
+            assigned: dict[str, list[str]] = {}
+            for n in range(d.body_line, d.end_line + 1):
+                am = re.match(r"^\s*([A-Za-z_$][\w$']*)\s*:=\s*(.*)$", src.code[n - 1])
+                if am is not None and am.group(1) in names:
+                    assigned.setdefault(am.group(1), []).append(am.group(2))
+            cap = PermCap(lits.count + 1, assigned)
 
         def offsets_at(line: int) -> dict[str, set[str]] | None:
             found: dict[str, set[str]] = {}
@@ -3414,7 +3465,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
             code = src.code[n - 1]
             if (m := PERM_LOCAL_RE.search(code)) and ":=" in m.group("rest"):
                 rhs = _statement_rhs(m.group("rest"), m.group("rest").index(":=") + 2)
-                if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
                     add(n, f"`Perm` local `{m.group('names')}` is initialized with `{rhs}`: a snapshot is `perm(...)`, `none`, "
                            "`write` or a conditional of those (decision 0038 item 9)")
             for name in sorted(names):
@@ -3422,7 +3473,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 # 0044 item 13: a multi-target call is one assignment of every target; the first target must be seen too)
                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)", code):
                     rhs = _statement_rhs(code, code.index(":=", a.end()) + 2)
-                    if not perm_value_ok(rhs, formals, slots, offsets_at(n)) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                    if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
                         if perm_call_target_ok(src, by_name, code, a.start(), a.end(), rhs):
                             continue
                         add(n, f"`Perm` local `{name}` is assigned `{rhs}`: a snapshot is `perm(...)`, `none`, `write` or a "
@@ -15082,7 +15133,8 @@ def written_part_row_problem(src: Source, d: Decl, lineno: int, ending: bool, gu
 
 
 def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry] | None, add: Callable[[int, str], None],
-                         map_name: str = "", user: QuantifiedLines | None = None, view_lines: set[int] | frozenset[int] = frozenset()) -> None:
+                         map_name: str = "", user: QuantifiedLines | None = None, view_lines: set[int] | frozenset[int] = frozenset(),
+                         literal_rows: set[int] | frozenset[int] = frozenset()) -> None:
     """Decision 0059 items 7, 8 and 12: where `forall` and `old[label]` may stand, the shape of a marked row, and the marks.  `view_lines`: the lines of
     the typed views that `lint_views` accepted (decision 0064 item 15: their quantified rows are pinned there, as `alloc_arr_<t>`'s are)."""
     skip: set[int] = set(pf_requires_problems(src, decls)) | set(view_lines)  # decision 0062 item 6: reported by `lint_pf_requires`
@@ -15560,6 +15612,8 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
         return
     mname = map_name
     for e in entries:
+        if e.vpr_line in literal_rows:
+            continue  # a holder's return row (`lint_literals`, `_lint_vpr_once` pin its entries)
         if not e.expected_reason:
             if e.vpr_line in marked_lines:
                 add(e.vpr_line, f"a marked range row (decision 0059 item 7) whose map entry (`{mname}:{e.map_line}`) has no "
@@ -17424,7 +17478,7 @@ def str_fz_end_problem(term: str) -> str | None:
     return None
 
 
-_STR_ARG_RE = {"offset_of": re.compile(rf"\s*{_STR_NAME}\s*\)"), "len": re.compile(rf"\s*(?:block_of\({_STR_NAME}\)|GB_[A-Za-z_][A-Za-z0-9_]*\(\))\s*\)")}
+_STR_ARG_RE = {"offset_of": re.compile(rf"\s*(?:{_STR_NAME}|LIT_[0-9]+\(\))\s*\)"), "len": re.compile(rf"\s*(?:block_of\({_STR_NAME}\)|GB_[A-Za-z_][A-Za-z0-9_]*\(\))\s*\)")}
 
 
 def lint_str_fz_applications(src: Source, decls: list[Decl], blocks: PreludeBlocks, add: Callable[[int, str], None]) -> set[int]:
@@ -17525,6 +17579,8 @@ STR_ASSERT_RE = re.compile(r"^\s*assert\s+(?P<e>.*?)\s*$")
 # the row that lends the cells to `str_fz_<cell>` (part-b-vir.md NEW-P): the existing marked wildcard row, over exactly the range the application reads
 STR_PERM_ROW_RE = re.compile(rf"^(?: {{2}})+assert forall k: Int :: \{{ loc\(block_of\((?P<t>t__[0-9]+)\), k\) \}} \(\(offset_of\((?P=t)\) <= k\) && \(k < (?P<end>[^:?.{{}}\[\]]+?)\)\) ==> acc\(loc\(block_of\((?P=t)\), k\)\.v_(?P<cell>schar|uchar), wildcard\)$")
 # the ghost length of an own string argument (NEW-GO): `t__g := (offset_of(P) + SL) - offset_of(t__a)`
+# the ghost length of a string literal passed as a string (part-c-vir.md 2.9, `LiteralConst`): `t__g := <the length>`
+STR_LIT_GHOST_RE = re.compile(r"^(?: {2})+(?P<g>t__[0-9]+) := (?P<n>[0-9]+)$")
 STR_OWN_GHOST_RE = re.compile(rf"^(?: {{2}})+(?P<g>t__[0-9]+) := \(offset_of\((?P<p>p_{_STR_ID})\) \+ (?P<sl>sl_{_STR_ID})\) - offset_of\((?P<t>t__[0-9]+)\)$")
 
 
@@ -17545,7 +17601,7 @@ def _str_formals(src: Source, d: Decl) -> list[tuple[str, str]]:
     return out
 
 
-def lint_string_atoms(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> StringRows:
+def lint_string_atoms(src: Source, decls: list[Decl], add: Callable[[int, str], None], literals: dict[int, tuple[int, tuple[int, ...]]] | None = None) -> StringRows:
     """B5 to B7 (record 0075 items 5, 6 and 18): the ghost formal of a string parameter, the rows of its atom, the rows at a return and a call, and the permission row of a `str_fz_<cell>` application.
 
     B6, the ghost formal: `sl_<stem>: Int` for the pointer formal `p_<stem>: Ref`, once, after every ordinary formal and before the amounts (`part-b-vir.md` 3.1: `p..., sl..., amt...`), in a method and in its `__wf`
@@ -17672,7 +17728,8 @@ def lint_string_atoms(src: Source, decls: list[Decl], add: Callable[[int, str], 
         # --- the asserts of the body
         end_ln = d.end_line or d.line
         ghosts = {m.group("g") for ln in range(d.body_line, end_ln + 1) if (m := STR_OWN_GHOST_RE.match(src.code[ln - 1]))} \
-            | {m.group("lhs") for ln in range(d.body_line, end_ln + 1) if (m := STR_FZ_BIND_RE.match(src.code[ln - 1]))}  # the temporaries a binding line writes as a ghost length
+            | {m.group("lhs") for ln in range(d.body_line, end_ln + 1) if (m := STR_FZ_BIND_RE.match(src.code[ln - 1]))} \
+            | {m.group("g") for ln in range(d.body_line, end_ln + 1) if (m := STR_LIT_GHOST_RE.match(src.code[ln - 1]))}  # the temporaries a binding line writes as a ghost length (a literal's constant included, C1)
         for ln in range(d.body_line, end_ln + 1):
             am = STR_ASSERT_RE.match(src.code[ln - 1])
             if am is None:
@@ -17724,7 +17781,7 @@ def lint_string_atoms(src: Source, decls: list[Decl], add: Callable[[int, str], 
                 if gi < 0 or pi < 0:
                     continue  # the callee's head is refused for it above
                 cells = [mm.group("cell") for kw, _l, ct in clause_texts(src, by_name[callee]) if kw == "requires" and (mm := STR_TERM_RE.match(str_row_norm(ct.strip()))) is not None and mm.group("p") == p and mm.group("sl") == sl]
-                why = _string_call_problem(src, d, ln, args[gi], args[pi], cells[0] if len(cells) == 1 else None, sl_of.get(d.name, []), method_names)
+                why = _string_call_problem(src, d, ln, args[gi], args[pi], cells[0] if len(cells) == 1 else None, sl_of.get(d.name, []), method_names, literals or {})
                 if why is not None:
                     add(ln, f"the string argument `{args[pi]}` of the call of `{callee}` (ghost length `{args[gi]}` for `{sl}`): {why} (record 0075 items 6 and 18, part-b-vir.md 3.3)")
 
@@ -17785,7 +17842,37 @@ def _foreign_call_ok(code: str, call: re.Match, g: str, a: str) -> bool:
     return all(re.search(rf"(?<![\w$']){re.escape(t)}(?![\w$'])", args) is None for t in (g, a))
 
 
-def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: str | None, own: list[tuple[str, str]], method_names: set[str]) -> str | None:
+def _literal_const_problem(src: Source, d: Decl, bind: int, a: str, n: int, literals: dict[int, tuple[int, tuple[int, ...]]]) -> str | None:
+    """Why the constant `n` bound at line `bind` is not the ghost length of the argument `a` (record 0075 item 6 (i), part-c-vir.md 1.3 and 2.9), else None: searching up from `bind`, over `assert` rows and assignments to other
+    temporaries only, the first line that writes `a` is `a := LIT_<k>()` or `a := loc(block_of(LIT_<k>()), offset_of(LIT_<k>()) + <c>)` (an integer `c`), and `n` is the distance from cell `c` of the literal's own cells (the
+    table of `program_start`'s group) to the first zero at or after it."""
+    for ln in range(bind - 1, d.body_line, -1):
+        code = src.code[ln - 1]
+        if not code.strip() or STR_ASSERT_RE.match(code):
+            continue
+        lhs = re.match(r"^\s*(t__[0-9]+) := (?P<rhs>.*)$", code)
+        if lhs is None:
+            return f"line {ln} stands between the literal's address and the binding of its ghost length and is no row of the call"
+        if lhs.group(1) != a:
+            continue
+        m = re.fullmatch(r"LIT_([0-9]+)\(\)", lhs.group("rhs").strip())
+        c = 0
+        if m is None:
+            m = re.fullmatch(r"loc\(block_of\(LIT_([0-9]+)\(\)\), offset_of\(LIT_\1\(\)\) \+ ([0-9]+)\)", lhs.group("rhs").strip())
+            if m is None:
+                return "the constant ghost length is only for a string literal's address (`t := LIT_k()` or `t := loc(block_of(LIT_k()), offset_of(LIT_k()) + c)`)"
+            c = int(m.group(2))
+        want = lit_string_ghost(literals, int(m.group(1)), c)
+        if want is None:
+            return f"the offset {c} is outside the cells of `LIT_{m.group(1)}`"
+        if want != n:
+            return f"the literal `LIT_{m.group(1)}` read from cell {c} is a string of length {want}, and the ghost length is {n}"
+        return None
+    return "no line above the ghost length binds the pointer to a literal's address"
+
+
+def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: str | None, own: list[tuple[str, str]], method_names: set[str],
+                         literals: dict[int, tuple[int, tuple[int, ...]]] | None = None) -> str | None:
     """Why the string argument (pointer temporary `a`, ghost-length temporary `g`) of the call at `line` of `d` does not carry the rows the lowering writes, or None (audit BL items 2 and 3; part-b-vir.md 3.3).
 
     Searching up from the call, the lines are the call's row list: `assert` lines, assignments to other temporaries and the call lines of other calls of the full expression (`_foreign_call_ok`), nothing else (no branch, label, `goto`, heap write, `var`; no write of `g` or `a`, and no call that passes or writes either; a comment or blank line says nothing), until the
@@ -17832,8 +17919,12 @@ def _string_call_problem(src: Source, d: Decl, line: int, g: str, a: str, cell: 
         qm = STR_ASSERT_RE.match(src.code[bind - 2])
         if qm is None or re.sub(r"\s+", "", qm.group("e")) != re.sub(r"\s+", "", f"!((offset_of({a}) < offset_of({pp})) || ((offset_of({pp}) + {ss}) < offset_of({a})))"):
             return "the row NEW-Q (the pointer lies within the caller's own string) is not right above the binding"
+    elif (lg := STR_LIT_GHOST_RE.match(code)) is not None:
+        # record 0075 item 6 (i) over a literal (C1, `StrRoot::LiteralConst`): the ghost length is the constant the literal's own bytes give, and the pointer is that literal's address, bound right above
+        if lg.group("g") != g or (why := _literal_const_problem(src, d, bind, a, int(lg.group("n")), literals or {})) is not None:
+            return why or "the ghost length is bound by a constant that is not this call's"
     else:
-        return "the ghost length is bound by neither the application of `str_fz_<cell>` nor the caller's own string's end"
+        return "the ghost length is bound by neither the application of `str_fz_<cell>`, nor the caller's own string's end, nor the constant length of a string literal"
     if cell is None:
         return "the callee's terminator row names no cell"
     need = {"NEW-B": re.sub(r"\s+", "", f"!(({g} < 0) || ({STR_SIZE_MAX} < ({g} + 1)))"), "NEW-T": str_term_text(a, g, cell), "NEW-N": str_nonzero_text(a, g, cell)}
@@ -18844,6 +18935,534 @@ def seq_membership_problem(code: str) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------------------
+# String literal blocks (record 0075 items 8 to 10 and 18; M4.6 Part C1): `function LIT_<k>(): Ref`, the facts row and the groups
+# ---------------------------------------------------------------------------
+
+# A literal block is a `function LIT_<k>(): Ref` of `domain Block` (no `unique`, no axiom: an unconstrained pointer).  What the program may assume about it is exactly the rows of `program_start`'s
+# `ensures` (the facts row of each literal, then, after every global's rows, one group per literal) and, as the same text, the rows of the methods that hold it (`part-c-vir.md` 2.2 to 2.6): the
+# facts row first among a holder's `requires`, its group in the `requires` and the `ensures` (a `noreturn` holder's `ensures` is `false`, so it has none) and in the invariants of its loops.  Every
+# group is `write / (L + 1)` of each cell of the literal and of its liveness cell, `L` the number of declared `LIT_` functions, so a cell is never held at `write` and no program can write a literal.
+# The rule is positive identification, row by row (record 0067 items 1 and 17 for `program_start`):
+#   R1  the declarations: `function LIT_<k>(): Ref` inside the accepted `domain Block`, ids 1, 2, ... in order, each once;
+#   R2  `program_start`: the facts rows of 1..L, in order, right after the global facts row when the program has globals (first otherwise), and, at the end, the groups of 1..L, in order, each exactly once
+#       and complete (the value and flag permission rows, the flag row, one value row per cell in order, each a signed byte, the last one 0, the liveness row), `D = L + 1` in every share, the facts' `N` the group's;
+#   R3  a holder (a method with a body that is not `program_start`, a `__wf` method or the entry): the facts rows and the groups of exactly the literals its body names plus those its callees hold (the
+#       least fixed point over the call statements of the file), each as `program_start`'s text; a bodyless method and a `__wf` method hold none; the entry holds none in its contract; the invariants of
+#       a loop hold the groups of the method's literals (the entry's: of all of them), together, or none;
+#   R4  no other line names a `LIT_` function (no function, predicate, `__wf` method or bodyless method row, no axiom);
+#   R5  a method body uses `LIT_<k>()` only as the value of a local or temporary, in `loc(block_of(LIT_<k>()), offset_of(LIT_<k>()) + <index>)`, in `offset_of(LIT_<k>())`, `len(block_of(LIT_<k>()))`, a comparison
+#       with `null`, a call argument, and as the end `(offset_of(LIT_<k>()) + N)` of a `str_fz_<cell>` search (`lint_literal_string_ends`); the ghost length of a string call whose pointer is a literal's
+#       address is the constant the literal's own bytes give (`_string_call_problem`);
+#   R5a (frozen/c1b) a holder's return rows: for each literal the method holds, in id order, `assert` of the group's value-permission row and flag-permission row, then `assert perm(lvloc(block_of(LIT_k())).lv) >= (write / D)`, as one run
+#       followed (after more `assert` rows) by a `goto` or `label l_end`; the entry and a method that holds nothing have none; the two quantified rows carry the marked map entry, the liveness row a plain `assert.failed`, both `permission`;
+#   the cap of a lent amount in a holder (`_capped_dividend_ok`) and the guarded liveness row `assert (LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)` (`lit_body_line_problem`).
+# Not pinned, and it cannot be: that the bytes of a group are the source's (they are trusted facts of the encoder, as a global's initial value is, decision 0041 item 3).
+LIT_WORD_RE = re.compile(r"(?<![\w$'])LIT_[\w$']*")
+LIT_DECL_RE = re.compile(r"^\s*function\s+LIT_(?P<k>[0-9]+)\(\)\s*:\s*Ref\s*$")
+LIT_ID_RE = re.compile(r"LIT_([0-9]+)\(\)")
+LIT_GROUP_START_RE = re.compile(r"^forallk:Int::\{loc\(block_of\(LIT_([0-9]+)\(\)\),k\)\}\(\(offset_of\(LIT_[0-9]+\(\)\)<=k\)&&\(k<\(offset_of\(LIT_[0-9]+\(\)\)\+([0-9]+)\)\)\)==>acc\(loc\(block_of\(LIT_[0-9]+\(\)\),k\)\.v_schar,write/([0-9]+)\)$")
+LIT_VALUE_ROW_RE = re.compile(r"^loc\(block_of\(LIT_([0-9]+)\(\)\),offset_of\(LIT_\1\(\)\)\+([0-9]+)\)\.v_schar==(?:([0-9]+)|\((-[0-9]+)\))$")
+LIT_FACTS_N_RE = re.compile(r"\(\(offset_of\(LIT_[0-9]+\(\)\)\+([0-9]+)\)<=len\(")
+LIT_BLANKS_RE = re.compile(r"\s+")
+LIT_END_RE = re.compile(r"^\(offset_of\(LIT_([0-9]+)\(\)\) \+ ([0-9]+)\)$")
+
+
+def lit_terms(k: int) -> tuple[str, str, str]:
+    x = f"LIT_{k}()"
+    return x, f"block_of({x})", f"offset_of({x})"
+
+
+def lit_facts_text(k: int, n: int) -> str:
+    """The facts row of the literal `k` of `n` cells, whitespace out and every parenthesis kept (part-c-vir.md 2.2)."""
+    x, b, o = lit_terms(k)
+    return f"(({x}==loc({b},{o}))&&(0<={o}))&&((({o}+{n})<=len({b}))&&(lvloc({b})==loc({b},(-2))))"
+
+
+def lit_group_texts(k: int, n: int, d: int, values: list[int] | tuple[int, ...]) -> list[str]:
+    """The rows of one literal's group, in the order the lowering writes them (part-c-vir.md 2.3): the value and flag permission rows at `write / d`, the flag row, one value row per cell, the liveness row."""
+    x, b, o = lit_terms(k)
+    head = f"forallk:Int::{{loc({b},k)}}(({o}<=k)&&(k<({o}+{n})))==>"
+    rows = [head + f"acc(loc({b},k).v_schar,write/{d})", head + f"acc(loc({b},k).d_schar,write/{d})", head + f"loc({b},k).d_schar"]
+    rows += [f"loc({b},{o}+{j}).v_schar==" + (f"({c})" if c < 0 else str(c)) for j, c in enumerate(values)]
+    rows.append(f"acc(lvloc({b}).lv,write/{d})")
+    return rows
+
+
+@dataclasses.dataclass
+class LiteralRows:
+    """What `lint_literals` found: the declared ids, the table `{k: (N, cell values)}` of `program_start`'s groups (the text every other group must equal), the lines whose rows it read (the other rules do not
+    read them again) and the literals each method holds."""
+    declared: list[int] = dataclasses.field(default_factory=list)
+    table: dict[int, tuple[int, tuple[int, ...]]] = dataclasses.field(default_factory=dict)
+    masked: set[int] = dataclasses.field(default_factory=set)
+    held: dict[str, list[int]] = dataclasses.field(default_factory=dict)
+    cap_methods: set[str] = dataclasses.field(default_factory=set)  # the holders (the entry included): the methods whose lent amounts may be capped at the group share
+    marked_returns: set[int] = dataclasses.field(default_factory=set)  # the lines of a holder's return rows that carry the marked entry `assert.failed[insufficient.permission]`
+    plain_returns: set[int] = dataclasses.field(default_factory=set)  # the liveness row of a holder's return rows: a plain `assert.failed` entry
+
+    @property
+    def count(self) -> int:
+        return len(self.declared)
+
+    def view(self, src: Source) -> Source:
+        """`src` with the lines of the literal rows blanked, for the rules that read a method's clauses."""
+        if not self.masked:
+            return src
+        return Source(["" if n in self.masked else c for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+def lit_string_ghost(table: dict[int, tuple[int, tuple[int, ...]]], k: int, c: int) -> int | None:
+    """The length of the string a pointer at cell `c` of the literal `k` reads (the distance to the first zero cell at or after `c`; an embedded zero ends it), None when `c` is outside the literal's cells."""
+    if k not in table:
+        return None
+    cells = table[k][1]
+    if not 0 <= c < len(cells):
+        return None
+    zero = next((j for j in range(c, len(cells)) if cells[j] == 0), None)
+    return None if zero is None else zero - c
+
+
+class LitItem(NamedTuple):
+    kind: str  # `F` a facts row, `G` a whole group
+    k: int
+    line: int
+    n: int
+    values: tuple[int, ...]  # a group's cells (empty for a facts row)
+
+
+def _lit_run_problems(rows: list[tuple[int, str]], declared: list[int], table: dict[int, tuple[int, tuple[int, ...]]] | None, d_share: int,
+                      add: Callable[[int, str], None]) -> list[LitItem]:
+    """Read one contiguous run of the clauses that name a `LIT_` function (`rows`: line and whitespace-free text): the facts rows and whole groups it holds, the problems added.  With `table` None
+    (`program_start`) every row is read for its own number of cells and bytes; with the table, each is the text of the table's rows of that literal."""
+    items: list[LitItem] = []
+    i = 0
+    while i < len(rows):
+        ln, t = rows[i]
+        km = LIT_ID_RE.search(t)
+        k = int(km.group(1)) if km else 0
+        if k not in declared:
+            add(ln, f"a row that names `LIT_{k}`, which is no declared literal block (record 0075 item 18): the rows of a literal block are the facts row and the group of a declared `function LIT_<k>(): Ref`")
+            i += 1
+            continue
+        if table is not None and k not in table:
+            add(ln, f"a row of `LIT_{k}` in a program whose `program_start` has no group for it (record 0075 item 18)")
+            break  # one report for the run: `program_start` is refused for it
+        if t.startswith("((LIT_"):
+            nm = LIT_FACTS_N_RE.search(t)
+            n = int(nm.group(1)) if nm is not None and str(int(nm.group(1))) == nm.group(1) and int(nm.group(1)) >= 1 else -1
+            want_n = table[k][0] if table is not None else n
+            if n < 1 or t != lit_facts_text(k, want_n):  # the table's cell count is in the text compared
+                add(ln, f"the facts row of the literal block `LIT_{k}` is `((LIT_{k}() == loc(block_of(LIT_{k}()), offset_of(LIT_{k}()))) && (0 <= offset_of(LIT_{k}()))) && (((offset_of(LIT_{k}()) + N) <= len(block_of(LIT_{k}()))) "
+                        f"&& (lvloc(block_of(LIT_{k}())) == loc(block_of(LIT_{k}()), (-2))))`" + (f" with N = {want_n}, as `program_start` states it" if want_n >= 1 else "") + " (record 0075 item 18, part-c-vir.md 2.2)")
+            else:
+                items.append(LitItem("F", k, ln, n, ()))
+            i += 1
+            continue
+        gm = LIT_GROUP_START_RE.match(t)
+        if gm is None or int(gm.group(1)) != k:
+            add(ln, f"a row that names `LIT_{k}` and is neither its facts row nor the first row of its group (`forall k :: {{ loc(block_of(LIT_{k}()), k) }} ... ==> acc(loc(block_of(LIT_{k}()), k).v_schar, write / D)`) "
+                    "(record 0075 item 18): the rows of a literal block come as one facts row and one whole group, in the lowering's order")
+            i = next((j for j in range(i + 1, len(rows)) if rows[j][1].startswith("((LIT_") or LIT_GROUP_START_RE.match(rows[j][1])), len(rows))  # the stray rows up to the next facts row or group are one report
+            continue
+        n, d = int(gm.group(2)), int(gm.group(3))
+        want_n = table[k][0] if table is not None else n
+        # the next group's first row: a row that starts a group of ANOTHER literal, or of this one when it lies beyond this group's own rows (one wrong row is one report)
+        nxt = next((j for j in range(i + 1, len(rows)) if (m2 := LIT_GROUP_START_RE.match(rows[j][1])) and (int(m2.group(1)) != k or j >= i + n + 4)), len(rows))
+        bad: str | None = None
+        bad_ln = ln
+        values: list[int] = []
+        if n < 1 or str(n) != gm.group(2) or n != want_n:
+            bad = f"the group of `LIT_{k}` covers {gm.group(2)} cells, `program_start`'s group of it {want_n}"
+        elif str(d) != gm.group(3) or d != d_share:
+            bad = (f"the share of `LIT_{k}` is `write / {gm.group(3)}`, and the share of every literal block is `write / (L + 1)` = `write / {d_share}` with L = {len(declared)} declared literals "
+                   "(a larger share could let a cell reach `write`, a smaller one is not the lowering's)")
+        elif i + n + 4 > len(rows) or nxt < i + n + 4:
+            bad = f"the group of `LIT_{k}` is incomplete or has a row missing: it is {n + 4} rows (the value and flag permissions, the flag row, {n} value rows, the liveness row)"
+        else:
+            got = rows[i:i + n + 4]
+            want = lit_group_texts(k, n, d, [0] * n)
+            names = ["the value-permission row", "the flag-permission row", "the flag row"] + [f"the value row {j}" for j in range(n)] + ["the liveness row"]
+            for idx, ((gl, gt), w, label) in enumerate(zip(got, want, names)):
+                if 3 <= idx < 3 + n:
+                    j = idx - 3
+                    vm = LIT_VALUE_ROW_RE.match(gt)
+                    if vm is None or int(vm.group(1)) != k or int(vm.group(2)) != j or str(j) != vm.group(2):
+                        bad, bad_ln = f"{label} of the group of `LIT_{k}` is not `loc(block_of(LIT_{k}()), offset_of(LIT_{k}()) + {j}).v_schar == <byte>` (a row stated twice, moved, or for another cell or literal)", gl
+                        break
+                    text, neg = vm.group(3), vm.group(4)
+                    c = int(neg) if neg is not None else int(text)
+                    if (text is not None and (str(c) != text or not 0 <= c <= 127)) or (neg is not None and not -128 <= c <= -1):
+                        bad, bad_ln = f"{label} of the group of `LIT_{k}` holds {text if text is not None else neg}: a cell of a `char` literal is a signed byte, -128 to 127, a negative one written `(-c)`", gl
+                        break
+                    values.append(c)
+                elif gt != w:
+                    bad, bad_ln = f"{label} of the group of `LIT_{k}` is not the lowering's text at `write / {d}` (a row stated twice, moved, or over another field or literal)", gl
+                    break
+            else:
+                if values[-1] != 0:
+                    bad = f"the last value row of the group of `LIT_{k}` is not the terminator `== 0`"
+                elif table is not None and tuple(values) != table[k][1]:
+                    diff = next(j for j in range(n) if values[j] != table[k][1][j])
+                    bad = f"the value row {diff} of the group of `LIT_{k}` holds {values[diff]} where `program_start` holds {table[k][1][diff]}: a holder's group is `program_start`'s text"
+        if bad is not None:
+            add(bad_ln, bad + " (record 0075 item 18)")
+            i = max(nxt, i + 1)
+            continue
+        items.append(LitItem("G", k, ln, n, tuple(values)))
+        i += n + 4
+    return items
+
+
+def _lit_runs(cl: list[tuple[int, str]]) -> list[list[tuple[int, int, str]]]:
+    """The maximal runs of consecutive clauses that name a `LIT_` function: lists of (index in `cl`, line, text)."""
+    runs: list[list[tuple[int, int, str]]] = []
+    prev = -2
+    for idx, (ln, t) in enumerate(cl):
+        if LIT_WORD_RE.search(t) is None:
+            continue
+        if idx != prev + 1:
+            runs.append([])
+        runs[-1].append((idx, ln, t))
+        prev = idx
+    return runs
+
+
+def lit_body_line_problem(code: str, declared: set[int], method_names: set[str]) -> str | None:
+    """Why a line of a method body that names a `LIT_` function is none of the lowering's (R5), else None: the statement is an `assert`, an assignment to a local or a temporary, the call of a method of the file or an `if`
+    (never an `inhale`, an `exhale`, a field store or a `var`), and the literal's pointer stands only in the places the lowering writes it."""
+    s = code.strip()
+    if not {int(x) for x in LIT_ID_RE.findall(s)} <= declared:
+        return "names a literal block that is not declared"
+    c = CallStatement().match(s)
+    is_call = c is not None and c.group("name") in method_names
+    if not (s.startswith(("assert ", "if (")) or re.match(r"^[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*\s*:=\s", s) or is_call):
+        return "is not an assertion, an `if`, an assignment to a local or a temporary, or the call of a method of the file (the only statements that name a literal block)"
+    rest = s
+    # the places a literal's block is read: the address of a cell, the offset and the length of the block, and the pointer compared with `null`
+    rest = re.sub(r"loc\(block_of\(LIT_([0-9]+)\(\)\), offset_of\(LIT_\1\(\)\) \+ (?:[0-9]+|[A-Za-z_$][\w$']*)\)", "@loc", rest)
+    rest = re.sub(r"offset_of\(LIT_[0-9]+\(\)\)", "@off", rest)
+    rest = re.sub(r"len\(block_of\(LIT_[0-9]+\(\)\)\)", "@len", rest)
+    rest = re.sub(r"LIT_[0-9]+\(\) (?:==|!=) null|null (?:==|!=) LIT_[0-9]+\(\)", "@cmp", rest)
+    # the guarded liveness row of a read through a literal's address: `assert (LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)`, the same k twice, the whole statement
+    if re.fullmatch(r"assert \(LIT_([0-9]+)\(\) != null\) ==> \(perm\(lvloc\(block_of\(LIT_\1\(\)\)\)\.lv\) > none\)", s):
+        return None
+    if LIT_WORD_RE.search(rest) is None:
+        return None
+    # what remains is the pointer itself: the whole value of a local or a temporary, or a whole argument of a call
+    if re.fullmatch(r"[A-Za-z_$][\w$']* := LIT_[0-9]+\(\)", rest):
+        return None
+    if is_call:
+        args = rest[rest.index("(", c.end("name")):]
+        if LIT_WORD_RE.search(re.sub(r"(?<![\w$'])LIT_[0-9]+\(\)(?=\s*[,)])", "@lit", args)) is None:
+            return None
+    return ("uses a literal block's pointer in a place the lowering does not write it: as the whole value of a local or a temporary, a call argument, a comparison with `null`, or inside "
+            "`loc(block_of(LIT_k()), offset_of(LIT_k()) + <index>)`, `offset_of(LIT_k())` or `len(block_of(LIT_k()))`")
+
+
+def lit_search_end_problem(code: str, table: dict[int, tuple[int, tuple[int, ...]]]) -> str | None:
+    """Why the end of a `str_fz_<cell>` search that names a literal block is not the literal's own extent, else None (`StrRoot::LiteralBlock`, part-c-vir.md 1.3): the binding line `t := str_fz_<cell>(block_of(R), offset_of(R), E) - offset_of(R)`
+    and the marked wildcard row above it hold, as the end `E`, exactly `offset_of(LIT_<k>()) + N` (the parentheses the emitter puts around a nested sum aside) with `N` the cell count of `program_start`'s group of `k`; a search that
+    reads past the literal's cells could only fail at the permission row, but its extent is part of the call's text."""
+    m = STR_FZ_BIND_RE.match(code)
+    end = m.group("e") if m is not None else None
+    if end is None and (pm := STR_PERM_ROW_RE.match(code)) is not None:
+        end = pm.group("end")
+    if end is None or LIT_WORD_RE.search(end) is None:
+        return None
+    em = re.fullmatch(r"\(?offset_of\(LIT_([0-9]+)\(\)\) \+ ([0-9]+)\)?", end.strip())
+    if em is None or int(em.group(1)) not in table or int(em.group(2)) != table[int(em.group(1))][0]:
+        return "the end of a string literal's search is `offset_of(LIT_<k>()) + N`, N the cell count of that literal's group of `program_start`"
+    return None
+
+
+def _lit_loops(src: Source, d: Decl) -> list[list[tuple[int, str]]]:
+    """The `invariant` rows of each `while` of the body of `d`: lists of (line, text after the keyword)."""
+    loops: list[list[tuple[int, str]]] = []
+    n = d.body_line + 1
+    end = d.end_line or d.line
+    while n <= end:
+        if re.match(r"^\s*while\b", src.code[n - 1]):
+            rows: list[tuple[int, str]] = []
+            n += 1
+            while n <= end and (not src.code[n - 1].strip() or CLAUSE_START_RE.match(src.code[n - 1])):
+                m = CLAUSE_START_RE.match(src.code[n - 1])
+                if m is not None and m.group(1) == "invariant":
+                    rows.append((n, src.code[n - 1][m.end():]))
+                n += 1
+            loops.append(rows)
+            continue
+        n += 1
+    return loops
+
+
+def _lit_return_kind(code: str, table: dict[int, tuple[int, tuple[int, ...]]], d_share: int) -> tuple[int, str] | None:
+    """(k, kind) when the body line `code` is exactly one of the three rows a holder asserts at its return for the literal `k` of `table` (`V` the value-permission row, `D` the flag-permission row, `L` the liveness
+    row), else None.  The two quantified rows are `assert` followed by the group's own row, byte for byte (whitespace aside); the third is `assert perm(lvloc(block_of(LIT_k())).lv) >= (write / D)`."""
+    s = LIT_BLANKS_RE.sub("", code)
+    if not s.startswith("assert") or LIT_WORD_RE.search(s) is None:
+        return None
+    body = s[len("assert"):]
+    km = LIT_ID_RE.search(body)
+    if km is None or int(km.group(1)) not in table:
+        return None
+    k = int(km.group(1))
+    n = table[k][0]
+    rows = lit_group_texts(k, n, d_share, [0] * n)
+    x, b, _o = lit_terms(k)
+    if body == rows[0]:
+        return k, "V"
+    if body == rows[1]:
+        return k, "D"
+    if body == f"perm(lvloc({b}).lv)>=(write/{d_share})":
+        return k, "L"
+    return None
+
+
+def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tuple[int, tuple[int, ...]]], d_share: int, out: LiteralRows, add: Callable[[int, str], None]) -> None:
+    """The rows a holder asserts before its `ensures` at every `return` and at the end of its body (il-analyst-c3 report 1 item 6): for each literal the method holds, in id order, the value-permission row, the
+    flag-permission row (both marked rows) and the liveness row, at the share `write / (L + 1)`, as the group rows of `program_start` say them.  Each maximal run of such lines in a body is exactly that sequence
+    for the method's own literals (the entry's is none), and the lines after it, up to the first line that is no `assert`, are followed by a `goto` (a `return`) or `label l_end` (the end of the body).  The lines of a run are masked (the quantified-row rules do not read
+    them; the position map is checked in `_lint_vpr_once`)."""
+    end = d.end_line or d.line
+    n = d.body_line + 1
+    exits: set[int] = set()  # the lines a valid run stands right before: the `goto` of a return, `label l_end`
+    while n <= end:
+        if _lit_return_kind(src.code[n - 1], table, d_share) is None:
+            n += 1
+            continue
+        start = n
+        run: list[tuple[int, int, str]] = []
+        while n <= end and (kk := _lit_return_kind(src.code[n - 1], table, d_share)) is not None:
+            run.append((n, kk[0], kk[1]))
+            n += 1
+        expected = [(k, kind) for k in want for kind in "VDL"]
+        for ln, _k, kind in run:
+            out.masked.add(ln)
+            (out.plain_returns if kind == "L" else out.marked_returns).add(ln)
+        if [(k, kind) for _ln, k, kind in run] != expected:
+            add(start, f"`method {d.name}`: the rows a holder asserts at a return are, for each literal block it holds, in id order, the value-permission row, the flag-permission row and the liveness row of its group "
+                       f"(here {want}); a run of such rows stands for exactly those and nothing else (record 0075 item 10 (i), Amended after Audit C1)")
+            continue
+        m = n
+        while m <= end and src.code[m - 1].lstrip().startswith("assert "):
+            m += 1
+        if m > end or re.match(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$", src.code[m - 1]) is None:
+            add(start, f"`method {d.name}`: a holder's return rows stand just before the `goto` of a `return`, or before `label l_end` at the end of the body, among the `assert` rows of its postcondition (record 0075 item 10 (i), Amended after Audit C1)")
+        else:
+            exits.add(m)
+    if not want:
+        return
+    # every `return` (a `goto l_end`) of a holder, and its end of body unless it ends in `assert false` (a function that returns a value, a `noreturn` one), is preceded by its run (Audit CL, item 1)
+    for ln in range(d.body_line + 1, end + 1):
+        if re.match(r"^\s*goto\s+l_end\s*$", src.code[ln - 1]) is not None and ln not in exits:
+            add(ln, f"`method {d.name}`: a `return` of a holder asserts the rows of the groups it holds first (here {want}), among the `assert` rows of its postcondition just before this `goto` (record 0075 item 10 (i), Amended after Audit C1)")
+    labels = [ln for ln in range(d.body_line + 1, end + 1) if re.match(r"^\s*label\s+l_end\s*$", src.code[ln - 1]) is not None]
+    if len(labels) != 1:
+        add(d.line, f"`method {d.name}`: a holder's body ends in exactly one `label l_end` (record 0075 item 10 (i), Amended after Audit C1)")
+    else:
+        above = next((x for x in range(labels[0] - 1, d.body_line, -1) if src.code[x - 1].strip()), 0)
+        if labels[0] not in exits and (above == 0 or src.code[above - 1].strip() != "assert false"):
+            add(labels[0], f"`method {d.name}`: the end of a holder's body asserts the rows of the groups it holds first (here {want}) unless it ends in `assert false` (record 0075 item 10 (i), Amended after Audit C1)")
+
+
+def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> LiteralRows:
+    """The rules R1 to R5 above (record 0075 items 8 to 10 and 18; part-c-vir.md section 4).  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses
+    run on the source without them."""
+    out = LiteralRows()
+    named_lines = [n for n, code in enumerate(src.code, start=1) if LIT_WORD_RE.search(code)]
+    if not named_lines:
+        return out
+    # --- R1: the declarations
+    in_domain: set[int] = set()
+    for d in decls:
+        if d.kind == "domain" and lint_domain(src, d, lambda _l, _w: None):
+            in_domain.update(range(d.line + 1, block_close_line(src, d) + 1))
+    decl_lines: set[int] = set()
+    for n in named_lines:
+        m = LIT_DECL_RE.match(src.code[n - 1])
+        if m is None or n not in in_domain:
+            continue
+        decl_lines.add(n)
+        k = int(m.group("k"))
+        if str(k) != m.group("k") or k != len(out.declared) + 1:
+            add(n, f"`function LIT_{m.group('k')}`: the literal blocks are `LIT_1`, `LIT_2`, ... declared in order, each once (record 0075 item 18)")
+        else:
+            out.declared.append(k)
+    declared = set(out.declared)
+    L = len(out.declared)
+    methods = [d for d in decls if d.kind == "method"]
+    by_name = {d.name: d for d in methods}
+    has_gb = any(GB_DECL_RE.match(c) for c in src.code)
+    ps = [d for d in methods if d.name == PROGRAM_START]
+    entry_names = {d.name for d in methods if d.has_body and first_statement(src, d)[0] == "program_start()"}  # as `lint_globals` reads the entry
+
+    def clause_rows(d: Decl, kw: str) -> list[tuple[int, str]]:
+        return [(ln, LIT_BLANKS_RE.sub("", t)) for k_, ln, t in clause_texts(src, d) if k_ == kw]
+
+    def consume(rows: list[tuple[int, str]]) -> None:
+        for ln, _t in rows:
+            if LIT_WORD_RE.search(src.code[ln - 1]):
+                out.masked.add(ln)
+
+    # --- R2: `program_start` gives the table
+    if L and len(ps) != 1:
+        add(min(decl_lines), f"a program with literal blocks has exactly one `method program_start()` (record 0075 item 18), found {len(ps)}")
+    for d in ps:
+        ens = clause_rows(d, "ensures")
+        runs = _lit_runs(ens)
+        for _ln, _t in clause_rows(d, "requires"):
+            if LIT_WORD_RE.search(_t):
+                add(_ln, "`program_start` has no `requires` row (record 0075 item 18)")
+                out.masked.add(_ln)
+        for r in runs:
+            consume([(ln, t) for _i, ln, t in r])
+        if not L:
+            for r in runs:
+                add(r[0][1], "rows that name a `LIT_` function in a program that declares none (record 0075 item 18)")
+            continue
+        if not runs:
+            add(d.line, "`method program_start` of a program with literal blocks holds the facts row and the group of every literal (record 0075 item 18)")
+            continue
+        items: list[LitItem] = []
+        for r in runs:
+            items += _lit_run_problems([(ln, t) for _i, ln, t in r], out.declared, None, L + 1, add)
+        fk = [it.k for it in items if it.kind == "F"]
+        gk = [it.k for it in items if it.kind == "G"]
+        for it in items:
+            if it.kind == "G":
+                out.table.setdefault(it.k, (it.n, it.values))
+        if fk != out.declared or gk != out.declared:
+            add(d.line, f"`method program_start`: the facts row and the group of each literal block `LIT_1` to `LIT_{L}`, each exactly once and in order (a second group would hand out `2 / (L + 1)` of a literal and could "
+                        f"make `main` vacuous; found facts for {fk}, groups for {gk}; record 0075 item 18)")
+            continue
+        for f in (it for it in items if it.kind == "F"):
+            if f.n != out.table[f.k][0]:
+                add(f.line, f"the facts row of `LIT_{f.k}` covers {f.n} cells, its group {out.table[f.k][0]} (record 0075 item 18)")
+        tags = "".join(("F" if t.startswith("((LIT_") else "G") if LIT_WORD_RE.search(t) else "X" for _ln, t in ens)  # X: a row of a global, F: a literal's facts row, G: a row of a literal's group
+        if re.fullmatch(("X" if has_gb else "") + f"F{{{L}}}" + ("X*" if has_gb else "") + "G+", tags) is None:
+            add(runs[0][0][1], "the facts rows of the literal blocks stand together, right after `program_start`'s global facts row (first when the program has no globals), then every global's rows, then the groups "
+                               "of the literal blocks as the last rows (record 0075 item 18)")
+    table = out.table
+    # --- the call graph and the literals each method's body names
+    method_names = set(by_name)
+    named: dict[str, set[int]] = {}
+    calls: dict[str, set[str]] = {}
+    for d in methods:
+        if not d.has_body:
+            continue
+        ns: set[int] = set()
+        cs: set[str] = set()
+        for n in range(d.body_line + 1, (d.end_line or d.line) + 1):
+            code = src.code[n - 1]
+            if CLAUSE_START_RE.match(code):
+                continue  # the invariants and the measure of a loop are read below
+            c = CallStatement().match(code)
+            if c is not None and c.group("name") in method_names:
+                cs.add(c.group("name"))
+            if _lit_return_kind(code, table, L + 1) is not None:
+                continue  # a return row is the lowering's own, written for a literal the method holds already: it is no use of the literal (Audit CL, item 3)
+            ns.update(int(x) for x in LIT_ID_RE.findall(code))
+        named[d.name], calls[d.name] = ns, cs
+    holds: dict[str, set[int]] = {name: set(ns) for name, ns in named.items()}  # the least fixed point: what the body names and the callees hold
+    changed = True
+    while changed:
+        changed = False
+        for name, cs in calls.items():
+            new = set(holds[name])
+            for c in cs:
+                if c in holds and c != PROGRAM_START:
+                    new |= holds[c]
+            if new != holds[name]:
+                holds[name], changed = new, True
+    # --- R3: every other method's contract and loops
+    for d in methods:
+        if d.name == PROGRAM_START:
+            continue
+        reqs, ens = clause_rows(d, "requires"), clause_rows(d, "ensures")
+        lit_reqs, lit_ens = [r for r in reqs if LIT_WORD_RE.search(r[1])], [r for r in ens if LIT_WORD_RE.search(r[1])]
+        loops = _lit_loops(src, d) if d.has_body else []
+        lit_loop_rows = [(ln, LIT_BLANKS_RE.sub("", t)) for lp in loops for ln, t in lp if LIT_WORD_RE.search(t)]
+        for rows in (lit_reqs, lit_ens, lit_loop_rows):
+            consume(rows)
+        is_entry = d.name in entry_names
+        holder_ok = d.has_body and not d.name.endswith("__wf") and not is_entry
+        if (lit_reqs or lit_ens) and not holder_ok:
+            why = ("the entry method holds the literal blocks from `program_start` and names none in its contract" if is_entry
+                   else "a bodyless method and a definition check (`__wf`) hold no literal block")
+            for ln, _t in lit_reqs + lit_ens:
+                add(ln, f"`method {d.name}`: a row that names a literal block: {why} (record 0075 item 18)")
+        if not d.has_body or d.name.endswith("__wf"):
+            for ln, _t in lit_loop_rows:
+                add(ln, f"`method {d.name}`: a loop row that names a literal block outside a holder (record 0075 item 18)")
+            continue
+        want = sorted(holds.get(d.name, set())) if not is_entry else []
+        if holder_ok:
+            req_items: list[LitItem] = []
+            for r in _lit_runs(reqs):
+                req_items += _lit_run_problems([(ln, t) for _i, ln, t in r], out.declared, table, L + 1, add)
+            ens_items: list[LitItem] = []
+            for r in _lit_runs(ens):
+                ens_items += _lit_run_problems([(ln, t) for _i, ln, t in r], out.declared, table, L + 1, add)
+            fs = [it.k for it in req_items if it.kind == "F"]
+            gs = [it.k for it in req_items if it.kind == "G"]
+            es = [it.k for it in ens_items if it.kind == "G"]
+            if fs != want or gs != want or any(it.kind != "F" and it.kind != "G" for it in req_items):
+                add(lit_reqs[0][0] if lit_reqs else d.line,
+                    f"`method {d.name}`: a holder's `requires` hold the facts row and the group of exactly the literal blocks its body names and its callees hold, in id order (here {want}; found facts for {fs}, groups for {gs}; "
+                    "record 0075 item 18, part-c-vir.md 1.4)")
+            noreturn = any(t == "false" for _ln, t in ens)
+            if es != want and not (noreturn and not es) or any(it.kind == "F" for it in ens_items):
+                add(lit_ens[0][0] if lit_ens else d.line, f"`method {d.name}`: a holder's `ensures` hand back the group of each literal block it holds, once, in id order (here {want}, found {es}; record 0075 item 18)")
+            tag = lambda t: ("F" if t.startswith("((LIT_") else "G") if LIT_WORD_RE.search(t) else "X"  # X: a row of no literal block, F: a facts row, G: a row of a group
+            req_tags = "".join(tag(t) for _ln, t in reqs)
+            ens_tags = "".join(tag(t) for _ln, t in ens)
+            if lit_reqs and (re.fullmatch(("X" if has_gb else "") + "F*X*G*X*", req_tags) is None or (has_gb and "GB_" not in reqs[0][1])):
+                add(lit_reqs[0][0], f"`method {d.name}`: the facts rows of the literal blocks are the first `requires` rows, right after the global facts row, and the groups follow them, together (record 0075 item 18)")
+            if lit_ens and re.fullmatch("X*G*X*", ens_tags) is None:
+                add(lit_ens[0][0], f"`method {d.name}`: the groups of the literal blocks stand together among the `ensures` rows, and no facts row stands there (record 0075 item 18)")
+        # a loop holds a whole group of each literal the method holds, together, or none
+        all_ids = out.declared if is_entry else want
+        for lp in loops:
+            rows = [(ln, LIT_BLANKS_RE.sub("", t)) for ln, t in lp]
+            runs = _lit_runs(rows)
+            items = []
+            for r in runs:
+                items += _lit_run_problems([(ln, t) for _i, ln, t in r], out.declared, table, L + 1, add)
+            ks = [it.k for it in items]
+            if len(runs) > 1 or any(it.kind != "G" for it in items) or (ks and ks != list(all_ids)):
+                add(runs[0][0][1], f"`method {d.name}`: the invariants of a loop hold the groups of every literal block the method holds, once, in id order, together, or none (here {list(all_ids)}; found {ks}; record 0075 item 18)")
+    # --- the entry: the program's `main` (a method named `f_main__<k>` with a body) is the method that starts with `program_start()`; without the call it would be read as an ordinary holder (Audit CL, item 4)
+    for d in methods:
+        if L and d.has_body and re.fullmatch(r"f_main__[0-9]+", d.name) is not None and d.name not in entry_names:
+            add(d.line, f"`method {d.name}`: the `main` of a program with literal blocks starts with the call `program_start()` (record 0075 item 9: `main` holds the literal blocks from `program_start`)")
+    # --- R5a: a holder's return rows (record 0075 item 10 (i), "Amended after Audit C1")
+    for d in methods:
+        if not d.has_body or d.name.endswith("__wf") or d.name == PROGRAM_START:
+            continue
+        is_entry = d.name in entry_names
+        want = [] if is_entry else sorted(holds.get(d.name, set()))
+        if L and (want or is_entry):
+            out.cap_methods.add(d.name)
+        _lit_return_rows(src, d, want, table, L + 1, out, add)
+    # --- R4 and R5: every other line that names a literal block
+    for n in named_lines:
+        if n in decl_lines or n in out.masked:
+            continue
+        d = next((x for x in decls if x.line <= n <= (x.end_line or x.line)), None)
+        code = src.code[n - 1]
+        if d is not None and d.kind == "method" and d.has_body and n > d.body_line and not d.name.endswith("__wf") and d.name != PROGRAM_START:
+            if (why := lit_body_line_problem(code, declared, method_names)) is not None:
+                add(n, f"`method {d.name}`: this line {why} (record 0075 item 18)")
+            elif (why := lit_search_end_problem(code, out.table)) is not None:
+                add(n, f"`method {d.name}`: {why} (record 0075 items 6 (iv) and 18)")
+            continue
+        add(n, "`LIT_`: the name of a literal block stands only in its declaration in `domain Block`, the rows of `program_start`, a holder's contract and loops, and the body of a holder (record 0075 item 18); "
+               "never in a function, a predicate, a definition check, a bodyless method, an axiom or anywhere else")
+    out.held = {name: sorted(h) for name, h in holds.items()}
+    return out
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -18976,8 +19595,10 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     for lineno, why in seq_problems:
         add(lineno, why)
+    lits = lint_literals(src, decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
+    full = src
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
-    string_rows = lint_string_atoms(src, decls, add)
+    string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
         if not has_block:
             add(lineno, "a sequence type `Seq[Int]` in a file with no prelude block of the `sq_` functions (record 0074 items 11 and 19)")
@@ -19085,6 +19706,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                 add(lineno, f"the call of method `{c.group(1)}` is not alone on its line: every "
                             "call is a statement of its own (decision 0012 item 13)")
 
+    src = lits.view(full)
     lint_termination_clauses(src, decls, add, measures)
     lint_pure_functions(src, decls, add)
     lint_negated_quantifiers(src, decls, add)
@@ -19124,11 +19746,11 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_integer_range_consistency(src, decls, add)
     lint_body_global_cells(src, decls, add)
     lint_body_index_rows(src, decls, add)
-    has_globals, global_facts = lint_globals(src, decls, add)
+    has_globals, global_facts = lint_globals(src, decls, add, lits.count)
     quantified = classify_quantified_lines(src, decls)
     lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | string_rows.wildcard | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
     lint_ghost_domain_use(src, decls, ghost_domain_decls, add)
-    lint_perm_locals(src, decls, add)
+    lint_perm_locals(src, decls, add, lits)
     lint_owner_loop_ghosts(src, decls, add)
     lint_loop_entry_ghosts(src, decls, add)
     lint_abp_ghosts(src, decls, add)
@@ -19153,12 +19775,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
-        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines)
+        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns)
         problems.append(f"{name}: no position map ({map_name or name + MAP_SUFFIX})")
         return problems
     entries, map_problems = parse_map(map_text, map_name or name + MAP_SUFFIX)
     problems += map_problems
-    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines)
+    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns)
     lint_not_invalidating_rows(src, decls, entries, add)
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries:
@@ -19185,6 +19807,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         rows = by_line.get(lineno, [])
         if len(rows) != 1 or rows[0].error_id != "assert.failed" or rows[0].expected_reason != "insufficient.permission" or rows[0].category != "permission":
             add(lineno, "the permission row of a `str_fz_<cell>` application is a marked row: exactly one entry, `assert.failed[insufficient.permission]` with the category `permission` (decision 0059 item 7; record 0075 item 6 (iii))")
+    for lineno in sorted(lits.marked_returns | lits.plain_returns):
+        # a holder's return rows (record 0075 item 10 (i), Amended after Audit C1): one entry, `assert.failed`, the category `permission`; the two quantified rows are the marked rows (`[insufficient.permission]`), the liveness row is not
+        # (the generic rules of this function say that the line has an entry, one of each id, and an id an `assert` can produce)
+        want_reason = "insufficient.permission" if lineno in lits.marked_returns else ""
+        if any(e.expected_reason != want_reason or e.category != "permission" for e in by_line.get(lineno, [])):
+            add(lineno, "a holder's return row of a literal block's group has the map entry `assert.failed" + ("[insufficient.permission]" if want_reason else "") + "` with the category `permission` (record 0075 item 10 (i), Amended after Audit C1)")
     for lineno, group in sorted(by_line.items()):
         if lineno not in bound_lines:
             for e in group:
@@ -19204,9 +19832,9 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
             if e.category != "leak":
                 problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: the entry for {name} line {lineno}, a `forperm` "
                                 f"assertion, has the category `{e.category}`: `forperm` is only a `leak` row (decision 0047 item 7)")
-    nlines = len(src.code) - (1 if src.code and src.code[-1] == "" and text.endswith("\n") else 0)
+    nlines = len(full.code) - (1 if full.code and full.code[-1] == "" and text.endswith("\n") else 0)
     for lineno, group in sorted(by_line.items()):
-        if lineno > nlines or not src.code[lineno - 1].strip():
+        if lineno > nlines or not full.code[lineno - 1].strip():
             for e in group:
                 problems.append(f"{map_name or name + MAP_SUFFIX}:{e.map_line}: entry for "
                                 f"{name} line {lineno}, which is "

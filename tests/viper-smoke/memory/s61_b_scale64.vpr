@@ -1,0 +1,924 @@
+// expect: verified
+// S61 (b) item 8's literal block through main -> f -> g: `"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl"` (64 bytes + terminator) as LIT_1, a pointer constant at an unknown offset of an unknown static block (a domain function without an axiom, its pure facts a hypothesis of every holder and an ensures of program_start), held by main from program_start, f and g at `write / 2` of each cell and of its liveness with the 65 byte rows; g reads its element 1 and calls strlen on it (item 6 (i): ghost argument 64). Verifies. The encoder's own Viper of tests/long/memory/lit_long_64.c (frozen/c1b, c23), regenerated with scripts/regen_vpr.py.
+// Part C1 (M4.6, record 0075 items 8 to 10): the fixture the hand-emitted S61 (b) program stood for; the literal block LIT_<k>, its facts and the holders' rows are the encoder's.
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  function LIT_1(): Ref
+  function LIT_2(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first
+method program_start()
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 65) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 65) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  decreases _
+
+// C/C++ function `my_strlen`
+method f_my_strlen__0(p_s__0: Ref, sl_s__0: Int, amt_0: Perm) returns (res: Int)
+  requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires p_s__0 != null
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires 0 <= (sl_s__0 + 1)
+  requires (offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0))
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  requires acc(lvloc(block_of(p_s__0)).lv, amt_0)
+  requires loc(block_of(p_s__0), offset_of(p_s__0) + sl_s__0).v_schar == 0
+  requires forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + sl_s__0))) ==> (loc(block_of(p_s__0), k).v_schar != 0)
+  ensures (0 <= res) && (res <= 18446744073709551615)
+  ensures p_s__0 != null
+  ensures (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  ensures 0 <= (sl_s__0 + 1)
+  ensures (offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0))
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  ensures forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  ensures acc(lvloc(block_of(p_s__0)).lv, amt_0)
+  ensures ((res == sl_s__0) ? 1 : 0) != 0
+  decreases
+{
+  var v_s__0: Ref
+  var v_i__1: Int
+  var kl_p_s__0__0: Perm
+  v_s__0 := p_s__0
+  v_i__1 := 0
+  kl_p_s__0__0 := perm(lvloc(block_of(p_s__0)).lv)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  label lh_0
+  while (true)
+    invariant (0 <= v_i__1) && (v_i__1 <= 18446744073709551615)
+    invariant (p_s__0 != null) ==> acc(lvloc(block_of(p_s__0)).lv, kl_p_s__0__0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } (((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) && old[lh_0](loc(block_of(p_s__0), k).d_schar)) ==> loc(block_of(p_s__0), k).d_schar
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } (((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) && loc(block_of(p_s__0), k).d_schar) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+    invariant forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (loc(block_of(p_s__0), k).v_schar == old[lh_0](loc(block_of(p_s__0), k).v_schar))
+    invariant ((v_i__1 <= sl_s__0) ? 1 : 0) != 0
+    invariant (((v_i__1 <= sl_s__0) ? 1 : 0) != 0) ==> (!(((sl_s__0 - v_i__1) < 0) || (18446744073709551615 < (sl_s__0 - v_i__1))))
+    decreases sl_s__0 - v_i__1
+  {
+    assert v_s__0 != null
+    assert (v_s__0 != null) ==> (perm(lvloc(block_of(v_s__0)).lv) > none)
+    assert !(((offset_of(v_s__0) + v_i__1) < 0) || (len(block_of(v_s__0)) <= (offset_of(v_s__0) + v_i__1)))
+    assert perm(loc(block_of(v_s__0), offset_of(v_s__0) + v_i__1).v_schar) > none
+    assert loc(block_of(v_s__0), offset_of(v_s__0) + v_i__1).d_schar
+    if (!(((loc(block_of(v_s__0), offset_of(v_s__0) + v_i__1).v_schar != 0) ? 1 : 0) != 0)) {
+      goto l_brk__1
+    }
+    assert !(((v_i__1 + 1) < 0) || (18446744073709551615 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+    assert (p_s__0 != null) ==> (!(perm(lvloc(block_of(p_s__0)).lv) < kl_p_s__0__0))
+    assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+    assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  }
+  label l_brk__1
+  res := v_i__1
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).v_schar, amt_0)
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> acc(loc(block_of(p_s__0), k).d_schar, amt_0)
+  assert (((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> loc(block_of(p_s__0), k).d_schar
+  assert forall k: Int :: { loc(block_of(p_s__0), k) } ((offset_of(p_s__0) <= k) && (k < (offset_of(p_s__0) + (sl_s__0 + 1)))) ==> (((-128) <= loc(block_of(p_s__0), k).v_schar) && (loc(block_of(p_s__0), k).v_schar <= 127))
+  assert perm(lvloc(block_of(p_s__0)).lv) >= amt_0
+  assert ((res == sl_s__0) ? 1 : 0) != 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `g`
+method f_g__1() returns (res: Int)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 65) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 65) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 4).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 5).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 6).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 7).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 8).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 9).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 10).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 11).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 12).v_schar == 109
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 13).v_schar == 110
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 14).v_schar == 111
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 15).v_schar == 112
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 16).v_schar == 113
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 17).v_schar == 114
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 18).v_schar == 115
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 19).v_schar == 116
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 20).v_schar == 117
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 21).v_schar == 118
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 22).v_schar == 119
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 23).v_schar == 120
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 24).v_schar == 121
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 25).v_schar == 122
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 26).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 27).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 28).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 29).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 30).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 31).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 32).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 33).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 34).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 35).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 36).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 37).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 38).v_schar == 109
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 39).v_schar == 110
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 40).v_schar == 111
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 41).v_schar == 112
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 42).v_schar == 113
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 43).v_schar == 114
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 44).v_schar == 115
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 45).v_schar == 116
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 46).v_schar == 117
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 47).v_schar == 118
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 48).v_schar == 119
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 49).v_schar == 120
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 50).v_schar == 121
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 51).v_schar == 122
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 52).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 53).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 54).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 55).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 56).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 57).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 58).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 59).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 60).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 61).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 62).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 63).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 64).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> loc(block_of(LIT_2()), k).d_schar
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 3).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 4).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 5).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 6).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 7).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 8).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 9).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 10).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 11).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 12).v_schar == 109
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 13).v_schar == 110
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 14).v_schar == 111
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 15).v_schar == 112
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 16).v_schar == 113
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 17).v_schar == 114
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 18).v_schar == 115
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 19).v_schar == 116
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 20).v_schar == 117
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 21).v_schar == 118
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 22).v_schar == 119
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 23).v_schar == 120
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 24).v_schar == 121
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 25).v_schar == 122
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 26).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 27).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 28).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 29).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 30).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 31).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 32).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 33).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 34).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 35).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 36).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 37).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 38).v_schar == 109
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 39).v_schar == 110
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 40).v_schar == 111
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 41).v_schar == 112
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 42).v_schar == 113
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 43).v_schar == 114
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 44).v_schar == 115
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 45).v_schar == 116
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 46).v_schar == 117
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 47).v_schar == 118
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 48).v_schar == 119
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 49).v_schar == 120
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 50).v_schar == 121
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 51).v_schar == 122
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 52).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 53).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 54).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 55).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 56).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 57).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 58).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 59).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 60).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 61).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 62).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 64).v_schar == 0
+  requires acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  ensures ((res == 108) ? 1 : 0) != 0
+  decreases
+{
+  var v_n__0: Int
+  var t__0: Int
+  var t__1: Ref
+  var t__2: Int
+  var t__3: Perm
+  var t__4: Int
+  t__1 := LIT_1()
+  t__0 := 64
+  assert !((t__0 < 0) || (18446744073709551615 < (t__0 + 1)))
+  t__2 := t__0 + 1
+  assert (((t__1 != null) && ((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset_of(t__1))) && (offset_of(t__1) <= len(block_of(t__1)))))) && (0 <= t__2)) && ((offset_of(t__1) + t__2) <= len(block_of(t__1)))
+  assert !((t__2 > 0) && ((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) == none) || (perm(loc(block_of(t__1), offset_of(t__1)).d_schar) == none)))
+  assert perm(lvloc(block_of(t__1)).lv) > none
+  t__3 := ((perm(lvloc(block_of(t__1)).lv) < (write / 3)) ? perm(lvloc(block_of(t__1)).lv) : (write / 3)) / 2
+  assert none < t__3
+  assert t__3 < write
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> acc(loc(block_of(t__1), k).v_schar, t__3)
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> acc(loc(block_of(t__1), k).d_schar, t__3)
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> loc(block_of(t__1), k).d_schar
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) ==> (loc(block_of(t__1), k).d_schar ==> (((-128) <= loc(block_of(t__1), k).v_schar) && (loc(block_of(t__1), k).v_schar <= 127)))
+  assert perm(lvloc(block_of(t__1)).lv) >= t__3
+  assert loc(block_of(t__1), offset_of(t__1) + t__0).v_schar == 0
+  assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__0))) ==> (loc(block_of(t__1), k).v_schar != 0)
+  t__4 := f_my_strlen__0(t__1, t__0, t__3)
+  v_n__0 := t__4
+  assert ((v_n__0 == 64) ? 1 : 0) != 0
+  assert LIT_2() != null
+  assert !(((offset_of(LIT_2()) + 63) < 0) || (len(block_of(LIT_2())) <= (offset_of(LIT_2()) + 63)))
+  assert perm(loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar) > none
+  assert loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).d_schar
+  res := loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_2())).lv) >= (write / 3)
+  assert ((res == 108) ? 1 : 0) != 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `f`
+method f_f__2() returns (res: Int)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 65) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 65) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 4).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 5).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 6).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 7).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 8).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 9).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 10).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 11).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 12).v_schar == 109
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 13).v_schar == 110
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 14).v_schar == 111
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 15).v_schar == 112
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 16).v_schar == 113
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 17).v_schar == 114
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 18).v_schar == 115
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 19).v_schar == 116
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 20).v_schar == 117
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 21).v_schar == 118
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 22).v_schar == 119
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 23).v_schar == 120
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 24).v_schar == 121
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 25).v_schar == 122
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 26).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 27).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 28).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 29).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 30).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 31).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 32).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 33).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 34).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 35).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 36).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 37).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 38).v_schar == 109
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 39).v_schar == 110
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 40).v_schar == 111
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 41).v_schar == 112
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 42).v_schar == 113
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 43).v_schar == 114
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 44).v_schar == 115
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 45).v_schar == 116
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 46).v_schar == 117
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 47).v_schar == 118
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 48).v_schar == 119
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 49).v_schar == 120
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 50).v_schar == 121
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 51).v_schar == 122
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 52).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 53).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 54).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 55).v_schar == 100
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 56).v_schar == 101
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 57).v_schar == 102
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 58).v_schar == 103
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 59).v_schar == 104
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 60).v_schar == 105
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 61).v_schar == 106
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 62).v_schar == 107
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 63).v_schar == 108
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 64).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> loc(block_of(LIT_2()), k).d_schar
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 3).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 4).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 5).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 6).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 7).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 8).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 9).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 10).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 11).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 12).v_schar == 109
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 13).v_schar == 110
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 14).v_schar == 111
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 15).v_schar == 112
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 16).v_schar == 113
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 17).v_schar == 114
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 18).v_schar == 115
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 19).v_schar == 116
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 20).v_schar == 117
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 21).v_schar == 118
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 22).v_schar == 119
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 23).v_schar == 120
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 24).v_schar == 121
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 25).v_schar == 122
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 26).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 27).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 28).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 29).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 30).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 31).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 32).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 33).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 34).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 35).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 36).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 37).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 38).v_schar == 109
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 39).v_schar == 110
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 40).v_schar == 111
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 41).v_schar == 112
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 42).v_schar == 113
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 43).v_schar == 114
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 44).v_schar == 115
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 45).v_schar == 116
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 46).v_schar == 117
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 47).v_schar == 118
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 48).v_schar == 119
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 49).v_schar == 120
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 50).v_schar == 121
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 51).v_schar == 122
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 52).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 53).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 54).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 55).v_schar == 100
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 56).v_schar == 101
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 57).v_schar == 102
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 58).v_schar == 103
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 59).v_schar == 104
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 60).v_schar == 105
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 61).v_schar == 106
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 62).v_schar == 107
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar == 108
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 64).v_schar == 0
+  requires acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 3).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 4).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 5).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 6).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 7).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 8).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 9).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 10).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 11).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 12).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 13).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 14).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 15).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 16).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 17).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 18).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 19).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 20).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 21).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 22).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 23).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 24).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 25).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 26).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 27).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 28).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 29).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 30).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 31).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 32).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 33).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 34).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 35).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 36).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 37).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 38).v_schar == 109
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 39).v_schar == 110
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 40).v_schar == 111
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 41).v_schar == 112
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 42).v_schar == 113
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 43).v_schar == 114
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 44).v_schar == 115
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 45).v_schar == 116
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 46).v_schar == 117
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 47).v_schar == 118
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 48).v_schar == 119
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 49).v_schar == 120
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 50).v_schar == 121
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 51).v_schar == 122
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 52).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 53).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 54).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 55).v_schar == 100
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 56).v_schar == 101
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 57).v_schar == 102
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 58).v_schar == 103
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 59).v_schar == 104
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 60).v_schar == 105
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 61).v_schar == 106
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 62).v_schar == 107
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 63).v_schar == 108
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 64).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  ensures ((res == 108) ? 1 : 0) != 0
+  decreases
+{
+  var t__0: Int
+  t__0 := f_g__1()
+  res := t__0
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 65))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 65))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_2())).lv) >= (write / 3)
+  assert ((res == 108) ? 1 : 0) != 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `main`
+method f_main__3() returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_c__0: Int
+  var t__0: Int
+  program_start()
+  t__0 := f_f__2()
+  v_c__0 := t__0
+  assert ((v_c__0 == 108) ? 1 : 0) != 0
+  res := 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `my_strlen`
+method f_my_strlen__0__wf(p_s__0: Ref, sl_s__0: Int, amt_0: Perm, res: Int)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))
+  requires (0 <= sl_s__0) && ((sl_s__0 + 1) <= 18446744073709551615)
+  requires (0 <= res) && (res <= 18446744073709551615)
+  decreases
+{
+  assert !(((sl_s__0 + 1) < 0) || (18446744073709551615 < (sl_s__0 + 1)))
+  assert ((((p_s__0 != null) && ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0)))))) && (0 <= (sl_s__0 + 1))) && ((offset_of(p_s__0) + (sl_s__0 + 1)) <= len(block_of(p_s__0)))) ==> (!(((sl_s__0 + 1) < 0) || (18446744073709551615 < (sl_s__0 + 1))))
+}
+
+// well-formedness of the contract of C/C++ function `g`
+method f_g__1__wf(res: Int)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `f`
+method f_f__2__wf(res: Int)
+  requires ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

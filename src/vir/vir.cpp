@@ -5,6 +5,7 @@
 #include <cctype>
 #include <functional>
 #include <map>
+#include <set>
 #include <stdexcept>
 
 namespace cerastes::vir {
@@ -645,6 +646,27 @@ Global* Program::add_global(std::string c_name, Type type, SrcLoc loc, const Fun
     return &g;
 }
 
+Literal* Program::add_literal(std::vector<int> bytes, Type element, SrcLoc loc)
+{
+    Literal& l {literals_.emplace_back()};
+    l.id = static_cast<int>(literals_.size());
+    l.bytes = std::move(bytes);
+    l.element = std::move(element);
+    l.loc = std::move(loc);
+    return &l;
+}
+
+int literal_cell(const Literal& l, size_t i)
+{
+    // the signed 8-bit reading of the byte (record 0075 item 8: plain `char` is signed in the model, as Part A's array initializers read it); the terminator is the cell after the bytes
+    if (i >= l.bytes.size())
+    {
+        return 0;
+    }
+    const int b {l.bytes[i]};
+    return b >= 128 ? b - 256 : b;
+}
+
 std::string Global::viper_name() const
 {
     auto ident = [](const std::string& s)
@@ -1191,6 +1213,14 @@ const Expr* Builder::global_addr(const Global* g, SrcLoc loc)
     Expr* e {fresh(p_, Expr::Kind::GlobalAddr, p_.pointer_to(g->type), std::move(loc))};
     e->global = g;
     e->c_text = "&" + g->c_name;
+    return e;
+}
+
+const Expr* Builder::literal_addr(const Literal* l, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::LiteralAddr, p_.pointer_to(l->element), std::move(loc))};
+    e->literal = l;
+    e->c_text = "\"literal\"";
     return e;
 }
 
@@ -3783,6 +3813,113 @@ void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_n
     {
         calls_in_stmt(c, out, skip_nested, false);
     }
+}
+
+void literals_in_expr(const Expr* e, std::vector<int>& out)
+{
+    if (e == nullptr)
+    {
+        return;
+    }
+    if (e->kind == Expr::Kind::LiteralAddr && e->literal != nullptr)
+    {
+        out.push_back(e->literal->id);
+    }
+    for (const Expr* x : {e->a, e->b, e->c})
+    {
+        literals_in_expr(x, out);
+    }
+    for (const Expr* x : e->args)
+    {
+        literals_in_expr(x, out);
+    }
+    for (const StrArg& sa : e->str_args)
+    {
+        literals_in_expr(sa.root, out);
+    }
+}
+
+void literals_in_stmt(const Stmt* s, std::vector<int>& out)
+{
+    if (s == nullptr)
+    {
+        return;
+    }
+    literals_in_expr(s->expr, out);
+    literals_in_expr(s->addr, out);
+    for (const Clause& c : s->invariants)
+    {
+        literals_in_expr(c.expr, out);
+    }
+    for (const Clause& c : s->measure)
+    {
+        literals_in_expr(c.expr, out);
+    }
+    literals_in_stmt(s->then_body, out);
+    literals_in_stmt(s->else_body, out);
+    literals_in_stmt(s->body, out);
+    literals_in_stmt(s->step, out);
+    for (const Stmt* c : s->stmts)
+    {
+        literals_in_stmt(c, out);
+    }
+}
+
+std::map<const Function*, std::vector<int>> literal_holders(const Program& p)
+{
+    std::map<const Function*, std::set<int>> named;
+    std::map<const Function*, std::vector<const Function*>> calls;
+    for (const Function& f : p.functions())
+    {
+        // a function with no body, a `pure` function, a predicate and a lemma hold nothing (check_program refuses a literal in the last three)
+        if (f.body == nullptr || f.pure || f.predicate || f.lemma)
+        {
+            continue;
+        }
+        std::vector<int> ids;
+        literals_in_stmt(f.body, ids);
+        named[&f].insert(ids.begin(), ids.end());
+        std::vector<const Function*> callees;
+        calls_in_stmt(f.body, callees, false, true);
+        calls[&f] = std::move(callees);
+    }
+    if (p.entry() != nullptr && p.entry()->body != nullptr)
+    {
+        std::set<int>& all {named[p.entry()]};
+        for (const Literal& l : p.literals())
+        {
+            all.insert(l.id);
+        }
+    }
+    // the least fixed point: holders(f) = named(f) union holders(c) for every callee c
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (auto& [f, set] : named)
+        {
+            for (const Function* c : calls[f])
+            {
+                const auto it {named.find(c)};
+                if (it == named.end())
+                {
+                    continue;
+                }
+                for (const int id : it->second)
+                {
+                    changed = set.insert(id).second || changed;
+                }
+            }
+        }
+    }
+    std::map<const Function*, std::vector<int>> out;
+    for (const auto& [f, set] : named)
+    {
+        if (!set.empty())
+        {
+            out[f] = std::vector<int>(set.begin(), set.end());
+        }
+    }
+    return out;
 }
 
 // The strongly connected components of a graph (Tarjan): the component number of each vertex.

@@ -379,6 +379,7 @@ Type struct_member_type(const StructType& s, const std::vector<int>& path);
 struct Function;
 struct Var;
 struct Global;
+struct Literal;
 
 // Neg, Plus: Int -> that IntType (Neg checks the result's range).  Not: Bool -> Bool.
 // BitNot (decision 0023): Int -> that IntType, typed like Neg; `~a` is `-1 - a` (signed) or `MAX - a` (unsigned), always in range,
@@ -462,11 +463,18 @@ struct Expr;
 //  OwnParam:   `root` is `Formal(j)` of the CALLER's own string parameter j (case (ii): `p`, `p + i`, `&p[i]`)
 //  Array:      `root` is `AddrOf(var)` of an array variable, or `GlobalAddr(g)` of an array global (a `static` local's included) of a character type (case (iii))
 //  RangeParam: `root` is the caller's `requires` range atom node (Kind::Atom, ReadsRange or OwnsRange, not a string atom, no offset), a range parameter (case (iii))
+//  LiteralConst (record 0075 item 6 (i) over a literal, M4.6 Part C1): `root` is a `LiteralAddr`, and the argument `args[param]` is exactly that node or an `ElemAddr(root, Const c, Subscript|Add)` with
+//              `0 <= c <= size() - 1` (the terminator's own index allowed: the empty string); the lowering reads `c` from the argument and computes the ghost as a constant from the literal's bytes
+//              (the distance from `c` to the first zero byte at or after it, an embedded zero included): nothing about the ghost is assumed (every row of the callee's atom is exhaled with it)
+//  LiteralBlock (item 6 (iv)): `root` is a `LiteralAddr`, a pointer local the encoder tied to that literal (stepped or not); `args[param]` is any pointer expression of the callee's type; the lowering uses
+//              case (iii)'s form with `end = offset_of(LIT_k()) + size()`, the ghost the distance to the first zero cell
 enum class StrRoot
 {
     OwnParam,
     Array,
-    RangeParam
+    RangeParam,
+    LiteralConst,
+    LiteralBlock
 };
 
 struct StrArg
@@ -677,7 +685,13 @@ struct Expr
         // Record 0075 item 4 (M4.6 Part B): `cerastes_strlen(p)`.  `a` is a `Formal` (the ENTRY value of a pointer parameter whose `requires` holds a string atom, in every position:
         // the ghost length is the entry string's and `p` is never assigned); `type` is size_t's integer type; reads no memory; carries size_t's range by the atom's bound row (no
         // `conversion` row).  c_text: "cerastes_strlen(p)" (messages).  check_program admits it only in the positions of record 0075 item 4 (rules S6 to S8).
-        StrLen
+        StrLen,
+        // ---- a string literal (record 0075 items 8 to 10, "Amended before C1's code"; appended, M4.6 Part C1) ----
+        // `literal`: the address of cell 0 of the string literal `literal` (Program::literals()), the value `LIT_<id>()`; type `Ptr(literal->element)` (a pointer to `char`, NOT to an
+        // array: a subscript, `&"abc"[i]` and `"abc" + i` are `ElemAddr` over it, with the pointer's own rows).  A leaf: no children, reads no memory, no obligation, never null.
+        // In CODE only (a statement's expression, a loop condition, C's `assert`); check_program refuses it in a contract, a loop clause, a `check`, ghost code, under `Old`, in a `pure`
+        // function, a predicate, a lemma or a quantifier.  c_text: the encoder's (messages only).
+        LiteralAddr
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -709,6 +723,7 @@ struct Expr
     int amount {-1};                  // Atom: the number of the atom's ghost amount (see Kind::Atom)
     bool yields_old {false};          // AssignE, StoreE: the value is the old value `b` (x++, x--), not the new one
     const Global* global {nullptr};   // GlobalAddr (decision 0041): the global; owned by the Program
+    const Literal* literal {nullptr}; // LiteralAddr (record 0075 item 8): the literal; owned by the Program
     // Atom: added by the encoder for a `static` local (decision 0041 item 12), not written by the user: an Owns of a
     // GlobalAddr whose global has an `owner`; messages say "the `static` local `s` of `f`"; or (decision 0052 item 2,
     // question 159) the merged borrow of an
@@ -1232,6 +1247,25 @@ private:
     std::deque<NamedConst> local_consts_;
 };
 
+// Record 0075 items 8 to 10 (M4.6 Part C1): ONE string literal at a value site (the encoder makes one per occurrence: one node of the front end's tree, never one per byte content, which would make two
+// equal literals one pointer and `p == q` provable).  The value `LIT_<id>()` is a pointer constant at an unknown offset of an unknown static block holding at least `size()` cells.  `bytes` are the
+// literal's content as the front end holds it (0 .. 255 each, an embedded zero kept, NO terminator); the terminator is the cell after them.  The cell values are the signed 8-bit reading (a byte
+// `b >= 128` is `b - 256`), computed in ONE place, `literal_cell`, never by the encoder.
+struct Literal
+{
+    int id {0};             // 1-based, the Viper name `LIT_<id>`; ids are consecutive from 1 (check_program)
+    std::vector<int> bytes; // 0 .. 255 each
+    Type
+        element; // the character type of the cells: exactly `char` (an 8-bit signed Int type): `signed char`'s and plain `char`'s `schar` cell
+    SrcLoc loc;  // the first value site (the position of the literal's `program_start` rows)
+    size_t size() const
+    {
+        return bytes.size() + 1U;
+    }
+};
+// The value of cell `i` of `l` (`i < l.size()`): -128 .. 127; the terminator (the last cell) is 0.
+int literal_cell(const Literal& l, size_t i);
+
 class Program
 {
 public:
@@ -1319,6 +1353,17 @@ public:
     {
         return globals_;
     }
+    // The unit's string literals (record 0075 item 8), in id order (the id is the 1-based index): `add_literal` appends one block for one value-site occurrence; the pointer stays valid for the
+    // life of the Program.  `bytes` as the front end holds them (0 .. 255, no terminator).
+    Literal* add_literal(std::vector<int> bytes, Type element, SrcLoc loc);
+    const std::deque<Literal>& literals() const
+    {
+        return literals_;
+    }
+    bool has_literals() const
+    {
+        return !literals_.empty();
+    }
     // The global-namespace `main` (decision 0041 item 4), or null: the function whose method calls `program_start()` first.  Set by the encoder; it
     // must be a function of this Program (check_program).
     void set_entry(const Function* f)
@@ -1349,6 +1394,7 @@ private:
     std::deque<Function> functions_;
     std::deque<NamedConst> named_consts_;
     std::deque<Global> globals_;
+    std::deque<Literal> literals_;
     std::deque<StructType> structs_;
     const Function* entry_ {nullptr};
     std::deque<Expr> exprs_;
@@ -1532,6 +1578,13 @@ std::vector<const Function*> predicate_cycle_members(const Program& p);
 // components of a graph (Tarjan).  `call_cycles` maps each function that lies on a cycle of calls (a self-call included) to its component: the others are absent.
 void calls_in_expr(const Expr* e, std::vector<const Function*>& out);
 void calls_in_stmt(const Stmt* s, std::vector<const Function*>& out, bool skip_nested, bool top = true);
+// Record 0075 item 10 (b) (M4.6 Part C1): the ids of the `LiteralAddr` nodes anywhere in `s` / `e` (dead code included, as calls_in_stmt walks), ascending, each once.
+void literals_in_expr(const Expr* e, std::vector<int>& out);
+void literals_in_stmt(const Stmt* s, std::vector<int>& out);
+// The literals each function HOLDS (ascending ids): `named(f)`, the literals its body names, with those of every function it calls (the least fixed point over the VIR's `Call` nodes: recursion and mutual
+// recursion need nothing more).  A function with no body, a `pure` function, a predicate, a lemma and a function whose set is empty hold nothing (an empty entry); the ENTRY holds ALL of the Program's
+// literals (program_start gives them to it), a function that names none included.  Computed once from the VIR for check_program and the lowering alike: no encoder edge can be missed.
+std::map<const Function*, std::vector<int>> literal_holders(const Program& p);
 std::vector<int> strongly_connected(const std::vector<std::vector<int>>& adj);
 std::map<const Function*, int> call_cycles(const Program& p);
 
@@ -1841,6 +1894,9 @@ public:
     const Expr* addr_of(const Var* v, SrcLoc loc);
     // `&g` of a global or `static` local (decision 0041): type Ptr(g->type); c_text "&" + g->c_name.  `deref` of it has c_text `g`.
     const Expr* global_addr(const Global* g, SrcLoc loc);
+    // Record 0075 item 8 (M4.6 Part C1): `LIT_<id>()`, the address of cell 0 of the string literal `l` (Program::add_literal): type `Ptr(l->element)`; c_text `"<the text>"` is the encoder's
+    // (Builder::text); a subscript, `&"abc"[i]` and `"abc" + i` are `elem_addr` over it.
+    const Expr* literal_addr(const Literal* l, SrcLoc loc);
     // `*addr` as a read: type = addr's pointee (an ill-typed `addr` is built with its own type and rejected by check_program); c_text
     // "*" + addr->c_text when the operand has one.
     const Expr* deref(const Expr* addr, SrcLoc loc);

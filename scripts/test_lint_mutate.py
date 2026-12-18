@@ -10,6 +10,7 @@ everything but the witness comment (every witness mutant is clean: a lint that i
 
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -892,6 +893,147 @@ class StringClassTests(unittest.TestCase):
         self.assertEqual(real, 0, out.getvalue())
         self.assertEqual(blind, 1, out.getvalue())
         self.assertTrue(any(len(m.edits) == 1 for m in lm.generate(self.lines("str_owned.vpr"), frozenset({"clause-regrouped"}), "contracts")))
+
+
+class LitClassTests(unittest.TestCase):
+    """Part C1's literal classes (record 0075 items 8 to 10 and 18; frozen/c1b's lowering): each class generates the mutants it says on the rows of a literal block and on nothing else, and the real lint refuses every one of them (a blind lint
+    does not).  `scripts/testdata/part_c1/lit_base.vpr` is the hand-written base program of the lint's literal rules (three literals, holders, a loop, a call of g) written with frozen/c1b's rows (the cap, the return rows);
+    `emitted_equal3_macro.vpr` and `emitted_ptr_local_strlen.vpr` are the emitter's own output (the regeneration of tests/memory/lit_equal3_macro.c and lit_ptr_local_strlen.c, c23: the guarded liveness rows, three holders, the search
+    over a literal's cells)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_c1"
+    CLASSES = sorted(lm.LIT_CLASSES)
+    FILES = ("lit_base.vpr", "lit_globals.vpr", "emitted_equal3_macro.vpr", "emitted_ptr_local_strlen.vpr", "emitted_shared_callers.vpr", "emitted_recursion.vpr", "emitted_keeping_holder.vpr")
+
+    def lines(self, name="lit_base.vpr"):
+        return (self.DATA / name).read_text().split("\n")
+
+    def muts(self, cls, name="lit_base.vpr", scope="contracts"):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_classes_are_the_twenty_seven_of_part_c1_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 27)
+        self.assertTrue(lm.LIT_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.LIT_CLASSES & (lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES | lm.TIE_CLASSES | lm.K_CLASSES | lm.SCALAR_TIE_CLASSES | lm.STRING_CLASSES))
+        self.assertEqual(len(lm.STRING_CLASSES), 11)
+
+    def test_each_class_generates_its_mutants_on_the_rows_of_a_literal_block_only(self):
+        # lit_base.vpr: three literals of 4, 3 and 4 cells; the holders g (LIT_3), h (LIT_3 by its call), f (all three: two string calls, a loop, a call of g), the entry main (a loop of its own)
+        contracts = {"lit-cap-share": 2, "lit-cap-swapped": 2, "lit-count-less": 57, "lit-count-more": 57, "lit-facts-bound-lt": 8, "lit-facts-count": 8, "lit-facts-dropped": 8, "lit-facts-liveness": 8,
+                     "lit-field-swapped": 38, "lit-ghost-length": 2, "lit-group-row-doubled": 147, "lit-group-row-dropped": 147, "lit-guard-literal": 0, "lit-literal-swapped": 155, "lit-return-row-doubled": 15,
+                     "lit-return-row-dropped": 15, "lit-return-share": 15, "lit-return-whole": 5, "lit-search-end": 4, "lit-return-run-dropped": 3, "lit-return-only-held": 2, "lit-value-offset-literal": 71, "lit-share-larger": 57, "lit-share-smaller": 57, "lit-share-whole": 57,
+                     "lit-value-changed": 71, "lit-value-moved": 71}
+        trusted = {"lit-cap-share": 0, "lit-cap-swapped": 0, "lit-count-less": 9, "lit-count-more": 9, "lit-facts-bound-lt": 3, "lit-facts-count": 3, "lit-facts-dropped": 3, "lit-facts-liveness": 3,
+                   "lit-field-swapped": 6, "lit-ghost-length": 0, "lit-group-row-doubled": 23, "lit-group-row-dropped": 23, "lit-guard-literal": 0, "lit-literal-swapped": 26, "lit-return-row-doubled": 0,
+                   "lit-return-row-dropped": 0, "lit-return-share": 0, "lit-return-whole": 0, "lit-search-end": 0, "lit-return-run-dropped": 0, "lit-return-only-held": 0, "lit-value-offset-literal": 11, "lit-share-larger": 9, "lit-share-smaller": 9, "lit-share-whole": 9,
+                   "lit-value-changed": 11, "lit-value-moved": 11}
+        self.assertEqual(sorted(contracts), self.CLASSES)
+        for scope, want in (("contracts", contracts), ("trusted", trusted)):
+            muts = lm.generate(self.lines(), lm.LIT_CLASSES, scope)
+            for cls, n in want.items():
+                with self.subTest(scope=scope, cls=cls):
+                    self.assertEqual(sum(1 for m in muts if m.cls == cls), n)
+        # the trusted scope reaches `program_start` only
+        lines = self.lines()
+        first = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+        last = next(i for i in range(first, len(lines)) if lines[i].startswith("// C/C++"))
+        for m in lm.generate(lines, lm.LIT_CLASSES, "trusted"):
+            self.assertTrue(first <= m.line <= last, m.desc)
+        # the guarded liveness row is the emitter's (frozen/c1b: lit_equal3_macro): three of them
+        self.assertEqual(len(self.muts("lit-guard-literal", "emitted_equal3_macro.vpr")), 3)
+        # a program with no literal block, and a text of the older strings, have no literal mutant
+        plain = [l for l in self.lines() if "LIT_" not in l]
+        self.assertEqual(lm.generate(plain, lm.LIT_CLASSES, "contracts"), [])
+        self.assertEqual(lm.generate((Path(__file__).resolve().parent / "testdata" / "part_s" / "str_offset.vpr").read_text().split("\n"), lm.LIT_CLASSES, "contracts"), [])
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines()
+
+        def change(cls, name="lit_base.vpr", k=0, scope="contracts"):
+            m = self.muts(cls, name, scope)[k]
+            (n, text), = m.edits.items()
+            return lines[n - 1] if name == "lit_base.vpr" else self.lines(name)[n - 1], text
+
+        old, new = change("lit-share-larger", k=3)
+        self.assertEqual(new, old.replace("write / 4)", "write / 3)", 1))
+        old, new = change("lit-share-smaller")
+        self.assertEqual(new, old.replace("write / 4)", "write / 5)", 1))
+        old, new = change("lit-share-whole")
+        self.assertEqual(new, old.replace(", write / 4)", ")", 1))
+        old, new = change("lit-count-more")
+        self.assertEqual(new.replace("+ 5))", "+ 4))"), old)
+        old, new = change("lit-field-swapped")
+        self.assertTrue((".v_schar, write" in old and new == old.replace(".v_schar, write", ".d_schar, write", 1)) or (".d_schar, write" in old and new == old.replace(".d_schar, write", ".v_schar, write", 1)), (old, new))
+        old, new = change("lit-return-whole")
+        self.assertEqual(new, old.replace(">= (write / 4)", ">= write"))
+        old, new = change("lit-facts-liveness")
+        self.assertEqual(new, old.replace("(-2)", "(-1)"))
+        old, new = change("lit-cap-swapped")
+        self.assertIn("? (write / 4) : perm(", new)
+        old, new = change("lit-cap-share")
+        self.assertEqual(new, old.replace("write / 4)", "write / 5)"))
+        ghost = [m.edits for m in self.muts("lit-ghost-length")]
+        (n, text), = ghost[0].items()
+        self.assertEqual(lines[n - 1], "  t__1 := 2")
+        self.assertEqual([next(iter(g.values())).strip() for g in ghost], ["t__1 := 3", "t__1 := 1"])
+        ends = [next(iter(m.edits.values())) for m in self.muts("lit-search-end")]
+        self.assertTrue(all("offset_of(LIT_2()) + " in e for e in ends))
+        drops = self.muts("lit-return-row-dropped")
+        self.assertTrue(all(len(m.drops) == 1 and not m.edits for m in drops))
+        doubled = self.muts("lit-group-row-doubled")
+        self.assertTrue(all(m.double_after and not m.edits for m in doubled))
+        # a byte of 127 goes down, the others up; a negative byte is written `(-c)`
+        changed = [next(iter(m.edits.values())) for m in self.muts("lit-value-changed", "lit_base.vpr", "contracts")]
+        self.assertTrue(any(c.endswith("== 1") for c in changed))  # the terminator `== 0` as `== 1`
+        # `program_start`'s bytes are the encoder's own: changed only where another method states the literal
+        head = self.lines()[:next(i for i, l in enumerate(self.lines()) if l.startswith("// C/C++ function `my_strlen`"))]
+        self.assertEqual(lm.generate(head, frozenset({"lit-value-changed"}), "trusted"), [])
+        self.assertEqual(len(self.muts("lit-value-changed", scope="trusted")), 11)
+
+    def test_the_audit_cl_classes_change_what_they_say(self):
+        # a whole run of return rows (every row of one `return`, or of the end of a body) goes; the offset of a value row, one occurrence, is another literal's; the inserting class keeps the map consistent
+        lines = self.lines()
+        runs = self.muts("lit-return-run-dropped")
+        self.assertEqual(len(runs), 3)
+        self.assertTrue(all(len(m.drops) % 3 == 0 and not m.edits for m in runs))
+        self.assertEqual(sorted(len(m.drops) for m in self.muts("lit-return-run-dropped", "emitted_recursion.vpr")), [3, 3])
+        (n, text), = self.muts("lit-value-offset-literal")[0].edits.items()
+        self.assertEqual(text.count("LIT_"), 2)
+        self.assertNotEqual(text, lines[n - 1])
+        self.assertRegex(text, r"loc\(block_of\(LIT_([0-9]+)\(\)\), offset_of\(LIT_(?!\1\()[0-9]+\(\)\) \+ [0-9]+\)")
+        text0, map0 = (self.DATA / "lit_base.vpr").read_text(), (self.DATA / "lit_base.vpr.map").read_text()
+        for m in self.muts("lit-return-only-held"):
+            self.assertTrue(m.inserts and not m.edits and not m.drops)
+            mt, mm = lm.apply(lines, map0, m)
+            self.assertEqual(len(mt.split("\n")), len(lines) + len(m.inserts))
+            mapped = {int(e.split("\t")[0]) for e in mm.split("\n") if e.strip()}
+            checks = {i for i, l in enumerate(mt.split("\n"), start=1) if re.match(r"^\s*(requires|ensures|invariant|assert) ", l)}
+            checks0 = {i for i, l in enumerate(lines, start=1) if re.match(r"^\s*(requires|ensures|invariant|assert) ", l)}
+            mapped0 = {int(e.split("\t")[0]) for e in map0.split("\n") if e.strip()}
+            self.assertEqual(len(checks - mapped), len(checks0 - mapped0), m.desc)  # the prelude's rows have no entry, every inserted row has one
+            self.assertGreaterEqual(sum(1 for e in mm.split("\n") if e.strip()), sum(1 for e in map0.split("\n") if e.strip()) + len(m.inserts))  # each inserted row takes the entries of its template
+        # the three classes would have caught the three holes of Audit CL: a text that this lint refuses and a lint that reads return rows as uses, or a whole run as optional, or a value row's offset loosely, accepts them
+        # (the lint's own twin, `LiteralBlockTests`, holds the cases; here the generators are checked to produce them on the emitter's files)
+        self.assertTrue(self.muts("lit-return-run-dropped", "emitted_shared_callers.vpr"))
+        self.assertTrue(self.muts("lit-return-only-held", "emitted_equal3_macro.vpr"))
+
+    def test_the_real_lint_refuses_every_literal_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}{suffix}").write_text((self.DATA / f"{name}{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "7", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--max-per-class", "3", "--seed", "7", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        for cls in self.CLASSES:
+            self.assertIn(cls, out.getvalue())
 
 if __name__ == "__main__":
     unittest.main()

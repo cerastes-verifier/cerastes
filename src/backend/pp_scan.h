@@ -28,6 +28,10 @@ struct PpHazards
 {
     std::vector<PpIdentifier> empty_middle;
     std::vector<PpIdentifier> unterminated;
+    // Every `#embed` directive (name "#embed", at the directive's name) and every `__has_embed`, `__has_include` and `__has_include_next`
+    // token (named as written), wherever the text writes it, a skipped group included (record 0075 item 10 (h), question 642): the bytes
+    // of a file of the translation environment, or a condition on which files exist there.
+    std::vector<PpIdentifier> embeds;
 };
 
 // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
@@ -49,6 +53,7 @@ struct PpHazards
 //    position its own.  A chain `a ## p ## q ## c` is read middle by middle (`p` has the parameter `q` on its right, `q` the parameter
 //    `p` on its left).  A `#define` parameter list the reader cannot read makes every identifier a parameter.
 //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
+//  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,

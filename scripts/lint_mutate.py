@@ -104,6 +104,38 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   scalar-tie-tail-nonformal    the tail `e` of the slot replaced by a name that is no formal of the method
   scalar-tie-tail-heap         the tail `e` of the slot replaced by a heap read (`p.v_int`)
 
+  Part C's literal classes (record 0075 items 8 to 10 and 18, M4.6 Part C1 as frozen/c1b: the facts row and the group of each literal block `LIT_<k>` in `program_start`, a holder's `requires`, `ensures` and loop invariants, a holder's return rows
+  (`assert` of the group's permission rows and `assert perm(lvloc(block_of(LIT_k())).lv) >= (write / D)`), the cap of a lent amount, the constant ghost length of a literal string argument, the end of a search over a literal's cells and the guarded
+  liveness row of a read through a literal's address; run them with --scope contracts; --scope trusted reaches `program_start`'s rows only).  A row is read by its text, the one the lowering writes, so a mutant is one row changed:
+  lit-facts-dropped      a facts row `((LIT_k() == loc(...)) && ...)` dropped
+  lit-facts-count        the cell count of a facts row one more
+  lit-facts-bound-lt     the facts row's `<= len(block_of(LIT_k()))` with `<`
+  lit-facts-liveness     the facts row's liveness cell `(-2)` as `(-1)`
+  lit-group-row-dropped  one row of a group (a permission row, the flag row, a value row, the liveness row) dropped from a `requires`, an `ensures` or an `invariant`
+  lit-group-row-doubled  one such row stated twice
+  lit-share-larger       the share `write / D` of one row as `write / (D - 1)`
+  lit-share-smaller      the share `write / D` of one row as `write / (D + 1)`
+  lit-share-whole        the share of one permission row dropped (`acc(..., write / D)` as `acc(...)`: the whole permission)
+  lit-count-more         the cell count `+ N` of one quantified row of a group one more
+  lit-count-less         the cell count of one quantified row of a group one less
+  lit-value-changed      one value row's byte another (`c + 1`, or `c - 1` at 127) in a method that is not `program_start`; in `program_start` only when another method states the same literal (the bytes are the encoder's trusted facts)
+  lit-value-moved        one value row's cell index one further
+  lit-literal-swapped    one row of a group or a facts row over another declared literal
+  lit-field-swapped      a permission row of a group over the other field (`v_schar` for `d_schar` and back)
+  lit-return-row-dropped one of the three return rows of a holder dropped
+  lit-return-run-dropped a whole run of return rows (every row a holder asserts at one `return` or at the end of its body) dropped
+  lit-return-only-held   a literal the method does not hold added to a holder that only the entry calls: its facts row, its group in `requires` and `ensures` and its return rows in every run (the literal is then named by the return rows
+                         alone: Audit CL item 3; loops that carry groups are not mutated)
+  lit-value-offset-literal  a value row's `offset_of(LIT_k())` over another declared literal, the block left as it was (Audit CL item 2)
+  lit-return-row-doubled one of the three return rows stated twice
+  lit-return-share       the share of one return row one further (`write / (D + 1)`)
+  lit-return-whole       the liveness return row at the whole permission (`>= write`)
+  lit-cap-share          the share of a lend's cap (`(X < (write / D)) ? X : (write / D)`, both places) as `write / (D + 1)`
+  lit-cap-swapped        the cap's branches swapped (`? (write / D) : X`)
+  lit-ghost-length       the constant ghost length of a literal string argument one more, or one less
+  lit-search-end         the end `offset_of(LIT_k()) + N` of a search over a literal's cells one more, or one less
+  lit-guard-literal      the second literal of a guarded liveness row `(LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)` another one
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -143,14 +175,19 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "k-binding-subterm", "k-bound-subterm",
            "scalar-tie-root-swapped", "scalar-tie-operator", "scalar-tie-tail-nonformal", "scalar-tie-tail-heap",
            "string-bound-dropped", "string-bound-lt", "string-bound-max", "string-term-dropped", "string-term-moved", "string-term-ne", "string-nonzero-dropped",
-           "string-nonzero-reach", "string-nonzero-eq", "string-count-short", "string-formal-dropped")
+           "string-nonzero-reach", "string-nonzero-eq", "string-count-short", "string-formal-dropped",
+           "lit-facts-dropped", "lit-facts-count", "lit-facts-bound-lt", "lit-facts-liveness", "lit-group-row-dropped", "lit-group-row-doubled", "lit-share-larger", "lit-share-smaller",
+           "lit-share-whole", "lit-count-more", "lit-count-less", "lit-value-changed", "lit-value-moved", "lit-literal-swapped", "lit-field-swapped",
+           "lit-return-row-dropped", "lit-return-run-dropped", "lit-return-only-held", "lit-value-offset-literal", "lit-return-row-doubled", "lit-return-share", "lit-return-whole", "lit-cap-share", "lit-cap-swapped", "lit-ghost-length", "lit-search-end",
+           "lit-guard-literal")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
 TIE_CLASSES = frozenset(CLASSES[CLASSES.index("tie-true"):CLASSES.index("k-binding-subterm")])
 K_CLASSES = frozenset(CLASSES[CLASSES.index("k-binding-subterm"):CLASSES.index("scalar-tie-root-swapped")])
 SCALAR_TIE_CLASSES = frozenset(CLASSES[CLASSES.index("scalar-tie-root-swapped"):CLASSES.index("string-bound-dropped")])
-STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):])
+STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES.index("lit-facts-dropped")])
+LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):])
 CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -181,6 +218,7 @@ class Mutant:
     edits: dict[int, str] = field(default_factory=dict)  # line -> new text
     drops: set[int] = field(default_factory=set)
     double_after: int = 0  # a line to state twice (0: none)
+    inserts: list[tuple[int, str, int]] = field(default_factory=list)  # (after this line, a new line, the line whose map entries it takes (0: none)); the later lines and the map shift
 
 
 def methods_of(lines: list[str]) -> list[Method]:
@@ -801,6 +839,290 @@ def string_mutants(lines: list[str], meth: Method, classes: frozenset[str]) -> l
     return out
 
 
+# the rows of the literal blocks, as the lowering writes them (part-c-vir.md 2.2 and 2.3; il-analyst-c3 report 1 items 5 and 6); each regex reads one row, `k` the literal
+_L = r"LIT_(?P<k>[0-9]+)\(\)"
+_Q = rf"forall k: Int :: \{{ loc\(block_of\(LIT_(?P<k>[0-9]+)\(\)\), k\) \}} \(\(offset_of\(LIT_(?P=k)\(\)\) <= k\) && \(k < \(offset_of\(LIT_(?P=k)\(\)\) \+ (?P<n>[0-9]+)\)\)\) ==> "
+LIT_FACTS_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures) \(\({_L} == loc\(block_of\(LIT_(?P=k)\(\)\), offset_of\(LIT_(?P=k)\(\)\)\)\) && \(0 <= offset_of\(LIT_(?P=k)\(\)\)\)\) && "
+                           rf"\(\(\(offset_of\(LIT_(?P=k)\(\)\) \+ (?P<n>[0-9]+)\) <= len\(block_of\(LIT_(?P=k)\(\)\)\)\) && \(lvloc\(block_of\(LIT_(?P=k)\(\)\)\) == loc\(block_of\(LIT_(?P=k)\(\)\), \(-2\)\)\)\)$")
+LIT_PERM_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant|assert) {_Q}acc\(loc\(block_of\(LIT_(?P=k)\(\)\), k\)\.(?P<f>[vd]_schar), write / (?P<d>[0-9]+)\)$")
+LIT_FLAG_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) {_Q}loc\(block_of\(LIT_(?P=k)\(\)\), k\)\.d_schar$")
+LIT_VALUE_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) loc\(block_of\({_L}\), offset_of\(LIT_(?P=k)\(\)\) \+ (?P<j>[0-9]+)\)\.v_schar == (?P<c>[0-9]+|\(-[0-9]+\))$")
+LIT_LIVE_ROW = re.compile(rf"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) acc\(lvloc\(block_of\({_L}\)\)\.lv, write / (?P<d>[0-9]+)\)$")
+LIT_RETURN_LIVE = re.compile(rf"^(?P<ind>\s*)assert perm\(lvloc\(block_of\({_L}\)\)\.lv\) >= \(write / (?P<d>[0-9]+)\)$")
+LIT_CAP = re.compile(r"^(?P<head>\s*[A-Za-z_$][\w$']* := \()\((?P<x>[^<>?:]*?) < \(write / (?P<d>[0-9]+)\)\) \? (?P=x) : \(write / (?P=d)\)\) / (?P<n>[0-9]+)$")
+LIT_GHOST = re.compile(r"^(?P<ind>\s+)(?P<t>t__[0-9]+) := (?P<n>[0-9]+)$")
+LIT_ENDS = re.compile(r"offset_of\(LIT_(?P<k>[0-9]+)\(\)\) \+ (?P<n>[0-9]+)")
+LIT_GUARD = re.compile(rf"^(?P<ind>\s*)assert \({_L} != null\) ==> \(perm\(lvloc\(block_of\(LIT_(?P=k)\(\)\)\)\.lv\) > none\)$")
+LIT_DECL = re.compile(r"^\s*function LIT_([0-9]+)\(\): Ref$")
+
+
+def literal_runs(lines: list[str], owner: dict[int, "Method"]) -> list[list[tuple[int, int, str]]]:
+    """The runs of return rows (consecutive `assert` rows of a literal's group: the value- and flag-permission rows and the liveness row), each a list of (line, literal, kind `V`/`D`/`L`)."""
+    runs: list[list[tuple[int, int, str]]] = []
+    cur: list[tuple[int, int, str]] = []
+    for n, text in enumerate(lines, start=1):
+        m = LIT_PERM_ROW.match(text)
+        if m is not None and m.group("kw") != "assert":
+            m = None
+        live = LIT_RETURN_LIVE.match(text) if m is None else None
+        if (m is not None or live is not None) and n in owner:
+            k = int((m or live).group("k"))
+            kind = "L" if live is not None else ("V" if m.group("f") == "v_schar" else "D")
+            cur.append((n, k, kind))
+        elif cur:
+            runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    return runs
+
+
+def only_held_mutants(lines: list[str], meths: list["Method"], owner: dict[int, "Method"], declared: list[int], runs: list[list[tuple[int, int, str]]]) -> list[Mutant]:
+    """`lit-return-only-held`: for each method with a body that holds a literal (it has return rows), is called by the entry only and has no loop that carries a group, and for each declared literal it does not hold, the rows of that
+    literal added everywhere a holder carries them (the facts row among the `requires`, the group in `requires` and `ensures`, the three return rows in every run), each at its place in id order, so that the literal is named by the
+    return rows alone and the old rules (which counted return rows as uses) accept the program."""
+    ps = next((m for m in meths if m.name == "program_start"), None)
+    if ps is None:
+        return []
+    ps_rows: dict[int, dict[str, list[tuple[int, str]]]] = {}
+    for n in range(ps.line, len(lines) + 1):
+        if n in owner and owner[n].name != "program_start":
+            break
+        text = lines[n - 1]
+        if "LIT_" not in text:
+            continue
+        fm = LIT_FACTS_ROW.match(text)
+        if fm is not None:
+            ps_rows.setdefault(int(fm.group("k")), {}).setdefault("facts", []).append((n, text.strip()[len("ensures "):]))
+            continue
+        km = re.search(r"LIT_([0-9]+)\(\)", text)
+        if km is not None and text.lstrip().startswith("ensures "):
+            ps_rows.setdefault(int(km.group(1)), {}).setdefault("group", []).append((n, text.strip()[len("ensures "):]))
+    callers: dict[str, set[str]] = {}
+    entry = ""
+    for n, text in enumerate(lines, start=1):
+        if n not in owner:
+            continue
+        if text.strip() == "program_start()":
+            entry = owner[n].name
+        cm = re.match(r"^\s+(?:[A-Za-z_$][\w$']*(?:, [A-Za-z_$][\w$']*)* := )?(f_[\w$']+)\(", text)
+        if cm is not None:
+            callers.setdefault(cm.group(1), set()).add(owner[n].name)
+    out: list[Mutant] = []
+    for meth in meths:
+        if not meth.has_body or meth.name.endswith("__wf") or meth.name in ("program_start", entry) or callers.get(meth.name, set()) - {entry}:
+            continue
+        span = [n for n in range(meth.line, len(lines) + 1) if owner.get(n) is meth]
+        mruns = [r for r in runs if r[0][0] in set(span)]
+        if not mruns or any(lines[n - 1].lstrip().startswith("invariant ") and "LIT_" in lines[n - 1] for n in span):
+            continue
+        reqs = [n for n in span if lines[n - 1].lstrip().startswith("requires ") and "LIT_" in lines[n - 1]]
+        enss = [n for n in span if lines[n - 1].lstrip().startswith("ensures ") and "LIT_" in lines[n - 1]]
+        facts = {int(LIT_FACTS_ROW.match(lines[n - 1]).group("k")): n for n in reqs if LIT_FACTS_ROW.match(lines[n - 1])}
+        groups: dict[int, list[int]] = {}
+        groups_e: dict[int, list[int]] = {}
+        for rows, acc in ((reqs, groups), (enss, groups_e)):
+            for n in rows:
+                if not LIT_FACTS_ROW.match(lines[n - 1]):
+                    acc.setdefault(int(re.search(r"LIT_([0-9]+)\(\)", lines[n - 1]).group(1)), []).append(n)
+        held = sorted(facts)
+        if not held or sorted(groups) != held or sorted(groups_e) != held:
+            continue
+        for j in declared:
+            if j in held or j not in ps_rows or "facts" not in ps_rows[j]:
+                continue
+
+            def place(by_id: dict[int, list[int]], first_of: int) -> int:
+                """The line after which the rows of `j` go: after the last row of the greatest held id below `j`, else just before the first row of the least id above."""
+                lower = [k for k in by_id if k < j]
+                if lower:
+                    return by_id[max(lower)][-1]
+                return by_id[min(by_id)][0] - 1
+
+            ins: list[tuple[int, str, int]] = []
+            ind = "  "
+            ins.append((place({k: [v] for k, v in facts.items()}, 0), f"{ind}requires {ps_rows[j]['facts'][0][1]}", next(iter(facts.values()))))
+            after = place(groups, 0)
+            ins += [(after, f"{ind}requires {t}", groups[held[0]][0]) for _n, t in ps_rows[j]["group"]]
+            after = place(groups_e, 0)
+            ins += [(after, f"{ind}ensures {t}", groups_e[held[0]][0]) for _n, t in ps_rows[j]["group"]]
+            live = next(t for _n, t in ps_rows[j]["group"] if t.startswith("acc(lvloc("))
+            share = re.search(r"write / ([0-9]+)\)$", live).group(1)
+            for run in mruns:
+                byk: dict[int, list[tuple[int, int, str]]] = {}
+                for item in run:
+                    byk.setdefault(item[1], []).append(item)
+                lower = [k for k in byk if k < j]
+                after = byk[max(lower)][-1][0] if lower else byk[min(byk)][0][0] - 1
+                rind = re.match(r"^\s*", lines[run[0][0] - 1]).group(0)
+                v_t = next(t for _n, t in ps_rows[j]["group"] if ".v_schar, write" in t)
+                d_t = next(t for _n, t in ps_rows[j]["group"] if ".d_schar, write" in t)
+                tmpl = {c: next(n for n, _k, cc in byk[min(byk)] if cc == c) for c in "VDL"}
+                ins += [(after, f"{rind}assert {v_t}", tmpl["V"]), (after, f"{rind}assert {d_t}", tmpl["D"]),
+                        (after, f"{rind}assert perm(lvloc(block_of(LIT_{j}())).lv) >= (write / {share})", tmpl["L"])]
+            out.append(Mutant("lit-return-only-held", meth.line, f"{meth.name}: the literal LIT_{j} added to a holder of {held} (its rows and its return rows)", inserts=ins))
+    return out
+
+
+def lit_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The literal classes (record 0075 items 8 to 10 and 18; the rows of `lit_mutate`'s docstring entry): one row of a literal block changed at a time, in the methods the scope names (`program_start` only under `trusted`)."""
+    declared = sorted(int(m.group(1)) for l in lines if (m := LIT_DECL.match(l)))
+    if not declared:
+        return []
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, m) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = m
+    holders: dict[int, set[str]] = {}  # the methods that state each literal (a row of a `requires`, an `ensures` or an invariant)
+    for n, text in enumerate(lines, start=1):
+        if n in owner and re.match(r"^\s*(requires|ensures|invariant) ", text):
+            for k in re.findall(r"LIT_([0-9]+)\(\)", text):
+                holders.setdefault(int(k), set()).add(owner[n].name)
+    out: list[Mutant] = []
+
+    def want(c: str) -> bool:
+        return c in classes
+
+    def another(k: int) -> int:
+        return next(j for j in declared if j != k) if len(declared) > 1 else k
+
+    for n, text in enumerate(lines, start=1):
+        m = owner.get(n)
+        if m is None or "LIT_" not in text and "(write /" not in text and not LIT_GHOST.match(text):
+            continue
+        if scope != "contracts" and m.has_body:
+            continue
+        tag = m.name
+        if (fm := LIT_FACTS_ROW.match(text)) is not None:
+            k = int(fm.group("k"))
+            if want("lit-facts-dropped"):
+                out.append(Mutant("lit-facts-dropped", n, f"{tag}: the facts row of LIT_{k} dropped", drops={n}))
+            if want("lit-facts-count"):
+                out.append(Mutant("lit-facts-count", n, f"{tag}: the facts row of LIT_{k} with one cell more", {n: text.replace(f"+ {fm.group('n')})", f"+ {int(fm.group('n')) + 1})", 1)}))
+            if want("lit-facts-bound-lt"):
+                out.append(Mutant("lit-facts-bound-lt", n, f"{tag}: the facts row of LIT_{k} with `<` for `<=`", {n: text.replace(") <= len(", ") < len(", 1)}))
+            if want("lit-facts-liveness"):
+                out.append(Mutant("lit-facts-liveness", n, f"{tag}: the facts row of LIT_{k} with the liveness cell (-1)", {n: text.replace("(-2)", "(-1)", 1)}))
+            if want("lit-literal-swapped") and len(declared) > 1:
+                out.append(Mutant("lit-literal-swapped", n, f"{tag}: the facts row of LIT_{k} over LIT_{another(k)}", {n: text.replace(f"LIT_{k}()", f"LIT_{another(k)}()")}))
+            continue
+        row = None
+        for kind, rx in (("perm", LIT_PERM_ROW), ("flag", LIT_FLAG_ROW), ("value", LIT_VALUE_ROW), ("live", LIT_LIVE_ROW), ("retlive", LIT_RETURN_LIVE)):
+            row = rx.match(text)
+            if row is not None:
+                break
+        if row is not None:
+            k = int(row.group("k"))
+            is_return = text.lstrip().startswith("assert ")
+            is_start = m.name == "program_start"
+            if is_return:
+                if want("lit-return-row-dropped"):
+                    out.append(Mutant("lit-return-row-dropped", n, f"{tag}: a return row of LIT_{k} dropped", drops={n}))
+                if want("lit-return-row-doubled"):
+                    out.append(Mutant("lit-return-row-doubled", n, f"{tag}: a return row of LIT_{k} stated twice", double_after=n))
+                if kind in ("perm", "retlive") and want("lit-return-share"):
+                    d = int(row.group("d"))
+                    out.append(Mutant("lit-return-share", n, f"{tag}: a return row of LIT_{k} at `write / {d + 1}`", {n: text.replace(f"write / {d})", f"write / {d + 1})", 1)}))
+                if kind == "retlive" and want("lit-return-whole"):
+                    out.append(Mutant("lit-return-whole", n, f"{tag}: the liveness return row of LIT_{k} at the whole permission", {n: re.sub(r">= \(write / [0-9]+\)", ">= write", text)}))
+                continue
+            if want("lit-group-row-dropped"):
+                out.append(Mutant("lit-group-row-dropped", n, f"{tag}: a {kind} row of the group of LIT_{k} dropped", drops={n}))
+            if want("lit-group-row-doubled"):
+                out.append(Mutant("lit-group-row-doubled", n, f"{tag}: a {kind} row of the group of LIT_{k} stated twice", double_after=n))
+            if kind in ("perm", "live"):
+                d = int(row.group("d"))
+                if want("lit-share-larger"):
+                    out.append(Mutant("lit-share-larger", n, f"{tag}: a {kind} row of LIT_{k} at `write / {max(d - 1, 1)}`", {n: text.replace(f"write / {d})", f"write / {max(d - 1, 1)})", 1)}))
+                if want("lit-share-smaller"):
+                    out.append(Mutant("lit-share-smaller", n, f"{tag}: a {kind} row of LIT_{k} at `write / {d + 1}`", {n: text.replace(f"write / {d})", f"write / {d + 1})", 1)}))
+                if want("lit-share-whole"):
+                    out.append(Mutant("lit-share-whole", n, f"{tag}: a {kind} row of LIT_{k} at the whole permission", {n: text.replace(f", write / {d})", ")", 1)}))
+            if kind in ("perm", "flag"):
+                cells = int(row.group("n"))
+                if want("lit-count-more"):
+                    out.append(Mutant("lit-count-more", n, f"{tag}: a {kind} row of LIT_{k} over one cell more", {n: text.replace(f"+ {cells}))", f"+ {cells + 1}))", 1)}))
+                if want("lit-count-less") and cells > 1:
+                    out.append(Mutant("lit-count-less", n, f"{tag}: a {kind} row of LIT_{k} over one cell less", {n: text.replace(f"+ {cells}))", f"+ {cells - 1}))", 1)}))
+            if kind == "perm" and want("lit-field-swapped"):
+                f = row.group("f")
+                out.append(Mutant("lit-field-swapped", n, f"{tag}: a permission row of LIT_{k} over the other field", {n: text.replace(f".{f},", ".%s_schar," % ("d" if f.startswith("v") else "v"), 1)}))
+            if kind == "value":
+                c = row.group("c")
+                value = int(c.strip("()"))
+                others = holders.get(k, set()) - {m.name}
+                if want("lit-value-changed") and (not is_start or others):
+                    new = value + 1 if value < 127 else value - 1
+                    out.append(Mutant("lit-value-changed", n, f"{tag}: the byte of a value row of LIT_{k} as {new}", {n: text[:text.rindex("== ") + 3] + (f"({new})" if new < 0 else str(new))}))
+                if want("lit-value-moved"):
+                    j = int(row.group("j"))
+                    out.append(Mutant("lit-value-moved", n, f"{tag}: a value row of LIT_{k} at the cell {j + 1}", {n: text.replace(f"+ {j}).v_schar", f"+ {j + 1}).v_schar", 1)}))
+            if want("lit-literal-swapped") and len(declared) > 1:
+                out.append(Mutant("lit-literal-swapped", n, f"{tag}: a {kind} row of LIT_{k} over LIT_{another(k)}", {n: text.replace(f"LIT_{k}()", f"LIT_{another(k)}()")}))
+            continue
+        if (cm := LIT_CAP.match(text)) is not None:
+            d = int(cm.group("d"))
+            if want("lit-cap-share"):
+                out.append(Mutant("lit-cap-share", n, f"{tag}: the cap of a lent amount at `write / {d + 1}`", {n: text.replace(f"write / {d})", f"write / {d + 1})")}))
+            if want("lit-cap-swapped"):
+                x = cm.group("x")
+                out.append(Mutant("lit-cap-swapped", n, f"{tag}: the cap's branches swapped", {n: f"{cm.group('head')}(({x} < (write / {d})) ? (write / {d}) : {x}) / {cm.group('n')}"}))
+            continue
+        if (gm := LIT_GUARD.match(text)) is not None and want("lit-guard-literal") and len(declared) > 1:
+            k = int(gm.group("k"))
+            out.append(Mutant("lit-guard-literal", n, f"{tag}: the liveness of a guarded row over LIT_{another(k)}", {n: text.replace(f"perm(lvloc(block_of(LIT_{k}", f"perm(lvloc(block_of(LIT_{another(k)}")}))
+            continue
+        if ("str_fz_" in text or "wildcard" in text) and want("lit-search-end"):
+            for em in LIT_ENDS.finditer(text):
+                for new in (int(em.group("n")) + 1, int(em.group("n")) - 1):
+                    if new >= 1:
+                        out.append(Mutant("lit-search-end", n, f"{tag}: the end of a search over LIT_{em.group('k')} at `+ {new}`", {n: text[:em.start("n")] + str(new) + text[em.end("n"):]}))
+            continue
+    for n, text in enumerate(lines, start=1):
+        m = owner.get(n)
+        if m is None or (scope != "contracts" and m.has_body):
+            continue
+        vm = LIT_VALUE_ROW.match(text)
+        if vm is not None and want("lit-value-offset-literal") and len(declared) > 1:
+            k = int(vm.group("k"))
+            out.append(Mutant("lit-value-offset-literal", n, f"{m.name}: a value row of LIT_{k} with the offset of LIT_{another(k)}", {n: text.replace(f"offset_of(LIT_{k}())", f"offset_of(LIT_{another(k)}())", 1)}))
+    if scope == "contracts" and (want("lit-return-run-dropped") or want("lit-return-only-held")):
+        runs = literal_runs(lines, owner)
+        for run in runs:
+            if want("lit-return-run-dropped"):
+                out.append(Mutant("lit-return-run-dropped", run[0][0], f"{owner[run[0][0]].name}: a run of return rows ({len(run)} rows) dropped", drops={n for n, _k, _c in run}))
+        if want("lit-return-only-held"):
+            out += only_held_mutants(lines, meths, owner, declared, runs)
+    if want("lit-ghost-length"):
+        # the constant ghost length of a literal string argument: the binding `g := <n>` of the temporary a call passes for a callee's ghost formal `sl_<stem>`, where the pointer is bound to a literal's address just above
+        formals: dict[str, list[str]] = {}
+        for text in lines:
+            hm = re.match(r"^method ([^\s(]+)\((.*?)\)(?: returns .*)?(?: //.*)?$", text)
+            if hm is not None:
+                formals[hm.group(1)] = [f.split(":")[0].strip() for f in hm.group(2).split(",") if f.strip()]
+        seen: set[int] = set()
+        for n, text in enumerate(lines, start=1):
+            cm = re.match(r"^\s+(?:t__[0-9]+ := )?(f_[\w$']+)\((.*)\)$", text)
+            if cm is None or cm.group(1) not in formals or n not in owner or (scope != "contracts" and owner[n].has_body):
+                continue
+            args = [a.strip() for a in cm.group(2).split(",")]
+            for i, name in enumerate(formals[cm.group(1)]):
+                if not name.startswith("sl_") or i >= len(args):
+                    continue
+                for j in range(n - 1, max(n - 40, 0), -1):
+                    gh = re.match(rf"^(?P<ind>\s+)(?P<t>{re.escape(args[i])}) := (?P<n>[0-9]+)$", lines[j - 1])
+                    if gh is not None:
+                        if j not in seen and any(re.match(r"^\s+t__[0-9]+ := (LIT_[0-9]+\(\)|loc\(block_of\(LIT_[0-9]+\(\)\), offset_of\(LIT_[0-9]+\(\)\) \+ [0-9]+\))$", lines[q - 1]) for q in range(max(j - 3, 1), j)):
+                            seen.add(j)
+                            v = int(gh.group("n"))
+                            for new in (v + 1, v - 1):
+                                if new >= 0:
+                                    out.append(Mutant("lit-ghost-length", j, f"{owner[n].name}: the ghost length of a literal argument as {new}", {j: f"{gh.group('ind')}{gh.group('t')} := {new}"}))
+                        break
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -813,6 +1135,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
     if classes & STRING_CLASSES:
         for meth in in_scope:
             out += string_mutants(lines, meth, classes)
+    if classes & LIT_CLASSES:
+        out += lit_mutants(lines, meths, classes, scope)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":
@@ -948,6 +1272,19 @@ def apply(lines: list[str], map_text: str | None, mut: Mutant) -> tuple[str, str
                 else:
                     shifted.append(e)
             entries = shifted
+    if mut.inserts:
+        templates = {t: [e.split("\t") for e in (entries or []) if e.split("\t")[0] == str(t)] for _a, _x, t in mut.inserts if t}
+        for _i, (after, text, t) in sorted(enumerate(mut.inserts), key=lambda x: (-x[1][0], -x[0])):
+            new.insert(after, text)
+            if entries is not None:
+                shifted2: list[str] = []
+                for e in entries:
+                    f = e.split("\t")
+                    if f[0].isdigit() and int(f[0]) > after:
+                        f[0] = str(int(f[0]) + 1)
+                    shifted2.append("\t".join(f))
+                shifted2 += ["\t".join([str(after + 1), *f[1:]]) for f in templates.get(t, [])]
+                entries = shifted2
     return "\n".join(new), ("\n".join(entries) + "\n" if entries is not None else None)
 
 

@@ -1,0 +1,119 @@
+// expect: error assert:assertion.false @ L108
+// S61 (b) vacuity twin of s61_b_overlap.vpr: `assert false` at the end of `pq` must fail. The encoder's own Viper of tests/memory/negative/lit_overlap_vacuity.c (frozen/c1b, c23), regenerated with scripts/regen_vpr.py. The expect line's line was written `L?` by enter_s61b.py and set to the failing assert's line from the first run on frozen/c1b (question 160): one assert failure, the Viper reason assert:assertion.false.
+// Part C1 (M4.6, record 0075 items 8 to 10): the fixture the hand-emitted S61 (b) program stood for; the literal block LIT_<k>, its facts and the holders' rows are the encoder's.
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  function LIT_1(): Ref
+  function LIT_2(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first
+method program_start()
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 3) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  decreases _
+
+// C/C++ function `pq`
+method f_pq__0() returns (res: Int)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 3) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> loc(block_of(LIT_2()), k).d_schar
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 98
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 99
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 0
+  requires acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 98
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 99
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 2).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 3)
+  decreases
+{
+  var v_p__0: Ref
+  var v_q__1: Ref
+  var v_s__2: Int
+  v_p__0 := LIT_1()
+  v_q__1 := LIT_2()
+  assert v_p__0 != null
+  assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+  assert !(((offset_of(v_p__0) + 1) < 0) || (len(block_of(v_p__0)) <= (offset_of(v_p__0) + 1)))
+  assert perm(loc(block_of(v_p__0), offset_of(v_p__0) + 1).v_schar) > none
+  assert loc(block_of(v_p__0), offset_of(v_p__0) + 1).d_schar
+  assert v_q__1 != null
+  assert (v_q__1 != null) ==> (perm(lvloc(block_of(v_q__1)).lv) > none)
+  assert !(((offset_of(v_q__1) + 0) < 0) || (len(block_of(v_q__1)) <= (offset_of(v_q__1) + 0)))
+  assert perm(loc(block_of(v_q__1), offset_of(v_q__1) + 0).v_schar) > none
+  assert loc(block_of(v_q__1), offset_of(v_q__1) + 0).d_schar
+  assert !(((loc(block_of(v_p__0), offset_of(v_p__0) + 1).v_schar + loc(block_of(v_q__1), offset_of(v_q__1) + 0).v_schar) < (-2147483648)) || (2147483647 < (loc(block_of(v_p__0), offset_of(v_p__0) + 1).v_schar + loc(block_of(v_q__1), offset_of(v_q__1) + 0).v_schar)))
+  v_s__2 := loc(block_of(v_p__0), offset_of(v_p__0) + 1).v_schar + loc(block_of(v_q__1), offset_of(v_q__1) + 0).v_schar
+  assert false
+  res := v_s__2
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 3)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 3))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 3)
+  assert perm(lvloc(block_of(LIT_2())).lv) >= (write / 3)
+  goto l_end
+  assert false
+  label l_end
+}

@@ -1,0 +1,243 @@
+43	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+43	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+44	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+45	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+45	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+46	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+47	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+47	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+48	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+48	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+49	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+49	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+50	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+50	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+51	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+51	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+52	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+52	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+53	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+53	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+54	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+54	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	24	19	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+55	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+55	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+56	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+56	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+57	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+57	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+58	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+58	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+59	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+59	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+60	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+60	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+61	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+61	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+62	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+62	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+63	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+63	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+64	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+64	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	31	20	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+69	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen`
+70	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen`
+71	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen`
+72	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+73	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+74	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+75	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+76	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+77	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+78	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+79	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+80	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+81	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+82	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	9	5	internal check: well-formedness of the contract of `my_strlen`
+83	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen`
+83	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: Silicon's own check of the postcondition of `my_strlen`
+84	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+84	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+85	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+85	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+86	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+86	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+87	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+87	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+88	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+88	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+89	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+89	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+90	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+90	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+91	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+91	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+92	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+92	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+93	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: well-formedness of the contract of `my_strlen`
+93	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	10	5	internal check: Silicon's own check of the postcondition of `my_strlen`
+102	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	15	3	this loop begins without the permission to every element of the range
+103	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	15	3	this loop begins without the permission to every element of the range
+106	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: automatic range invariant of `i`
+106	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: automatic range invariant of `i`
+107	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.preserved	internal	tests/memory/lit_ptr_local_strlen.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.established	invariant-entry	tests/memory/lit_ptr_local_strlen.c	13	3	this loop invariant may not hold on entry
+113	invariant.not.preserved	invariant-preserved	tests/memory/lit_ptr_local_strlen.c	13	3	this loop invariant may not be preserved by an iteration
+114	invariant.not.established	overflow	tests/memory/lit_ptr_local_strlen.c	14	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+114	invariant.not.preserved	overflow	tests/memory/lit_ptr_local_strlen.c	14	41	unsigned `unsigned long` subtraction may overflow (cerastes does not wrap)
+115	termination.failed	termination	tests/memory/lit_ptr_local_strlen.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+117	assert.failed	null-dereference	tests/memory/lit_ptr_local_strlen.c	15	11	dereferences `s`, which may be null
+118	assert.failed	lifetime	tests/memory/lit_ptr_local_strlen.c	15	11	uses `s` after the object it points to may have ended
+119	assert.failed	out-of-bounds	tests/memory/lit_ptr_local_strlen.c	15	11	reads `s[i]` outside the object `s` points into
+120	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	15	11	reads `s[i]` without owning it: the object it points to may have ended
+121	assert.failed	uninitialized	tests/memory/lit_ptr_local_strlen.c	15	11	`s[i]` may be read here before it is given a value
+125	assert.failed	overflow	tests/memory/lit_ptr_local_strlen.c	16	6	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+127	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	17	3	an iteration of this loop ends without the permission to `*s` that it began with
+128	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	17	3	an iteration of this loop ends without the permission to the range that it began with
+129	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	17	3	an iteration of this loop ends without the permission to the range that it began with
+133	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+134	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+135	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+136	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+137	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+138	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	18	3	returns without the permission to read the range it borrowed	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+139	assert.failed	postcondition	tests/memory/lit_ptr_local_strlen.c	18	3	the postcondition of `my_strlen` may not hold	tests/memory/lit_ptr_local_strlen.c:10:this is the postcondition
+141	assert.failed	missing-return	tests/memory/lit_ptr_local_strlen.c	19	1	control may reach the end of `my_strlen` without returning a value
+147	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+148	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+149	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+150	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+151	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+152	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+153	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+154	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+155	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+156	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+157	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+158	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+158	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+159	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+159	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+160	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+160	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+161	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+161	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+162	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+162	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+163	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+163	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+164	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+164	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+165	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+165	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+166	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+166	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+167	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+167	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+168	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole`
+168	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: Silicon's own check of the postcondition of `whole`
+169	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	22	5	internal check: well-formedness of the contract of `whole`
+169	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	22	5	internal check: Silicon's own check of the postcondition of `whole`
+180	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	25	19	searches `p` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+181	application.precondition	out-of-bounds	tests/memory/lit_ptr_local_strlen.c	25	19	the buffer passed as a string is not shown to hold a terminator
+182	assert.failed	internal	tests/memory/lit_ptr_local_strlen.c	25	19	internal check: the length passed for `s` of `my_strlen` is in range
+184	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+185	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+186	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+188	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+189	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+190	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+191	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+192	assert.failed	uninitialized	tests/memory/lit_ptr_local_strlen.c	25	19	passes `p` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+193	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+194	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+195	assert.failed	precondition	tests/memory/lit_ptr_local_strlen.c	25	19	passes `p` as a string, but the element at the end of its length may no longer be 0	tests/memory/lit_ptr_local_strlen.c:9:this is the requirement of `my_strlen`
+196	assert.failed	precondition	tests/memory/lit_ptr_local_strlen.c	25	19	passes `p` as a string, but an element before its terminator may have been set to 0	tests/memory/lit_ptr_local_strlen.c:9:this is the requirement of `my_strlen`
+197	assert.failed	lifetime	tests/memory/lit_ptr_local_strlen.c	25	20	uses `p` after the object it points to may have ended
+198	call.precondition	internal	tests/memory/lit_ptr_local_strlen.c	25	19	internal check: Silicon's own check of the precondition of `my_strlen`
+200	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	25	3	`whole` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+201	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	25	3	`whole` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+202	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	25	3	`whole` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+203	assert.failed	postcondition	tests/memory/lit_ptr_local_strlen.c	25	3	the postcondition of `whole` may not hold	tests/memory/lit_ptr_local_strlen.c:22:this is the postcondition
+205	assert.failed	missing-return	tests/memory/lit_ptr_local_strlen.c	26	1	control may reach the end of `whole` without returning a value
+211	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+212	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+213	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+214	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+215	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+216	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+217	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+218	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+219	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+220	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+221	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+222	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+222	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+223	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+223	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+224	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+224	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+225	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+225	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+226	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+226	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+227	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+227	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+228	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+228	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+229	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+229	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+230	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+230	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+231	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+231	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+232	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail`
+232	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: Silicon's own check of the postcondition of `tail`
+233	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	29	5	internal check: well-formedness of the contract of `tail`
+233	postcondition.violated	internal	tests/memory/lit_ptr_local_strlen.c	29	5	internal check: Silicon's own check of the postcondition of `tail`
+242	assert.failed	null-dereference	tests/memory/lit_ptr_local_strlen.c	31	27	forms `&("hello")[2]`, but `"hello"` may be null
+243	assert.failed	out-of-bounds	tests/memory/lit_ptr_local_strlen.c	31	27	forms `&("hello")[2]` beyond one past the end of the object `"hello"` points into
+244	assert.failed	lifetime	tests/memory/lit_ptr_local_strlen.c	31	27	uses `&("hello")[2]` after the object it points to may have ended
+247	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	32	19	searches `p` for the terminator of the string passed to `my_strlen` without holding every element up to the end of its buffer: a callee may have kept them
+248	application.precondition	out-of-bounds	tests/memory/lit_ptr_local_strlen.c	32	19	the buffer passed as a string is not shown to hold a terminator
+249	assert.failed	internal	tests/memory/lit_ptr_local_strlen.c	32	19	internal check: the length passed for `s` of `my_strlen` is in range
+251	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+252	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+253	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+255	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+256	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+257	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+258	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+259	assert.failed	uninitialized	tests/memory/lit_ptr_local_strlen.c	32	19	passes `p` to `my_strlen`, whose parameter `s` needs every element of the range it points to to have a value; it may not have one here
+260	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+261	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	19	calls `my_strlen`, which needs to read the range the pointer points to, without the permission to read it
+262	assert.failed	precondition	tests/memory/lit_ptr_local_strlen.c	32	19	passes `p` as a string, but the element at the end of its length may no longer be 0	tests/memory/lit_ptr_local_strlen.c:9:this is the requirement of `my_strlen`
+263	assert.failed	precondition	tests/memory/lit_ptr_local_strlen.c	32	19	passes `p` as a string, but an element before its terminator may have been set to 0	tests/memory/lit_ptr_local_strlen.c:9:this is the requirement of `my_strlen`
+264	assert.failed	lifetime	tests/memory/lit_ptr_local_strlen.c	32	20	uses `p` after the object it points to may have ended
+265	call.precondition	internal	tests/memory/lit_ptr_local_strlen.c	32	19	internal check: Silicon's own check of the precondition of `my_strlen`
+267	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	32	3	`tail` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+268	assert.failed[insufficient.permission]	permission	tests/memory/lit_ptr_local_strlen.c	32	3	`tail` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+269	assert.failed	permission	tests/memory/lit_ptr_local_strlen.c	32	3	`tail` does not give back the share of the string literal "hello" it holds (record 0075 item 9)
+270	assert.failed	postcondition	tests/memory/lit_ptr_local_strlen.c	32	3	the postcondition of `tail` may not hold	tests/memory/lit_ptr_local_strlen.c:29:this is the postcondition
+272	assert.failed	missing-return	tests/memory/lit_ptr_local_strlen.c	33	1	control may reach the end of `tail` without returning a value
+278	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+279	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+280	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+281	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	8	8	internal check: well-formedness of the contract of `my_strlen (well-formedness)`
+284	assert.failed	overflow	tests/memory/lit_ptr_local_strlen.c	9	38	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+285	assert.failed	overflow	tests/memory/lit_ptr_local_strlen.c	10	40	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+290	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	21	8	internal check: well-formedness of the contract of `whole (well-formedness)`
+298	not.wellformed	internal	tests/memory/lit_ptr_local_strlen.c	28	8	internal check: well-formedness of the contract of `tail (well-formedness)`

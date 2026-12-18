@@ -1,0 +1,190 @@
+32	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+32	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+33	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+33	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+34	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	tests/memory/lit_shared_callers.c	11	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	tests/memory/lit_shared_callers.c	11	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+42	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+42	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+43	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+43	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+44	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+44	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+45	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+45	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+46	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+46	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+47	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+47	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+48	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+48	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+49	not.wellformed	internal	tests/memory/lit_shared_callers.c	17	10	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+49	postcondition.violated	internal	tests/memory/lit_shared_callers.c	17	10	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+54	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+55	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+56	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+57	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+58	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+59	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+60	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+61	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+62	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+63	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+63	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+64	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+64	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+65	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+65	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+66	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+66	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+67	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+67	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+68	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+68	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+69	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+69	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+70	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+70	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+71	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a`
+71	postcondition.violated	internal	tests/memory/lit_shared_callers.c	8	5	internal check: Silicon's own check of the postcondition of `a`
+72	not.wellformed	internal	tests/memory/lit_shared_callers.c	9	5	internal check: well-formedness of the contract of `a`
+72	postcondition.violated	internal	tests/memory/lit_shared_callers.c	9	5	internal check: Silicon's own check of the postcondition of `a`
+75	assert.failed	null-dereference	tests/memory/lit_shared_callers.c	11	15	dereferences `"abc"`, which may be null
+76	assert.failed	out-of-bounds	tests/memory/lit_shared_callers.c	11	15	reads `("abc")[0]` outside the object `"abc"` points into
+77	assert.failed	permission	tests/memory/lit_shared_callers.c	11	15	reads `("abc")[0]` without owning it: the object it points to may have ended
+78	assert.failed	uninitialized	tests/memory/lit_shared_callers.c	11	15	`("abc")[0]` may be read here before it is given a value
+80	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	11	3	`a` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+81	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	11	3	`a` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+82	assert.failed	permission	tests/memory/lit_shared_callers.c	11	3	`a` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+83	assert.failed	postcondition	tests/memory/lit_shared_callers.c	11	3	the postcondition of `a` may not hold	tests/memory/lit_shared_callers.c:9:this is the postcondition
+85	assert.failed	missing-return	tests/memory/lit_shared_callers.c	12	1	control may reach the end of `a` without returning a value
+91	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+92	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+93	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+94	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+95	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+96	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+97	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+98	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+99	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+100	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+100	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+101	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+101	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+102	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+102	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+103	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+103	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+104	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+104	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+105	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+105	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+106	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+106	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+107	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+107	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+108	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b`
+108	postcondition.violated	internal	tests/memory/lit_shared_callers.c	14	5	internal check: Silicon's own check of the postcondition of `b`
+109	not.wellformed	internal	tests/memory/lit_shared_callers.c	15	5	internal check: well-formedness of the contract of `b`
+109	postcondition.violated	internal	tests/memory/lit_shared_callers.c	15	5	internal check: Silicon's own check of the postcondition of `b`
+112	assert.failed	null-dereference	tests/memory/lit_shared_callers.c	17	15	dereferences `"abc"`, which may be null
+113	assert.failed	out-of-bounds	tests/memory/lit_shared_callers.c	17	15	reads `("abc")[1]` outside the object `"abc"` points into
+114	assert.failed	permission	tests/memory/lit_shared_callers.c	17	15	reads `("abc")[1]` without owning it: the object it points to may have ended
+115	assert.failed	uninitialized	tests/memory/lit_shared_callers.c	17	15	`("abc")[1]` may be read here before it is given a value
+117	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	17	3	`b` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+118	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	17	3	`b` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+119	assert.failed	permission	tests/memory/lit_shared_callers.c	17	3	`b` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+120	assert.failed	postcondition	tests/memory/lit_shared_callers.c	17	3	the postcondition of `b` may not hold	tests/memory/lit_shared_callers.c:15:this is the postcondition
+122	assert.failed	missing-return	tests/memory/lit_shared_callers.c	18	1	control may reach the end of `b` without returning a value
+128	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+129	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+130	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+131	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+132	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+133	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+134	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+135	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+136	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+137	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+138	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+139	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+140	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+141	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+142	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+143	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+144	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+145	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+146	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+146	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+147	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+147	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+148	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+148	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+149	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+149	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+150	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+150	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+151	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+151	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+152	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+152	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+153	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+153	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+154	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+154	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+155	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+155	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+156	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+156	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+157	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+157	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+158	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+158	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+159	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+159	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+160	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+160	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+161	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+161	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+162	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum`
+162	postcondition.violated	internal	tests/memory/lit_shared_callers.c	20	5	internal check: Silicon's own check of the postcondition of `sum`
+163	not.wellformed	internal	tests/memory/lit_shared_callers.c	21	5	internal check: well-formedness of the contract of `sum`
+163	postcondition.violated	internal	tests/memory/lit_shared_callers.c	21	5	internal check: Silicon's own check of the postcondition of `sum`
+171	call.precondition	internal	tests/memory/lit_shared_callers.c	23	12	internal check: Silicon's own check of the precondition of `a`
+173	call.precondition	internal	tests/memory/lit_shared_callers.c	24	12	internal check: Silicon's own check of the precondition of `b`
+174	call.precondition	internal	tests/memory/lit_shared_callers.c	24	18	internal check: Silicon's own check of the precondition of `a`
+175	assert.failed	overflow	tests/memory/lit_shared_callers.c	24	15	signed `int` addition may overflow
+177	assert.failed	overflow	tests/memory/lit_shared_callers.c	25	12	signed `int` addition may overflow
+179	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+180	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+181	assert.failed	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+182	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+183	assert.failed[insufficient.permission]	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+184	assert.failed	permission	tests/memory/lit_shared_callers.c	25	3	`sum` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+185	assert.failed	postcondition	tests/memory/lit_shared_callers.c	25	3	the postcondition of `sum` may not hold	tests/memory/lit_shared_callers.c:21:this is the postcondition
+187	assert.failed	missing-return	tests/memory/lit_shared_callers.c	26	1	control may reach the end of `sum` without returning a value
+193	not.wellformed	internal	tests/memory/lit_shared_callers.c	28	5	internal check: well-formedness of the contract of `main`
+193	postcondition.violated	internal	tests/memory/lit_shared_callers.c	28	5	internal check: Silicon's own check of the postcondition of `main`
+198	call.precondition	internal	tests/memory/lit_shared_callers.c	28	5	internal check: Silicon's own check of the call of program_start
+199	call.precondition	internal	tests/memory/lit_shared_callers.c	30	14	internal check: Silicon's own check of the precondition of `sum`
+201	assert.failed	check	tests/memory/lit_shared_callers.c	31	27	this `check` may not hold
+204	assert.failed	missing-return	tests/memory/lit_shared_callers.c	34	1	control may reach the end of `main` without returning a value
+210	not.wellformed	internal	tests/memory/lit_shared_callers.c	8	5	internal check: well-formedness of the contract of `a (well-formedness)`
+218	not.wellformed	internal	tests/memory/lit_shared_callers.c	14	5	internal check: well-formedness of the contract of `b (well-formedness)`
+226	not.wellformed	internal	tests/memory/lit_shared_callers.c	20	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+229	assert.failed	overflow	tests/memory/lit_shared_callers.c	21	33	signed `int` addition may overflow
+230	assert.failed	overflow	tests/memory/lit_shared_callers.c	21	38	signed `int` addition may overflow

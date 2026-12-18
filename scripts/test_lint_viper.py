@@ -31414,6 +31414,8 @@ def string_map(text):
             ident, cat = kinds[k]
             if k == "assert" and "forall" in code and "acc(" in code:
                 ident, cat = "assert.failed[insufficient.permission]", "permission"
+            elif k == "assert" and re.match(r"^\s*assert perm\(lvloc\(block_of\(LIT_[0-9]+\(\)\)\)\.lv\) >= ", code):
+                cat = "permission"  # a holder's return row of a literal block's group (record 0075 item 10 (i)): a plain `assert.failed`
             rows.append((i, ident, cat))
             if k == "ensures":
                 rows.append((i, "postcondition.violated", "postcondition"))
@@ -33200,6 +33202,931 @@ class QuantifierReRead3Tests(unittest.TestCase):
                     new = row[:len(row) - len(cons) - 1] + new_cons + ")"
                     probs = self.problems("\n".join(lines[:r - 1] + [new] + lines[r:]))
                     self.assertTrue([p for p in probs if "framing row" in p], [p[:200] for p in probs])
+
+
+LITERAL_DATA = Path(__file__).resolve().parent / "testdata" / "part_c1"
+
+
+class LiteralBlockTests(unittest.TestCase):
+    """Record 0075 items 8 to 10 and 18 (M4.6 Part C1; part-c-vir.md section 4; rules R1 to R5 of the lint's "String literal blocks" section): a literal block is `function LIT_<k>(): Ref` of `domain Block`, and what a program may
+    assume about it is exactly `program_start`'s facts row and group of each literal, as the same text in the methods that hold it.  The base programs are `scripts/testdata/part_c1/lit_base.vpr` (three literals, `"abc"`, `"bc"` and
+    `"Hi\\xff"`, no global) and `lit_globals.vpr` (with an `int` global), written by `make_literal_fixtures.py` from part-c-vir.md's text with Part B's strlen method and call rows: hand-written, not the encoder's output (to be
+    replaced by the emitter's files when the joined build prints a literal).  Every twin edits the base so that exactly one rule must refuse it, inside the method it edits or at `program_start`, with that rule's reason; the
+    twins of Audit CL (a wrong `LIT_` fact, a share above `write / (L + 1)`, a holder row the encoder never writes) are the ones that edit `program_start`'s and a holder's rows."""
+
+    BASE = (LITERAL_DATA / "lit_base.vpr").read_text(encoding="utf-8")
+    GLOBALS = (LITERAL_DATA / "lit_globals.vpr").read_text(encoding="utf-8")
+
+    @staticmethod
+    def problems(text):
+        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def span(lines, name):
+        """(first, last) 1-based, inclusive: the method `name` from its head to the line before the next top-level item."""
+        first = next(i for i, l in enumerate(lines) if l.startswith(f"method {name}("))
+        last = next((i for i in range(first + 1, len(lines)) if lines[i].startswith(("method ", "// C/C++", "// well-formedness", "// cerastes:trusted"))), len(lines))
+        return first + 1, last
+
+    def rows(self, text, method, kw, k=None):
+        """1-based lines of the `kw` rows of `method` (`requires`, `ensures`, or `invariant` of its loops) that name `LIT_k` (any literal when None), in order."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        head = {"requires": "  requires ", "ensures": "  ensures ", "invariant": "    invariant "}[kw]
+        return [n for n in range(lo, hi + 1) if lines[n - 1].startswith(head) and (f"LIT_{k}()" in lines[n - 1] if k is not None else "LIT_" in lines[n - 1])]
+
+    def start(self, text, k):
+        """(the facts row's line, the lines of the group) of the literal `k` in `program_start`."""
+        lines = text.split("\n")
+        ens = self.rows(text, "program_start", "ensures", k)
+        return ens[0], ens[1:]
+
+    @staticmethod
+    def edit(text, n, new):
+        """`text` with line `n` (1-based) replaced by `new` (a string, a list of lines, or None: the line removed)."""
+        lines = text.split("\n")
+        lines[n - 1:n] = [] if new is None else (new if isinstance(new, list) else [new])
+        return "\n".join(lines)
+
+    @staticmethod
+    def drop(text, ns):
+        lines = text.split("\n")
+        for n in sorted(ns, reverse=True):
+            del lines[n - 1]
+        return "\n".join(lines)
+
+    def refused(self, text, fragment, lo=None, hi=None, label=""):
+        probs = self.problems(text)
+        hits = [p for p in probs if fragment in p and (lo is None or lo <= int(p.split(":")[1]) <= hi)]
+        self.assertTrue(hits, (label, fragment, lo, hi, [p[:260] for p in probs]))
+        return hits
+
+    def refused_anywhere(self, text, label=""):
+        probs = self.problems(text)
+        self.assertTrue(probs, label)
+
+    def clean(self, text, label=""):
+        probs = self.problems(text)
+        self.assertEqual(probs, [], (label, [p[:300] for p in probs]))
+
+    # --- the base programs
+    def test_the_base_programs_are_clean(self):
+        for name, text in (("lit_base", self.BASE), ("lit_globals", self.GLOBALS)):
+            with self.subTest(program=name):
+                self.clean(text)
+                self.assertIn("function LIT_3(): Ref", text)
+
+    def test_the_tables_the_rules_read(self):
+        lit = lv.lint_literals(*lv.masked_source(self.BASE)[:2], lambda _l, _w: None)
+        self.assertEqual(lit.declared, [1, 2, 3])
+        self.assertEqual(lit.table, {1: (4, (97, 98, 99, 0)), 2: (3, (98, 99, 0)), 3: (4, (72, 105, -1, 0))})
+        self.assertEqual(lit.held["f_g__1"], [3])
+        self.assertEqual(lit.held["f_h__3"], [3])
+        self.assertEqual(lit.held["f_f__2"], [1, 2, 3])
+        self.assertEqual(lit.held["f_my_strlen__0"], [])
+        self.assertEqual([lv.lit_string_ghost(lit.table, 1, c) for c in (0, 1, 2, 3, 4)], [3, 2, 1, 0, None])
+
+    def test_a_program_with_no_literal_block_reads_no_rule_of_this_section(self):
+        plain = (STRING_DATA / "str_array.vpr").read_text(encoding="utf-8")
+        src, decls, _p, _b = lv.masked_source(plain)
+        lit = lv.lint_literals(src, decls, lambda _l, _w: None)
+        self.assertEqual((lit.declared, lit.masked, lit.table), ([], set(), {}))
+        self.clean(plain)
+        # `program_start` of a program with neither a global nor a literal block is still refused (decision 0041 item 4 is unchanged)
+        bare = plain.replace("// C/C++ function `my_strlen`", "// cerastes:trusted-contract program start\nmethod program_start()\n  decreases _\n\n// C/C++ function `my_strlen`", 1)
+        self.refused(bare, "no `unique function GB_")
+
+    # --- R1: the declarations
+    def test_the_declarations_are_pinned(self):
+        t = self.BASE
+        d2 = next(i for i, l in enumerate(t.split("\n"), start=1) if l == "  function LIT_2(): Ref")
+        d3 = d2 + 1
+        cases = [
+            ("unique", d2, "  unique function LIT_2(): Ref", "`unique`: admitted only"),
+            ("an id skipped", d2, "  function LIT_5(): Ref", "declared in order"),
+            ("a declaration twice", d2, ["  function LIT_2(): Ref", "  function LIT_2(): Ref"], "declared in order"),
+            ("out of order", d2, "  function LIT_3(): Ref", "declared in order"),
+            ("a leading zero", d2, "  function LIT_02(): Ref", "declared in order"),
+            ("another type", d2, "  function LIT_2(): Int", "stands only in its declaration"),
+            ("a parameter", d2, "  function LIT_2(i: Int): Ref", "stands only in its declaration"),
+            ("a Block result", d2, "  function LIT_2(): Block", "stands only in its declaration"),
+            ("a fourth literal with no rows", d3, ["  function LIT_3(): Ref", "  function LIT_4(): Ref"], "each exactly once and in order"),
+            ("the last literal not declared", d3, None, "no declared literal block"),
+            ("an axiom that names a literal", d3, ["  function LIT_3(): Ref", "  axiom lit_fact { LIT_1() != null }"], "stands only in its declaration"),
+        ]
+        for label, n, new, frag in cases:
+            with self.subTest(case=label):
+                self.refused(self.edit(t, n, new), frag, label=label)
+        for label, where in (("a top-level function", "function LIT_4(): Ref"), ("a method named LIT_4", "method LIT_4()")):
+            with self.subTest(case=label):
+                self.refused(t.replace("// C/C++ function `my_strlen`", where + "\n// C/C++ function `my_strlen`", 1), "stands only in its declaration")
+        other = t.replace("// C/C++ function `my_strlen`", "// cerastes:domain-ok 0028\ndomain Other {\n  function LIT_4(): Ref\n}\n// C/C++ function `my_strlen`", 1)
+        self.refused(other, "stands only in its declaration")
+
+    # --- R2: `program_start`
+    def test_each_edit_of_program_starts_rows_is_refused(self):
+        t = self.BASE
+        lines = t.split("\n")
+        row = lambda n: lines[n - 1]
+        f1, g1 = self.start(t, 1)
+        f2, g2 = self.start(t, 2)
+        f3, g3 = self.start(t, 3)
+        cases = [
+            # the facts row
+            ("the facts row of LIT_1 dropped", f1, None, "each exactly once and in order"),
+            ("the facts row with a longer cell count", f1, row(f1).replace("+ 4)", "+ 5)"), "covers 5 cells, its group 4"),
+            ("the facts row with < for <=", f1, row(f1).replace("<= len(", "< len(", 1), "the facts row of the literal block `LIT_1`"),
+            ("the facts row with another liveness cell", f1, row(f1).replace("(-2)", "(-1)"), "the facts row of the literal block `LIT_1`"),
+            ("the facts row with a conjunct dropped", f1, row(f1).replace("(0 <= offset_of(LIT_1())) && ", "", 1).replace("((LIT_1() ==", "(LIT_1() ==", 1), "neither its facts row nor"),
+            ("the facts row stated twice", f1, [row(f1), row(f1)], "each exactly once and in order"),
+            ("the facts rows swapped", f1, [row(f2), row(f1)], "each exactly once and in order"),
+            ("the facts row of the wrong literal", f2, row(f2).replace("LIT_2", "LIT_1"), "each exactly once and in order"),
+            ("the facts row of an undeclared literal", f2, row(f2).replace("LIT_2", "LIT_7"), "no declared literal block"),
+            # the group
+            ("the value permission quantifier dropped", g1[0], None, "neither its facts row nor the first row of its group"),
+            ("the flag permission quantifier dropped", g1[1], None, "incomplete or has a row missing"),
+            ("the flag quantifier dropped", g1[2], None, "incomplete or has a row missing"),
+            ("a value row dropped", g1[3], None, "incomplete or has a row missing"),
+            ("the terminator row dropped", g1[-2], None, "incomplete or has a row missing"),
+            ("the liveness row dropped", g1[-1], None, "incomplete or has a row missing"),
+            ("a value row stated twice", g1[3], [row(g1[3]), row(g1[3])], "the value row 1 of the group of `LIT_1`"),
+            ("a value row for the wrong cell", g1[3], row(g1[3]).replace("+ 0)", "+ 1)"), "the value row 0 of the group of `LIT_1`"),
+            ("a value above 127", g1[3], row(g1[3]).replace("== 97", "== 128"), "a signed byte"),
+            ("a negative value without parentheses", g3[5], row(g3[5]).replace("== (-1)", "== -1"), "the value row 2 of the group of `LIT_3`"),
+            ("a value below -128", g3[5], row(g3[5]).replace("== (-1)", "== (-129)"), "a signed byte"),
+            ("a positive value in the form of a negative one", g1[3], row(g1[3]).replace("== 97", "== (97)"), "the value row 0 of the group of `LIT_1`"),
+            ("a leading zero", g1[3], row(g1[3]).replace("== 97", "== 097"), "a signed byte"),
+            ("a nonzero terminator", g1[-2], row(g1[-2]).replace("== 0", "== 1"), "not the terminator"),
+            ("a value row of another literal", g1[3], row(g1[3]).replace("LIT_1", "LIT_2"), "the value row 0 of the group of `LIT_1`"),
+            ("a quantifier over one cell more", g1[0], row(g1[0]).replace("+ 4)", "+ 5)"), "incomplete or has a row missing"),
+            ("a quantifier over one cell fewer", g1[0], row(g1[0]).replace("+ 4)", "+ 3)"), "the flag-permission row of the group of `LIT_1`"),
+            ("the flag permission over the value field", g1[1], row(g1[1]).replace(".d_schar", ".v_schar"), "the flag-permission row of the group of `LIT_1`"),
+            ("the flag quantifier over the value field", g1[2], row(g1[2]).replace(".d_schar", ".v_schar"), "the flag row of the group of `LIT_1`"),
+            ("the flag quantifier from the next cell", g1[2], row(g1[2]).replace("<= k", "< k", 1), "the flag row of the group of `LIT_1`"),
+            ("the permission rows over another cell field", g1[0], row(g1[0]).replace(".v_schar", ".v_uchar"), "neither its facts row nor the first row of its group"),
+            ("the liveness row of another block", g1[-1], row(g1[-1]).replace("LIT_1", "LIT_2"), "the liveness row of the group of `LIT_1`"),
+            ("a trigger dropped", g1[0], row(g1[0]).replace("{ loc(block_of(LIT_1()), k) } ", ""), "neither its facts row nor the first row of its group"),
+        ]
+        for label, n, new, frag in cases:
+            with self.subTest(case=label):
+                self.refused(self.edit(t, n, new), frag, label=label)
+
+    def test_a_second_group_a_missing_group_and_a_misplaced_one_are_refused(self):
+        t = self.BASE
+        lines = t.split("\n")
+        f1, g1 = self.start(t, 1)
+        f2, g2 = self.start(t, 2)
+        f3, g3 = self.start(t, 3)
+        copy = lambda g: [lines[n - 1] for n in g]
+        # two copies of the group of a literal would hand out 2 / (L + 1) of it
+        self.refused(self.edit(t, g3[-1], [lines[g3[-1] - 1]] + copy(g3)), "each exactly once and in order")
+        self.refused(self.edit(t, g1[-1], [lines[g1[-1] - 1]] + copy(g1)), "each exactly once and in order")
+        self.refused(self.edit(t, g2[-1], [lines[g2[-1] - 1]] + copy(g2)), "each exactly once and in order")
+        # a missing group
+        for k, g in ((1, g1), (2, g2), (3, g3)):
+            with self.subTest(missing=k):
+                self.refused(self.drop(t, g), "each exactly once and in order")
+        # the groups in another order
+        order = lines[:g1[0] - 1] + copy(g2) + copy(g1) + lines[g2[-1]:]
+        self.refused("\n".join(order), "each exactly once and in order")
+        # a group before the facts rows
+        moved = lines[:f1 - 1] + copy(g1) + lines[f1 - 1:g1[0] - 1] + lines[g1[-1]:]
+        self.refused("\n".join(moved), "stand together")
+        # a facts row after the groups
+        late = lines[:f3 - 1] + lines[f3:g3[-1]] + [lines[f3 - 1]] + lines[g3[-1]:]
+        self.refused("\n".join(late), "stand together")
+
+    def test_a_share_other_than_write_over_l_plus_one_is_refused_everywhere(self):
+        t = self.BASE
+        lines = t.split("\n")
+        f1, g1 = self.start(t, 1)
+        perm = [g1[0], g1[1], g1[-1]]
+        for d in ("2", "3", "5", "8"):
+            for which, rows_, frag in (("all three rows", perm, "the share of `LIT_1`"), ("the value permission only", [g1[0]], "the share of `LIT_1`"),
+                                       ("the flag permission only", [g1[1]], "the flag-permission row of the group of `LIT_1`"), ("the liveness only", [g1[-1]], "the liveness row of the group of `LIT_1`")):
+                with self.subTest(share=d, rows=which):
+                    mutant = t
+                    for n in rows_:
+                        mutant = self.edit(mutant, n, lines[n - 1].replace("write / 4", f"write / {d}"))
+                    self.refused(mutant, frag)
+        # the full permission, no amount, a fraction of none: no row of the group
+        for what, new in (("write", lambda l: l.replace(", write / 4)", ", write)")), ("an amount", lambda l: l.replace(", write / 4)", ")")), ("none", lambda l: l.replace("write / 4", "none"))):
+            with self.subTest(share=what):
+                mutant = t
+                for n in perm:
+                    mutant = self.edit(mutant, n, new(lines[n - 1]))
+                self.refused(mutant, "neither its facts row nor the first row of its group")
+        # D must equal L + 1: a fourth literal (with the facts and the group of the first, nothing for the new one) while the shares stay `write / 4`
+        self.refused(t.replace("  function LIT_3(): Ref", "  function LIT_3(): Ref\n  function LIT_4(): Ref", 1), "each exactly once and in order")
+
+    def test_the_facts_rows_stand_after_the_global_facts_row_and_the_groups_after_the_globals_rows(self):
+        t = self.GLOBALS
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "program_start")
+        clauses = [n for n in range(lo, hi + 1) if lines[n - 1].startswith("  ensures ")]
+        gfacts, f1 = clauses[0], clauses[1]
+        grow = next(n for n in clauses if lines[n - 1].startswith("  ensures (((acc(loc(GB_g__1()"))
+        self.assertIn("GB_g__1", lines[gfacts - 1])
+        # the literal facts before the global facts row
+        swapped = lines[:gfacts - 1] + [lines[f1 - 1], lines[gfacts - 1]] + lines[gfacts:f1 - 1] + lines[f1:]
+        self.refused("\n".join(swapped), "stand together")
+        # the global's row after the groups, and between two groups
+        after = lines[:grow - 1] + lines[grow:clauses[-1]] + [lines[grow - 1]] + lines[clauses[-1]:]
+        self.refused("\n".join(after), "stand together")
+        f2, g2 = self.start(t, 2)
+        between = lines[:g2[0] - 1] + [lines[grow - 1]] + lines[g2[0] - 1:grow - 1] + lines[grow:]
+        self.refused_anywhere("\n".join(between))
+        # the holders of a program with globals: the literal facts right after the global facts row
+        glo, ghi = self.span(lines, "f_g__1")
+        req = [n for n in range(glo, ghi + 1) if lines[n - 1].startswith("  requires ")]
+        self.assertIn("GB_g__1", lines[req[0] - 1])
+        before = lines[:req[0] - 1] + [lines[req[1] - 1], lines[req[0] - 1]] + lines[req[1]:]
+        self.refused("\n".join(before), "the first `requires` rows, right after the global facts row", glo, ghi + 3)
+        # some other row where the global facts row stands
+        self.refused(self.edit(t, req[0], "  requires true"), "the first `requires` rows, right after the global facts row", glo, ghi + 3)
+
+    def test_program_start_is_one_method_with_no_requires(self):
+        t = self.BASE
+        self.refused(t.replace("method program_start()\n", "method program_start()\n  requires LIT_1() != null\n", 1), "`program_start` has no `requires` row")
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "program_start")
+        gone = "\n".join(lines[:lo - 2] + lines[hi:])
+        self.refused(gone, "exactly one `method program_start()`")
+        two = t.replace("// C/C++ function `my_strlen`", "// cerastes:trusted-contract again\nmethod program_start()\n  decreases _\n\n// C/C++ function `my_strlen`", 1)
+        self.refused(two, "exactly one `method program_start()`")
+
+    def test_program_start_is_the_trusted_method_of_decision_0041_with_nothing_else_in_it(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "program_start")
+        last = max(n for n in range(lo, hi + 1) if lines[n - 1].startswith("  ensures "))
+        for label, extra in (("an ensures false", "  ensures false"), ("an ensures that names nothing", "  ensures true"), ("an ensures about a literal's address", "  ensures LIT_1() != LIT_2()"),
+                             ("an ensures about the length of a block", "  ensures len(block_of(LIT_1())) == 4")):
+            with self.subTest(case=label):
+                self.refused_in(self.edit(t, last, [lines[last - 1], extra]), lo, hi + 3, label)
+        # a body, no trusted-contract tag, a changed head
+        self.refused(t.replace("  decreases _\n\n// C/C++ function `my_strlen`", "  decreases _\n{\n}\n\n// C/C++ function `my_strlen`", 1), "must be a bodyless")
+        tag = next(n for n in range(lo - 3, lo) if lines[n - 1].startswith("// cerastes:trusted-contract"))
+        self.refused(self.edit(t, tag, "// a comment"), "must carry `// cerastes:trusted-contract")
+        self.refused(t.replace("method program_start()", "method program_start(x: Int)", 1), "must be a bodyless")
+
+    def test_program_start_is_called_once_as_the_first_statement_of_the_entry(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_main__4")
+        call = next(n for n in range(lo, hi + 1) if lines[n - 1] == "  program_start()")
+        self.refused(self.edit(t, call, [lines[call - 1], lines[call - 1]]), "`program_start()` is called once")
+        glo, ghi = self.span(lines, "f_g__1")
+        body = next(n for n in range(glo, ghi + 1) if lines[n - 1] == "  v_p__0 := LIT_3()")
+        self.refused(self.edit(t, body, [lines[body - 1], "  program_start()"]), "only as the first statement of `main`")
+        self.refused(self.edit(t, body, ["  program_start()", lines[body - 1]]), "`program_start()` is called once")
+        # the entry takes no requires (decision 0041 item 4) and is never called
+        self.refused(self.edit(t, lo, [lines[lo - 1], "  requires true"]), "takes no `requires`")
+        self.refused(self.edit(t, body, ["  t__q := f_main__4()", lines[body - 1]]), "a call of the entry method")
+
+    # --- R3: the holders
+    def test_each_edit_of_a_holders_rows_is_refused(self):
+        t = self.BASE
+        lines = t.split("\n")
+        row = lambda n: lines[n - 1]
+        for method, k in (("f_g__1", 3), ("f_h__3", 3), ("f_f__2", 1)):
+            lo, hi = self.span(lines, method)
+            req = self.rows(t, method, "requires", k)
+            fact, grp = req[0], req[1:]
+            ens = self.rows(t, method, "ensures", k)
+            self.assertTrue(row(fact).startswith("  requires ((LIT_"))
+            cases = [
+                ("the facts row dropped", fact, None, "a holder's `requires`"),
+                ("the facts row of another cell count", fact, row(fact).replace("+ 4)", "+ 3)"), f"the facts row of the literal block `LIT_{k}`"),
+                ("the facts row stated twice", fact, [row(fact)] * 2, "a holder's `requires`"),
+                ("the first row of the group dropped", grp[0], None, "neither its facts row nor the first row of its group"),
+                ("the liveness row dropped", grp[-1], None, "incomplete or has a row missing"),
+                ("the terminator row dropped", grp[-2], None, "incomplete or has a row missing"),
+                ("the share changed to write / 2", grp[0], row(grp[0]).replace("write / 4", "write / 2"), f"the share of `LIT_{k}`"),
+                ("the full permission", grp[0], row(grp[0]).replace(", write / 4)", ", write)"), "neither its facts row nor the first row of its group"),
+                ("the share of the flag permission changed", grp[1], row(grp[1]).replace("write / 4", "write / 3"), f"the flag-permission row of the group of `LIT_{k}`"),
+                ("the share of the liveness cell changed", grp[-1], row(grp[-1]).replace("write / 4", "write / 3"), f"the liveness row of the group of `LIT_{k}`"),
+                ("a value that differs from program_start's", grp[3], row(grp[3]).replace("== 97", "== 98").replace("== 72", "== 73"), "where `program_start` holds"),
+                ("the group stated twice", grp[-1], [row(grp[-1])] + [row(n) for n in grp], "a holder's `requires`"),
+                ("the group over one cell more", grp[0], row(grp[0]).replace("+ 4)", "+ 5)"), "covers 5 cells, `program_start`'s group of it 4"),
+                ("the group over one cell fewer", grp[0], row(grp[0]).replace("+ 4)", "+ 3)"), "covers 3 cells, `program_start`'s group of it 4"),
+            ]
+            for label, n, new, frag in cases:
+                with self.subTest(method=method, case=label):
+                    self.refused(self.edit(t, n, new), frag, lo, hi + 3, label=label)
+            for label, mutant, frag in (
+                ("the ensures group dropped whole", self.drop(t, ens), "a holder's `ensures`"),
+                ("the ensures group stated twice", self.edit(t, ens[-1], [row(ens[-1])] + [row(n) for n in ens]), "a holder's `ensures`"),
+                ("the ensures group share of write / 2", self.edit(t, ens[0], row(ens[0]).replace("write / 4", "write / 2")), f"the share of `LIT_{k}`"),
+                ("an ensures value changed", self.edit(t, ens[3], row(ens[3]).replace("== 97", "== 98").replace("== 72", "== 73")), "where `program_start` holds"),
+                ("an ensures row dropped", self.drop(t, [ens[2]]), "incomplete or has a row missing"),
+            ):
+                with self.subTest(method=method, case=label):
+                    self.refused(mutant, frag, lo, hi + 3, label=label)
+
+    def test_the_groups_of_a_holder_stand_together(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        for kw in ("requires", "ensures"):
+            g2 = self.rows(t, "f_f__2", kw, 2)
+            at = g2[1] if kw == "requires" else g2[0]  # the first row of the group of LIT_2 (a `requires` of it starts with its facts row)
+            with self.subTest(clause=kw):
+                self.refused(self.edit(t, at, [f"  {kw} true", lines[at - 1]]), "the first `requires` rows" if kw == "requires" else "stand together among the `ensures` rows", lo, hi + 3)
+
+    def test_the_facts_rows_of_a_holder_are_its_first_requires_rows_together(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        f1, f2 = self.rows(t, "f_f__2", "requires", 1)[0], self.rows(t, "f_f__2", "requires", 2)[0]
+        g3 = self.rows(t, "f_f__2", "requires", 3)[1:]
+        for label, mutant in (
+            ("a clause between two facts rows", self.edit(t, f2, ["  requires true", lines[f2 - 1]])),
+            ("a clause before the facts rows", self.edit(t, f1, ["  requires true", lines[f1 - 1]])),
+            ("a facts row after the groups", self.edit(self.drop(t, [f1]), g3[-1] - 1, [lines[g3[-1] - 1], lines[f1 - 1]])),  # the line numbers after the drop
+        ):
+            with self.subTest(case=label):
+                self.refused(mutant, "the first `requires` rows", lo, hi + 3, label=label)
+
+    def method_k(self, lines, lit, calls, name="f_k__9"):
+        """A method that holds literal `lit` and calls `calls` (a holder), as the lowering writes one: a twin's building block."""
+        text = "\n".join(lines)
+        f, g = self.start(text, lit)
+        body = [f"// C/C++ function `{name[2:-3]}`", f"method {name}() returns (res: Int)", lines[f - 1].replace("  ensures ", "  requires ")]
+        body += [lines[x - 1].replace("  ensures ", "  requires ") for x in g]
+        body += ["  ensures (0 <= res) && (res <= 18446744073709551615)"] + [lines[x - 1] for x in g]
+        run = [f"  assert {lines[g[0] - 1].split('ensures ', 1)[1]}", f"  assert {lines[g[1] - 1].split('ensures ', 1)[1]}", f"  assert perm(lvloc(block_of(LIT_{lit}())).lv) >= (write / 4)"]  # the return rows of the literal
+        body += ["  decreases", "{", "  var t__0: Int", f"  t__0 := {calls}()", "  res := t__0"] + run + ["  goto l_end", "  assert false", "  label l_end", "}", ""]
+        return body
+
+    def test_a_holder_holds_what_its_body_names_and_its_callees_hold(self):
+        t = self.BASE
+        lines = t.split("\n")
+        # h holds LIT_3 only because it calls g
+        lo, hi = self.span(lines, "f_h__3")
+        self.refused(self.drop(t, self.rows(t, "f_h__3", "requires", 3) + self.rows(t, "f_h__3", "ensures", 3)), "a holder's `requires`", lo, hi)
+        # a literal held that the method neither names nor reaches: the facts row and the group of LIT_1 in h
+        f1, g1 = self.start(t, 1)
+        r3 = self.rows(t, "f_h__3", "requires", 3)
+        extra = [lines[f1 - 1].replace("  ensures ", "  requires ")] + [lines[n - 1].replace("  ensures ", "  requires ") for n in g1]
+        self.refused(self.edit(t, r3[0], extra + [lines[r3[0] - 1]]), "a holder's `requires`", lo, hi + 3)
+        # g names LIT_3 in its body: without any row it holds nothing
+        glo, ghi = self.span(lines, "f_g__1")
+        self.refused(self.drop(t, self.rows(t, "f_g__1", "requires", 3) + self.rows(t, "f_g__1", "ensures", 3)), "a holder's `requires`", glo, ghi)
+        # f lacks the rows of LIT_3 although it calls g
+        flo, fhi = self.span(lines, "f_f__2")
+        self.refused(self.drop(t, self.rows(t, "f_f__2", "requires", 3) + self.rows(t, "f_f__2", "ensures", 3)), "a holder's `requires`", flo, fhi)
+
+    def test_the_least_fixed_point_over_calls(self):
+        t = self.BASE
+        lines = t.split("\n")
+        # `k` only calls h, which only calls g: it holds LIT_3
+        text = t.replace("// C/C++ function `main`", "\n".join(self.method_k(lines, 3, "f_h__3")) + "\n// C/C++ function `main`", 1)
+        self.clean(text)
+        lo, hi = self.span(text.split("\n"), "f_k__9")
+        self.refused(self.drop(text, self.rows(text, "f_k__9", "requires", 3) + self.rows(text, "f_k__9", "ensures", 3)), "a holder's `requires`", lo, hi)
+        # recursion: g calls h and h calls g, both hold LIT_3 and nothing else
+        glo, ghi = self.span(lines, "f_g__1")
+        body_end = next(n for n in range(glo, ghi + 1) if lines[n - 1] == "  res := 0")
+        gl = lines[:body_end - 1] + ["  t__r := f_h__3()"] + lines[body_end - 1:]
+        recursive = "\n".join(gl).replace("  var v_p__0: Ref\n  v_p__0 := LIT_3()", "  var v_p__0: Ref\n  var t__r: Int\n  v_p__0 := LIT_3()", 1)
+        self.clean(recursive)
+        # a method that calls f (a holder of LIT_1, LIT_2 and LIT_3) with the rows of LIT_3 alone holds too little
+        text = t.replace("// C/C++ function `main`", "\n".join(self.method_k(lines, 3, "f_f__2", "f_m__8")) + "\n// C/C++ function `main`", 1)
+        lo, hi = self.span(text.split("\n"), "f_m__8")
+        self.refused(text, "a holder's `requires`", lo, hi)
+
+    def test_a_noreturn_holder_may_give_no_group_back(self):
+        t = self.BASE
+        lines = t.split("\n")
+        ens = self.rows(t, "f_h__3", "ensures", 3)
+        lo, hi = self.span(lines, "f_h__3")
+        # `ensures false` is what the lowering adds to a noreturn function: its groups are not handed back
+        no_ens = self.drop(t, ens).split("\n")
+        at = next(i for i in range(lo - 1, hi) if no_ens[i] == "  decreases")
+        self.clean("\n".join(no_ens[:at] + ["  ensures false"] + no_ens[at:]))
+        self.refused("\n".join(no_ens), "a holder's `ensures`", lo, hi)
+
+    def test_a_loop_holds_a_whole_group_of_each_literal_of_the_method_or_none(self):
+        t = self.BASE
+        lines = t.split("\n")
+        for method in ("f_f__2", "f_main__4"):
+            lo, hi = self.span(lines, method)
+            inv = self.rows(t, method, "invariant")
+            by = {k: self.rows(t, method, "invariant", k) for k in (1, 2, 3)}
+            self.assertEqual(len(inv), sum(len(v) for v in by.values()))
+            with self.subTest(method=method, case="a loop with no group is clean"):
+                self.clean(self.drop(t, inv))
+            first = by[1][0]
+            for label, mutant in (
+                ("the group of the middle literal dropped", self.drop(t, by[2])),
+                ("the group of the first literal dropped", self.drop(t, by[1])),
+                ("a group's last row dropped", self.drop(t, [by[1][-1]])),
+                ("a group stated twice", self.edit(t, by[1][-1], [lines[by[1][-1] - 1]] + [lines[n - 1] for n in by[1]])),
+                ("a share of write / 2", self.edit(t, by[1][0], lines[by[1][0] - 1].replace("write / 4", "write / 2"))),
+                ("a value changed", self.edit(t, by[1][3], lines[by[1][3] - 1].replace("== 97", "== 99"))),
+                ("the groups split by another invariant", self.edit(t, by[2][0], [lines[by[2][0] - 1].split("invariant")[0] + "invariant true", lines[by[2][0] - 1]])),
+                ("the groups in the other order", "\n".join(lines[:by[1][0] - 1] + [lines[n - 1] for n in by[2]] + [lines[n - 1] for n in by[1]] + lines[by[2][-1]:])),
+            ):
+                with self.subTest(method=method, case=label):
+                    self.refused_in(mutant, lo, hi + 3, label)
+
+    def refused_in(self, text, lo, hi, label=""):
+        probs = [p for p in self.problems(text) if lo <= int(p.split(":")[1]) <= hi]
+        self.assertTrue(probs, label)
+
+    def test_a_loop_may_not_assume_a_facts_row(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        by = self.rows(t, "f_f__2", "invariant", 1)
+        f1 = self.start(t, 1)[0]
+        fact_row = "    invariant " + lines[f1 - 1].split("  ensures ", 1)[1]
+        self.refused(self.edit(t, by[0], [fact_row, lines[by[0] - 1]]), "the invariants of a loop hold", lo, hi + 3)
+        # a method that holds one literal, with a loop whose only literal row is that literal's facts row
+        f3 = self.start(t, 3)[0]
+        loop = ["  while (true)", "    invariant " + lines[f3 - 1].split("  ensures ", 1)[1], "    decreases 1", "  {", "    goto l_brk__0", "  }", "  label l_brk__0"]
+        text = t.replace("// C/C++ function `main`", "\n".join(self.method_k(lines, 3, "f_h__3")) + "\n// C/C++ function `main`", 1)
+        k_lines = text.split("\n")
+        klo, khi = self.span(k_lines, "f_k__9")
+        at = next(n for n in range(klo, khi + 1) if k_lines[n - 1] == "  res := t__0")
+        self.refused(self.edit(text, at, loop + [k_lines[at - 1]]), "the invariants of a loop hold", klo, khi + 3)
+
+    def test_a_loop_of_a_method_that_holds_nothing_may_not_carry_a_group(self):
+        t = self.BASE
+        lines = t.split("\n")
+        inv3 = self.rows(t, "f_f__2", "invariant", 3)
+        lo, hi = self.span(lines, "f_my_strlen__0")
+        while_line = next(n for n in range(lo, hi + 1) if lines[n - 1].startswith("  while (true)"))
+        mutant = self.edit(t, while_line + 1, [lines[while_line]] + [lines[n - 1] for n in inv3])
+        self.refused(mutant, "the invariants of a loop hold", lo, hi)
+
+    def test_the_entry_and_the_definition_checks_hold_nothing_in_their_contract(self):
+        t = self.BASE
+        lines = t.split("\n")
+        f3, g3 = self.start(t, 3)
+        as_req = [lines[n - 1].replace("  ensures ", "  requires ") for n in [f3] + g3]
+        as_ens = [lines[n - 1] for n in g3]
+        main_lo, main_hi = self.span(lines, "f_main__4")
+        self.refused(self.edit(t, main_lo, [lines[main_lo - 1]] + as_req), "the entry method holds the literal blocks from `program_start`", main_lo, main_lo + len(as_req) + 1)
+        self.refused(self.edit(t, main_lo + 1, [lines[main_lo]] + as_ens), "the entry method holds the literal blocks from `program_start`")
+        for name in ("f_g__1__wf", "f_my_strlen__0__wf"):
+            lo, hi = self.span(lines, name)
+            for label, rows_ in (("the facts row and the group in the requires", as_req), ("a group in the requires", as_req[1:])):
+                with self.subTest(method=name, case=label):
+                    self.refused(self.edit(t, lo, [lines[lo - 1]] + rows_), "hold no literal block", lo, lo + len(rows_) + 1)
+        bodyless = t.replace("// C/C++ function `h`", "// cerastes:trusted-contract an assumed contract\nmethod f_x__7()\n" + "\n".join(as_req) + "\n  decreases _\n\n// C/C++ function `h`", 1)
+        self.refused(bodyless, "hold no literal block")
+
+    # --- R4 and R5
+    def test_a_literal_name_stands_nowhere_else(self):
+        t = self.BASE
+        for label, text in (("a pure function", "function pf_lit(): Ref\n{\n  LIT_1()\n}\n\n"), ("a predicate", "predicate pr_lit()\n{\n  LIT_1() != null\n}\n\n"),
+                            ("a function's ensures", "function pf_lit2(): Bool\n  ensures LIT_1() != null\n{\n  true\n}\n\n")):
+            with self.subTest(case=label):
+                self.refused(t.replace("// C/C++ function `my_strlen`", text + "// C/C++ function `my_strlen`", 1), "stands only in its declaration")
+        lines = t.split("\n")
+        glo, ghi = self.span(lines, "f_g__1")
+        body = next(n for n in range(glo, ghi + 1) if lines[n - 1] == "  v_p__0 := LIT_3()")
+        for label, stmt, frag in (
+            ("an assert of the bare block", "  assert block_of(LIT_3()) != block_of(v_p__0)", "this line"),
+            ("an assert that reads a cell through the block", "  assert perm(loc(block_of(LIT_3()), 0).v_schar) > none", "this line"),
+            ("a quantified assert over the block", "  assert forall k: Int :: { loc(block_of(LIT_3()), k) } (0 <= k) ==> loc(block_of(LIT_3()), k).d_schar", "this line"),
+            ("an exhale of the literal's permission", "  exhale acc(lvloc(block_of(LIT_3())).lv, write / 4)", "is not an assertion, an `if`, an assignment"),
+            ("an inhale of a literal's permission", "  inhale acc(lvloc(block_of(LIT_3())).lv, write)", "is not an assertion, an `if`, an assignment"),
+            ("a store through the literal's pointer", "  LIT_3().v_schar := 5", "this line"),
+            ("a store of the literal's pointer into memory", "  v_p__0.v_ptr := LIT_3()", "is not an assertion, an `if`, an assignment"),
+            ("the literal compared with a number", "  assert LIT_3() == 5", "this line"),
+            ("a conditional on the pointer", "  v_p__0 := (true ? LIT_3() : null)", "this line"),
+            ("an undeclared literal", "  v_p__0 := LIT_9()", "names a literal block that is not declared"),
+            ("a name without parentheses", "  v_p__0 := LIT_3", "this line"),
+            ("an inhale spelled as a call", "  inhale(LIT_3() != null)", "is not an assertion, an `if`"),
+            ("a call of something that is no method of the file", "  t__q := pf_other(LIT_3())", "this line"),
+            ("the pointer in a sum", "  assert LIT_3() == LIT_3()", "this line"),
+        ):
+            with self.subTest(case=label):
+                self.refused(self.edit(t, body + 1, [stmt, lines[body]]), frag, glo, ghi, label=label)
+        for label, stmt in (
+            ("an if on a null comparison", "  if (!(((LIT_3() == null) ? 1 : 0) != 0)) {\n    v_p__0 := LIT_3()\n  }"),
+            ("the bound row of a one-past address", "  assert !(((offset_of(LIT_3()) + 1) < 0) || (len(block_of(LIT_3())) < (offset_of(LIT_3()) + 1)))"),
+            ("a null comparison", "  assert LIT_3() != null"),
+            ("a parenthesized null comparison", "  assert (LIT_3() == null)"),
+            ("an address into the literal", "  v_p__0 := loc(block_of(LIT_3()), offset_of(LIT_3()) + 2)"),
+            ("an address at a variable index", "  v_p__0 := loc(block_of(LIT_3()), offset_of(LIT_3()) + v_p__0)"),
+        ):
+            with self.subTest(case=label, expect="clean"):
+                self.clean(self.edit(t, body + 1, [stmt, lines[body]]), label)
+
+    def test_every_row_of_a_literal_block_has_its_position_map_entry(self):
+        t = self.BASE
+        f1, g1 = self.start(t, 1)
+        for label, n in (("the facts row", f1), ("a group row", g1[0]), ("a value row", g1[4]), ("the liveness row", g1[-1])):
+            with self.subTest(row=label):
+                m = string_map(t)
+                keep = "\n".join(l for l in m.split("\n") if l and int(l.split("\t")[0]) != n) + "\n"
+                probs = lv.lint_vpr(t, keep, "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if "has no entry in the position map" in p and f":{n}:" in p], [p[:200] for p in probs])
+
+    # --- the ghost length of a string literal passed as a string
+    def call_lines(self, text, method="f_f__2"):
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        bind = next(n for n in range(lo, hi + 1) if re.match(r"^  t__1 := [0-9]+$", lines[n - 1]))
+        ptr = next(n for n in range(lo, bind) if lines[n - 1].startswith("  t__0 := "))
+        return lines, lo, hi, ptr, bind
+
+    def test_the_constant_ghost_length_of_a_literal_is_the_literals_own(self):
+        t = self.BASE
+        lines, lo, hi, ptr, bind = self.call_lines(t)
+        self.assertEqual(lines[bind - 1], "  t__1 := 2")
+        self.assertEqual(lines[ptr - 1], "  t__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + 1)")
+        for label, n, new, frag in (
+            ("the length one too long", bind, "  t__1 := 3", "is a string of length 2"),
+            ("the length one too short", bind, "  t__1 := 1", "is a string of length 2"),
+            ("zero", bind, "  t__1 := 0", "is a string of length 2"),
+            ("a pointer into another literal's address", ptr, "  t__0 := loc(block_of(LIT_2()), offset_of(LIT_2()) + 1)", "is a string of length 1"),
+            ("a pointer at the terminator", ptr, "  t__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + 3)", "is a string of length 0"),
+            ("a pointer past the cells", ptr, "  t__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + 4)", "outside the cells"),
+            ("a pointer of a local, not a literal's address", ptr, "  t__0 := v_q__0", "only for a string literal's address"),
+            ("a pointer at a variable offset", ptr, "  t__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + v_j__1)", "only for a string literal's address"),
+            ("a pointer into a literal declared nowhere", ptr, "  t__0 := loc(block_of(LIT_9()), offset_of(LIT_9()) + 1)", "names a literal block that is not declared"),
+        ):
+            with self.subTest(case=label):
+                self.refused(self.edit(t, n, new), frag, lo, hi, label=label)
+        # the pointer bound a second time, to a local: the later binding is the pointer the call takes
+        self.refused(self.edit(t, ptr + 1, ["  t__0 := v_q__0", lines[ptr]]), "only for a string literal's address", lo, hi)
+        # the whole literal, and the empty string at the terminator, are strings too
+        self.clean(self.edit(self.edit(t, ptr, "  t__0 := LIT_1()"), bind, "  t__1 := 3"), "offset 0: abc")
+        self.clean(self.edit(self.edit(t, ptr, "  t__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + 3)"), bind, "  t__1 := 0"), "the terminator: the empty string")
+
+    def test_an_embedded_zero_ends_the_string(self):
+        t = self.BASE
+        # "a\0c": cell 1 is 0 in `program_start`'s group and in every holder's
+        zero = "offset_of(LIT_1()) + 1).v_schar == 98"
+        self.assertIn(zero, t)
+        mutated = t.replace(zero, "offset_of(LIT_1()) + 1).v_schar == 0")
+        lines, lo, hi, ptr, bind = self.call_lines(mutated)
+        self.refused(mutated, "is a string of length 0", lo, hi)  # from cell 1 the string is empty now: the old length 2 is wrong
+        self.clean(self.edit(mutated, bind, "  t__1 := 0"))
+        from0 = self.edit(mutated, ptr, "  t__0 := LIT_1()")
+        self.clean(self.edit(from0, bind, "  t__1 := 1"))
+        self.refused(self.edit(from0, bind, "  t__1 := 3"), "is a string of length 1", lo, hi)
+
+    def test_the_end_of_a_search_over_a_literals_cells_is_the_literals_own_extent(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        ends = [n for n in range(lo, hi + 1) if "offset_of(LIT_2()) + 3" in lines[n - 1] and ("str_fz_schar" in lines[n - 1] or "wildcard" in lines[n - 1])]
+        self.assertEqual(len(ends), 2, ends)
+        for n in ends:
+            for label, new in (("one cell more", lines[n - 1].replace("+ 3", "+ 4")), ("one cell less", lines[n - 1].replace("+ 3", "+ 2")), ("another literal's extent", lines[n - 1].replace("LIT_2", "LIT_1"))):
+                with self.subTest(line=n, case=label):
+                    self.refused(self.edit(t, n, new), "the end of a string literal's search", lo, hi, label=label)
+
+
+    # --- frozen/c1b's lowering (record 0075 item 10 (i), "Amended after Audit C1"): the lent amount's cap, a holder's return rows, the guarded liveness row
+    CELLS = {1: 4, 2: 3, 3: 4}  # the cell counts of the base programs' literals
+
+    def line_of(self, text, method, prefix, nth=0):
+        """The 1-based line of the `nth` line of `method` that starts with `prefix`."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        return [n for n in range(lo, hi + 1) if lines[n - 1].startswith(prefix)][nth]
+
+    def refused_within(self, text, method, label="", fragment=""):
+        """The text is refused inside `method` (its span in the edited text)."""
+        lo, hi = self.span(text.split("\n"), method)
+        return self.refused(text, fragment, lo, hi, label=label)
+
+    def with_perm_local(self, text, method, stmt, name="t__20"):
+        """`text` with a `Perm` local `name` declared at the top of the body of `method` and the statements `stmt` just before its first `goto l_end`."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        brace = next(n for n in range(lo, hi + 1) if lines[n - 1] == "{")
+        t = self.edit(text, brace, ["{", f"  var {name}: Perm"])
+        lines = t.split("\n")
+        lo, hi = self.span(lines, method)
+        g = next((n for n in range(lo, hi + 1) if lines[n - 1].startswith("  assert forall k: Int :: { loc(block_of(LIT_")), self.line_of(t, method, "  goto l_end"))  # before the return rows
+        return self.edit(t, g, stmt + [lines[g - 1]])
+
+    @staticmethod
+    def capped_amount(ptr, share, divisor=2):
+        lv_ = f"perm(lvloc(block_of({ptr})).lv)"
+        return f"(({lv_} < (write / {share})) ? {lv_} : (write / {share})) / {divisor}"
+
+    def test_the_lent_amount_is_capped_at_the_group_share_and_only_there(self):
+        t = self.BASE
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        for n, tmp, ptr in ((self.line_of(t, "f_f__2", "  t__3 := "), "t__3", "t__0"), (self.line_of(t, "f_f__2", "  t__8 := "), "t__8", "t__5")):
+            self.assertEqual(lines[n - 1], f"  {tmp} := {self.capped_amount(ptr, 4)}")
+            lv_ = f"perm(lvloc(block_of({ptr})).lv)"
+            for label, rhs in (
+                ("a smaller share", self.capped_amount(ptr, 3)),
+                ("a larger share", self.capped_amount(ptr, 2)),
+                ("a share of five, the next literal's", self.capped_amount(ptr, 5)),
+                ("the cap is the larger one", f"(({lv_} < (write / 4)) ? (write / 4) : {lv_}) / 2"),
+                ("the condition compares another place", f"((perm(lvloc(block_of(v_q__0)).lv) < (write / 4)) ? {lv_} : (write / 4)) / 2"),
+                ("the else is another share", f"(({lv_} < (write / 4)) ? {lv_} : (write / 2)) / 2"),
+                ("the whole permission as the cap", f"(({lv_} < write) ? {lv_} : write) / 2"),
+                ("a value cell instead of the liveness", f"((perm(loc(block_of({ptr}), offset_of({ptr})).v_schar) < (write / 4)) ? perm(loc(block_of({ptr}), offset_of({ptr})).v_schar) : (write / 4)) / 2"),
+                ("divided by one", self.capped_amount(ptr, 4, 1)),
+                ("multiplied", self.capped_amount(ptr, 4, 2).replace(") / 2", ") * 2")),
+                ("a sum with the whole permission", self.capped_amount(ptr, 4, 2).replace(") / 2", ") + write")),
+                ("the dividend is a bare share", "(write / 4) / 2"),
+            ):
+                with self.subTest(line=n, case=label):
+                    self.refused(self.edit(t, n, f"  {tmp} := {rhs}"), "`Perm` local", lo, hi, label=label)
+            # the amount the lowering printed before the cap (and a function that holds no literal prints still) stays accepted: it is only larger by the cap
+            with self.subTest(line=n, case="uncapped"):
+                self.clean(self.edit(t, n, f"  {tmp} := {lv_} / 2"))
+
+    def test_a_perm_local_may_be_the_capped_amount_once_assigned_once(self):
+        # the generic path (the memcpy shape): the amount bound to a local first, then capped
+        t = self.BASE
+        n = self.line_of(t, "f_f__2", "  t__3 := ")
+        lv_ = "perm(lvloc(block_of(t__0)).lv)"
+        bound = f"  t__20 := {lv_}"
+        use = f"  t__3 := ((t__20 < (write / 4)) ? t__20 : (write / 4)) / 2"
+        lines = t.split("\n")
+        lo, hi = self.span(lines, "f_f__2")
+        brace = next(m for m in range(lo, hi + 1) if lines[m - 1] == "{")
+        base = self.edit(self.edit(t, n, [bound, use]), brace, ["{", "  var t__20: Perm"])
+        self.clean(base, "a local bound to the liveness, capped")
+        b = self.line_of(base, "f_f__2", bound)
+        cases = [
+            ("the local bound to the whole permission", "  t__20 := write"),
+            ("the local bound to a quotient", f"  t__20 := {lv_} / 2"),
+            ("the local bound to a value cell", "  t__20 := perm(loc(block_of(t__0), offset_of(t__0)).v_schar)"),
+            ("the local assigned twice", [bound, "  t__20 := write"]),
+            ("the local assigned in another statement first", ["  t__20 := none", bound]),
+        ]
+        for label, new in cases:
+            with self.subTest(case=label):
+                self.refused_within(self.edit(base, b, new), "f_f__2", label, "`Perm` local")
+        with self.subTest(case="the name is no Perm local"):
+            text = self.edit(base, self.line_of(base, "f_f__2", "  var t__20: Perm"), "  var t__20: Int")
+            self.refused_within(text, "f_f__2", "not a Perm local")
+        with self.subTest(case="the capped local with another share"):
+            self.refused_within(self.edit(base, self.line_of(base, "f_f__2", use), use.replace("write / 4", "write / 3")), "f_f__2", "share 3", "`Perm` local")
+
+    def test_the_cap_is_for_a_holder_of_a_literal_and_for_the_entry(self):
+        t = self.BASE
+        lv_ = "perm(lvloc(block_of(p_s__0)).lv)"
+        # `my_strlen` holds no literal: its amounts keep the old text
+        mine = self.with_perm_local(t, "f_my_strlen__0", [f"  t__20 := (({lv_} < (write / 4)) ? {lv_} : (write / 4)) / 2"])
+        self.refused_within(mine, "f_my_strlen__0", "a function that holds no literal", "`Perm` local")
+        # a holder (`g`, `h`) and the entry (it holds every literal from `program_start`): the same line is theirs, at the share of the program only
+        for name, ptr in (("f_g__1", "v_p__0"), ("f_h__3", "t__0"), ("f_main__4", "v_p__0")):
+            with self.subTest(method=name):
+                self.clean(self.with_perm_local(t, name, [f"  t__20 := {self.capped_amount(ptr, 4)}"]), name)
+                self.refused_within(self.with_perm_local(t, name, [f"  t__20 := {self.capped_amount(ptr, 3)}"]), name, name + " at another share", "`Perm` local")
+        # a program of one literal has the share `write / 2`: the cap at `write / 4` is not its share
+        one = self.BASE.replace("write / 4", "write / 2")
+        self.assertEqual(lv.lint_literals(*lv.masked_source(one)[:2], lambda _l, _w: None).count, 3)
+
+    def test_the_guarded_liveness_row_of_a_read_through_a_literals_address(self):
+        t = self.BASE
+        row = "  assert (LIT_3() != null) ==> (perm(lvloc(block_of(LIT_3())).lv) > none)"
+        g = self.line_of(t, "f_f__2", "  v_q__0 := LIT_2()")  # `f` holds all three literals: a mixed row names held literals only
+        with_row = self.edit(t, g, [row, "  v_q__0 := LIT_2()"])
+        self.clean(with_row, "the row of a literal read through its address")
+        for label, new in (
+            ("the literal of the guard and of the liveness differ", row.replace("perm(lvloc(block_of(LIT_3()", "perm(lvloc(block_of(LIT_1()")),
+            ("an undeclared literal", row.replace("LIT_3", "LIT_9")),
+            ("at least none", row.replace("> none", ">= none")),
+            ("positive at write", row.replace("> none", "> write")),
+            ("an implication the other way", row.replace("==>", "<==")),
+            ("the guard is `==`", row.replace("!= null", "== null")),
+            ("a conjunction", row.replace("==>", "&&")),
+            ("a second condition joined", row + " && (LIT_3() != null)"),
+            ("an `exhale`", row.replace("assert", "exhale")),
+            ("an `inhale`", row.replace("assert", "inhale")),
+        ):
+            with self.subTest(case=label):
+                self.refused_within(self.edit(with_row, g, new), "f_f__2", label)
+
+    def return_rows(self, text, method, k):
+        """The 1-based lines of the three return rows of the literal `k` in `method`, in order (value permission, flag permission, liveness)."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        n = next(n for n in range(lo, hi + 1) if lines[n - 1].startswith("  assert forall k: Int :: { loc(block_of(LIT_%d()), k) }" % k) and "v_schar, write / 4)" in lines[n - 1])
+        self.assertTrue(lines[n].startswith("  assert forall") and "d_schar, write / 4)" in lines[n])
+        self.assertEqual(lines[n + 1], f"  assert perm(lvloc(block_of(LIT_{k}())).lv) >= (write / 4)")
+        return n, n + 1, n + 2
+
+    def test_a_holders_return_rows_are_the_groups_own(self):
+        t = self.BASE
+        lines = t.split("\n")
+        for name, held in (("f_g__1", [3]), ("f_h__3", [3]), ("f_f__2", [1, 2, 3])):
+            rows = {k: self.return_rows(t, name, k) for k in held}
+            for k in held:
+                v, d, lvr = rows[k]
+                cells = self.CELLS[k]
+                for label, edits in (
+                    ("the value-permission row dropped", {v: None}),
+                    ("the flag-permission row dropped", {d: None}),
+                    ("the liveness row dropped", {lvr: None}),
+                    ("the value row twice", {v: [lines[v - 1], lines[v - 1]]}),
+                    ("the liveness row twice", {lvr: [lines[lvr - 1], lines[lvr - 1]]}),
+                    ("the value and flag rows swapped", {v: lines[d - 1], d: lines[v - 1]}),
+                    ("a share of write / 2 on the value row", {v: lines[v - 1].replace("write / 4", "write / 2")}),
+                    ("a share of write / 2 on the flag row", {d: lines[d - 1].replace("write / 4", "write / 2")}),
+                    ("a share of write / 2 on the liveness row", {lvr: lines[lvr - 1].replace("write / 4", "write / 2")}),
+                    ("the full permission on the liveness row", {lvr: lines[lvr - 1].replace("(write / 4)", "write")}),
+                    ("the liveness row as a positivity", {lvr: lines[lvr - 1].replace(">= (write / 4)", "> none")}),
+                    ("the value row over one cell more", {v: lines[v - 1].replace(f"(offset_of(LIT_{k}()) + {cells})", f"(offset_of(LIT_{k}()) + {cells + 1})")}),
+                    ("the value row over one cell less", {v: lines[v - 1].replace(f"(offset_of(LIT_{k}()) + {cells})", f"(offset_of(LIT_{k}()) + {cells - 1})")}),
+                    ("the value row of an undeclared literal", {v: lines[v - 1].replace(f"LIT_{k}", "LIT_9")}),
+                    ("the flag-permission row over the value field", {d: lines[d - 1].replace("d_schar", "v_schar")}),
+                    ("an `exhale` for the value row", {v: lines[v - 1].replace("assert", "exhale", 1)}),
+                    ("an `inhale` for the liveness row", {lvr: lines[lvr - 1].replace("assert", "inhale", 1)}),
+                ):
+                    with self.subTest(method=name, case=label, literal=k):
+                        text = t
+                        for n in sorted(edits, reverse=True):
+                            text = self.edit(text, n, edits[n])
+                        self.refused_within(text, name, label)
+            # the rows of a literal the method does not hold
+            if len(held) < 3:
+                other = next(k for k in (1, 2, 3) if k not in held)
+                foreign = [lines[n - 1] for n in self.return_rows(t, "f_f__2", other)]
+                with self.subTest(method=name, case="the rows of a literal the method does not hold"):
+                    self.refused_within(self.edit(t, rows[held[0]][0], foreign + [lines[rows[held[0]][0] - 1]]), name, "foreign rows")
+            # the groups' rows of two literals in the other order
+            if len(held) > 1:
+                a, b = rows[held[0]], rows[held[1]]
+                self.assertEqual(b[0], a[2] + 1)
+                swapped = [lines[n - 1] for n in b] + [lines[n - 1] for n in a]
+                with self.subTest(method=name, case="two literals' rows in the other order"):
+                    self.refused_within(self.edit(self.drop(t, list(b)), a[0], swapped), name, "order", "the rows a holder asserts at a return")
+
+    def test_a_holders_return_rows_stand_before_its_goto_or_the_end_label(self):
+        t = self.BASE
+        lines = t.split("\n")
+        v, d, lvr = self.return_rows(t, "f_g__1", 3)
+        # a statement between the rows and the `goto`
+        self.refused_within(self.edit(t, lvr + 1, ["  res := 1", lines[lvr]]), "f_g__1", "a statement after the rows", "return rows stand just before")
+        # the end-of-body form: the rows right before `label l_end`, after the `goto`
+        self.assertEqual(lines[lvr], "  goto l_end")
+        label = self.line_of(t, "f_g__1", "  label l_end")
+        self.clean(self.edit(t, label, [lines[v - 1], lines[d - 1], lines[lvr - 1], "  label l_end"]), "the end-of-body rows")
+        moved = self.drop(t, [v, d, lvr])
+        # as the last lines of the body
+        close = self.line_of(moved, "f_g__1", "}")
+        self.refused_within(self.edit(moved, close, [lines[v - 1], lines[d - 1], lines[lvr - 1], "}"]), "f_g__1", "rows before the brace", "return rows stand just before")
+        # in the entry, in a method that holds nothing
+        text = self.edit(t, self.line_of(t, "f_main__4", "  res := 0"), ["  res := 0"] + [lines[n - 1] for n in (v, d, lvr)])
+        self.refused_within(text, "f_main__4", "the entry", "the rows a holder asserts at a return")
+        allruns = [lines[n - 1] for k in (1, 2, 3) for n in self.return_rows(t, "f_f__2", k)]
+        text = self.edit(t, self.line_of(t, "f_main__4", "  res := 0"), ["  res := 0"] + allruns)
+        self.refused_within(text, "f_main__4", "the entry with every literal's rows", "the rows a holder asserts at a return")
+        text = self.edit(t, self.line_of(t, "f_my_strlen__0", "  goto l_end"), [lines[n - 1] for n in (v, d, lvr)] + ["  goto l_end"])
+        self.refused_within(text, "f_my_strlen__0", "a method that holds nothing")
+
+    def test_a_holders_return_rows_have_their_marked_map_entries(self):
+        t = self.BASE
+        mp = string_map(t)
+        v, d, lvr = self.return_rows(t, "f_g__1", 3)
+        rows = [r.split("\t") for r in mp.strip().split("\n")]
+        entry = lambda n: next(r for r in rows if int(r[0]) == n)
+        self.assertEqual((entry(v)[1], entry(v)[2], entry(d)[1], entry(d)[2], entry(lvr)[1], entry(lvr)[2]),
+                         ("assert.failed[insufficient.permission]", "permission", "assert.failed[insufficient.permission]", "permission", "assert.failed", "permission"))
+        self.assertEqual(lv.lint_vpr(t, mp, "t.vpr", "t.vpr.map"), [])
+
+        def mapped(n, change):
+            out = []
+            for r in rows:
+                out += [("\t".join(x)) for x in (change(r) if int(r[0]) == n else [r])]
+            return "\n".join(out) + "\n"
+
+        marked, plain = "assert.failed[insufficient.permission]", "assert.failed"
+        for label, n, change in (
+            ("the value row unmarked", v, lambda r: [[r[0], plain] + r[2:]]),
+            ("the flag row unmarked", d, lambda r: [[r[0], plain] + r[2:]]),
+            ("the liveness row marked", lvr, lambda r: [[r[0], marked] + r[2:]]),
+            ("the value row in another category", v, lambda r: [r[:2] + ["check"] + r[3:]]),
+            ("the flag row in another category", d, lambda r: [r[:2] + ["check"] + r[3:]]),
+            ("the liveness row in another category", lvr, lambda r: [r[:2] + ["check"] + r[3:]]),
+            ("the value row with no entry", v, lambda r: []),
+            ("the flag row with no entry", d, lambda r: []),
+            ("the liveness row with no entry", lvr, lambda r: []),
+            ("the value row with a second entry", v, lambda r: [r, [r[0], "assert.failed", "permission"] + r[3:]]),
+            ("the liveness row with a second entry", lvr, lambda r: [r, [r[0], "assert.failed", "permission"] + r[3:]]),
+        ):
+            with self.subTest(case=label):
+                probs = lv.lint_vpr(t, mapped(n, change), "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in probs if p.startswith(f"t.vpr:{n}:") or f"line {n} " in p or f"{n}: " in p.split(" the ")[0]], (label, [p[:240] for p in probs]))
+
+
+    # --- Audit CL (build/m4.6/s5/auditor-cl/auditor-cl-report.md): a whole run of return rows, the literal inside `offset_of`, return rows that name a literal alone, `main` without its call
+    EMITTED = {name: (LITERAL_DATA / f"emitted_{name}.vpr").read_text(encoding="utf-8") for name in ("shared_callers", "recursion", "keeping_holder", "equal3_macro")}
+
+    def run_lines(self, text, method):
+        """The 1-based lines of each maximal run of return rows (lines `assert` + a group row of a literal, or `assert perm(lvloc(block_of(LIT_k())).lv) >= ...`) in `method`: a list of lists."""
+        lines = text.split("\n")
+        lo, hi = self.span(lines, method)
+        row = re.compile(r"^\s+assert (?:forall k: Int :: \{ loc\(block_of\(LIT_[0-9]+\(\)\), k\) \} .* ==> acc\(loc\(block_of\(LIT_[0-9]+\(\)\), k\)\.[vd]_schar, write / [0-9]+\)|perm\(lvloc\(block_of\(LIT_[0-9]+\(\)\)\)\.lv\) >= \(write / [0-9]+\))$")
+        runs, cur = [], []
+        for n in range(lo, hi + 1):
+            if row.match(lines[n - 1]):
+                cur.append(n)
+            elif cur:
+                runs.append(cur)
+                cur = []
+        if cur:
+            runs.append(cur)
+        return runs
+
+    def test_the_return_rows_of_a_holder_cannot_be_dropped_whole(self):
+        # the hand-written base (one `return` each) and the emitter's own files: each run of a holder is dropped in turn (`return` and end of body); the lint says so in the method
+        cases = [("base", self.BASE, m) for m in ("f_g__1", "f_f__2", "f_h__3")]
+        cases += [("shared_callers", self.EMITTED["shared_callers"], m) for m in ("f_a__0", "f_sum__2")]
+        cases += [("recursion", self.EMITTED["recursion"], "f_count_a__0"), ("keeping_holder", self.EMITTED["keeping_holder"], "f_f__0")]
+        for label, text, method in cases:
+            self.clean(text, label)
+            runs = self.run_lines(text, method)
+            self.assertTrue(runs, (label, method))
+            for i, run in enumerate(runs):
+                with self.subTest(file=label, method=method, run=i):
+                    mutated = self.drop(text, run)
+                    self.refused_within(mutated, method, f"{label} {method}: run {i} dropped", "asserts the rows of the groups it holds first")
+        # the first of two returns, and the end of a void body, are the cases of the audit: pinned by name
+        self.assertEqual(len(self.run_lines(self.EMITTED["recursion"], "f_count_a__0")), 2)
+        self.assertEqual(len(self.run_lines(self.EMITTED["keeping_holder"], "f_f__0")), 2)
+
+    def test_a_run_of_return_rows_before_a_goto_that_is_no_return_does_not_stand_for_one(self):
+        # a `goto l_end` without a run is refused even when another run stands in the method
+        t = self.EMITTED["recursion"]
+        run0, run1 = self.run_lines(t, "f_count_a__0")[:2]
+        self.refused_within(self.drop(t, run0), "f_count_a__0", "the first return's run dropped, the second kept")
+        # the end of a body that ends in `assert false` needs none (a function that returns a value)
+        lines = t.split("\n")
+        self.assertIn("  assert false", lines[run1[-1]:run1[-1] + 40])
+
+    def test_a_value_row_names_one_literal_in_its_block_and_its_offset(self):
+        t = self.BASE
+        for method, kw in (("program_start", "ensures"), ("f_g__1", "requires"), ("f_g__1", "ensures"), ("f_f__2", "requires"), ("f_f__2", "ensures"), ("f_f__2", "invariant"), ("f_main__4", "invariant")):
+            for k in (1, 3):
+                rows = [n for n in self.rows(t, method, kw, k) if ".v_schar ==" in t.split("\n")[n - 1] and "forall" not in t.split("\n")[n - 1]]
+                if not rows:
+                    continue
+                n = rows[0]
+                row = t.split("\n")[n - 1]
+                other = 2 if k != 2 else 1
+                for label, new in (("the offset of another literal", row.replace(f"offset_of(LIT_{k}())", f"offset_of(LIT_{other}())", 1)),
+                                   ("the block of another literal", row.replace(f"block_of(LIT_{k}())", f"block_of(LIT_{other}())", 1)),
+                                   ("the offset of an undeclared literal", row.replace(f"offset_of(LIT_{k}())", "offset_of(LIT_9())", 1))):
+                    with self.subTest(method=method, kw=kw, k=k, case=label):
+                        self.assertNotEqual(new, row)
+                        text = self.edit(t, n, new)
+                        lo, hi = (self.span(text.split("\n"), method))
+                        self.refused(text, "", lo, hi, label=label)
+
+    def test_return_rows_are_no_use_of_a_literal(self):
+        # a method that names a literal only in its return rows does not hold it: facts row, group and run added to `h` (which holds LIT_3 through `g`) for LIT_1 are refused
+        t = self.BASE
+        lines = t.split("\n")
+        f_req_facts = next(n for n in self.rows(t, "f_f__2", "requires", 1) if lines[n - 1].startswith("  requires ((LIT_1()"))
+        f_req = [n for n in self.rows(t, "f_f__2", "requires", 1)]
+        f_ens = self.rows(t, "f_f__2", "ensures", 1)
+        run1 = self.return_rows(t, "f_f__2", 1)
+        h_facts3 = next(n for n in self.rows(t, "f_h__3", "requires", 3) if lines[n - 1].startswith("  requires ((LIT_3()"))
+        h_group3 = [n for n in self.rows(t, "f_h__3", "requires", 3) if n != h_facts3][0]
+        h_ens3 = self.rows(t, "f_h__3", "ensures", 3)[0]
+        h_run3 = self.return_rows(t, "f_h__3", 3)[0]
+        # f's rows of LIT_1: the facts row is the first of f_req; its group the rows after it that name LIT_1
+        group1 = [n for n in f_req if n != f_req_facts]
+        edits = {h_run3: [lines[n - 1] for n in run1] + [lines[h_run3 - 1]], h_ens3: [lines[n - 1] for n in f_ens] + [lines[h_ens3 - 1]],
+                 h_group3: [lines[n - 1] for n in group1] + [lines[h_group3 - 1]], h_facts3: [lines[f_req_facts - 1], lines[h_facts3 - 1]]}
+        text = t
+        for n in sorted(edits, reverse=True):
+            text = self.edit(text, n, edits[n])
+        self.refused_within(text, "f_h__3", "return rows only name LIT_1")
+        # the same with the return rows alone (no group): refused as before
+        self.refused_within(self.edit(t, h_run3, [lines[n - 1] for n in run1] + [lines[h_run3 - 1]]), "f_h__3", "return rows alone")
+
+    def test_main_is_the_method_that_calls_program_start(self):
+        t = self.BASE
+        lines = t.split("\n")
+        self.clean(t)
+        call = self.line_of(t, "f_main__4", "  program_start()")
+        # main as an ordinary holder: no call, the facts rows and groups of every literal in its contract, the return rows before its goto (the audit's e01)
+        f_reqs = self.rows(t, "f_f__2", "requires", None)
+        f_enss = self.rows(t, "f_f__2", "ensures", None)
+        runs = self.return_rows(t, "f_f__2", 1), self.return_rows(t, "f_f__2", 2), self.return_rows(t, "f_f__2", 3)
+        main_head = next(i for i, l in enumerate(lines, start=1) if l.startswith("method f_main__4("))
+        main_ens = self.rows(t, "f_main__4", "ensures", None) or [main_head]
+        goto = self.line_of(t, "f_main__4", "  goto l_end")
+        edits = {goto: [lines[n - 1] for r in runs for n in r] + [lines[goto - 1]], main_ens[-1]: [lines[main_ens[-1] - 1]] + [lines[n - 1] for n in f_enss], main_head: [lines[main_head - 1]] + [lines[n - 1] for n in f_reqs]}
+        text = t
+        for n in sorted(edits, reverse=True):
+            text = self.edit(text, n, edits[n])
+        text = self.drop(text, [self.line_of(text, "f_main__4", "  program_start()")])
+        self.refused_within(text, "f_main__4", "main as a holder", "starts with the call `program_start()`")
+        # with no literal block, a `main` that does not call it is no concern of this rule
+        plain = (STRING_DATA / "str_array.vpr").read_text(encoding="utf-8")
+        self.assertNotIn("LIT_", plain)
 
 
 if __name__ == "__main__":

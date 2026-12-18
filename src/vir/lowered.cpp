@@ -311,7 +311,8 @@ bool is_domain_function(const std::string& name)
             return true;
         }
     }
-    return name.compare(0U, 3U, "GB_") == 0; // a global's block constant (decision 0041 item 4)
+    // a global's block constant (decision 0041 item 4), or a string literal's pointer constant `LIT_<k>` (record 0075 item 8)
+    return name.compare(0U, 3U, "GB_") == 0 || name.compare(0U, 4U, "LIT_") == 0;
 }
 
 E dom(const std::string& domain_function, std::vector<E> args)
