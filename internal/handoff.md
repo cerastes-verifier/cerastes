@@ -75,7 +75,8 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
    session 6 also writes at its close, so a merge after session 6 may conflict there (keep both texts; renumber 647
    and 648 if session 6 used those numbers). Merge it into `main` (`git merge side-has-include`: a fast-forward while
    `main` is `cfe85aa1`), then push. Your uncommitted "a" answers in the main checkout's copy of this file are logged
-   (647, 648): put them aside first (`git checkout -- internal/handoff.md`).
+   (647, 648): put them aside first (`git checkout -- internal/handoff.md`). Its full check (`9453aa23`, clang4) was
+   red only on one Silicon timeout, its Viper the base's; every later step green (`status.md`, §3 "Timeouts").
 
 ## 3. The next session's first steps
 
@@ -108,6 +109,8 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
   green run's). Commit Q's `forall_not_memcmp_like_inverted.c` and `forall_not_or_chain_wrong.c` take 179 and 160 s of
   300 on a quiet box: move them to `tests/long/` or give them faster faults (test-mutator). `array_struct_init_zero.c`
   and `string_memcpy_string_wrong.c` take 52 and 76 s: if either times out again, investigate (Silicon, Z3), not load.
+  **`string_memcpy_string_wrong.c` [c++20] timed out again** in the side session's full check (its Viper the base's,
+  82 s on a rerun; `internal/pending/side-has-include/full-check.txt`): investigate it.
 - **Re-read FIX5's two should-fix items** (`internal/pending/m4.6/s5/auditor-fix5-report.md`; fail closed or sound),
   with C1's lane below: (1) question 640's refusal sees only an atom on `*p`: with `owns(s[0])`, `owns(s[1])` or
   `owns(*(s + 1))`, `f("abc")` is accepted and fails `permission`; with `reads(s[1])` it verifies (a read share of an

@@ -86,3 +86,9 @@ header is refused (78 headers, both modes). One more route: a system header whos
 operand written as text in the includer (no record). Closed by reading the operator record's end (in a verified file: steers;
 an own root's end unknown, before its name or in another file: steers) and pinned by `lit_reject_has_include_sys_tail.c`
 (fixture `sysfix_has_tail.h`, included inside a `return`): with the check removed the pin reaches Silicon in both modes.
+
+## The full check
+
+`full-check.txt`: `check.sh` at `9453aa23` on clang4 (24 jobs, the long tier), red on one Silicon timeout
+(`tests/vlibc/negative/string_memcpy_string_wrong.c`, C++20; its Viper the base's, 82 s on a rerun), and the steps after
+the tests run by hand on the same build, all green.
