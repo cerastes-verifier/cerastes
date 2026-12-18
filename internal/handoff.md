@@ -110,7 +110,7 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
   300 on a quiet box: move them to `tests/long/` or give them faster faults (test-mutator). `array_struct_init_zero.c`
   and `string_memcpy_string_wrong.c` take 52 and 76 s: if either times out again, investigate (Silicon, Z3), not load.
   **`string_memcpy_string_wrong.c` [c++20] timed out again** in the side session's full check (its Viper the base's,
-  82 s on a rerun; `internal/pending/side-has-include/full-check.txt`): investigate it.
+  82 s on a rerun, the box's load 47 to 145 on 172 cores; `internal/pending/side-has-include/full-check.txt`).
 - **Re-read FIX5's two should-fix items** (`internal/pending/m4.6/s5/auditor-fix5-report.md`; fail closed or sound),
   with C1's lane below: (1) question 640's refusal sees only an atom on `*p`: with `owns(s[0])`, `owns(s[1])` or
   `owns(*(s + 1))`, `f("abc")` is accepted and fails `permission`; with `reads(s[1])` it verifies (a read share of an

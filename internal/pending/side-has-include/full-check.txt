@@ -84,6 +84,7 @@ rerun: exit 0
 ## The timed-out test
 Its Viper in this run is byte-identical to the base lane's (dc7d606b, whose full check passed it): of the 11,632 Viper
 files of this run, the 11,624 the base lane also has are all identical (cmp). It passed on its rerun (82 s for both
-modes; session 5 measured 76 s for the C++20 run on a quiet box). The box's load during the tests step (`sar -q`,
-10-minute samples, 172 cores) was between 0.5 and 46.7. It is the second of session 5's two "if either times out
+modes; session 5 measured 76 s for the C++20 run on a quiet box). The box's load during the tests step (18:31 to
+about 19:49 UTC; `sar -q`, 10-minute samples, which the box keeps in its local time, CET, UTC+1) was between 47 and
+145 on 172 cores, this run's 24 jobs included. It is the second of session 5's two "if either times out
 again, investigate (Silicon, Z3), not load" tests (handoff §3, "Timeouts").

@@ -46,11 +46,12 @@ your "a" to §8 question 1 (the nightly's split): not done here, still owed.
 
 **The full check at `9453aa23`** (clang4, 24 jobs, the long tier; `internal/pending/side-has-include/full-check.txt`)
 was red on one Silicon timeout only: `check.sh` exited 1 at its tests step (28,717 passed, 1 failed, 12 skipped), the
-failure `tests/vlibc/negative/string_memcpy_string_wrong.c` in C++20 ("Silicon did not finish within 300 seconds").
-Its Viper is byte-identical to the base's (as are all 11,624 Viper files the base lane also has), and it passed on a
-rerun in 82 s. The steps after the tests, run by hand on the same build, are all green (Viper lint, the VIR self-test's
-4,536 cases, the token table, the walker oracle, the docs, the trees). It is one of the two tests session 5's handoff
-says to investigate (Silicon, Z3) if they time out again: left to session 6 (handoff §3, "Timeouts").
+failure `tests/vlibc/negative/string_memcpy_string_wrong.c` in C++20 ("Silicon did not finish within 300 seconds"). Its
+Viper is byte-identical to the base's (as are all 11,624 Viper files the base lane also has), and it passed on a rerun
+in 82 s (the box's load during the tests step: 47 to 145 on 172 cores, `sar -q`). The steps after the tests, run by hand
+on the same build, are all green (Viper lint, the VIR self-test's 4,536 cases, the token table, the walker oracle, the
+docs, the trees). It is one of the two tests session 5's handoff says to investigate (Silicon, Z3) if they time out
+again: left to session 6 (handoff §3, "Timeouts").
 
 ## M4.6, session 5 (2026-12-17/18): Commit 5 (Part C1, string literals) and its self-test fix; questions 633 and 634 built; Part C2 built and audited but parked after a compaction (question 645); 5 of 10 sessions used
 
