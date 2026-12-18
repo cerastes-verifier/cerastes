@@ -22,6 +22,11 @@
 #                 still runs and must fail; one that passes fails the run (decision 0053 item 7).  The `every`
 #                 profiles carry none.  The macOS and Linux `every` profiles are the two references; a Windows
 #                 profile is never one (it runs a slice of the tests under its Linux profile, decision 0072).
+# [parts] (after the profiles): the full check, which the schedule and a dispatch run, takes longer than the six hours
+# GitHub allows a job, so each macOS and Linux profile runs it as one job per part (scripts/check_parts.py, decision 0016
+# item 15): `static` (every stage that needs no test run), `tests-K-of-N` for K = 1 to N (a share of the tests, of the
+# VIR self-test's cases and the lint of their Viper) and, when `long` is true, `long` (tests/long, decision 0057).
+# macos and linux are N for each platform; the pull requests and the pushes run the PR tier, one job per profile.
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
 # `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
@@ -164,3 +169,14 @@ runner = "windows-2025"
 cadence = "every"
 jobs = 4
 linux_profile = "ubuntu-26.04"
+
+# ---- the parts of the full check ------------------------------------------------------------------------------
+# Eight slices of the tests per platform: about 4,100 test runs and VIR cases in each, so that a slice finishes in two to
+# three hours on the 3- and 4-core runners (the whole check was cancelled at six hours before it left the tests).  The
+# long tier (tests/long, decision 0057: tests of up to an hour each, measured on the box) is not run by the nightly run,
+# as before; `long = true` adds its job (the part `long`), which the workflow runs with CERASTES_LONG=1 (the matrix entry's
+# part decides it; every other part gets 0).  Its time on a hosted runner is not measured: turn it on, read the first night.
+[parts]
+macos = 8
+linux = 8
+long = false

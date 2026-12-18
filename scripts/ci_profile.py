@@ -11,11 +11,19 @@ what the workflow, the setup scripts and the test runner need.
   ci_profile.py matrix --event E [--select S]
                                             the three job matrices, as GitHub step outputs
                                             (`macos=[...]`, `linux=[...]`, `windows=[...]`)
+  ci_profile.py parts PLATFORM              the parts of the full check that a job of the platform runs
+                                            (scripts/check_parts.py), one per line
   ci_profile.py exclusions NAME             the profile's exclusions, one JSON object per line
 
 The selection (item 4): a pull request or a push runs the `every` profiles; the schedule runs `every`
 and `nightly`; a dispatch runs `every` and `nightly` when its `profiles` input is empty, every profile
 for `all`, and exactly the named profiles otherwise (names separated by commas or blanks).
+
+The parts (decision 0016 item 15): the schedule and a dispatch run the full check, which one job per profile cannot
+finish inside GitHub's six hours, so each macOS and Linux profile has one job per part of the `[parts]` table of the
+toolchains file (the `static` part, `tests-K-of-N` for K = 1 to N, and `long` when the table asks for it); an entry
+then also names its `part`.  A pull request and a push run the PR tier, one job per profile with no part.  Every macOS
+and Linux entry has a `label`, the profile alone or the profile and its part: the job's name and the artifact's.
 
 Exit status: 0, 1 when the file or a request is wrong (with a message on stderr).
 """
@@ -41,6 +49,8 @@ RUNNERS = {
     "ubuntu-24.04": ("linux", "24.04"),
     "windows-2025": ("windows", 26100),
 }
+PARTS_FIELDS = {"macos": int, "linux": int, "long": bool}
+MAX_SLICES = 64
 COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "clang_major": int,
           "gcc_major": int, "build": str}
 FIELDS = {
@@ -64,6 +74,35 @@ class ProfileError(Exception):
     pass
 
 
+def parts_problems(table):
+    """Everything wrong with the `[parts]` table: the number of slices of the tests for each platform that
+    splits the full check, and whether the schedule and a dispatch also run the long tier (scripts/check_parts.py)."""
+    if not isinstance(table, dict):
+        return ["`parts` must be a table"]
+    problems = []
+    for key, kind in PARTS_FIELDS.items():
+        if key not in table:
+            problems.append(f"parts: `{key}` is missing")
+        elif type(table[key]) is not kind:
+            problems.append(f"parts: `{key}` must be a {'boolean' if kind is bool else kind.__name__}, not {table[key]!r}")
+        elif kind is int and not 1 <= table[key] <= MAX_SLICES:
+            problems.append(f"parts: `{key}` must be between 1 and {MAX_SLICES}")
+    problems += [f"parts: unknown field `{key}`" for key in table if key not in PARTS_FIELDS]
+    return problems
+
+
+def part_names(slices, long=False):
+    """The parts of the full check, in the order of their jobs: scripts/check_parts.py's names."""
+    return ["static", *(f"tests-{k}-of-{slices}" for k in range(1, slices + 1)), *(["long"] if long else [])]
+
+
+def parts_of(table):
+    """The parts a job of each splitting platform runs, from the `[parts]` table (an empty one: no split)."""
+    if not table:
+        return {}
+    return {platform: part_names(table[platform], table["long"]) for platform in ("macos", "linux")}
+
+
 def _check_fields(where, table, required, optional):
     problems = []
     for key, kind in required.items():
@@ -84,8 +123,10 @@ def problems_of(data, root=None):
     repository root that exclusions name tests under (the file's own repository by default)."""
     root = root or TOOLCHAINS.parent.parent
     problems = []
-    if set(data) - {"schema", "profile"}:
-        problems.append(f"unknown top-level keys: {sorted(set(data) - {'schema', 'profile'})}")
+    if set(data) - {"schema", "profile", "parts"}:
+        problems.append(f"unknown top-level keys: {sorted(set(data) - {'schema', 'profile', 'parts'})}")
+    if "parts" in data:
+        problems += parts_problems(data["parts"])
     if type(data.get("schema")) is not int or data["schema"] != SCHEMA:
         problems.append(f"`schema` must be {SCHEMA}")
     profiles = data.get("profile")
@@ -194,6 +235,16 @@ def load(path=TOOLCHAINS, root=None):
     return {p["name"]: p for p in data["profile"]}
 
 
+def load_parts(path=TOOLCHAINS):
+    """The parts a job of each platform runs on the events that run the full check ({} when the file has no
+    `[parts]` table: no split).  The file is validated by `load`, which the caller has called."""
+    try:
+        data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise ProfileError(f"{path}: {e}") from e
+    return parts_of(data.get("parts"))
+
+
 def profile(name, path=TOOLCHAINS):
     profiles = load(path)
     if name not in profiles:
@@ -225,11 +276,23 @@ def select(profiles, event, chosen=""):
     return [n for n, p in profiles.items() if p["cadence"] in cadences]
 
 
-def matrices(profiles, names):
+def full_check(event):
+    """Whether the event runs the full check (CERASTES_CHECK_BASE empty), which is spread over parts."""
+    return event in ("schedule", "workflow_dispatch")
+
+
+def matrices(profiles, names, parts=None):
+    """The three matrices.  With `parts` (platform -> part names), a macOS or Linux profile has one entry per part."""
     out = {"macos": [], "linux": [], "windows": []}
     for n in names:
         p = profiles[n]
-        out[p["platform"]].append({"profile": n, "runner": p["runner"], "jobs": p["jobs"]})
+        base = {"profile": n, "runner": p["runner"], "jobs": p["jobs"]}
+        if parts and p["platform"] in parts:
+            out[p["platform"]] += [dict(base, label=f"{n}-{part}", part=part) for part in parts[p["platform"]]]
+        elif p["platform"] == "windows":
+            out["windows"].append(base)  # a slice of the tests under WSL 2, never split (decision 0072)
+        else:
+            out[p["platform"]].append(dict(base, label=n))
     return out
 
 
@@ -248,6 +311,11 @@ def main(argv):
                 raise ProfileError(f"the profile `{argv[1]}` has no field `{argv[2]}`")
             print(p[argv[2]])
             return 0
+        if argv[:1] == ["parts"] and len(argv) == 2:
+            load()
+            for part in load_parts().get(argv[1], []):
+                print(part)
+            return 0
         if argv[:1] == ["exclusions"] and len(argv) == 2:
             for e in profile(argv[1]).get("exclusions", []):
                 print(json.dumps(e, sort_keys=True))
@@ -264,7 +332,7 @@ def main(argv):
             if event is None:
                 raise ProfileError("matrix needs --event")
             profiles = load()
-            m = matrices(profiles, select(profiles, event, chosen))
+            m = matrices(profiles, select(profiles, event, chosen), load_parts() if full_check(event) else None)
             print(f"macos={json.dumps(m['macos'], separators=(',', ':'))}")
             print(f"linux={json.dumps(m['linux'], separators=(',', ':'))}")
             print(f"windows={json.dumps(m['windows'], separators=(',', ':'))}")

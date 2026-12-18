@@ -17,6 +17,13 @@
 # Each setup script asserts
 # the majors its profile declares and records the exact builds; every test must give the
 # same outcome on every toolchain, or carry a named exclusion of that profile.
+# The full check (the nightly run and a dispatch) takes longer than the six hours GitHub gives a job (the nightly
+# run's macOS and Linux jobs were cancelled at the limit on nearly every night of December 2026), so each macOS and Linux profile
+# runs it as one job per part (decision 0016 item 15): `static` (the stages that need no test run) and `tests-K-of-N`
+# (a share of the tests, of the VIR self-test's cases and the lint of their Viper), the parts and their number from
+# the [parts] table of scripts/ci_toolchains.toml, scripts/check.sh told which by CERASTES_CHECK_PART
+# (scripts/check_parts.py).  The matrix entry's `label` (the profile and its part) names the job and its evidence.
+# CERASTES_LONG is 1 for the part `long` (the long tier, off unless the toolchains file's [parts] says `long = true`) and 0 elsewhere.
 # Docs publishing stays in docs.yml.
 #
 # Actions are pinned to full commit SHAs (the comment gives the release);
@@ -75,7 +82,7 @@ jobs:
         run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" --select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"
 
   check:
-    name: check (${{ matrix.profile }})
+    name: check (${{ matrix.label }})
     needs: profiles
     if: ${{ needs.profiles.outputs.macos != '[]' }}
     strategy:
@@ -89,6 +96,9 @@ jobs:
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+      CERASTES_CHECK_PART: ${{ matrix.part }}
+      # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part
+      CERASTES_LONG: ${{ matrix.part == 'long' && '1' || '0' }}
     steps:
       # Full history, with every remote branch of the submodules: edg_tree.py needs
       # origin/cerastes of third_party/edg and the pin's ancestry in it (decision 0009).
@@ -144,7 +154,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ci-${{ matrix.label }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/vpr
             build/env.sh
@@ -154,7 +164,7 @@ jobs:
           retention-days: 14
 
   check-linux:
-    name: check (${{ matrix.profile }})
+    name: check (${{ matrix.label }})
     needs: profiles
     if: ${{ needs.profiles.outputs.linux != '[]' }}
     strategy:
@@ -167,6 +177,9 @@ jobs:
       CERASTES_CI_PROFILE: ${{ matrix.profile }}
       CERASTES_JOBS: ${{ matrix.jobs }}
       CERASTES_CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+      CERASTES_CHECK_PART: ${{ matrix.part }}
+      # the part `long` is the long tier (decision 0057): check_parts.py validate requires 1 there and 0 or unset in every other part
+      CERASTES_LONG: ${{ matrix.part == 'long' && '1' || '0' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,7 +225,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ci-${{ matrix.label }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/vpr
             build/env.sh

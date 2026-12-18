@@ -5813,6 +5813,8 @@ def ci_sh_problems(text, spec=None):
 CI_YML_JOBS = ("profiles", "check", "check-linux", "check-windows")
 # decision 0016 item 14: a pull request is compared with its base, a push with the commit before it,
 # and the schedule and workflow_dispatch get the empty base, the full check
+# decision 0016 item 15: the part `long` is the long tier (check_parts.py validate: 1 there, 0 or unset elsewhere)
+CI_YML_LONG = "${{ matrix.part == 'long' && '1' || '0' }}"
 CI_YML_CHECK_BASE = ("${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha"
                      " || github.event_name == 'push' && github.event.before || '' }}")
 # decision 0016 item 9: 360 min, GitHub's limit for a job on its hosted runners (owner, 2026-11-09: the full
@@ -5862,8 +5864,8 @@ def _ci_yml_pinned_action(action):
 _YML_NAME_TAIL = r"[A-Za-z0-9 ().,_/-]*"
 _YML_NAME = r"[A-Za-z0-9]" + _YML_NAME_TAIL
 _YML_STEP_NAME = _Pat("a plain one-line name", lambda s: re.fullmatch(_YML_NAME, s) is not None)
-_YML_JOB_NAME = _Pat("a plain one-line name (and `${{ matrix.profile }}`)", lambda s: re.fullmatch(
-    _YML_NAME + r"(?:\$\{\{ matrix\.profile \}\}" + _YML_NAME_TAIL + ")*", s) is not None)
+_YML_JOB_NAME = _Pat("a plain one-line name (and `${{ matrix.profile }}` or `${{ matrix.label }}`)", lambda s: re.fullmatch(
+    _YML_NAME + r"(?:\$\{\{ matrix\.(?:profile|label) \}\}" + _YML_NAME_TAIL + ")*", s) is not None)
 _YML_TIMEOUT = _Pat(f"an integer of at most {CI_YML_MAX_TIMEOUT} (decision 0016 item 9)",
                     lambda s: re.fullmatch(r"[1-9][0-9]*", s) is not None and int(s) <= CI_YML_MAX_TIMEOUT)
 _YML_DESCRIPTION = _Pat("a one-line single-quoted text without `${{ }}`",
@@ -5879,8 +5881,11 @@ _YML_SILICON_KEY = _Block(
 def _ci_yml_check_job(output, setup, python):
     """The pattern of `check` (output `macos`) and `check-linux` (`linux`): one job per profile of the
     matrix (decision 0053 item 5), the setup script, the cache, scripts/check.sh and the evidence."""
+    # decision 0016 item 15: the part of the full check (empty in the PR tier), and the label (the profile and its part)
+    # that names the job and its evidence
     env = {"CERASTES_CI_PROFILE": "${{ matrix.profile }}", "CERASTES_JOBS": "${{ matrix.jobs }}",
-           "CERASTES_CHECK_BASE": CI_YML_CHECK_BASE}
+           "CERASTES_CHECK_BASE": CI_YML_CHECK_BASE, "CERASTES_CHECK_PART": "${{ matrix.part }}",
+           "CERASTES_LONG": CI_YML_LONG}
     if python:
         env = {"DEVELOPER_DIR": CI_YML_CLT, **env}
     cache_with = {"path": _YML_SILICON_PATHS, "key": "${{ steps.silicon-key.outputs.key }}"}
@@ -5904,7 +5909,7 @@ def _ci_yml_check_job(output, setup, python):
         {"name": _YML_STEP_NAME, "run": "scripts/check.sh"},
         {"name": _YML_STEP_NAME, "if": "${{ always() }}",
          "uses": _ci_yml_pinned_action("actions/upload-artifact"),
-         "with": {"name": "ci-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}",
+         "with": {"name": "ci-${{ matrix.label }}-${{ github.run_id }}-${{ github.run_attempt }}",
                   "path": _Block("build/vpr\nbuild/env.sh\nbuild/ci-toolchain.txt\nbuild/*.log"),
                   "if-no-files-found": "warn", "retention-days": "14"}},
     ]
@@ -6195,7 +6200,7 @@ class CiGuardTests(unittest.TestCase):
     CHECK_STEP = "      - name: Check everything\n" + CHECK_RUN
     SELECT_RUN = ('        run: python3 -I scripts/ci_profile.py matrix --event "$CERASTES_CI_EVENT" '
                   '--select "$CERASTES_CI_SELECT" >> "$GITHUB_OUTPUT"\n')
-    JOB_NAME = "    name: check (${{ matrix.profile }})\n"
+    JOB_NAME = "    name: check (${{ matrix.label }})\n"
     RUNS_ON = "    runs-on: ${{ matrix.runner }}\n"
 
     @classmethod
@@ -6569,7 +6574,7 @@ class CiGuardTests(unittest.TestCase):
         sub("a flow name", "      - name: Check everything\n", "      - name: [Check everything]\n")
         sub("a name that is an expression", "      - name: Check everything\n", "      - name: ${{ inputs.profiles }}\n")
         sub("the job name with a quote", "    name: check (${{ matrix", "    name: 'check (${{ matrix")
-        sub("the job name with another expression", "    name: check (${{ matrix.profile }})", "    name: check (${{ inputs.profiles }})")
+        sub("the job name with another expression", "    name: check (${{ matrix.label }})", "    name: check (${{ inputs.profiles }})")
         # a character that bash and YAML do not take for a blank, hiding a payload as a comment
         for label, ch in (("NBSP", "\u00a0"), ("em space", "\u2003"), ("CR", "\r"), ("FF", "\f")):
             sub(f"{label} hiding `|| true` after check.sh", check_run, check_run[:-1] + f"{ch}#{ch}|| true\n")
@@ -6609,7 +6614,19 @@ class CiGuardTests(unittest.TestCase):
         sub_each("the upload with a shorter retention", "retention-days: 14", "retention-days: 1")
         sub_each("the upload ignoring missing files", "if-no-files-found: warn", "if-no-files-found: ignore")
         sub_each("the artifact named once for every profile", "name: ci-${{ matrix.profile }}-${{ github.run_id }}", "name: ci-${{ github.run_id }}")
+        sub_each("the artifact named once for every part", "name: ci-${{ matrix.label }}-${{ github.run_id }}", "name: ci-${{ github.run_id }}")
+        sub_each("the artifact named by the profile alone", "name: ci-${{ matrix.label }}-", "name: ci-${{ matrix.profile }}-")
         sub_each("the artifact named by the runner", "name: ci-${{ matrix.profile }}-", "name: ci-${{ matrix.runner }}-")
+        sub_each("the artifact named by the runner, a check job's", "name: ci-${{ matrix.label }}-", "name: ci-${{ matrix.runner }}-")
+        sub_each("the part fixed", "CERASTES_CHECK_PART: ${{ matrix.part }}", "CERASTES_CHECK_PART: static")
+        sub_each("the part empty", "CERASTES_CHECK_PART: ${{ matrix.part }}", "CERASTES_CHECK_PART: ''")
+        sub_each("the part from the profile", "CERASTES_CHECK_PART: ${{ matrix.part }}", "CERASTES_CHECK_PART: ${{ matrix.profile }}")
+        sub_each("the part removed", "      CERASTES_CHECK_PART: ${{ matrix.part }}\n", "")
+        sub_each("the long tier always on", "CERASTES_LONG: " + CI_YML_LONG, "CERASTES_LONG: '1'")
+        sub_each("the long tier always off", "CERASTES_LONG: " + CI_YML_LONG, "CERASTES_LONG: '0'")
+        sub_each("the long tier empty", "CERASTES_LONG: " + CI_YML_LONG, "CERASTES_LONG: ''")
+        sub_each("the long tier from another part", "matrix.part == 'long'", "matrix.part == 'static'")
+        sub_each("the long tier removed", "      CERASTES_LONG: " + CI_YML_LONG + "\n", "")
         sub_each("the artifact without the attempt", "-${{ github.run_attempt }}", "")
         sub("an environment value on a step", "      - name: Silicon cache key\n",
             "      - name: Silicon cache key\n        env:\n          X: y\n")
@@ -7498,7 +7515,7 @@ class CiGuardTests(unittest.TestCase):
         sub("the cache save without its if", "        if: steps.silicon-cache.outputs.cache-hit != 'true'\n", "")
         sub("the upload without always()", "        if: ${{ always() }}\n", "        if: success()\n")
         sub("the upload without build/vpr", "            build/vpr\n", "")
-        sub("the artifact named for the macOS job", "name: ci-${{ matrix.profile }}-${{ github.run_id }}", "name: ci-${{ github.run_id }}")
+        sub("the artifact named for the macOS job", "name: ci-${{ matrix.label }}-${{ github.run_id }}", "name: ci-${{ github.run_id }}")
         sub("the cache key without the profile", "-${{ matrix.profile }}-${silicon_head}", "-${silicon_head}")
         sub("an added step", "      - name: Upload the evidence\n",
             "      - name: Print\n        run: echo hi\n      - name: Upload the evidence\n")
@@ -8146,14 +8163,14 @@ class CiSelectionTests(unittest.TestCase):
 
     def test_the_matrices_split_by_platform(self):
         m = ci_profile.matrices(self.SYNTHETIC, ["a", "b", "e", "f"])
-        self.assertEqual(m, {"macos": [{"profile": "a", "runner": "xcode-27", "jobs": 3},
-                                       {"profile": "f", "runner": "macos-26", "jobs": 3}],
-                             "linux": [{"profile": "b", "runner": "ubuntu-26.04", "jobs": 4},
-                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}],
+        self.assertEqual(m, {"macos": [{"profile": "a", "runner": "xcode-27", "jobs": 3, "label": "a"},
+                                       {"profile": "f", "runner": "macos-26", "jobs": 3, "label": "f"}],
+                             "linux": [{"profile": "b", "runner": "ubuntu-26.04", "jobs": 4, "label": "b"},
+                                       {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "label": "e"}],
                              "windows": []})
         self.assertEqual(ci_profile.matrices(self.SYNTHETIC, []), {"macos": [], "linux": [], "windows": []})
         self.assertEqual(ci_profile.matrices(self.SYNTHETIC, ["e"]), {"macos": [], "linux": [
-            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4}], "windows": []})
+            {"profile": "e", "runner": "ubuntu-24.04", "jobs": 4, "label": "e"}], "windows": []})
         w = dict(self.SYNTHETIC, g={"platform": "windows", "runner": "windows-2025", "cadence": "dispatch", "jobs": 4})
         self.assertEqual(ci_profile.matrices(w, ["g"]), {"macos": [], "linux": [], "windows": [
             {"profile": "g", "runner": "windows-2025", "jobs": 4}]})
@@ -8172,8 +8189,8 @@ class CiSelectionTests(unittest.TestCase):
     def test_the_matrix_command_prints_three_json_lines(self):
         proc = self.matrix("--event", "push")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout, 'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3}]\n'
-                                      'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4}]\n'
+        self.assertEqual(proc.stdout, 'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27"}]\n'
+                                      'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04"}]\n'
                                       'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]\n')
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
@@ -8181,7 +8198,7 @@ class CiSelectionTests(unittest.TestCase):
         for key in ("macos", "linux"):
             self.assertTrue(got[key])
             for entry in got[key]:
-                self.assertEqual(sorted(entry), ["jobs", "profile", "runner"])
+                self.assertEqual(sorted(entry), ["jobs", "label", "profile", "runner"])
                 self.assertIs(type(entry["jobs"]), int)
 
     def test_every_event_that_checks_a_change_runs_both_references(self):
@@ -8194,11 +8211,12 @@ class CiSelectionTests(unittest.TestCase):
     def test_the_matrix_command_for_a_dispatch(self):
         profiles = ci_profile.load()
         got = self.outputs(self.matrix("--event", "workflow_dispatch", "--select", "all").stdout)
-        self.assertEqual(sorted(e["profile"] for e in got["macos"] + got["linux"] + got["windows"]), sorted(profiles))
+        # the full check is spread over the parts (decision 0016 item 15): a macOS or Linux profile has an entry for each
+        self.assertEqual(sorted(set(e["profile"] for e in got["macos"] + got["linux"] + got["windows"])), sorted(profiles))
         self.assertIn("windows-wsl2", [e["profile"] for e in got["windows"]])
         got = self.outputs(self.matrix("--event", "workflow_dispatch", "--select", "macos-27, ubuntu-24.04").stdout)
-        self.assertEqual([e["profile"] for e in got["macos"]], ["macos-27"])
-        self.assertEqual([e["profile"] for e in got["linux"]], ["ubuntu-24.04"])
+        self.assertEqual(list(dict.fromkeys(e["profile"] for e in got["macos"])), ["macos-27"])
+        self.assertEqual(list(dict.fromkeys(e["profile"] for e in got["linux"])), ["ubuntu-24.04"])
         # an empty list is the string the workflow's `if` compares with
         proc = self.matrix("--event", "workflow_dispatch", "--select", "ubuntu-24.04")
         self.assertEqual(proc.stdout.splitlines()[0], "macos=[]")
@@ -16460,7 +16478,8 @@ class LongTierWiringTests(unittest.TestCase):
 
     def run_head(self, tail, bash="bash", **env):
         script = "set -euo pipefail\nstep() { :; }\n" + self.head() + tail
-        clean = {k: v for k, v in os.environ.items() if k not in ("CERASTES_LONG", "CERASTES_CHECK_BASE")}
+        # the job's own environment (ci.yml sets the part, the tier and the base at job level) must not reach the head under test
+        clean = {k: v for k, v in os.environ.items() if k not in ("CERASTES_LONG", "CERASTES_CHECK_BASE", "CERASTES_CHECK_PART")}
         clean.update(env)
         return subprocess.run([bash, "-c", script], capture_output=True, text=True, env=clean, timeout=60)
 
@@ -16503,7 +16522,8 @@ class LongTierWiringTests(unittest.TestCase):
 
     def test_the_test_run_gets_the_flag_exactly_when_the_tier_is_on(self):
         real = (REAL_ROOT / "scripts" / "check.sh").read_text()
-        line = next(l for l in real.split("\n") if l.startswith("python3 scripts/run_tests.py --pr-base=\"$pr_base\" ${long"))
+        # (the line sits inside the `if` of the default run, below the parts' branch of decision 0016 item 15: indented)
+        line = next(l.strip() for l in real.split("\n") if l.strip().startswith("python3 scripts/run_tests.py --pr-base=\"$pr_base\" ${long"))
         probe = line.replace("python3 scripts/run_tests.py", "printf '[%s]'") + "\necho\n"
         for bash in self.bashes():
             for env, shown in (({}, "[--pr-base=]"), ({"CERASTES_LONG": "0"}, "[--pr-base=]"),

@@ -13,6 +13,12 @@
 # CERASTES_LONG unset or 0 (the default): the long-running tests under tests/long are skipped, counted in the
 # test summary, and the last line says so.  CERASTES_LONG=1 runs them (decision 0057); any other value, the
 # empty string included, is an error, and so is 1 together with the PR tier, which never runs them.
+#
+# CERASTES_CHECK_PART unset or empty (the default): the whole check, every stage in the order below.  Set to a part
+# (static, tests-K-of-N or long: scripts/check_parts.py, decision 0016 item 15): the stages of that part only, so that the
+# nightly CI run can spread the full check over jobs that each finish inside GitHub's six hours.  The parts together run
+# every stage and every test once; the first three stages, the generation of the VIR cases and the two reports at the
+# end are in every part.  A part ends with "part ... green (not the full check)", never "all green".
 
 set -euo pipefail
 
@@ -43,6 +49,33 @@ if [[ "$long_tier" == 1 ]]; then
   long_flag="--long"
 fi
 
+part="${CERASTES_CHECK_PART:-}"
+if [[ -n "$part" ]]; then
+  python3 scripts/check_parts.py validate "$part"
+  printf 'check.sh: part %s of the check (decision 0016 item 15)\n' "$part"
+fi
+# runs STAGE: whether this run (the whole check, or its part) runs the stage whose step name is STAGE.  check_parts.py
+# answers `yes` or `no` and exits 0; anything else (a crash, a signal, another status, no answer, another word) stops the
+# check, so that a failure of the helper can never read as "this part does not run the stage" and skip it.
+runs() {
+  local answer
+  if [[ -z "$part" ]]; then
+    return 0
+  fi
+  answer="$(python3 scripts/check_parts.py runs "$part" "$1")" || {
+    echo "check.sh: scripts/check_parts.py runs $part \"$1\" failed; the stage question has no answer" >&2
+    exit 1
+  }
+  case "$answer" in
+    yes) return 0 ;;
+    no) return 1 ;;
+    *)
+      echo "check.sh: scripts/check_parts.py runs $part \"$1\" answered \"$answer\", not yes or no" >&2
+      exit 1
+      ;;
+  esac
+}
+
 step "edg tree"
 python3 scripts/edg_tree.py check
 
@@ -54,53 +87,68 @@ step "build"
 scripts/bootstrap.sh --build-only
 
 step "lint"
-for script in scripts/*.sh; do
-  bash -n "$script"
-done
-command -v shellcheck >/dev/null || { echo "check.sh: shellcheck missing; run scripts/bootstrap.sh" >&2; exit 1; }
-shellcheck scripts/*.sh
-# the tool code keeps the owner's Boost style (decision 0051), checked with the pinned clang-format
-scripts/format.sh --check
-python3 -m py_compile scripts/*.py
-# every tracked path, the submodules' too, can be checked out on Windows and on a case-insensitive file system (decision 0068 item 3)
-python3 scripts/check_paths.py
-python3 scripts/run_tests.py --check-headers
-python3 scripts/check_doc_examples.py
-# the contracts vlibc's headers trust are the committed list (decision 0046 item 8): a pin move that changes one
-# fails here until tests/vlibc/trusted_contracts.txt is changed and audited
-vlibc_dir="$(python3 scripts/vlibc_tree.py resolve)"
-python3 scripts/vlibc_contracts.py check --include-dir "${vlibc_dir#* }/include/vlibc" --list tests/vlibc/trusted_contracts.txt
-# the mutants of the must-verify tests generate, and the equivalence list is current
-# (the full mutation run, with the verifier, is an acceptance step)
-python3 scripts/mutate.py --validate
+if runs lint; then
+  for script in scripts/*.sh; do
+    bash -n "$script"
+  done
+  command -v shellcheck >/dev/null || { echo "check.sh: shellcheck missing; run scripts/bootstrap.sh" >&2; exit 1; }
+  shellcheck scripts/*.sh
+  # the tool code keeps the owner's Boost style (decision 0051), checked with the pinned clang-format
+  scripts/format.sh --check
+  python3 -m py_compile scripts/*.py
+  # every tracked path, the submodules' too, can be checked out on Windows and on a case-insensitive file system (decision 0068 item 3)
+  python3 scripts/check_paths.py
+  python3 scripts/run_tests.py --check-headers
+  python3 scripts/check_doc_examples.py
+  # the contracts vlibc's headers trust are the committed list (decision 0046 item 8): a pin move that changes one
+  # fails here until tests/vlibc/trusted_contracts.txt is changed and audited
+  vlibc_dir="$(python3 scripts/vlibc_tree.py resolve)"
+  python3 scripts/vlibc_contracts.py check --include-dir "${vlibc_dir#* }/include/vlibc" --list tests/vlibc/trusted_contracts.txt
+  # the mutants of the must-verify tests generate, and the equivalence list is current
+  # (the full mutation run, with the verifier, is an acceptance step)
+  python3 scripts/mutate.py --validate
+  # the parts of the check are a partition of the tests: every test file is in exactly one (decision 0016 item 15)
+  python3 scripts/check_parts.py verify
+fi
 
 step "edg configuration"
-scripts/check_edg_config.sh
-scripts/check_edg_options.sh
-# vlibc's headers compiled as ordinary (non-system) headers with the driver's flags, no diagnostic (decision 0046 item 3)
-scripts/check_vlibc_headers.sh
+if runs "edg configuration"; then
+  scripts/check_edg_config.sh
+  scripts/check_edg_options.sh
+  # vlibc's headers compiled as ordinary (non-system) headers with the driver's flags, no diagnostic (decision 0046 item 3)
+  scripts/check_vlibc_headers.sh
+fi
 
 step "harness self-test"
 # The self-tests that need the real front end must fail, not skip, here.
-export CERASTES_REQUIRE_E2E=1
-python3 scripts/test_run_tests.py
-python3 scripts/test_walker_oracle.py
-python3 scripts/test_lint_viper.py
-python3 scripts/test_viper_tokens.py
-python3 scripts/test_lint_mutate.py
-python3 scripts/test_lintcmp.py
-python3 scripts/test_viper_mutate.py
-python3 scripts/test_mutate.py
-python3 scripts/test_vlibc_contracts.py
-python3 scripts/test_object_identity.py
-python3 scripts/test_check_paths.py
+if runs "harness self-test"; then
+  export CERASTES_REQUIRE_E2E=1
+  python3 scripts/test_run_tests.py
+  python3 scripts/test_walker_oracle.py
+  python3 scripts/test_lint_viper.py
+  python3 scripts/test_viper_tokens.py
+  python3 scripts/test_lint_mutate.py
+  python3 scripts/test_lintcmp.py
+  python3 scripts/test_viper_mutate.py
+  python3 scripts/test_mutate.py
+  python3 scripts/test_vlibc_contracts.py
+  python3 scripts/test_object_identity.py
+  python3 scripts/test_check_paths.py
+  python3 scripts/test_check_parts.py
+fi
 
 step "tests"
-python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}
+if [[ -z "$part" ]]; then
+  python3 scripts/run_tests.py --pr-base="$pr_base" ${long_flag:+"$long_flag"}
+elif runs tests; then
+  python3 scripts/check_parts.py run-tests "$part"
+fi
 
 step "viper lint"
 # the Viper that the tests above left in build/vpr (invariant 4)
-python3 scripts/lint_viper.py
+if runs "viper lint"; then
+  python3 scripts/lint_viper.py
+fi
 
 step "vir self-test"
 # VIR's own cases (typing rejections and lowering cases), through Silicon and the lint;
@@ -118,26 +166,50 @@ if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then
   echo "check.sh: the VIR self-test stated ${vir_cases:-no number of} cases; at least $VIR_CASES_MIN are expected" >&2
   exit 1
 fi
-python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest
-python3 scripts/lint_viper.py build/vir-selftest/*.vpr
+# a part runs its share of the cases (the same harness and lint; the shares partition the cases)
+if [[ -z "$part" ]]; then
+  python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest
+  python3 scripts/lint_viper.py build/vir-selftest/*.vpr
+else
+  python3 scripts/check_parts.py vir "$part" build/vir-selftest "$vir_cases"
+fi
 
 step "token table"
 # record 0067 item 17: the allow-list of the lint's token-level check is what the regeneration and the VIR self-test write: a token the table lacks
 # or an entry nothing uses fails.  The PR tier regenerates only part of build/vpr, so only the full check runs it.
-if [[ -z "$pr_base" ]]; then
-  CERASTES_TOKEN_CORPUS=build/vpr:build/vir-selftest python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table
+# A part has no corpus of all the tests: the part static regenerates every Viper without Silicon (scripts/regen_vpr.py: byte for
+# byte what the tests keep) and reads the table against that and the VIR cases.
+if [[ -z "$part" ]]; then
+  if [[ -z "$pr_base" ]]; then
+    CERASTES_TOKEN_CORPUS=build/vpr:build/vir-selftest python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table
+  fi
+elif runs "token table"; then
+  rm -rf build/vpr-regen
+  python3 scripts/regen_vpr.py --out build/vpr-regen
+  # the default run's build/vpr has no tests/long (CERASTES_LONG unset: they are skipped), and the regeneration selects them
+  # too: leave them out, so that both corpora are the same and a token only the long tier uses fails here as it does there
+  rm -rf build/vpr-regen/tests/long
+  CERASTES_TOKEN_CORPUS=build/vpr-regen:build/vir-selftest python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table
 fi
 
 step "walker oracle"
 # every walker golden agrees with an independent print of the IL (--il_display)
-python3 scripts/walker_oracle.py
+if runs "walker oracle"; then
+  python3 scripts/walker_oracle.py
+fi
 
 step "docs"
-scripts/build_docs.sh
-python3 scripts/check_doc_examples.py --html build/doc
+if runs docs; then
+  scripts/build_docs.sh
+  python3 scripts/check_doc_examples.py --html build/doc
+fi
 
 python3 scripts/edg_tree.py describe --verify-build
 python3 scripts/vlibc_tree.py describe
+if [[ -n "$part" ]]; then
+  printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
+  exit 0
+fi
 if [[ -n "$pr_base" ]]; then
   printf '\ncheck.sh: green in the PR tier (not the full check)\n'
 else

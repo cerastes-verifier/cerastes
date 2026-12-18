@@ -241,7 +241,12 @@ Which profiles run depends on the trigger. A profile's `cadence` field is `every
   base, are documentation examples, or fall in a fixed one-in-eight sample; everything else runs. You can rehearse it
   with `CERASTES_CHECK_BASE=main scripts/check.sh`, which ends with `check.sh: green in the PR tier (not the full check)`.
   The Windows job below is an `every` profile too.
-* The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles.
+* The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles, each macOS and Linux profile
+  split into parts that each fit GitHub's six-hour job limit (decision {gh}/internal/decisions/0016-ci.md[0016],
+  item 15): `static` (the stages that run no test) and `tests-1-of-8` to `tests-8-of-8` (the tests, sliced by a hash of
+  their path). `CERASTES_CHECK_PART=<part> scripts/check.sh` runs one part locally and ends with `check.sh: part <part>
+  green (not the full check)`; with the variable unset `check.sh` runs the whole check. The long tier (`tests/long`) is
+  a part of its own, `long`, which the nightly does not run.
 * A manual dispatch runs the full check. With an empty `profiles` input it runs the same profiles as the nightly run;
   `all` runs every profile; a list of names (separated by commas or spaces) runs exactly those.
 

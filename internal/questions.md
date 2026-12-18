@@ -2863,3 +2863,41 @@ unsound option; record 0075 holds each):
   the close:** the load 191 and the 27 CI containers were seen five minutes after the second run ended, not during it;
   the box's recorded load (`sar -q`, 10-minute samples) reached 262 during its tests step and 232 during the green
   third run's, so the cause of the five timeouts is not confirmed (handoff §3).
+
+## M4.6 session 6 (2026-12-18): questions from 647
+
+- **647. The pin `tests/memory/negative/own_payload_reject_string.c` after Part H** (the owner's answer (a), 2026-12-18
+  16:34Z, asked in text after a push notification). Fail closed either way. The test (C23, C++20) stores
+  `(char *)malloc((unsigned long)n * sizeof(char))` into a structure's `CERASTES_OWNING char *name`; its line is
+  `rejected cerastes-unsupported_expression @ L23`, the allocation, which Part H builds (record 0075 item 16), so the
+  plan's "keeps its `expect:` line" cannot hold. After Part H the program fails at the store with the owner rows'
+  `permission` ("receives the start of an array: an owner holds one object (an owner of an array: M8)"), predicted from
+  the `int` twin on the C2 build. **Answer (a):** re-expect it as `error permission` at the store's line, set from its
+  first run on Part H's build, with the reason in its header. Not taken: (b) retire and replace; (c) a lookahead rule
+  refusing at the allocation a character block later stored into an owner (larger than Part H; `char` and `int` would
+  differ for no soundness reason).
+- **648. Literal counts of a character block** (the owner's answer (a), the same message). Fail closed either way.
+  Record 0075 item 16 builds `malloc(n)`, `malloc(n * sizeof(char))`, `calloc(n, 1)`, `calloc(n, sizeof(char))`; a
+  literal count (`malloc(16)`, `calloc(16, 1)`, `malloc(16 * sizeof(char))`, all folded to a constant by the front end)
+  stayed refused ("a constant allocation size other than sizeof(T)", M8, as for `int`). **Answer (a):** build literal
+  counts of 2 or more for a character target in Part H (about 30 lines of the encoder and 6 tests, read in Audit H);
+  `malloc(1)` and `calloc(1, 1)` keep the one-object path. Not taken: (b) refused, pinned, M8.
+- **649. Question 640's refusal and the element atoms** (settled by the orchestrator with the advisor, for the owner's
+  review; fail closed and sound either way). The re-read FIX5 (`internal/pending/m4.6/s5/auditor-fix5-report.md`, issue
+  1) found that a literal written as the argument for a parameter whose atom is spelled `s[0]`, `s[1]` or `*(s + 1)`
+  is not refused by question 640's single-cell refusal: `owns(s[k])` fails `permission` at the call, and
+  `reads(s[1])` with `f("abc")` verifies (a read share of an existing cell). The design (`design-640.md`) showed why:
+  those spellings are record 0065 item 9's range of one element, the same VIR atom as `reads_range(s + 1, 1)`, so the
+  literal meets item 10 (c)'s read-range site, a route the record already accepts. **Settled:** no encoder change;
+  record 0075 item 10 (l) says so (only `*p` written as a cell atom is refused, so the two spellings of the first cell
+  differ, fail closed); the offset forms and the written range at an offset are pinned (positives with a `check`;
+  twins past the literal's extent, a wrong value, an owned atom), and a scoped audit reads the lend of a literal to a
+  range at a nonzero offset, which Part C1's tests never exercised (they lend at offset 0). Not taken: widening the
+  refusal to every atom rooted at the parameter (it would refuse a spelling while its written-range twin stays
+  accepted, and narrow what pushed `main` accepts: the owner's call if wanted).
+- **650. The nightly full check cancelled at GitHub's six-hour job limit** (handoff §8 question 1 of session 5's close;
+  the owner's answer, 2026-12-18 ~17:45Z: "Yes, take the nightly split into this session", option (a)). Not a soundness
+  matter: a cancelled job reports no result. Every scheduled run since 49037158884 (2026-12-12) had its Linux and macOS
+  jobs cancelled at `timeout-minutes: 360`. **Answer (a):** split the nightly's full check into parts per platform,
+  each under the limit, `scripts/check.sh` with its default unchanged; built in M4.6 session 6 as its own commit before
+  the session's full check. Not taken: (b) drop the long tier from the nightly; (c) leave it.
