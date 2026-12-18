@@ -2859,4 +2859,7 @@ unsound option; record 0075 holds each):
   build (763 s of 900; 52, 179, 160 and 76 s of 300 on the quiet box). (a) **Taken:** a third full check with no code
   change while the box is quiet; if it fails again only on timeouts, close with the check reported red, no fourth run.
   (b) Close now with the check reported red. (c) Move the two slow `forall_not` tests (160 to 180 s of 300 on a quiet
-  box) to the long tier first, a test change and a new commit; by default that is a note for session 6.
+  box) to the long tier first, a test change and a new commit; by default that is a note for session 6. **Correction at
+  the close:** the load 191 and the 27 CI containers were seen five minutes after the second run ended, not during it;
+  the box's recorded load (`sar -q`, 10-minute samples) reached 262 during its tests step and 232 during the green
+  third run's, so the cause of the five timeouts is not confirmed (handoff §3).

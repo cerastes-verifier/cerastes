@@ -43,10 +43,10 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
 - **The full check is green at `dc7d606b`** (its third run, question 646: exit 0, 2 h 48 min; 28,670 tests passed, 0
   failed, 12 skipped; the corpus lint 11,624 files clean; the VIR self-test 4,536 and its lint; token table, walker
   oracle, docs; the long tier). At `e51c70e7` it was red at the self-test lint (`lit_param_owned_fail`); the second run,
-  at `dc7d606b`, only on five Silicon timeouts under others' CI (all five passed on a rerun; see §3, slow tests).
-- **Machines.** This workstation: `fix5-wt`, the frozen builds and `build/m4.6/s5/` deleted; zombies 0; disk 277 GB
-  used, 157 GB free. The box: `m4.6-s5-check` removed, the session's bundles, ref and logs deleted, the lane
-  `~/cerastes-e1e2/base` at `dc7d606b`; zombies 0. Kept: `refs/tmp/m4.6-s5-c2park` and the worktree's C2.
+  at `dc7d606b`, only on five Silicon timeouts, cause not confirmed (all five passed on a rerun; §3, "Timeouts").
+- **Machines.** This workstation: `fix5-wt`, the frozen builds and `build/m4.6/s5/` deleted; no container of the
+  session's; zombies 0; disk 277 GB used, 157 GB free. The box: `m4.6-s5-check` removed, no other of ours; the bundles,
+  ref and logs deleted; the lane `~/cerastes-e1e2/base` at `dc7d606b`; zombies 0. Kept: the c2park ref, the C2 tree.
 - **What session 5 left:** records 0075 (items 8 to 11 amended; "Not built") and 0011 (item 4) amended;
   `internal/questions.md` 633 to 646; `internal/notes/m4.6.md` "Session 5"; `internal/pending/m4.6/s5/` (the designs,
   every audit report, the proofs, the mutation reports, the evidence of 633 and 634, C2's lint brief).
@@ -94,10 +94,10 @@ plan) builds the string atoms, string literals and `const` arrays as read-only s
 - **Before every commit, lint the VIR self-test's Viper** (`build/cerastes-vir-selftest <dir>`, then
   `lint_viper.py <dir>/*.vpr`), as `check.sh` does: Commit 5's targeted checks linted only the corpus, and its full
   check was red there.
-- **Slow tests near their limits** (question 646; each timed out under others' CI): on a quiet box Commit Q's
-  `forall_not_memcmp_like_inverted.c` and `forall_not_or_chain_wrong.c` take 179 and 160 s of 300; the long
-  `string_strcmp_and_strlen_wrong.c` took 763 s of 900 under load. Move the two to `tests/long/` (as session 4 did for
-  Commit Q's twin) or give them faster faults (test-mutator), before the next full check.
+- **Timeouts** (question 646, `full-check-2-timeouts.txt`; cause not confirmed: the box's `sar -q` load was like the
+  green run's). Commit Q's `forall_not_memcmp_like_inverted.c` and `forall_not_or_chain_wrong.c` take 179 and 160 s of
+  300 on a quiet box: move them to `tests/long/` or give them faster faults (test-mutator). `array_struct_init_zero.c`
+  and `string_memcpy_string_wrong.c` take 52 and 76 s: if either times out again, investigate (Silicon, Z3), not load.
 - **Re-read FIX5's two should-fix items** (`internal/pending/m4.6/s5/auditor-fix5-report.md`; fail closed or sound),
   with C1's lane below: (1) question 640's refusal sees only an atom on `*p`: with `owns(s[0])`, `owns(s[1])` or
   `owns(*(s + 1))`, `f("abc")` is accepted and fails `permission`; with `reads(s[1])` it verifies (a read share of an

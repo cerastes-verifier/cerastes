@@ -63,9 +63,12 @@ added after the run).
   rule could run while the owner was away.
 - The full check ran three times. At `e51c70e7` it was red at the lint over the VIR self-test's Viper, which C1's
   targeted checks had never run; the targeted fix is `dc7d606b` (FIX5's re-read PASS). At `dc7d606b` the plan's "one
-  more run" was red only on five Silicon timeouts under others' CI load (`full-check-2-timeouts.txt`); a rerun of the
+  more run" was red only on five Silicon timeouts, cause not confirmed (`full-check-2-timeouts.txt`); a rerun of the
   five on the same build (outside the test budget) passed; question 646, asked in text with a 15-minute timer, took its
-  recommended answer, a third run with no code change, which was green (`full-check-3-green.txt`).
+  recommended answer, a third run with no code change, which was green (`full-check-3-green.txt`). The box's recorded
+  load (`sar -q`, 10-minute samples, 172 cores) reached 262 during the second run's tests step and 232 during the third's,
+  so load alone does not explain the timeouts; the load 191 and the 27 CI containers that the question named were seen
+  five minutes after the second run ended.
 
 ## Limits listed (all fail closed unless said)
 
