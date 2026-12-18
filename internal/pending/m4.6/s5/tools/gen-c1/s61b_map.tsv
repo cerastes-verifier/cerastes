@@ -1,0 +1,17 @@
+s61_b_chain	tests/memory/lit_chain_three.c	verified
+s61_b_chain_wronglen_fail	tests/memory/negative/lit_chain_three_wrong_len.c	error
+s61_b_chain_vacuity_fail	tests/memory/negative/lit_chain_three_vacuity.c	error
+s61_b_chain_embedded_zero_fail	tests/memory/negative/lit_bytes_embedded_zero_wrong.c	error
+s61_b_highbyte	tests/memory/lit_bytes_high.c	verified
+s61_b_highbyte_vacuity_fail	tests/memory/negative/lit_bytes_high_vacuity.c	error
+s61_b_index	tests/memory/lit_subscript_var.c	verified
+s61_b_index_loose_fail	tests/memory/negative/lit_subscript_var_loose.c	error
+s61_b_overlap	tests/memory/lit_overlap.c	verified
+s61_b_overlap_eq_fail	tests/memory/negative/lit_overlap_eq.c	error
+s61_b_overlap_ne_fail	tests/memory/negative/lit_overlap_ne.c	error
+s61_b_overlap_vacuity_fail	tests/memory/negative/lit_overlap_vacuity.c	error
+s61_b_scale16	tests/memory/lit_long_16.c	verified
+s61_b_scale64	tests/long/memory/lit_long_64.c	verified
+s61_b_scale64_zero_fail	tests/memory/negative/lit_long_64_zero_wrong.c	error
+s61_b_write_fail	tests/memory/negative/lit_write_first_c.c	error
+s61_b_scale256	tests/memory/lit_long_256.c	verified

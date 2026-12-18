@@ -21,6 +21,70 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 5 (2026-12-17/18): Commit 5 (Part C1, string literals) and its self-test fix; questions 633 and 634 built; Part C2 built and audited but parked after a compaction (question 645); 5 of 10 sessions used
+
+**Outcome.** **Commit 5** (`e51c70e7`, record 0075 items 8 to 10): a string literal read as a value is read-only
+static storage, one block per occurrence (two equal literals' addresses are neither provably equal nor provably
+distinct); the value sites are exactly the record's, every other place is refused (M8); your own macros' literals are
+accepted (637); `#embed` and the written `__has_include`, `__has_include_next`, `__has_embed` are refused (642).
+**Questions 633 and 634** (`96cf3b3e`, your "a"s): `/usr/local/include` is an ordinary directory for the front end; a
+linemarker on a quoted header's last line is refused. **The macOS harness fix** (`5f4c44b5`; CI run 50163119973:
+`/proc`, the SDK's nested system directories). **The self-test fix** (`dc7d606b`): one C1 case of the VIR self-test
+built a program the encoder refuses (a literal written as an `owns(*s)` argument), and the lint over the self-test's
+Viper failed; the case now has the shape C reaches, its expectation unchanged (FIX5 PASS). **Part C2** (`const`
+arrays) is built and audited (nothing blocking; 463 test runs pass) but **not committed**: after a compaction of my
+context at 04:54Z I asked you at 05:04Z and, with no answer by 05:19Z, closed at Commit 5 (question 645). It is parked
+as `refs/tmp/m4.6-s5-c2park` (on `dc7d606b`) and in the worktree; its lint rules and their audit are owed.
+
+**The full check is green at `dc7d606b`** on its third run: `check.sh` exited 0 (2 h 48 min; 28,670 tests passed, 0
+failed, 12 skipped; every later step green; the long tier ran; `internal/pending/m4.6/s5/full-check-3-green.txt`). The
+first, at `e51c70e7`, was red at the self-test lint only; the second, at `dc7d606b`, only on five Silicon timeouts
+while others' CI loaded the box (load 191 on 172 cores; `full-check-2-timeouts.txt`), all five passing on a rerun of
+the same build; the third was question 646's recommended answer (no answer in 15 minutes).
+
+**What I need from you** (handoff §2 and §8): (1) put aside your uncommitted edit of `internal/handoff.md` in the main
+checkout (your two "a" answers, logged as 633 and 634), then merge and push; (2) the CI run of the push is the first
+macOS run of sessions 3 to 5's tests; (3) §8's two questions, each with a default: the nightly full check, cancelled
+at GitHub's six-hour limit every night since 12-12, and the pasted `__has_include` form (not fail closed).
+
+**Your answers this session:** 633 and 634 (the handoff's "a"s), 635 and 636 (retire three interim pins C1 lifts), 637
+(accept your own macros' literals), 638 (refuse item 10's four other places, M8), 642 (refuse the written
+`__has_include` forms; the pasted forms listed); 645 and 646 took their recommended answers after 15 minutes. Settled
+without you, for review: 639 (one block per occurrence), 640 (C1's design), 641 (633 and 634 as built), 643 (C1's
+rulings after its audits), 644 (C2's defaults).
+
+**Audits** (`internal/pending/m4.6/s5/`): Audit FIX PASS. Audit C1: 2 blocking (a default-argument literal was one
+block for every call; `#embed`'s bytes reached Viper); re-read C1b: 2 blocking (the byte-range route of the same
+default; a pasted `__has_embed`, your 642); re-read C1c PASS. Audit CL: 2 blocking, lint only (a holder's return rows
+could be dropped whole; a value row's offset could name another literal); re-read CL2 PASS. Audit C2, re-read C2c and
+re-read FIX5 PASS (FIX5's two should-fix items carried, handoff §3). **Older than this session, on pushed `main`, not
+fail closed:** `#embed` put a host file's bytes into the proof, and a written `__has_include` or `__has_embed` picked
+a branch by whether a file exists; Commit 5 refuses both written forms; the pasted forms stay open (§8).
+
+**Deviations** (in `status-details.md`): Commit 6 moves to session 6 (645); 633 and 634 built first, with their own
+commit; the macOS fix; C1's tests ran on frozen/c1 before its audit, again on c1b; a holder's lend cap applies to
+every lend (sound: smaller); a predicate loop in a literal holder is refused; the mutation lanes at Part C's end; four
+probe paths rewritten in `internal/encoding.md`; questions 645 and 646 asked in text with a timer (handoff §6); C1's
+targeted checks never linted the self-test's Viper (hence the fix commit); the rerun of the five and the third full
+check, outside the test budget (646). Cut: Commit 6.
+
+**Expectation corrections** (question 160; in `status-details.md`), e.g. `lit_equal3_consume_repeat.c`, now a negative
+(an incompleteness, fail closed). C1 has 205 test files and C2 155 (the plan: "about 85"). **Mutation:** C1 2,548
+mutants, C2 1,641, 18 new unkilled groups each, explained; one C1 reason did not hold (pins written; handoff §3).
+
+**Machines.** This workstation: `fix5-wt`, the frozen builds and `build/m4.6/s5/` deleted (its last three files right
+after the close commit); no processes left; zombies 0 before and after; disk 287 GB used, 147 GB free before, 277 and
+157 after; kept: `refs/tmp/m4.6-s5-c2park` and the worktree's C2. The box (clang4.cpp.al): container `m4.6-s5-check`
+(`--init`) removed; its bundles, ref, probes and logs deleted; the lane `~/cerastes-e1e2/base` left at `dc7d606b`;
+zombies 0 before and after; disk 484 GB used, 346 GB free before and after.
+
+**Surprises.** Your answers sat in the main checkout's handoff edit again. Others' CI loaded the box (load 845 to
+1,300 at night) and timed out five tests in the second full check; two Commit Q tests take 160 to 180 s of their 300
+even on a quiet box (handoff §3). An agent's regeneration wrote 9,162 files into `./--help` (deleted).
+
+**Next session's first step:** the CI run of your push, §8's answers, then Commit 6 from the parked C2 (handoff §3),
+then Parts P and H.
+
 ## M4.6, session 4 (2026-12-17): Commit 4 (V2), question 628's refusal and a CI lint fix; the `strcmp` spike a no-go; 4 of 10 sessions used
 
 **Outcome.** **Commit 4** (`d6e205af`): Part V's V2 (record 0075 item 15): vlibc's own sources are verified against

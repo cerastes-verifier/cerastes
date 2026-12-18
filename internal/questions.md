@@ -2757,3 +2757,106 @@ unsound option; record 0075 holds each):
   extracted C++). **The owner: (1) now; (2) "could be worth pursuing once we've reached the point of needing to handle
   floating point semantics"**, so it is weighed against Lean when M8's floats are planned. (3) was not chosen; it stays
   in section 9 as a candidate for M9's evaluation.
+## M4.6 session 5 (2026-12-17): questions from 633 (session 4's open questions, answered (a) by the owner)
+
+- **633. Handoff §8 question 1 of session 4 (headers in `/usr/local/include`): (a), answered by the owner.** Not a
+  soundness matter (fail closed either way). The owner wrote "a" under the question in the main checkout's
+  `internal/handoff.md` (uncommitted, 2026-12-17 16:35 EST), found by the orchestrator at the start of session 5. So
+  session 5, before Part C, makes the driver give `/usr/local/include` to the front end as an ordinary include
+  directory in its place in the list, so that the front end and decision 0011 item 4's path rule agree that its
+  headers are the program's (question 629's refusal then no longer fires on them): every program's Viper unchanged by
+  a corpus regeneration, a test pair, a short audit.
+- **634. Handoff §8 question 2 of session 4 (a linemarker on the last line of a quoted program header): (a), answered
+  by the owner** (as 633). Not shown unsound, fail-open against decision 0011 item 4 (re-read SYS3's note N2,
+  `internal/pending/m4.6/s4/auditor-sys3-report.md`). Session 5, before Part C, makes `line_directive_in_verify` walk
+  the source-file records, so such a directive is refused wherever it stands: a must-fail test, a scoped audit.
+- **635. Part B's two interim pins that Part C1 lifts** (owner, 2026-12-17 about 21:48Z, the question dialog). Not a
+  soundness matter (fail closed either way). `tests/memory/negative/str_reject_arg_literal.c` and
+  `str_reject_arg_literal_offset.c` expect the refusal of a literal (or a pointer into one at a constant offset) as a
+  string argument "naming Part C" (record 0075 item 6 (i)); C1 builds the form, and the plan's F3 does not list them.
+  **The owner: retire both with C1** (deleted in Commit 5; C1's positives of the same forms each get a must-fail twin), as
+  questions 501 and Q-B1.
+- **636. A third interim pin that Part C1 lifts** (owner, 2026-12-17 about 22:15Z, the question dialog). Not a soundness
+  matter. `tests/vlibc/negative/string_reject_string_literal_argument.c` (`memcpy(d, "abc", 4)` refused with `string`
+  until Part C, written in session 3's Part V) was on no list; edg-backend-c's design (D7) found it. **The owner: retire
+  it with C1** (deleted in Commit 5; C1's positive gets a must-fail twin).
+- **637. A string literal that a program's own macro produces** (owner, 2026-12-17 about 22:15Z, the question dialog). Not
+  a soundness matter (fail closed either way). Session 2's Audit A B1 refused every literal a macro produces (array
+  initializers; M8), because the encoder could not tell `__FILE__`, `__DATE__`, `__TIME__`, `__VERSION__` or a `-D` macro
+  (facts of cerastes's own run) from a user's macro. Part C's design (`internal/pending/m4.6/s5/part-c-encoder.md` D2, 1.3) found
+  that the macro positions Commit M turned on tell them apart positively (a predefined or `-D` macro has no written
+  position). **The owner: accept a literal whose whole spelling is quoted text in a verified file of the program**,
+  decoding to exactly the front end's bytes, wherever a written literal is accepted: C1's value sites and Part A's array
+  initializers (`char_reject_macro_user.c` retires). Predefined and `-D` macros, a macro in a system or library header,
+  stringizing and concatenation across macros stay refused, each pinned.
+- **638. The places of record 0075 item 10's "as any other pointer value" that C1 does not build** (owner, 2026-12-17
+  about 22:22Z, the question dialog). Not a soundness matter. C1 builds two such places (a `return` of a literal; a
+  literal for a pointer parameter with no atom); **the owner: refuse the other four (M8)**: a conditional's arm, a
+  file-scope or `static` pointer's initializer (`char_reject_global_string_pointer.c` keeps its `expect:` line, its text
+  names M8), a member or array-of-pointers initializer, a cast of a literal. In each the program would hold a pointer it
+  cannot read through.
+- **639. One literal block per occurrence, not per byte content** (settled by the orchestrator with the advisor before
+  C1's code; soundness). Record 0075 item 8 said "each distinct byte content is one literal block"; then two equal
+  literals are one pointer and `check(p == q)` verifies (`internal/pending/m4.6/s5/` design probe `c1_same_oneblock_eq.vpr`),
+  which C23 6.4.5p7 leaves unspecified (test-mutator-c's finding; both designs agree). Settled: one block per literal
+  read at a value site (record 0075, "Amended before C1's code" (a)).
+- **640. C1's design decisions** (settled by the orchestrator with the advisor, each fail closed; record 0075 item 10's
+  amendment): the holders are computed from the VIR's call nodes, not written by the encoder (a missed edge cannot
+  happen); a holder's rows are a fixed share `write / (L + 1)`, not an atom; a literal returned by a callee or read back
+  from memory fails `lifetime` (the liveness row every pointer no atom covers fails), not the record's `permission`;
+  "writes to a string literal" only where the store's root is the literal; built: a `return` of a literal and a literal
+  for a pointer parameter with no atom (the record's "constant `Ref`"); refused (M8): a literal in an annotation, C++'s
+  folded `strlen("literal")`, a literal tested directly against null (`array_address_null_test`, as an array), a literal
+  for a parameter with a single-cell atom (`cerastes_reads(*p)`); `\u` escapes decoded as UTF-8 in the written-literal
+  test; no size limit on a literal (a timeout is fail closed).
+- **641. Questions 633 and 634 as built** (settled by the orchestrator from the design `fix-design.md`, fail closed): a
+  closing linemarker that resumes a real file is not reported on its own (its pair's opener is: one error per pair, every
+  pin kept); a `#line` in a library file keeps its line (the line after it) and the pragma's message. Question 633 gives
+  only the first half of what question 629 described: a header in `/usr/local/include` that the program's own text
+  includes is read strictly and verified, but one a system file reaches (vlibc's shim's `#include_next`, a platform header)
+  is still refused, because the front end marks every file a marked file includes; no repository test can hold a file
+  there, so the evidence is a root-container probe.
+- **642. May a verdict depend on which files exist on the verifying machine?** (owner, 2026-12-18 about 01:15Z, the question
+  dialog after a push notification). **Not fail-closed before this answer, and older than this session** (on pushed
+  `main`): `#if __has_include("x.bin")` in a program's own text picks a branch by whether a file exists where cerastes runs,
+  and so does a `__has_embed` that a macro builds by pasting tokens (re-read C1b's blocking 2,
+  `internal/pending/m4.6/s5/auditor-c1b-report.md`). Cerastes verifies its own translation, which already differs from the
+  compiler's on purpose (`__CERASTES__`; vlibc's shim directories first). **The owner: (b), refuse the written forms**:
+  `__has_include` and `__has_include_next` written in the program's own verified files are refused, as `#embed` and a
+  written `__has_embed` are (record 0075 item 10 (h)); a form a macro builds by pasting tokens stays open, listed, its fix a
+  front-end hook in the EDG fork where the operator is evaluated (a later session). Options not taken: (a) accept and
+  document; (c) the hook now (an EDG change, the plan's stop).
+- **643. C1's rulings after its audits** (settled by the orchestrator, each fail closed, logged for review): Part A's file-scope
+  array initializer reads a program macro's `#define` through its invocation record (the definition in force, a verified
+  file, quoted literals only, the bytes equal), as answer 637 asked of every site; a predicate loop in a function that holds a
+  literal is refused (record 0070 item 11's positive list of carriers; M8); record 0075 "Amended after Audit C1" (g) to (k);
+  `reject_string_constant.c`'s new text kept (tag and line unchanged); the 256-byte literal test cut and the 64-byte pair moved
+  to `tests/long/` (Silicon time grows with each held literal's bytes in every holder: a listed performance limit, a timeout
+  being fail closed); a correct recursive holder (`lit_recursion_own_literal.c`) a positive under question 160.
+- **644. C2's defaults** (settled by the orchestrator before C2's code, each fail closed; record 0075 item 11 "Amended before
+  C2's code"): `bool` and enumeration elements refused (S15); a C++ `constexpr` array is a `const` one (probed first);
+  a `const` array as `memcpy`'s source not built; no size limit; every form the VIR's backstops K1 to K13 cover is refused by
+  the encoder first with a user diagnostic (a backstop that fires is an internal error); `old(K[i])` refused (the record, not
+  the encoder design); where the two designs differ, the VIR design's text wins (no `__wf` group: the contract read's framing).
+- **645. Close at Commit 5 or finish C2 after the orchestrator's context was compacted** (asked of the owner in text,
+  2026-12-18 05:04Z (00:04 New York time); **unanswered after 15 minutes, so the recommended answer was taken at
+  05:19Z**, the owner's rule of 2026-12-09). A push notification at about 05:00Z said the question would come "at Commit
+  5 (~1 h)" with the default "close"; it came four minutes later, before Commit 5, and no second notification was
+  sent. It was asked in text with a 15-minute background timer, not in the question dialog, so that the rule could run
+  while the owner was away (a deviation from the orchestrator file, for the owner to confirm: handoff §6). Not a soundness matter: both options fail closed. The compaction came at
+  04:54Z; the session's rule closes at the first split point after a compaction, and handoff §6 says to ask (question
+  630). C2's code was built and audited (Audit C2 and re-read C2c PASS) with its 463 test runs passing and its mutation
+  lane done; its lint rules, their audit and Commit 6 remained. (a) **Taken:** close at Commit 5 (`e51c70e7`), the full
+  check on Commit 5, C2 parked as the snapshot `refs/tmp/m4.6-s5-c2park` for session 6. (b) Finish C2 in session 5
+  (about 15.5 hours of session).
+- **646. The fix commit's full check red only on time limits** (asked of the owner in text at 11:41Z on 2026-12-18,
+  with a push; no answer by 11:56Z, the recommended answer taken under the 15-minute rule). Not a soundness matter: a
+  timeout fails closed and no verdict changed. The plan (§3, "The full check and the close") allows one targeted fix and
+  one more run, then the owner at once. `check.sh` at `dc7d606b` exited 1 at its tests step (28,665 passed, 5 failed,
+  12 skipped): five tool failures, "Silicon did not finish within 300 s" (one long test, 900 s), while about 27 of the
+  Boost project's CI containers loaded the box (load 191 on 172 cores); the steps after the tests did not run. All five
+  passed in the first full check at `e51c70e7`, their Viper is the base's, and all five passed when re-run on the same
+  build (763 s of 900; 52, 179, 160 and 76 s of 300 on the quiet box). (a) **Taken:** a third full check with no code
+  change while the box is quiet; if it fails again only on timeouts, close with the check reported red, no fourth run.
+  (b) Close now with the check reported red. (c) Move the two slow `forall_not` tests (160 to 180 s of 300 on a quiet
+  box) to the long tier first, a test change and a new commit; by default that is a note for session 6.

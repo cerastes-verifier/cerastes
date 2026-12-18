@@ -1,0 +1,49 @@
+== full check start 08:53:20Z at dc7d606b
+
+3:==== edg tree
+6:==== vlibc tree
+9:==== build
+33:==== lint
+41:==== edg configuration
+46:==== harness self-test
+111:==== tests
+3782:FAIL  tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c [c++20]
+3783:      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+4537:FAIL  tests/memory/array_struct_init_zero.c [c23]
+4538:      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+8309:FAIL  tests/memory/negative/forall_not_memcmp_like_inverted.c [c++20]
+8310:      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+8314:FAIL  tests/memory/negative/forall_not_or_chain_wrong.c [c++20]
+8315:      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+26497:FAIL  tests/vlibc/negative/string_memcpy_string_wrong.c [c++20]
+26498:      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--timeout)
+28801:28665 passed, 5 failed, 12 skipped, native-ok runs: clang 5538, GCC 5538
+== full check end 11:10:51Z exit 1
+
+## the rerun of the five, same build
+== tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c start 11:17:17Z load 191.56 144.43 110.80
+build/vpr: run 20261218T111722Z-0964101c, 2 files expected
+
+2 passed, 0 failed, 0 skipped
+== tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c exit 0 wall 763 s
+== tests/memory/array_struct_init_zero.c start 11:30:00Z load 1.66 42.04 83.37
+build/vpr: run 20261218T113001Z-8a8190dc, 1 files expected
+
+5 passed, 0 failed, 0 skipped, native-ok runs: clang 1, GCC 1
+== tests/memory/array_struct_init_zero.c exit 0 wall 52 s
+== tests/memory/negative/forall_not_memcmp_like_inverted.c start 11:30:52Z load 1.73 35.88 79.11
+build/vpr: run 20261218T113053Z-4c2e7606, 2 files expected
+
+2 passed, 0 failed, 0 skipped
+== tests/memory/negative/forall_not_memcmp_like_inverted.c exit 0 wall 179 s
+== tests/memory/negative/forall_not_or_chain_wrong.c start 11:33:51Z load 1.26 20.29 65.42
+build/vpr: run 20261218T113353Z-33c6c8b8, 2 files expected
+
+2 passed, 0 failed, 0 skipped
+== tests/memory/negative/forall_not_or_chain_wrong.c exit 0 wall 160 s
+== tests/vlibc/negative/string_memcpy_string_wrong.c start 11:36:31Z load 1.29 12.47 55.29
+build/vpr: run 20261218T113631Z-c43e8757, 2 files expected
+
+2 passed, 0 failed, 0 skipped
+== tests/vlibc/negative/string_memcpy_string_wrong.c exit 0 wall 76 s
+== rerun5 done 11:37:47Z

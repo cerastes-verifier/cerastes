@@ -1,0 +1,155 @@
+tests/memory/const_array_table.c	c23, c++20	verified	item 11 (b) (S61 (b) s61_b_table)	E-sites: read at a variable index; holder group; program_start rows	
+tests/memory/negative/const_array_table_claim_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b) (S61 (b) s61_b_table_claim_fail)	value rows at a variable index	
+tests/memory/negative/const_array_table_loose_wrong.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b) (S61 (b) s61_b_table_loose_fail)	bound row of a read of K	the category: the design (part-c2-vir.md 2.6) says out-of-bounds for the bound row of a code read; the S61 fixture says 'the read's permission row' (its Viper line is the bound assert)
+tests/memory/negative/const_array_table_vacuity.c	c23, c++20	error check @ LL?	item 11 (b) (S61 (b) s61_b_table_vacuity_fail)	program_start vacuity (RO2)	
+tests/memory/const_array_global_int.c	c23, c++20	verified	item 11 (b)	read at variable and constant index; holder; loop carries the group; sizeof	
+tests/memory/negative/const_array_global_int_loop_wrong.c	c23, c++20	error invariant-preserved @ LL?	item 11 (b)	loop group invariants / holder's ensures	
+tests/memory/negative/const_array_global_int_wrong_const.c	c23, c++20	error check @ LL?	item 11 (b)	rule E (C) / value row (C++)	
+tests/memory/negative/const_array_global_int_wrong_sizeof.c	c23, c++20	error check @ LL?	item 11 (b)	sizeof	
+tests/memory/const_array_global_zero_rest.c	c23, c++20	verified	item 11 (b)	zero-rest quantifier row of the group; rule E's zero	
+tests/memory/negative/const_array_global_zero_rest_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)	the rest quantifier starts at n (off-by-one twin)	
+tests/memory/negative/const_array_global_zero_rest_wrong_value.c	c23, c++20	error check @ LL?	item 11 (b)	rule E's zero rest / the rest row	
+tests/memory/const_array_global_chars.c	c23, c++20	verified	item 11 (b)	value rows at the cell types' ranges	H[0] == -23: plain char read as signed (C1's literal test lit_bytes_high.c says so for a literal); the string initializer's decoding to the byte E9 is Part A's rule
+tests/memory/negative/const_array_global_chars_wrong_signed.c	c23, c++20	error check @ LL?	item 11 (b)	negative cell value	
+tests/memory/negative/const_array_global_chars_wrong_high.c	c23, c++20	error check @ LL?	item 11 (b)	byte >= 128 of a string initializer	
+tests/memory/negative/const_array_global_chars_wrong_pick.c	c23, c++20	error postcondition @ LL?	item 11 (b)	value row of a cell (U[0] == 200 and U[3] == 7 each violate)	
+tests/memory/const_array_global_wide.c	c23, c++20	verified	item 11 (b)	value rows at each integer width; rule E for each	unsigned long long at its maximum (the range row's bound); every other row is as the mutable global arrays' (global_array_values.c)
+tests/memory/negative/const_array_global_wide_wrong.c	c23, c++20	error check @ LL?	item 11 (b)	the widest value row	
+tests/memory/const_array_global_list_forms.c	c23, c++20	verified	item 11 (b)	the initializer's cells (one source Global::elems)	
+tests/memory/negative/const_array_global_list_forms_wrong.c	c23, c++20	error check @ LL?	item 11 (b)	enumerator fold in a list	
+tests/memory/const_array_global_string.c	c23, c++20	verified	item 11 (b)	string argument over K (str_fz, the lend at /2); the string initializer's cells and zero rest	
+tests/memory/negative/const_array_global_string_wrong_len.c	c23, c++20	error postcondition @ LL?	item 11 (b)	str_fz over a read-only block	
+tests/memory/negative/const_array_global_string_wrong_rest.c	c23, c++20	error check @ LL?	item 11 (b)	string initializer's zero rest	
+tests/memory/negative/const_array_global_string_wrong_byte.c	c23, c++20	error check @ LL?	item 11 (b)	string initializer's bytes	
+tests/memory/const_array_global_string_macro.c	c23, c++20	verified	item 11 (b)	the written-literal predicate at a const array initializer	
+tests/memory/negative/const_array_global_string_macro_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)		
+tests/memory/const_array_global_exact_fit.c	c23	verified	item 11 (b)	string initializer exactly filling the array (no terminator)	
+tests/memory/negative/const_array_global_exact_fit_strlen.c	c23	error out-of-bounds @ LL?	item 11 (b)	str_fz precondition over K (application.precondition)	the category and line: the design (2.9) says out-of-bounds from application.precondition; calibrated against the mutable analog on the frozen C1 binary (see the report)
+tests/memory/const_array_static_local.c	c23, c++20	verified	item 11 (b)	static local read-only block per function (owner), no implicit owns atom	
+tests/memory/negative/const_array_static_local_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)	distinct blocks per static local	
+tests/memory/const_array_static_local_recursive.c	c23, c++20	verified	item 11 (b)	holder in a recursive call cycle; the group re-inhaled after the call	
+tests/memory/negative/const_array_static_local_recursive_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)	recursive holder's ensures	
+tests/memory/const_array_static_local_string.c	c23, c++20	verified	item 11 (b)	string argument over a static local K	
+tests/memory/negative/const_array_static_local_string_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)		
+tests/memory/const_array_chain.c	c23, c++20	verified	items 9 and 11 (b) (the shape of S61 (b)'s s61_b_chain, over a const array)	holders by call edges; group in requires/ensures byte for byte	
+tests/memory/negative/const_array_chain_wrong_len.c	c23, c++20	error check @ LL?	items 9 and 11 (b)	str_fz over K in a holder	
+tests/memory/negative/const_array_chain_wrong_byte.c	c23, c++20	error postcondition @ LL?	items 9 and 11 (b)	value row read through a callee	
+tests/memory/negative/const_array_chain_vacuity.c	c23, c++20	error check @ LL?	items 9 and 11 (b)	vacuity of holders' group rows	
+tests/memory/const_array_never_called.c	c23, c++20	verified	items 9 and 11 (b)	a holder with no caller	
+tests/memory/negative/const_array_never_called_wrong.c	c23, c++20	error postcondition @ LL?	items 9 and 11 (b)		
+tests/memory/const_array_no_main.c	c23, c++20	verified	items 9 and 11 (b)	no entry: holders only	the second function (a constant-index read): in C it is folded (rule E), no holder; in C++ it is a memory read
+tests/memory/negative/const_array_no_main_wrong.c	c23, c++20	error postcondition @ LL?	items 9 and 11 (b)		
+tests/memory/const_array_shared_callers.c	c23, c++20	verified	items 9 and 11 (b)	the group exhaled and re-inhaled by each call	
+tests/memory/negative/const_array_shared_callers_wrong.c	c23, c++20	error check @ LL?	items 9 and 11 (b)		
+tests/memory/const_array_loop_calls_holder.c	c23, c++20	verified	items 9 and 11 (b)	loop carry through an expr_touches call of a holder (the loop must carry the group)	
+tests/memory/negative/const_array_loop_calls_holder_wrong.c	c23, c++20	error invariant-preserved @ LL?	items 9 and 11 (b)		
+tests/memory/const_array_two_blocks.c	c23, c++20	verified	item 11 (b)	two unique GB_ blocks; both groups in one holder	
+tests/memory/negative/const_array_two_blocks_wrong.c	c23, c++20	error check @ LL?	item 11 (b)		
+tests/memory/const_array_beside_literal.c	c23, c++20	verified	items 9 and 11 (b) (S61 (b)'s ro_alias_lit: K at write / 2 and a literal group)	program_start: write/2 of K beside a literal group (aliasing)	
+tests/memory/negative/const_array_beside_literal_wrong.c	c23, c++20	error postcondition @ LL?	items 9 and 11 (b)		
+tests/memory/negative/const_array_beside_literal_vacuity.c	c23, c++20	error check @ LL?	items 9 and 11 (b)	aliasing: the write/2 + write/(L+1) sum must stay satisfiable	
+tests/memory/const_array_beside_mutable.c	c23, c++20	verified	items 9 and 11 (b) (S61 (b)'s ro_mix_mutable)	main's loop: array place + read-only group side by side	K[2] after the loop (C: folded, no read): the C++ read is the real test of the carried group
+tests/memory/negative/const_array_beside_mutable_wrong.c	c23, c++20	error check @ LL?	items 9 and 11 (b)		
+tests/memory/const_array_contract.c	c23, c++20	verified	item 11 (b) (a read of K[i] in a contract is the same read as code's)	contract read framing (__wf framing disjunct + pre/post tie); invariant read of K	the loop's invariant after the call: needs get's ensures r <= 4 (case split on T); the contract reads are the design's D1 (built by default)
+tests/memory/negative/const_array_contract_wrong_ensures.c	c23, c++20	error postcondition @ LL?	item 11 (b)	contract read: the ensures value	
+tests/memory/negative/const_array_contract_unbounded.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b)	the __wf framing disjunct's bound (the new out-of-bounds row of part-c2-vir 2.8)	the line (the clause) and the category (the design's new out-of-bounds row 'the contract of f reads K[i], whose index may be outside K'); the body's own read of T[i] has the same hole but the contract's __wf fails first
+tests/memory/negative/const_array_contract_invariant_wrong.c	c23, c++20	error invariant-entry @ LL?	item 11 (b)	loop invariant reads K (inv_elem carried)	invariant-preserved may fire as well: T[0] == 4 is false throughout, so preservation is vacuously provable from the (false) invariant only if the invariant is assumed; the entry error alone is expected
+tests/memory/const_array_holder_loop.c	c23, c++20	verified	item 11 (b)	a holder's loop carries the group (RO3)	
+tests/memory/negative/const_array_holder_loop_wrong.c	c23, c++20	error invariant-preserved @ LL?	item 11 (b)		
+tests/memory/const_array_range_arg.c	c23, c++20	verified	item 11 (c)	decay of K as a range argument; the lend; the callee's ensures reads the values	
+tests/memory/negative/const_array_range_arg_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (c)	offset range: values from the cells	
+tests/memory/negative/const_array_range_arg_past.c	c23, c++20	error permission @ LL?	item 11 (c)	range rows: offset + count <= len (off-by-one twin)	
+tests/memory/negative/const_array_range_arg_offset_past.c	c23, c++20	error permission @ LL?	item 11 (c)	range rows with an offset	the category of the offset-plus-count row: permission like the whole-array case (range_shape), or out-of-bounds
+tests/memory/const_array_two_sites.c	c23, c++20	verified	item 11 (c) (S61 (b)'s ro_two_sites and ro_three_sites)	lend divisors N+1 for overlapping sites of one root (the /3 and /4 rows)	
+tests/memory/negative/const_array_two_sites_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (c)		
+tests/memory/const_array_string_arg.c	c23, c++20	verified	items 6 (iii) and 11 (c)	string argument at offset 0 and at an offset (str_fz over K)	
+tests/memory/negative/const_array_string_arg_wrong.c	c23, c++20	error postcondition @ LL?	items 6 (iii) and 11 (c)	offset of the string root	
+tests/memory/negative/const_array_string_arg_lend_conflict.c	c23, c++20	error permission @ LL?	item 11 (c) (record 0075's mapped failing row; part-c2-vir.md 2.10)	RO6: the lend/hold row (assert false with its own map entry)	exactly one error (the assert false ends the path); the text is 'passes K to c as a range or a string, but c reads K itself'
+tests/memory/negative/const_array_range_arg_lend_conflict.c	c23, c++20	error permission @ LL?	item 11 (c) (part-c2-vir.md 2.10)	RO6 for a range site	the assert false is the only error
+tests/memory/const_array_pointer_local_string.c	c23, c++20	verified	items 6 (iv) and 11 (c) (S61's ro_strlen_local_ok)	K2 (c): a pointer local's initializer; the tie	
+tests/memory/negative/const_array_pointer_local_string_wrong.c	c23, c++20	error postcondition @ LL?	items 6 (iv) and 11 (c)		
+tests/memory/const_array_pointer_local_read.c	c23, c++20	verified	items 6 (iv) and 11 (c)	a read through a pointer local tied to K (K2 (c))	whether a read through the local (not only a string argument) is built: the VIR design's D5 accepts a pointer local; the encoder's tie is item 6 (iv)'s for string/range roots; a refusal here would be a deviation to report
+tests/memory/negative/const_array_pointer_local_read_wrong.c	c23, c++20	error postcondition @ LL?	items 6 (iv) and 11 (c)		
+tests/memory/const_array_fold.c	c23, c++20	verified	item 11 (d), (f)	rule E for each array kind; the zero rest literal	
+tests/memory/negative/const_array_fold_wrong_global.c	c23, c++20	error postcondition @ LL?	item 11 (d)	rule E: the literal is the cell's value (global)	
+tests/memory/negative/const_array_fold_wrong_static.c	c23, c++20	error postcondition @ LL?	item 11 (d)	rule E: static local	
+tests/memory/negative/const_array_fold_wrong_local.c	c23, c++20	error postcondition @ LL?	items 11 (a) and (f)	rule E: local const_cells	
+tests/memory/negative/const_array_fold_wrong_rest.c	c23, c++20	error postcondition @ LL?	item 11 (d)	rule E: zero rest	
+tests/memory/const_array_local.c	c23, c++20	verified	item 11 (a)	a local const array is an ordinary local array (no read-only block)	
+tests/memory/negative/const_array_local_wrong.c	c23, c++20	error check @ LL?	item 11 (a)		
+tests/memory/const_array_local_index.c	c23, c++20	verified	item 11 (a)	local const array at a variable index	
+tests/memory/negative/const_array_local_index_wrong.c	c23, c++20	error out-of-bounds @ LL?	item 11 (a)	off-by-one bound of a local const array	
+tests/memory/const_array_local_dynamic.c	c23, c++20	verified	item 11 (a)	local const array with a dynamic list (no const_cells: T-FOLD never applies)	
+tests/memory/negative/const_array_local_dynamic_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (a)		
+tests/memory/const_array_local_range.c	c23, c++20	verified	item 11 (a)	local const array decays like any local array	
+tests/memory/negative/const_array_local_range_wrong.c	c23, c++20	error check @ LL?	item 11 (a)		
+tests/memory/const_array_long_64.c	c23, c++20	verified	items 11 (b) and 18	one value row per element at scale	
+tests/memory/negative/const_array_long_64_wrong.c	c23, c++20	error check @ LL?	items 11 (b) and 18	the last value row	
+tests/memory/const_array_sizeof.c	c23, c++20	verified	item 11 (b) (measured by sizeof)	sizeof of a read-only block	
+tests/memory/negative/const_array_sizeof_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)		
+tests/memory/const_array_static_local_main.c	c23, c++20	verified	item 11 (b)	the entry holds its own static const local	
+tests/memory/negative/const_array_static_local_main_wrong.c	c23, c++20	error invariant-preserved @ LL?	item 11 (b)		
+tests/memory/const_array_constexpr.cpp	c++20	verified	item 11 (a) (a C++ constexpr array is a const one; D2)	D2: constexpr arrays; rule E in constant contexts	the whole file (D2 default accept; the encoder's fallback is a refusal 'a constexpr array (M8)' if a constexpr form does not go through the gate and rule E)
+tests/memory/negative/const_array_constexpr_wrong.cpp	c++20	error check @ LL?	item 11 (a) (D2)	rule E in C++	as the positive
+tests/memory/const_array_constexpr_string.cpp	c++20	verified	item 11 (a) (D2)	D2: constexpr string array as a string argument	as the positive above
+tests/memory/negative/const_array_constexpr_string_wrong.cpp	c++20	error postcondition @ LL?	item 11 (a) (D2)		
+tests/memory/const_array_global_declared.c	c23, c++20	verified	item 11 (b) (the lifted L11 row of global_array_reject_qualifiers.c)	the lifted L11 row: a const global array declaration	
+tests/memory/negative/const_array_global_declared_wrong.c	c23, c++20	error postcondition @ LL?	item 11 (b)		
+tests/memory/negative/const_array_global_no_terminator.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b)	str_fz precondition over K (application.precondition)	
+tests/memory/negative/const_array_reject_bool.c	c23, c++20	rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a) (D1)	const_array_gate row 6 (bool)	
+tests/memory/negative/const_array_reject_enum.c	c23, c++20	rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a) (D1)	const_array_gate row 6 (enumeration)	
+tests/memory/negative/const_array_reject_struct_elem.c	c23, c++20	rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a)	const_array_gate row 4	
+tests/memory/negative/const_array_reject_pointer_elem.c	c23, c++20	rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a)	const_array_gate row 5	
+tests/memory/negative/const_array_reject_matrix.c	c23, c++20	rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a)	const_array_gate row 3	
+tests/memory/negative/const_array_reject_typedef.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?;rejected cerastes-unsupported_type @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a)	const_array_gate row 1; array_type_reason	calibrated on the frozen C1 (both errors, both modes); C2's design keeps the typedef's refusal (array_type_reason with const_ok false) and row 1 for the variable
+tests/memory/negative/const_array_reject_no_initializer.c	c23	rejected cerastes-unsupported_declaration @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (a)	const_array_gate row 7	the tag: the design (row 7) says unsupported_declaration; the frozen C1 prints unsupported_type at this line (its const array refusal)
+tests/memory/negative/const_array_reject_volatile.c	c23, c++20	rejected cerastes-unsupported_type @ LL?	item 11 (a)	const_array_gate row 0 (volatile) with const	
+tests/memory/negative/const_array_reject_address_of.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	5.1: &K (new S15 text)	
+tests/memory/negative/const_array_reject_owns_atom.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (c)	5.1 row A (K4)	
+tests/memory/negative/const_array_reject_reads_atom.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (c)	5.1 row A (K4)	
+tests/memory/negative/const_array_reject_owns_range_param.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (c)	K5's front line (calibrated on the frozen C1: independent of K)	
+tests/memory/negative/const_array_reject_ptr_global_init.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	3.4 address_target / K12	the tag (the design: unsupported_expression; a global pointer's address_target may use unsupported_declaration as the sibling pins do: global_array_reject_decay_forms.c) and the line
+tests/memory/negative/const_array_reject_struct_member_init.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	3.4 / K12 (a member)	tag and line as the previous pin
+tests/memory/negative/const_array_reject_return_decay.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	K2: Return	who refuses it (the encoder or check_program) and with what tag: the design's section 5.1 row for pointer-valued uses does not say; the record says refused
+tests/memory/negative/const_array_reject_compare_decay.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	K2: comparison	as the previous pin
+tests/memory/negative/const_array_reject_pure.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c), item 9	3.5 spec_scan_expr (K6)	the tag and line are the mutable global's (calibrated on the frozen C1: 'a pure or predicate function that reads or writes a global variable'); the text is new
+tests/memory/negative/const_array_reject_old.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b)	K7 (old)	the encoder's design 5.1 says old(K[i]) is accepted ('the value never changes'), the VIR's K7 and record item 11 (b) say refused: the record wins; if the encoder accepts it, the pin is wrong
+tests/memory/negative/const_array_reject_main_contract.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b), item 9	K9	the tag (an entry's contract naming a global is refused today for the same reason? calibrate), line
+tests/memory/negative/const_array_reject_bodyless.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b), item 9	K8	tag and line
+tests/memory/negative/const_array_reject_decreases.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b)	K7 (decreases)	tag and line (a function's decreases on a non-recursive function may itself be refused first)
+tests/memory/negative/const_array_reject_quantifier.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b)	K7 (quantifier / pure application)	tag (unsupported_annotation or unsupported_expression) and line
+tests/memory/negative/const_array_reject_memcpy_source.c	c23, c++20	rejected cerastes-byte_range @ LL?	item 11 (g) (D3)	D3: byte_argument	the line number (the includes are placed before this body's first line by the header block: the marker line is exact); the tag is the mutable analog's on the frozen C1
+tests/memory/negative/const_array_reject_cast_away_c.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	cast-away family (probe b3)	
+tests/memory/negative/const_array_reject_cast_to_integer.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	cast-away family (uintptr round trip, c4)	the tag: (long)"abc" is pinned reject_string_constant.c; a pointer-to-integer conversion's tag on the frozen C1 for a mutable array decays differently
+tests/memory/negative/const_array_reject_const_cast.cpp	c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	cast-away family (probe c1)	
+tests/memory/negative/const_array_reject_const_cast_store.cpp	c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	cast-away family (probe c1.cpp)	
+tests/memory/negative/const_array_reject_free_cast.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	probe c5: free of a const pointee	the cast (void *)K may be refused first as a pointer conversion (same tag, same line: unsupported_expression)
+tests/memory/negative/const_array_reject_write_global.c	c23, c++20	rejected expr_not_a_modifiable_lvalue @ LL?	item 11 (b)	K3 (never reached): the write family	
+tests/memory/negative/const_array_reject_write_static_local.c	c23, c++20	rejected expr_not_a_modifiable_lvalue @ LL?	item 11 (b)	K3 (never reached)	
+tests/memory/negative/const_array_reject_write_local.c	c23, c++20	rejected expr_not_a_modifiable_lvalue @ LL?	item 11 (a)	item 11 (a): a write is the front end's error	
+tests/memory/negative/const_array_reject_memset_into.c	c23, c++20	rejected incompatible_param @ LL?	item 11 (c)	memset/strcpy into K	
+tests/memory/negative/const_array_reject_strcpy_into.c	c23, c++20	rejected incompatible_param @ LL?	item 11 (c)	memset/strcpy into K	
+tests/memory/negative/const_array_reject_string_file.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?;frontend-warning declared_but_not_referenced @ LL?	item 11 (b), item 2	string initializer (item 2's rule, C1's predicate)	the tag: Part A's text for a mutable char array initialized from __FILE__ is unsupported_declaration (a_file analog on the frozen C1); the frozen C1 refuses this const array first with unsupported_type
+tests/memory/negative/const_array_reject_extern.c	c23	rejected cerastes-unsupported_declaration @ LL?	item 11 (b)	make_global's 'defined in another translation unit'	the tag and line
+tests/memory/negative/const_array_reject_fold_pointer.c	c23	rejected cerastes-unsupported_expression @ LL?	item 11 (d)	rule E / T-FOLD (5.2)	whether the C front end folds *(K + 1) at all (design: yes, 'a pointer form under a folded constant'): if it does not fold, the read verifies and this pin is wrong
+tests/memory/const_array_libc_strlen.c	c23, c++20	verified	items 6 (iii), 11 (c) and 14	libc strlen over K (string atom of a trusted contract)	C++: a non-constexpr const array does not fold strlen (the C1 note on strlen of a literal does not apply: the argument is a variable)
+tests/memory/negative/const_array_libc_strlen_wrong.c	c23, c++20	error postcondition @ LL?	items 6 (iii), 11 (c) and 14		
+tests/memory/const_array_libc_strcmp.c	c23, c++20	verified	items 6 (iii), 11 (c) and 14	libc strcmp over two read-only blocks (two lent sites of different roots)	
+tests/memory/negative/const_array_libc_strcmp_equal_lengths.c	c23, c++20	error postcondition @ LL?	items 6 (iii), 11 (c) and 14		
+tests/memory/const_array_long_256.c	c23, c++20	verified	items 11 (b) and 18	one value row per element at scale (256)	
+tests/memory/negative/const_array_long_256_wrong.c	c23, c++20	error check @ LL?	items 11 (b) and 18	the last value row at scale	
+tests/memory/negative/const_array_reject_atomic.c	c23	rejected cerastes-unsupported_type @ LL?	item 11 (a)	const_array_gate row 0 (_Atomic)	
+tests/memory/negative/const_array_reject_pure_arg.c	c23, c++20	rejected cerastes-unsupported_annotation @ LL?	item 11 (b)	K7 (an Apply argument)	tag and line (global_array_reject_expressions.c's L57 `applied` pin has unsupported_annotation for the mutable array)
+tests/memory/negative/const_array_reject_store_pointer.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c)	K2: a store's value	the tag and the line (the sibling pin lit_reject_store_through_pointer.c has unsupported_expression at the store)
+tests/memory/negative/const_array_reject_predicate.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (b), item 9	K6 (predicate)	tag and line
+tests/memory/negative/const_array_reject_lemma.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (b), item 9	K6 (lemma)	tag and line (copied from lit_reject_lemma.c, itself UNCERTAIN in C1)
+tests/memory/negative/const_array_lend_nonmain_noreturn_wrong.c	c23, c++20	error permission @ LL?	item 11 (c) and item 9 (Audit C2's should-fix 3, probe e04_lend_nonmain_noreturn.c)	the mapped row of a holder's group on its ensures (lower.cpp's group rows)	
+tests/memory/negative/const_array_lend_noreturn_share_wrong.c	c23, c++20	error permission @ LL?	item 11 (c) and item 9 (Audit C2's should-fix 3, probe c15_lend_noreturn_share.c)	the mapped row of a call's need of the group's share	
+tests/memory/const_array_alias_dead_branch.c	c23, c++20	verified	item 11 (e) (Audit C2's should-fix 4, probe g02_alias_vacuous.c)	distinctness of K's block and a literal's: a dead branch is vacuous	
+tests/memory/negative/const_array_alias_dead_branch_outside.c	c23, c++20	error check @ LL?	item 11 (e) (Audit C2's should-fix 4)		
+tests/memory/negative/const_array_reject_fold_index_expr.c	c23	rejected cerastes-unsupported_expression @ LL?	item 11 (d) (Audit C2's should-fix 5, probe j01_idx.c)	rule E: a constant index that is not a single literal (encode.cpp)	
+tests/memory/negative/const_array_reject_fold_index_macro.c	c23	rejected cerastes-unsupported_expression @ LL?	item 11 (d) (Audit C2's should-fix 5, probe j0*_idx.c)	rule E: a constant index that is not a single literal (encode.cpp)	
+tests/memory/negative/const_array_reject_ptr_local_address.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 11 (c) (K2) (Audit C2's should-fix 6, probes m01_addr_taken_init.c, m02)	K2 backstop (a pointer local's init whose address is taken)	
+tests/memory/negative/const_array_contract_no_upper_wrong.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b) (the mutation lane of C2: the contract read's out-of-bounds row)	the contract read's upper bound conjunct	
+tests/memory/negative/const_array_contract_upper_off_by_one_wrong.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b) (the mutation lane of C2: the contract read's out-of-bounds row)	the contract read's upper bound off by one	
+tests/memory/negative/const_array_contract_lower_off_by_one_wrong.c	c23, c++20	error out-of-bounds @ LL?	item 11 (b) (the mutation lane of C2: the contract read's out-of-bounds row)	the contract read's lower bound off by one	

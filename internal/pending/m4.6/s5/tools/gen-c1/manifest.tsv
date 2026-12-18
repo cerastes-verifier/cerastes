@@ -1,0 +1,196 @@
+tests/memory/lit_strlen_arg.c	c23, c++20	verified	items 6 (i), 8 and 10
+tests/memory/negative/lit_strlen_arg_wrong_len.c	c23, c++20	error check @ LL?	items 6 (i), 8 and 10
+tests/memory/negative/lit_strlen_arg_wrong_post.c	c23, c++20	error postcondition @ LL?	items 6 (i), 8 and 10
+tests/memory/negative/lit_strlen_arg_vacuity.c	c23, c++20	error check @ LL?	items 8 and 9 (program_start)
+tests/memory/lit_strlen_arg_offset.c	c23, c++20	verified	items 6 (i), 8 and 10
+tests/memory/negative/lit_strlen_arg_offset_wrong_len.c	c23, c++20	error postcondition @ LL?	items 6 (i), 8 and 10
+tests/memory/negative/lit_strlen_arg_offset_past.c	c23, c++20	rejected cerastes-string @ LL?	items 6 (i) and 10
+tests/memory/negative/lit_strlen_arg_offset_wrong_tail.c	c23, c++20	error check @ LL?	items 6 (i), 8 and 10
+tests/memory/lit_string_param_chain.c	c23, c++20	verified	items 6 (i) and (ii), 8 and 9
+tests/memory/negative/lit_string_param_chain_wrong.c	c23, c++20	error check @ LL?	items 6 (i) and (ii), 8 and 9
+tests/memory/lit_reads_range_arg.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_reads_range_arg_past.c	c23, c++20	error permission @ LL?	items 8 and 10
+tests/memory/negative/lit_reads_range_arg_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/negative/lit_owns_range_arg.c	c23	error permission @ LL?	items 8 and 9
+tests/memory/lit_libc_strlen.c	c23	verified	items 6 (i), 10 and 14
+tests/memory/negative/lit_libc_strlen_wrong.c	c23	error postcondition @ LL?	items 6 (i), 10 and 14
+tests/memory/lit_libc_strcmp.c	c23, c++20	verified	items 6 (i), 10 and 14
+tests/memory/negative/lit_libc_strcmp_equal_lengths.c	c23, c++20	error postcondition @ LL?	items 6 (i), 10 and 14
+tests/memory/lit_libc_memcpy_from_literal.c	c23, c++20	verified	items 8, 10 and 12
+tests/memory/negative/lit_libc_memcpy_from_literal_wrong.c	c23, c++20	error postcondition @ LL?	items 8, 10 and 12
+tests/memory/negative/lit_strlen_arg_offset_wrong_addr.c	c23, c++20	error postcondition @ LL?	items 6 (i), 8 and 10
+tests/memory/lit_ptr_local_init.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_ptr_local_init_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/negative/lit_ptr_local_init_past.c	c23, c++20	error out-of-bounds @ LL?;error permission @ LL?	items 8, 9 and 10
+tests/memory/lit_ptr_local_assign.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_ptr_local_assign_stale.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/negative/lit_ptr_local_assign_branch_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_ptr_local_offset.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_ptr_local_offset_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_ptr_local_strlen.c	c23, c++20	verified	items 6 (iv) and 10
+tests/memory/negative/lit_ptr_local_strlen_wrong.c	c23, c++20	error check @ LL?	items 6 (iv) and 10
+tests/memory/negative/lit_reject_strlen_assigned_ptr.c	c23, c++20	rejected cerastes-string @ LL?	items 6 (iv) and 10
+tests/memory/lit_subscript_const.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_subscript_const_wrong.c	c23, c++20	error check @ LL?	items 8 and 10
+tests/memory/lit_subscript_var.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_subscript_var_loose.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/negative/lit_subscript_var_past.c	c23, c++20	error out-of-bounds @ LL?;error permission @ LL?	items 8 and 10
+tests/memory/negative/lit_subscript_var_negative.c	c23, c++20	error out-of-bounds @ LL?;error permission @ LL?	items 8 and 10
+tests/memory/lit_subscript_loop.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_subscript_loop_past.c	c23, c++20	error out-of-bounds @ LL?;error permission @ LL?	items 8 and 10
+tests/memory/lit_null_compare.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_null_compare_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_cpp_auto.cpp	c++20	verified	items 8 and 10
+tests/memory/negative/lit_cpp_auto_wrong.cpp	c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_chain_three.c	c23, c++20	verified	items 8, 9 and 10
+tests/memory/negative/lit_chain_three_wrong_len.c	c23, c++20	error check @ LL?	items 8, 9 and 10
+tests/memory/negative/lit_chain_three_wrong_byte.c	c23, c++20	error postcondition @ LL?	items 8, 9 and 10
+tests/memory/negative/lit_chain_three_vacuity.c	c23, c++20	error check @ LL?	items 8 and 9
+tests/memory/lit_shared_callers.c	c23, c++20	verified	item 9
+tests/memory/negative/lit_shared_callers_wrong.c	c23, c++20	error postcondition @ LL?	item 9
+tests/memory/lit_recursion.c	c23, c++20	verified	item 9
+tests/memory/negative/lit_recursion_wrong.c	c23, c++20	error postcondition @ LL?	item 9
+tests/memory/lit_no_main.c	c23, c++20	verified	items 8 and 9
+tests/memory/negative/lit_no_main_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 9
+tests/memory/lit_returned_unread.c	c23, c++20	verified	item 10
+tests/memory/negative/lit_returned_read.c	c23, c++20	error lifetime @ LL?;error permission @ LL?;error null-dereference @ LL?;error out-of-bounds @ LL?	item 10
+tests/memory/lit_equal_literals.c	c23, c++20	verified	item 8
+tests/memory/negative/lit_equal_addr_eq.c	c23, c++20	error check @ LL?	item 8
+tests/memory/negative/lit_equal_addr_ne.c	c23, c++20	error check @ LL?	item 8
+tests/memory/lit_overlap.c	c23, c++20	verified	items 8 and 9
+tests/memory/negative/lit_overlap_eq.c	c23, c++20	error check @ LL?	item 8
+tests/memory/negative/lit_overlap_ne.c	c23, c++20	error check @ LL?	item 8
+tests/memory/negative/lit_overlap_vacuity.c	c23, c++20	error check @ LL?	items 8 and 9
+tests/memory/negative/lit_write_first_c.c	c23	error permission @ LL?	item 8
+tests/memory/negative/lit_write_terminator_c.c	c23	error permission @ LL?	item 8
+tests/memory/negative/lit_write_deref_offset_c.c	c23	error permission @ LL?	item 8
+tests/memory/negative/lit_write_after_read_c.c	c23	error permission @ LL?	item 8
+tests/memory/negative/lit_write_in_main_c.c	c23	error permission @ LL?	items 8 and 9
+tests/memory/lit_bytes_high.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_bytes_high_other_reading.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_bytes_embedded_zero.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_bytes_embedded_zero_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_bytes_escapes.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_bytes_escapes_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_adjacent_concat.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_adjacent_concat_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_empty.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_empty_past.c	c23, c++20	error out-of-bounds @ LL?;error permission @ LL?	items 8 and 10
+tests/memory/lit_long_16.c	c23, c++20	verified	items 8 and 18 (S61 (b)'s measured limit)
+tests/memory/negative/lit_long_16_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 18
+tests/long/memory/lit_long_64.c	c23, c++20	verified	items 8 and 18 (S61 (b)'s measured limit)
+tests/long/memory/negative/lit_long_64_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 18
+tests/memory/negative/lit_long_64_zero_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10 (S61 (b) s61_b_scale64_zero_fail)
+tests/memory/negative/lit_bytes_high_vacuity.c	c23, c++20	error check @ LL?	items 8 and 9 (S61 (b) s61_b_highbyte_vacuity_fail)
+tests/memory/lit_assert_beside.c	c23, c++20	verified	items 8 and 10
+tests/memory/negative/lit_assert_beside_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10
+tests/memory/lit_nonvalue_only.c	c23, c++20	verified	item 8
+tests/memory/negative/lit_nonvalue_only_wrong.c	c23, c++20	error postcondition @ LL?	item 8
+tests/memory/negative/lit_reject_pure.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 9 (M8)
+tests/memory/negative/lit_reject_predicate.c	c23, c++20	rejected cerastes-predicate @ LL?	item 9 (M8)
+tests/memory/negative/lit_reject_lemma.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 9 (M8)
+tests/memory/negative/lit_reject_return_conditional.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10
+tests/memory/negative/lit_reject_struct_member.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (M8: a string behind a pointer in memory)
+tests/memory/negative/lit_reject_pointer_array.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (M8: an element of an array of pointers)
+tests/memory/negative/lit_reject_store_through_pointer.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (M8)
+tests/memory/negative/lit_reject_static_local_pointer.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10
+tests/memory/negative/lit_reject_wide_local.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (M8: wide and UTF literals)
+tests/memory/negative/lit_reject_utf16_local.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (M8: wide and UTF literals)
+tests/memory/negative/lit_reject_cast_unsigned.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10
+tests/memory/negative/lit_reject_cast_away_const.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	items 8 and 10 (0040 item 2)
+tests/memory/negative/lit_reject_macro_file_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (P93 (a), Audit A's B1)
+tests/memory/negative/lit_reject_macro_date_local.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	items 8 and 10 (Audit A's B1)
+tests/memory/negative/lit_reject_macro_file_subscript.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	items 8 and 10 (Audit A's B1)
+tests/memory/negative/lit_reject_func_arg.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	items 8 and 10 (M8: __func__ read as a value)
+tests/memory/lit_macro_user_arg.c	c23, c++20	verified	items 8 and 10 (question 637; go-c1.md D2)
+tests/memory/negative/lit_macro_user_arg_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10 (question 637)
+tests/memory/lit_macro_user_forms.c	c23, c++20	verified	items 8 and 10 (question 637)
+tests/memory/negative/lit_macro_user_forms_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10 (question 637)
+tests/memory/lit_macro_user_header.c	c23, c++20	verified	items 8 and 10 (question 637)
+tests/memory/negative/lit_macro_user_header_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 10 (question 637)
+tests/memory/lit_macro_user_array_init.c	c23, c++20	verified	items 2 and 8 (question 637; Part A's array initializers share the written-literal test)
+tests/memory/negative/lit_macro_user_array_init_wrong.c	c23, c++20	error check @ LL?	items 2 and 8 (question 637)
+tests/memory/negative/lit_reject_macro_time_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_version_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_timestamp_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_stringize_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_concat_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_command_line_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_system_header_arg.c	c23, c++20	rejected cerastes-string @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_system_header_subscript.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	items 8 and 10 (question 637; Audit A's B1)
+tests/memory/negative/lit_reject_macro_stringize_init.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637 (Part A's array initializer shares the predicate)
+tests/memory/negative/lit_reject_macro_command_line_init.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637
+tests/memory/negative/lit_reject_cast_char.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (question 638: a cast)
+tests/memory/negative/lit_reject_conditional_argument.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (question 638: a conditional's arm)
+tests/memory/negative/lit_reject_global_pointer.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (question 638: a file-scope pointer's initializer)
+tests/memory/negative/lit_reject_single_cell_atom_param.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (question 640: R6, M8)
+tests/memory/negative/lit_reject_annotation_ensures.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 9 (go-c1.md D6: a literal in an annotation, M8)
+tests/memory/negative/lit_reject_check_literal.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 9 (go-c1.md D6)
+tests/memory/lit_ptr_param_noatom.c	c23, c++20	verified	item 10 (go-c1.md D4: built)
+tests/memory/negative/lit_ptr_param_noatom_wrong.c	c23, c++20	error check @ LL?	item 10 (go-c1.md D4)
+tests/memory/negative/lit_ptr_param_noatom_read_wrong.c	c23, c++20	error lifetime @ LL?;error null-dereference @ LL?	item 10 (go-c1.md D4, record 0075 item 10 amended (e))
+tests/memory/lit_recursion_own_literal.c	c23, c++20	verified	item 9 (go-c1.md section 2: a recursive holder that passes its own literal as a string argument)
+tests/memory/negative/lit_recursion_own_literal_wrong.c	c23, c++20	error postcondition @ LL?	item 9
+tests/memory/negative/lit_recursion_own_literal_keeps_alarm.c	c23, c++20	error permission @ LL?	item 9 (go-c1.md section 2: the false alarm it meant)
+tests/memory/lit_addr_subscript_forms.c	c23, c++20	verified	items 6 (i), 8 and 10 (part-c-vir.md 1.1: ElemAddr over the literal)
+tests/memory/negative/lit_addr_subscript_forms_wrong.c	c23, c++20	error check @ LL?	items 6 (i), 8 and 10
+tests/memory/lit_macro_init_undef.c	c23, c++20	verified	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m1.c)
+tests/memory/negative/lit_macro_init_undef_wrong.c	c23, c++20	error check @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m1.c)
+tests/memory/lit_macro_init_skipped_group.c	c23, c++20	verified	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m4.c)
+tests/memory/negative/lit_macro_init_skipped_group_wrong.c	c23, c++20	error check @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m4.c)
+tests/memory/lit_macro_init_program_header.c	c23, c++20	verified	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m6.c (with m6.h))
+tests/memory/negative/lit_macro_init_program_header_wrong.c	c23, c++20	error check @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m6.c (with m6.h))
+tests/memory/negative/lit_reject_macro_init_function_like.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m3.c)
+tests/memory/negative/lit_reject_macro_init_nested.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m5.c (a))
+tests/memory/negative/lit_reject_macro_init_parenthesized.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m5.c (b))
+tests/memory/negative/lit_reject_macro_init_comment_in_body.c	c23, c++20	rejected cerastes-unsupported_declaration @ LL?	item 2 and question 637 (Part A's array initializers share the written-literal predicate; edg-backend-c2's probe pa/m5.c (c))
+tests/memory/lit_defarg_explicit.cpp	c++20	verified	item 10 (g), the default beside a written literal
+tests/memory/negative/lit_defarg_explicit_wrong.cpp	c++20	error postcondition @ LL?	item 10 (g)
+tests/memory/negative/lit_reject_defarg_decl.cpp	c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (g) (Audit C1's p/a4b_defarg_decl.cpp)
+tests/memory/negative/lit_reject_defarg_range.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g) (Audit C1's p/a4c_defarg_range.cpp)
+tests/memory/negative/lit_reject_defarg_string.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g)
+tests/memory/negative/lit_reject_defarg_offset.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g) (Audit C1's p/a4g_defarg_offset.cpp)
+tests/memory/negative/lit_reject_defarg_call.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g) (Audit C1's p/a4f_defarg_call.cpp)
+tests/memory/negative/lit_reject_defarg_beside_written.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g) (Audit C1's k/q12.cpp)
+tests/memory/negative/lit_reject_embed_braced.c	c23	rejected cerastes-unsupported_expression @ LL?	item 10 (h) (Audit C1's k/em5.c, em8.c)
+tests/memory/negative/lit_reject_embed_after_element.c	c23	rejected cerastes-unsupported_expression @ LL?	item 10 (h) (Audit C1's k/em8.c)
+tests/memory/negative/lit_reject_embed_parameters.c	c23	rejected cerastes-unsupported_expression @ LL?	item 10 (h) (the digraph form of the patch's probe e3)
+tests/memory/negative/lit_reject_embed_skipped_group.c	c23	rejected cerastes-unsupported_expression @ LL?	item 10 (h) (the patch's probe e1)
+tests/memory/negative/lit_reject_has_embed.c	c23	rejected cerastes-unsupported_expression @ LL?	item 10 (h) (the patch's probe e2)
+tests/memory/lit_equal3_strlen.c	c23, c++20	verified	item 10 (i) (Audit C1's k/s3.c shape, with a verified strlen)
+tests/memory/negative/lit_equal3_strlen_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/negative/lit_equal3_strlen_vacuity.c	c23, c++20	error check @ LL?	item 10 (i)
+tests/memory/lit_equal3_libc_strlen.c	c23	verified	item 10 (i) (Audit C1's k/s3.c, verbatim shape)
+tests/memory/negative/lit_equal3_libc_strlen_wrong.c	c23	error postcondition @ LL?	item 10 (i)
+tests/memory/lit_equal3_macro.c	c23, c++20	verified	item 10 (i) (Audit C1's g/v6.c, in both modes)
+tests/memory/negative/lit_equal3_macro_wrong.c	c23, c++20	error check @ LL?	item 10 (i)
+tests/memory/lit_equal3_read_range.c	c23, c++20	verified	item 10 (i) (Audit C1's g/v7.c)
+tests/memory/negative/lit_equal3_read_range_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/lit_equal3_two_ranges.c	c23, c++20	verified	item 10 (i) (Audit C1's k/u6.c)
+tests/memory/negative/lit_equal3_two_ranges_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/lit_equal3_empty.c	c23, c++20	verified	item 10 (i) (Audit C1's k/t4.c)
+tests/memory/negative/lit_equal3_empty_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/lit_equal3_offsets.c	c23, c++20	verified	item 10 (i) (Audit C1's g/v3.c)
+tests/memory/negative/lit_equal3_offsets_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/lit_equal3_offsets_expr.c	c23, c++20	verified	item 10 (i) (Audit C1's g/y4.c)
+tests/memory/negative/lit_equal3_offsets_expr_wrong.c	c23, c++20	error postcondition @ LL?	item 10 (i)
+tests/memory/negative/lit_equal3_consume_repeat.c	c23, c++20	error permission @ LL?	item 10 (i) (Audit C1's k/t3.c)
+tests/memory/lit_equal3_keep_repeat.c	c23, c++20	verified	item 10 (i)
+tests/memory/negative/lit_equal3_keep_repeat_wrong.c	c23, c++20	error check @ LL?	item 10 (i)
+tests/memory/negative/lit_equal3_owns_range_cap.c	c23	error permission @ LL?	item 10 (i) (the cap cannot hand out more than the holder has)
+tests/memory/lit_keeping_callee_main.c	c23, c++20	verified	item 10 (i) (Audit C1's k/t2.c)
+tests/memory/negative/lit_keeping_callee_holder.c	c23, c++20	error permission @ LL?	item 10 (i) (Audit C1's k/t1.c)
+tests/memory/negative/lit_keeping_callee_holder_main.c	c23, c++20	error permission @ LL?	item 10 (i) (Audit C1's k/t1.c with a main that calls f)
+tests/memory/negative/lit_write_star_literal_c.c	c23	error permission @ LL?	item 10 (j) (Audit C1's d/w10.c)
+tests/memory/negative/lit_write_star_literal_offset_c.c	c23	error permission @ LL?	item 10 (j) (Audit C1's d/w2.c)
+tests/memory/negative/lit_write_subscript_literal_c.c	c23	error permission @ LL?	item 10 (j)
+tests/memory/negative/lit_reject_builtin_strlen.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (D5; Audit C1 should-fix 4)
+tests/memory/lit_long_256.c	c23, c++20	verified	items 8 and 18 (S61 (b) s61_b_scale256)
+tests/memory/negative/lit_long_256_wrong.c	c23, c++20	error postcondition @ LL?	items 8 and 18
+tests/memory/negative/lit_reject_defarg_byte_range.cpp	c++20	rejected cerastes-string @ LL?	item 10 (g), a byte-range routine's void * (edg-backend-c3 report 2; the c1b hole)
+tests/memory/negative/lit_reject_has_include.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (h), question 642 (probe h1.c)
+tests/memory/negative/lit_reject_has_include_next.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?;frontend-warning has_include_next_in_primary_source_file @ LL?	item 10 (h), question 642 (probe h1.c)
+tests/memory/negative/lit_reject_has_include_elif.c	c23, c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (h), question 642 (probe h1.c's #elif)
+tests/memory/negative/lit_reject_has_include_cxx.cpp	c++20	rejected cerastes-unsupported_expression @ LL?	item 10 (h), question 642 (probe h3.cpp)
+tests/memory/lit_has_include_system.cpp	c++20	verified	item 10 (h), question 642 (probe h2.cpp)
+tests/memory/negative/lit_has_include_system_wrong.cpp	c++20	error postcondition @ LL?	item 10 (h), question 642

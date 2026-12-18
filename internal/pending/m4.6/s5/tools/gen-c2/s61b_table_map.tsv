@@ -1,0 +1,4 @@
+s61_b_table	tests/memory/const_array_table.c	verified
+s61_b_table_claim_fail	tests/memory/negative/const_array_table_claim_wrong.c	error
+s61_b_table_loose_fail	tests/memory/negative/const_array_table_loose_wrong.c	error
+s61_b_table_vacuity_fail	tests/memory/negative/const_array_table_vacuity.c	error

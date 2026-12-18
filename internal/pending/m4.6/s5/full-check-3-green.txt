@@ -1,0 +1,55 @@
+== full check start 11:57:01Z at dc7d606b load 0.28 0.50 14.93
+3:==== edg tree
+6:==== vlibc tree
+9:==== build
+33:==== lint
+36:SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+37:10217 of 10217 headers ok, 0 orphan golden files, 1 skipped
+38:check_doc_examples: OK: 29 pages, 551 source blocks, 552 example includes, 498 examples, 0 problems
+41:==== edg configuration
+44:check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+46:==== harness self-test
+49:Ran 1436 tests in 1212.209s
+51:OK (skipped=1)
+54:Ran 79 tests in 22.799s
+56:OK (expected failures=1)
+59:Ran 2423 tests in 1047.715s
+61:OK
+64:Ran 121 tests in 81.428s
+66:OK (skipped=1)
+69:Ran 69 tests in 92.381s
+71:OK
+74:Ran 13 tests in 0.404s
+76:OK
+82:Ran 72 tests in 22.009s
+84:OK
+92:Ran 299 tests in 15.664s
+94:OK
+97:Ran 190 tests in 0.365s
+99:OK (skipped=5)
+102:Ran 45 tests in 5.848s
+104:OK
+107:Ran 33 tests in 5.264s
+109:OK
+111:==== tests
+112:SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+3653:PASS  tests/edg-smoke/libcxx_headers.c [c23]
+3654:PASS  tests/edg-smoke/libcxx_headers.cpp [c++20]
+3655:PASS  tests/edg-smoke/libcxx_headers_cerastes_fe.cpp [c++20]
+28796:28670 passed, 0 failed, 12 skipped, native-ok runs: clang 5538, GCC 5538
+28798:==== viper lint
+28799:lint_viper: 11624 files clean (run 20261218T123959Z-d615c6d3)
+28801:==== vir self-test
+28802:cerastes-vir-selftest: 4536 lowering cases written to build/vir-selftest, 1228 rejection cases checked, 0 problems
+33340:4536 passed, 0 failed, 0 skipped
+33341:lint_viper: 4536 files clean
+33343:==== token table
+33346:Ran 1 test in 28.963s
+33348:OK
+33350:==== walker oracle
+33351:walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, 
+33353:==== docs
+33355:check_doc_examples --html: OK: 30 html files, 551 code blocks in a cerastes language, 0 problems
+33359:check.sh: all green
+33360:check.sh: long tier: ran (CERASTES_LONG=1)
+== full check end 14:45:35Z exit 0
