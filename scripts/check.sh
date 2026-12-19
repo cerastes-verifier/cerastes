@@ -18,7 +18,12 @@
 # (static, tests-K-of-N or long: scripts/check_parts.py, decision 0016 item 15): the stages of that part only, so that the
 # nightly CI run can spread the full check over jobs that each finish inside GitHub's six hours.  The parts together run
 # every stage and every test once; the first three stages, the generation of the VIR cases and the two reports at the
-# end are in every part.  A part ends with "part ... green (not the full check)", never "all green".
+# end are in every part.  A part ends with "part ... green (not the full check)", or, in the PR tier,
+# "part ... green in the PR tier (not the full check)", never "all green".
+# A part may run in the PR tier too (CERASTES_CHECK_PART together with CERASTES_CHECK_BASE: CI's pull requests and pushes,
+# question 656): `static` and `tests-K-of-N`, never `long`; scripts/check_parts.py gives each part's test runs the same
+# --pr-base as the unsplit PR tier's, and the parts together make exactly its Silicon runs and run its stages (the token
+# table is not one of them).
 
 set -euo pipefail
 
@@ -207,7 +212,12 @@ fi
 python3 scripts/edg_tree.py describe --verify-build
 python3 scripts/vlibc_tree.py describe
 if [[ -n "$part" ]]; then
-  printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
+  # a part of the PR tier says so: its last line is what gets quoted as evidence
+  if [[ -n "$pr_base" ]]; then
+    printf '\ncheck.sh: part %s green in the PR tier (not the full check)\n' "$part"
+  else
+    printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
+  fi
   exit 0
 fi
 if [[ -n "$pr_base" ]]; then

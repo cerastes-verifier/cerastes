@@ -6,11 +6,12 @@ of the check, so that the nightly run can spread it over several jobs, each well
 
   check_parts.py validate PART          the part's name and its environment (exit 2 when wrong)
   check_parts.py runs PART STAGE        prints `yes` when PART runs the stage `step "STAGE"` of check.sh, `no` when not
-                                        (exit 0 either way: any other exit is an error, which check.sh does not read as `no`)
+                                        (exit 0 either way: any other exit is an error, which check.sh does not read as `no`;
+                                        in the PR tier, CERASTES_CHECK_BASE set, the token table is `no` in every part)
   check_parts.py tests PART             the test files PART runs, one repository-relative path per line
-  check_parts.py run-tests PART         scripts/run_tests.py over exactly those files
+  check_parts.py run-tests PART         scripts/run_tests.py over exactly those files (--pr-base=$CERASTES_CHECK_BASE in the PR tier)
   check_parts.py vir PART DIR COUNT     the VIR self-test's cases in DIR (COUNT of them): the share of PART is run
-                                        through the harness and linted
+                                        through the harness (--pr-base likewise) and linted
   check_parts.py verify [N ...]         the partition self-check over this tree: for each N (default: the counts
                                         in scripts/ci_toolchains.toml and 1 to 9), every test is in exactly one
                                         part, and the long tests are in `long` only
@@ -29,8 +30,15 @@ The slice of a file is a hash of its path (SHA-256 of the repository-relative PO
 plus 1): the same on every machine and in every run, balanced by count, and a test that is added lands in a slice by
 itself, so no test can fall outside every part.  Every test run and every VIR case count (`run-tests` and `vir`
 check the whole partition of the current tree before they run their share) so that a test lost by a change of this
-file fails the part loudly.  CERASTES_CHECK_PART is refused together with CERASTES_CHECK_BASE (the PR tier: its
-runs are selected by the commit they are compared with) and CERASTES_LONG must be 1 for `long` and nothing else.
+file fails the part loudly.  CERASTES_LONG must be 1 for `long` and nothing else.
+
+The PR tier in parts (decision 0016 item 15, question 656): a pull request or a push runs `static` and `tests-K-of-N` with
+CERASTES_CHECK_BASE set, the commit it is compared with, as for the unsplit tier (item 14).  The tier's choice of the tests
+whose Silicon runs is made one test at a time (run_tests.py's PrTier.selects: changed since the merge base, a doc example,
+a changed helper it includes, or the fixed 1-in-8 sample by path), so each part gets `--pr-base=$CERASTES_CHECK_BASE` for
+its own files and the parts together make exactly the Silicon runs the unsplit tier made; a changed test is in the one part
+its path hashes to, and runs there.  The stages are the unsplit tier's: the token table, which the unsplit PR tier does not
+run (its build/vpr is partial), is `no` in every part.  `long` is never in the PR tier: the base with `long` is refused.
 """
 
 from __future__ import annotations
@@ -70,8 +78,19 @@ STAGES = {
 }
 
 
+# The stage the unsplit PR tier does not run (check.sh: `if [[ -z "$pr_base" ]]`), so no part of it runs it either.
+PR_TIER_SKIPS = "token table"
+
+
 class PartError(Exception):
     pass
+
+
+def pr_base(environ: "dict[str, str] | os._Environ[str] | None" = None) -> str:
+    """The PR tier's base, CERASTES_CHECK_BASE, as check.sh reads it (`${CERASTES_CHECK_BASE:-}`: unset and empty are the
+    full check): the one place this file reads it."""
+    environ = os.environ if environ is None else environ
+    return environ.get("CERASTES_CHECK_BASE", "")
 
 
 def parse(part: str) -> tuple[str, int, int]:
@@ -101,9 +120,9 @@ def part_of(name: str, long: bool, n: int) -> str:
 def validate(part: str, environ: "dict[str, str] | os._Environ[str] | None" = None) -> None:
     environ = os.environ if environ is None else environ
     kind, _, _ = parse(part)
-    if environ.get("CERASTES_CHECK_BASE", ""):
-        raise PartError("CERASTES_CHECK_PART cannot be combined with the PR tier (CERASTES_CHECK_BASE): "
-                        "the PR tier is one job")
+    if kind == "long" and pr_base(environ):
+        raise PartError("the part `long` cannot be combined with the PR tier (CERASTES_CHECK_BASE), which never runs "
+                        "tests/long (decision 0057)")
     long_tier = environ.get("CERASTES_LONG", "0")
     if kind == "long" and long_tier != "1":
         raise PartError("the part `long` is the long tier: set CERASTES_LONG=1 (decision 0057)")
@@ -112,10 +131,12 @@ def validate(part: str, environ: "dict[str, str] | os._Environ[str] | None" = No
                         "other part")
 
 
-def runs(part: str, stage: str) -> bool:
+def runs(part: str, stage: str, environ: "dict[str, str] | os._Environ[str] | None" = None) -> bool:
     kind, _, _ = parse(part)
     if stage not in STAGES:
         raise PartError(f"no stage `{stage}` (check.sh's steps are: {', '.join(STAGES)})")
+    if stage == PR_TIER_SKIPS and pr_base(environ):
+        return False  # the unsplit PR tier does not run it either (check.sh: its build/vpr is partial)
     who = STAGES[stage]
     return who == "all" or (who == "static" and kind == "static") or (who == "slices" and kind != "static")
 
@@ -218,7 +239,14 @@ def vir_problems(files: list[Path], n: int) -> list[str]:
     return problems
 
 
+def pr_args(environ: "dict[str, str] | os._Environ[str] | None" = None) -> list[str]:
+    """What the PR tier adds to a run of run_tests.py: its base, as the unsplit tier passes it (empty: the full check)."""
+    base = pr_base(environ)
+    return [f"--pr-base={base}"] if base else []
+
+
 def run_tests_of(part: str) -> int:
+    validate(part)  # check.sh validated it too: no part ever runs under an environment it refuses
     tests = universe()
     kind, _, n = parse(part)
     if kind == "tests":
@@ -233,10 +261,11 @@ def run_tests_of(part: str) -> int:
         print(f"check_parts.py: {part} has no test file", file=sys.stderr)
         return 1
     rt.install_stop_handlers()
-    return rt.main([str(ROOT / name) for name in share])
+    return rt.main([*pr_args(), *(str(ROOT / name) for name in share)])
 
 
 def run_vir(part: str, directory: Path, count: int) -> int:
+    validate(part)
     kind, _, n = parse(part)
     if kind != "tests":
         return 0
@@ -252,7 +281,7 @@ def run_vir(part: str, directory: Path, count: int) -> int:
         print(f"check_parts.py: {part} has no VIR case", file=sys.stderr)
         return 1
     rt.install_stop_handlers()
-    status = rt.main(["--expect-passed", str(len(share)), *map(str, share)])
+    status = rt.main([*pr_args(), "--expect-passed", str(len(share)), *map(str, share)])
     if status:
         return status
     return subprocess.run([sys.executable, str(HERE / "lint_viper.py"), *map(str, share)], check=False).returncode

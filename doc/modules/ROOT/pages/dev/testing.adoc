@@ -240,7 +240,15 @@ Which profiles run depends on the trigger. A profile's `cadence` field is `every
   {gh}/internal/decisions/0016-ci.md[0016], item 14). Tests that reach Silicon run only if they changed relative to the
   base, are documentation examples, or fall in a fixed one-in-eight sample; everything else runs. You can rehearse it
   with `CERASTES_CHECK_BASE=main scripts/check.sh`, which ends with `check.sh: green in the PR tier (not the full check)`.
-  The Windows job below is an `every` profile too.
+  On GitHub each reference profile runs the PR tier as five jobs, so that each fits the six-hour job limit (decision
+  {gh}/internal/decisions/0016-ci.md[0016], item 15): `static` (every stage that runs no test) and `tests-1-of-4` to
+  `tests-4-of-4` (a fourth of the tests, of the VIR self-test's cases and the lint of their Viper, sliced by a hash of
+  the path), each with `CERASTES_CHECK_BASE` set, so that together they make exactly the Silicon runs of the unsplit PR
+  tier and each test runs in one part. The PR tier runs neither the token table nor the long tier. The numbers of
+  slices are `pr_macos` and `pr_linux` in the `[parts]` table of `scripts/ci_toolchains.toml`, and job names carry the
+  part (`check (ubuntu-26.04-tests-2-of-4)`). `CERASTES_CHECK_BASE=main CERASTES_CHECK_PART=<part> scripts/check.sh`
+  runs one part locally and ends with `check.sh: part <part> green in the PR tier (not the full check)`. The Windows job
+  below is an `every` profile too, run as one job.
 * The nightly run (07:00 UTC) runs the full check on the `every` and `nightly` profiles, each macOS and Linux profile
   split into parts that each fit GitHub's six-hour job limit (decision {gh}/internal/decisions/0016-ci.md[0016],
   item 15): `static` (the stages that run no test) and `tests-1-of-8` to `tests-8-of-8` (the tests, sliced by a hash of

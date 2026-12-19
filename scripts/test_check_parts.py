@@ -12,7 +12,9 @@ What it pins, so that a lost test or a lost stage fails here and not in a nightl
   * check.sh itself, run in a sandbox whose commands are stubs that log themselves (nothing is built or verified): the
     default run is the whole check, and the parts together run every command of it exactly once, the commands the others
     stand on in every part;
-  * the parts that ci_profile.py hands the workflow, against the names check_parts.py accepts.
+  * the parts that ci_profile.py hands the workflow, against the names check_parts.py accepts;
+  * the PR tier in parts (question 656): the parts' selections of the tests whose Silicon runs are, together, the unsplit
+    tier's, on the real tree with real change sets; what each part hands run_tests.py; and check.sh's stage list per part.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import check_parts as cp  # noqa: E402
+import run_tests as rt  # noqa: E402
 import ci_profile  # noqa: E402
 
 CHECK_SH = ROOT / "scripts" / "check.sh"
@@ -169,13 +172,26 @@ class EnvironmentTests(unittest.TestCase):
             self.check(part, CERASTES_LONG="0")
         self.check("long", CERASTES_LONG="1")
 
-    def test_a_part_beside_the_pr_tier_is_refused(self):
-        for part in ("static", "tests-1-of-8"):
-            with self.assertRaises(cp.PartError):
-                self.check(part, CERASTES_CHECK_BASE="origin/main")
-        with self.assertRaises(cp.PartError):
-            self.check("long", CERASTES_LONG="1", CERASTES_CHECK_BASE="x")
+    def test_a_part_beside_the_pr_tier_is_valid_except_long(self):
+        # question 656: the push and pull-request jobs run static and tests-K-of-N with the base set
+        for part in ("static", "tests-1-of-4", "tests-4-of-4"):
+            self.check(part, CERASTES_CHECK_BASE="origin/main")
+            self.check(part, CERASTES_CHECK_BASE="origin/main", CERASTES_LONG="0")
         self.check("static", CERASTES_CHECK_BASE="")
+        # the PR tier never runs the long tier, whichever way CERASTES_LONG is set
+        for long_tier in ("1", "0", None):
+            with self.subTest(long_tier=long_tier), self.assertRaises(cp.PartError):
+                self.check("long", CERASTES_CHECK_BASE="x", **({} if long_tier is None else {"CERASTES_LONG": long_tier}))
+        with self.assertRaises(cp.PartError):  # the long tier with a part that is not `long` stays refused in the PR tier
+            self.check("static", CERASTES_CHECK_BASE="x", CERASTES_LONG="1")
+
+    def test_the_base_is_read_as_check_sh_reads_it(self):
+        # `${CERASTES_CHECK_BASE:-}`: unset and empty are the full check, anything else (a blank included) the PR tier
+        self.assertEqual([cp.pr_base({}), cp.pr_base({"CERASTES_CHECK_BASE": ""}), cp.pr_base({"CERASTES_CHECK_BASE": " "})],
+                         ["", "", " "])
+        self.assertEqual(cp.pr_args({}), [])
+        self.assertEqual(cp.pr_args({"CERASTES_CHECK_BASE": ""}), [])
+        self.assertEqual(cp.pr_args({"CERASTES_CHECK_BASE": "abc"}), ["--pr-base=abc"])
 
     def test_the_long_tier_belongs_to_the_part_long(self):
         for value in ("0", None):
@@ -211,6 +227,19 @@ class StageTests(unittest.TestCase):
     def test_an_unknown_stage_is_refused(self):
         with self.assertRaises(cp.PartError):
             cp.runs("static", "no such stage")
+        with self.assertRaises(cp.PartError):  # and in the PR tier
+            cp.runs("static", "no such stage", {"CERASTES_CHECK_BASE": "x"})
+
+    def test_the_pr_tier_runs_the_stages_of_the_unsplit_pr_tier(self):
+        # the unsplit PR tier runs every stage but the token table (check.sh: `if [[ -z "$pr_base" ]]`); a part that ran it
+        # would add a stage, and one that dropped another would lose one
+        pr = {"CERASTES_CHECK_BASE": "origin/main"}
+        for part in ("static", "tests-1-of-4", "tests-4-of-4"):
+            for stage in cp.STAGES:
+                with self.subTest(part=part, stage=stage):
+                    self.assertEqual(cp.runs(part, stage, pr), False if stage == "token table" else cp.runs(part, stage, {}))
+        self.assertEqual([s for s in cp.STAGES if not any(cp.runs(p, s, pr) for p in ("static", "tests-1-of-4"))], ["token table"])
+        self.assertTrue(cp.runs("static", "token table", {"CERASTES_CHECK_BASE": ""}))
 
     def test_each_gated_stage_is_gated_in_check_sh(self):
         # the first active line after `step "X"` of a stage that is not for every part is the gate (or, for the tests
@@ -325,6 +354,10 @@ sys.exit(0)
         cls.default = cls.run_check(cls, cls.text)
         cls.parts = {part: cls.run_check(cls, cls.text, part=part, long_tier="1" if part == "long" else None)
                      for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long")}
+        # the parts in the PR tier (question 656): the same parts of the same script, CERASTES_CHECK_BASE set
+        cls.pr_default = cls.run_check(cls, cls.text, base="origin/main")
+        cls.pr_parts = {part: cls.run_check(cls, cls.text, part=part, base="origin/main")
+                        for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3")}
 
     # The default run (CERASTES_CHECK_PART, CERASTES_CHECK_BASE and CERASTES_LONG unset): every command check.sh runs, in order,
     # as the stubs log them.  {shellcheck} is the scripts/*.sh of the sandbox (the real names), {cases} the VIR case count.
@@ -425,6 +458,22 @@ sys.exit(0)
         # the control: the same part with no fault in the helper is green
         self.assertEqual(self.run_check(self.text, part="static", extra={"SANDBOX_RUNS_FAIL": "1:no such stage"})[0], 0)
 
+    def test_the_stage_question_cannot_fail_open_in_the_pr_tier(self):
+        # the same faults of the helper with CERASTES_CHECK_BASE set (the stage question reads it): red, never a skipped stage
+        gated = (("static", ("lint", "edg configuration", "harness self-test", "token table", "walker oracle", "docs")),
+                 ("tests-1-of-3", ("tests", "viper lint")))
+        cases = [(part, stage, mode) for part, stages in gated for stage in stages for mode in ("1", "2", "kill", "crash", "empty", "garbage")]
+        for part, stage, mode in cases:
+            with self.subTest(part=part, stage=stage, mode=mode):
+                status, out, commands = self.run_check(self.text, part=part, base="origin/main",
+                                                       extra={"SANDBOX_RUNS_FAIL": f"{mode}:{stage}"})
+                self.assertNotEqual(status, 0, out)
+                self.assertNotIn("green", out)
+                self.assertIn(f'check.sh: scripts/check_parts.py runs {part} "{stage}"', out)
+                self.assertNotIn("python3 scripts/edg_tree.py describe --verify-build", commands)
+        self.assertEqual(self.run_check(self.text, part="static", base="origin/main",
+                                        extra={"SANDBOX_RUNS_FAIL": "1:no such stage"})[0], 0)
+
     def test_the_stage_answer_is_yes_or_no_with_status_zero(self):
         import contextlib
         import io
@@ -454,6 +503,7 @@ sys.exit(0)
                 status, out, _ = run
                 self.assertEqual(status, 0, out)
                 self.assertIn(f"check.sh: part {part} green (not the full check)", out)
+                self.assertNotIn("in the PR tier", out, "the full check's parts say nothing of the tier")
                 self.assertNotIn("all green", out)
 
     def test_the_parts_run_every_command_of_the_default_run_once(self):
@@ -497,6 +547,54 @@ sys.exit(0)
         for part in slices:
             self.assertFalse([c for c in runs[part] if "CORPUS" in c or "regen_vpr" in c], part)
 
+    def test_a_part_in_the_pr_tier_ends_without_all_green(self):
+        for part, run in self.pr_parts.items():
+            with self.subTest(part):
+                status, out, _ = run
+                self.assertEqual(status, 0, out)
+                self.assertIn("check.sh: the PR tier, against origin/main", out)
+                # the last line names the tier (audit S1): a PR-tier part is never quoted as a part of the full check
+                self.assertIn(f"check.sh: part {part} green in the PR tier (not the full check)", out)
+                self.assertNotIn(f"check.sh: part {part} green (not the full check)", out)
+                self.assertNotIn("all green", out)
+                self.assertNotIn("check.sh: green in the PR tier", out, "that line is the unsplit tier's")
+
+    def test_the_parts_in_the_pr_tier_run_every_command_of_the_unsplit_pr_tier_once(self):
+        base = "origin/main"
+        unsplit = self.commands_of(self.pr_default)
+        self.assertEqual(self.pr_default[0], 0, self.pr_default[1])
+        runs = {part: self.commands_of(run) for part, run in self.pr_parts.items()}
+        every = [c for c in unsplit if all(c in cmds for cmds in runs.values())]
+        self.assertEqual(sorted(set(every)), sorted({
+            "python3 scripts/edg_tree.py check", "python3 scripts/vlibc_tree.py check", "scripts/bootstrap.sh --build-only",
+            "python3 scripts/edg_tree.py describe --verify-build", "python3 scripts/vlibc_tree.py describe",
+            "build/cerastes-vir-selftest build/vir-selftest"}))
+        slices = [p for p in self.pr_parts if p != "static"]
+        replaced = {
+            f"python3 scripts/run_tests.py --pr-base={base}",
+            f"python3 scripts/run_tests.py --pr-base={base} --expect-passed {self.vir_floor(self.text) + 3} build/vir-selftest",
+            "python3 scripts/lint_viper.py build/vir-selftest/*.vpr",
+        }
+        for command in unsplit:
+            if command in every or command in replaced:
+                continue
+            owners = [p for p, cmds in runs.items() if command in cmds]
+            with self.subTest(command):
+                self.assertEqual(owners, slices if command == "python3 scripts/lint_viper.py" else ["static"])
+                for p in owners:
+                    self.assertEqual(runs[p].count(command), 1)
+        # and what a part does in place of the replaced ones: its own test run and VIR share; the token table in none
+        for part in slices:
+            self.assertEqual([c for c in runs[part] if "check_parts.py run-tests" in c], [f"python3 scripts/check_parts.py run-tests {part}"])
+            self.assertIn(f"python3 scripts/check_parts.py vir {part} build/vir-selftest {self.vir_floor(self.text) + 3}", runs[part])
+        self.assertEqual([c for c in runs["static"] if "run-tests" in c or "run_tests.py --pr-base" in c], [])
+        for part, commands in runs.items():
+            self.assertFalse([c for c in commands if "CORPUS" in c or "regen_vpr" in c or "test_viper_tokens.py AllowList" in c], part)
+        # exactly the parts' stages of the full check but the token table
+        full = {part: self.commands_of(run) for part, run in self.parts.items() if part != "long"}
+        for part in runs:
+            self.assertEqual([c for c in full[part] if "CORPUS" not in c and "regen_vpr" not in c], runs[part], part)
+
     def test_the_part_static_runs_no_test(self):
         commands = self.commands_of(self.parts["static"])
         self.assertFalse([c for c in commands if "run_tests.py --pr-base" in c or "check_parts.py run-tests" in c])
@@ -521,7 +619,8 @@ sys.exit(0)
 
     def test_a_bad_part_stops_before_anything_runs(self):
         for part, long_tier, base in (("tests-9-of-8", None, None), ("everything", None, None), ("static", "1", None),
-                                      ("static", None, "origin/main"), ("long", None, None)):
+                                      ("long", "1", "origin/main"), ("long", None, "origin/main"), ("long", None, None),
+                                      ("tests-1-of-4", "1", "origin/main")):
             with self.subTest(part=part, long_tier=long_tier, base=base):
                 status, out, commands = self.run_check(self.text, part=part, long_tier=long_tier, base=base)
                 self.assertNotEqual(status, 0, out)
@@ -534,19 +633,30 @@ sys.exit(0)
 
 class CiPartsTests(unittest.TestCase):
     def test_the_table_of_the_toolchains_file(self):
-        self.assertEqual(ci_profile.parts_problems({"macos": 8, "linux": 8, "long": False}), [])
-        for table in ({}, {"macos": 8, "linux": 8}, {"macos": 0, "linux": 8, "long": False},
-                      {"macos": 8, "linux": 65, "long": False}, {"macos": "8", "linux": 8, "long": False},
-                      {"macos": True, "linux": 8, "long": False}, {"macos": 8, "linux": 8, "long": 0},
-                      {"macos": 8, "linux": 8, "long": False, "windows": 2}, [], "x"):
+        good = {"macos": 8, "linux": 8, "long": False, "pr_macos": 4, "pr_linux": 4}
+        self.assertEqual(ci_profile.parts_problems(good), [])
+        for table in ({}, {"macos": 8, "linux": 8}, {"macos": 8, "linux": 8, "long": False},
+                      {k: v for k, v in good.items() if k != "pr_linux"}, dict(good, pr_macos=0), dict(good, pr_linux=65),
+                      dict(good, pr_macos="4"), dict(good, pr_linux=True), dict(good, pr_linux=False),
+                      dict(good, macos=0), dict(good, linux=65), dict(good, macos="8"), dict(good, macos=True),
+                      dict(good, long=0), dict(good, windows=2), [], "x"):
             with self.subTest(table):
                 self.assertTrue(ci_profile.parts_problems(table))
         data = {"schema": 1, "profile": [dict(p) for p in ci_profile.load().values()], "parts": {"macos": 8}}
         self.assertTrue(ci_profile.problems_of(data, ROOT))
+        data["parts"] = dict(good)
+        self.assertEqual(ci_profile.problems_of(data, ROOT), [])
         import tomllib
         table = tomllib.loads((HERE / "ci_toolchains.toml").read_text(encoding="utf-8"))["parts"]
         self.assertEqual(ci_profile.load_parts(), {platform: ci_profile.part_names(table[platform], table["long"])
                                                    for platform in ("macos", "linux")})
+        # the PR tier has its own counts and never the long tier
+        self.assertEqual(ci_profile.load_parts(tier="pr"), {platform: ci_profile.part_names(table[f"pr_{platform}"])
+                                                            for platform in ("macos", "linux")})
+        self.assertEqual((table["pr_macos"], table["pr_linux"]), (4, 4))  # question 656: the measured jobs fit four parts
+        self.assertEqual(ci_profile.parts_of(table, "pr")["linux"], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
+        with self.assertRaises(ci_profile.ProfileError):
+            ci_profile.parts_of(table, "nightly")
 
     def test_the_names_are_check_parts_names(self):
         for slices in (1, 2, 8, 64):
@@ -579,28 +689,256 @@ class CiPartsTests(unittest.TestCase):
             self.assertEqual(len(labels), len(set(labels)), "a label (the job's name and its artifact's) is used twice")
             self.assertEqual([e for e in got["windows"] if "part" in e], [], "the Windows job is not split (decision 0072)")
 
-    def test_the_pr_tier_is_not_split(self):
+    def test_the_tier_of_an_event(self):
+        self.assertEqual({e: ci_profile.tier_of(e) for e in ("push", "pull_request", "schedule", "workflow_dispatch")},
+                         {"push": "pr", "pull_request": "pr", "schedule": "full", "workflow_dispatch": "full"})
+
+    def test_the_pr_tier_is_split_in_the_pr_parts(self):
+        # question 656: a push or pull request runs static and tests-K-of-N (N = pr_macos, pr_linux) of the two references,
+        # never `long`, and Windows in one job
         profiles = ci_profile.load()
+        parts = ci_profile.load_parts(tier="pr")
         for event in ("pull_request", "push"):
-            got = ci_profile.matrices(profiles, ci_profile.select(profiles, event), None)
-            for entries in got.values():
-                self.assertFalse([e for e in entries if "part" in e])
-            self.assertEqual([e["label"] for e in got["macos"] + got["linux"]], ["macos-27", "ubuntu-26.04"])
+            names = ci_profile.select(profiles, event)
+            got = ci_profile.matrices(profiles, names, parts)
+            self.assertEqual([n for n in names if profiles[n]["platform"] != "windows"], ["macos-27", "ubuntu-26.04"])
+            for platform, name in (("macos", "macos-27"), ("linux", "ubuntu-26.04")):
+                entries = got[platform]
+                self.assertEqual([e["part"] for e in entries], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
+                self.assertEqual([e["label"] for e in entries], [f"{name}-{e['part']}" for e in entries])
+                self.assertEqual({(e["profile"], e["runner"], e["jobs"]) for e in entries},
+                                 {(name, profiles[name]["runner"], profiles[name]["jobs"])})
+                for e in entries:
+                    self.assertNotEqual(e["part"], "long")
+                    cp.parse(e["part"])
+            self.assertEqual([e for e in got["windows"] if "part" in e], [], "the Windows job is not split (decision 0072)")
+            self.assertEqual(len(got["windows"]), 1)
+            labels = [e.get("label", e["profile"]) for entries in got.values() for e in entries]
+            self.assertEqual(len(labels), len(set(labels)))
+            self.assertEqual(len(labels), 11, "a push or pull request is eleven check jobs")
+
+    def test_the_matrix_command_per_event(self):
+        # the command the workflow runs (ci_profile.py matrix --event E): the PR tier's entries carry parts, the full check's its own
+        def entries(event, *extra):
+            out = subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "matrix", "--event", event, *extra],
+                                 capture_output=True, text=True, check=True).stdout
+            import json
+            return {line.split("=", 1)[0]: json.loads(line.split("=", 1)[1]) for line in out.splitlines()}
+        for event in ("push", "pull_request"):
+            got = entries(event)
+            self.assertEqual([e["part"] for e in got["macos"]], ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
+            self.assertEqual([e["part"] for e in got["linux"]], ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
+        for event in ("schedule", "workflow_dispatch"):
+            got = entries(event)
+            self.assertEqual({e["part"] for e in got["macos"]}, {"static", *(f"tests-{k}-of-8" for k in range(1, 9))})
+        # and the `parts` command, with the event
+        def parts(*args):
+            return subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "parts", *args], capture_output=True,
+                                  text=True, check=True).stdout.split()
+        self.assertEqual(parts("linux", "--event", "push"), ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
+        self.assertEqual(len(parts("linux")), 9)
+        self.assertEqual(parts("linux", "--event", "schedule"), parts("linux"))
+        self.assertEqual(parts("windows", "--event", "push"), [])
+        # an event the matrix refuses is refused, not read as the full check (audit S3)
+        for event in ("pul_request", "merge_group", "pull_request_target", "foo", ""):
+            with self.subTest(event=event):
+                proc = subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "parts", "linux", "--event", event],
+                                      capture_output=True, text=True)
+                self.assertEqual((proc.returncode, proc.stdout), (1, ""), proc.stderr)
+                self.assertIn("no selection for the event", proc.stderr)
+                matrix = subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "matrix", "--event", event],
+                                        capture_output=True, text=True)
+                self.assertEqual(matrix.returncode, 1)
 
     def test_the_parts_of_a_platform_cover_every_stage_and_every_test(self):
-        # the part names a job runs are a set that runs every stage once (static) and every test file once
-        parts = ci_profile.load_parts()
+        # the part names a job runs are a set that runs every stage once (static) and every test file once; in the PR tier
+        # every stage of the unsplit tier (all but the token table) and no long test
         tests = synthetic_tests(2000)
-        for platform, names in parts.items():
-            with self.subTest(platform):
-                for stage, who in cp.STAGES.items():
-                    runners = [p for p in names if cp.runs(p, stage)]
-                    self.assertTrue(runners, stage)
-                    if who == "static":
-                        self.assertEqual(runners, ["static"])
-                share = sum((cp.select_tests(p, tests) for p in names), [])
-                self.assertEqual(sorted(share), sorted(n for n, long in tests if not long))
-                self.assertEqual(cp.verify([len(names) - 1 - (1 if "long" in names else 0)], tests), [])
+        for tier, environ in (("full", {}), ("pr", {"CERASTES_CHECK_BASE": "origin/main"})):
+            for platform, names in ci_profile.load_parts(tier=tier).items():
+                with self.subTest(tier=tier, platform=platform):
+                    for stage, who in cp.STAGES.items():
+                        runners = [p for p in names if cp.runs(p, stage, environ)]
+                        if tier == "pr" and stage == cp.PR_TIER_SKIPS:
+                            self.assertEqual(runners, [])
+                            continue
+                        self.assertTrue(runners, stage)
+                        if who == "static":
+                            self.assertEqual(runners, ["static"])
+                    share = sum((cp.select_tests(p, tests) for p in names), [])
+                    self.assertEqual(sorted(share), sorted(n for n, long in tests if not long))
+                    self.assertEqual(cp.verify([len(names) - 1 - (1 if "long" in names else 0)], tests), [])
+                    # `long = true` adds the part to the full check and never to the PR tier
+                    both = {"macos": 8, "linux": 8, "long": True, "pr_macos": 4, "pr_linux": 4}
+                    self.assertEqual("long" in ci_profile.parts_of(both, tier)[platform], tier == "full")
+                    self.assertNotIn("long", names)
+
+
+_resolve = Path.resolve
+
+
+class PrTierPartsTests(unittest.TestCase):
+    """The PR tier in parts (question 656), on the real tree: run_tests.py chooses the tests whose Silicon runs one test at a
+    time (PrTier.selects), so the parts' choices must be exactly the unsplit tier's, each test in one part."""
+
+    COUNTS = (1, 2, 3, 4, 5, 8)
+
+    @staticmethod
+    def table_counts():
+        """The number of slices the toolchains file asks for: the PR tier's and the full check's, for each platform."""
+        import tomllib
+        table = tomllib.loads((HERE / "ci_toolchains.toml").read_text(encoding="utf-8"))["parts"]
+        return {table[key] for key in ("pr_macos", "pr_linux", "macos", "linux")}
+
+    @classmethod
+    def setUpClass(cls):
+        # the tier reads each test's includes at every selection: read each once (the files do not change in the test)
+        import functools
+        for patcher in (mock.patch.object(rt, "helpers_included", functools.cache(rt.helpers_included)),
+                        # and each path is resolved once: the same answers, five times faster
+                        mock.patch.object(Path, "resolve", functools.cache(lambda self, strict=False: _resolve(self, strict=strict)))):
+            patcher.start()
+            cls.addClassCleanup(patcher.stop)
+        cls.tests = cp.universe()
+        cls.names = [name for name, _ in cls.tests]
+        cls.longs = {name for name, long in cls.tests if long}
+        cls.rest = [name for name, long in cls.tests if not long]
+        # a real test that includes a helper header, the header, a doc example, and some tests of several areas
+        cls.with_helper = next((name, h) for name in cls.rest for h in rt.helpers_included(ROOT / name))
+        cls.helper = cls.with_helper[1]
+        cls.doc = next(n for n in cls.rest if n.startswith("doc/"))
+        cls.some = [cls.rest[i] for i in range(0, len(cls.rest), 97)]
+
+    def tier(self, *changed):
+        return rt.PrTier("0" * 40, {(ROOT / name).resolve() if isinstance(name, str) else name.resolve() for name in changed})
+
+    def selected(self, tier, part):
+        """The tests of the part that the tier makes Silicon runs for: PrTier.selects over the part's own files, as run_tests.py
+        does when a part hands it its files (a pure function of the test: no other test of the invocation enters)."""
+        return {name for name in cp.select_tests(part, self.tests) if tier.selects(ROOT / name)}
+
+    def change_sets(self):
+        return {"nothing": self.tier(), "one test": self.tier(self.with_helper[0]), "the helper header": self.tier(self.helper),
+                "many": self.tier(*self.some), "a long test": self.tier(next(n for n in self.names if n in self.longs))}
+
+    def test_the_union_of_the_parts_is_the_unsplit_selection(self):
+        # for every count the toolchains file asks for (pr_macos, pr_linux, macos, linux) and for 1, 2, 3, 5, 8, each part's
+        # selection is taken over that part's own files (PrTier.selects, as run_tests.py makes it when a part hands it its
+        # files), and the parts together are compared with the selection over all the tests (the unsplit tier's)
+        counts = sorted(set(self.COUNTS) | self.table_counts())
+        self.assertTrue(self.table_counts() <= set(counts))
+        for label, tier in self.change_sets().items():
+            unsplit = {name for name in self.rest if tier.selects(ROOT / name)}
+            for n in counts:
+                shares = [self.selected(tier, f"tests-{k}-of-{n}") for k in range(1, n + 1)]
+                with self.subTest(change=label, n=n):
+                    self.assertEqual(set().union(*shares), unsplit)
+                    self.assertEqual(sum(len(s) for s in shares), len(unsplit), "a test selected in two parts")
+                    # the long tier is in no part of the PR tier, and PrTier never selects a long test
+                    self.assertFalse(unsplit & self.longs)
+                    self.assertFalse(set().union(*shares) & self.longs)
+
+    def test_a_changed_test_runs_in_exactly_one_part_with_silicon(self):
+        # a changed test reaches Silicon in the tier (`selects`), and it is in the one part its path hashes to
+        changed = self.tier(*self.some)
+        for n in (3, 4, 8):
+            for name in self.some:
+                owners = [f"tests-{k}-of-{n}" for k in range(1, n + 1) if name in cp.select_tests(f"tests-{k}-of-{n}", self.tests)]
+                with self.subTest(n=n, test=name):
+                    self.assertEqual(owners, [cp.part_of(name, False, n)])
+                    self.assertTrue(changed.selects(ROOT / name))
+                    self.assertIn(name, cp.select_tests(owners[0], self.tests))
+
+    def test_a_changed_helper_selects_the_tests_that_include_it_each_in_its_own_part(self):
+        tier = self.tier(self.helper)
+        including = {name for name in self.rest if self.helper in rt.helpers_included(ROOT / name)}
+        self.assertIn(self.with_helper[0], including)
+        calm = self.tier()
+        for n in (4, 5):
+            for name in including:
+                with self.subTest(n=n, test=name):
+                    self.assertTrue(tier.selects(ROOT / name))
+                    self.assertIn(name, cp.select_tests(cp.part_of(name, False, n), self.tests))
+        # the helper alone does it: with nothing changed, a test that includes it is selected only if it is a doc example or in the sample
+        for name in including:
+            self.assertEqual(calm.selects(ROOT / name), rt.in_pr_sample(ROOT / name) or rt._under(ROOT / name, rt.DOC_EXAMPLES))
+
+    def test_the_selection_without_a_change_is_the_sample_and_the_doc_examples(self):
+        tier = self.tier()
+        self.assertEqual({name for name in self.rest if tier.selects(ROOT / name)},
+                         {name for name in self.rest if rt.in_pr_sample(ROOT / name) or rt._under(ROOT / name, rt.DOC_EXAMPLES)})
+
+    def test_each_part_hands_run_tests_its_own_files_and_the_base(self):
+        calls = []
+        for base in ("origin/main", ""):
+            for part in ("tests-1-of-4", "tests-4-of-4"):
+                with self.subTest(base=base, part=part), mock.patch.object(rt, "main", lambda argv: calls.append(argv) or 0), \
+                        mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": base}), mock.patch.object(rt, "install_stop_handlers"):
+                    calls.clear()
+                    self.assertEqual(cp.run_tests_of(part), 0)
+                    self.assertEqual(len(calls), 1)
+                    prefix = [f"--pr-base={base}"] if base else []
+                    self.assertEqual(calls[0], prefix + [str(ROOT / name) for name in cp.select_tests(part, self.tests)])
+
+    def test_each_part_hands_run_tests_its_vir_share_and_the_base(self):
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            for i in range(103):
+                (directory / f"case_{i:03}.vpr").write_text("", encoding="utf-8")
+            calls = []
+            shares = []
+            for k in range(1, 5):
+                part = f"tests-{k}-of-4"
+                with mock.patch.object(rt, "main", lambda argv: calls.append(argv) or 0), mock.patch.object(rt, "install_stop_handlers"), \
+                        mock.patch.object(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 0)), \
+                        mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": "origin/main"}):
+                    calls.clear()
+                    self.assertEqual(cp.run_vir(part, directory, 103), 0)
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(calls[0][0], "--pr-base=origin/main")
+                    self.assertEqual(calls[0][1:3], ["--expect-passed", str(len(calls[0]) - 3)])
+                    shares.append(calls[0][3:])
+            self.assertEqual(sorted(sum(shares, [])), sorted(str(f) for f in directory.glob("*.vpr")))
+            self.assertEqual(len(sum(shares, [])), 103, "a case in two shares")
+
+    def test_a_part_with_nothing_to_run_is_red(self):
+        # an empty share never ends green (a part never skips what it owns, nor reports a part it did not run)
+        with mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")), \
+                mock.patch.object(cp, "universe", lambda root=ROOT: [("tests/a/x.c", False)]), \
+                mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": "origin/main"}):
+            n = 3
+            empty = next(f"tests-{k}-of-{n}" for k in range(1, n + 1) if cp.slice_of("tests/a/x.c", n) != k)
+            self.assertEqual(cp.run_tests_of(empty), 1)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "only.vpr").write_text("", encoding="utf-8")
+            empty = next(f"tests-{k}-of-3" for k in range(1, 4) if cp.slice_of("only.vpr", 3) != k)
+            with mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")), \
+                    mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": "origin/main"}):
+                self.assertEqual(cp.run_vir(empty, Path(d), 1), 1)
+
+    def test_a_helper_that_fails_stops_the_part_red(self):
+        # an environment check.sh's validate would have refused is refused by the commands themselves
+        with mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")):
+            for env in ({"CERASTES_CHECK_BASE": "x", "CERASTES_LONG": "1"},):
+                with mock.patch.dict(os.environ, env):
+                    with self.assertRaises(cp.PartError):
+                        cp.run_tests_of("tests-1-of-4")
+                    with self.assertRaises(cp.PartError):
+                        cp.run_vir("tests-1-of-4", Path("/nonexistent"), 1)
+                    self.assertEqual(cp.main(["run-tests", "tests-1-of-4"]), 2)
+            with mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": "x", "CERASTES_LONG": "1"}):
+                self.assertEqual(cp.main(["run-tests", "long"]), 2)
+
+
+def setUpModule():
+    # the PR-tier CI job's own environment (CERASTES_CHECK_BASE, CERASTES_CHECK_PART, CERASTES_LONG) is not the one
+    # these tests are about: each sets what it means
+    global _saved
+    _saved = {k: os.environ.pop(k) for k in ("CERASTES_CHECK_BASE", "CERASTES_CHECK_PART", "CERASTES_LONG") if k in os.environ}
+
+
+def tearDownModule():
+    os.environ.update(_saved)
 
 
 if __name__ == "__main__":

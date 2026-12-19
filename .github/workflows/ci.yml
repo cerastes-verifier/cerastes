@@ -24,6 +24,9 @@
 # the [parts] table of scripts/ci_toolchains.toml, scripts/check.sh told which by CERASTES_CHECK_PART
 # (scripts/check_parts.py).  The matrix entry's `label` (the profile and its part) names the job and its evidence.
 # CERASTES_LONG is 1 for the part `long` (the long tier, off unless the toolchains file's [parts] says `long = true`) and 0 elsewhere.
+# Pull requests and pushes run the PR tier in parts too (question 656: one job took up to 5 h 57 min of the 6): `static` and
+# `tests-K-of-N` with N = pr_macos or pr_linux of the same table, CERASTES_CHECK_BASE set beside CERASTES_CHECK_PART, so that
+# the parts together make the Silicon runs of the unsplit tier; Windows is never split.
 # Docs publishing stays in docs.yml.
 #
 # Actions are pinned to full commit SHAs (the comment gives the release);

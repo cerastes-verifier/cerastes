@@ -11,19 +11,21 @@ what the workflow, the setup scripts and the test runner need.
   ci_profile.py matrix --event E [--select S]
                                             the three job matrices, as GitHub step outputs
                                             (`macos=[...]`, `linux=[...]`, `windows=[...]`)
-  ci_profile.py parts PLATFORM              the parts of the full check that a job of the platform runs
-                                            (scripts/check_parts.py), one per line
+  ci_profile.py parts PLATFORM [--event E]  the parts that a job of the platform runs on the event (the schedule by
+                                            default; scripts/check_parts.py), one per line
   ci_profile.py exclusions NAME             the profile's exclusions, one JSON object per line
 
 The selection (item 4): a pull request or a push runs the `every` profiles; the schedule runs `every`
 and `nightly`; a dispatch runs `every` and `nightly` when its `profiles` input is empty, every profile
 for `all`, and exactly the named profiles otherwise (names separated by commas or blanks).
 
-The parts (decision 0016 item 15): the schedule and a dispatch run the full check, which one job per profile cannot
-finish inside GitHub's six hours, so each macOS and Linux profile has one job per part of the `[parts]` table of the
-toolchains file (the `static` part, `tests-K-of-N` for K = 1 to N, and `long` when the table asks for it); an entry
-then also names its `part`.  A pull request and a push run the PR tier, one job per profile with no part.  Every macOS
-and Linux entry has a `label`, the profile alone or the profile and its part: the job's name and the artifact's.
+The parts (decision 0016 item 15): the full check, which the schedule and a dispatch run, and the PR tier, which a pull
+request and a push run, are each more than one job per profile can finish inside GitHub's six hours, so each macOS and
+Linux profile has one job per part (the `static` part and `tests-K-of-N` for K = 1 to N; and `long` when the table asks
+for it, in the full check only); an entry then also names its `part`.  N is `macos` or `linux` of the `[parts]` table for
+the full check and `pr_macos` or `pr_linux` for the PR tier (the part names are the same: CERASTES_CHECK_BASE, which the
+workflow sets in the PR tier alone, decides the tier).  Every macOS and Linux entry has a `label`, the profile and its
+part: the job's name and the artifact's.  A Windows entry is never split.
 
 Exit status: 0, 1 when the file or a request is wrong (with a message on stderr).
 """
@@ -49,7 +51,7 @@ RUNNERS = {
     "ubuntu-24.04": ("linux", "24.04"),
     "windows-2025": ("windows", 26100),
 }
-PARTS_FIELDS = {"macos": int, "linux": int, "long": bool}
+PARTS_FIELDS = {"macos": int, "linux": int, "long": bool, "pr_macos": int, "pr_linux": int}
 MAX_SLICES = 64
 COMMON = {"name": str, "platform": str, "runner": str, "cadence": str, "jobs": int, "clang_major": int,
           "gcc_major": int, "build": str}
@@ -76,7 +78,8 @@ class ProfileError(Exception):
 
 def parts_problems(table):
     """Everything wrong with the `[parts]` table: the number of slices of the tests for each platform that
-    splits the full check, and whether the schedule and a dispatch also run the long tier (scripts/check_parts.py)."""
+    splits the full check (`macos`, `linux`) and the PR tier (`pr_macos`, `pr_linux`), and whether the schedule and a
+    dispatch also run the long tier (scripts/check_parts.py)."""
     if not isinstance(table, dict):
         return ["`parts` must be a table"]
     problems = []
@@ -96,10 +99,16 @@ def part_names(slices, long=False):
     return ["static", *(f"tests-{k}-of-{slices}" for k in range(1, slices + 1)), *(["long"] if long else [])]
 
 
-def parts_of(table):
-    """The parts a job of each splitting platform runs, from the `[parts]` table (an empty one: no split)."""
+def parts_of(table, tier="full"):
+    """The parts a job of each splitting platform runs, from the `[parts]` table (an empty one: no split).  `tier` is
+    `full` (the schedule and a dispatch: `macos` and `linux` slices, and `long` when the table says so) or `pr` (pull
+    requests and pushes: `pr_macos` and `pr_linux` slices, never `long`: the PR tier never selects a long test)."""
     if not table:
         return {}
+    if tier == "pr":
+        return {platform: part_names(table[f"pr_{platform}"]) for platform in ("macos", "linux")}
+    if tier != "full":
+        raise ProfileError(f"no tier `{tier}`")
     return {platform: part_names(table[platform], table["long"]) for platform in ("macos", "linux")}
 
 
@@ -235,14 +244,14 @@ def load(path=TOOLCHAINS, root=None):
     return {p["name"]: p for p in data["profile"]}
 
 
-def load_parts(path=TOOLCHAINS):
-    """The parts a job of each platform runs on the events that run the full check ({} when the file has no
-    `[parts]` table: no split).  The file is validated by `load`, which the caller has called."""
+def load_parts(path=TOOLCHAINS, tier="full"):
+    """The parts a job of each platform runs in the tier ({} when the file has no `[parts]` table: no split).  The file
+    is validated by `load`, which the caller has called."""
     try:
         data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as e:
         raise ProfileError(f"{path}: {e}") from e
-    return parts_of(data.get("parts"))
+    return parts_of(data.get("parts"), tier)
 
 
 def profile(name, path=TOOLCHAINS):
@@ -276,9 +285,11 @@ def select(profiles, event, chosen=""):
     return [n for n, p in profiles.items() if p["cadence"] in cadences]
 
 
-def full_check(event):
-    """Whether the event runs the full check (CERASTES_CHECK_BASE empty), which is spread over parts."""
-    return event in ("schedule", "workflow_dispatch")
+def tier_of(event):
+    """The tier an event runs, which decides how many parts a job is spread over: `full` (the schedule and a
+    dispatch: CERASTES_CHECK_BASE empty) or `pr` (pull requests and pushes: CERASTES_CHECK_BASE set).  An event with no
+    selection is `select`'s to refuse."""
+    return "pr" if event in ("pull_request", "push") else "full"
 
 
 def matrices(profiles, names, parts=None):
@@ -311,9 +322,12 @@ def main(argv):
                 raise ProfileError(f"the profile `{argv[1]}` has no field `{argv[2]}`")
             print(p[argv[2]])
             return 0
-        if argv[:1] == ["parts"] and len(argv) == 2:
+        if argv[:1] == ["parts"] and len(argv) in (2, 4) and (len(argv) == 2 or argv[2] == "--event"):
             load()
-            for part in load_parts().get(argv[1], []):
+            if len(argv) == 4:
+                select(load(), argv[3])  # an event the matrix refuses is refused here too (it would read as the full check)
+            tier = tier_of(argv[3]) if len(argv) == 4 else "full"
+            for part in load_parts(tier=tier).get(argv[1], []):
                 print(part)
             return 0
         if argv[:1] == ["exclusions"] and len(argv) == 2:
@@ -332,7 +346,7 @@ def main(argv):
             if event is None:
                 raise ProfileError("matrix needs --event")
             profiles = load()
-            m = matrices(profiles, select(profiles, event, chosen), load_parts() if full_check(event) else None)
+            m = matrices(profiles, select(profiles, event, chosen), load_parts(tier=tier_of(event)))
             print(f"macos={json.dumps(m['macos'], separators=(',', ':'))}")
             print(f"linux={json.dumps(m['linux'], separators=(',', ':'))}")
             print(f"windows={json.dumps(m['windows'], separators=(',', ':'))}")

@@ -8189,16 +8189,18 @@ class CiSelectionTests(unittest.TestCase):
     def test_the_matrix_command_prints_three_json_lines(self):
         proc = self.matrix("--event", "push")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout, 'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27"}]\n'
-                                      'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04"}]\n'
-                                      'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]\n')
+        # question 656: the PR tier is spread over the parts of `[parts]` (pr_macos, pr_linux), Windows is one job
+        self.assertEqual(proc.stdout.splitlines(), [
+            'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-static","part":"static"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-1-of-4","part":"tests-1-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-2-of-4","part":"tests-2-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-3-of-4","part":"tests-3-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"label":"macos-27-tests-4-of-4","part":"tests-4-of-4"}]',
+            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-1-of-4","part":"tests-1-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-2-of-4","part":"tests-2-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-3-of-4","part":"tests-3-of-4"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"label":"ubuntu-26.04-tests-4-of-4","part":"tests-4-of-4"}]',
+            'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]'])
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
         got = self.outputs(proc.stdout)
         for key in ("macos", "linux"):
             self.assertTrue(got[key])
             for entry in got[key]:
-                self.assertEqual(sorted(entry), ["jobs", "label", "profile", "runner"])
+                self.assertEqual(sorted(entry), ["jobs", "label", "part", "profile", "runner"])
                 self.assertIs(type(entry["jobs"]), int)
 
     def test_every_event_that_checks_a_change_runs_both_references(self):

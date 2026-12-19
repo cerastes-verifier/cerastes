@@ -26,7 +26,9 @@
 # GitHub allows a job, so each macOS and Linux profile runs it as one job per part (scripts/check_parts.py, decision 0016
 # item 15): `static` (every stage that needs no test run), `tests-K-of-N` for K = 1 to N (a share of the tests, of the
 # VIR self-test's cases and the lint of their Viper) and, when `long` is true, `long` (tests/long, decision 0057).
-# macos and linux are N for each platform; the pull requests and the pushes run the PR tier, one job per profile.
+# macos and linux are N for each platform.  The pull requests and the pushes run the PR tier (decision 0016 items 14 and 15)
+# in parts too: `static` and `tests-K-of-N` for K = 1 to pr_N (pr_macos, pr_linux: the same names, the tier chosen by
+# CERASTES_CHECK_BASE), never `long`; their jobs are the `every` profiles' (the two references).
 # The jobs assert these majors and record the exact builds (decision 0053 item 1).  A new toolchain starts as
 # `dispatch` and becomes `nightly` once a full check on it is green.  The two references (`every`) are pinned
 # in the harness self-test too: changing one is a reviewed change of both files.
@@ -180,3 +182,11 @@ linux_profile = "ubuntu-26.04"
 macos = 8
 linux = 8
 long = false
+
+# The PR tier's parts (pull requests and pushes): the unsplit PR tier job needed 5.3 to 5.9 hours on macOS and 3.7 to 5.9 on
+# Linux (GitHub cancels a job at six, and one push ran out of time in its tests stage).  About 45 minutes of stages need no
+# test (`static`) and about 232 (Linux, 4 cores) or 310 (macOS, 3 cores) minutes of tests, Viper lint and VIR cases are
+# spread over the parts: 4 parts end in about 70 to 95 minutes (Linux) and 90 to 130 (macOS) by the measured jobs, which no
+# part has yet confirmed.  Eleven jobs a push: static and 4 parts on each platform, and Windows.
+pr_macos = 4
+pr_linux = 4

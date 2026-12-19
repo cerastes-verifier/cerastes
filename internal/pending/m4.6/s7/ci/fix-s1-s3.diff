@@ -1,0 +1,156 @@
+--- build/m4.6/s7/audit-ci-wt/scripts/check.sh	2026-12-18 22:52:54.877526478 -0500
++++ scripts/check.sh	2026-12-18 23:06:00.149753411 -0500
+@@ -18,7 +18,8 @@
+ # (static, tests-K-of-N or long: scripts/check_parts.py, decision 0016 item 15): the stages of that part only, so that the
+ # nightly CI run can spread the full check over jobs that each finish inside GitHub's six hours.  The parts together run
+ # every stage and every test once; the first three stages, the generation of the VIR cases and the two reports at the
+-# end are in every part.  A part ends with "part ... green (not the full check)", never "all green".
++# end are in every part.  A part ends with "part ... green (not the full check)", or, in the PR tier,
++# "part ... green in the PR tier (not the full check)", never "all green".
+ # A part may run in the PR tier too (CERASTES_CHECK_PART together with CERASTES_CHECK_BASE: CI's pull requests and pushes,
+ # question 656): `static` and `tests-K-of-N`, never `long`; scripts/check_parts.py gives each part's test runs the same
+ # --pr-base as the unsplit PR tier's, and the parts together make exactly its Silicon runs and run its stages (the token
+@@ -211,7 +212,12 @@
+ python3 scripts/edg_tree.py describe --verify-build
+ python3 scripts/vlibc_tree.py describe
+ if [[ -n "$part" ]]; then
+-  printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
++  # a part of the PR tier says so: its last line is what gets quoted as evidence
++  if [[ -n "$pr_base" ]]; then
++    printf '\ncheck.sh: part %s green in the PR tier (not the full check)\n' "$part"
++  else
++    printf '\ncheck.sh: part %s green (not the full check)\n' "$part"
++  fi
+   exit 0
+ fi
+ if [[ -n "$pr_base" ]]; then
+--- build/m4.6/s7/audit-ci-wt/scripts/ci_profile.py	2026-12-18 22:52:54.877526478 -0500
++++ scripts/ci_profile.py	2026-12-18 23:06:00.150046878 -0500
+@@ -324,6 +324,8 @@
+             return 0
+         if argv[:1] == ["parts"] and len(argv) in (2, 4) and (len(argv) == 2 or argv[2] == "--event"):
+             load()
++            if len(argv) == 4:
++                select(load(), argv[3])  # an event the matrix refuses is refused here too (it would read as the full check)
+             tier = tier_of(argv[3]) if len(argv) == 4 else "full"
+             for part in load_parts(tier=tier).get(argv[1], []):
+                 print(part)
+--- build/m4.6/s7/audit-ci-wt/scripts/test_check_parts.py	2026-12-18 22:52:54.883205121 -0500
++++ scripts/test_check_parts.py	2026-12-18 23:06:06.513586287 -0500
+@@ -503,6 +503,7 @@
+                 status, out, _ = run
+                 self.assertEqual(status, 0, out)
+                 self.assertIn(f"check.sh: part {part} green (not the full check)", out)
++                self.assertNotIn("in the PR tier", out, "the full check's parts say nothing of the tier")
+                 self.assertNotIn("all green", out)
+ 
+     def test_the_parts_run_every_command_of_the_default_run_once(self):
+@@ -552,9 +553,11 @@
+                 status, out, _ = run
+                 self.assertEqual(status, 0, out)
+                 self.assertIn("check.sh: the PR tier, against origin/main", out)
+-                self.assertIn(f"check.sh: part {part} green (not the full check)", out)
++                # the last line names the tier (audit S1): a PR-tier part is never quoted as a part of the full check
++                self.assertIn(f"check.sh: part {part} green in the PR tier (not the full check)", out)
++                self.assertNotIn(f"check.sh: part {part} green (not the full check)", out)
+                 self.assertNotIn("all green", out)
+-                self.assertNotIn("green in the PR tier", out, "that line is the unsplit tier's")
++                self.assertNotIn("check.sh: green in the PR tier", out, "that line is the unsplit tier's")
+ 
+     def test_the_parts_in_the_pr_tier_run_every_command_of_the_unsplit_pr_tier_once(self):
+         base = "origin/main"
+@@ -736,6 +739,16 @@
+         self.assertEqual(len(parts("linux")), 9)
+         self.assertEqual(parts("linux", "--event", "schedule"), parts("linux"))
+         self.assertEqual(parts("windows", "--event", "push"), [])
++        # an event the matrix refuses is refused, not read as the full check (audit S3)
++        for event in ("pul_request", "merge_group", "pull_request_target", "foo", ""):
++            with self.subTest(event=event):
++                proc = subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "parts", "linux", "--event", event],
++                                      capture_output=True, text=True)
++                self.assertEqual((proc.returncode, proc.stdout), (1, ""), proc.stderr)
++                self.assertIn("no selection for the event", proc.stderr)
++                matrix = subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "matrix", "--event", event],
++                                        capture_output=True, text=True)
++                self.assertEqual(matrix.returncode, 1)
+ 
+     def test_the_parts_of_a_platform_cover_every_stage_and_every_test(self):
+         # the part names a job runs are a set that runs every stage once (static) and every test file once; in the PR tier
+@@ -761,19 +774,31 @@
+                     self.assertNotIn("long", names)
+ 
+ 
++_resolve = Path.resolve
++
++
+ class PrTierPartsTests(unittest.TestCase):
+     """The PR tier in parts (question 656), on the real tree: run_tests.py chooses the tests whose Silicon runs one test at a
+     time (PrTier.selects), so the parts' choices must be exactly the unsplit tier's, each test in one part."""
+ 
+     COUNTS = (1, 2, 3, 4, 5, 8)
+ 
++    @staticmethod
++    def table_counts():
++        """The number of slices the toolchains file asks for: the PR tier's and the full check's, for each platform."""
++        import tomllib
++        table = tomllib.loads((HERE / "ci_toolchains.toml").read_text(encoding="utf-8"))["parts"]
++        return {table[key] for key in ("pr_macos", "pr_linux", "macos", "linux")}
++
+     @classmethod
+     def setUpClass(cls):
+         # the tier reads each test's includes at every selection: read each once (the files do not change in the test)
+         import functools
+-        patcher = mock.patch.object(rt, "helpers_included", functools.cache(rt.helpers_included))
+-        patcher.start()
+-        cls.addClassCleanup(patcher.stop)
++        for patcher in (mock.patch.object(rt, "helpers_included", functools.cache(rt.helpers_included)),
++                        # and each path is resolved once: the same answers, five times faster
++                        mock.patch.object(Path, "resolve", functools.cache(lambda self, strict=False: _resolve(self, strict=strict)))):
++            patcher.start()
++            cls.addClassCleanup(patcher.stop)
+         cls.tests = cp.universe()
+         cls.names = [name for name, _ in cls.tests]
+         cls.longs = {name for name, long in cls.tests if long}
+@@ -797,19 +822,21 @@
+                 "many": self.tier(*self.some), "a long test": self.tier(next(n for n in self.names if n in self.longs))}
+ 
+     def test_the_union_of_the_parts_is_the_unsplit_selection(self):
+-        # the selection of each part is taken over its own files for N = 4 (every test is looked at once per change set);
+-        # the other counts split the same unsplit selection by the same slices
++        # for every count the toolchains file asks for (pr_macos, pr_linux, macos, linux) and for 1, 2, 3, 5, 8, each part's
++        # selection is taken over that part's own files (PrTier.selects, as run_tests.py makes it when a part hands it its
++        # files), and the parts together are compared with the selection over all the tests (the unsplit tier's)
++        counts = sorted(set(self.COUNTS) | self.table_counts())
++        self.assertTrue(self.table_counts() <= set(counts))
+         for label, tier in self.change_sets().items():
+             unsplit = {name for name in self.rest if tier.selects(ROOT / name)}
+-            by_part = {n: [{name for name in unsplit if cp.slice_of(name, n) == k} for k in range(1, n + 1)] for n in self.COUNTS}
+-            by_part[4] = [self.selected(tier, f"tests-{k}-of-4") for k in range(1, 5)]
+-            for n in self.COUNTS:
+-                shares = by_part[n]
++            for n in counts:
++                shares = [self.selected(tier, f"tests-{k}-of-{n}") for k in range(1, n + 1)]
+                 with self.subTest(change=label, n=n):
+                     self.assertEqual(set().union(*shares), unsplit)
+                     self.assertEqual(sum(len(s) for s in shares), len(unsplit), "a test selected in two parts")
+                     # the long tier is in no part of the PR tier, and PrTier never selects a long test
+                     self.assertFalse(unsplit & self.longs)
++                    self.assertFalse(set().union(*shares) & self.longs)
+ 
+     def test_a_changed_test_runs_in_exactly_one_part_with_silicon(self):
+         # a changed test reaches Silicon in the tier (`selects`), and it is in the one part its path hashes to
+--- build/m4.6/s7/audit-ci-wt/internal/decisions/0016-ci.md	2026-12-18 22:52:54.665200597 -0500
++++ internal/decisions/0016-ci.md	2026-12-18 23:07:31.931381197 -0500
+@@ -233,8 +233,10 @@
+     the parts together make exactly the unsplit tier's; a test the push changed runs, with Silicon, in the one part its
+     path hashes to); `runs` answers `no` for the token table with the base set (the unsplit tier never ran it: its
+     `build/vpr` is partial), so the parts run the stages of the unsplit tier and no others. An empty share is red, as in
+-    the nightly's parts. Proof: `scripts/test_check_parts.py` (the real tree with real change sets: union of the parts'
+-    selections equals the unsplit one, parts disjoint, a changed test or helper in its part; the stage list per part in
++    the nightly's parts. A part run with the base set ends `check.sh: part <part> green in the PR tier (not the full
++    check)`, the nightly's `check.sh: part <part> green (not the full check)` unchanged, so the last line names the tier. Proof: `scripts/test_check_parts.py` (the real tree with real change sets: union of the parts'
++    selections equals the unsplit one for N = 1, 2, 3, 5, 8 and for the counts of the `[parts]` table (4 and 8), each part's
++    selection taken over its own files; parts disjoint, a changed test or helper in its part; the stage list per part in
+     the stub sandbox; the stage question's faults with the base set), and the real `run_tests.main` with `run_one` mocked,
+     `--pr-base` against the unsplit run and the four parts: 10,494 tests, no difference. The nightly's parts, the default
+     `check.sh` and the job names of Windows are unchanged; the job names of the macOS and Linux push and pull-request

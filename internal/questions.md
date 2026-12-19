@@ -2948,3 +2948,27 @@ session's 647 and 648 are 651 and 652 here; the session's commit `b0c98f71`, Com
   at 48 jobs (recommended), (b) at 64, (c) the long and static parts only. **The owner's answer:** "Just increase the
   timeout for those 3 and the commit and finish. Theres no reason to rerun the entire test suite for this." Built: the
   two files' `// timeout:` raised from 900 to 1800; no rerun of the suite.
+
+## M4.6 session 7 (2026-12-19): questions from 654 (session 6's open questions, answered (a) by the owner)
+
+The owner answered (a) to each of the handoff's §8 questions after session 6, written as "a" under each in the main
+checkout's `internal/handoff.md` (uncommitted there; the owner, 2026-12-19 about 03:23Z: "I did answer a to all of the
+questions anyway. They were on main instead of in your worktree").
+
+- **654. The lint's grouping hole in the rule families it still has** (handoff §8 question 1 after session 6; the
+  owner's answer (a)). Not fail closed at the lint layer, no wrong verdict: the encoder writes the right rows; the lint, which is there
+  to catch an encoder that does not, would accept a row whose grouping parentheses moved. Commit 8 fixed every counted
+  heap view; `lint-owner-h2-report-1.md` (`internal/pending/m4.6/s6/h/`) found 204 regrouped mutants accepted in the
+  `alloc_struct` views' two-binder rows, 169 in `copy_arr_<t>` and the one-cell views' first clause, with about 55
+  other `norm_viper` comparisons not probed. **Answer (a):** a lint-owner closes them at the start of session 7, before
+  Part M's lint rows, with the exact comparison Commit 8 uses, the 373 mutants regenerated with
+  `scripts/lint_mutate.py`'s `clause-regrouped` class, and a 30-minute audit read; its own commit. Not taken: (b) M4.8
+  with the lint's other listed limits; (c) leave it.
+- **655. A nightly of about 56 jobs** (handoff §8 question 2; the owner's answer (a)). Not a soundness matter. **Answer (a):** keep
+  the split of `b0c98f71` and read the first nightly; lower or raise N in `scripts/ci_toolchains.toml`'s `[parts]` from
+  what it shows. Not taken: (b) split only the reference profiles.
+- **656. The push tier nearly fills GitHub's six-hour job limit on Linux** (handoff §8 question 3; the owner's answer (a)).
+  Not a soundness matter: a cancelled job reports nothing. **Answer (a):** give the push and pull-request jobs the same parts
+  (`tests-K-of-N` of the PR tier beside `static`), a small change to `scripts/ci_profile.py` and the workflow, early in
+  session 7, read by the auditor before its commit; `tests/memory/negative/forall_not_loop_allsame_inverted.c` moves to
+  the long tier only if it times out again. Not taken: (b) a 1-in-16 PR sample; (c) dispatch by hand after a push.
