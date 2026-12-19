@@ -1,0 +1,68 @@
+35	not.wellformed	internal	tests/memory/main_args_globals.c	9	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+35	postcondition.violated	internal	tests/memory/main_args_globals.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+36	not.wellformed	internal	tests/memory/main_args_globals.c	9	12	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	tests/memory/main_args_globals.c	9	12	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	tests/memory/main_args_globals.c	10	12	internal check: well-formedness of the trusted contract of program_start for `total`
+37	postcondition.violated	internal	tests/memory/main_args_globals.c	10	12	internal check: Silicon's own check of the trusted contract of program_start for `total`
+38	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+38	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+39	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+39	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+40	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+40	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+41	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+41	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+42	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+42	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+43	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+43	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+44	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+44	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+45	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+45	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+46	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+46	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+47	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+47	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+48	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+49	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+49	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+50	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+50	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+55	not.wellformed	internal	tests/memory/main_args_globals.c	12	5	internal check: well-formedness of the contract of `main`
+55	postcondition.violated	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the postcondition of `main`
+64	call.precondition	internal	tests/memory/main_args_globals.c	12	5	internal check: Silicon's own check of the call of program_start
+68	assert.failed	null-dereference	tests/memory/main_args_globals.c	14	18	dereferences `&g`, which may be null
+69	assert.failed	permission	tests/memory/main_args_globals.c	14	18	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+70	assert.failed	uninitialized	tests/memory/main_args_globals.c	14	18	`g` may be read here before it is given a value
+71	assert.failed	null-dereference	tests/memory/main_args_globals.c	14	28	dereferences `&total`, which may be null
+72	assert.failed	permission	tests/memory/main_args_globals.c	14	28	reads `total` without owning it: `main` needs `reads(total)` or `owns(total)` in its contract
+73	assert.failed	uninitialized	tests/memory/main_args_globals.c	14	28	`total` may be read here before it is given a value
+74	assert.failed	check	tests/memory/main_args_globals.c	14	39	this `check` may not hold
+76	assert.failed	null-dereference	tests/memory/main_args_globals.c	15	9	dereferences `&total`, which may be null
+77	assert.failed	permission	tests/memory/main_args_globals.c	15	9	writes `total` without owning it: `main` needs `owns(total)` in its contract
+80	assert.failed	null-dereference	tests/memory/main_args_globals.c	16	18	dereferences `&total`, which may be null
+81	assert.failed	permission	tests/memory/main_args_globals.c	16	18	reads `total` without owning it: `main` needs `reads(total)` or `owns(total)` in its contract
+82	assert.failed	uninitialized	tests/memory/main_args_globals.c	16	18	`total` may be read here before it is given a value
+83	assert.failed	null-dereference	tests/memory/main_args_globals.c	16	35	dereferences `&g`, which may be null
+84	assert.failed	permission	tests/memory/main_args_globals.c	16	35	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+85	assert.failed	uninitialized	tests/memory/main_args_globals.c	16	35	`g` may be read here before it is given a value
+86	assert.failed	null-dereference	tests/memory/main_args_globals.c	16	49	dereferences `argv`, which may be null
+87	assert.failed	lifetime	tests/memory/main_args_globals.c	16	49	uses `argv` after the object it points to may have ended
+88	assert.failed	out-of-bounds	tests/memory/main_args_globals.c	16	49	reads `argv[argc]` outside the object `argv` points into
+89	assert.failed	permission	tests/memory/main_args_globals.c	16	49	reads `argv[argc]` without owning it: the object it points to may have ended
+90	assert.failed	uninitialized	tests/memory/main_args_globals.c	16	49	`argv[argc]` may be read here before it is given a value
+92	assert.failed	lifetime	tests/memory/main_args_globals.c	16	49	uses `argv[argc]` after the object it points to may have ended
+93	assert.failed	check	tests/memory/main_args_globals.c	16	64	this `check` may not hold
+94	assert.failed	null-dereference	tests/memory/main_args_globals.c	17	11	dereferences `argv`, which may be null
+95	assert.failed	lifetime	tests/memory/main_args_globals.c	17	11	uses `argv` after the object it points to may have ended
+96	assert.failed	out-of-bounds	tests/memory/main_args_globals.c	17	11	reads `argv[argc]` outside the object `argv` points into
+97	assert.failed	permission	tests/memory/main_args_globals.c	17	11	reads `argv[argc]` without owning it: the object it points to may have ended
+98	assert.failed	uninitialized	tests/memory/main_args_globals.c	17	11	`argv[argc]` may be read here before it is given a value
+100	assert.failed	lifetime	tests/memory/main_args_globals.c	17	11	uses `argv[argc]` after the object it points to may have ended
+105	assert.failed	null-dereference	tests/memory/main_args_globals.c	20	10	dereferences `&g`, which may be null
+106	assert.failed	permission	tests/memory/main_args_globals.c	20	10	reads `g` without owning it: `main` needs `reads(g)` or `owns(g)` in its contract
+107	assert.failed	uninitialized	tests/memory/main_args_globals.c	20	10	`g` may be read here before it is given a value
+108	assert.failed	overflow	tests/memory/main_args_globals.c	20	12	signed `int` subtraction may overflow
+111	assert.failed	missing-return	tests/memory/main_args_globals.c	21	1	control may reach the end of `main` without returning a value

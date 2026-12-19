@@ -773,6 +773,9 @@ struct Clause
     // The parameters (indexes into Function::params) whose `not_invalidating` marker the spliced equalities are for (decision 0058 item 2, audit round 2 N2); the
     // postcondition message names them.  Empty: the message falls back to the first marked parameter.
     std::vector<int> added_params {};
+    // Record 0075 item 17: set by Builder::give_entry_args on the one synthetic clause `reads_range(argv, argc + 1)` of the entry `main(int argc, char **argv)`, and by nothing else.  The clause is
+    // never printed as a method `requires` (the entry's rows are program_start's); every rule that reads `requires_` names it by this field, never by its shape alone.
+    bool entry_args {false};
 };
 
 // The shape of a loop statement (decision 0014 items 4 and 5).
@@ -1397,6 +1400,11 @@ public:
     {
         return entry_;
     }
+    // Record 0075 item 17: the entry takes `(int argc, char **argv)` (it has parameters; check_program admits exactly that form).  False for a parameterless entry or none.
+    bool entry_has_args() const
+    {
+        return entry_ != nullptr && !entry_->params.empty();
+    }
 
     // Arena (used by the Builder).
     Expr* new_expr()
@@ -1922,6 +1930,10 @@ public:
     // Record 0065 item 8: `offset` (an integer expression, null = absent = zero) is the atom's third operand `c`; a constant 0 is dropped to absent (so `p + 0` is `p`, byte for byte); with a non-zero one the encoder spells the atom's `c_text`.
     const Expr* range_atom(AtomKind kind, const Expr* ptr, const Expr* count, int amount, SrcLoc loc,
                            const Expr* offset = nullptr);
+    // Record 0075 item 17: the entry `int main(int argc, char **argv)` holds `argv[0 .. argc]` as the read-range place of one synthetic `requires` clause `reads_range(argv, argc + 1)` (amount number 0,
+    // `Clause::entry_args` set), which prints no `requires` row (the entry's rows are program_start's).  The encoder calls it once, after its own checks of `main`'s contract and before the body and its
+    // annotations are encoded.  `entry` has exactly two parameters and no `requires` yet (std::logic_error otherwise).
+    void give_entry_args(Function& entry, SrcLoc loc);
     // Record 0075 item 4: `cerastes_strlen(p)`: `formal` is a `Formal` of a pointer parameter, `size_t_type` the integer type of size_t.  Kind StrLen, type `size_t_type`; the encoder sets c_text.
     const Expr* str_len(const Expr* formal, Type size_t_type, SrcLoc loc);
     // Record 0075 item 3: the string atom `cerastes_owns_string(p)` (kind OwnsRange) or `cerastes_string(p)` (ReadsRange) on the pointer `Formal` `formal`: a range atom with `string_atom` set,

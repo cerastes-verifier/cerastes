@@ -989,7 +989,8 @@ public:
         {
             // every read `pure` function has its definition check, a contract or not (record 0062 item 9: its body is a clause)
             // a read predicate has no contract to check (record 0069 item 2: its one `requires` is its body, and the body holds no operation)
-            if (!f.predicate && (f.pure || !f.requires_.empty() || !f.ensures_.empty() || !f.decreases_.empty()))
+            // the entry's synthetic clause (record 0075 item 17) is no contract of the user's: it alone selects nothing
+            if (!f.predicate && (f.pure || has_user_requires(f) || !f.ensures_.empty() || !f.decreases_.empty()))
             {
                 wf_method(f);
             }
@@ -1915,6 +1916,23 @@ private:
         }
         low::LMethod m;
         m.name = "program_start";
+        const Function* const argv_entry {prog_.entry_has_args() ? prog_.entry() : nullptr};
+        std::string arg_a;
+        std::string arg_v;
+        if (argv_entry != nullptr)
+        {
+            // record 0075 item 17: the two formals are the entry's own (`param_vars`, whatever the encoder named an unnamed parameter); every other check of the form is check_program's, and lowering refuses an entry that
+            // did not pass it (entry_args_form)
+            if (!entry_args_form(*argv_entry))
+            {
+                return; // function() has reported it
+            }
+            arg_a = param_vars(*argv_entry, 0)[0].name;
+            arg_v = param_vars(*argv_entry, 1)[0].name;
+            m.formals.push_back(low::LVar {arg_a, low::LType::Int});
+            m.formals.push_back(low::LVar {arg_v, low::LType::Ref});
+            out_.argv_live = true;
+        }
         m.trusted_reason =
             "program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first";
         if (prog_.has_literals())
@@ -1926,6 +1944,11 @@ private:
         if (prog_.has_read_only())
         {
             m.trusted_reason += " (a read-only block holds its values at write / 2: record 0075 item 11)";
+        }
+        if (argv_entry != nullptr)
+        {
+            m.trusted_reason +=
+                "; and the entry's arguments: 0 <= argc, a read share of argv[0 .. argc] at write / 2 with its flags and liveness, argv[argc] == NULL, every argv[i] below argc non-null and its block ARGV_LIVE (record 0075 item 17)";
         }
         m.decreases_assumed = true; // 0013 item 5
         m.head_comment = globals_witness();
@@ -2090,8 +2113,75 @@ private:
                 m.ensures_.push_back(clause(std::move(row), l.loc, "the string literal `" + literal_name(l.id) + "`"));
             }
         }
+        // record 0075 item 17: the entry's arguments, the last rows of the method (a program with the entry's arguments only)
+        if (argv_entry != nullptr)
+        {
+            for (E& row : argv_start_rows(*argv_entry, low::var(arg_a), low::var(arg_v)))
+            {
+                m.ensures_.push_back(clause(std::move(row), argv_entry->loc, "the arguments of `main`"));
+            }
+        }
         // After the allocation methods (they come first, decision 0032 item 4).
         out_.methods.insert(out_.methods.begin() + static_cast<std::ptrdiff_t>(alloc_at_.size()), std::move(m));
+    }
+
+    // Whether `f` has a `requires` clause of its own: every one but the entry's synthetic clause (Clause::entry_args)
+    static bool has_user_requires(const Function& f)
+    {
+        for (const Clause& c : f.requires_)
+        {
+            if (!c.entry_args)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0075 item 17: the entry is `int main(int argc, char **argv)` and holds exactly the one synthetic `reads_range(argv, argc + 1)` clause (check_program's `entry()` admits nothing else; an unchecked
+    // program is refused here, never lowered as the entry of arguments)
+    bool entry_args_form(const Function& f) const
+    {
+        return f.params.size() == 2U && f.requires_.size() == 1U && f.requires_[0U].entry_args &&
+               f.requires_[0U].expr != nullptr && f.requires_[0U].expr->kind == Expr::Kind::Atom &&
+               f.requires_[0U].expr->atom == AtomKind::ReadsRange && f.params[0U].type.is_int() &&
+               f.params[0U].type.int_type != nullptr && f.params[1U].type.is_ptr() &&
+               f.params[1U].type.pointee != nullptr && f.params[1U].type.pointee->is_ptr();
+    }
+    // Record 0075 item 17: the 13 rows of the entry's arguments, each its own `ensures` of program_start, in this order (S61 (e)'s text): the range of `argc`, `0 <= argc`, `argv != NULL`, WF of `argv`, the
+    // block holds `argc + 1` cells from `argv`, a read share of each cell's value and flag at `write / 2`, the flags, the values' WF, the block's liveness cell at `write / 2`, `argv[argc] == NULL`, every `argv[i]`
+    // below `argc` non-null, and (the only `ARGV_LIVE` of any `ensures`) the liveness of each argument string's block.  `A` and `V` are the entry's formals.
+    std::vector<E> argv_start_rows(const Function& entry, const E& A, const E& V)
+    {
+        using low::BinOp;
+        const Type& cell_type {*entry.params[1U].type.pointee}; // `char *`: the cells hold pointers
+        const std::string sfx {use_cell_type(cell_type)};
+        const E k {low::var("k")};
+        const E slot {low::dom("loc", {block_of(V), k})};
+        const E off {low::dom("offset_of", {V})};
+        const E share {read_only_share()}; // `write / 2`
+        const E in_count {
+            low::and_(low::bin(BinOp::Le, off, k),
+                      low::bin(BinOp::Lt, k, low::bin(BinOp::Add, off, low::bin(BinOp::Add, A, low::int_lit("1")))))};
+        const E in_args {low::and_(low::bin(BinOp::Le, off, k), low::bin(BinOp::Lt, k, low::bin(BinOp::Add, off, A)))};
+        const E value {low::field(slot, "v_" + sfx)};
+        std::vector<E> rows;
+        rows.push_back(range_check(A, *entry.params[0U].type.int_type));
+        rows.push_back(low::bin(BinOp::Le, low::int_lit("0"), A));
+        rows.push_back(low::bin(BinOp::Ne, V, low::null_()));
+        rows.push_back(wf_expr(V, &entry.params[1U].type));
+        rows.push_back(low::bin(BinOp::Le, low::bin(BinOp::Add, off, low::bin(BinOp::Add, A, low::int_lit("1"))),
+                                low::dom("len", {block_of(V)})));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_count, low::acc(slot, "v_" + sfx, share))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_count, low::acc(slot, "d_" + sfx, share))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_count, low::field(slot, "d_" + sfx))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_count, wf_expr(value, &cell_type))));
+        rows.push_back(low::acc(low::dom("lvloc", {block_of(V)}), "lv", share));
+        rows.push_back(low::bin(BinOp::Eq,
+                                low::field(low::dom("loc", {block_of(V), low::bin(BinOp::Add, off, A)}), "v_" + sfx),
+                                low::null_()));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_args, low::bin(BinOp::Ne, value, low::null_()))));
+        rows.push_back(low::forall_("k", {slot}, low::implies(in_args, low::dom("ARGV_LIVE", {block_of(value)}))));
+        return rows;
     }
 
     // The row group of an array global in `program_start` (decision 0063 items 9 and 15), each row its own `ensures`, in this order: the two quantified permissions over `[0, N)`;
@@ -7429,6 +7519,11 @@ private:
         if (const E g = global_live_disjunct(v.e))
         {
             live = low::bin(low::BinOp::Or, live, g);
+        }
+        // Record 0075 item 17: in the entry's body of a program whose entry takes `(argc, argv)`, a pointer into the block of an argument string is live (ARGV_LIVE has one source, program_start's last row)
+        if (const E a = argv_live_disjunct(v.e))
+        {
+            live = low::bin(low::BinOp::Or, live, a);
         }
         if (with_wf)
         {
@@ -13288,7 +13383,7 @@ private:
     // `has_globals()` or a literal: the unit has a `program_start`
     bool has_start() const
     {
-        return !prog_.globals().empty() || prog_.has_literals();
+        return !prog_.globals().empty() || prog_.has_literals() || prog_.entry_has_args();
     }
     // The literals the function holds (ascending ids; empty: none)
     const std::vector<int>& held_literals(const Function& f) const
@@ -13682,6 +13777,17 @@ private:
             r = r ? low::bin(low::BinOp::Or, r, d) : d;
         }
         return r;
+    }
+    // Record 0075 item 17 (question 596; decision D1, wide): `ARGV_LIVE(block_of(p))`, the disjunct of the use row of a pointer value in the BODY OF THE ENTRY of a program whose entry takes `(argc, argv)`; null
+    // in every other method and program (so their Viper is as it was).  `ARGV_LIVE` has no axiom: program_start's last row is its one source (the lint pins it).
+    E argv_live_disjunct(const E& p)
+    {
+        if (fn_.f == nullptr || fn_.f != prog_.entry() || !prog_.entry_has_args())
+        {
+            return E();
+        }
+        out_.argv_live = true;
+        return low::dom("ARGV_LIVE", {block_of(p)});
     }
     // The type of the place a site key names: a parameter's pointee, or a global's own type.
     Type key_pointee(int k) const
@@ -19913,6 +20019,10 @@ private:
             if (const E g = global_live_disjunct(v.leaves[i]))
             {
                 live = low::bin(low::BinOp::Or, live, g);
+            }
+            if (const E a = argv_live_disjunct(v.leaves[i]))
+            {
+                live = low::bin(low::BinOp::Or, live, a);
             }
             if (with_wf)
             {
@@ -33023,6 +33133,15 @@ private:
                 "a lemma that is bodiless, trusted, returns a value or is not a verified method reached lowering (record 0074 item 18)");
             return;
         }
+        // record 0075 item 17: the entry that takes `(argc, argv)`; the second net of check_program's entry(): lowered only when it holds exactly the one synthetic clause
+        const bool eargs {&f == prog_.entry() && !f.params.empty()};
+        if (eargs && !entry_args_form(f))
+        {
+            internal_error(f.loc,
+                           "the entry function with parameters reached lowering without the one reads_range clause "
+                           "(record 0075 item 17)");
+            return;
+        }
         fn_ = Fn {};
         list_exm_.clear();
         fn_.f = &f;
@@ -33062,9 +33181,9 @@ private:
             // record 0075 item 5: the ghost length of each string parameter, after every ordinary formal and before the ghost amounts
             m.formals.push_back(low::LVar {ghost_len_name(f, k), low::LType::Int});
         }
-        for (int k {0}; k < fa.nreq; ++k)
+        for (int k {0}; k < fa.nreq && !eargs; ++k)
         {
-            // the ghost amounts (decision 0037 item 6)
+            // the ghost amounts (decision 0037 item 6); the entry that takes `(argc, argv)` has none: its one amount is the local `amt_0` (record 0075 item 17)
             m.formals.push_back(low::LVar {amount_name(k), low::LType::Perm});
         }
         for (const LeafVar& lv : result_vars(f))
@@ -33093,7 +33212,8 @@ private:
                 m.requires_.push_back(clause_checks(literal_facts_row(literal_by_id(id)), f.loc, false, f.c_name));
             }
         }
-        for (size_t k {0U}; k < f.params.size(); ++k)
+        // the entry that takes `(argc, argv)` prints no `requires` row at all: its rows are program_start's `ensures` (record 0075 item 17)
+        for (size_t k {0U}; k < f.params.size() && !eargs; ++k)
         {
             for (const LeafVar& lv : param_vars(f, static_cast<int>(k)))
             { // a by-value struct: the range of each integer leaf (decision 0044 item 3)
@@ -33126,11 +33246,11 @@ private:
             // record 0075 item 5: `0 <= sl` and `sl + 1 <= SIZE_MAX`, once, before every clause that can name the ghost length
             m.requires_.push_back(clause_checks(ghost_len_bounds(f, k), f.loc, false, f.c_name));
         }
-        for (int k {0}; k < fa.nreq; ++k)
+        for (int k {0}; k < fa.nreq && !eargs; ++k)
         {
             m.requires_.push_back(clause_checks(amount_bounds(amount_name(k)), f.loc, false, f.c_name));
         }
-        for (size_t k {0U}; k < f.params.size(); ++k)
+        for (size_t k {0U}; k < f.params.size() && !eargs; ++k)
         {
             for (const LeafVar& lv : param_vars(f, static_cast<int>(k)))
             { // and the WF of each pointer leaf
@@ -33150,7 +33270,7 @@ private:
             }
         }
         const Env cenv {contract_env()};
-        for (size_t ci {0U}; ci < f.requires_.size(); ++ci)
+        for (size_t ci {0U}; ci < f.requires_.size() && !eargs; ++ci)
         {
             const Clause& c {f.requires_[ci]};
             Full scratch;
@@ -33313,10 +33433,21 @@ private:
             low::LStmt c;
             c.kind = low::LStmt::Kind::Call;
             c.name = "program_start";
+            if (eargs)
+            {
+                // record 0075 item 17: the entry's own formals, the one call of program_start (the lint pins it), then the place's amount `amt_0 := write / 2`
+                c.args = {low::var(formal_name(f, 0)), low::var(formal_name(f, 1))};
+            }
             c.check = low::Check {
                 "call.precondition",
                 meta("internal", f.loc, "internal check: Silicon's own check of the call of program_start")};
             m.body.push_back(std::move(c));
+            if (eargs)
+            {
+                // record 0075 item 17: the entry's one place amount, a local (the entry has no caller to give it), assigned once, right after the call and before the parameters' copies
+                fn_.snapshots.push_back(low::LVar {amount_name(0), low::LType::Perm});
+                assign(m.body, amount_name(0), read_only_share());
+            }
         }
         // Decision 0063 item 5: each array global's bound local, assigned once, directly `loc(GB_g(), 0)` (after `program_start` in `main`), before any row that names it
         for (const Global& g : prog_.globals())
@@ -35713,6 +35844,11 @@ private:
         };
         for (size_t k {0U}; k < f.requires_.size(); ++k)
         {
+            if (f.requires_[k].entry_args)
+            {
+                // record 0075 item 17: the synthetic clause stands in no contract of the user's: its operand is no C expression (`argc + 1` is the array's size, not an operation), and an `ensures` of the entry never names `argv`
+                continue;
+            }
             go(f.requires_[k], false, static_cast<int>(k));
         }
         E requires_only {prior};

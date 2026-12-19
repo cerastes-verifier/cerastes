@@ -742,6 +742,48 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     pointer equal to `argv[i]` plus an offset stays inside that block (the place rows
     are unchanged). The argument is read by the auditor before Part M's code (session 7), with the lint rows that pin
     `ARGV_LIVE` to `program_start` and the load row.
+    **Amended before Part M's code (session 7, after the pre-code read Audit M0, `internal/pending/m4.6/s7/`,
+    verdict PASS with seven should-fix items, all taken).** (a) **The row and its category.** The row the disjunct
+    weakens is the lowering's **use row of a pointer value** (`ptr_use`, `struct_ptr_uses`: the two places that already
+    carry a global block's disjunct, decision 0041 item 6), category `lifetime` (not `permission` as written above):
+    the disjunct is printed in every use row **of the entry's body**, after the globals' disjuncts, and in no other
+    method, so `char *s = argv[i]; s != NULL` passes in `main` and a callee given `argv` fails its own first use of
+    `argv[i]` (`lifetime`, fail closed). (b) **The argument's premises.** The sentence "so it is never proved of a
+    heap, local or freed block a real execution could load" holds only with three premises, each true in the code and
+    each pinned: (i) every `==` and `!=` of pointers in code carries the pointer-comparison row (decision 0028 item 3,
+    0037 item 12), which is unprovable for `argv[i]` against any pointer not provably in its block, because
+    `program_start`'s well-formedness row for `argv[i]` gives `offset <= len` and nothing more (that row stays `<=`):
+    without it a branch on `argv[0] == q`, `q` a block that later ends, would prove `ARGV_LIVE(block_of(q))`, and a
+    real execution can take that branch (C23 6.5.9 (6): `argv[0]` may equal a pointer one past the end of another
+    object); (ii) an equality stated by a contract is the model's identity with no row and reaches code only from a
+    verified callee or a `pure` function, where it is proved (a trusted contract that states a pointer identity is an
+    obligation of trusted contracts already, before Part M: listed in `internal/notes/m8.md`); (iii) `program_start` is
+    called exactly once, by the entry, with the entry's own formals (a second call would hold `write` on `argv`'s
+    cells): the lint pins the one call and its actuals. Must-fail tests put the disjunct against a freed heap block, a
+    local array after its scope and a comparison of `argv[0]` with another block's pointer. (c) **The entry form.** The
+    global-namespace, non-`static` `main` returning `int` whose parameters are exactly an `int` (top-level `const`
+    allowed) and a `char **` (or `char *argv[]`, `char **const`, a typedef of these), named or unnamed; refused
+    `unsupported_declaration`, home M8, beyond the list above: an array bound on `argv`, a default argument, a cerastes
+    marker on a parameter (`CERASTES_OWNING char **argv` would be a write share), a C `static main` with parameters, a
+    non-`int` result, a bodiless `main` with another list; and refused `unsupported_annotation` at the clause's line,
+    home M8: an `ensures` of `main` that holds an atom or names `argv` (an `ensures` over `argc` and the result stays). `argc < INT_MAX` is not given (C does not exclude `argc == INT_MAX`): `argc + 1`
+    in a program overflows as any `int` sum may. (d) **How the entry holds `argv[0 .. argc]`.** One synthetic clause
+    `reads_range(argv, argc + 1)` in the entry's `requires` list of the VIR (`Builder::give_entry_args`, called once by
+    the encoder after its own checks of `main`'s contract), never printed (the entry has no `requires` row; the rows
+    are `program_start`'s); the checker admits exactly that clause, field by field, and refuses every `ensures` atom of
+    the entry; the entry's place amount is a `Perm` local `amt_0`, assigned once, `write / 2`, right after the call.
+    No loop invariant states `ARGV_LIVE` (Silicon keeps the fact about the values the invariants preserve). (e) **The
+    lint** (item 18): `ARGV_LIVE` declared once, the first function after `lvloc`, only in a program whose
+    `program_start` has the two formals, beside a closed list of `domain Block`'s functions; the 13 argument rows the
+    last rows of `program_start`, compared as written, only the 13th naming `ARGV_LIVE`; the one call
+    `program_start(argc, argv)` with the entry's formals, and `amt_0`; the disjunct only in the two use-row shapes of
+    the entry; every other line that names `ARGV_LIVE` refused (an axiom, another method's contract, an invariant).
+    (f) **As the code reports it** (Audit M, session 7): `argv[i][j]`, read or written, fails `out-of-bounds` (nothing
+    is known of the string's length) and `permission` (nothing is held of its cells) at its line, not `permission`
+    alone as the first paragraph says; a measure on this entry is refused at its line by the encoder. **Listed limit
+    (fail closed):** an `ensures` of this entry whose expression tree is deeper than the encoder's limit (200 levels in
+    the VIR: 64 nested `!` in C) is refused as if it named `argv`, whatever it names (re-read M3; pinned by
+    `tests/memory/negative/main_args_reject_ensures_argc_deep.c`; a true text or no limit is owed).
 
 **The lint, categories, tags**
 

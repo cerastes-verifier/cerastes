@@ -2972,3 +2972,20 @@ questions anyway. They were on main instead of in your worktree").
   (`tests-K-of-N` of the PR tier beside `static`), a small change to `scripts/ci_profile.py` and the workflow, early in
   session 7, read by the auditor before its commit; `tests/memory/negative/forall_not_loop_allsame_inverted.c` moves to
   the long tier only if it times out again. Not taken: (b) a 1-in-16 PR sample; (c) dispatch by hand after a push.
+- **657. A loop over `argv` in `main` ends in an internal error in any program with a string literal** (asked with
+  the question dialog after a push notification, 2026-12-19 05:43Z; the owner's answer (a) at about 13:00Z: the dialog
+  blocked the session until then). Fail closed either way. On `frozen/m3` (Part M's final build), a loop over `argv` in
+  `main(int argc, char **argv)` is exit 3, "internal check: an automatic permission invariant of this loop (decision
+  0038 item 3) ... `acc(lvloc(block_of(p_argv__1)).lv, kl_p_argv__1__0)` might not hold on entry", whenever the program
+  has a string literal anywhere (in `main`, in a function `main` calls, in one it never calls: the entry holds every
+  literal); the same limit predates Part M for a function with a `reads_range` place over pointer cells, a literal and a
+  loop (`build/m4.6/s7/il-analyst-m2/c/litloop.c` on the tip's binary). **Answer (a):** fix it in session 7 as its own
+  item after Commit 9 (a design, the auditor's read, its own commit before the full check). Not taken: (b) in session 8
+  before Part D; (c) M8, a listed limit.
+- **658. How to finish session 7 after the dialog's seven-hour block and a red macOS job** (asked in text after a push
+  notification, 13:07Z; the owner's answer (b) at about 13:10Z, with "If the box has low load you can use more than 24
+  jobs as well since it's the weekend"). Not a soundness matter. CI run 50435915072's macOS job: 31 C23 `<string.h>` tests
+  call `__builtin___memset_chk`-style fortify calls under the driver (refused: `call_without_contract`; Linux never
+  showed it) and one native GCC build fails on Homebrew's `<cstdlib>`. **Answer (b):** finish Part M (question 654's
+  commit and Commit 9) and question 657's fix in this session, then the full check; session 8 starts with the macOS
+  fix. Not taken: (a) without 657's fix; (c) stop and park Part M; (d) the macOS fix now.

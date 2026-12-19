@@ -1,0 +1,71 @@
+31	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+31	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+32	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+32	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+33	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+33	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+34	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+34	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+35	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+35	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+36	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+36	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+37	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+37	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+38	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+38	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+39	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+39	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+40	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+40	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+41	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+41	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+42	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+42	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+43	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+43	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: well-formedness of the contract of `main`
+48	postcondition.violated	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the postcondition of `main`
+59	call.precondition	internal	tests/memory/main_args_nullptr.cpp	7	5	internal check: Silicon's own check of the call of program_start
+66	assert.failed[insufficient.permission]	permission	tests/memory/main_args_nullptr.cpp	13	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+67	assert.failed[insufficient.permission]	permission	tests/memory/main_args_nullptr.cpp	13	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+70	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: automatic range invariant of `count`
+70	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: automatic range invariant of `count`
+71	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: automatic range invariant of `i`
+71	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: automatic range invariant of `i`
+72	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	tests/memory/main_args_nullptr.cpp	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	invariant-entry	tests/memory/main_args_nullptr.cpp	11	3	this loop invariant may not hold on entry
+78	invariant.not.preserved	invariant-preserved	tests/memory/main_args_nullptr.cpp	11	3	this loop invariant may not be preserved by an iteration
+79	invariant.not.established	overflow	tests/memory/main_args_nullptr.cpp	12	27	signed `int` subtraction may overflow
+79	invariant.not.preserved	overflow	tests/memory/main_args_nullptr.cpp	12	27	signed `int` subtraction may overflow
+80	termination.failed	termination	tests/memory/main_args_nullptr.cpp	12	3	the measure of this loop may not decrease, or may not be bounded below by zero
+82	assert.failed	null-dereference	tests/memory/main_args_nullptr.cpp	14	13	dereferences `argv`, which may be null
+83	assert.failed	lifetime	tests/memory/main_args_nullptr.cpp	14	13	uses `argv` after the object it points to may have ended
+84	assert.failed	out-of-bounds	tests/memory/main_args_nullptr.cpp	14	13	reads `argv[i]` outside the object `argv` points into
+85	assert.failed	permission	tests/memory/main_args_nullptr.cpp	14	13	reads `argv[i]` without owning it: the object it points to may have ended
+86	assert.failed	uninitialized	tests/memory/main_args_nullptr.cpp	14	13	`argv[i]` may be read here before it is given a value
+88	assert.failed	lifetime	tests/memory/main_args_nullptr.cpp	14	13	uses `argv[i]` after the object it points to may have ended
+90	assert.failed	overflow	tests/memory/main_args_nullptr.cpp	15	12	signed `int` addition may overflow
+93	assert.failed	overflow	tests/memory/main_args_nullptr.cpp	17	6	signed `int` addition may overflow
+95	assert.failed	permission	tests/memory/main_args_nullptr.cpp	18	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+96	assert.failed[insufficient.permission]	permission	tests/memory/main_args_nullptr.cpp	18	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+97	assert.failed[insufficient.permission]	permission	tests/memory/main_args_nullptr.cpp	18	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+99	assert.failed	null-dereference	tests/memory/main_args_nullptr.cpp	19	39	dereferences `argv`, which may be null
+100	assert.failed	lifetime	tests/memory/main_args_nullptr.cpp	19	39	uses `argv` after the object it points to may have ended
+101	assert.failed	out-of-bounds	tests/memory/main_args_nullptr.cpp	19	39	reads `argv[argc]` outside the object `argv` points into
+102	assert.failed	permission	tests/memory/main_args_nullptr.cpp	19	39	reads `argv[argc]` without owning it: the object it points to may have ended
+103	assert.failed	uninitialized	tests/memory/main_args_nullptr.cpp	19	39	`argv[argc]` may be read here before it is given a value
+105	assert.failed	lifetime	tests/memory/main_args_nullptr.cpp	19	39	uses `argv[argc]` after the object it points to may have ended
+106	assert.failed	check	tests/memory/main_args_nullptr.cpp	19	3	this `check` may not hold
+109	assert.failed	missing-return	tests/memory/main_args_nullptr.cpp	21	1	control may reach the end of `main` without returning a value

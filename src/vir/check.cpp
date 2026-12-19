@@ -1269,11 +1269,78 @@ private:
         }
     }
 
-    // `Program::entry` (decision 0041 item 4): the global-namespace `main`, a function of the program that is verified, has no parameters (the
-    // `main(argc, argv)` forms are M4.6's) and no contract (a contract on `main` and a call of `main` stay rejected, 0028 item 5).
+    // Whether `e` mentions parameter `index` as passed in (a `Formal` node of that index, anywhere, under `Old` too)
+    static bool mentions_formal(const Expr* e, int index)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Formal && e->index == index)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (mentions_formal(x, index))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (mentions_formal(x, index))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Whether the clause is exactly the synthetic one `Builder::give_entry_args` builds, field by field (record 0075 item 17): `reads_range(argv, argc + 1)`, `Formal(1)` over `Formal(0) + 1`, no offset,
+    // amount number 0, no string atom, not implicit, no guard (the clause's expression is the atom itself) and the field `entry_args` set
+    bool entry_args_clause(const Clause& c) const
+    {
+        if (!c.entry_args || c.expr == nullptr)
+        {
+            return false;
+        }
+        const Expr& a {*c.expr};
+        if (a.kind != Expr::Kind::Atom || a.atom != AtomKind::ReadsRange || a.c != nullptr || a.amount != 0 ||
+            a.string_atom || a.implicit_atom)
+        {
+            return false;
+        }
+        if (a.a == nullptr || a.a->kind != Expr::Kind::Formal || a.a->index != 1 || a.b == nullptr ||
+            a.b->kind != Expr::Kind::Binary || a.b->bop != BinaryOp::Add || a.b->a == nullptr ||
+            a.b->a->kind != Expr::Kind::Formal || a.b->a->index != 0 || a.b->b == nullptr ||
+            a.b->b->kind != Expr::Kind::Const || a.b->b->value != "1" || !(a.b->b->type == a.b->a->type) ||
+            !(a.b->type == a.b->a->type))
+        {
+            return false;
+        }
+        return true;
+    }
+    // `Program::entry` (decision 0041 item 4; record 0075 item 17): the global-namespace `main`, a function of the program that is verified.  Positive identification of its two forms: no parameters and no
+    // contract clause on the `requires` side (a contract on `main` and a call of `main` stay rejected, 0028 item 5); or exactly `(int, char **)` with the one synthetic clause `reads_range(argv, argc + 1)`
+    // and nothing else (every failure here is an inconsistency of the encoder, which refuses the user's forms first, at their C lines).
     void entry()
     {
         const Function* m {prog_.entry()};
+        // the field marks the synthetic clause of the entry and nothing else
+        for (const Function& g : prog_.functions())
+        {
+            for (const std::vector<Clause>* list : {&g.requires_, &g.ensures_, &g.decreases_})
+            {
+                for (const Clause& c : *list)
+                {
+                    if (c.entry_args && (&g != m || list != &g.requires_))
+                    {
+                        err(g.loc, "the clause that gives the entry its arguments (record 0075 item 17) stands in '" +
+                                       g.c_name + "', which is not the entry's `requires`");
+                    }
+                }
+            }
+        }
         if (m == nullptr)
         {
             return;
@@ -1283,16 +1350,71 @@ private:
             err(SrcLoc {}, "the entry function is not in the program");
             return;
         }
-        if (!m->params.empty())
-        {
-            err(m->loc, "the entry function '" + m->c_name + "' has parameters (decision 0041 item 4)");
-        }
         // An `ensures` on `main` has always been accepted (checked at its returns, 0012 item 9; an atom in it has no `requires` partner and is refused by `atoms`);
         // a `requires` (the encoder's `contract_on_main`) and a measure are not.
-        if (!m->requires_.empty() || !m->decreases_.empty())
+        if (m->params.empty())
         {
-            err(m->loc, "a `requires` or a measure on the entry function '" + m->c_name +
-                            "' (decision 0028 item 5: program_start is inhaled once)");
+            if (!m->requires_.empty() || !m->decreases_.empty())
+            {
+                err(m->loc, "a `requires` or a measure on the entry function '" + m->c_name +
+                                "' (decision 0028 item 5: program_start is inhaled once)");
+            }
+            return;
+        }
+        const std::string form {
+            "the entry function '" + m->c_name +
+            "' has parameters other than `int argc, char **argv`, or does not hold the one `reads_range(argv, argc + 1)` clause (record 0075 item 17)"};
+        bool ok {m->params.size() == 2U && m->body != nullptr && m->verified() && !m->lemma && !m->pure &&
+                 !m->predicate && !m->noreturn && !m->deallocates && m->trusted_reason.empty() &&
+                 m->result_init == InitMarker::None};
+        if (ok)
+        {
+            const Type& t0 {m->params[0U].type};
+            const Type& t1 {m->params[1U].type};
+            const Type& rt {m->ret};
+            ok = t0.is_int() && t0.int_type != nullptr && !t0.int_type->is_enum &&
+                 t0.int_type->bits == prog_.c_int_bits() && t0.int_type->is_signed && t1.is_ptr() &&
+                 t1.pointee != nullptr && t1.pointee->is_ptr() && t1.pointee->pointee != nullptr &&
+                 t1.pointee->pointee->is_int() && t1.pointee->pointee->int_type != nullptr &&
+                 !t1.pointee->pointee->int_type->is_enum && t1.pointee->pointee->int_type->bits == 8 &&
+                 t1.pointee->pointee->int_type->is_signed && rt.is_int() && rt.int_type != nullptr &&
+                 !rt.int_type->is_enum && rt.int_type->bits == prog_.c_int_bits() && rt.int_type->is_signed;
+        }
+        if (ok)
+        {
+            for (const Param& p : m->params)
+            {
+                if (p.init != InitMarker::None || p.not_invalidating || p.is_restrict)
+                {
+                    ok = false;
+                }
+            }
+        }
+        if (ok)
+        {
+            ok = m->requires_.size() == 1U && entry_args_clause(m->requires_[0U]) && m->decreases_.empty();
+        }
+        if (ok)
+        {
+            // `ensures`: no atom anywhere, and no mention of `argv` (an `ensures` over `argc`, the globals and the result stays)
+            for (const AtomSite& site : contract_atoms(*m))
+            {
+                if (site.in_ensures)
+                {
+                    ok = false;
+                }
+            }
+            for (const Clause& c : m->ensures_)
+            {
+                if (mentions_kind(c.expr, Expr::Kind::Atom) || mentions_formal(c.expr, 1))
+                {
+                    ok = false;
+                }
+            }
+        }
+        if (!ok)
+        {
+            err(m->loc, form);
         }
     }
 

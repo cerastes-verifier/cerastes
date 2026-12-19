@@ -507,7 +507,7 @@ splits also run against the enclosing loops' written `reads` places.
 `site_key` (a formal's index, `-1` the result, `kGlobalSiteBase + id` a global) with the receiver `site_ref`
 (`loc(GB_g__<id>(), 0)` for a global, which has no argument at a call). Every method of a unit with globals except the
 entry's takes the facts `len(GB_g()) == 1 && lvloc(GB_g()) == loc(GB_g(), -2)` as its first `requires`; the entry
-(`Program::entry`, the file-scope `main`) calls `program_start()` first. A global's initializer as written is checked in
+(`Program::entry`, the file-scope `main`) calls `program_start()` first. `main(int argc, char **argv)` is also the entry (record 0075 item 17; `check_main_parameters`, `main_entry_form_`, `give_main_entry_args`): the global-namespace, non-`static` `main` returning plain `int` whose two parameters are a plain `int` (top-level `const` allowed) and a `char **` (also `char *argv[]`, `char **const`, typedefs of these, unnamed), with no array bound (reported at the declaration that writes it), no cerastes marker (on a parameter or on the function) and no default argument; every other parameter list of the global `main` (a bodiless declaration included) is `unsupported_declaration` at its line (home M8; `envp` named). After function_of and the encoder's own checks of the contract (an `ensures` that holds an atom or names `argv` is `unsupported_annotation` at its clause; a measure is `unsupported_expression` at its clause, the same tag as the parameterless entry's but a text of its own, so that the checker's backstop never sees one), `Builder::give_entry_args` adds the one synthetic `reads_range(argv, argc + 1)` clause (`Clause::entry_args`, never printed) and `set_entry` is called; a `main` with a parameter list that was not accepted never reaches either. A global's initializer as written is checked in
 every prologue, as a named constant's is (no value guard for an unknown value). A use of a pointer gains the liveness
 disjunct `lvloc(block_of(p)) == lvloc(GB_g())` per global (an operand that is `GlobalAddr` itself has no liveness
 check). In loops a held global (from written and implicit `requires` atoms; every global in the entry) is an automatic
@@ -1767,7 +1767,7 @@ comment line above the declaration; 0015 item 5's table is gone). A name vlibc d
 contract on it outside a library file is `annotation_reserved_library` (0046 item 6). Attributes written in a system
 file are not held to the allow-list (0046 item 7). `predicate`/`pure`
 routines and the spec functions are skipped (their bodies are not encoded); a call of one from code is
-`spec_call_in_code`. `requires` on `main` is `contract_on_main`. Attributes are held to the allow-list of 0011 item 7
+`spec_call_in_code`. `requires` on `main` is `contract_on_main`. A global `main` with parameters other than `(int, char **)` is `unsupported_declaration` (record 0075 item 17). Attributes are held to the allow-list of 0011 item 7
 on routines, parameters, locals and statements of verified code (`unsupported_attribute`, `unrecognized_attribute`).
 
 **Named constants** (0017). `encode_named_constants` runs after the declaration checks and classifies each file-scope

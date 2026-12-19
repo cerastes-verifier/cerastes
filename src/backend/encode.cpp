@@ -6579,6 +6579,238 @@ private:
                !r->source_corresp.is_class_member;
     }
 
+    // Record 0075 item 17: the global-namespace `main` (the test the entry has always been given by); `ns::main` is an ordinary function.
+    static bool is_global_main(a_routine_ptr r)
+    {
+        a_scope_ptr ps {r->source_corresp.parent_scope};
+        return is_main(r) && ps != nullptr && ps->kind == sck_file;
+    }
+
+    // A plain `int` (typedefs skipped by the caller): not an enumeration, `bool`, `char`, a wide or bit-precise type.
+    static bool is_plain_int(a_type_ptr s)
+    {
+        return s != nullptr && byte_plain_integer(s) && s->variant.integer.int_kind == ik_int;
+    }
+
+    // Record 0075 item 17: the entry forms `int main(int argc, char **argv)` and `int main(int argc, char *argv[])` (C23 5.1.2.3.2 (2), 0075 item 17; positive identification: the
+    // tests are run in this order and the first that fails is reported, at the declaration, as `unsupported_declaration`, home M8).  `r` is the global `main` and has parameters.  On success
+    // `main_entry_form_` holds `r`: nothing else makes a `main` with parameters the entry (`set_entry`).  False after a report (or after one made by the tests of check_signature that
+    // run before: a variadic or unprototyped `main`).
+    bool check_main_parameters(a_routine_ptr r, a_routine_type_supplement_ptr x, const a_source_position& at,
+                               const std::vector<a_type_qualifier_set>& var_quals)
+    {
+        auto refuse = [&](const std::string& what)
+        {
+            reject(Diag::unsupported_declaration, at, what);
+            return false;
+        };
+        if (x->has_ellipsis || !x->prototyped)
+        {
+            return false; // reported by check_signature
+        }
+        if (has_internal_linkage_or_inline(r))
+        {
+            return refuse(
+                "a static \"main\" with parameters (the program's entry is not static: record 0075 item 17, M8)");
+        }
+        a_type_ptr res {return_type(r)};
+        if (res == nullptr || !is_plain_int(skip_typerefs(res)) || f_get_type_qualifiers(res, TRUE) != 0U)
+        {
+            return refuse("a \"main\" with parameters that does not return `int` (record 0075 item 17, M8)");
+        }
+        size_t count {0U};
+        for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next)
+        {
+            ++count;
+        }
+        if (count >= 3U)
+        {
+            return refuse(
+                "a \"main\" with a third parameter (`envp` or any other: M8, record 0075 item 17; the entry is `int main(int argc, char **argv)`)");
+        }
+        const char* const not_entry {
+            "a \"main\" whose parameters are not `int argc, char **argv` (the entry is `int main(void)`, `int main(int argc, char **argv)` or `int main(int argc, char *argv[])`: M8, record 0075 item 17)"};
+        if (count != 2U)
+        {
+            return refuse(not_entry);
+        }
+        a_param_type_ptr p0 {x->param_type_list};
+        a_param_type_ptr p1 {p0->next};
+        auto top_quals = [&](a_param_type_ptr p, size_t k)
+        {
+            return static_cast<a_type_qualifier_set>(f_get_type_qualifiers(p->type, TRUE) | p->qualifiers |
+                                                     (k < var_quals.size() ? var_quals[k] : 0U));
+        };
+        // `argc`: a plain `int`, at most `const` at the top level (the same function type)
+        if (p0->type == nullptr || !is_plain_int(skip_typerefs(p0->type)) || (top_quals(p0, 0U) & ~TQ_CONST) != 0U)
+        {
+            return refuse(not_entry);
+        }
+        // `argv`: a pointer to an unqualified pointer to unqualified plain `char`; `char **const` allowed
+        bool argv_ok {false};
+        if (a_type_ptr outer {p1->type != nullptr ? skip_typerefs(p1->type) : nullptr};
+            outer != nullptr && outer->kind == tk_pointer && !outer->variant.pointer.is_reference &&
+            outer->variant.pointer.type != nullptr && f_get_type_qualifiers(outer->variant.pointer.type, TRUE) == 0U &&
+            (top_quals(p1, 1U) & ~TQ_CONST) == 0U)
+        {
+            a_type_ptr inner {skip_typerefs(outer->variant.pointer.type)};
+            if (inner != nullptr && inner->kind == tk_pointer && !inner->variant.pointer.is_reference &&
+                inner->variant.pointer.type != nullptr &&
+                f_get_type_qualifiers(inner->variant.pointer.type, TRUE) == 0U)
+            {
+                a_type_ptr ch {skip_typerefs(inner->variant.pointer.type)};
+                argv_ok = ch != nullptr && byte_plain_integer(ch) && ch->variant.integer.int_kind == ik_char;
+            }
+        }
+        if (!argv_ok)
+        {
+            return refuse(not_entry);
+        }
+        // no bound on the array spelling, on any declaration of the unit (`char *argv[5]`; `char *argv[]` has none); reported at the declaration that has it (Audit M note 9)
+        struct Decl
+        {
+            a_type_ptr type {nullptr};
+            a_source_position pos;
+        };
+        std::vector<Decl> decls;
+        decls.push_back(Decl {r->declared_type != nullptr ? r->declared_type : r->type, at});
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    if (q.declared_type != nullptr)
+                    {
+                        decls.push_back(Decl {q.declared_type, written_by_program(q.position) ? q.position : at});
+                    }
+                }
+            }
+        }
+        for (const Decl& d : decls)
+        {
+            a_type_ptr t {d.type != nullptr ? skip_typerefs(d.type) : nullptr};
+            if (t == nullptr || t->kind != tk_routine || t->variant.routine.extra_info == nullptr)
+            {
+                continue;
+            }
+            a_param_type_ptr q {t->variant.routine.extra_info->param_type_list};
+            if (q == nullptr || q->next == nullptr)
+            {
+                continue;
+            }
+            a_type_ptr dt {q->next->declared_type != nullptr ? skip_typerefs(q->next->declared_type) : nullptr};
+            if (dt != nullptr && dt->kind == tk_array && !dt->incomplete)
+            {
+                reject(
+                    Diag::unsupported_declaration, d.pos,
+                    "an array bound on the parameter of \"main\" (write `char **argv` or `char *argv[]`: M8, record 0075 item 17)");
+                return false;
+            }
+        }
+        if (owning_.count(r) != 0U || markers_.count(r) != 0U || not_invalidating_.count(r) != 0U)
+        {
+            return refuse(
+                "an annotation (`owning`, `must_init`, `ref_to_uninit`, `not_invalidating`) on a parameter of \"main\" (M8, record 0075 item 17)");
+        }
+        if (has_function_marker(r))
+        {
+            return refuse(
+                "an annotation (`owning`, `ref_to_uninit`) on the function \"main\" (M8, record 0075 item 17)");
+        }
+        if (p0->has_default_arg || p1->has_default_arg)
+        {
+            return refuse("a default argument of \"main\" (M8, record 0075 item 17)");
+        }
+        main_entry_form_.insert(r);
+        return true;
+    }
+
+    // The global `main`s whose parameters are the entry form (check_main_parameters accepted them).
+    std::set<a_routine_ptr> main_entry_form_;
+
+    // At the depth limit the answer is "names it" (refuse): the checker's mentions_formal has no limit, so a deeper tree must not pass here and reach its backstop with an untrue text (re-read M2, should-fix 2).
+    static bool names_formal(const Expr* x, int index, int depth = 0)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (depth > 200)
+        {
+            return true;
+        }
+        if (x->kind == Expr::Kind::Formal && x->index == index)
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (names_formal(y, index, depth + 1))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (names_formal(y, index, depth + 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0075 item 17 (Audit M0 S4, D2, D3): the entry `main(int argc, char **argv)` after function_of has read its contract and before its body is encoded.  The encoder's own checks of the
+    // contract come first (a `requires` is `contract_on_main`, refused earlier; here an `ensures` that holds an atom or names `argv`, refused at its C line), then Builder::give_entry_args adds the
+    // one synthetic `reads_range(argv, argc + 1)` clause to `requires_` (never printed; marked by `Clause::entry_args`), so that the partner rule for an `ensures` atom never saw it and an
+    // annotation read of `argv[i]` in the body sees the place.  False after a report.
+    bool give_main_entry_args(a_routine_ptr r, vir::Function* f, const a_source_position& decl)
+    {
+        bool ok {true};
+        for (const vir::Clause& c : f->ensures_)
+        {
+            if (c.expr != nullptr && holds_atom(*c.expr))
+            {
+                reject_loc(
+                    Diag::unsupported_annotation, c.loc,
+                    "an atom (`owns`, `reads`, `live`, a range or a block atom) in the `ensures` of \"main\" (nothing is held or returned at the program's end: M8, record 0075 item 17)");
+                ok = false;
+            }
+            else if (names_formal(c.expr, 1))
+            {
+                reject_loc(
+                    Diag::unsupported_annotation, c.loc,
+                    "an `ensures` of \"main\" that names `argv` (the argument array is held for the body only: M8, record 0075 item 17)");
+                ok = false;
+            }
+        }
+        // Audit M should-fix 1: a measure on the entry has the tag of the parameterless `main`'s (check.cpp entry(): unsupported_expression) and a text of its own, at the measure's line; the backstop never sees one
+        for (const vir::Clause& c : f->decreases_)
+        {
+            reject_loc(
+                Diag::unsupported_expression, c.loc,
+                "a measure on the entry function 'main' (decision 0028 item 5: program_start is inhaled once; record 0075 item 17)");
+            ok = false;
+        }
+        if (!ok)
+        {
+            return false;
+        }
+        if (f->params.size() != 2U || !f->requires_.empty())
+        {
+            if (reported_count() != 0U)
+            {
+                return false; // a `requires` on `main` (contract_on_main) or the like, reported
+            }
+            internal_error(
+                "the entry with parameters has other than two VIR parameters or a `requires` clause before give_entry_args (record 0075 item 17)");
+        }
+        (void)r;
+        b_.give_entry_args(*f, loc_of(decl));
+        return true;
+    }
+
     static a_routine_type_supplement_ptr routine_supplement(a_routine_ptr r)
     {
         a_type_ptr rt {r->type ? skip_typerefs(r->type) : nullptr};
@@ -6941,6 +7173,11 @@ private:
             {
                 ok = false;
             }
+        }
+        // record 0075 item 17: the entry's forms (after the markers are read: E8 reads them)
+        if (ours && is_global_main(r) && x->param_type_list != nullptr && !check_main_parameters(r, x, at, var_quals))
+        {
+            ok = false;
         }
         // record 0075 item 13: a routine trusted from vlibc with no body reads `__restrict` in C++ as C reads `restrict` (function_of settles it)
         RestrictLibGuard restrict_guard {this, ours && lib_restrict_ok(r)};
@@ -34707,6 +34944,8 @@ private:
     // reads the clauses as they are, and `settle_predicate_loops`, which reads them again once the atoms of `static` locals are added.
     static bool requires_atoms_stay_in_frame(const vir::Function& f)
     {
+        // record 0075 item 17: the entry's synthetic `reads_range(argv, argc + 1)` (`Clause::entry_args`) is a range atom of the `requires` and is counted here on purpose: a predicate loop in
+        // `main(int argc, char **argv)` carries no parameter's range beside its instances, so it is refused (M8), as for any function that holds a range
         if (!vir::requires_sites_loop_ok(f))
         {
             return false;
@@ -44408,10 +44647,22 @@ void Encoder::run(const IlEntities& ents)
                 }
                 to_verify_.push_back(r);
                 // Decision 0041 item 4 (P63 A7): the global-namespace `main` receives the globals from `program_start`.  `ns::main` is an ordinary function.
-                a_scope_ptr ps {r->source_corresp.parent_scope};
-                if (is_main(r) && ps != nullptr && ps->kind == sck_file && fns_[r]->params.empty())
+                // Record 0075 item 17: with parameters it is the entry only in the form check_main_parameters accepted, after give_main_entry_args.
+                if (is_global_main(r))
                 {
-                    prog_.set_entry(fns_[r]);
+                    if (fns_[r]->params.empty())
+                    {
+                        prog_.set_entry(fns_[r]);
+                    }
+                    else if (main_entry_form_.count(r) == 0U)
+                    {
+                        internal_error(
+                            "a \"main\" with parameters reached the entry without its form check (record 0075 item 17)");
+                    }
+                    else if (give_main_entry_args(r, fns_[r], decl))
+                    {
+                        prog_.set_entry(fns_[r]);
+                    }
                 }
             }
         }

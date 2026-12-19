@@ -343,6 +343,18 @@ the rows `assert <the group's value-permission row>`, `assert <its flag-permissi
 method holds, in id order, as one run, just before a `goto` or `label l_end`; and `assert (LIT_k() != null) ==> (perm(lvloc(block_of(LIT_k())).lv) > none)` (the guarded liveness row of a read through a literal's address).  Not checked, and it cannot be: that the bytes of a group
 are the source's (trusted, as a global's initial value is).
 
+The entry's arguments (record 0075 items 17 and 18, M4.6 Part M; `lint_entry_args`, rules D, P, E, A, B and S in the section "The entry's arguments").  A program whose `program_start` has the two formals `(p_<argc>__0: Int,
+p_<argv>__1: Ref)` has the entry `int main(int argc, char **argv)`; the file is clean only if (D) `function ARGV_LIVE(b: Block): Bool` is the ninth function of `domain Block`, right after `lvloc` (a program with no such entry
+declares it nowhere, and the functions of `domain Block` are a closed list: the eight of the memory model, that one, the `GB_` and `LIT_` ones); (P) the last thirteen `ensures` rows of `program_start` are the lowering's text
+of `0 <= argc`, a read share (`write / 2`) of `argv[0 .. argc]` with its flags and well-formedness, `argv[argc] == NULL`, every `argv[i]` below `argc` non-null and `ARGV_LIVE(block_of(argv[i]))`, each on one line and compared
+as written (the grouping included), and no other row names the formals; (E) `program_start(argc, argv)` is called once, as the first statement of the entry, with the entry's own two formals (a second call would hold `write / 2`
+of every cell of `argv` again, the two shares are the whole permission, and other actuals would state the rows of another array: the soundness pins of Audit M0, should-fix 7), the entry's head being exactly `program_start`'s formals
+and `res: Int`; (A) the entry's range place has its amount in the `Perm` local `amt_0`: `var amt_0: Perm` once, `amt_0 := write / 2` once, right after the call (the rows of the entry's loops may name it as a method's own `Perm`
+formal, `own_perm_names`); (B) the disjunct `|| ARGV_LIVE(block_of(X))` stands only in the entry's body, as the last disjunct of the liveness conjunct of a use row of the pointer value `X` (the plain row and the store row's
+form, a path condition before them), and (S) every other line that holds the text `ARGV_LIVE` is refused: an axiom, a bodyless method's `ensures`, another method's contract, a loop invariant, an `inhale`, a second declaration, the word
+in a program with no such entry.  `ARGV_LIVE` has no axiom and no body, so the only source of the fact is row 13 of `program_start`: S is the pin of item 17's soundness argument; the thirteen rows are blanked for the rules that read
+`program_start`'s global, literal and read-only rows (the masking of `LiteralRows`).
+
 Ghost locals (record 0074 items 13, 15, 17 and 19, M4.5f3 Part G; `lint_ghost_locals`, `ghost_method_top_vars`, `ghost_value_problem`, `ghost_getter_units`).  A ghost `Int` local is an ordinary local (no rule).  A ghost sequence local
 is `  var v_<name>__<k>: Seq[Int]` in the run of `var` lines at the top of a method with a body (once; a `Seq[Int]` anywhere else is the bracket gate's); an assignment to one is `v_<name>__<k> := <value>`, the value a sequence of the
 grammar of integers, booleans and sequences over the method's variables, the eight `sq_` functions, `c_div`, `c_rem`, `c_udiv`, `c_urem`, the guarded getter applications, the applications of the `pure` functions of the file (arity and
@@ -1374,8 +1386,8 @@ def norm_viper(text: str) -> str:
 # Question 654 (the lint's grouping hole): `norm_viper` drops every grouping parenthesis, so two texts whose parentheses moved (`((0 <= k) && (k < n)) ==> C` and `(0 <= k) && ((k < n) ==> C)`,
 # two different formulas) compare equal.  `canon_viper` reads the text as a Viper expression and prints it back with the grouping that is part of the formula and no other: the operands of
 # `&&` and of `||` are flattened (both are associative), a parenthesis stays unless the operand binds strictly tighter than its operator (a comparison, a sum, a unary, a call: `&&` binds tighter
-# than `||`, which binds tighter than `==>`, which binds tighter than `<==>`), a quantifier and a `?:` are always wrapped.  A text it cannot read is not canonical: `same_viper` then compares the
-# texts as written, whitespace aside.  Two texts with the same canonical form are `norm_viper`-equal, so `same_viper` is never looser than the comparison it replaces.
+# than `||`, which binds tighter than `==>`, which binds tighter than `<==>`), a quantifier and a `?:` are always wrapped.  A text it cannot read is not canonical: `same_viper` is then False (an unreadable text is never the
+# same as anything, not even as itself; no fallback to `norm_viper` and none to the text as written).  Two texts with the same canonical form are `norm_viper`-equal, so `same_viper` is never looser than the comparison it replaces.
 
 _CANON_TOKEN_RE = re.compile(r"\s*(?:(<==>|==>|\|\||&&|==|!=|<=|>=|::)|([A-Za-z_$][\w$']*)|([0-9]+)|([-+*/%!<>(){}\[\],.:?\\]))")
 
@@ -2649,7 +2661,7 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         else:
             gbs[m.group("name")] = lineno
     ps = [d for d in decls if d.kind == "method" and d.name == PROGRAM_START]
-    if not gbs and not literals:
+    if not gbs and not literals and not any(ARGV_START_HEAD_LOOSE_RE.match(" ".join(src.code[d.line - 1].split())) for d in ps):  # record 0075 item 17: the entry's arguments are a start of their own
         for d in ps:
             add(d.line, "`method program_start` in a program with no `unique function GB_...`: it exists only for globals "
                         "(decision 0041 item 4)")
@@ -2675,7 +2687,7 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         row_problems: list[tuple[int, str]] = []
         ashapes: dict[str, frozenset] = {}  # an array global of structures -> its element's shape: the (leaf path, field suffix) pairs
         pending_lens: dict[tuple[str, tuple[int, ...]], tuple[int, dict[str, str]]] = {}  # (global, member key or ()) -> (line, parse_block_row) of a length facts clause not yet followed by its group
-        if d.has_body or header != want_head:
+        if d.has_body or (header != want_head and ARGV_START_HEAD_LOOSE_RE.match(header) is None):  # a head with the entry's two formals is judged by `lint_entry_args` (rule P)
             problem = f"it must be a bodyless `{want_head}`"
         elif trusted_tag(src, d.line) is None:
             problem = "it must carry `// cerastes:trusted-contract <reason>`"
@@ -2883,7 +2895,7 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
     entries: list[Decl] = []
     for n in calls:
         owner = next((d for d in methods if d.line <= n <= d.end_line), None)
-        if owner is not None and owner.has_body and first_statement(src, owner) == ("program_start()", n):
+        if owner is not None and owner.has_body and is_entry_call(first_statement(src, owner)[0]) and first_statement(src, owner)[1] == n:
             entries.append(owner)
         else:
             add(n, "`program_start()` is called only as the first statement of `main`'s method (decision 0041 item 4)")
@@ -3054,6 +3066,13 @@ GUARD_BAD_RE = re.compile(r"(?<![\w$'])(?:forall|acc|perm|forperm)(?![\w$'])|(?<
 PERM_LOCAL_RE = re.compile(r"(?<![\w$'.])var\s+(?P<names>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:\s*Perm\b"
                            r"(?P<rest>.*)$")
 PERM_CALL_RE = re.compile(r"(?<![\w$'.])perm\s*\(")
+
+
+def own_perm_names(src: Source, d: Decl) -> frozenset[str]:
+    """The amounts a method's rows may name: its `Perm` formals and, for the entry of a program whose entry takes `argc` and `argv`, the one local `amt_0` of its range place (`lint_entry_args`'
+    rule A: declared once, `write / 2`, assigned once right after the call of `program_start`)."""
+    names = {m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))}
+    return frozenset(names | ({"amt_0"} if d.name in _ENTRY_AMOUNTS else set()))
 
 
 def perm_local_names(src: Source, d: Decl) -> set[str]:
@@ -3691,7 +3710,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
         if d.kind != "method" or not d.has_body:
             continue
         names = perm_local_names(src, d)
-        formals = frozenset(m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f)))
+        formals = own_perm_names(src, d)
         slots = member_bound_slots(src, d)
         windows = _offset_amount_windows(src, d, by_name)
         cap: PermCap | None = None
@@ -3718,6 +3737,8 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
                     add(n, f"`Perm` local `{m.group('names')}` is initialized with `{rhs}`: a snapshot is `perm(...)`, `none`, "
                            "`write` or a conditional of those (decision 0038 item 9)")
             for name in sorted(names):
+                if n in _ENTRY_AMT_LINES and name == "amt_0":
+                    continue  # the entry's one assignment, `amt_0 := write / 2`, pinned by `lint_entry_args` (rule A)
                 # `name` is a target when `:=` follows it directly or after more targets: `a, b := m(args)` assigns both (decision
                 # 0044 item 13: a multi-target call is one assignment of every target; the first target must be seen too)
                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)", code):
@@ -8819,7 +8840,7 @@ def lint_wf_formals(src: Source, decls: list[Decl], add: Callable[[int, str], No
         if d.name[:-4] in methods:
             # the definition check of an ordinary method: each formal is a formal or result of the method (name and type) or a ghost `hv_...` (the value read by a load, the element, the global, the result)
             base = methods[d.name[:-4]]
-            known = set()
+            known = {("amt_0", "Perm")} if base.name in _ENTRY_AMOUNTS else set()  # the entry of a program with `argc` and `argv` has no amount formal, but its definition check keeps the amount of the synthetic range clause (record 0075 item 17)
             for part in [*method_formals(src, base), *(f"{n}: {t}" for n, t in method_results(src, base))]:
                 m = re.match(rf"^\s*({IDENT})\s*:\s*(.+?)\s*$", part)
                 if m is not None:
@@ -15547,7 +15568,7 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
         if d is None:
             return frozenset()
         if d.line not in formals_of:
-            formals_of[d.line] = frozenset(m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f)))
+            formals_of[d.line] = own_perm_names(src, d)
         return formals_of[d.line]
 
     amounts_of_method: dict[int, dict[str, tuple[str, str]]] = {}
@@ -17305,6 +17326,8 @@ def lint_duplicate_quantified_clauses(src: Source, decls: list[Decl], add: Calla
 
 
 _TYPE_TABLE_NAMES = ("_MATRIX_PAIRS", "_MATRIX_CHAIN_PAIRS", "_SCALAR_ARRAY_COUNTS", "_SCALAR_ARRAY_FIELDS", "_ELEM_ARRAYS", "_ELEM_LEAVES")
+_ENTRY_AMOUNTS: frozenset[str] = frozenset()  # the method that holds the entry's place amount `amt_0` (rule A of `lint_entry_args`), reset for every unit
+_ENTRY_AMT_LINES: frozenset[int] = frozenset()  # the line of its one assignment, `amt_0 := write / 2`
 _GB_TABLE_TYPES: dict[str, str] = {}  # global (`GB_x`) -> the structure type its `program_start` head names (the type witness)
 _DEFAULT_TABLES: dict[str, object] = {}  # the tables of this run (`_ONLY_ALLOC`), restored after a group is read under another type's
 
@@ -19739,7 +19762,7 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
     by_name = {d.name: d for d in methods}
     has_gb = any(GB_DECL_RE.match(c) for c in src.code)
     ps = [d for d in methods if d.name == PROGRAM_START]
-    entry_names = {d.name for d in methods if d.has_body and first_statement(src, d)[0] == "program_start()"}  # as `lint_globals` reads the entry
+    entry_names = {d.name for d in methods if d.has_body and is_entry_call(first_statement(src, d)[0])}  # as `lint_globals` reads the entry
 
     def clause_rows(d: Decl, kw: str) -> list[tuple[int, str]]:
         return [(ln, LIT_BLANKS_RE.sub("", t)) for k_, ln, t in clause_texts(src, d) if k_ == kw]
@@ -20200,7 +20223,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         return out  # `program_start` is refused for it; the rules below read its table
     names_in = {t: ro_name_re(t) for t in tagged}
     method_names = {d.name for d in methods}
-    entry_names = {d.name for d in methods if d.has_body and first_statement(src, d)[0] == "program_start()"}
+    entry_names = {d.name for d in methods if d.has_body and is_entry_call(first_statement(src, d)[0])}
     # --- the call graph and the blocks each method's text names (outside the rows read by the rules here)
     group_rows: dict[str, tuple[list[tuple[str, int, int]], list[tuple[str, int, int]], set[int]]] = {}
     named: dict[str, set[str]] = {}
@@ -20569,6 +20592,429 @@ def ro_body_line_problem(code: str, hits: list[str], table: dict[str, ROBlock], 
 
 
 
+# ---------------------------------------------------------------------------
+# The entry's arguments (record 0075 items 17 and 18; M4.6 Part M)
+# ---------------------------------------------------------------------------
+#
+# `int main(int argc, char **argv)` is the program's entry.  `program_start` then takes the entry's two formals and its LAST thirteen `ensures` rows state what the program starts with: `0 <= argc`, a read share
+# (`write / 2`) of `argv[0 .. argc]` with its flags and well-formedness, `argv[argc] == NULL`, every `argv[i]` below `argc` non-null and, the ONE row that names the uninterpreted `function ARGV_LIVE(b: Block): Bool`
+# (record 0075 item 17, question 596), `ARGV_LIVE(block_of(argv[i]))`.  `ARGV_LIVE` has no axiom and no body, so the only source of the fact is that one `ensures` of a bodyless trusted method: the lint
+# is the only check of those rows (Silicon checks none of a bodyless method's clauses), so each is compared as written (`_exact`, whitespace out and every grouping parenthesis in).
+#
+# The rules, each positive identification (the file has the entry's arguments iff `program_start` has the two formals; then each of D, P, E, B and S holds, or the file is refused):
+#   D  the declaration: `function ARGV_LIVE(b: Block): Bool` is the ninth function of `domain Block`, right after the eight fixed ones (`lvloc` last), and only in a program with the entry's arguments; the
+#      functions of `domain Block` are a closed list (the eight, that one, the `unique function GB_x(): Block` and `function LIT_k(): Ref` the other rules read), a tightening that admits nothing new
+#   P  `program_start`: the head `method program_start(p_<n>__0: Int, p_<n>__1: Ref)`, the thirteen rows of `argv_start_rows` as its last rows before `decreases _`, one line each, and no other clause that names
+#      the formals; the rows are blanked for the rules that read `program_start`'s global, literal and read-only rows (the same masking as `LiteralRows`).  EVERY clause of `program_start` has exactly one
+#      reader (Audit ML B1, should-fix 1 and 2): the thirteen rows and `decreases _` (compared as text) are P's; the clauses before them are, in a program with globals (with or without literals),
+#      `lint_globals`' (the facts row first, then each global's rows; the literal and read-only rows are blanked for it and read by `lint_literals` and `lint_read_only`); in a program with literals and no
+#      global, the literal rows (`lint_literals`) and, as a second reader, `lint_entry_account`; in a program with neither, none (`lint_entry_account` refuses every clause before the thirteen rows, the first included).
+#      A clause no rule reads is refused: `lint_globals` does not read the FIRST clause of a program with no global (its facts row is compared only when there is one and its row loop starts at the second clause)
+#   E  the one call `program_start(A, V)` with the entry's OWN two formals, the first statement of the entry (after its `var` lines), the entry's head `method <name>(A: Int, V: Ref) returns (res: Int)` with
+#      exactly the names and types of `program_start`'s head.  SOUNDNESS PINS (Audit M0, should-fix 7), not hygiene: a second call would inhale the `write / 2` share of every cell of `argv` again and the two
+#      shares make a whole permission (a program could then write `argv[i]`), and a call with other actuals states the rows of ANOTHER array (an array the program holds); so exactly one call, in the entry,
+#      with the formals of the entry
+#   A  the amount of the entry's range place is a `Perm` local `amt_0`: `var amt_0: Perm` once in the entry, assigned once, `amt_0 := write / 2`, the statement right after the call, and in no other method
+#   B  the disjunct: `ARGV_LIVE(block_of(X))` stands only in the entry's body, as the last disjunct of the liveness conjunct of the use row of a pointer value `X` (`ptr_use`, `struct_ptr_uses`: the two
+#      shapes below, with the path condition of the row before them); a use row is a CHECK (an `assert`), so the disjunct creates no fact; the rule is the byte-identity claim for every other program
+#   S  the sweep: every other line of the file that holds the text `ARGV_LIVE` (a glued form included) is refused: an axiom, a bodyless method's `ensures`, another method's contract, a loop invariant, an
+#      `inhale`, a function, a second declaration, the word in a program with no entry.  This is the soundness pin of item 17: only row 13 of `program_start` states the fact
+BLOCK_FIXED_FUNCTIONS = (
+    "function loc(b: Block, i: Int): Ref",
+    "function len(b: Block): Int",
+    "function block_of(r: Ref): Block",
+    "function offset_of(r: Ref): Int",
+    "function member(r: Ref, k: Int): Block",
+    "function parent_of(b: Block): Ref",
+    "function index_of(b: Block): Int",
+    "function lvloc(b: Block): Ref",
+)
+ARGV_DECL_TEXT = "function ARGV_LIVE(b: Block): Bool"
+ARGV_START_HEAD_RE = re.compile(r"^method program_start\((?P<a>p_[\w$']+__0): Int, (?P<v>p_[\w$']+__1): Ref\)$")
+ARGV_START_HEAD_LOOSE_RE = re.compile(r"^method program_start\([A-Za-z_$][\w$']*: Int, [A-Za-z_$][\w$']*: Ref\)$")
+ARGV_CALL_SHAPE_RE = re.compile(r"^program_start\(\s*[A-Za-z_$][\w$']*\s*,\s*[A-Za-z_$][\w$']*\s*\)$")
+ARGV_AMT_VAR_RE = re.compile(r"^\s*var\s+amt_0\s*:\s*Perm\s*$")
+ARGV_AMT_ASSIGN_RE = re.compile(r"(?<![\w$'.])amt_0\s*(?:,\s*[A-Za-z_$][\w$']*\s*)*:=")
+ARGV_AMT_TEXT = "amt_0 := write / 2"
+ARGV_WORD = "ARGV_LIVE"
+ARGV_TERM_CHARS_RE = re.compile(r"^[A-Za-z0-9_$'(),. +\-]+$")
+
+
+def is_entry_call(statement: str) -> bool:
+    """Whether `statement` (the first statement of a method with a body) is the call that starts the program: `program_start()` or, in a program whose entry takes `argc` and `argv`, `program_start(A, V)`.
+    Which of the two is legal is `lint_entry_args`' rule E; the readers of the other rules only need to know which method is the entry."""
+    return statement == "program_start()" or ARGV_CALL_SHAPE_RE.match(statement) is not None
+
+
+def argv_start_rows(a: str, v: str) -> list[str]:
+    """The thirteen `ensures` rows of `program_start` for the entry's `argc` `a` and `argv` `v` (record 0075 item 17), as the lowering writes them (`argv_start_rows` in src/vir/lower.cpp)."""
+    c = f"loc(block_of({v}), k).v_ptr_schar"
+    w = f"forall k: Int :: {{ loc(block_of({v}), k) }} ((offset_of({v}) <= k) && (k < (offset_of({v}) + ({a} + 1)))) ==> "
+    w2 = f"forall k: Int :: {{ loc(block_of({v}), k) }} ((offset_of({v}) <= k) && (k < (offset_of({v}) + {a}))) ==> "
+    return [
+        f"((-2147483648) <= {a}) && ({a} <= 2147483647)",
+        f"0 <= {a}",
+        f"{v} != null",
+        f"({v} == null) || ((({v} == loc(block_of({v}), offset_of({v}))) && (0 <= offset_of({v}))) && (offset_of({v}) <= len(block_of({v}))))",
+        f"(offset_of({v}) + ({a} + 1)) <= len(block_of({v}))",
+        w + f"acc(loc(block_of({v}), k).v_ptr_schar, write / 2)",
+        w + f"acc(loc(block_of({v}), k).d_ptr_schar, write / 2)",
+        w + f"loc(block_of({v}), k).d_ptr_schar",
+        w + f"(({c} == null) || ((({c} == loc(block_of({c}), offset_of({c}))) && (0 <= offset_of({c}))) && (offset_of({c}) <= len(block_of({c})))))",
+        f"acc(lvloc(block_of({v})).lv, write / 2)",
+        f"loc(block_of({v}), offset_of({v}) + {a}).v_ptr_schar == null",
+        w2 + f"({c} != null)",
+        w2 + f"ARGV_LIVE(block_of({c}))",
+    ]
+
+
+def _balanced(text: str) -> bool:
+    depth = 0
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def _split_top_implies(text: str) -> list[str] | None:
+    """`text` split at its top-level `==>` (depth 0), each part stripped; None when the parentheses do not balance."""
+    parts: list[str] = []
+    depth, start, i = 0, 0, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return None
+        elif depth == 0 and text.startswith("==>", i):
+            parts.append(text[start:i].strip())
+            i += 3
+            start = i
+            continue
+        i += 1
+    if depth != 0:
+        return None
+    parts.append(text[start:].strip())
+    return parts
+
+
+def argv_live_forms(x: str, gbs: list[str]) -> tuple[str, str]:
+    """The two texts of the liveness conjunct of a use row of the pointer value `x` in the entry's body that holds the disjunct (`ptr_use`'s plain form and `with_wf`'s store form), as the lowering writes
+    them: the guarded `(P || <G disjuncts>) || ARGV_LIVE(block_of(x))`, the globals' disjuncts `(lvloc(block_of(x)) == lvloc(GB_g()))` joined as the lowering joins them."""
+    p = f"(perm(lvloc(block_of({x})).lv) > none)"
+    inner = p
+    if gbs:
+        leaves = [f"(lvloc(block_of({x})) == lvloc({g}()))" for g in gbs]
+        joined = leaves[0]
+        for leaf in leaves[1:]:
+            joined = f"({joined} || {leaf})"
+        inner = f"({p} || {joined})"
+    live = f"({inner} || ARGV_LIVE(block_of({x})))"
+    wf = f"({x} == null) || ((({x} == loc(block_of({x}), offset_of({x}))) && (0 <= offset_of({x}))) && (offset_of({x}) <= len(block_of({x}))))"
+    return live, f"(!((!{live}) || (!({wf}))))"
+
+
+def argv_use_row_problem(code: str, gbs: list[str]) -> str | None:
+    """None when `code` is a use row of the entry that holds the disjunct, in one of the two shapes, else the reason.  The row is `assert <path condition> ==> (X != null) ==> <live>`, the path
+    condition (any number of guards, none of them naming `ARGV_LIVE`) optional.  `X` is read from the guard `(X != null)` and the rest of the row is compared with the text built from `X`."""
+    s = code.strip()
+    if not s.startswith("assert "):
+        return "it is not an `assert` row"
+    body = s[len("assert "):].strip()
+    parts = _split_top_implies(body)
+    while parts is not None and len(parts) >= 2 and parts[-1].startswith("(") and parts[-1].endswith(")") and _balanced(parts[-1][1:-1]):  # the lowering nests `PC ==> (G ==> L)`
+        inner = _split_top_implies(parts[-1][1:-1])
+        if inner is None or len(inner) < 2:
+            break
+        parts = parts[:-1] + inner
+    if parts is None or len(parts) < 2:
+        return "it is not `assert [<path condition> ==>] (X != null) ==> <liveness>`, or its parentheses do not balance"
+    guard, live = parts[-2], parts[-1]
+    m = re.fullmatch(r"\((?P<x>.+) != null\)", guard)
+    if m is None or not _balanced(m.group("x")) or ARGV_TERM_CHARS_RE.match(m.group("x")) is None or ARGV_WORD in m.group("x"):
+        return "its guard is not `(X != null)` for a pointer term `X` over names, `loc`, `block_of`, `offset_of` and `+`"
+    x = m.group("x")
+    if any(ARGV_WORD in p or not _balanced(p) for p in parts[:-2]):
+        return "its path condition names `ARGV_LIVE` or does not balance"
+    plain, store = argv_live_forms(x, gbs)
+    if _exact(live) not in (_exact(plain), _exact(store)):
+        return f"its liveness conjunct is not the lowering's, `{plain}` (or its store form), for `X = {x}`"
+    return None
+
+
+@dataclasses.dataclass
+class EntryArgs:
+    """What `lint_entry_args` found: whether the program has the entry's arguments, the formals, the lines of `program_start`'s thirteen rows (blanked for the other rules), the entry, the line of
+    its `amt_0` assignment (the rule of `Perm` locals skips it) and the lines of the use rows that hold the disjunct."""
+    present: bool = False
+    a: str = ""
+    v: str = ""
+    masked: set[int] = dataclasses.field(default_factory=set)
+    entry: str = ""
+    amt_line: int = 0
+    rows: set[int] = dataclasses.field(default_factory=set)
+    before: list[int] = dataclasses.field(default_factory=list)  # the lines of the clauses of `program_start` that stand before the thirteen rows (rule P's account, `lint_entry_account`)
+    rows_read: bool = False  # rule P reached the thirteen rows (`before` and `has_globals` are set, `head` is the line of `program_start`'s head)
+    head: int = 0
+    has_globals: bool = False  # the program declares a `unique function GB_x(): Block` in an accepted `domain Block`: `lint_globals` reads every clause before the thirteen rows
+
+    def view(self, src: Source) -> Source:
+        """`src` with the thirteen rows blanked, for the rules that read `program_start`'s clauses."""
+        if not self.masked:
+            return src
+        return Source(["" if n in self.masked else c for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+def _lint_argv_domain(src: Source, decls: list[Decl], present: bool, add: Callable[[int, str], None]) -> int:
+    """Rule D; the line of the accepted declaration (0: none).  The functions of `domain Block` are a closed list: the eight of the memory model (each once; the emitter writes them in a fixed order, and a hand-written
+    fixture may hold some of them), then `ARGV_LIVE` (iff the entry takes `argc` and `argv`, once, before every `GB_` and `LIT_` function), then the `unique function GB_<x>(): Block` and `function LIT_<k>(): Ref` the rules of
+    the globals and the literals read; any other function line is refused."""
+    decl_line = 0
+    for d in decls:
+        if d.kind != "domain" or not lint_domain(src, d, lambda _l, _w: None):
+            continue
+        fixed: set[str] = set()
+        later = False  # an `ARGV_LIVE`, `GB_` or `LIT_` line has been read: the memory model's own functions come first
+        for n in range(d.line + 1, block_close_line(src, d) + 1):
+            code = src.code[n - 1]
+            if not re.search(r"(?<![\w$'])function(?![\w$'])", code):
+                continue
+            text = " ".join(code.split())
+            if text in BLOCK_FIXED_FUNCTIONS:
+                if text in fixed or later:
+                    add(n, f"`{text}` {'twice' if text in fixed else 'after `ARGV_LIVE`, a `GB_` or a `LIT_` function'} in `domain Block`: its functions are a closed list, the memory model's eight first, each once "
+                           "(record 0075 item 17)")
+                fixed.add(text)
+            elif text == ARGV_DECL_TEXT:
+                if not present:
+                    add(n, "`function ARGV_LIVE` in a program whose `program_start` does not take the entry's `argc` and `argv`: it is declared iff the entry has them (record 0075 item 17)")
+                elif decl_line:
+                    add(n, "`function ARGV_LIVE` declared twice (record 0075 item 17)")
+                elif any(re.match(r"^\s*(?:unique\s+)?function\s+(?:GB_|LIT_)", src.code[k - 1]) for k in range(d.line + 1, n)):
+                    add(n, "`function ARGV_LIVE` is the first function after `lvloc`, before the `GB_` and `LIT_` ones (record 0075 item 17)")
+                else:
+                    decl_line = n
+                later = True
+            elif GB_DECL_RE.match(code) is not None or LIT_DECL_RE.match(code) is not None:
+                later = True
+            elif UNIQUE_RE.search(code) or GB_FUNCTION_RE.match(code):
+                later = True  # a `unique` or `GB_` function that is not the global's declaration: the globals' rule reports it
+            else:
+                add(n, "a function of `domain Block` that is none of the memory model's eight, `ARGV_LIVE`, `unique function GB_<x>(): Block` or `function LIT_<k>(): Ref`: the domain's functions are a "
+                       "closed list (record 0075 item 17)")
+        if present and not decl_line:
+            add(d.line, "a program whose `program_start` takes the entry's `argc` and `argv` declares `function ARGV_LIVE(b: Block): Bool` in `domain Block`, right after `lvloc` (record 0075 item 17)")
+    return decl_line
+
+
+def _argv_row_problem(kw: str, text: str, want: str, ln: int, following: int) -> bool:
+    """Whether the clause (`kw`, `text`, at `ln`, the next clause at `following`) is not `ensures <want>` on one line, compared as written."""
+    return kw != "ensures" or _exact(text) != _exact(want) or following != ln + 1
+
+
+def _argv_run_problem(clauses: list[tuple[str, int, str]], rows: int) -> bool:
+    """Whether the clauses of `program_start` do not end with `rows` clauses and `decreases _` (rule P: the thirteen rows are the last rows, and the last clause is `decreases _` compared as text, Audit ML
+    should-fix 2: no other rule reads it in a program with neither globals nor literals)."""
+    return len(clauses) < rows + 1 or clauses[-1][0] != "decreases" or _exact(clauses[-1][2]) != "_"
+
+
+def _argv_stray_problem(text: str, name_re: re.Pattern[str]) -> bool:
+    """Whether a row of `program_start` outside the thirteen names the entry's formals (rule P: only the thirteen rows may)."""
+    return name_re.search(text) is not None
+
+
+def _argv_extra_calls(calls: list[int]) -> list[int]:
+    """The calls of `program_start` after the first (rule E: a second call would hold the share of `argv` twice)."""
+    return calls[1:]
+
+
+def _argv_call_problem(stmt: tuple[str, int], n: int, call: str) -> bool:
+    """Whether the first statement `stmt` of the call's method is not exactly the call `call` at line `n` (rule E: the entry's own formals, nothing else)."""
+    return (" ".join(stmt[0].split()), stmt[1]) != (call, n)
+
+
+def _argv_head_problem(head: str, want: str) -> bool:
+    """Whether the entry's head is not `want` (rule E: the formals of `program_start`'s head, nothing else)."""
+    return head != want
+
+
+def _argv_amount_problem(src: Source, owner: Decl, n: int) -> tuple[int, int, str] | None:
+    """Rule A: (the line, 0, the reason) when the entry's `amt_0` is not declared once before the call and assigned once, `amt_0 := write / 2`, right after it; (0, the assignment's line, "") when it is."""
+    lines = range(owner.body_line + 1, owner.end_line + 1)
+    decl = [k for k in lines if ARGV_AMT_VAR_RE.match(src.code[k - 1])]
+    other_decl = [k for k in lines if k not in decl and (m := PERM_LOCAL_RE.search(src.code[k - 1])) and "amt_0" in {x.strip() for x in m.group("names").split(",")}]
+    assigns = [k for k in lines if ARGV_AMT_ASSIGN_RE.search(src.code[k - 1])]
+    nxt = next((k for k in range(n + 1, owner.end_line + 1) if src.code[k - 1].strip()), 0)
+    if len(decl) != 1 or other_decl or decl[0] > n:
+        return (decl[0] if decl else owner.line, 0, "the entry of a program with `argc` and `argv` declares its place's amount once, `var amt_0: Perm`, before the call (record 0075 item 17)")
+    if len(assigns) != 1 or assigns[0] != nxt or " ".join(src.code[nxt - 1].split()) != ARGV_AMT_TEXT:
+        return (assigns[0] if assigns else n, 0, f"`amt_0` is assigned once, `{ARGV_AMT_TEXT}`, by the statement right after the call of `program_start` (record 0075 item 17)")
+    return (0, nxt, "")
+
+
+def _argv_has_globals(src: Source, decls: list[Decl]) -> bool:
+    """Whether `lint_globals` reads a global of this program: a `unique function GB_x(): Block` line inside an accepted `domain Block` (the very predicate of its `gbs`; a program that holds one is read by its row loop and
+    its facts row, which refuse every clause they cannot parse)."""
+    for d in decls:
+        if d.kind != "domain" or not lint_domain(src, d, lambda _l, _w: None):
+            continue
+        for n in range(d.line + 1, block_close_line(src, d) + 1):
+            code = src.code[n - 1]
+            if UNIQUE_RE.search(code) and GB_DECL_RE.match(code) is not None:
+                return True
+    return False
+
+
+def _argv_unclaimed(before: list[int], claimed: set[int]) -> list[int]:
+    """The clauses of `program_start` before the thirteen rows that no rule reads (rule P's account): in a program with no global they are the literal and read-only rows, which `lint_literals` and `lint_read_only` read
+    (they are in `claimed`), and nothing else."""
+    return [n for n in before if n not in claimed]
+
+
+def lint_entry_account(args: "EntryArgs", claimed: set[int], add: Callable[[int, str], None]) -> None:
+    """Rule P's account of the clauses before the thirteen rows (Audit ML, blocking B1).  Every clause of `program_start` is read by exactly one rule, and a clause no rule reads is refused:
+      * the thirteen rows and `decreases _`: rule P (`_lint_argv_start`, `_argv_run_problem`, compared as text);
+      * a program with globals (`unique function GB_x(): Block`, with or without literals): the clauses before the thirteen are `lint_globals`' own (the facts row first, then each global's rows; the literal and
+        read-only rows are blanked for it and read by `lint_literals`, `lint_read_only`); its row loop refuses a row it cannot parse and its facts row is compared as text;
+      * a program with literals and no global: the clauses before the thirteen are the literal rows, which `lint_literals` reads (`claimed`); `lint_globals` reads none of them (its loop starts at its second clause
+        and its facts row is compared only when there is a global), so a clause that is not a literal row is read by no rule but this one;
+      * a program with neither: no clause stands before the thirteen rows (`_argv_unclaimed` is every clause before them).
+    Without this account a clause such as `ensures false`, or a second share of `argv`, as the FIRST clause of `program_start` of a program with neither globals nor literals was read by nothing and Silicon verified
+    must-fail programs (Audit ML, B1)."""
+    if args.has_globals:
+        return
+    for n in _argv_unclaimed(args.before, claimed):
+        add(n, "a clause of `program_start` before the thirteen rows of the entry's arguments that no rule reads: in a program with no global the clauses before them are the literal blocks' rows and nothing else "
+               "(record 0075 items 17 and 18: `program_start` is the one trusted statement of what the program starts with, and Silicon checks no clause of a bodyless method)")
+
+
+def _argv_globals_disagree(copy: bool, read: bool) -> bool:
+    """Whether `_argv_has_globals` (the account's copy of the predicate) and `lint_globals`' own `bool(gbs)` differ."""
+    return copy != read
+
+
+def lint_entry_globals_agree(args: "EntryArgs", globals_read: bool, add: Callable[[int, str], None]) -> None:
+    """Audit ML2 should-fix 1: `_argv_has_globals` copies the predicate of `lint_globals`' `gbs`; nothing but this check ties them.  A copy that says "a global" where `lint_globals` finds none would switch the account off
+    and reopen B1, so when the entry's arguments are present and rule P reached its rows the two are compared and a difference is refused (fail closed, in either direction)."""
+    if args.rows_read and _argv_globals_disagree(args.has_globals, globals_read):
+        add(args.head, "the account of `program_start`'s clauses and `lint_globals` disagree on whether the program declares a global (`unique function GB_<x>(): Block` in `domain Block`): "
+                       "every clause before the thirteen rows of the entry's arguments must have a reader (record 0075 items 17 and 18, Audit ML B1)")
+
+
+def _lint_argv_start(src: Source, decls: list[Decl], ps: list[Decl], headed: list[Decl], out: EntryArgs, allowed: set[int], add: Callable[[int, str], None]) -> None:
+    """Rule P: `program_start`'s head and its thirteen rows."""
+    d = headed[0]
+    if len(ps) != 1:
+        add(ps[1].line if ps[0] is d else ps[0].line, "a program whose entry takes `argc` and `argv` has exactly one `method program_start` (record 0075 item 17)")
+    hm = ARGV_START_HEAD_RE.match(" ".join(src.code[d.line - 1].split()))
+    if hm is None or hm.group("a") == hm.group("v") or d.has_body:
+        add(d.line, "the head of `program_start` of a program with the entry's arguments is `method program_start(p_<argc>__0: Int, p_<argv>__1: Ref)`, bodyless, the entry's own two formals "
+                    "(record 0075 item 17)")
+        return
+    out.a, out.v = hm.group("a"), hm.group("v")
+    clauses = clause_texts(src, d)
+    want = argv_start_rows(out.a, out.v)
+    if _argv_run_problem(clauses, len(want)):
+        add(d.line, "`program_start` of a program with the entry's arguments ends with the thirteen rows of the entry's arguments and `decreases _` (record 0075 item 17)")
+        return
+    run = clauses[-1 - len(want):-1]
+    for k, (kw, ln, text) in enumerate(run):
+        out.masked.add(ln)
+        nxt = clauses[len(clauses) - len(want) + k][1]
+        if _argv_row_problem(kw, text, want[k], ln, nxt):
+            add(ln, f"row {k + 1} of the entry's arguments in `program_start` is not `ensures {want[k]}` on one line, as the lowering writes it (record 0075 item 17: every row is compared "
+                    "as written, the grouping included: Silicon checks no clause of a bodyless method)")
+    name_re = re.compile(rf"(?<![\w$'.])(?:{re.escape(out.a)}|{re.escape(out.v)})(?![\w$'])")
+    out.before = [ln for _kw, ln, _text in clauses[:-1 - len(want)]]
+    out.has_globals = _argv_has_globals(src, decls)
+    out.rows_read, out.head = True, d.line
+    for _kw, ln, text in clauses[:-1 - len(want)]:
+        if _argv_stray_problem(text, name_re):
+            add(ln, "a row of `program_start` that names the entry's `argc` or `argv` stands outside the thirteen rows of the entry's arguments (record 0075 item 17)")
+    allowed.add(clauses[-2][1])  # row 13, the one row that states `ARGV_LIVE`
+
+
+def _lint_argv_entry(src: Source, decls: list[Decl], ps: list[Decl], d: Decl, out: EntryArgs, add: Callable[[int, str], None]) -> None:
+    """Rules E (the one call, the entry's head) and A (the entry's amount `amt_0`)."""
+    methods = [x for x in decls if x.kind == "method"]
+    ps_lines = {x.line for x in ps}
+    calls = [n for n, code in enumerate(src.code, start=1) if PROGRAM_START_CALL_RE.search(code) and n not in ps_lines]
+    if not calls:
+        add(d.line, "`program_start` of a program with the entry's arguments is called once, by the entry, with the entry's `argc` and `argv` (record 0075 item 17)")
+    for n in _argv_extra_calls(calls):
+        add(n, "`program_start` is called once: a second call would hold `write / 2` of every cell of `argv` again, and the two shares are the whole permission (record 0075 item 17, Audit M0 should-fix 7)")
+    if not calls or not out.a:
+        return
+    n = calls[0]
+    owner = next((x for x in methods if x.line <= n <= x.end_line), None)
+    stmt = first_statement(src, owner) if owner is not None and owner.has_body else ("", 0)
+    call = f"program_start({out.a}, {out.v})"
+    if owner is None or _argv_call_problem(stmt, n, call):
+        add(n, f"the call of `program_start` is the first statement of the entry and its actuals are the entry's own formals, `{call}`: another array's rows (or a copy of `argv`, or a constant) would "
+               "be stated of an array the program holds (record 0075 item 17, Audit M0 should-fix 7)")
+        return
+    out.entry = owner.name
+    head = " ".join(method_header_text(src, owner).split())
+    if _argv_head_problem(head, f"method {owner.name}({out.a}: Int, {out.v}: Ref) returns (res: Int)"):
+        add(owner.line, f"the entry of a program with `argc` and `argv` is `method {owner.name}({out.a}: Int, {out.v}: Ref) returns (res: Int)`: the formals of `program_start`'s head, nothing else "
+                        "(record 0075 item 17)")
+    found = _argv_amount_problem(src, owner, n)
+    if found is not None and found[2] == "":
+        out.amt_line = found[1]
+    elif found is not None:
+        add(found[0], found[2])
+
+
+def _lint_argv_use_rows(src: Source, decls: list[Decl], out: EntryArgs, allowed: set[int], add: Callable[[int, str], None]) -> None:
+    """Rule B: the lines of the entry's body that name `ARGV_LIVE` are use rows in one of the two shapes."""
+    methods = [x for x in decls if x.kind == "method"]
+    gbs = [m.group("name") for l in src.code if (m := GB_DECL_RE.match(l))]
+    entry = next((x for x in methods if x.name == out.entry), None) if out.entry else None
+    if entry is None or not entry.has_body:
+        return
+    for n in range(entry.body_line + 1, entry.end_line + 1):
+        code = src.code[n - 1]
+        if ARGV_WORD not in code or n in allowed:
+            continue
+        if (why := argv_use_row_problem(code, gbs)) is None:
+            out.rows.add(n)
+        else:
+            add(n, f"`ARGV_LIVE` in the entry's body is the last disjunct of a use row's liveness conjunct and nothing else: {why} (record 0075 item 17)")
+        allowed.add(n)  # a refused row is reported once, here
+
+
+def _lint_argv_sweep(src: Source, allowed: set[int], add: Callable[[int, str], None]) -> None:
+    """Rule S: every other line that holds the text `ARGV_LIVE`."""
+    for n, code in enumerate(src.code, start=1):
+        if ARGV_WORD in code and n not in allowed:
+            add(n, f"`{ARGV_WORD}` stands only in its declaration in `domain Block`, in row 13 of `program_start`'s entry rows and in the use rows of the entry's body: it has no axiom, no body and one source, "
+                   "that row (record 0075 item 17: an axiom, another method's contract, a loop invariant, an `inhale` or a second declaration would make it a fact)")
+
+
+def lint_entry_args(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> EntryArgs:
+    """The rules D, P, E, A, B and S above.  A program has the entry's arguments iff its `program_start` has formals; the lines it reads are in `masked` (the thirteen rows) or `rows` (use rows)."""
+    out = EntryArgs()
+    ps = [d for d in decls if d.kind == "method" and d.name == PROGRAM_START]
+    headed = [d for d in ps if " ".join(src.code[d.line - 1].split()) != "method program_start()"]
+    out.present = bool(headed)
+    allowed: set[int] = set()
+    decl_line = _lint_argv_domain(src, decls, out.present, add)
+    if decl_line:
+        allowed.add(decl_line)
+    if out.present:
+        _lint_argv_start(src, decls, ps, headed, out, allowed, add)
+        _lint_argv_entry(src, decls, ps, headed[0], out, add)
+        _lint_argv_use_rows(src, decls, out, allowed, add)
+    _lint_argv_sweep(src, allowed, add)
+    return out
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -20701,9 +21147,13 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     for lineno, why in seq_problems:
         add(lineno, why)
-    lits = lint_literals(src, decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
-    ro = lint_read_only(src, decls, add)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
-    lits.masked |= ro.masked
+    args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
+    global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
+    _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())
+    lits = lint_literals(args.view(src), decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
+    ro = lint_read_only(args.view(src), decls, add)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
+    lint_entry_account(args, lits.masked | ro.masked, add)  # rule P's account: no clause of `program_start` is read by no rule (Audit ML B1)
+    lits.masked |= ro.masked | args.masked
     full = src
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
@@ -20856,6 +21306,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_body_global_cells(src, decls, add)
     lint_body_index_rows(src, decls, add)
     has_globals, global_facts = lint_globals(src, decls, add, lits.count, ro.table)
+    lint_entry_globals_agree(args, has_globals, add)  # Audit ML2 should-fix 1: the account's copy of `gbs` is `lint_globals`' own
     quantified = classify_quantified_lines(src, decls)
     lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | string_rows.wildcard | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
     lint_ghost_domain_use(src, decls, ghost_domain_decls, add)

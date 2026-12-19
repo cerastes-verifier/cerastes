@@ -1,0 +1,47 @@
+34	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `p`
+35	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `p`
+36	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+36	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+37	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+37	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+38	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+38	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+39	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+39	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+40	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+40	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+41	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+41	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+42	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+42	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+43	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+43	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+44	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+44	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+45	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+45	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+46	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+46	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+47	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+47	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+48	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+53	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `main`
+53	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `main`
+62	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the call of program_start
+67	assert.failed	null-dereference	t.c	13	3	dereferences `argv`, which may be null
+68	assert.failed	lifetime	t.c	13	3	uses `argv` after the object it points to may have ended
+69	assert.failed	out-of-bounds	t.c	13	3	reads `argv[0]` outside the object `argv` points into
+70	assert.failed	permission	t.c	13	3	reads `argv[0]` without owning it: the object it points to may have ended
+71	assert.failed	uninitialized	t.c	13	3	`argv[0]` may be read here before it is given a value
+73	assert.failed	lifetime	t.c	13	3	uses `argv[0]` after the object it points to may have ended
+75	assert.failed	null-dereference	t.c	14	3	dereferences `&p`, which may be null
+76	assert.failed	permission	t.c	14	3	writes `p` without owning it: `main` needs `owns(p)` in its contract
+79	assert.failed	null-dereference	t.c	16	3	dereferences `&p`, which may be null
+80	assert.failed	permission	t.c	16	3	reads `p` without owning it: `main` needs `reads(p)` or `owns(p)` in its contract
+81	assert.failed	uninitialized	t.c	16	3	`p` may be read here before it is given a value
+83	assert.failed	lifetime	t.c	16	3	uses `p` after the object it points to may have ended
+84	assert.failed	check	t.c	19	3	this `check` may not hold
+88	assert.failed	missing-return	t.c	27	3	control may reach the end of `main` without returning a value

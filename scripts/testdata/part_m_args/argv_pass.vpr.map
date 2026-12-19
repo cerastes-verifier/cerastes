@@ -1,0 +1,98 @@
+31	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+31	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+32	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+32	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+33	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+33	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+34	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+34	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+35	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+35	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+36	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+36	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+37	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+37	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+38	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+38	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+39	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+39	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+40	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+40	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+41	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+41	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+42	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+42	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+43	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+43	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass`
+49	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass`
+50	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass`
+51	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+52	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+53	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+54	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+55	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+56	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+57	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+58	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+59	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+60	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	10	5	internal check: well-formedness of the contract of `pass`
+61	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass`
+61	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: Silicon's own check of the postcondition of `pass`
+62	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+62	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+63	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+63	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+64	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+64	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+65	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+65	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+66	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+66	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+67	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+67	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+68	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+68	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+69	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+69	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+70	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+70	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+71	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: well-formedness of the contract of `pass`
+71	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	11	5	internal check: Silicon's own check of the postcondition of `pass`
+78	assert.failed	lifetime	tests/memory/main_args_pass_reads_range.c	13	9	uses `argv` after the object it points to may have ended
+80	assert.failed[insufficient.permission]	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+81	assert.failed[insufficient.permission]	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+82	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+83	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+84	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+85	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	14	3	returns without the permission to read `argv[0..n)` it borrowed	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+86	assert.failed	postcondition	tests/memory/main_args_pass_reads_range.c	14	3	the postcondition of `pass` may not hold	tests/memory/main_args_pass_reads_range.c:11:this is the postcondition
+88	assert.failed	missing-return	tests/memory/main_args_pass_reads_range.c	15	1	control may reach the end of `pass` without returning a value
+94	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: well-formedness of the contract of `main`
+94	postcondition.violated	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the postcondition of `main`
+106	call.precondition	internal	tests/memory/main_args_pass_reads_range.c	17	5	internal check: Silicon's own check of the call of program_start
+112	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+113	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+114	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+116	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+117	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+118	assert.failed[insufficient.permission]	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+119	assert.failed[insufficient.permission]	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+120	assert.failed	uninitialized	tests/memory/main_args_pass_reads_range.c	19	15	passes `argv` to `pass`, whose parameter `argv` needs every element of `argv[0..n)` to have a value; it may not have one here
+121	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+122	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	19	15	calls `pass`, which needs to read `argv[0..argc)`, without the permission to read it
+123	assert.failed	lifetime	tests/memory/main_args_pass_reads_range.c	19	16	uses `argv` after the object it points to may have ended
+124	assert.failed	precondition	tests/memory/main_args_pass_reads_range.c	19	15	the precondition of `pass` may not hold	tests/memory/main_args_pass_reads_range.c:10:this is the requirement of `pass`
+125	call.precondition	internal	tests/memory/main_args_pass_reads_range.c	19	15	internal check: Silicon's own check of the precondition of `pass`
+127	assert.failed	null-dereference	tests/memory/main_args_pass_reads_range.c	20	35	dereferences `argv`, which may be null
+128	assert.failed	lifetime	tests/memory/main_args_pass_reads_range.c	20	35	uses `argv` after the object it points to may have ended
+129	assert.failed	out-of-bounds	tests/memory/main_args_pass_reads_range.c	20	35	reads `argv[argc]` outside the object `argv` points into
+130	assert.failed	permission	tests/memory/main_args_pass_reads_range.c	20	35	reads `argv[argc]` without owning it: the object it points to may have ended
+131	assert.failed	uninitialized	tests/memory/main_args_pass_reads_range.c	20	35	`argv[argc]` may be read here before it is given a value
+133	assert.failed	lifetime	tests/memory/main_args_pass_reads_range.c	20	35	uses `argv[argc]` after the object it points to may have ended
+134	assert.failed	check	tests/memory/main_args_pass_reads_range.c	20	50	this `check` may not hold
+137	assert.failed	missing-return	tests/memory/main_args_pass_reads_range.c	22	1	control may reach the end of `main` without returning a value
+143	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass (well-formedness)`
+144	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass (well-formedness)`
+145	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass (well-formedness)`
+146	not.wellformed	internal	tests/memory/main_args_pass_reads_range.c	9	5	internal check: well-formedness of the contract of `pass (well-formedness)`

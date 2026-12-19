@@ -186,7 +186,7 @@ std::set<std::string> prelude_closure(const std::set<std::string>& used)
 }
 
 std::string memory_prelude_text(const std::map<std::string, std::string>& cell_types,
-                                const std::vector<std::string>& globals, bool heap, size_t literals)
+                                const std::vector<std::string>& globals, bool heap, size_t literals, bool argv_live)
 {
     std::string t {
         "\n// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell\n"};
@@ -224,6 +224,11 @@ domain Block {
 )";
     // The globals' block constants (decision 0041 item 4): `unique`, so two globals are two blocks.  Nothing is added without globals.
     std::string gb;
+    if (argv_live)
+    {
+        // record 0075 item 17 (question 596): uninterpreted, no axiom; program_start's last row is its only source
+        gb += "  function ARGV_LIVE(b: Block): Bool\n";
+    }
     for (const std::string& g : globals)
     {
         gb += "  unique function " + g + "(): Block\n";

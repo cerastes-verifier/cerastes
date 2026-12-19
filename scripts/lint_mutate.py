@@ -246,7 +246,58 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
            "ch-free-name-char",
            "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail",
-           "tg-alloc-struct", "tg-copy-arr", "tg-view", "tg-trusted-other")
+           "tg-alloc-struct", "tg-copy-arr", "tg-view", "tg-trusted-other",
+           "arg-decl-dropped",
+           "arg-decl-doubled",
+           "arg-decl-moved",
+           "arg-decl-added",
+           "arg-decl-type",
+           "arg-extra-function",
+           "arg-axiom-added",
+           "arg-head-formal-dropped",
+           "arg-head-formal-type",
+           "arg-head-formal-added",
+           "arg-head-renamed",
+           "arg-row-dropped",
+           "arg-row-doubled",
+           "arg-row-moved",
+           "arg-row-regrouped",
+           "arg-share-whole",
+           "arg-share-other",
+           "arg-count-short",
+           "arg-count-long",
+           "arg-argc-bound",
+           "arg-null-row",
+           "arg-nonnull-reach",
+           "arg-live-all",
+           "arg-live-block",
+           "arg-live-field",
+           "arg-live-elsewhere",
+           "arg-live-assume",
+           "arg-live-value",
+           "arg-live-comment",
+           "arg-call-dropped",
+           "arg-call-actuals",
+           "arg-call-doubled",
+           "arg-call-moved",
+           "arg-entry-formal",
+           "arg-amt-decl-dropped",
+           "arg-amt-decl-doubled",
+           "arg-amt-assign-other",
+           "arg-amt-assign-moved",
+           "arg-amt-assign-doubled",
+           "arg-amt-assign-dropped",
+           "arg-disjunct-no-entry",
+           "arg-disjunct-other-var",
+           "arg-disjunct-order",
+           "arg-disjunct-and",
+           "arg-disjunct-negated",
+           "arg-disjunct-guard",
+           "arg-disjunct-second-statement",
+           "arg-disjunct-crafted",
+           "arg-disjunct-contract",
+           "arg-clause-head",
+           "arg-clause-between")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -258,8 +309,9 @@ LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index
 RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ch-zero-dropped")])
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
-TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):])
-CONTROLS = frozenset({"clause-regrouped-equiv"})
+TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("arg-decl-dropped")])
+ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):])
+CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
 KINDS = ("alloc_arr_struct", "zero_arr_struct", "alloc_arr_row", "alloc_arr_mat", "zero_arr_row", "zero_arr_mat", "alloc_arr_", "zero_arr_", "copy_arr_",
@@ -1669,6 +1721,257 @@ def tg_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
     return out
 
 
+# ---------------------------------------------------------------------------
+# Part M's classes (record 0075 items 17 and 18): the entry's arguments
+# ---------------------------------------------------------------------------
+ARG_HEAD = re.compile(r"^method program_start\((?P<a>p_[\w$']+__0): Int, (?P<v>p_[\w$']+__1): Ref\)$")
+ARG_DECL_LINE = re.compile(r"^\s*function ARGV_LIVE\(b: Block\): Bool$")
+ARG_USE_ROW = re.compile(r"^\s*assert .*ARGV_LIVE\(block_of\(.*$")
+# the clauses the stray-clause classes add: none names `argc`, `argv` or `ARGV_LIVE`
+ARG_STRAY_CLAUSES = ("  ensures false", "  ensures true", "  ensures forall r: Ref :: acc(r.v_ptr_schar, write / 2)", "  requires false")
+ARG_PS_CLAUSE = re.compile(r"^  (ensures|decreases) ")
+
+
+@dataclass
+class ArgFile:
+    """What the part M classes read of one text: `program_start`'s two formals and the lines of its thirteen rows, the entry (its head, call, `amt_0` lines, use rows) and the domain's lines."""
+    a: str
+    v: str
+    head: int
+    rows: list[int]
+    dec: int
+    entry: tuple[int, int, int] | None = None  # (head line, body `{` line, last line)
+    call: int = 0
+    amt_var: int = 0
+    amt_assign: int = 0
+    use_rows: list[int] = field(default_factory=list)
+    decl: int = 0
+    lvloc: int = 0
+    domain: int = 0
+    domain_end: int = 0
+
+
+def arg_file(lines: list[str]) -> ArgFile | None:
+    """The part M view of a text, None when `program_start` has no formals (a program without the entry's arguments)."""
+    head = next((i for i, l in enumerate(lines, start=1) if ARG_HEAD.match(l)), 0)
+    if not head:
+        return None
+    m = ARG_HEAD.match(lines[head - 1])
+    dec = next((i for i in range(head + 1, len(lines) + 1) if lines[i - 1].startswith("  decreases")), 0)
+    rows = [i for i in range(head + 1, dec) if lines[i - 1].startswith("  ensures ")][-13:]
+    f = ArgFile(m.group("a"), m.group("v"), head, rows, dec)
+    f.decl = next((i for i, l in enumerate(lines, start=1) if ARG_DECL_LINE.match(l)), 0)
+    f.lvloc = next((i for i, l in enumerate(lines, start=1) if l.strip() == "function lvloc(b: Block): Ref"), 0)
+    f.domain = next((i for i, l in enumerate(lines, start=1) if re.match(r"^domain Block \{", l)), 0)
+    f.domain_end = next((i for i in range(f.domain, len(lines) + 1) if lines[i - 1] == "}"), 0) if f.domain else 0
+    call = f"  program_start({f.a}, {f.v})"
+    f.call = next((i for i, l in enumerate(lines, start=1) if l.rstrip() == call), 0)
+    if f.call:
+        h = max(i for i in range(1, f.call) if lines[i - 1].startswith("method "))
+        body = next(i for i in range(h, f.call) if lines[i - 1] == "{")
+        end = next((i for i in range(f.call, len(lines) + 1) if lines[i - 1] == "}"), len(lines))
+        f.entry = (h, body, end)
+        f.amt_var = next((i for i in range(body, f.call) if lines[i - 1].strip() == "var amt_0: Perm"), 0)
+        f.amt_assign = next((i for i in range(f.call, end) if lines[i - 1].strip() == "amt_0 := write / 2"), 0)
+        f.use_rows = [i for i in range(body, end) if ARG_USE_ROW.match(lines[i - 1])]
+    return f
+
+
+def _arg_row_mutants(lines: list[str], f: ArgFile, want) -> list[Mutant]:
+    out: list[Mutant] = []
+    a, v = f.a, f.v
+    rows = f.rows
+
+    def edit(cls: str, k: int, new: str, what: str) -> None:
+        if want(cls) and lines[rows[k - 1] - 1] != new:
+            out.append(Mutant(cls, rows[k - 1], f"program_start: row {k} {what}", {rows[k - 1]: new}))
+
+    for k, n in enumerate(rows, start=1):
+        if want("arg-row-dropped"):
+            out.append(Mutant("arg-row-dropped", n, f"program_start: row {k} dropped", drops={n}))
+        if want("arg-row-doubled"):
+            out.append(Mutant("arg-row-doubled", n, f"program_start: row {k} stated twice", double_after=n))
+        if k < 13 and want("arg-row-moved"):
+            out.append(Mutant("arg-row-moved", n, f"program_start: rows {k} and {k + 1} swapped", {n: lines[rows[k] - 1], rows[k]: lines[n - 1]}))
+    for k, n in enumerate(rows, start=1):
+        cm = CLAUSE_RE.match(lines[n - 1])
+        ind, kw, body = cm.groups()
+        if want("arg-row-regrouped"):
+            seen: set[str] = set()
+            for tag, new in regroupings(body) + [(w, x) for w, x in tg_rotations(body)]:
+                if new != body and new not in seen:
+                    seen.add(new)
+                    out.append(Mutant("arg-row-regrouped", n, f"program_start: row {k} regrouped, {tag}", {n: f"{ind}{kw} {new}"}))
+    # a clause that names neither formal nor `ARGV_LIVE`, as the FIRST clause of `program_start` (a program with neither globals nor literals: no other rule read it, Audit ML B1) and after each of the thirteen rows (the
+    # last one stands right before `decreases _`); its map entries are the first row's, so the position map is no obstacle
+    for text in ARG_STRAY_CLAUSES:
+        if want("arg-clause-head"):
+            out.append(Mutant("arg-clause-head", f.head + 1, f"program_start: `{text.strip()}` as the first clause", inserts=[(f.head, text, rows[0])]))
+        if want("arg-clause-between"):
+            for k, n in enumerate(rows, start=1):
+                out.append(Mutant("arg-clause-between", n + 1, f"program_start: `{text.strip()}` after row {k}", inserts=[(n, text, rows[0])]))
+    for k in (6, 7, 10):
+        text = lines[rows[k - 1] - 1]
+        edit("arg-share-whole", k, text.replace(", write / 2)", ")", 1), "at the whole permission")
+        edit("arg-share-other", k, text.replace(", write / 2)", ", write / 3)", 1), "at `write / 3`")
+        if want("arg-share-other") and k == 6:
+            edit("arg-share-other", k, text.replace(", write / 2)", ", write / 1)", 1), "at `write / 1`")
+    for k in (5, 6, 7, 8, 9):
+        text = lines[rows[k - 1] - 1]
+        edit("arg-count-short", k, text.replace(f"({a} + 1)", a, 1), "with the count `argc`")
+        edit("arg-count-long", k, text.replace(f"({a} + 1)", f"({a} + 2)", 1), "with the count `argc + 2`")
+    for k in (12, 13):
+        text = lines[rows[k - 1] - 1]
+        edit("arg-nonnull-reach", k, text.replace(f"(offset_of({v}) + {a})", f"(offset_of({v}) + ({a} + 1))", 1), "reaching the null slot")
+    edit("arg-argc-bound", 2, lines[rows[1] - 1].replace(f"0 <= {a}", f"0 < {a}", 1), "with `0 < argc`")
+    edit("arg-argc-bound", 1, lines[rows[0] - 1].replace("((-2147483648)", "((-2147483647)", 1), "with another lower bound")
+    edit("arg-argc-bound", 1, lines[rows[0] - 1].replace("2147483647)", "2147483646)", 1), "with another upper bound")
+    edit("arg-null-row", 11, lines[rows[10] - 1].replace("== null", "!= null", 1), "with `!=`")
+    edit("arg-null-row", 11, lines[rows[10] - 1].replace(f"offset_of({v}) + {a})", f"offset_of({v}) + ({a} + 1))", 1), "at `argc + 1`")
+    edit("arg-null-row", 3, lines[rows[2] - 1].replace(f"{v} != null", f"{v} == null", 1), "with `argv == null`")
+    t13 = lines[rows[12] - 1]
+    cell = f"loc(block_of({v}), k).v_ptr_schar"
+    edit("arg-live-all", 13, re.sub(r"ensures forall .*", "ensures forall b: Block :: ARGV_LIVE(b)", t13), "for every block")
+    edit("arg-live-block", 13, t13.replace(f"ARGV_LIVE(block_of({cell}))", f"ARGV_LIVE(block_of({v}))", 1), "of `argv`'s own block")
+    edit("arg-live-block", 13, t13.replace(f"ARGV_LIVE(block_of({cell}))", "ARGV_LIVE(block_of(k))", 1), "of the block of the index")
+    for k in (6, 12, 13):
+        edit("arg-live-field", k, lines[rows[k - 1] - 1].replace("v_ptr_schar", "d_ptr_schar", 1), "over the flag field")
+    for k in (7, 8):
+        edit("arg-live-field", k, lines[rows[k - 1] - 1].replace("d_ptr_schar", "v_ptr_schar", 1), "over the value field")
+    return out
+
+
+def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """Part M's classes (record 0075 items 17 and 18): one change of the entry's arguments at a time.  The rows, the head and the domain's lines are reached by every scope; the entry's body, by `contracts`."""
+    out: list[Mutant] = []
+
+    def want(c: str) -> bool:
+        return c in classes
+
+    f = arg_file(lines)
+    meths = methods_of(lines)
+    domain = next((i for i, l in enumerate(lines, start=1) if re.match(r"^domain Block \{", l)), 0)
+    lvloc = next((i for i, l in enumerate(lines, start=1) if l.strip() == "function lvloc(b: Block): Ref"), 0)
+    if domain and lvloc:
+        if want("arg-extra-function"):
+            out.append(Mutant("arg-extra-function", lvloc + 1, "domain Block: another function after `lvloc`", inserts=[(lvloc, "  function EXTRA(b: Block): Bool", 0)]))
+        if f is None and want("arg-decl-added"):
+            out.append(Mutant("arg-decl-added", lvloc + 1, "domain Block: `ARGV_LIVE` declared in a program with no entry arguments", inserts=[(lvloc, "  function ARGV_LIVE(b: Block): Bool", 0)]))
+        if want("arg-axiom-added"):
+            last = max((i for i, l in enumerate(lines, start=1) if i > domain and re.match(r"^\s*axiom ", l)), default=0)
+            if last:
+                tag = f"  // cerastes:axiom-ok 0033"
+                out.append(Mutant("arg-axiom-added", last + 2, "domain Block: an axiom that makes `ARGV_LIVE` true of every block",
+                                  inserts=[(last, tag, 0), (last, "  axiom argv_live_all { forall b: Block :: { ARGV_LIVE(b) } ARGV_LIVE(b) }", 0)]))
+    if f is None:
+        if want("arg-disjunct-no-entry"):
+            for n, text in enumerate(lines, start=1):
+                m = re.match(r"^(?P<head>\s*assert (?:.* ==> )?\((?P<x>[^=]*?) != null\) ==> )(?P<live>\(.*\))$", text)
+                if m and f"perm(lvloc(block_of({m.group('x')})).lv) > none" in m.group("live") and "ARGV_LIVE" not in text:
+                    x = m.group("x")
+                    out.append(Mutant("arg-disjunct-no-entry", n, "a use row of a program with no entry arguments with the disjunct", {n: f"{m.group('head')}({m.group('live')} || ARGV_LIVE(block_of({x})))"}))
+        if want("arg-live-comment"):
+            out.append(Mutant("arg-live-comment", 1, "the word in a comment (a control)", inserts=[(1, "// ARGV_LIVE is stated by program_start only", 0)]))
+        return out
+    if want("arg-decl-dropped") and f.decl:
+        out.append(Mutant("arg-decl-dropped", f.decl, "the declaration of `ARGV_LIVE` dropped", drops={f.decl}))
+    if want("arg-decl-doubled") and f.decl:
+        out.append(Mutant("arg-decl-doubled", f.decl, "the declaration of `ARGV_LIVE` stated twice", double_after=f.decl))
+    if want("arg-decl-moved") and f.decl and f.domain:
+        out.append(Mutant("arg-decl-moved", f.decl, "the declaration of `ARGV_LIVE` moved to the top of the domain", drops={f.decl}, inserts=[(f.domain, lines[f.decl - 1], 0)]))
+    if want("arg-decl-type") and f.decl:
+        for what, new in (("unique", "  unique function ARGV_LIVE(b: Block): Bool"), ("an `Int` result", "  function ARGV_LIVE(b: Block): Int"), ("a `Ref` parameter", "  function ARGV_LIVE(b: Ref): Bool")):
+            out.append(Mutant("arg-decl-type", f.decl, f"the declaration of `ARGV_LIVE` with {what}", {f.decl: new}))
+    h = lines[f.head - 1]
+    a, v = f.a, f.v
+    for cls, what, new in (("arg-head-formal-dropped", "the second formal", f"method program_start({a}: Int)"), ("arg-head-formal-dropped", "the first formal", f"method program_start({v}: Ref)"),
+                           ("arg-head-formal-type", "the second formal an `Int`", f"method program_start({a}: Int, {v}: Int)"), ("arg-head-formal-type", "the first formal a `Ref`", f"method program_start({a}: Ref, {v}: Ref)"),
+                           ("arg-head-formal-added", "a third formal", f"method program_start({a}: Int, {v}: Ref, x__2: Int)"), ("arg-head-renamed", "the first formal renamed", f"method program_start(p_other__0: Int, {v}: Ref)")):
+        if want(cls):
+            out.append(Mutant(cls, f.head, f"program_start: the head with {what}", {f.head: new}))
+    out += _arg_row_mutants(lines, f, want)
+    if want("arg-live-elsewhere"):
+        text = lines[f.rows[12] - 1]
+        body = CLAUSE_RE.match(text).group(3)
+        leak = [(f.dec, "", 0), (f.dec, "// cerastes:trusted-contract a function of another unit", 0), (f.dec, "method f_leak__9(p_x__0: Int, p_y__1: Ref)", 0), (f.dec, f"  ensures {body}", f.rows[12]), (f.dec, "  decreases _", f.dec)]
+        out.append(Mutant("arg-live-elsewhere", f.dec + 4, "row 13's text as the `ensures` of another bodyless method", inserts=leak))
+    if want("arg-live-comment"):
+        out.append(Mutant("arg-live-comment", 1, "the word in a comment (a control)", inserts=[(1, "// ARGV_LIVE is stated by program_start only", 0)]))
+    if scope != "contracts" or f.entry is None:
+        return out
+    head, body, end = f.entry
+    if want("arg-call-dropped"):
+        out.append(Mutant("arg-call-dropped", f.call, "the call of `program_start` dropped", drops={f.call}))
+    if want("arg-call-actuals"):
+        for what, args in (("the formals swapped", f"{v}, {a}"), ("a copy of `argv`", f"{a}, v_{v[2:]}"), ("a zero", f"0, {v}"), ("null", f"{a}, null"), ("the same formal twice", f"{a}, {a}")):
+            out.append(Mutant("arg-call-actuals", f.call, f"the call of `program_start` with {what}", {f.call: f"  program_start({args})"}))
+    if want("arg-call-doubled"):
+        out.append(Mutant("arg-call-doubled", f.amt_assign + 1, "a second call of `program_start` in the entry", inserts=[(f.amt_assign, lines[f.call - 1], 0)]))
+        others = [m for m in meths if m.has_body and m.line != head]
+        for m in others[:1]:
+            nb = next((i for i in range(m.line, len(lines) + 1) if lines[i - 1] == "{"), 0)
+            if nb:
+                out.append(Mutant("arg-call-doubled", nb + 1, f"a call of `program_start` in `{m.name}`", inserts=[(nb, lines[f.call - 1], 0)]))
+    if want("arg-call-moved"):
+        out.append(Mutant("arg-call-moved", f.call, "the call of `program_start` after the assignment of `amt_0`", {f.call: lines[f.amt_assign - 1], f.amt_assign: lines[f.call - 1]}))
+    if want("arg-entry-formal"):
+        for what, new in (("a formal dropped", f"method {lines[head - 1].split('(')[0].split()[1]}({a}: Int) returns (res: Int)"), ("a formal retyped", f"method {lines[head - 1].split('(')[0].split()[1]}({a}: Int, {v}: Int) returns (res: Int)"),
+                          ("a third formal", f"method {lines[head - 1].split('(')[0].split()[1]}({a}: Int, {v}: Ref, x__2: Int) returns (res: Int)"),
+                          ("a `Perm` formal", f"method {lines[head - 1].split('(')[0].split()[1]}({a}: Int, {v}: Ref, amt_0: Perm) returns (res: Int)")):
+            out.append(Mutant("arg-entry-formal", head, f"the entry's head with {what}", {head: new}))
+    if f.amt_var:
+        if want("arg-amt-decl-dropped"):
+            out.append(Mutant("arg-amt-decl-dropped", f.amt_var, "`var amt_0: Perm` dropped", drops={f.amt_var}))
+        if want("arg-amt-decl-doubled"):
+            out.append(Mutant("arg-amt-decl-doubled", f.amt_var, "`var amt_0: Perm` stated twice", double_after=f.amt_var))
+    if f.amt_assign:
+        n = f.amt_assign
+        if want("arg-amt-assign-other"):
+            for what, new in (("`write`", "  amt_0 := write"), ("`write / 3`", "  amt_0 := write / 3"), ("`none`", "  amt_0 := none")):
+                out.append(Mutant("arg-amt-assign-other", n, f"`amt_0` assigned {what}", {n: new}))
+        if want("arg-amt-assign-moved") and n + 1 < end:
+            out.append(Mutant("arg-amt-assign-moved", n, "`amt_0 := write / 2` after the next statement", {n: lines[n], n + 1: lines[n - 1]}))
+        if want("arg-amt-assign-doubled"):
+            out.append(Mutant("arg-amt-assign-doubled", n, "`amt_0 := write / 2` stated twice", double_after=n))
+        if want("arg-amt-assign-dropped"):
+            out.append(Mutant("arg-amt-assign-dropped", n, "`amt_0 := write / 2` dropped", drops={n}))
+    for n in f.use_rows:
+        text = lines[n - 1]
+        guards = re.findall(r"\((?P<x>[^=]*?) != null\) ==> ", text)
+        x = guards[-1] if guards else None
+        seg = f"ARGV_LIVE(block_of({x}))" if x is not None else None
+        if x is None or seg not in text:
+            continue
+        if want("arg-disjunct-other-var"):
+            out.append(Mutant("arg-disjunct-other-var", n, "a use row with the disjunct of another block", {n: text.replace(seg, "ARGV_LIVE(block_of(null))", 1)}))
+        plain = f"(perm(lvloc(block_of({x})).lv) > none) || {seg}"
+        if want("arg-disjunct-order") and plain in text:
+            out.append(Mutant("arg-disjunct-order", n, "a use row with the disjunct first", {n: text.replace(plain, f"{seg} || (perm(lvloc(block_of({x})).lv) > none)", 1)}))
+        if want("arg-disjunct-and"):
+            out.append(Mutant("arg-disjunct-and", n, "a use row with `&&` for the disjunct's `||`", {n: text.replace(f"|| {seg}", f"&& {seg}", 1)}))
+        if want("arg-disjunct-negated"):
+            out.append(Mutant("arg-disjunct-negated", n, "a use row with the disjunct negated", {n: text.replace(seg, f"(!{seg})", 1)}))
+        if want("arg-disjunct-guard"):
+            out.append(Mutant("arg-disjunct-guard", n, "a use row whose guard is another pointer", {n: text.replace(f"({x} != null) ==> ", "(null != null) ==> ", 1)}))
+        if want("arg-disjunct-second-statement"):
+            out.append(Mutant("arg-disjunct-second-statement", n, "a use row followed by a second statement on its line", {n: text + " t__0 := 0"}))
+        if want("arg-disjunct-crafted"):
+            crafted = "t__0) || ARGV_LIVE(block_of(t__1"
+            out.append(Mutant("arg-disjunct-crafted", n, "a use row whose pointer term closes the guard and opens a disjunct", {n: text.replace(x, crafted)}))
+    if want("arg-disjunct-contract") and f.use_rows:
+        fact = f"ARGV_LIVE(block_of({v}))"
+        out.append(Mutant("arg-disjunct-contract", head + 1, "`ARGV_LIVE` as the entry's `requires`", inserts=[(head, f"  requires {fact}", 0)]))
+        out.append(Mutant("arg-disjunct-contract", head + 1, "`ARGV_LIVE` as the entry's `ensures`", inserts=[(head, f"  ensures {fact}", 0)]))
+        inv = next((i for i in range(body, end) if lines[i - 1].lstrip().startswith("invariant ")), 0)
+        if inv:
+            out.append(Mutant("arg-disjunct-contract", inv + 1, "`ARGV_LIVE` as an invariant of the entry's loop", inserts=[(inv, f"    invariant ({v} != null) ==> {fact}", inv)]))
+    if want("arg-live-assume"):
+        out.append(Mutant("arg-live-assume", f.amt_assign + 1, "an `inhale` of the fact (with its tag)", inserts=[(f.amt_assign, f"  inhale ARGV_LIVE(block_of({v})) // cerastes:inhale-ok test", 0)]))
+    if want("arg-live-value"):
+        out.append(Mutant("arg-live-value", f.amt_assign + 1, "the fact read as a value in an assignment", inserts=[(f.amt_assign, f"  {a.replace('p_', 'v_')} := ARGV_LIVE(block_of({v})) ? 1 : 0", 0)]))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -1691,6 +1994,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += av_mutants(lines, meths, classes)
     if classes & TG_CLASSES and scope == "trusted":
         out += tg_mutants(lines, meths, classes)
+    if classes & ARG_CLASSES:
+        out += arg_mutants(lines, classes, scope)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

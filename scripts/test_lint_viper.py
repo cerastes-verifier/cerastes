@@ -35438,5 +35438,594 @@ class CanonViperTests(unittest.TestCase):
         self.assertTrue(lv.same_viper("a && (b)", "a && b"))
 
 
+
+ENTRY_ARGS_DATA = Path(__file__).resolve().parent / "testdata" / "part_m_args"
+
+
+class EntryArgsTests(unittest.TestCase):
+    """Record 0075 items 17 and 18 (M4.6 Part M; the lint's "The entry's arguments" section, rules D, P, E, A, B and S): `int main(int argc, char **argv)` is the program's entry, `program_start` takes both formals and
+    its last thirteen `ensures` rows state the arguments, the one row 13 states the uninterpreted `ARGV_LIVE(block_of(argv[i]))`, and nothing else in the file may state it.  The base programs are
+    `scripts/testdata/part_m_args/argv_*.vpr`, the encoder's own output (the Part M tests' `--keep-vpr` files and the VIR self-test's `ma_*` cases, frozen/m): `argv_loop` (the entry alone, one loop over `argv`), `argv_globals`
+    (a global and the load rows with the globals' disjuncts), `argv_nullptr`, `argv_pass` (the entry lends `argv` to a callee: the range amount rows), `argv_offset` (a compound pointer in the use row), `argv_store` (the store form
+    of the use row), `argv_lit` (a string literal beside the entry's arguments) and `argv_noargs` (a parameterless `main` in a unit that names `ARGV_LIVE` in a comment: the control).  Every twin edits a base so that exactly one rule must
+    refuse it, at the line it names, with that rule's reason, and, where the twin says so, the same text with that rule ablated (`mock.patch.object` of the rule's function) is accepted: so a weakened rule fails its twin.  The pins of
+    the soundness argument (the thirteen rows as written, the one call with the entry's own formals, S's sweep) are the twins that show the BASE lint accepts the edit once the rule is gone."""
+
+    TEXT = {p.stem: p.read_text(encoding="utf-8") for p in sorted(ENTRY_ARGS_DATA.glob("argv_*.vpr"))}
+    LOOP = TEXT["argv_loop"]
+    GLOBALS = TEXT["argv_globals"]
+    A, V = "p_argc__0", "p_argv__1"
+    # the functions that are the rules (the names `mock.patch.object` ablates)
+    NO_ROW = ("_argv_row_problem", lambda *a, **k: False)
+    NO_CALLS = ("_argv_extra_calls", lambda calls: [])
+    NO_CALL = ("_argv_call_problem", lambda *a, **k: False)
+    NO_HEAD = ("_argv_head_problem", lambda *a, **k: False)
+    NO_USE = ("argv_use_row_problem", lambda *a, **k: None)
+    NO_SWEEP = ("_lint_argv_sweep", lambda *a, **k: None)
+    NO_DOMAIN = ("_lint_argv_domain", lambda src, decls, present, add: 0)
+    NO_AMOUNT = ("_argv_amount_problem", lambda src, owner, n: (0, n + 1, ""))
+    NO_ACCOUNT = ("lint_entry_account", lambda *a, **k: None)
+    # rule P before Audit ML's should-fix 2: the last clause is a `decreases`, whatever its text (the text was `lint_globals`' check alone)
+    NO_DECREASES_TEXT = ("_argv_run_problem", lambda clauses, rows: len(clauses) < rows + 1 or clauses[-1][0] != "decreases")
+    ACCOUNT = "that no rule reads"
+
+    @staticmethod
+    def problems(text):
+        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def lines_of(text, fragment):
+        return [n for n, l in enumerate(text.split("\n"), start=1) if fragment in l]
+
+    @classmethod
+    def line_of(cls, text, fragment, nth=0):
+        return cls.lines_of(text, fragment)[nth]
+
+    @staticmethod
+    def edit(text, old, new, count=1):
+        assert text.count(old) >= 1, old
+        return text.replace(old, new, count)
+
+    @staticmethod
+    def put_line(text, n, new):
+        lines = text.split("\n")
+        lines[n - 1:n] = [] if new is None else (new if isinstance(new, list) else [new])
+        return "\n".join(lines)
+
+    def rows(self, text):
+        """The 1-based lines of `program_start`'s thirteen rows."""
+        n = self.line_of(text, "method program_start(")
+        lines = text.split("\n")
+        last = next(i for i in range(n, len(lines)) if lines[i].startswith("  decreases"))
+        return list(range(last - 12, last + 1))[:13]
+
+    def ablated(self, text, *rules):
+        with contextlib.ExitStack() as stack:
+            for name, repl in rules:
+                stack.enter_context(mock.patch.object(lv, name, repl))
+            return self.problems(text)
+
+    def refused(self, text, fragment, line=None, rules=(), clean=False, label=""):
+        """The text is refused with `fragment` (at `line`); with `rules` ablated that problem is gone, and with `clean` the text is accepted whole."""
+        probs = self.problems(text)
+        hits = [p for p in probs if fragment in p and (line is None or int(p.split(":")[1]) == line)]
+        self.assertTrue(hits, (label, fragment, line, [p[:220] for p in probs]))
+        if rules:
+            after = self.ablated(text, *rules)
+            if clean:
+                self.assertEqual(after, [], (label, "ablated", [p[:220] for p in after]))
+            else:
+                self.assertFalse([p for p in after if fragment in p and (line is None or int(p.split(":")[1]) == line)], (label, "ablated", [p[:220] for p in after]))
+
+    def accepted(self, text, label=""):
+        probs = self.problems(text)
+        self.assertEqual(probs, [], (label, [p[:260] for p in probs]))
+
+    # --- the base programs
+    def test_the_base_programs_are_clean(self):
+        self.assertEqual(sorted(self.TEXT), ["argv_globals", "argv_lit", "argv_loop", "argv_noargs", "argv_nullptr", "argv_offset", "argv_pass", "argv_store"])
+        for name, text in self.TEXT.items():
+            with self.subTest(program=name):
+                self.accepted(text)
+
+    def test_what_the_rules_read(self):
+        for name, text in self.TEXT.items():
+            src, decls, _p, _b = lv.masked_source(text)
+            got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+            with self.subTest(program=name):
+                if name == "argv_noargs":
+                    self.assertEqual((got.present, got.masked, got.rows, got.entry), (False, set(), set(), ""))
+                    continue
+                self.assertEqual((got.present, got.a, got.v), (True, self.A, self.V))
+                self.assertEqual(sorted(got.masked), self.rows(text))
+                self.assertTrue(got.entry.startswith("f_main__") and got.amt_line and got.rows)
+        # every `ARGV_LIVE` line of a base program is the declaration, row 13 or a use row of the entry
+        for name, text in self.TEXT.items():
+            if name == "argv_noargs":
+                continue
+            src, decls, _p, _b = lv.masked_source(text)
+            got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+            named = {n for n, c in enumerate(src.code, start=1) if "ARGV_LIVE" in c}
+            self.assertEqual(named, got.rows | {self.rows(text)[12]} | {self.line_of(text, "function ARGV_LIVE")}, name)
+
+    def test_a_program_with_no_entry_arguments_has_none_of_the_rules(self):
+        noargs = self.TEXT["argv_noargs"]
+        self.assertIn("ARGV_LIVE", noargs)  # in a comment: not code
+        self.accepted(noargs)
+        src, decls, _p, _b = lv.masked_source(noargs)
+        self.assertFalse(lv.lint_entry_args(src, decls, lambda _l, _w: None).present)
+
+    # --- D: the declaration and the closed list of `domain Block`
+    def test_D_the_declaration_is_made_iff_the_entry_takes_the_arguments(self):
+        decl = self.line_of(self.LOOP, "function ARGV_LIVE")
+        dom = self.line_of(self.LOOP, "domain Block")
+        self.refused(self.put_line(self.LOOP, decl, None), "declares `function ARGV_LIVE", dom, [self.NO_DOMAIN], clean=True, label="dropped")
+        self.refused(self.put_line(self.LOOP, decl, ["  function ARGV_LIVE(b: Block): Bool"] * 2), "declared twice", decl + 1, [self.NO_DOMAIN, self.NO_SWEEP], clean=True, label="doubled")
+        no = self.TEXT["argv_noargs"]
+        at = self.line_of(no, "function lvloc")
+        self.refused(self.put_line(no, at, [no.split("\n")[at - 1], "  function ARGV_LIVE(b: Block): Bool"]), "does not take the entry's `argc` and `argv`", at + 1, [self.NO_DOMAIN, self.NO_SWEEP], clean=True, label="added")
+
+    def test_D_the_declaration_is_the_first_function_after_lvloc(self):
+        decl = self.line_of(self.GLOBALS, "function ARGV_LIVE")
+        gb = self.line_of(self.GLOBALS, "unique function GB_")
+        lines = self.GLOBALS.split("\n")
+        moved = lines[:decl - 1] + lines[decl:gb] + [lines[decl - 1]] + lines[gb:]
+        self.refused("\n".join(moved), "first function after `lvloc`", None, [self.NO_DOMAIN, self.NO_SWEEP], clean=True, label="after a GB_ function")
+        # a fixed function of the memory model after the declaration (the emitter writes the eight first)
+        lines = self.LOOP.split("\n")
+        decl_n = self.line_of(self.LOOP, "function ARGV_LIVE")
+        lv_n = self.line_of(self.LOOP, "function lvloc")
+        reordered = lines[:lv_n - 1] + [lines[decl_n - 1], lines[lv_n - 1]] + lines[decl_n:]
+        self.refused("\n".join(reordered), "after `ARGV_LIVE`", lv_n + 1, [self.NO_DOMAIN, self.NO_SWEEP], clean=True, label="lvloc after ARGV_LIVE")
+
+    def test_D_the_functions_of_the_block_domain_are_a_closed_list(self):
+        for label, new in (("a new function", "  function EXTRA(b: Block): Bool"), ("unique", "  unique function ARGV_LIVE(b: Block): Bool"), ("another type", "  function ARGV_LIVE(b: Block): Int"),
+                           ("a parameter Ref", "  function ARGV_LIVE(b: Ref): Bool")):
+            for name in ("argv_loop", "argv_noargs"):
+                text = self.TEXT[name]
+                at = self.line_of(text, "function lvloc")
+                if label in ("unique", "another type", "a parameter Ref") and name == "argv_noargs":
+                    continue
+                if label in ("unique", "another type", "a parameter Ref"):
+                    mutated = self.put_line(text, at + 1, new)
+                else:
+                    mutated = self.put_line(text, at + 1, [text.split("\n")[at], new])
+                with self.subTest(case=label, program=name):
+                    if label == "unique":
+                        # a `unique` function that is not a global's declaration is the globals' rule's (decision 0041 item 4); the closed list leaves it to that rule
+                        self.refused(mutated, "`unique`: admitted only as `unique function GB_<name>(): Block`", None, label=label)
+                        continue
+                    self.refused(mutated, "closed list" if label == "a new function" else "a function of `domain Block`", None, [self.NO_DOMAIN, self.NO_SWEEP], clean=label == "a new function", label=label)
+        # the eight fixed functions: one of them twice
+        text = self.TEXT["argv_noargs"]
+        at = self.line_of(text, "function loc(")
+        self.refused(self.put_line(text, at, [text.split("\n")[at - 1]] * 2), "closed list", at + 1, [self.NO_DOMAIN, self.NO_SWEEP], clean=True, label="loc twice")
+
+    def test_D_an_axiom_that_names_the_fact_is_refused_in_any_domain(self):
+        text = self.LOOP
+        at = self.line_of(text, "// cerastes:axiom-ok 0033")
+        axiom = ["  // cerastes:axiom-ok 0033", "  axiom argv_live_all { forall b: Block :: { ARGV_LIVE(b) } ARGV_LIVE(b) }"]
+        mutated = self.put_line(text, at, axiom + [text.split("\n")[at - 1]])
+        probs = self.problems(mutated)
+        self.assertTrue([p for p in probs if "`axiom`" in p or "not one of the memory model's four axioms" in p], [p[:200] for p in probs])
+        self.assertTrue([p for p in probs if "`ARGV_LIVE` stands only in" in p and p.split(":")[1] == str(at + 1)], [p[:200] for p in probs])
+        ghost = self.edit(self.LOOP, "// C/C++ function `main`", "// cerastes:domain-ok 0061\ndomain Ghost {\n  axiom g { ARGV_LIVE(null) }\n}\n\n// C/C++ function `main`")
+        self.assertTrue([p for p in self.problems(ghost) if "ARGV_LIVE" in p])
+
+    # --- P: program_start's head and its thirteen rows
+    def test_P_the_head_is_the_entrys_two_formals(self):
+        head = self.line_of(self.LOOP, "method program_start(")
+        for label, new in (("a formal dropped", f"method program_start({self.A}: Int)"), ("the second formal dropped", f"method program_start({self.V}: Ref)"),
+                           ("a formal retyped", f"method program_start({self.A}: Int, {self.V}: Int)"), ("a third formal", f"method program_start({self.A}: Int, {self.V}: Ref, x: Int)"),
+                           ("a Perm formal", f"method program_start({self.A}: Int, {self.V}: Ref, a: Perm)"), ("the formals swapped", f"method program_start({self.V}: Ref, {self.A}: Int)"),
+                           ("a formal named another way", f"method program_start(argc: Int, {self.V}: Ref)")):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, head, new), "the head of `program_start`", head, label=label)
+        # the head with formals but the call without them, or a head without formals and a call with them
+        self.refused(self.put_line(self.LOOP, head, "method program_start()"), "program_start", None, label="no formals")
+
+    def test_P_each_row_is_compared_as_written(self):
+        base = self.LOOP.split("\n")
+        rows = self.rows(self.LOOP)
+        for k, n in enumerate(rows, start=1):
+            with self.subTest(row=k, change="dropped"):
+                mutated = self.put_line(self.LOOP, n, None)
+                probs = self.problems(mutated)
+                self.assertTrue([p for p in probs if "thirteen rows" in p or "entry's arguments" in p], [p[:200] for p in probs])
+            with self.subTest(row=k, change="doubled"):
+                mutated = self.put_line(self.LOOP, n, [base[n - 1], base[n - 1]])
+                self.assertTrue([p for p in self.problems(mutated) if "entry's arguments in `program_start`" in p or "stands outside the thirteen rows" in p], k)
+        for k in range(len(rows) - 1):
+            with self.subTest(change="swapped", rows=(k + 1, k + 2)):
+                lines = list(base)
+                a, b = rows[k], rows[k + 1]
+                lines[a - 1], lines[b - 1] = lines[b - 1], lines[a - 1]
+                self.refused("\n".join(lines), "entry's arguments in `program_start`", a, [self.NO_ROW] + ([self.NO_SWEEP] if k == 11 else []), clean=True, label=f"rows {k + 1} and {k + 2}")
+
+    def test_P_the_rows_that_make_the_argument_array_a_read_share(self):
+        n6, n7, n10 = (self.rows(self.LOOP)[i] for i in (5, 6, 9))
+        base = self.LOOP.split("\n")
+        for row, n in ((6, n6), (7, n7), (10, n10)):
+            for label, old, new in (("the whole permission", ", write / 2)", ")"), ("a third", ", write / 2)", ", write / 3)"), ("everything", ", write / 2)", ", write / 1)"), ("write", ", write / 2)", ", write)")):
+                with self.subTest(row=row, share=label):
+                    mutated = self.put_line(self.LOOP, n, base[n - 1].replace(old, new))
+                    self.refused(mutated, f"row {row} of the entry's arguments", n, [self.NO_ROW], clean=True, label=label)
+
+    def test_P_the_counts_and_the_null_slot(self):
+        base = self.LOOP.split("\n")
+        rows = self.rows(self.LOOP)
+        a, v = self.A, self.V
+        cases = [
+            ("the count `argc + 1` short, row 5", 5, f"({a} + 1)", a), ("the count short, row 6", 6, f"({a} + 1)", a), ("the count short, row 9", 9, f"({a} + 1)", a),
+            ("the count long, row 5", 5, f"({a} + 1)", f"({a} + 2)"), ("the count long, row 7", 7, f"({a} + 1)", f"({a} + 2)"),
+            ("row 12 reaches the null slot", 12, f"(offset_of({v}) + {a})", f"(offset_of({v}) + ({a} + 1))"), ("row 13 reaches the null slot", 13, f"(offset_of({v}) + {a})", f"(offset_of({v}) + ({a} + 1))"),
+            ("argc may be 0 < argc", 2, f"0 <= {a}", f"0 < {a}"), ("argc's range moved", 1, "((-2147483648) <= ", "((-2147483647) <= "),
+            ("the null slot is not null", 11, "== null", "!= null"), ("the null slot at argc + 1", 11, f"offset_of({v}) + {a})", f"offset_of({v}) + ({a} + 1))"),
+            ("argv may be null", 3, f"{v} != null", f"{v} == null"), ("row 12 says the slot is null", 12, "!= null)", "== null)"),
+            ("row 13 for every block", 13, f"ARGV_LIVE(block_of(loc(block_of({v}), k).v_ptr_schar))", "ARGV_LIVE(block_of(k))"),
+            ("row 13 of argv's own block", 13, f"ARGV_LIVE(block_of(loc(block_of({v}), k).v_ptr_schar))", f"ARGV_LIVE(block_of({v}))"),
+            ("row 6 over the flag field", 6, ".v_ptr_schar, write", ".d_ptr_schar, write"), ("row 8 over the value field", 8, ".d_ptr_schar", ".v_ptr_schar"),
+            ("row 13 over the flag field", 13, ".v_ptr_schar", ".d_ptr_schar"), ("row 6 over another element type", 6, "v_ptr_schar", "v_ptr_int"),
+        ]
+        for label, row, old, new in cases:
+            n = rows[row - 1]
+            self.assertIn(old, base[n - 1], label)
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, n, base[n - 1].replace(old, new, 1)), f"row {row} of the entry's arguments", n, [self.NO_ROW], clean=True, label=label)
+
+    def test_P_the_grouping_of_a_row_is_part_of_its_text(self):
+        base = self.LOOP.split("\n")
+        rows = self.rows(self.LOOP)
+        a, v = self.A, self.V
+        # `(P && Q) ==> C` of the groups as `P && (Q ==> C)`: every `k` is then in the lower bound's range
+        for row in (6, 7, 8, 9, 12, 13):
+            n = rows[row - 1]
+            text = base[n - 1]
+            old = f"((offset_of({v}) <= k) && (k < "
+            self.assertIn(old, text)
+            # (A && B) ==> C  ->  A && (B ==> C)
+            quant, body = text.split("} ", 1)[0] + "} ", text.split("} ", 1)[1]
+            ante, cons = body.split(" ==> ", 1)
+            lo, hi = ante[1:-1].split(" && ", 1)
+            regrouped = f"{quant}{lo} && ({hi} ==> {cons})"
+            with self.subTest(row=row, change="regrouped"):
+                self.refused(self.put_line(self.LOOP, n, regrouped), f"row {row} of the entry's arguments", n, [self.NO_ROW], clean=True, label=f"row {row}")
+        # a moved `||` in rows 4 and 9
+        n4 = rows[3]
+        t4 = base[n4 - 1]
+        moved4 = t4.replace(f"  ensures ({v} == null) || (((", f"  ensures (({v} == null) || (", 1)
+        self.assertNotEqual(moved4, t4)
+        self.refused(self.put_line(self.LOOP, n4, moved4 + ")"), "row 4 of the entry's arguments", n4, [self.NO_ROW], clean=True, label="row 4")
+
+    @classmethod
+    def both(cls):
+        """A program with a global AND a literal beside the entry's arguments, grafted from `argv_globals` and `argv_lit` in the order the encoder writes them (`part_c1/lit_globals.vpr`: the global facts row, the literal
+        facts row, the globals' rows, then the literals' groups, then the thirteen rows): no compiled program of the corpus holds both."""
+        g, l = cls.GLOBALS.split("\n"), cls.TEXT["argv_lit"].split("\n")
+        gs, ls = (next(i for i, x in enumerate(t) if x.startswith("method program_start(")) for t in (g, l))
+        lit = l[ls + 1:ls + 8]
+        t = g[:gs + 2] + lit[:1] + g[gs + 2:gs + 4] + lit[1:] + g[gs + 4:]
+        di = next(i for i, x in enumerate(t) if x.startswith("  unique function GB_total"))
+        return "\n".join(t[:di + 1] + ["  function LIT_1(): Ref"] + t[di + 1:])
+
+    def stray(self, text, where, clause="  ensures false"):
+        """`text` with `clause` added to `program_start`: `where` is `head` (the first clause) or `before13` (right before the thirteen rows); the line it stands on."""
+        lines = text.split("\n")
+        h = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+        dec = next(i for i in range(h, len(lines) + 1) if lines[i - 1].startswith("  decreases"))
+        at = h + 1 if where == "head" else dec - 13
+        return "\n".join(lines[:at - 1] + [clause] + lines[at - 1:]), at
+
+    # --- P: every clause of `program_start` is read by exactly one rule (Audit ML, blocking B1; should-fix 1 and 2)
+    def test_P_B1_a_first_clause_nothing_reads_in_a_program_with_neither_globals_nor_literals(self):
+        # the escapes of Audit ML: `ensures false` and a second share of `argv` as the FIRST clause of `program_start`; the four programs of the corpus with neither globals nor literals
+        second_share = "  ensures forall b: Block, k: Int :: { loc(b, k) } acc(loc(b, k).v_ptr_schar, write / 2) && acc(loc(b, k).d_ptr_schar, write / 2)"
+        for name in ("argv_loop", "argv_pass", "argv_offset", "argv_nullptr"):
+            text = self.TEXT[name]
+            src, decls, _p, _b = lv.masked_source(text)
+            got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+            self.assertEqual((got.before, got.has_globals), ([], False), name)
+            for clause in ("  ensures false", "  ensures true", second_share, "  ensures forall p_argc__0x: Int :: false"):
+                for where in ("head", "before13"):
+                    with self.subTest(program=name, clause=clause[:40], where=where):
+                        mutated, at = self.stray(text, where, clause)
+                        # with the account ablated the file is CLEAN: it is the hole of Audit ML B1 (no other rule reads the clause)
+                        self.refused(mutated, self.ACCOUNT, at, [self.NO_ACCOUNT], clean=True, label=f"{name} {where}")
+            # a `requires` is read twice: by the account and by `lint_globals` (`its clauses are ensures rows and a final decreases _`)
+            mutated, at = self.stray(text, "head", "  requires false")
+            self.refused(mutated, self.ACCOUNT, at, [self.NO_ACCOUNT])
+            self.assertTrue([p for p in self.ablated(mutated, self.NO_ACCOUNT) if "its clauses are `ensures` rows and a final `decreases _`" in p], name)
+
+    def test_P_the_four_cases_each_clause_has_one_reader(self):
+        """Which rule reads the clauses of `program_start` before the thirteen rows, in each of the four cases (the module's text of rule P)."""
+        both = self.both()
+        self.accepted(both)
+        cases = {"neither": self.LOOP, "globals": self.GLOBALS, "literals": self.TEXT["argv_lit"], "both": both}
+        for name, text in cases.items():
+            src, decls, _p, _b = lv.masked_source(text)
+            got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+            with self.subTest(case=name):
+                self.assertEqual(got.has_globals, name in ("globals", "both"))
+                self.assertEqual(len(got.before), {"neither": 0, "globals": 3, "literals": 7, "both": 10}[name])
+        # neither: the account is the only reader (the twin above); no clause stands before the thirteen rows
+        # globals: `lint_globals` reads them (the facts row first, then each global's rows) and the account stands back; ablated, the same refusal
+        for where in ("head", "before13"):
+            mutated, at = self.stray(self.GLOBALS, where)
+            self.assertTrue([p for p in self.problems(mutated) if "a `program_start` row is" in p or "its first `ensures` row must be the global facts" in p], where)
+            self.assertEqual([p for p in self.problems(mutated) if self.ACCOUNT in p], [], "the account does not read a program's clauses with a global: `lint_globals` does")
+            self.assertTrue(self.ablated(mutated, self.NO_ACCOUNT), where)
+        # literals: `lint_literals` reads its rows (a stray clause among them breaks its runs) and so does the account: two readers, and either alone refuses
+        for where in ("head", "before13"):
+            mutated, at = self.stray(self.TEXT["argv_lit"], where)
+            probs = self.problems(mutated)
+            self.assertTrue([p for p in probs if "the facts rows of the literal blocks stand together" in p], (where, [p[:150] for p in probs]))
+            self.assertTrue([p for p in probs if self.ACCOUNT in p and int(p.split(":")[1]) == at], (where, [p[:150] for p in probs]))
+            self.assertTrue([p for p in self.ablated(mutated, self.NO_ACCOUNT) if "the facts rows of the literal blocks stand together" in p], where)
+        # both: the globals' rows and the literal rows are read by `lint_globals` and `lint_literals`; the account stands back
+        for where in ("head", "before13"):
+            mutated, at = self.stray(both, where)
+            probs = self.problems(mutated)
+            self.assertTrue([p for p in probs if "a `program_start` row is" in p or "the facts rows of the literal blocks" in p], (where, [p[:150] for p in probs]))
+            self.assertEqual([p for p in probs if self.ACCOUNT in p], [])
+            self.assertEqual(self.problems(mutated), self.ablated(mutated, self.NO_ACCOUNT))
+
+    def test_P_a_literal_row_is_claimed_by_the_literal_rule_and_a_clause_that_is_not_one_is_not(self):
+        # the dependence of the account (Audit ML2 should-fix 2): a line the literal rule masks is accepted or REPORTED by that rule.  A clause that names the literal but is no row of its group is reported by the
+        # literal rule AT the clause's line, the account says nothing about it (the line is claimed), and the same holds with the account ablated; a clause that does not name it is the account's
+        lit = self.TEXT["argv_lit"]
+        literal_message = "a row that names `LIT_1` and is neither its facts row nor the first row of its group"
+        for where in ("head", "before13"):
+            for clause in ("  ensures LIT_1() != null", "  ensures LIT_1() == null && false", "  ensures acc(loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar, write)"):
+                with self.subTest(where=where, clause=clause):
+                    mutated, at = self.stray(lit, where, clause)
+                    for variant, probs in (("real", self.problems(mutated)), ("account ablated", self.ablated(mutated, self.NO_ACCOUNT))):
+                        self.assertTrue([p for p in probs if literal_message in p and int(p.split(":")[1]) == at], (variant, [p[:150] for p in probs]))
+                        self.assertEqual([p for p in probs if self.ACCOUNT in p], [], variant)
+        mutated, at = self.stray(lit, "before13", "  ensures true")
+        self.refused(mutated, self.ACCOUNT, at, [self.NO_ACCOUNT])
+        self.assertEqual([p for p in self.problems(mutated) if "a row that names `LIT_1`" in p], [])
+
+    def test_P_the_accounts_copy_of_the_globals_predicate_is_lint_globals_own(self):
+        # Audit ML2 should-fix 1: `_argv_has_globals` is a copy of `lint_globals`' `bool(gbs)`; when they differ the file is refused, in either direction
+        agree = "disagree on whether the program declares a global"
+        for name in ("argv_loop", "argv_pass", "argv_offset", "argv_nullptr", "argv_globals", "argv_lit", "argv_store"):
+            self.accepted(self.TEXT[name])
+        self.accepted(self.both())
+        head = self.line_of(self.LOOP, "method program_start(")
+        lie_yes, lie_no = ("_argv_has_globals", lambda src, decls: True), ("_argv_has_globals", lambda src, decls: False)
+        no_agree = ("lint_entry_globals_agree", lambda *a, **k: None)
+        # a copy that says "a global" in a program with none switches the account off: with a stray clause the file would be clean (the hole of B1), and only the comparison refuses it
+        mutated, at = self.stray(self.LOOP, "head")
+        self.assertEqual(self.ablated(mutated, lie_yes, no_agree), [])
+        lied = self.ablated(mutated, lie_yes)
+        self.assertTrue([p for p in lied if agree in p and int(p.split(":")[1]) == head], [p[:150] for p in lied])
+        self.assertEqual([p for p in lied if self.ACCOUNT in p], [], "the lying copy does switch the account off")
+        # the other direction (a copy that says "no global" where `lint_globals` has one) refuses the base program of globals, with the comparison and not without it
+        probs = self.ablated(self.GLOBALS, lie_no)
+        self.assertTrue([p for p in probs if agree in p and int(p.split(":")[1]) == self.line_of(self.GLOBALS, "method program_start(")], [p[:150] for p in probs])
+        self.assertFalse([p for p in self.ablated(self.GLOBALS, lie_no, no_agree) if agree in p])
+        # a program without the entry's arguments is not compared (the account does not apply)
+        noargs = self.TEXT["argv_noargs"]
+        self.assertEqual(self.ablated(noargs, lie_yes), [])
+
+    def test_P_the_last_clause_is_decreases_underscore_compared_as_text(self):
+        # Audit ML should-fix 2: P compares the text; before, only `lint_globals` (and a refusal by the sweep, as a consequence) read it in a program with neither globals nor literals
+        for name, text in (("neither", self.LOOP), ("globals", self.GLOBALS), ("literals", self.TEXT["argv_lit"]), ("both", self.both())):
+            lines = text.split("\n")
+            dec = next(i for i in range(self.line_of(text, "method program_start("), len(lines) + 1) if lines[i - 1].startswith("  decreases"))
+            self.assertEqual(lines[dec - 1], "  decreases _")
+            for new in ("  decreases 0", "  decreases _ + 1", "  decreases _ || false", "  decreases"):
+                with self.subTest(case=name, last=new):
+                    mutated = self.put_line(text, dec, new)
+                    self.refused(mutated, "ends with the thirteen rows of the entry's arguments and `decreases _`", self.line_of(text, "method program_start("), [self.NO_DECREASES_TEXT])
+                    # the base's own rule (`lint_globals`) refuses it too: two layers
+                    self.assertTrue([p for p in self.ablated(mutated, self.NO_DECREASES_TEXT) if "its clauses are `ensures` rows and a final `decreases _`" in p or "decreases" in p], (name, new))
+
+    def test_P_no_other_row_of_program_start_names_the_formals(self):
+        rows = self.rows(self.LOOP)
+        head = self.line_of(self.LOOP, "method program_start(")
+        extra = f"  ensures {self.A} == 3"
+        self.refused(self.put_line(self.LOOP, head + 1, [extra, self.LOOP.split("\n")[head]]), "stands outside the thirteen rows", head + 1)
+        # a row between the global rows and the thirteen (the argument rows are the LAST rows)
+        probs = self.problems(self.put_line(self.LOOP, rows[-1] + 1, ["  ensures false", self.LOOP.split("\n")[rows[-1]]]))
+        self.assertTrue([p for p in probs if "entry's arguments in `program_start`" in p], [p[:200] for p in probs])
+
+    def test_P_the_rows_of_other_kinds_coexist_with_the_entry_rows(self):
+        text = self.TEXT["argv_globals"]
+        rows = self.rows(text)
+        head = self.line_of(text, "method program_start(")
+        self.assertEqual(rows[0], head + 4)  # the facts row and two globals' rows, then the thirteen
+        lit = self.TEXT["argv_lit"]
+        self.accepted(lit)
+        # a global's row stood between two entry rows, or a literal's group in the entry rows
+        lines = text.split("\n")
+        g = lines[head + 1]
+        mutated = lines[:rows[5] - 1] + [g] + lines[rows[5] - 1:]
+        self.assertTrue([p for p in self.problems("\n".join(mutated)) if "entry's arguments in `program_start`" in p])
+
+    # --- E: the one call, with the entry's own formals
+    def test_E_exactly_one_call_and_it_is_the_entrys(self):
+        call = self.line_of(self.LOOP, f"  program_start({self.A}, {self.V})")
+        amt = self.line_of(self.LOOP, "amt_0 := write / 2")
+        # a second call in the entry (a second share of `argv` would be the whole permission: Audit M0 should-fix 7)
+        self.refused(self.put_line(self.LOOP, amt + 1, [self.LOOP.split("\n")[amt], f"  program_start({self.A}, {self.V})"]), "would hold `write / 2` of every cell", amt + 2, [self.NO_CALLS], label="in the entry")
+        text = self.put_line(self.LOOP, amt + 1, [self.LOOP.split("\n")[amt], f"  program_start({self.A}, {self.V})"])
+        after = self.ablated(text, self.NO_CALLS)
+        self.assertTrue([p for p in after if "program_start" in p], "the base's own once rule still refuses it")
+        for label, new in (("a copy of argv", "program_start(p_argc__0, v_argv__1)"), ("the formals swapped", "program_start(p_argv__1, p_argc__0)"), ("a constant", "program_start(0, p_argv__1)"),
+                           ("null", "program_start(p_argc__0, null)"), ("the same formal twice", "program_start(p_argc__0, p_argc__0)"), ("another name", "program_start(p_arg__0, p_arg__1)")):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, call, "  " + new), "the call of `program_start` is the first statement of the entry", call, [self.NO_CALL], label=label)
+        self.refused(self.put_line(self.LOOP, call, None), "called once, by the entry", None, label="no call")
+
+    def test_E_the_call_is_the_first_statement_of_the_entry_alone(self):
+        call = self.line_of(self.LOOP, f"  program_start({self.A}, {self.V})")
+        lines = self.LOOP.split("\n")
+        # after the amount's assignment: the call is no longer the first statement
+        moved = lines[:call - 1] + [lines[call]] + [lines[call - 1]] + lines[call + 1:]
+        self.refused("\n".join(moved), "the first statement of the entry", call + 1, [self.NO_CALL], label="moved after the assignment")
+        # in a method that is not the entry
+        text = self.edit(self.LOOP, "// C/C++ function `main`", "// C/C++ function `other`\nmethod f_other__1(p_argc__0: Int, p_argv__1: Ref)\n  decreases\n{\n  program_start(p_argc__0, p_argv__1)\n}\n\n// C/C++ function `main`")
+        probs = self.problems(text)
+        self.assertTrue([p for p in probs if "is called once" in p or "first statement of the entry" in p], [p[:200] for p in probs])
+
+    def test_E_the_entry_has_the_head_of_program_start_and_nothing_else(self):
+        head = self.line_of(self.LOOP, "method f_main__0(")
+        for label, new in (("a formal dropped", f"method f_main__0({self.A}: Int) returns (res: Int)"), ("a formal retyped", f"method f_main__0({self.A}: Int, {self.V}: Int) returns (res: Int)"),
+                           ("a third formal", f"method f_main__0({self.A}: Int, {self.V}: Ref, x: Int) returns (res: Int)"), ("a Perm formal", f"method f_main__0({self.A}: Int, {self.V}: Ref, amt_0: Perm) returns (res: Int)"),
+                           ("no result", f"method f_main__0({self.A}: Int, {self.V}: Ref)")):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, head, new), "the entry of a program with `argc` and `argv` is `method", head, [self.NO_HEAD], label=label)
+
+    # --- A: the entry's amount
+    def test_A_the_amount_is_a_local_assigned_write_over_two_right_after_the_call(self):
+        decl = self.line_of(self.LOOP, "var amt_0: Perm")
+        amt = self.line_of(self.LOOP, "amt_0 := write / 2")
+        call = amt - 1
+        base = self.LOOP.split("\n")
+        self.refused(self.put_line(self.LOOP, decl, None), "declares its place's amount once", None, label="declaration dropped")
+        self.refused(self.put_line(self.LOOP, decl, [base[decl - 1]] * 2), "declares its place's amount once", None, label="declaration doubled")
+        self.refused(self.put_line(self.LOOP, decl, "  var amt_0, amt_1: Perm"), "declares its place's amount once", None, label="declaration with another")
+        for label, new in (("write", "amt_0 := write"), ("a third", "amt_0 := write / 3"), ("the half of a variable", "amt_0 := write / x"), ("a snapshot", "amt_0 := perm(lvloc(block_of(p_argv__1)).lv)"),
+                           ("none", "amt_0 := none")):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, amt, "  " + new), "assigned once, `amt_0 := write / 2`", amt, [self.NO_AMOUNT], clean=label != "the half of a variable" and label != "a snapshot", label=label)
+        self.refused(self.put_line(self.LOOP, amt, [base[amt - 1], base[amt - 1]]), "assigned once, `amt_0 := write / 2`", None, [self.NO_AMOUNT], label="twice")
+        # the assignment stands after the copies, not right after the call
+        moved = base[:amt - 1] + [base[amt], base[amt - 1]] + base[amt + 1:]
+        self.refused("\n".join(moved), "assigned once, `amt_0 := write / 2`", None, [self.NO_AMOUNT], label="after the first copy")
+        self.refused(self.put_line(self.LOOP, amt, None), "assigned once, `amt_0 := write / 2`", None, [self.NO_AMOUNT], label="never assigned")
+        # the same local in a method that is not the entry gets no exemption
+        other = ["// C/C++ function `other`", "method f_other__1() returns (res: Int)", "  decreases", "{", "  var amt_0: Perm", "  amt_0 := write / 2", "  res := 0", "}", ""]
+        text = self.edit(self.LOOP, "// C/C++ function `main`", "\n".join(other) + "\n// C/C++ function `main`")
+        probs = self.problems(text)
+        self.assertTrue([p for p in probs if "`Perm` local `amt_0` is assigned `write / 2`" in p], [p[:200] for p in probs])
+
+    def test_A_the_amount_names_the_rows_of_the_entrys_loop(self):
+        # the loop's invariants and the entry/back-edge rows name `amt_0`, a local that is no formal: they are accepted because rule A accepted the amount (`own_perm_names`); without it they are refused
+        self.assertIn("acc(loc(block_of(p_argv__1), k).v_ptr_schar, amt_0)", self.LOOP)
+        self.accepted(self.LOOP)
+        with mock.patch.object(lv, "_ENTRY_AMOUNTS", frozenset()):
+            src, decls, _p, _b = lv.masked_source(self.LOOP)
+            entry = next(d for d in decls if d.kind == "method" and d.name.startswith("f_main__"))
+            self.assertEqual(lv.own_perm_names(src, entry), frozenset())
+        src, decls, _p, _b = lv.masked_source(self.LOOP)
+        got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+        with mock.patch.object(lv, "_ENTRY_AMOUNTS", frozenset({got.entry})):
+            entry = next(d for d in decls if d.name == got.entry)
+            self.assertEqual(lv.own_perm_names(src, entry), frozenset({"amt_0"}))
+            other = next(d for d in decls if d.kind == "method" and d.name == "program_start")
+            self.assertEqual(lv.own_perm_names(src, other), frozenset())
+
+    # --- B: the use rows of the entry's body
+    def test_B_the_disjunct_stands_in_the_two_use_row_shapes_of_the_entry(self):
+        for name in ("argv_loop", "argv_globals", "argv_nullptr", "argv_pass", "argv_offset", "argv_store"):
+            src, decls, _p, _b = lv.masked_source(self.TEXT[name])
+            got = lv.lint_entry_args(src, decls, lambda _l, _w: None)
+            self.assertTrue(got.rows, name)
+        store = self.TEXT["argv_store"]
+        self.assertTrue([l for l in self.lines_of(store, "(!((!(")], "the store form is in the corpus")
+        self.assertTrue([l for l in self.lines_of(self.TEXT["argv_offset"], "ARGV_LIVE(block_of(loc(block_of(")], "a compound X is in the corpus")
+
+    def use_row(self, text):
+        n = self.line_of(text, "ARGV_LIVE(block_of(v_argv__1))")
+        return n, text.split("\n")[n - 1]
+
+    def test_B_the_row_is_the_lowerings_text_for_its_own_pointer(self):
+        n, row = self.use_row(self.LOOP)
+        for label, new in (("the operands swapped", "assert (v_argv__1 != null) ==> (ARGV_LIVE(block_of(v_argv__1)) || (perm(lvloc(block_of(v_argv__1)).lv) > none))"),
+                           ("another pointer's block", row.replace("ARGV_LIVE(block_of(v_argv__1))", "ARGV_LIVE(block_of(t__0))")),
+                           ("the guard dropped", "assert (perm(lvloc(block_of(v_argv__1)).lv) > none) || ARGV_LIVE(block_of(v_argv__1))"),
+                           ("another guard", row.replace("(v_argv__1 != null) ==>", "(t__0 != null) ==>", 1)),
+                           ("the guard on the disjunct alone", "assert (v_argv__1 != null) ==> ARGV_LIVE(block_of(v_argv__1))"),
+                           ("negated", row.replace("|| ARGV_LIVE(block_of(v_argv__1))", "|| (!ARGV_LIVE(block_of(v_argv__1)))")),
+                           ("the permission dropped", "assert (v_argv__1 != null) ==> ARGV_LIVE(block_of(v_argv__1))"),
+                           ("the disjunct for the parent block", row.replace("ARGV_LIVE(block_of(v_argv__1))", "ARGV_LIVE(parent_of(block_of(v_argv__1)))")),
+                           ("a path condition that names it", row.replace("assert ", "assert ARGV_LIVE(block_of(t__0)) ==> ", 1)),
+                           ("an extra disjunct", row.replace("|| ARGV_LIVE", "|| true || ARGV_LIVE")),
+                           ("not an assert", row.replace("assert ", "t__0 := ", 1))):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, n, new), "`ARGV_LIVE` in the entry's body is the last disjunct", n, [self.NO_USE], clean=True, label=label)
+
+    def test_B_a_second_statement_on_the_line_is_not_a_use_row(self):
+        n, row = self.use_row(self.LOOP)
+        for label, tail in (("an assignment", " t__0 := v_argv__1"), ("a second assert", " assert true"), ("a call", " program_start(p_argc__0, p_argv__1)"), ("an inhale", " inhale ARGV_LIVE(block_of(t__0))")):
+            with self.subTest(case=label):
+                mutated = self.put_line(self.LOOP, n, row + tail)
+                probs = self.problems(mutated)
+                self.assertTrue([p for p in probs if "`ARGV_LIVE` in the entry's body is the last disjunct" in p and p.split(":")[1] == str(n)], [p[:200] for p in probs])
+                # with B and the sweep gone, what the BASE lint says of the line: it refuses a second check word and a second call (decision 0012 item 13: every check, every call on its own line), and it does NOT
+                # refuse an assignment after an `assert` on the same line, so for that tail rule B is the only reader of the line
+                rest = [p for p in self.ablated(mutated, self.NO_USE, self.NO_SWEEP) if p.split(":")[1] == str(n)]
+                self.assertEqual(bool(rest), label != "an assignment", (label, [p[:160] for p in rest]))
+
+    def test_B_a_crafted_pointer_term_cannot_unbalance_the_row(self):
+        n, row = self.use_row(self.LOOP)
+        crafted = "t__0) || ARGV_LIVE(block_of(t__1"
+        for label, new in (("X closes the guard and opens the disjunct", f"assert ({crafted} != null) ==> ((perm(lvloc(block_of({crafted})).lv) > none) || ARGV_LIVE(block_of({crafted})))"),
+                           ("X holds the whole disjunct", "assert (t__0 != null) || ARGV_LIVE(block_of(t__1)) ==> ((perm(lvloc(block_of(t__0)).lv) > none) || ARGV_LIVE(block_of(t__0)))"),
+                           ("X with an implication", "assert (a ==> b != null) ==> ((perm(lvloc(block_of(a ==> b)).lv) > none) || ARGV_LIVE(block_of(a ==> b)))"),
+                           ("unbalanced", "assert (v_argv__1 != null) ==> ((perm(lvloc(block_of(v_argv__1)).lv) > none) || ARGV_LIVE(block_of(v_argv__1))")):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, n, new), "`ARGV_LIVE` in the entry's body", n, [self.NO_USE], label=label)
+
+    def test_B_the_disjunct_stands_nowhere_but_the_entrys_body(self):
+        n, row = self.use_row(self.LOOP)
+        # the same row in a method that is not the entry
+        text = self.edit(self.LOOP, "// C/C++ function `main`", "// C/C++ function `h`\nmethod f_h__1(v_argv__1: Ref)\n  decreases\n{\n" + row + "\n}\n\n// C/C++ function `main`")
+        self.refused(text, "`ARGV_LIVE` stands only in", None, [self.NO_SWEEP], clean=True, label="another method's body")
+        # in a loop invariant, a `requires` and an `ensures` of the entry
+        loop = self.line_of(self.LOOP, "    invariant ")
+        for label, new in (("an invariant", f"    invariant (v_argv__1 != null) ==> ARGV_LIVE(block_of(v_argv__1))"), ):
+            with self.subTest(case=label):
+                self.refused(self.put_line(self.LOOP, loop, [self.LOOP.split("\n")[loop - 1], new]), "`ARGV_LIVE` in the entry's body is the last disjunct", loop + 1, [self.NO_USE], label=label)
+        head = self.line_of(self.LOOP, "method f_main__0(")
+        for kw in ("requires", "ensures"):
+            with self.subTest(case=kw):
+                self.refused(self.put_line(self.LOOP, head + 1, [f"  {kw} ARGV_LIVE(block_of(p_argv__1))", self.LOOP.split("\n")[head]]), "`ARGV_LIVE` stands only in", head + 1, [self.NO_SWEEP], label=kw)
+
+    def test_B_the_disjunct_in_a_program_without_the_entry_is_refused(self):
+        no = self.TEXT["argv_noargs"]
+        text = self.edit(no, "// C/C++ function `main`", "// C/C++ function `h`\nmethod f_h__1(v_argv__1: Ref)\n  decreases\n{\n  assert (v_argv__1 != null) ==> ((perm(lvloc(block_of(v_argv__1)).lv) > none) || ARGV_LIVE(block_of(v_argv__1)))\n}\n\n// C/C++ function `main`")
+        n = self.line_of(text, "ARGV_LIVE(block_of(v_argv__1))")
+        self.refused(text, "`ARGV_LIVE` stands only in", n, [self.NO_SWEEP], label="no entry")
+
+    # --- S: the sweep, the pin of item 17
+    def test_S_the_fact_has_one_source(self):
+        leak = ["// cerastes:trusted-contract a function defined in another unit", "method f_leak__1(p_x__0: Int, p_y__1: Ref)", f"  ensures ARGV_LIVE(block_of(p_y__1))", "  decreases _", ""]
+        for name in ("argv_loop", "argv_noargs"):
+            text = self.TEXT[name]
+            at = self.line_of(text, "// C/C++ function `main`")
+            mutated = self.put_line(text, at, leak + [text.split("\n")[at - 1]])
+            n = self.line_of(mutated, "ensures ARGV_LIVE(block_of(p_y__1))")
+            with self.subTest(program=name, escape="a bodyless method's ensures"):
+                self.refused(mutated, "`ARGV_LIVE` stands only in", n, [self.NO_SWEEP], clean=name == "argv_loop", label=name)
+        # row 13 copied as a bodyless method's ensures, as a bodied method's contract, as a function's, and the word glued
+        for label, lines in (
+                ("a bodied method's requires", ["method f_b__1(p_x__0: Int, p_y__1: Ref)", f"  requires ARGV_LIVE(block_of(p_y__1))", "  decreases", "{", "}", ""]),
+                ("a bodied method's ensures", ["method f_b__1(p_x__0: Int, p_y__1: Ref)", f"  ensures ARGV_LIVE(block_of(p_y__1))", "  decreases", "{", "}", ""]),
+                ("a function", ["function f_c__1(b: Block): Bool", "{", "  ARGV_LIVE(b)", "}", ""]),
+                ("glued after", ["method f_b__1(p_x__0: Int, p_y__1: Ref)", "  requires ARGV_LIVEX(block_of(p_y__1))", "  decreases", "{", "}", ""]),
+                ("glued before", ["method f_b__1(p_x__0: Int, p_y__1: Ref)", "  requires xARGV_LIVE(block_of(p_y__1))", "  decreases", "{", "}", ""]),
+                ("an inhale", ["method f_b__1(p_x__0: Int, p_y__1: Ref)", "  decreases", "{", "  inhale ARGV_LIVE(block_of(p_y__1)) // cerastes:inhale-ok test", "}", ""])):
+            text = self.LOOP
+            at = self.line_of(text, "// C/C++ function `main`")
+            mutated = self.put_line(text, at, lines + [text.split("\n")[at - 1]])
+            n = [k for k in self.lines_of(mutated, "ARGV_LIVE") if k not in (self.line_of(mutated, "function ARGV_LIVE"),) and k > at][0]
+            with self.subTest(escape=label):
+                self.refused(mutated, "`ARGV_LIVE` stands only in", n, [self.NO_SWEEP], label=label)
+
+    def test_S_a_comment_is_not_code(self):
+        text = self.edit(self.LOOP, "// C/C++ function `main`", "// ARGV_LIVE is stated by program_start only\n// C/C++ function `main`")
+        self.accepted(text)
+
+    def test_the_rules_are_functions_that_a_weakening_would_have_to_change(self):
+        # the ablations above name these functions: they exist and each is read by `lint_entry_args`
+        for name in ("_argv_row_problem", "_argv_extra_calls", "_argv_call_problem", "_argv_head_problem", "_argv_amount_problem", "argv_use_row_problem", "_lint_argv_sweep", "_lint_argv_domain"):
+            self.assertTrue(callable(getattr(lv, name)), name)
+            self.assertIn(name, __import__("inspect").getsource(lv.lint_entry_args) + __import__("inspect").getsource(lv._lint_argv_start) + __import__("inspect").getsource(lv._lint_argv_entry)
+                          + __import__("inspect").getsource(lv._lint_argv_use_rows), name)
+
+
 if __name__ == "__main__":
     unittest.main()

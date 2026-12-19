@@ -1419,6 +1419,162 @@ class TgClassTests(unittest.TestCase):
             self.assertIn(cls, out.getvalue())
 
 
+class ArgClassTests(unittest.TestCase):
+    """Part M's classes (record 0075 items 17 and 18; the lint's "The entry's arguments" rules D, P, E, A, B and S): each class generates the mutants it says on `program_start`'s thirteen rows, its head, the declaration of `ARGV_LIVE`,
+    the entry's call, amount and use rows, and on nothing else, and the real lint refuses every one (the control `arg-live-comment`, the word in a comment, it does not).  `scripts/testdata/part_m_args/` holds the encoder's own output (the
+    Part M tests' Viper and the VIR self-test's `ma_*` cases): `argv_loop`, `argv_globals`, `argv_nullptr`, `argv_pass`, `argv_offset`, `argv_store`, `argv_lit` (eight programs, seven with the entry's arguments) and `argv_noargs` (none).
+    The rows and the one call are the SOUNDNESS pins of item 17 (Audit M0 should-fix 7): `arg-call-doubled`, `arg-call-moved` and `arg-call-actuals` are counted classes, with their ablation twins in `EntryArgsTests`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_m_args"
+    CLASSES = sorted(lm.ARG_CLASSES)
+    FILES = sorted(p.name for p in DATA.glob("argv_*.vpr"))
+    TRUSTED = {"arg-argc-bound": 21, "arg-axiom-added": 8, "arg-clause-between": 364, "arg-clause-head": 28, "arg-count-long": 35, "arg-count-short": 35, "arg-decl-added": 1, "arg-decl-doubled": 7, "arg-decl-dropped": 7, "arg-decl-moved": 7, "arg-decl-type": 21,
+               "arg-disjunct-no-entry": 1, "arg-extra-function": 8, "arg-head-formal-added": 7, "arg-head-formal-dropped": 14, "arg-head-formal-type": 14, "arg-head-renamed": 7, "arg-live-all": 7, "arg-live-block": 14,
+               "arg-live-comment": 8, "arg-live-elsewhere": 7, "arg-live-field": 35, "arg-nonnull-reach": 14, "arg-null-row": 21, "arg-row-doubled": 91, "arg-row-dropped": 91, "arg-row-moved": 84, "arg-row-regrouped": 63,
+               "arg-share-other": 28, "arg-share-whole": 21}
+    CONTRACTS = {**TRUSTED, "arg-amt-assign-doubled": 7, "arg-amt-assign-dropped": 7, "arg-amt-assign-moved": 7, "arg-amt-assign-other": 21, "arg-amt-decl-doubled": 7, "arg-amt-decl-dropped": 7, "arg-call-actuals": 35,
+                 "arg-call-doubled": 8, "arg-call-dropped": 7, "arg-call-moved": 7, "arg-disjunct-and": 19, "arg-disjunct-contract": 16, "arg-disjunct-crafted": 19, "arg-disjunct-guard": 19, "arg-disjunct-negated": 19,
+                 "arg-disjunct-order": 14, "arg-disjunct-other-var": 19, "arg-disjunct-second-statement": 19, "arg-entry-formal": 28, "arg-live-assume": 7, "arg-live-value": 7}
+
+    def lines(self, name="argv_loop.vpr"):
+        return (self.DATA / name).read_text().split("\n")
+
+    def muts(self, cls, name="argv_loop.vpr", scope="contracts"):
+        return [m for m in lm.generate(self.lines(name), frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_classes_are_the_fifty_one_of_part_m_and_apart_from_the_others(self):
+        self.assertEqual(len(self.CLASSES), 51)
+        self.assertTrue(lm.ARG_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.ARG_CLASSES & (lm.TG_CLASSES | lm.AV_CLASSES | lm.CH_CLASSES | lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.OFFSET_CLASSES | lm.CALL_CLASSES | lm.LOOP_CLASSES))
+        self.assertEqual(lm.CONTROLS & lm.ARG_CLASSES, {"arg-live-comment"})
+        self.assertEqual(sorted(self.CONTRACTS), self.CLASSES)
+
+    def test_each_class_generates_its_mutants_on_the_corpus(self):
+        self.assertEqual(len(self.FILES), 8)
+        for scope, want in (("trusted", self.TRUSTED), ("contracts", self.CONTRACTS)):
+            got: dict[str, int] = {}
+            for name in self.FILES:
+                for m in lm.generate(self.lines(name), lm.ARG_CLASSES, scope):
+                    got[m.cls] = got.get(m.cls, 0) + 1
+            self.assertEqual(got, want, scope)
+
+    def test_a_program_without_the_entry_arguments_has_none_of_the_entry_classes(self):
+        got = {m.cls for m in lm.generate(self.lines("argv_noargs.vpr"), lm.ARG_CLASSES, "contracts")}
+        self.assertEqual(got, {"arg-decl-added", "arg-extra-function", "arg-axiom-added", "arg-disjunct-no-entry", "arg-live-comment"})
+        # and the text of an older program has the same five (its use rows have the shape that `arg-disjunct-no-entry` reads)
+        old = (Path(__file__).resolve().parent / "testdata" / "part_s" / "str_offset.vpr").read_text().split("\n")
+        self.assertEqual({m.cls for m in lm.generate(old, lm.ARG_CLASSES, "contracts")}, {"arg-decl-added", "arg-extra-function", "arg-axiom-added", "arg-disjunct-no-entry", "arg-live-comment"})
+
+    def test_the_trusted_scope_never_reaches_the_entrys_body(self):
+        lines = self.lines()
+        body = next(i for i, l in enumerate(lines, start=1) if l.startswith("method f_main__0("))
+        for m in lm.generate(lines, lm.ARG_CLASSES, "trusted"):
+            latest = [*m.edits, *m.drops, m.double_after] + ([min(a for a, _t, _x in m.inserts)] if m.inserts else [])
+            self.assertLess(max(latest), body, m.desc)
+
+    def test_a_mutant_changes_only_what_its_class_says(self):
+        lines = self.lines()
+        rows = [i for i, l in enumerate(lines, start=1) if l.startswith("  ensures ") and i < next(j for j, x in enumerate(lines, start=1) if x.startswith("method f_main__0("))][-13:]
+        self.assertEqual(len(rows), 13)
+        # a row class acts on one of the thirteen rows, a swap on two adjacent ones
+        for cls in ("arg-row-dropped", "arg-row-doubled", "arg-row-regrouped", "arg-share-whole", "arg-share-other", "arg-count-short", "arg-count-long", "arg-argc-bound", "arg-null-row", "arg-nonnull-reach", "arg-live-all", "arg-live-block", "arg-live-field"):
+            for m in self.muts(cls, scope="trusted"):
+                self.assertTrue(m.line in rows, (cls, m.desc))
+        moved = self.muts("arg-row-moved")
+        self.assertEqual(len(moved), 12)
+        for k, m in enumerate(moved):
+            self.assertEqual(m.edits, {rows[k]: lines[rows[k + 1] - 1], rows[k + 1]: lines[rows[k] - 1]})
+        whole = self.muts("arg-share-whole")
+        self.assertEqual([lines[m.line - 1].count("write / 2") - next(iter(m.edits.values())).count("write / 2") for m in whole], [1, 1, 1])
+        short = self.muts("arg-count-short")
+        for m in short:
+            (n, text), = m.edits.items()
+            self.assertIn("p_argc__0 + 1", lines[n - 1])
+            self.assertEqual(text, lines[n - 1].replace("(p_argc__0 + 1)", "p_argc__0", 1))
+        # a regrouping keeps the tokens in their order
+        for m in self.muts("arg-row-regrouped"):
+            (n, text), = m.edits.items()
+            self.assertEqual(re.sub(r"[\s()]", "", text), re.sub(r"[\s()]", "", lines[n - 1]))
+            self.assertNotEqual(text, lines[n - 1])
+        # the declaration classes act on the declaration, the call classes on the call, the amount classes on the amount
+        decl = next(i for i, l in enumerate(lines, start=1) if "function ARGV_LIVE" in l)
+        self.assertEqual([m.drops for m in self.muts("arg-decl-dropped")], [{decl}])
+        self.assertEqual([m.double_after for m in self.muts("arg-decl-doubled")], [decl])
+        call = next(i for i, l in enumerate(lines, start=1) if l == "  program_start(p_argc__0, p_argv__1)")
+        amt = next(i for i, l in enumerate(lines, start=1) if l.strip() == "amt_0 := write / 2")
+        self.assertEqual(amt, call + 1)
+        self.assertEqual([m.drops for m in self.muts("arg-call-dropped")], [{call}])
+        self.assertEqual([next(iter(m.edits.values())).strip() for m in self.muts("arg-call-actuals")], ["program_start(p_argv__1, p_argc__0)", "program_start(p_argc__0, v_argv__1)", "program_start(0, p_argv__1)",
+                                                                                                          "program_start(p_argc__0, null)", "program_start(p_argc__0, p_argc__0)"])
+        self.assertEqual([m.edits for m in self.muts("arg-call-moved")], [{call: lines[amt - 1], amt: lines[call - 1]}])
+        self.assertEqual([next(iter(m.edits.values())).strip() for m in self.muts("arg-amt-assign-other")], ["amt_0 := write", "amt_0 := write / 3", "amt_0 := none"])
+        # the second call classes: one in the entry and one in another method (the corpus file that has a second bodied method)
+        doubled = self.muts("arg-call-doubled", "argv_pass.vpr")
+        self.assertEqual(len(doubled), 2)
+        # a use row's mutants keep the row's guard (the pointer) and change one thing
+        for m in self.muts("arg-disjunct-other-var"):
+            (n, text), = m.edits.items()
+            self.assertIn("ARGV_LIVE(block_of(null))", text)
+            self.assertEqual(text.replace("ARGV_LIVE(block_of(null))", "").count("ARGV_LIVE"), 0)
+        for m in self.muts("arg-disjunct-second-statement"):
+            (n, text), = m.edits.items()
+            self.assertEqual(text, lines[n - 1] + " t__0 := 0")
+        # the insertion classes keep the map consistent: each inserted row takes the entries of its template
+        text0, map0 = (self.DATA / "argv_loop.vpr").read_text(), (self.DATA / "argv_loop.vpr.map").read_text()
+        for m in self.muts("arg-live-elsewhere"):
+            mt, mm = lm.apply(lines, map0, m)
+            self.assertEqual(len(mt.split("\n")), len(lines) + len(m.inserts))
+            mapped = {int(e.split("\t")[0]) for e in mm.split("\n") if e.strip()}
+            self.assertIn(m.inserts[3][0] + 4, mapped)  # the `ensures` row (the fourth inserted line) takes the entries of row 13
+
+    def test_the_stray_clause_classes_are_the_hole_of_audit_ml_b1(self):
+        """`arg-clause-head` and `arg-clause-between` add a clause that names neither formal nor `ARGV_LIVE`: in the four corpus programs with neither globals nor literals the head mutants that are `ensures` rows are
+        CLEAN when the account of `program_start`'s clauses (`lint_entry_account`) is ablated (the hole), and refused by it."""
+        import lint_viper as lv
+        from unittest import mock
+        for name in ("argv_loop.vpr", "argv_pass.vpr", "argv_offset.vpr", "argv_nullptr.vpr"):
+            lines, map0 = self.lines(name), (self.DATA / f"{name}.map").read_text()
+            heads = self.muts("arg-clause-head", name)
+            self.assertEqual(len(heads), 4, name)
+            head = next(i for i, l in enumerate(lines, start=1) if l.startswith("method program_start("))
+            for m in heads:
+                self.assertEqual([a for a, _t, _x in m.inserts], [head], m.desc)
+                self.assertNotRegex(m.inserts[0][1], r"p_arg[cv]__|ARGV_LIVE")
+                mt, mm = lm.apply(lines, map0, m)
+                real = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue([p for p in real if "that no rule reads" in p and p.split(":")[1] == str(head + 1)], (name, m.desc, real))
+                if m.inserts[0][1].startswith("  ensures"):
+                    with mock.patch.object(lv, "lint_entry_account", lambda *a, **k: None):
+                        self.assertEqual(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), [], (name, m.desc))
+            between = self.muts("arg-clause-between", name)
+            self.assertEqual(len(between), 52, name)
+            for m in between:
+                mt, mm = lm.apply(lines, map0, m)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.desc))
+
+    def test_the_real_lint_refuses_every_part_m_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}{suffix}").write_text((self.DATA / f"{name}{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            expect = ",".join(c for c in self.CLASSES if c not in lm.CONTROLS)
+            for scope in ("trusted", "contracts"):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", scope, "--classes", classes, "--expect-refused", expect, "--max-per-class", "3", "--seed", "5", "--jobs", "1", str(corpus)])
+                    accept = write_lint(Path(tmp), f"accept-{scope}", ACCEPT)
+                    blind = lm.run(["--new", str(accept), "--scope", scope, "--classes", classes, "--expect-refused", expect, "--max-per-class", "3", "--seed", "5", "--jobs", "1", str(corpus)])
+                self.assertEqual(real, 0, (scope, out.getvalue()))
+                self.assertEqual(blind, 1, (scope, out.getvalue()))
+                for cls in (self.TRUSTED if scope == "trusted" else self.CONTRACTS):
+                    self.assertIn(cls, out.getvalue())
+                # the control is clean under the real lint: the word in a comment is not code
+                self.assertRegex(out.getvalue(), r"arg-live-comment\s+\d+\s+\d+\s+0\s+\(control\)")
+
+
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 
 

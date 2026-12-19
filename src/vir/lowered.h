@@ -381,6 +381,8 @@ struct LProgram
     std::vector<std::string> globals;
     // Record 0075 item 8 (M4.6 Part C1): the number of string literals; the Block domain declares `function LIT_<k>(): Ref` for k = 1 .. literals, after the globals' lines (only with `memory`).
     size_t literals {0U};
+    // Record 0075 item 17 (M4.6 Part M): the entry takes `(argc, argv)`; the Block domain declares `function ARGV_LIVE(b: Block): Bool`, the first function line after `lvloc` (only with `memory`).
+    bool argv_live {false};
 };
 
 } // namespace cerastes::low

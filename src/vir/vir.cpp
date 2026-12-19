@@ -1128,6 +1128,28 @@ const Expr* Builder::range_atom(AtomKind kind, const Expr* ptr, const Expr* coun
     return e;
 }
 
+void Builder::give_entry_args(Function& entry, SrcLoc loc)
+{
+    if (entry.params.size() != 2U || !entry.requires_.empty() || !entry.params[0U].type.is_int())
+    {
+        throw std::logic_error(
+            "Builder::give_entry_args: the entry has exactly two parameters, the first an integer, and no requires yet (record 0075 item 17)");
+    }
+    const Expr* argc {formal(entry, 0, loc)};
+    text(argc, entry.params[0U].name.empty() ? std::string {"argc"} : entry.params[0U].name);
+    const Expr* argv {formal(entry, 1, loc)};
+    text(argv, entry.params[1U].name.empty() ? std::string {"argv"} : entry.params[1U].name);
+    const Expr* one {int_const(entry.params[0U].type, "1", loc)};
+    const Expr* count {binary(BinaryOp::Add, argc, one, loc)};
+    text(count, argc->c_text + " + 1");
+    const Expr* atom {range_atom(AtomKind::ReadsRange, argv, count, 0, loc)};
+    Clause c;
+    c.expr = atom;
+    c.loc = loc;
+    c.entry_args = true;
+    entry.requires_.push_back(std::move(c));
+}
+
 const Expr* Builder::str_len(const Expr* formal, Type size_t_type, SrcLoc loc)
 {
     if (formal == nullptr || formal->kind != Expr::Kind::Formal || !size_t_type.is_int())

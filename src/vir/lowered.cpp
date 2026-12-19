@@ -304,13 +304,15 @@ E perm_twice(E a)
 
 bool is_domain_function(const std::string& name)
 {
-    for (const char* n : {"loc", "len", "block_of", "offset_of", "member", "parent_of", "index_of", "lvloc"})
+    for (const char* n :
+         {"loc", "len", "block_of", "offset_of", "member", "parent_of", "index_of", "lvloc", "ARGV_LIVE"})
     {
         if (name == n)
         {
             return true;
         }
     }
+    // `ARGV_LIVE` (record 0075 item 17): the uninterpreted liveness of an argument string's block, declared only in a program whose entry takes `(argc, argv)`
     // a global's block constant (decision 0041 item 4), or a string literal's pointer constant `LIT_<k>` (record 0075 item 8)
     return name.compare(0U, 3U, "GB_") == 0 || name.compare(0U, 4U, "LIT_") == 0;
 }
