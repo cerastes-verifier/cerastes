@@ -21,6 +21,7 @@ on the branch `m4.6`:
 - `b6950935`, **Commit 8** (Part H, record 0075 item 16): heap `char` buffers, `calloc`'s zero row, literal counts
   (your 652), a string root; `own_payload_reject_string.c` re-expected (your 651); the lint's grouping fix.
 - `f052b35b`: `string_memcpy_string_wrong.c` to the long tier (it timed out twice; 98 s on a quiet machine).
+- `881d78ed`: two `strcmp` long-tier twins get `// timeout: 1800` (your answer 653).
 - `54621782`: the merge of `main` (your side session of 2026-12-18, `9453aa23` to `6379a84b`: every file query the
   program steers refused, handoff §8 question 2 of session 5 closed without an EDG change).
 **6 of 10 sessions used** (question 627: ten accepted). Session 7 is Part M (Commit 9), session 8 Part D (Commit 10)
@@ -43,15 +44,16 @@ and the row's close, as the plan's §6 has them.
   session 6. A local run of the three on the merged build after the raise (`--long`, quiet workstation) passed all three within 459 s. Your side session works on the merged tree: its 58 test runs and `SystemFixtureTests` passed in
   that check; its refusal refuses none of this session's tests.
 - **CI.** Run 50332903393 (your push of `cfe85aa1`): macOS failed in the harness self-test (fixed by `0190b331`, not
-  yet run there); Linux and Windows: see the run. Run 50396755079 (your push of `6379a84b`) will fail on macOS the same
+  yet run there); Windows green; Linux (the PR tier) red after **5 h 57 min of the 6 h job limit**, on one 300 s
+  timeout (`tests/memory/negative/forall_not_loop_allsame_inverted.c` [c23], Commit Q's, unchanged since): §8 question 3. Run 50396755079 (your push of `6379a84b`) will fail on macOS the same
   way (`0190b331` is not on `main`). **None of sessions 3 to 6's tests has run on macOS yet.** The nightly split has
   never run on GitHub: its part durations are estimates (each test part about 2.5 h of a 6 h limit).
 - **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged (the side session needed no EDG change).
-- **Machines.** This workstation: the session's worktrees, freezes, refs and `build/m4.6/s6/` deleted; no process,
+- **Machines.** This workstation: the session's worktrees, freezes, refs, scratch and scratchpad deleted; no process,
   no container of the session's; zombies 0; disk used/free 258/176 GB before, 264/170 GB after. The box: `m4.6-s6-check` removed, no other of ours; the
   bundles, ref and logs deleted; the lane `~/cerastes-e1e2/base` at `54621782`; zombies 0; 346 GB free.
 - **What session 6 left:** record 0075 items 10 ((l) the side session's, (m) question 649's), 11, 16 amended; record
-  0016 item 15; `internal/questions.md` 647 to 652 (647 and 648 the side session's; 651 and 652 were session 6's 647
+  0016 item 15; `internal/questions.md` 647 to 653 (647 and 648 the side session's; 651 and 652 were session 6's 647
   and 648, cited so in some comments: the concordance line there); `internal/notes/m4.6.md` "Session 6";
   `internal/pending/m4.6/s6/` (`c2/`, `649/`, `p/`, `h/`, `ci/`: designs, every audit report, proofs, reports;
   `status-details.md`).
@@ -60,7 +62,7 @@ and the row's close, as the plan's §6 has them.
 
 1. **Merge and push:** on `main`, `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
    `main`. If the main checkout has an uncommitted edit, put it aside first (`git -C ... checkout -- <file>`).
-2. **Review** `internal/questions.md` 649 to 652 ("M4.6 session 6"): 650 to 652 are your answers; 649 was settled with
+2. **Review** `internal/questions.md` 649 to 653 ("M4.6 session 6"): 650 to 653 are your answers; 649 was settled with
    the advisor.
 3. **Answer §8** (or let each default stand).
 4. **Start M4.6 session 7:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
@@ -128,7 +130,9 @@ and the row's close, as the plan's §6 has them.
 - **Tests:** on this workstation or the box, whichever is faster; the plan lists every run; `check.sh` once, after the
   last code change; the box has no job cap from 21:00 to 05:00 UTC (24 jobs outside it) and is shared with others'
   CI (its load reached 1,300 on 2026-12-17/18; check `uptime` and `free -g` first; the owner, 2026-12-18: in the uncapped
-  window use as many jobs as memory allows, not just 24: 80 of 172 cores and 251 GB in session 6); the recipe:
+  window use as many jobs as memory allows, not just 24; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
+  long-tier runs passed 900 s, though they finish within 459 s on a quiet machine and session 5's check at 48 jobs was
+  green: the cause is not confirmed; their limit is now 1800 s); the recipe:
   `internal/pending/m4.6/s6/briefings/full-check.md` (a bundle into the lane `~/cerastes-e1e2/base`, `docker run -d
   --init`, `scripts/bootstrap.sh --build-only`, then `CERASTES_LONG=1 scripts/check.sh`);
   clean up wherever it ran.
@@ -200,7 +204,7 @@ push notification, with a 15-minute timer, instead of the dialog (651 and 652 th
 ## 7. Acceptance
 
 Each session's acceptance is in its plan; the results of finished sessions are in `internal/status.md`. The plan's
-session numbers moved two later (questions 627 and 645): session 7's acceptance is Commit 9 (Part M), session 8's
+Parts M and D each run one session later than its §6 says (question 645): session 7's acceptance is Commit 9 (Part M), session 8's
 Commit 10 (Part D) with record 0075 accepted and the row closed.
 
 ## 8. Questions for the owner
@@ -215,7 +219,8 @@ Commit 10 (Part D) with record 0075 accepted and the row closed.
      `alloc_struct` views' two-binder rows (a regrouped `ensures` there would be false for every index), 169 in
      `copy_arr_<t>`, and the one-cell views' first clause; about 55 other comparisons not probed.
    - *Options.* (a) **Recommended:** a lint-owner closes them at the start of session 7, before Part M's lint rows
-     (the fix is the exact comparison Commit 8 uses; the 373 mutants are ready; about 1 to 2 hours with a 30-minute
+     (the fix is the exact comparison Commit 8 uses; regenerate the 373 mutants with `scripts/lint_mutate.py`'s
+     `clause-regrouped` class over `scripts/testdata`, as that report's last section did; about 1 to 2 hours with a 30-minute
      audit read). (b) M4.8, with the lint's other listed limits. (c) Leave it.
    - *Recommendation:* (a): the lint is the only check of a trusted row. *If you say nothing:* (a), fail closed.
 2. **Is a nightly of about 56 jobs right?** Not a soundness matter.
@@ -226,3 +231,14 @@ Commit 10 (Part D) with record 0075 accepted and the row closed.
      `[parts]` from what it shows. (b) Split only the reference profiles (`macos-27`, `ubuntu-26.04`) and run the other
      Linux profiles at the PR tier at night.
    - *Recommendation:* (a). *If you say nothing:* (a).
+3. **The push tier nearly fills GitHub's six-hour job limit on Linux.** Not a soundness matter: a cancelled job reports
+   nothing, so it cannot report a false green.
+   - *The facts.* CI run 50332903393 (your push of `cfe85aa1`): the Linux job, which runs the PR tier
+     (`CERASTES_CHECK_BASE`, a 1-in-8 sample of the Silicon runs), took 5 h 57 min of 360 minutes and failed on one
+     300 s Silicon timeout (`forall_not_loop_allsame_inverted.c` [c23]). The nightly split (`b0c98f71`) covers only
+     `schedule` and `workflow_dispatch`; a push of `m4.6` runs this tier and may be cancelled.
+   - *Options.* (a) **Recommended:** give the push and pull-request jobs the same parts (`tests-K-of-N` of the PR tier
+     beside `static`), a small change to `scripts/ci_profile.py` and the workflow, early in session 7; and move
+     `forall_not_loop_allsame_inverted.c` to the long tier if it times out again. (b) Raise the PR tier's sample from 1
+     in 8 to 1 in 16. (c) Leave it and dispatch the workflow by hand after a push.
+   - *Recommendation:* (a). *If you say nothing:* (a), as a short first item of session 7.

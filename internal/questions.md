@@ -2894,7 +2894,7 @@ unsound option; record 0075 holds each):
   of session 6. **Not done by the side session of question 647** (not asked of it): still owed. **Built in M4.6 session 6** (question
   650, commit `b0c98f71`: decision 0016 item 15).
 
-## M4.6 session 6 (2026-12-18): questions 649 to 652
+## M4.6 session 6 (2026-12-18/19): questions 649 to 653
 
 Numbering after the merge of `main` (the side session of 2026-12-18 had logged its own 647 and 648 on `main`): this
 session's 647 and 648 are 651 and 652 here; the session's commit `b0c98f71`, Commit 8's message, the comments of

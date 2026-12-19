@@ -84,3 +84,9 @@ test ran once on the static part's path on the H build).
 - Mutation lanes: Part P 43 new unkilled groups (about 36 are `vf_equal`'s recursive call rows over `int`, whose
   `size_t` forms are on M4.8's list; two rows never fail); Part H 13 (the `free` view's range rows after the token row;
   the wildcard read's raise), as in the `int` family.
+
+## Not kept
+
+The auditors' exhibits (hand-written Viper and probe programs) lived in the session's scratchpad and were deleted
+at the close; each audit report names its exhibits and the edit that builds each one. The frozen binaries, the
+regenerations and the snapshot refs are deleted too; the commits hold the source.

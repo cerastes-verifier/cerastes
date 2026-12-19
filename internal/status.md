@@ -26,7 +26,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 **Outcome.** **Commit 6** (`5d548ed7`, record 0075 item 11): a `const` global or `static` local array of integers or
 characters is a read-only block held at `write / 2` from `program_start`, with per-holder groups; a local one is an
 ordinary array. **Commit 7** (`ae5359e0`): the ports of VeriFast's `strlen.c`, `memcpy.c` and `memcmp.c`, each keeping
-the original's content claim, with 19 twins. **Commit 8** (`b6950935`, record 0075 item 16): heap `char` buffers
+the original's content claim, with 20 twins. **Commit 8** (`b6950935`, record 0075 item 16): heap `char` buffers
 (`malloc(n)`, `malloc(n * sizeof(T))`, `calloc(n, 1)` with its zero row, literal counts of 2 or more: your 651, 652),
 a string root, `own_payload_reject_string.c` re-expected (your 651). Also: the macOS harness fix (`0190b331`); the
 nightly full check in parts (`b0c98f71`, your 650, decision 0016 item 15); question 649's 36 pins, the one-past
@@ -38,14 +38,16 @@ sense), 1 h 38 min: **red only on three Silicon timeouts at 900 s** of Part V's 
 session 5 at 48 jobs): 29,631 passed, 3 failed, 12 skipped. Your answer 653: their timeouts raised to 1800 s
 (`881d78ed`), no rerun. `check.sh` stops after a red tests step, so in that run the VIR self-test, the corpus lint,
 the token table, the walker oracle and the docs did not run; this session ran the VIR self-test of the merged build
-(4,626 and 1,282 cases, 0 problems) and its lint, the corpus lint, the docs and the harness self-test elsewhere
-(`status-details.md`); the token table and the walker oracle not on the final tree. A local run of the three on the merged build after the raise (`--long`, quiet workstation) passed all three within 459 s.
+(4,626 and 1,282 cases, 0 problems) and its lint, the corpus lint and the harness self-test elsewhere, and at the
+close on the merged tree the docs (built, 30 pages, 0 problems), the walker oracle (136 goldens, 0 failed) and
+`SystemFixtureTests` (5 OK); the token table did not run on the final tree. A local run of the three on the merged build after the raise (`--long`, quiet workstation) passed all three within 459 s.
 **Your side session works as expected on the merged tree:** its 58 test runs (`lit_has_*`, `lit_reject_has_*`, the
 system fixture) passed in the full check, the harness self-test (1,444, `SystemFixtureTests` included) passed there,
 and its refusal refuses none of this session's tests (0 rejection mismatches in 4,557 runs on the merged build).
 
 **What I need from you** (handoff §2 and §8): merge and push (`main` moved: fast-forward it to `m4.6` now that the merge
-is in); the nightly after your push is the first run of the split (handoff §3); §8's questions, each with a default.
+is in); the nightly after your push is the first run of the split (handoff §3); §8's three questions, each with a
+default (the lint's grouping hole; the nightly's 56 jobs; the push tier at 5 h 57 min of GitHub's 6 h limit on Linux).
 
 **Your answers this session:** 651 and 652 (Part H: the pin re-expected; literal counts built), 650 (the nightly
 split, taken into this session), 653 (raise three long-tier timeouts, no rerun), "run the full check on the box",
@@ -66,21 +68,17 @@ plan; Part H's code started before Commit 6 landed (its source cut from the audi
 re-read by an auditor (test-only); two agents ran `cerastes-vir-selftest --help` (9,200 stray files, removed); 651 and
 652 asked in text after a push notification.
 
-**Expectation corrections** (question 160; in `status-details.md`): eleven question-649 pins respelled for clang; three
-C23-only headers; two Part P twins; four Part H tests. Counts against the plan: Part H 81 test files (about 35), Part P
-24 (about 15). **Mutation:** Part P 43 and Part H 13 new unkilled groups, stated; C1's lane over the seven past-end pins
-done (the bound row is killed; its one-weaker form needed the new one-past positive).
+**Expectation corrections and mutation** (`status-details.md`): 20 corrections (question 160); Part H 81 test files
+(the plan: about 35), Part P 24 (about 15); Part P 43 and Part H 13 new unkilled groups, stated. **Surprises:** the
+lint's grouping blindness was older than this row; the Linux push tier ran 5 h 57 min of its 6 h limit (§8).
 
 **Machines.** This workstation: no process of the session's left (the watchdog stopped at the close), no container of
 its (two exited containers there are not ours); zombies 0 before and after; disk used/free 258/176 GB at the start,
-264/170 GB at the end; the audit, base and side worktrees of the session, its freezes, snapshot refs and `build/m4.6/s6/`
-deleted (the side session's worktree and branch `side-has-include` are yours, kept). The box: container `m4.6-s6-check`
+264/170 GB at the end; the session's audit and base worktrees, freezes, snapshot refs, scratchpad and
+`build/m4.6/s6/` deleted (the side session's worktree and branch `side-has-include` are yours, kept: its 5.6 GB are the growth in
+disk use). The box: container `m4.6-s6-check`
 (`--init`) removed, no other of ours; the bundles, the lane's ref and logs deleted; the lane `~/cerastes-e1e2/base` at
 `54621782`; zombies 0 of ours before and after (4 of root's CI jobs before, 0 after); disk 346 GB free before and after.
-
-**Surprises.** The lint's grouping blindness (above) was older than this row. The side session's full check and the
-second full check of session 5 timed out on the same `memcpy` twin (98 s on a quiet machine: moved). Your EDG side
-session found the hook unnecessary: the front end's macro records already held every pasted operator.
 
 **Next session's first step:** the CI run of your push (the nightly split's first run; macOS's first run of sessions 3
 to 6), handoff §8's answers, then Part M (`main(argc, argv)`, Commit 9) as the plan's §6 has it.
