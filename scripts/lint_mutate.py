@@ -187,6 +187,15 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   av-tag-record          `, record 0075 item 16` dropped from the encoder's reason of a counted `malloc` view of a character, or added to one of another element
   av-tag-tail            the reason of a counted `malloc` view ends with the whole-block `free` view's text instead of its own
 
+  The trusted rows' grouping (question 654: `norm_viper` dropped the grouping parentheses, so a row whose parentheses moved, `((0 <= k) && (k < N)) ==> C` as `(0 <= k) && ((k < N) ==> C)`, compared
+  equal to the emitter's; run them with --scope trusted).  Each class rotates ONE node of ONE clause of a bodiless method, the tokens and their order never changing: a node `(L op2 R)` whose left
+  operand is `(A op1 B)` becomes `(A op1 (B op2 R))`, or whose right operand is `(B op1 C)` becomes `((L op2 B) op1 C)`, op1 and op2 two different ones of `&&`, `||` and `==>` (so the formula changes);
+  a quantified row `Q :: { T } (P && Q) ==> C` is the node `X ==> C` of its own.  The classes split the rotation by the family of the method (its name's prefix):
+  tg-alloc-struct   a structure allocation `alloc_struct_*` (the two-binder rows of an array leaf and a matrix member, the root facts, the liveness clause)
+  tg-copy-arr       an array copy `copy_arr_*`
+  tg-view           a typed view `f_malloc__n`, `f_calloc__n`, `f_free__n` (one cell, a structure, a counted array: the first clause and the block part), and the `vlibc_` ones
+  tg-trusted-other  every other bodiless method (`alloc_*`, `zero_*`, `program_start`, `f_*` with a contract, ...)
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -236,7 +245,8 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "ro-store-expression", "ro-label-renamed", "ro-label-removed", "ro-facts-moved", "ro-group-moved", "ro-clause-value-added",
            "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
            "ch-free-name-char",
-           "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail")
+           "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail",
+           "tg-alloc-struct", "tg-copy-arr", "tg-view", "tg-trusted-other")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -247,7 +257,8 @@ STRING_CLASSES = frozenset(CLASSES[CLASSES.index("string-bound-dropped"):CLASSES
 LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index("ro-share-whole")])
 RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ch-zero-dropped")])
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
-AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):])
+AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
+TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):])
 CONTROLS = frozenset({"clause-regrouped-equiv"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -1561,6 +1572,103 @@ def av_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
     return out
 
 
+_TG_OPS = (" ==> ", " || ", " && ")
+_TG_HEAD = re.compile(r"^(forall [^:]*(?:: Int, \w+)*: Int :: \{ [^{}]* \} )(.*)$")
+
+
+def _tg_top(text: str) -> tuple[str, str, str] | None:
+    """`text` (the inside of a pair of parentheses, or a whole clause) as (left, op, right) when exactly one of ` && `, ` || ` and ` ==> ` stands at its top level, else None."""
+    depth, found = 0, []
+    for i, ch in enumerate(text):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif depth == 0:
+            for op in _TG_OPS:
+                if text.startswith(op, i):
+                    found.append((i, op))
+    if len(found) != 1:
+        return None
+    i, op = found[0]
+    return text[:i], op.strip(), text[i + len(op):]
+
+
+def _tg_unwrap(text: str) -> str | None:
+    """The inside of `text` when it is one pair of parentheses, else None."""
+    if text.startswith("(") and _paren_end(text, 0) == len(text) - 1:
+        return text[1:-1]
+    return None
+
+
+def _tg_rotate(node: str) -> list[tuple[str, str]]:
+    """The rotations of the binary node `node` (text without its own parentheses): (a description, the node rotated), for each operand that is itself a pair with another operator."""
+    top = _tg_top(node)
+    if top is None:
+        return []
+    left, op2, right = top
+    out: list[tuple[str, str]] = []
+    inner = _tg_unwrap(left)
+    sub = _tg_top(inner) if inner is not None else None
+    if sub is not None and sub[1] != op2:
+        a, op1, b = sub
+        out.append((f"`{op1}` over `{op2}` (left)", f"{a} {op1} ({b} {op2} {right})"))
+    inner = _tg_unwrap(right)
+    sub = _tg_top(inner) if inner is not None else None
+    if sub is not None and sub[1] != op2:
+        b, op1, c = sub
+        out.append((f"`{op2}` over `{op1}` (right)", f"({left} {op2} {b}) {op1} {c}"))
+    return out
+
+
+def tg_rotations(clause: str) -> list[tuple[str, str]]:
+    """Every rotation of one node of `clause` (the text after `requires `/`ensures `): (a description, the clause rotated)."""
+    out: list[tuple[str, str]] = []
+    qm = _TG_HEAD.match(clause)
+    head, body = (qm.group(1), qm.group(2)) if qm else ("", clause)
+    for what, new in _tg_rotate(body):
+        out.append((what, head + new))
+    for i, ch in enumerate(clause):
+        if ch != "(":
+            continue
+        e = _paren_end(clause, i)
+        if e < 0:
+            continue
+        inner = clause[i + 1:e]
+        qi = _TG_HEAD.match(inner)
+        ihead, ibody = (qi.group(1), qi.group(2)) if qi else ("", inner)
+        for what, new in _tg_rotate(ibody):
+            out.append((what, clause[:i + 1] + ihead + new + clause[e:]))
+    return out
+
+
+def tg_class_of(name: str) -> str:
+    if name.startswith("alloc_struct_"):
+        return "tg-alloc-struct"
+    if name.startswith("copy_arr_"):
+        return "tg-copy-arr"
+    if re.match(r"^f_(?:vlibc_)?(?:malloc|calloc|free)__[0-9]+$", name):
+        return "tg-view"
+    return "tg-trusted-other"
+
+
+def tg_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The grouping classes (question 654): one node of one clause of a bodiless method rotated at a time."""
+    out: list[Mutant] = []
+    for meth in meths:
+        cls = tg_class_of(meth.name)
+        if meth.has_body or cls not in classes:
+            continue
+        for n in meth.rows:
+            cm = CLAUSE_RE.match(lines[n - 1])
+            if cm is None:
+                continue
+            ind, kw, body = cm.groups()
+            for what, new in tg_rotations(body):
+                out.append(Mutant(cls, n, f"{meth.name}: a node rotated, {what}", {n: f"{ind}{kw} {new}"}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -1581,6 +1689,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += ch_mutants(lines, meths, classes)
     if classes & AV_CLASSES:
         out += av_mutants(lines, meths, classes)
+    if classes & TG_CLASSES and scope == "trusted":
+        out += tg_mutants(lines, meths, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

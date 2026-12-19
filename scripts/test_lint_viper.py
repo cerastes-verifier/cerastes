@@ -35258,5 +35258,185 @@ class ArrayViewRegroupTests(unittest.TestCase):
                 self.assertTrue([x for x in probs if int(x.split(":")[1]) == n + 1], (label, [x[:200] for x in probs]))
 
 
+TESTDATA_DIR = Path(__file__).resolve().parent / "testdata"
+
+
+class TrustedGroupingTests(unittest.TestCase):
+    """Question 654 (the lint's grouping hole): `norm_viper` drops the grouping parentheses, so a trusted row whose parentheses moved (`((0 <= k) && (k < N)) ==> C` as `(0 <= k) && ((k < N) ==> C)`, which as an
+    `ensures` states `0 <= k` of every `k`) compared equal to the emitter's.  Each family below is the emitter's own file (the real encoder's output, or the VIR self-test's), and every rotation of one node of one
+    clause of the family's bodiless methods (`lint_mutate.tg_rotations`: the tokens keep their order, the formula changes) must be refused AT that method; the file unmutated is clean (the emitter's own
+    grouping is accepted).  Run against the base lint (`git archive 506c145d scripts`), the alloc_struct, copy and one-cell view twins have clean mutants: that is what they close."""
+
+    FAMILIES = {
+        "alloc_struct": ("tg-alloc-struct", ("part_e/matrix_member_alloc", "lint_step/real_five_global_shapes_g2", "part_d/heap_owns_block_contract"), 10),
+        "copy_arr": ("tg-copy-arr", ("part_e/real_scopy_symbolic", "part_e/real_dcopy_through_pointers"), 20),
+        "view": ("tg-view", ("part_d/heap_owns_block_contract", "part_d/emitted_owner_beside", "part_h/emitted_heap_char_mixed_one_function"), 100),
+        # the contracts of declared functions (`f_*`: the pointer's well-formedness of a formal and of a result, the guard of a structure's member block lengths, a composite clause that holds them) and
+        # `program_start`'s rows (a pointer leaf of a global array)
+        "other": ("tg-trusted-other", ("heap_views/array_borrow", "part_c/ctr_keep_fact", "part_w/e1e2w_declared_ranges", "part_e/real_mmp_cell_atom_result", "part_e/real_gmat_ptr_escape"), 100),
+    }
+
+    @staticmethod
+    def load(name):
+        path = TESTDATA_DIR / (name + ".vpr")
+        return path.read_text(encoding="utf-8"), Path(str(path) + ".map").read_text(encoding="utf-8")
+
+    def refused_at(self, text, mp, method, label, line=None):
+        # refused where the mutated row stands or in the method it belongs to
+        probs = lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+        self.assertTrue([x for x in probs if f"`method {method}`" in x or f"`{method}`" in x or (line is not None and x.split(":")[1] == str(line))], (label, [x[:200] for x in probs]))
+
+    def run_family(self, family, only=None):
+        import lint_mutate as lm
+        cls, names, minimum = self.FAMILIES[family]
+        seen = 0
+        for name in names:
+            text, mp = self.load(name)
+            lines = text.split("\n")
+            self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [], name)
+            for mutant in lm.tg_mutants(lines, lm.methods_of(lines), frozenset({cls})):
+                (n, new), = mutant.edits.items()
+                if only is not None and not only(mutant, lines[n - 1], new):
+                    continue
+                out = list(lines)
+                out[n - 1] = new
+                method = mutant.desc.split(":")[0]
+                with self.subTest(file=name, line=n, what=mutant.desc):
+                    self.refused_at("\n".join(out), mp, method, f"{name}:{n}", n)
+                seen += 1
+        return seen, minimum
+
+    def test_a_structure_allocations_regrouped_row_is_refused(self):
+        # the two-binder rows of an array leaf and of a matrix member (R1: `((A) && (B)) ==> R` as `(A) && ((B) ==> R)`), the root facts, the liveness clause: every rotation
+        seen, minimum = self.run_family("alloc_struct")
+        self.assertGreater(seen, minimum)
+
+    def test_a_two_binder_row_regrouped_is_refused_in_the_array_leaf_and_the_matrix_member(self):
+        import lint_mutate as lm
+        for name, method_part in (("part_e/matrix_member_alloc", "the matrix member"), ("lint_step/real_five_global_shapes_g2", "the array leaf")):
+            text, mp = self.load(name)
+            lines = text.split("\n")
+            seen = 0
+            for meth in lm.methods_of(lines):
+                if not meth.name.startswith("alloc_struct_"):
+                    continue
+                for n in meth.rows:
+                    body = lm.CLAUSE_RE.match(lines[n - 1]).group(3)
+                    if not body.startswith("forall k: Int, j: Int"):
+                        continue
+                    for tag, new in lm.regroupings(body):
+                        if tag != "R1":
+                            continue
+                        out = list(lines)
+                        out[n - 1] = "  ensures " + new
+                        with self.subTest(file=name, line=n):
+                            self.refused_at("\n".join(out), mp, meth.name, f"{name}:{n}", n)
+                        seen += 1
+            self.assertGreater(seen, 0, (name, method_part))
+
+    def test_an_array_copys_regrouped_row_is_refused(self):
+        # `copy_arr_<t>`: its `ensures` rows are assumptions (the destination's value is the source's old value for every index): the rows were compared through `norm_viper` on purpose; now by their grouping
+        seen, minimum = self.run_family("copy_arr")
+        self.assertGreater(seen, minimum)
+
+    def test_a_typed_views_regrouped_clause_is_refused(self):
+        # the one-cell views of integers and of structures (and the array views' array-leaf rows): the first clause (HL V5's twin: `(p == null || (A)) && ((B) && (C))` says the offsets of a null pointer),
+        # the guard of the member block lengths, each conjunct of the block part, the range under the flag of a leaf
+        seen, minimum = self.run_family("view")
+        self.assertGreater(seen, minimum)
+
+    def test_the_first_clause_of_a_one_cell_view_is_refused_regrouped_and_accepted_as_the_emitter_writes_it(self):
+        text, mp = self.load("part_h/emitted_heap_char_mixed_one_function")
+        lines = text.split("\n")
+        wf = "(res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))"
+        regrouped = "((res == null) || ((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res)))) && (offset_of(res) <= len(block_of(res)))"
+        n = next(i for i, l in enumerate(lines) if l.strip() == "ensures " + wf and lines[i - 1].startswith("method f_malloc__"))
+        self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+        out = list(lines)
+        out[n] = "  ensures " + regrouped
+        self.refused_at("\n".join(out), mp, lines[n - 1].split("(")[0].split()[1], "the one-cell view's first clause")
+        # the emitter's own text with other whitespace is accepted (the comparison is the text as written, whitespace aside)
+        out[n] = "  ensures " + wf.replace(" ", "  ")
+        self.assertEqual(lv.lint_vpr("\n".join(out), mp, "t.vpr", "t.vpr.map"), [])
+
+    def test_a_declared_functions_regrouped_well_formedness_or_guard_is_refused(self):
+        # `f_*` contracts and `program_start`: `(p == null) || ((A && B) && C)` as `((p == null) || (A && B)) && C` (the offsets of a null pointer), `(G ==> (L1 && L2))` as `((G ==> L1) && L2)`
+        seen, minimum = self.run_family("other")
+        self.assertGreater(seen, minimum)
+
+    def test_the_forms_the_emitter_writes_whole_are_recognized_by_their_text(self):
+        wf = "(p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) && (offset_of(p) <= len(block_of(p))))"
+        guard = "((p != null) && (offset_of(p) < len(block_of(p))))"
+        row = "((0 <= k) && (k < n))"
+        row2 = "(((0 <= k) && (k < n)) && ((0 <= j) && (j < 3)))"
+        for text in (wf, f"({wf}) && ({guard} ==> ((len(member(p, 0)) == 1) && (len(member(p, 1)) == 4)))", f"{guard} ==> (len(member(p, 0)) == 1)",
+                     f"forall k: Int :: {{ loc(b, k) }} {row} ==> acc(loc(b, k).v_int)", f"forall k: Int, j: Int :: {{ loc(b, k) }} {row2} ==> acc(loc(b, k).v_int)", "true"):
+            with self.subTest(text=text):
+                self.assertIsNone(lv.grouping_form_problem(text))
+        for text in ("((p == null) || ((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p)))) && (offset_of(p) <= len(block_of(p)))",
+                     "(p == null) || ((p == loc(block_of(p), offset_of(p))) && ((0 <= offset_of(p)) && (offset_of(p) <= len(block_of(p)))))",
+                     f"(({wf}) && ({guard} ==> (len(member(p, 0)) == 1))) && (len(member(p, 1)) == 4)",
+                     "forall k: Int :: { loc(b, k) } (0 <= k) && ((k < n) ==> acc(loc(b, k).v_int))",
+                     "forall k: Int, j: Int :: { loc(b, k) } ((0 <= k) && (k < n)) && (((0 <= j) && (j < 3)) ==> acc(loc(b, k).v_int))"):
+            with self.subTest(text=text):
+                self.assertIsNotNone(lv.grouping_form_problem(text))
+
+    def test_the_other_bodiless_methods_regrouped_rows_are_refused(self):
+        # `alloc_<t>`, `zero_arr_*`, `program_start` and the other trusted methods of a real file: the rotations of every node of every clause (the class `tg-trusted-other`)
+        import lint_mutate as lm
+        text, mp = self.load("lint_step/real_five_global_shapes_g2")
+        lines = text.split("\n")
+        self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+        seen = 0
+        for mutant in lm.tg_mutants(lines, lm.methods_of(lines), frozenset({"tg-trusted-other"})):
+            (n, new), = mutant.edits.items()
+            out = list(lines)
+            out[n - 1] = new
+            with self.subTest(line=n, what=mutant.desc):
+                self.refused_at("\n".join(out), mp, mutant.desc.split(":")[0], f"{n}", n)
+            seen += 1
+        self.assertGreater(seen, 20)
+
+
+class CanonViperTests(unittest.TestCase):
+    """`same_viper` (question 654): the comparison the sites that read a trusted row use instead of `norm_viper`'s: the same formula up to whitespace, redundant parentheses and the associativity of `&&` and `||`."""
+
+    def test_the_same_formula_is_equal(self):
+        for a, b in (("((0 <= k) && (k < n)) ==> C", "0 <= k && k < n ==> C"),
+                     ("(((a && b) && c) && d)", "a && (b && (c && d))"),
+                     ("(res == null) || (((x == y) && (0 <= z)) && (z <= w))", "(res == null) || ((x == y) && (0 <= z) && (z <= w))"),
+                     ("acc(loc(block_of(res), (-1)).tok)", "acc(loc(block_of(res), -1).tok)"),
+                     ("p != null && offset_of(p) < len(block_of(p))", "(p != null) && (offset_of(p) < len(block_of(p)))"),
+                     ("forall k: Int :: { loc(b, k) } ((0 <= k) && (k < n)) ==> (x.d ==> (((-2) <= x.v) && (x.v <= 3)))",
+                      "forall k: Int :: { loc(b, k) } 0 <= k && k < n ==> (x.d ==> (-2 <= x.v && x.v <= 3))")):
+            with self.subTest(a=a):
+                self.assertTrue(lv.same_viper(a, b))
+
+    def test_a_regrouped_formula_is_not_equal(self):
+        for a, b in (("((0 <= k) && (k < n)) ==> C", "(0 <= k) && ((k < n) ==> C)"),
+                     ("(res == null) || ((A && B) && C)", "((res == null) || (A && B)) && C"),
+                     ("A ==> (B && C)", "(A ==> B) && C"),
+                     ("(A || B) && C", "A || (B && C)"),
+                     ("x ? y : z", "x ? z : y"),
+                     ("d ==> ((-2) <= v && v <= 3)", "(d ==> (-2) <= v) && v <= 3")):
+            with self.subTest(a=a):
+                self.assertFalse(lv.same_viper(a, b))
+
+    def test_every_equal_pair_is_norm_viper_equal(self):
+        # never looser than `norm_viper`: texts that are the same formula for `same_viper` are the same tokens in the same order
+        for a, b in (("((0 <= k) && (k < n)) ==> C", "0 <= k && k < n ==> C"), ("(((a && b) && c) && d)", "a && (b && (c && d))")):
+            self.assertTrue(lv.same_viper(a, b))
+            self.assertEqual(lv.norm_viper(a), lv.norm_viper(b))
+
+    def test_a_text_that_cannot_be_read_is_never_the_same_as_anything(self):
+        # no fallback to `norm_viper` and none to the text as written: the lint refuses what it cannot read (`same_viper` is False, `_canon_key` is a key of its own)
+        for a, b in (("forall #0: Int :: { f(#0) } g(#0)", "forall #0:Int::{f(#0)}g(#0)"), ("#0 && (#1 && #2)", "(#0 && #1) && #2"), ("x := y", "x := y"), ("a b", "a b")):
+            with self.subTest(a=a):
+                self.assertFalse(lv.same_viper(a, b))
+                self.assertFalse(lv.same_viper(a, a))
+                self.assertNotEqual(lv._canon_key(a), lv._canon_key(a))
+        self.assertTrue(lv.same_viper("a && (b)", "a && b"))
+
+
 if __name__ == "__main__":
     unittest.main()

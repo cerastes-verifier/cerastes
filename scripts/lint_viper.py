@@ -376,6 +376,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -1064,7 +1065,8 @@ def aggregate_member_rows(middle: list[str], at: int, q1: dict[str, str], key: t
                                 f"`{shown}` with two bound variables")
                     suffix = mv.group("t")
                 want = f"forall #0: Int, #1: Int :: {{ {cell} }} (((0 <= #0) && (#0 < {n})) && ((0 <= #1) && (#1 < {cols}))) ==> " + body.format(c=cell, t=suffix)
-                if norm_viper(renamed) != norm_viper(want):
+                # question 654: the row is compared as written, whitespace aside (`norm_viper` drops the grouping parentheses: `(A) && ((B) ==> R)` for `((A) && (B)) ==> R` is another formula)
+                if _exact(renamed) != _exact(want):
                     return (f"the array member {key}: {what} of the array leaf {leaf} of its elements is not `forall k, j :: {{ {shown} }} "
                             f"0 <= k && k < {n} && 0 <= j && j < {cols} ==> {body.format(c='<that cell>', t='T')}` (the element's own count and the leaf's own count)")
             if suffix not in declared["v"] or suffix not in declared["d"]:
@@ -1123,7 +1125,8 @@ def matrix_member_rows(middle: list[str], at: int, q1: dict[str, str], key: tupl
             if suffix not in declared["v"] or suffix not in declared["d"]:
                 return f"the field suffix `{suffix}` is not declared (`field v_{suffix}` and `field d_{suffix}`)"
         want = f"forall #0: Int, #1: Int :: {{ {cell} }} (((0 <= #0) && (#0 < {n})) && ((0 <= #1) && (#1 < {cols}))) ==> " + body.format(c=cell, t=suffix)
-        if norm_viper(renamed) != norm_viper(want):
+        # question 654: as for the array leaf's rows, the row is compared as written, whitespace aside
+        if _exact(renamed) != _exact(want):
             return (f"the matrix member {key}: {what} of its cells is not `forall k, j :: {{ loc(member(loc({block}, k), 0), j) }} 0 <= k && k < {n} && 0 <= j && j < {cols} ==> "
                     f"{body.format(c='loc(member(loc(' + block + ', k), 0), j)', t='T')}` (the member's own counts)")
     return at + 3, suffix
@@ -1148,7 +1151,7 @@ def struct_allocation_problem(src: Source, d: Decl, suffix: str, shape_out: dict
     if not all(l.startswith("ensures ") for l in body):
         return "it has a clause that is not an `ensures`"
     root_text = alloc_contract("x")[1]
-    if norm_viper(body[0][len("ensures "):]) != norm_viper(root_text[len("ensures "):]):
+    if not same_viper(body[0][len("ensures "):], root_text[len("ensures "):]):
         return "its first `ensures` is not the root facts of `alloc_<t>`"
     live = norm_viper("lvloc(block_of(r)) == loc(block_of(r), -2) && acc(lvloc(block_of(r)).lv)")
     if norm_viper(body[-1][len("ensures "):]) != live:
@@ -1366,6 +1369,248 @@ def norm_viper(text: str) -> str:
             out.append(ch)
         prev = ch
     return "".join(out)
+
+
+# Question 654 (the lint's grouping hole): `norm_viper` drops every grouping parenthesis, so two texts whose parentheses moved (`((0 <= k) && (k < n)) ==> C` and `(0 <= k) && ((k < n) ==> C)`,
+# two different formulas) compare equal.  `canon_viper` reads the text as a Viper expression and prints it back with the grouping that is part of the formula and no other: the operands of
+# `&&` and of `||` are flattened (both are associative), a parenthesis stays unless the operand binds strictly tighter than its operator (a comparison, a sum, a unary, a call: `&&` binds tighter
+# than `||`, which binds tighter than `==>`, which binds tighter than `<==>`), a quantifier and a `?:` are always wrapped.  A text it cannot read is not canonical: `same_viper` then compares the
+# texts as written, whitespace aside.  Two texts with the same canonical form are `norm_viper`-equal, so `same_viper` is never looser than the comparison it replaces.
+
+_CANON_TOKEN_RE = re.compile(r"\s*(?:(<==>|==>|\|\||&&|==|!=|<=|>=|::)|([A-Za-z_$][\w$']*)|([0-9]+)|([-+*/%!<>(){}\[\],.:?\\]))")
+
+
+def _canon_tokens(text: str) -> list[str]:
+    out: list[str] = []
+    pos = 0
+    text = text.rstrip()
+    while pos < len(text):
+        m = _CANON_TOKEN_RE.match(text, pos)
+        if m is None:
+            raise ValueError(f"unreadable text at `{text[pos:pos + 12]}`")
+        out.append(m.group(m.lastindex))
+        pos = m.end()
+    return out
+
+
+# the levels of the nodes: a child is wrapped in parentheses unless it binds strictly tighter than its parent
+_CANON_LEVEL = {"iff": 1, "implies": 2, "or": 3, "and": 4, "rel": 5, "add": 6, "mul": 7, "unary": 8, "primary": 9, "ite": 0, "quant": 0}
+
+
+class _CanonParser:
+    REL = frozenset({"==", "!=", "<", "<=", ">", ">="})
+    KEYWORD_QUANT = frozenset({"forall", "exists"})
+
+    def __init__(self, tokens: list[str]) -> None:
+        self.t = tokens
+        self.i = 0
+
+    def peek(self) -> str:
+        return self.t[self.i] if self.i < len(self.t) else ""
+
+    def take(self, want: str | None = None) -> str:
+        tok = self.peek()
+        if not tok or (want is not None and tok != want):
+            raise ValueError(f"expected `{want}`")
+        self.i += 1
+        return tok
+
+    def expr(self):
+        c = self.iff()
+        if self.peek() == "?":
+            self.take()
+            a = self.expr()
+            self.take(":")
+            b = self.expr()
+            return ("ite", c, a, b)
+        return c
+
+    def iff(self):
+        l = self.implies()
+        while self.peek() == "<==>":
+            self.take()
+            l = ("iff", l, self.implies())
+        return l
+
+    def implies(self):
+        l = self.orx()
+        if self.peek() == "==>":
+            self.take()
+            return ("implies", l, self.implies())
+        return l
+
+    def orx(self):
+        parts = [self.andx()]
+        while self.peek() == "||":
+            self.take()
+            parts.append(self.andx())
+        return self._flat("or", parts)
+
+    def andx(self):
+        parts = [self.relx()]
+        while self.peek() == "&&":
+            self.take()
+            parts.append(self.relx())
+        return self._flat("and", parts)
+
+    @staticmethod
+    def _flat(kind: str, parts: list):
+        out: list = []
+        for p in parts:
+            out += list(p[1:]) if p[0] == kind else [p]
+        return out[0] if len(out) == 1 else (kind, *out)
+
+    def relx(self):
+        l = self.addx()
+        if self.peek() in self.REL:
+            op = self.take()
+            return ("rel", op, l, self.addx())
+        return l
+
+    def addx(self):
+        l = self.mulx()
+        while self.peek() in ("+", "-"):
+            op = self.take()
+            l = ("add", op, l, self.mulx())
+        return l
+
+    def mulx(self):
+        l = self.unary()
+        while self.peek() in ("*", "/", "%"):
+            op = self.take()
+            l = ("mul", op, l, self.unary())
+        return l
+
+    def unary(self):
+        if self.peek() in ("!", "-", "+"):
+            op = self.take()
+            return ("unary", op, self.unary())
+        return self.postfix()
+
+    def postfix(self):
+        base = self.primary()
+        while self.peek() == ".":
+            self.take()
+            base = ("field", base, self.ident())
+        return base
+
+    def ident(self) -> str:
+        tok = self.peek()
+        if not re.fullmatch(r"[A-Za-z_$][\w$']*", tok):
+            raise ValueError("expected a name")
+        return self.take()
+
+    def primary(self):
+        tok = self.peek()
+        if tok == "(":
+            self.take()
+            e = self.expr()
+            self.take(")")
+            return e
+        if tok in self.KEYWORD_QUANT:
+            return self.quant()
+        if re.fullmatch(r"[0-9]+", tok):
+            return ("atom", self.take())
+        name = self.ident()
+        if self.peek() == "(":
+            self.take()
+            args = []
+            if self.peek() != ")":
+                args.append(self.expr())
+                while self.peek() == ",":
+                    self.take()
+                    args.append(self.expr())
+            self.take(")")
+            return ("call", name, *args)
+        return ("atom", name)
+
+    def quant(self):
+        kw = self.take()
+        binders: list[str] = []
+        while self.peek() != "::":
+            tok = self.take()
+            binders.append(tok)
+        self.take("::")
+        triggers = []
+        while self.peek() == "{":
+            self.take()
+            ts = [self.expr()]
+            while self.peek() == ",":
+                self.take()
+                ts.append(self.expr())
+            self.take("}")
+            triggers.append(ts)
+        return ("quant", kw, " ".join(binders), triggers, self.expr())
+
+
+def _canon_print(node) -> str:
+    kind = node[0]
+    def level(n) -> int:
+        k = n[0]
+        return _CANON_LEVEL["primary"] if k in ("atom", "call", "field") else _CANON_LEVEL[k]
+    def child(n, parent_level: int) -> str:
+        s = _canon_print(n)
+        return s if level(n) > parent_level else f"({s})"
+    if kind == "atom":
+        return node[1]
+    if kind == "call":
+        return node[1] + "(" + ",".join(_canon_print(a) for a in node[2:]) + ")"
+    if kind == "field":
+        b = node[1]
+        return (_canon_print(b) if level(b) == 9 else f"({_canon_print(b)})") + "." + node[2]
+    if kind in ("and", "or"):
+        lv = _CANON_LEVEL[kind]
+        return ("&&" if kind == "and" else "||").join(child(c, lv) for c in node[1:])
+    if kind in ("iff", "implies"):
+        lv = _CANON_LEVEL[kind]
+        return child(node[1], lv) + ("<==>" if kind == "iff" else "==>") + child(node[2], lv)
+    if kind in ("rel", "add", "mul"):
+        lv = _CANON_LEVEL[kind]
+        return child(node[2], lv) + node[1] + child(node[3], lv if kind != "rel" else lv)
+    if kind == "unary":
+        return node[1] + child(node[2], _CANON_LEVEL["unary"] - 1)
+    if kind == "ite":
+        return f"({_canon_print(node[1])})?({_canon_print(node[2])}):({_canon_print(node[3])})"
+    if kind == "quant":
+        trig = "".join("{" + ",".join(_canon_print(t) for t in ts) + "}" for ts in node[3])
+        return f"{node[1]} {node[2]}::{trig}{_canon_print(node[4])}"
+    raise ValueError(kind)
+
+
+def canon_viper(text: str) -> str:
+    p = _CanonParser(_canon_tokens(text))
+    e = p.expr()
+    if p.i != len(p.t):
+        raise ValueError("text after the expression")
+    return _canon_print(e)
+
+
+_CANON_CACHE: dict[str, str | None] = {}
+
+
+def same_viper(a: str, b: str) -> bool:
+    """Whether the Viper expressions `a` and `b` are the same formula up to whitespace, redundant parentheses and the associativity of `&&` and `||` (question 654).  A text that is
+    not read as an expression is never the same as anything: the lint then refuses (no fallback to `norm_viper`, and none to the text as written)."""
+    ca, cb = (_CANON_CACHE[t] if t in _CANON_CACHE else _CANON_CACHE.setdefault(t, _canon_or_none(t)) for t in (a, b))
+    if ca is None or cb is None:
+        return False
+    return ca == cb
+
+
+_UNREADABLE = itertools.count()
+
+
+def _canon_key(text: str) -> str:
+    """The text's canonical form; a text that cannot be read as an expression gets a key no other text has (so the comparison that uses the key refuses it)."""
+    c = _canon_or_none(text)
+    return f"\0unreadable {next(_UNREADABLE)}" if c is None else c
+
+
+def _canon_or_none(text: str) -> str | None:
+    try:
+        return canon_viper(text)
+    except ValueError:
+        return None
 
 
 # Decision 0063 item 15: the quantified rows over an array's slots in the lines that have no Viper local (`alloc_struct_*`'s `ensures`, the rows of
@@ -4575,7 +4820,7 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
     first, second = lines[1][len(keyword) + 1:], lines[2][len(keyword) + 1:]
     try:
         implies = _split_top(_strip_wrap(second), "==>")
-        if len(implies) != 2 or norm_viper(implies[0]) != norm_viper(f"!({root} == null)"):
+        if len(implies) != 2 or not same_viper(implies[0], f"!({root} == null)"):
             return f"its second clause is not `!({root} == null) ==> <the block>`"
         raw = _flatten_and(implies[1])
     except ValueError as e:
@@ -4585,7 +4830,7 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
     prefix = [f"{root} != null", _view_wf(root), f"offset_of({root}) == 0", f"acc(loc(block_of({root}), (-1)).tok)",
               token_value, f"lvloc(block_of({root})) == loc(block_of({root}), (-2))",
               f"acc(lvloc(block_of({root})).lv)", f"len(block_of({root})) == 1"]
-    if atoms[:len(prefix)] != [norm_viper(a) for a in prefix]:
+    if atoms[:len(prefix)] != [norm_viper(a) for a in prefix] or [_canon_key(a) for a in raw[:len(prefix)]] != [_canon_key(a) for a in prefix]:
         return ("the block part does not begin with the pointer, its well-formedness, offset 0, the token and its value "
                 f"({'`!tok`: a block of vlibc\'s heap' if vlibc else '`tok`: a block of the platform\'s heap'}), the liveness equation "
                 "and cell and `len == 1`")
@@ -4667,7 +4912,7 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
                 elif _leaf_kind(suffix) == "ptr":
                     # an array of pointers to scalars (the three clauses of a cell's pointer leaf, over the elements): the well-formedness of the value under the flag
                     value, flag = f"{cell}.v_{suffix}", f"{cell}.d_{suffix}"
-                    if norm_viper(am.group("cons")) != norm_viper(f"{flag} ==> ({_view_wf(value)})"):
+                    if not same_viper(am.group("cons"), f"{flag} ==> ({_view_wf(value)})"):
                         return f"array leaf {chain}: row 3 is not `{flag} ==> WF({value})`"
                     rows_text.append(f"{flag} ==> ({_view_wf(value)})")
                 else:
@@ -4706,7 +4951,7 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
         elif kind == "ptr":
             fact_raw = raw[i] if i < len(raw) else ""
             rhs = _split_top(_strip_wrap(fact_raw), "==>")
-            if len(rhs) != 2 or norm_viper(rhs[0]) != norm_viper(flag):
+            if len(rhs) != 2 or not same_viper(rhs[0], flag):
                 return f"leaf {chain or 'res'}: the pointer's facts are not `{flag} ==> ...`"
             sub = _flatten_and(rhs[1])
             if len(sub) == 1:
@@ -4795,22 +5040,51 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
         got = atoms[len(prefix) + len(lens):]
         want_head = [norm_viper(b) for b in body[len(prefix) + len(lens):]]
         want_tail = sorted(norm_viper(b) for b in tail)
-        if got[:len(want_head)] != want_head or sorted(got[len(want_head):]) != want_tail:
+        # question 654: the same atoms again with their grouping (`flag ==> (lo <= v && v <= hi)` as `(flag ==> lo <= v) && v <= hi` states the range's upper bound of every cell, flag or not)
+        got_raw = [_canon_key(a) for a in raw[len(prefix) + len(lens):]]
+        want_head_raw = [_canon_key(b) for b in body[len(prefix) + len(lens):]]
+        want_tail_raw = sorted(_canon_key(b) for b in tail)
+        if got[:len(want_head)] != want_head or sorted(got[len(want_head):]) != want_tail or got_raw[:len(want_head_raw)] != want_head_raw or sorted(got_raw[len(want_head_raw):]) != want_tail_raw:
             return ("the block part is not exactly what its type's leaves give: the cells' lines, each array leaf's rows once (value permission, "
                     "flag permission, range under the flag), and for a `calloc` view the flags and one zero clause per element, each once, "
                     "and nothing else")
     body += tail
-    expected_second = f"!({root} == null) ==> ({' && '.join(body)})"
-    if norm_viper(second) != norm_viper(expected_second) and not arrays:
+    # each conjunct in parentheses: the well-formedness is a `||`, which binds weaker than the `&&` it is joined with (`same_viper` reads the grouping)
+    expected_second = f"!({root} == null) ==> ({' && '.join(f'({b})' for b in body)})"
+    if not same_viper(second, expected_second) and not arrays:
         return ("the block part is not exactly what its type's leaves give" +
                 (" (a `calloc` view adds the flags and then the zero values of every leaf, and nothing else)" if routine == "calloc"
                  else " (a `malloc` view states no flag and no value, a `free` view only what `owns_block` takes)"))
     expected_first = _view_wf(root)
     if lens:
-        expected_first += f" && (({root} != null && offset_of({root}) < len(block_of({root}))) ==> ({' && '.join(lens)}))"
-    if norm_viper(first) != norm_viper(expected_first):
+        expected_first = f"({expected_first}) && (({root} != null && offset_of({root}) < len(block_of({root}))) ==> ({' && '.join(lens)}))"
+    if not same_viper(first, expected_first):
         return "its first clause is not the pointer's well-formedness (and the member block lengths of a structure under `offset_of < len`)"
+    # question 654 (HL V5's twin for the one-cell views): `norm_viper` drops the grouping, so the same tokens regrouped (`(res == null || wf) && offsets`, which says the offsets of a null
+    # result) compared equal; the clause is read again as written, the well-formedness and the guard exactly, the member block lengths conjunct by conjunct
+    if _first_clause_grouping_problem(first, root, lens):
+        return ("its first clause is not the pointer's well-formedness (and the member block lengths of a structure under `offset_of < len`) as the emitter writes it "
+                "(the grouping of the `||` and the `&&` chain is part of the formula)")
     return None
+
+
+def _first_clause_grouping_problem(first: str, root: str, lens: list[str]) -> bool:
+    """Whether `first`, the first clause of a one-cell view (`WF(root)`, or `WF(root) && ((root != null && offset_of(root) < len(block_of(root))) ==> LENS)` when the allocation has member
+    blocks), is not written with the emitter's own grouping.  `lens` are the normalized conjuncts of the member block lengths the block part states (the caller compared them with the clause)."""
+    try:
+        text = _strip_wrap(first)
+        wf = _exact(_view_wf(root))
+        if not lens:
+            return _exact(text) != wf
+        parts = _split_top(text, "&&")
+        if len(parts) != 2 or _exact(_strip_wrap(parts[0])) != wf:
+            return True
+        guarded = _split_top(_strip_wrap(parts[1]), "==>")
+        if len(guarded) != 2 or _exact(_strip_wrap(guarded[0])) != _exact(f"({root} != null) && (offset_of({root}) < len(block_of({root})))"):
+            return True
+        return [norm_viper(a) for a in _flatten_and(guarded[1])] != lens
+    except ValueError:
+        return True
 
 
 # Record 0065 items 16 and 17, Part H1 (M4.5e2 session 5): the two views of an ARRAY-ALLOCATED integer type, pinned as exactly as the older views
@@ -4921,7 +5195,7 @@ def array_view_problem(src: Source, d: Decl, routine: str, declared: dict[str, s
         return "its first clause is not the pointer's well-formedness as the emitter writes it (the grouping of the `||` and the `&&` chain is part of the formula)"
     try:
         implies = _split_top(_strip_wrap(second), "==>")
-        if len(implies) != 2 or norm_viper(implies[0]) != norm_viper(f"!({root} == null)"):
+        if len(implies) != 2 or not same_viper(implies[0], f"!({root} == null)"):
             return f"its second clause is not `!({root} == null) ==> <the block>`"
         raw_atoms = _flatten_and(implies[1])
         atoms = [norm_viper(a) for a in raw_atoms]
@@ -5589,7 +5863,7 @@ def _pred_ptr_range_problem(v: str, rest: str) -> tuple[str | None, int]:
     if not _wf_exact(parts[0], v):
         return f"the range line of the link `{_clip_text(v)}` does not start with its well-formedness `{_clip_text(v)} == null || {_clip_text(v)} == loc(block_of(..), offset_of(..)) && 0 <= offset_of(..) <= len(block_of(..))`", 0
     guarded = _split_top(parts[1], "==>")
-    if len(guarded) != 2 or norm_viper(_strip_wrap(guarded[0])) != norm_viper(f"{v} != null && offset_of({v}) < len(block_of({v}))"):
+    if len(guarded) != 2 or not same_viper(_strip_wrap(guarded[0]), f"{v} != null && offset_of({v}) < len(block_of({v}))"):
         return f"the range line of the link `{_clip_text(v)}` has no guard `v != null && offset_of(v) < len(block_of(v)) ==> (lengths)`", 0
     lens = and_chain(_strip_wrap(guarded[1]))
     n = len(lens or [])
@@ -5683,7 +5957,7 @@ _PAYLOAD_LIVE = (norm_viper("acc(lvloc(block_of(p)).lv)"), norm_viper("acc(lvloc
 def _payload_entries(leaves: list[str]) -> dict[int, re.Match]:
     """The payload entries `(R != null) ==> (CLAUSE)` among the conjuncts `leaves` of a predicate body, by index (the liveness conjunct of a link's unit has the same antecedent and is no entry)."""
     return {i: pm for i, c in enumerate(leaves) if (pm := _PAYLOAD_CLAUSE_RE.match(c)) is not None
-            and norm_viper(pm.group("c")) != norm_viper(f"acc(lvloc(block_of({pm.group('r')})).lv, write)")}
+            and not same_viper(pm.group("c"), f"acc(lvloc(block_of({pm.group('r')})).lv, write)")}
 
 
 def _payload_clause_problem(root: str, t: str, clause: str) -> tuple[str | None, int]:
@@ -5993,7 +6267,7 @@ def _is_block_site_of(leaves: list[str] | None, root: str, leaf: str) -> bool:
     `root != null` first; the block atom's core lines each ONCE (as `pred_body_problem` reads a predicate body: audit AL SF3), the leaf's value cell, its flag cell and its flag among them; and every
     other conjunct that holds an `acc`, a token or a liveness cell is one of the block atom's own cells over `root` (`acc(loc(member(root, k), 0).<v|d>_t)`).  The text of the whole site is judged by the
     owns_block rules; this is the identification of the segment."""
-    if leaves is None or not leaves or norm_viper(leaves[0]) != norm_viper(f"{root} != null"):
+    if leaves is None or not leaves or not same_viper(leaves[0], f"{root} != null"):
         return False
     normed = [norm_viper(c) for c in leaves]
     flag = leaf.replace(".v_", ".d_", 1)
@@ -6135,7 +6409,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     pm = re.fullmatch(rf"perm\((?P<pred>{PRED_ID})\({re.escape(x)}\)\)>=write", norm_viper(_strip_wrap(alts[1]))) if len(alts) == 2 else None
                     sm = re.fullmatch(rf"\s*{_IDENT}\.(?P<f>v_[A-Za-z0-9_]+) := {re.escape(x)}\s*", src.code[n + 2]) if pm is not None and n + 3 <= len(src.code) else None
                     if (pm is not None and is_list_pred(pm.group("pred")) and pm.group("pred") in shapes and x in formals_locals
-                            and norm_viper(_strip_wrap(alts[0])) == norm_viper(f"(offset_of({x}) == 0) && (perm(loc(block_of({x}), (-1)).tok) == write)") and is_ending_row(src, n)
+                            and same_viper(_strip_wrap(alts[0]), f"(offset_of({x}) == 0) && (perm(loc(block_of({x}), (-1)).tok) == write)") and is_ending_row(src, n)
                             and shapes[pm.group("pred")].nested and sm is not None and pointee_link_field(shapes, pm.group("pred"), sm.group("f"))):
                         ok = True  # audit AL SF4: the row guards the store right after it, of this `x`, to a cell of the predicate's own link type
                 if not ok:
@@ -6176,7 +6450,7 @@ def lint_list_blocks(src: Source, decls: list[Decl], shapes: dict[str, PredShape
                     continue  # `lint_predicates`' own checks of a `fold`/`unfold` line (a declared predicate of a variable of the method) refuse it
                 if wm.group("kw") == "unfold":
                     # item 9: a written `unfold` of the list `v` owns stands right after its row `assert perm(PL(v)) >= write` (record 0070 item 6: the row of an unfold), nothing else of it
-                    if n >= 2 and norm_viper(src.code[n - 2]) == norm_viper(f"assert perm({pred}({v})) >= write"):
+                    if n >= 2 and (src.code[n - 2].lstrip().startswith("assert ") and same_viper(src.code[n - 2].lstrip()[len("assert "):], f"perm({pred}({v})) >= write")):
                         done.add(n)
                     else:
                         add(n, f"a written `unfold` of a list instance stands right after its row `assert perm({pred}({v})) >= write` (record 0071 item 9, record 0070 item 6)")
@@ -6729,7 +7003,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 live_x = norm_viper(f"({x} != null) ==> acc(lvloc(block_of({x})).lv, write)")
                 unit_at = next(((line, ls) for line, _t, ls in parsed if ls is not None and f"acc({pred}({x}), write)" in ls), None)
                 at_i = unit_at[1].index(f"acc({pred}({x}), write)") if unit_at is not None else -1
-                start = max((n for n in range(at_i) if norm_viper(unit_at[1][n]) == norm_viper(f"{root_x} != null")), default=-1) if unit_at is not None else -1
+                start = max((n for n in range(at_i) if same_viper(unit_at[1][n], f"{root_x} != null")), default=-1) if unit_at is not None else -1
                 # record 0073 item 4: a node of several links holds ONE unit per link, each pair `acc(P(L_j), write)` and its guarded liveness permission, right after the site's conjuncts: the units of one
                 # root stand consecutively, in member order (each member once), each over a link leaf of that root; the site's own conjuncts end where the first unit of the root begins
                 # (record 0073 items 4 and 16: the units are of any node predicate, each over a leaf whose field type is a link whose pointee is that predicate: `pointee_link_field`)
@@ -6742,7 +7016,7 @@ def lint_predicates(src: Source, decls: list[Decl], entries: list[MapEntry] | No
                 for j in range(site_end, at_i + 1, 2) if chain_ok else ():
                     mj = unit_re.fullmatch(norm_viper(unit_at[1][j]))
                     if (mj is None or int(mj.group(3)) <= last_k or mj.group(1) not in shapes or not pointee_link_field(shapes, mj.group(1), "v_" + mj.group(4))
-                            or norm_viper(unit_at[1][j + 1]) != norm_viper(f"({mj.group(2)} != null) ==> acc(lvloc(block_of({mj.group(2)})).lv, write)")):
+                            or not same_viper(unit_at[1][j + 1], f"({mj.group(2)} != null) ==> acc(lvloc(block_of({mj.group(2)})).lv, write)")):
                         chain_ok = False
                         break
                     last_k = int(mj.group(3))
@@ -8062,7 +8336,7 @@ def _wf_exact(text: str, x: str) -> bool:
     """Whether `text` is exactly the pointer well-formedness `(x == null) || ((x == loc(block_of(x), offset_of(x)) && 0 <= offset_of(x)) && offset_of(x) <= len(block_of(x)))`, read by its
     structure (a `||` of the null test and a chain of the three facts), not by the text without its parentheses."""
     parts = _split_top(_strip_wrap(text), "||")
-    if len(parts) != 2 or norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{x} == null"):
+    if len(parts) != 2 or not same_viper(_strip_wrap(parts[0]), f"{x} == null"):
         return False
     leaves = and_chain(_strip_wrap(parts[1]))
     want = [f"{x} == loc(block_of({x}), offset_of({x}))", f"0 <= offset_of({x})", f"offset_of({x}) <= len(block_of({x}))"]
@@ -8279,7 +8553,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
         elif bm is None:
             pass  # reported with the body below
         elif own_apps:
-            if norm_viper(measures.get(decreases[0][1], "x")) != norm_viper(f"{bm.group('pred')}({bm.group('x')})"):
+            if not same_viper(measures.get(decreases[0][1], "x"), f"{bm.group('pred')}({bm.group('x')})"):
                 add(decreases[0][1], f"{what}: its body applies the function itself, so its `decreases` is exactly `{bm.group('pred')}({bm.group('x')})`, the instance the body unfolds (Silicon proves the nested instance smaller)")
         elif measures.get(decreases[0][1], "x") != "":
             add(decreases[0][1], f"{what}: its body applies no function of its own kind, so its `decreases` is empty (a measure is only for a getter that applies itself: record 0070 item 8)")
@@ -8357,7 +8631,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 add(n, f"{what}: the value applies `{gname}`, which is no getter of this file")
             elif ginfo[0] != (link.callee,):
                 add(n, f"{what}: the value applies `{gname}`, whose `requires` is not exactly one instance of the nested instance's predicate `{link.callee}` (record 0070 item 8)")
-            elif norm_viper(arg) != norm_viper(f"loc(member({x}, {link.k}), 0).v_{link.t}"):
+            elif not same_viper(arg, f"loc(member({x}, {link.k}), 0).v_{link.t}"):
                 add(n, f"{what}: the value applies `{gname}` to `{_clip_text(arg)}`, not to the nested instance's argument `loc(member({x}, {link.k}), 0).v_{link.t}` (record 0070 item 8: the nested instance is the smaller one)")
             else:
                 edges.setdefault(d.name, set()).add(gname)
@@ -8416,7 +8690,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
             # a nullable predicate's pure lines are assumed under its guard, `x != null ==> (lines)`, never unconditionally (record 0070 item 8)
             parts = _split_top(text, "==>")
             if len(parts) == 2:
-                gix = next((ix for ix, g in guarded_by.items() if g and norm_viper(f"{ix} != null") == norm_viper(_strip_wrap(parts[0]))), None)
+                gix = next((ix for ix, g in guarded_by.items() if g and same_viper(f"{ix} != null", _strip_wrap(parts[0]))), None)
                 if gix is not None:
                     body_text = parts[1]
             leaves = and_chain(_strip_wrap(body_text))
@@ -8474,7 +8748,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                     any((_wf_exact(text, ix) if mem == 0 else _pred_ptr_range_problem(ix, text) == (None, mem)) for ix, mem in ref_rows.items()) or \
                     any(g is None and _range_of(text, gh) == rg for gh, (g, rg) in ghost_rows.items())
             elif len(parts) == 2:
-                ok = any(g is not None and norm_viper(_strip_wrap(parts[0])) == norm_viper(f"{g} != null") and _range_of(parts[1], gh) == rg for gh, (g, rg) in ghost_rows.items())
+                ok = any(g is not None and same_viper(_strip_wrap(parts[0]), f"{g} != null") and _range_of(parts[1], gh) == rg for gh, (g, rg) in ghost_rows.items())
             if not ok:
                 add(line, f"`method {wf.name}`: a `requires` of a getter's definition check is the range of its result (`// cerastes:result lo hi` of the signature line), of an integer parameter (its own "
                           "`requires`), of a scalar leaf's ghost `hv_<i>_m<k>_pre` (the leaf's type, under `x != null ==>` for a nullable predicate), a pointer parameter's well-formedness, the pure lines of "
@@ -8487,7 +8761,7 @@ def lint_getters(src: Source, decls: list[Decl], add: Callable[[int, str], None]
                 if kw != "requires" or judged_by_hva(line, text) or "lvloc(" in text or re.search(rf"(?<![\w$']){re.escape(wg['ghost'])}(?![\w$'])", text) is None:
                     continue
                 parts = _split_top(text, "==>")
-                if wg["nullable"] and (len(parts) != 2 or norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{wg['x']} != null")):
+                if wg["nullable"] and (len(parts) != 2 or not same_viper(_strip_wrap(parts[0]), f"{wg['x']} != null")):
                     add(line, f"`method {wf.name}`: the range of the link's ghost `{wg['ghost']}` is assumed under `{wg['x']} != null ==>`, never unconditionally (record 0070 item 8)")
                     continue
                 if not wg["nullable"] and len(parts) != 1:
@@ -8664,7 +8938,7 @@ def pure_guard_copy(code: str, enclosing: list[int]) -> bool:
         if pend < 0 or re.match(r"\s*:", rest[pend + 1:]) is None:
             continue
         pargs = _split_args(rest[gm.end():pend])
-        if len(pargs) == 1 and norm_viper(pargs[0]) == norm_viper(parts[0]):
+        if len(pargs) == 1 and same_viper(pargs[0], parts[0]):
             return True
     return False
 
@@ -9154,6 +9428,11 @@ def _clause_split_exact(code: str) -> tuple[str, str] | None:
     return (m.group(1), _exact(m.group(2))) if m else None
 
 
+def _clause_split_canon(code: str) -> tuple[str, str] | None:
+    m = re.match(r"^\s*(requires|ensures)\s+(.*)$", code)
+    return (m.group(1), _canon_key(m.group(2))) if m else None
+
+
 def _clause_split(code: str) -> tuple[str, str] | None:
     m = re.match(r"^\s*(requires|ensures)\s+(.*)$", code)
     return (m.group(1), norm_viper(m.group(2))) if m else None
@@ -9187,10 +9466,12 @@ def array_allocation_problem(src: Source, d: Decl, field_types: dict[str, str]) 
         return "it does not end with `decreases _`"
     want_clauses = (array_alloc_clauses(t) if alloc else array_copy_clauses(t) if copy
                     else array_zero_clauses(t, ZERO_LITERAL.get(field_types[f"v_{t}"], "?")))
-    # the allocation and the zero fill are compared by their grouping too (audit round A2, finding 5); the copy's clauses stay compared as before (its own pinned text is no allocation's)
-    norm = norm_viper if copy else _exact
-    split = _clause_split if copy else _clause_split_exact
-    want = sorted((kw, norm(text)) for kw, text in want_clauses)
+    # the allocation and the zero fill are compared by their grouping (audit round A2, finding 5); the copy by its canonical form (question 654: its `ensures` rows are assumptions, and
+    # `norm_viper` dropped the grouping, so `(0 <= k) && ((k < n) ==> F)` for `((0 <= k) && (k < n)) ==> F` was accepted; `_canon_key` keeps every parenthesis that is part of the formula
+    # and drops the redundant ones, so the plain spelling `0 <= k && k < n ==> F` of the same formula stays clean, as it was)
+    key = _canon_key if copy else _exact
+    want = sorted((kw, key(text)) for kw, text in want_clauses)
+    split = _clause_split_canon if copy else _clause_split_exact
     got = []
     for _n, code in lines[1:-1]:
         c = split(code)
@@ -11352,16 +11633,16 @@ def _std_type_range(cons: str, cell: str, t: str) -> bool:
     v = f"{_squash(cell)}.v_{t}"
     if t.startswith("ptr_"):
         if len(parts) == 1:
-            return norm_viper(parts[0]) == norm_viper(_view_wf(v))
+            return same_viper(parts[0], _view_wf(v))
         # audit round C1, finding 4: the element of a range over `T **` or the leaf of a range over a structure with a `struct S *` member, S a structure:
         # WF followed by the guarded WF_S conjunct `v != null && offset_of(v) < len(block_of(v)) ==> len(member(<chain>, k)) == 1 && ...` (the leaf row of
         # `check_view_wf`, decision 0043 item 8); the guard and the length facts are the ones `struct_wf_lens_problem` accepts.  Audit round C2, finding 1:
         # when S has an array member of structures the facts hold its count and the quantifier over its elements, with a binder the slot does not
         # mention (`struct_lens_conjuncts_problem`, decision 0064 item 3)
-        if len(parts) != 2 or norm_viper(parts[0]) != norm_viper(_view_wf(v)):
+        if len(parts) != 2 or not same_viper(parts[0], _view_wf(v)):
             return False
         sides = _split_top(_strip_wrap(raw[1]), "==>")
-        if len(sides) != 2 or norm_viper(sides[0]) != norm_viper(f"{v} != null && offset_of({v}) < len(block_of({v}))"):
+        if len(sides) != 2 or not same_viper(sides[0], f"{v} != null && offset_of({v}) < len(block_of({v}))"):
             return False
         try:
             lens = _flatten_and(sides[1])
@@ -11827,7 +12108,7 @@ def struct_wf_member_array_row(rest: str, expect_v: str | None = None) -> str | 
     if len(parts) != 2:
         return None
     head = re.match(r"\(*([A-Za-z_$][\w$']*|loc\(GB_[\w$']+\(\),0\))==null", _squash(parts[0]))
-    if head is None or norm_viper(parts[0]) != norm_viper(_view_wf(head.group(1))):
+    if head is None or not same_viper(parts[0], _view_wf(head.group(1))):
         return None
     v = head.group(1)
     sides = _split_top(_strip_wrap(parts[1]), "==>")
@@ -11835,7 +12116,7 @@ def struct_wf_member_array_row(rest: str, expect_v: str | None = None) -> str | 
         return None
     if expect_v is not None and v != expect_v:
         return f"the well-formedness row is about `{v}`, not `{expect_v}`"
-    if norm_viper(sides[0]) != norm_viper(f"{v} != null && offset_of({v}) < len(block_of({v}))"):
+    if not same_viper(sides[0], f"{v} != null && offset_of({v}) < len(block_of({v}))"):
         return "the guard of the structure's length facts is not `v != null && offset_of(v) < len(block_of(v))`"
     try:
         lens = _flatten_and(sides[1])
@@ -11862,7 +12143,7 @@ def wf_store_assert_problem(rest: str) -> str | None:
     if m is None:
         return None
     ors = _split_top(m.group(1), "||")
-    if len(ors) != 2 or norm_viper(ors[0]) != norm_viper(f"!(perm(lvloc(block_of({v})).lv) > none)"):
+    if len(ors) != 2 or not same_viper(ors[0], f"!(perm(lvloc(block_of({v})).lv) > none)"):
         return None
     neg = re.fullmatch(r"!\((.*)\)", _strip_wrap(ors[1].strip()), re.S)
     if neg is None:
@@ -12781,7 +13062,7 @@ def _block_type_range(cons: str, cell: str, t: str) -> bool:
     if t.startswith("ptr_"):
         # WF of the value, or WF with the guarded length facts of the pointee structure (audit round C2, finding 1: the leaf of an element of an array
         # member that is a `struct S *`, S holding an array member of structures: the recursive type)
-        return norm_viper(cons) == norm_viper(_view_wf(f"{cell}.v_{t}")) or _std_type_range(cons, cell, t)
+        return same_viper(cons, _view_wf(f"{cell}.v_{t}")) or _std_type_range(cons, cell, t)
     return _std_type_range(cons, cell, t)
 
 
@@ -13019,7 +13300,7 @@ def _loop_conjunct(q, perm_formals: frozenset[str] = frozenset(), amounts: dict[
         # text as a view's, over the element read under the quantifier (S43 `s43_c_ptr_elem`); a pointer to a structure adds
         # the guarded `WF_S` conjunct (decision 0043 item 8), which is not accepted here yet
         element = f"loc({_squash(b)},{k}).v_{m.group(2)}" if leaf is None else f"{leaf}.v_{m.group(2)}"
-        if len(lows) == 1 and m.group(2).startswith("ptr_") and norm_viper(lows[0]) == norm_viper(_view_wf(element)):
+        if len(lows) == 1 and m.group(2).startswith("ptr_") and same_viper(lows[0], _view_wf(element)):
             return "range", []
         # audit round C2, finding 1: WF with the guarded length facts of the pointee, which may hold the quantifier over an array member of structures
         if m.group(2).startswith("ptr_") and len(lows) >= 2 and _std_type_range(raw_cons, f"loc({_squash(b)},{k})" if leaf is None else leaf, m.group(2)):
@@ -13762,7 +14043,7 @@ def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) ->
     if want == "Bool":
         return "a `Bool` element has no type range (nothing to assume)"
     if want == "Ref":
-        return None if norm_viper(qbody) == norm_viper(_view_wf(app)) else "the range of a pointer element is its well-formedness (as today's scalar ghost has it)"
+        return None if same_viper(qbody, _view_wf(app)) else "the range of a pointer element is its well-formedness (as today's scalar ghost has it)"
     try:
         parts = [norm_viper(x) for x in _flatten_and(qbody)]
     except ValueError:
@@ -15886,6 +16167,67 @@ def lint_pf_result_tags(src: Source, decls: list[Decl], add: Callable[[int, str]
                 add(d.line, f"`function {d.name}`: the result tag `{m.group(1)} {m.group(2)}` is no standard C integer range (decision 0062 item 12)")
 
 
+# Question 654: the clauses of a bodiless method (an assumption: the user's declaration of a function, a structure allocation, `program_start`) are read through `norm_viper`, which drops the grouping
+# parentheses, so a clause whose parentheses moved reads as the emitter's (`((p == null) || (A && B)) && C` for the pointer's well-formedness `(p == null) || ((A && B) && C)`: the offsets of a
+# null pointer; `(0 <= k) && ((k < n) ==> C)` for `((0 <= k) && (k < n)) ==> C`: `0 <= k` of every `k`).  The four forms below are the ones the emitter writes whole, with this exact grouping and
+# no other: every occurrence of their TOKENS in a clause must be an occurrence of their TEXT (whitespace aside).  The tokens are counted on the normalized clause and the text on the clause as
+# written; fewer texts than tokens is a regrouped form.  (A clause that holds none of the four is not judged here: its own rule reads it.)
+_GF_NAME = r"[A-Za-z_$][\w$']*"
+GROUPING_FORMS = {
+    "the pointer's well-formedness": (
+        re.compile(r"(?P<x>.+?)==null\|\|(?P=x)==loc\(block_of\((?P=x)\),offset_of\((?P=x)\)\)&&0<=offset_of\((?P=x)\)&&offset_of\((?P=x)\)<=len\(block_of\((?P=x)\)\)"),
+        re.compile(r"\((?P<x>.+?)==null\)\|\|\(\(\((?P=x)==loc\(block_of\((?P=x)\),offset_of\((?P=x)\)\)\)&&\(0<=offset_of\((?P=x)\)\)\)&&\(offset_of\((?P=x)\)<=len\(block_of\((?P=x)\)\)\)\)")),
+    "the guard of a structure's member block lengths": (
+        re.compile(r"(?P<x>[^&|=?]+?)!=null&&offset_of\((?P=x)\)<len\(block_of\((?P=x)\)\)==>"),
+        # the guard itself, or the guard behind the null test of a result (`((!(res == null)) && ((res != null) && (offset_of(res) < len(block_of(res))))) ==> ...`, in C23 the test is `!(((res == null) ? 1 : 0) != 0)`; U is never another conjunct, so `(WF && G) ==> L` is no composite;
+        # real: `struct_array_owner_partnerless*.vpr`)
+        re.compile(r"(?:\(\((?P<x>.+?)!=null\)&&\(offset_of\((?P=x)\)<len\(block_of\((?P=x)\)\)\)\)"
+                   r"|\(\(!\((?P<y>.+?)==null\)\)&&\(\((?P=y)!=null\)&&\(offset_of\((?P=y)\)<len\(block_of\((?P=y)\)\)\)\)\)"
+                   r"|\(\(!\(\(\((?P<z>.+?)==null\)\?1:0\)!=0\)\)&&\(\((?P=z)!=null\)&&\(offset_of\((?P=z)\)<len\(block_of\((?P=z)\)\)\)\)\))==>")),
+    "the range of a quantified row's bound variable": (
+        re.compile(rf"(?<!&&)0<=(?P<k>{_GF_NAME})&&(?P=k)<(?P<hi>[^&|=?]+)==>"),
+        re.compile(rf"\(\(0<=(?P<k>{_GF_NAME})\)&&\((?P=k)<(?P<hi>[^&|=?]+)\)\)==>")),
+    "the ranges of a quantified row's two bound variables": (
+        re.compile(rf"(?<!&&)0<=(?P<k>{_GF_NAME})&&(?P=k)<(?P<hi>[^&|=?]+)&&0<=(?P<j>{_GF_NAME})&&(?P=j)<(?P<hj>[^&|=?]+)==>"),
+        re.compile(rf"\(\(\(0<=(?P<k>{_GF_NAME})\)&&\((?P=k)<(?P<hi>[^&|=?]+)\)\)&&\(\(0<=(?P<j>{_GF_NAME})\)&&\((?P=j)<(?P<hj>[^&|=?]+)\)\)\)==>")),
+}
+
+
+GUARD_WRITTEN_RE = re.compile(r"\(\((?P<x>[^&|=?]+?)!=null\)&&\(offset_of\((?P=x)\)<len\(block_of\((?P=x)\)\)\)\)==>\(")
+
+
+def grouping_form_problem(text: str) -> str | None:
+    """The first of `GROUPING_FORMS` that `text` (what follows `requires` or `ensures`) holds as tokens more often than as written, or None."""
+    flat = norm_viper(text)
+    exact = _exact(text)
+    for what, (tokens, written) in GROUPING_FORMS.items():
+        if len(tokens.findall(flat)) > len(written.findall(exact)):
+            return what
+    # the guard's consequent is ALL the length facts that follow it: `(G ==> (L1 && L2))`, never `((G ==> L1) && L2)` (the second says `L2` of a null pointer)
+    for gm in GUARD_WRITTEN_RE.finditer(exact):
+        end = _group_end(exact, gm.end() - 1)
+        rest = exact[end + 1:].lstrip(")") if end >= 0 else ""
+        x = re.escape(gm.group("x"))
+        if end < 0 or re.match(rf"&&\(*(?:len\(member\({x},|forall{_GF_NAME}:Int::\{{loc\(member\({x},)", rest):
+            return "the guard of a structure's member block lengths"
+    return None
+
+
+def lint_grouping_forms(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Question 654: in the clauses of a bodiless method, `GROUPING_FORMS` are written as the emitter writes them."""
+    for d in decls:
+        if d.kind != "method" or d.has_body:
+            continue
+        for n in range(d.line, d.end_line + 1):
+            m = re.match(r"^\s*(?:requires|ensures)\s+(.*)$", src.code[n - 1])
+            if m is None:
+                continue
+            what = grouping_form_problem(m.group(1))
+            if what is not None:
+                add(n, f"`{d.name}`: {what} is not written as the emitter writes it (the grouping of the `&&`, `||` and `==>` is part of the formula: a regrouped clause is another formula that "
+                       "`norm_viper` reads as this one)")
+
+
 def lint_prelude_closure(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Decision 0062 item 12 (N9): a prelude function applies only prelude functions, and the application graph of the prelude functions has no cycle
     (H' rests on it: a `pf_` function that applies a prelude function reaches no `pf_` function through it and no recursion that the `decreases`
@@ -16443,7 +16785,7 @@ def getter_wf_value_line(text: str, wg: dict) -> bool:
     """Whether the `requires` text is one of the value clauses of the getter's unfolded predicate over the ghost of its nested link: `[x != null ==> ](e1 op e2)` (the guard exactly when the predicate is
     nullable), each application `hva_<getter>__<g>_pre(<ghost>)` of an application ghost of `g` (the callee of the clause) at the ghost, each constant the clause's."""
     parts = _split_top(text.strip(), "==>")
-    if len(parts) != (2 if wg["nullable"] else 1) or (wg["nullable"] and norm_viper(_strip_wrap(parts[0])) != norm_viper(f"{wg['x']} != null")):
+    if len(parts) != (2 if wg["nullable"] else 1) or (wg["nullable"] and not same_viper(_strip_wrap(parts[0]), f"{wg['x']} != null")):
         return False
     cl = parse_value_clause(_strip_wrap(parts[-1]), r"hva_[\w$']+")
     if cl is None:
@@ -16608,7 +16950,7 @@ def hva_fact_problem(rest: str, ctx: WfContext) -> str | None:
     mapping = {pname: f"({a})" for (pname, _t), a in zip(info.params, args_raw)}
     full_app = apps[0][2]
     mapping["result"] = full_app
-    if any(a[2] != full_app and norm_viper(a[2]) != norm_viper(full_app) for a in apps):
+    if any(a[2] != full_app and not same_viper(a[2], full_app) for a in apps):
         return "a fact (ii) is about one application"
     want = {norm_viper(_substitute(c, mapping)) for c in info.ensures}
     got = _conjunct_set(body)
@@ -16643,7 +16985,7 @@ def hva_seq_fact_problem(body: str, app: str, callee: str, info: PfInfo) -> str 
     if not b.startswith("sq_in(") or _group_end(b, len("sq_in")) != len(b) - 1:
         return ""
     args = _split_args(b[len("sq_in("):-1])
-    if len(args) != 3 or norm_viper(args[0]) != norm_viper(app):
+    if len(args) != 3 or not same_viper(args[0], app):
         return ""
     lo, hi = norm_viper(args[1]), norm_viper(args[2])
     if re.fullmatch(r"-?[0-9]+", lo) is None or re.fullmatch(r"-?[0-9]+", hi) is None:
@@ -16669,7 +17011,7 @@ def hva_getter_fact_problem(body: str, guard: str | None, apps: list[tuple[str, 
         return why or (f"the only fact of an application of the getter `{callee}` is (i) `sq_in(app, lo, hi)`, the element range of its result (record 0074 item 8: no fact (ii), no keep fact)")
     if info.ret != "Int":
         return f"`{callee}` is a getter that returns `{info.ret}`: a `Bool` result has no type range to assume, and a getter has no other fact"
-    if len(apps) != 2 or any(a[2] != apps[0][2] and norm_viper(a[2]) != norm_viper(apps[0][2]) for a in apps):
+    if len(apps) != 2 or any(a[2] != apps[0][2] and not same_viper(a[2], apps[0][2]) for a in apps):
         return f"a fact (i) of the getter `{callee}` is about one application"
     app_text = norm_viper(apps[0][2])
     rng = [norm_viper(x) for x in _flatten_and(body)]
@@ -20491,6 +20833,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_inert_functions(src, decls, add)
     lint_prelude_decreases(src, decls, add)
     lint_prelude_closure(src, decls, add)
+    lint_grouping_forms(src, decls, add)
     lint_pf_wf_methods(src, decls, add)
     lint_pf_result_tags(src, decls, add)
     pf_requires = lint_pf_requires(src, decls, add)

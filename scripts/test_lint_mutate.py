@@ -1356,6 +1356,69 @@ class AvClassTests(unittest.TestCase):
             self.assertIn(cls, out.getvalue())
 
 
+class TgClassTests(unittest.TestCase):
+    """Question 654: the grouping classes rotate ONE node of ONE clause of a bodiless method (a structure allocation, an array copy, a typed view, any other): the tokens keep their order and the formula changes.
+    The real lint refuses every mutant; a blind one does not (nor does the lint of Commit 8, which compared these rows through `norm_viper`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    CLASSES = sorted(lm.TG_CLASSES)
+    FILES = {"tg-alloc-struct": "part_e/matrix_member_alloc.vpr", "tg-copy-arr": "part_e/real_scopy_symbolic.vpr", "tg-view": "part_d/heap_owns_block_contract.vpr",
+             "tg-trusted-other": "lint_step/real_five_global_shapes_g2.vpr"}
+
+    def muts(self, cls, name):
+        return [m for m in lm.generate((self.DATA / name).read_text().split("\n"), frozenset({cls}), "trusted") if m.cls == cls]
+
+    def test_the_classes_are_the_four_of_question_654_and_apart_from_the_others(self):
+        self.assertEqual(self.CLASSES, ["tg-alloc-struct", "tg-copy-arr", "tg-trusted-other", "tg-view"])
+        self.assertTrue(lm.TG_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.TG_CLASSES & (lm.AV_CLASSES | lm.CH_CLASSES | lm.RO_CLASSES | lm.LIT_CLASSES | lm.STRING_CLASSES | lm.OFFSET_CLASSES | lm.CALL_CLASSES))
+
+    def test_a_rotation_changes_only_the_grouping(self):
+        for cls, name in self.FILES.items():
+            lines = (self.DATA / name).read_text().split("\n")
+            ms = self.muts(cls, name)
+            self.assertGreater(len(ms), 3, cls)
+            for m in ms:
+                (n, text), = m.edits.items()
+                self.assertNotEqual(lines[n - 1], text, (cls, n))
+                self.assertEqual(re.sub(r"[\s()]", "", lines[n - 1]), re.sub(r"[\s()]", "", text), (cls, n))
+
+    def test_a_rotation_changes_the_formula(self):
+        # `((A && B) ==> C)` is `(A && (B ==> C))` after the rotation: the operators differ, so the two are not the same formula
+        got = lm.tg_rotations("((0 <= k) && (k < n)) ==> C")
+        self.assertEqual([n for _w, n in got], ["(0 <= k) && ((k < n) ==> C)"])
+        self.assertEqual([n for _w, n in lm.tg_rotations("(res == null) || ((a && b) && c)")], ["((res == null) || (a && b)) && c"])
+        # the same operator twice is associativity: no mutant
+        self.assertEqual(lm.tg_rotations("((a && b) && c)"), [])
+
+    def test_a_class_acts_on_its_family_of_methods_only(self):
+        for cls, name in self.FILES.items():
+            lines = (self.DATA / name).read_text().split("\n")
+            meths = {m.line: m for m in lm.methods_of(lines)}
+            for m in self.muts(cls, name):
+                owner = max((x for x in meths.values() if x.line <= m.line), key=lambda x: x.line)
+                self.assertEqual(lm.tg_class_of(owner.name), cls, (cls, owner.name))
+
+    def test_the_real_lint_refuses_every_grouping_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES.values():
+                f = Path(name).name
+                for suffix in ("", ".map"):
+                    (corpus / (f + suffix)).write_text((self.DATA / (name + suffix)).read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "6", "--seed", "3", "--jobs", "1", str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "trusted", "--classes", classes, "--expect-refused", classes, "--max-per-class", "6", "--seed", "3", "--jobs", "1", str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+        for cls in self.CLASSES:
+            self.assertIn(cls, out.getvalue())
+
+
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 
 
