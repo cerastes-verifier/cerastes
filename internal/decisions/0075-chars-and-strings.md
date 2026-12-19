@@ -231,6 +231,38 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    **bytes** (value rows, their form by S61 (b)), so every holder knows what the literal says. A missed edge is
    `permission` at the call, never a proof. A `pure` function, a predicate or a lemma that names a read-only block is
    refused (M8).
+   **Amended in session 7 (question 657, the owner's answer (a)): a held group beside a loop's place.** A loop that
+   carries a held group (a literal's or a read-only global's, item 11) and a place of a parameter or of the entry's
+   `argv` (record 0065's loop places, item 17) ended in an internal check (exit 3, fail closed): decision 0038 item 3's
+   automatic invariant re-asserts the place's liveness cell at the snapshot `kl = perm(lvloc(block_of(p)).lv)` taken
+   before the loop, while the group's invariant asks for the group's own share of its block's liveness cell; nothing
+   says the two blocks differ (two literals may share storage, item 8), so in a model where they are one block `kl`
+   already counts the group's share and the loop asks for it twice. A `main(int argc, char **argv)` that loops over
+   `argv` in a program with any literal, and a function with a range or `owns` place, a literal or a `static const`
+   array, and a loop over the place, met it. **Fix:** for such a loop the snapshot is the place's share alone,
+   `perm(lvloc(block_of(p)).lv) - ((lvloc(block_of(p)) == lvloc(G)) ? S : none)`, one subtracted term per carried group
+   (`G` the group's block, `S` its share), in the order the groups' rows are printed; and the same for the value and
+   flag snapshots of a parameter's cell place over the field of a carried group's cells (`reads(*p)` on a `char` beside
+   a literal). The invariants' text is unchanged. **Sound:** the snapshot is what decision 0038 item 3 frames through
+   the loop; with the term subtracted the place's invariant and the group's together ask for exactly what was held
+   before the loop, in every model, so the loop holds no more than it held (a negative amount, which would need the
+   group's share to exceed what is held, makes the row ill-formed: fail closed). Local, heap and global places, which
+   never met the double count, are unchanged. The snapshot's text changes for every such loop of a function that holds a
+   group and carries a formal's place, including a correct program whose loop runs only where the formal is null and so
+   never met the double count (Audit L1, `k37_null_path.c`: verified before and after); no verdict changes but the
+   internal error's, and no program of the suite has the new text (the regeneration is byte-identical).
+   **Listed limits (fail closed; Audit L1):** a place reached through a loaded pointer (`reads(*pp) && reads(**pp)`) or
+   through a global pointer, beside a held group in a loop, still ends in the same internal check (the fix covers
+   formal and entry places only); a parameter's place lent to a callee beside a literal (a `char` cell, with or without
+   a loop; an `owns(*p)` or `reads(*p)` cell or an `owns_range` in a loop) ends in an internal check of the callee's
+   precondition even when the callee gives the share back (older than the fix: the lent amount's cap counts the
+   literal's share; `reads_range` and `argv` lends verify); both are owed to the session that next touches loop
+   places.
+   **Listed limit (fail closed):** a program that stores through a `reads` place of the same field as a carried
+   group's cells (a `char` store through `reads(*p)` or a `char` `reads_range` beside a literal; an `int` store beside a
+   `const int` array) is wrong and fails, but beside its own error it also prints an internal check (exit 3): the failed
+   store row leaves the aliased model alive and the automatic value invariant fails in it too (it was exit 3 before the
+   fix as well; correct programs are unaffected).
 10. **Where a literal may stand:** as an argument for a string parameter (item 6 (i)) or a read range (the literal's
     extent); as the initializer or assigned value of a pointer local to a character type; subscripted, with the
     bound row (the front end folds no subscript of a literal, `"abc"[1]` included: P93 (a)); compared with a null

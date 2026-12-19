@@ -3376,6 +3376,16 @@ def range_amount_dividend_ok(d: str, formals: frozenset[str] = frozenset(), slot
             and not RANGE_LIVENESS_RE.match(_sq(cond[0])))
 
 
+def _cap_local_ok(name: str, rhs: str, cap: PermCap | None, formals: frozenset[str], slots: dict[str, str] | None, offsets: dict[str, set[str]] | None) -> bool:
+    """Whether `name := rhs` is the one assignment of a `Perm` local that a holder's capped dividend names (`_capped_dividend_ok`: `(t < (write / D)) ? t : (write / D)`): the local holds what a range atom's amount may
+    divide (`_range_amount_inner`: the minimum over the first slot, the `Perm` formal of the atom's amount a leaf), which is no more than the amounts it takes the minimum of.  Question 657: a loop that carries a held group
+    may lend a range place whose amount is a `Perm` formal; the hoisted minimum names that formal, which `perm_value_ok` does not read as a snapshot."""
+    if cap is None:
+        return False
+    rows = cap.locals.get(name)
+    return rows is not None and len(rows) == 1 and _sq(rows[0]) == _sq(rhs) and _range_amount_inner(rhs, formals, slots, offsets)
+
+
 def perm_value_ok(text: str, formals: frozenset[str] = frozenset(), slots: dict[str, str] | None = None,
                   offsets: dict[str, set[str]] | None = None, cap: PermCap | None = None) -> bool:
     """Whether `text` is `perm(...)`, `none`, `write` or a conditional `c ? a : b` of those (parentheses anywhere), or the amount of
@@ -3733,7 +3743,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
             code = src.code[n - 1]
             if (m := PERM_LOCAL_RE.search(code)) and ":=" in m.group("rest"):
                 rhs = _statement_rhs(m.group("rest"), m.group("rest").index(":=") + 2)
-                if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs) and not _cap_local_ok(m.group("names").strip(), rhs, cap, formals, slots, offsets_at(n)):  # wildcard: reported by its own rule
                     add(n, f"`Perm` local `{m.group('names')}` is initialized with `{rhs}`: a snapshot is `perm(...)`, `none`, "
                            "`write` or a conditional of those (decision 0038 item 9)")
             for name in sorted(names):
@@ -3743,7 +3753,7 @@ def lint_perm_locals(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 # 0044 item 13: a multi-target call is one assignment of every target; the first target must be seen too)
                 for a in re.finditer(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)", code):
                     rhs = _statement_rhs(code, code.index(":=", a.end()) + 2)
-                    if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs):  # wildcard: reported by its own rule
+                    if not perm_value_ok(rhs, formals, slots, offsets_at(n), cap) and not WILDCARD_RE.search(rhs) and not _cap_local_ok(name, rhs, cap, formals, slots, offsets_at(n)):  # wildcard: reported by its own rule
                         if perm_call_target_ok(src, by_name, code, a.start(), a.end(), rhs):
                             continue
                         add(n, f"`Perm` local `{name}` is assigned `{rhs}`: a snapshot is `perm(...)`, `none`, `write` or a "
@@ -7350,7 +7360,7 @@ def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
         if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
             continue
         blocks = method_blocks(src, d)
-        loops = viper_loops(src, d)
+        loops = viper_loops(src, d, blank_ok=True)
         heads = {lp.head for lp in loops}
         calls = [n for n in range(d.body_line + 1, d.end_line + 1) if call_re is not None and call_re.search(src.code[n - 1])]
         if calls:
@@ -15065,9 +15075,10 @@ class ViperLoop:
     close: int  # line of the `}` that closes it
 
 
-def viper_loops(src: Source, d: Decl) -> list[ViperLoop]:
+def viper_loops(src: Source, d: Decl, blank_ok: bool = False) -> list[ViperLoop]:
     """The `while` loops of the method `d` in the order of their heads, read by lines (the emitter writes the `while`, one `invariant` or `decreases` per line, a `{` of
-    its own, and the closing `}` alone)."""
+    its own, and the closing `}` alone).  `blank_ok`: a blank line between the head and the `{` is one of the rows another rule has read and blanked (the literal and read-only groups' rows of a
+    loop's invariant, `LiteralRows.view`), not the end of the header (`lint_loop_row_presence`, question 657: a loop that carries a held group and calls a heap method)."""
     out: list[ViperLoop] = []
     if not d.has_body:
         return out
@@ -15077,7 +15088,7 @@ def viper_loops(src: Source, d: Decl) -> list[ViperLoop]:
             continue
         invs: list[tuple[int, str]] = []
         m = n + 1
-        while m <= d.end_line and re.match(r"^\s*(?:invariant|decreases)\b", src.code[m - 1]):
+        while m <= d.end_line and (re.match(r"^\s*(?:invariant|decreases)\b", src.code[m - 1]) or (blank_ok and not src.code[m - 1].strip())):
             im = INV_LINE_RE.match(src.code[m - 1])
             if im is not None:
                 invs.append((m, im.group("rest")))
@@ -21015,6 +21026,114 @@ def lint_entry_args(src: Source, decls: list[Decl], add: Callable[[int, str], No
     return out
 
 
+# ---------------------------------------------------------------------------
+# The snapshots of a place beside a held group (question 657; record 0075 item 9, "Amended in session 7"; decision 0038 item 9)
+# ---------------------------------------------------------------------------
+#
+# A loop that carries a held group (a literal's or a read-only global's: `invariant acc(lvloc(G).lv, S)` and the group's cell rows) and a place of a parameter (the entry's `argv` included) snapshots the place's
+# liveness, value and flag cells less the group's share where the two may be one block: for the liveness cell of the place `X` (a formal of the method)
+#     kl_.. := perm(lvloc(block_of(X)).lv) - ((lvloc(block_of(X)) == lvloc(G)) ? (S) : none)
+# and, from the second carried group on, `(<chain so far>) - (<term>)` (left-nested), the terms in the order of the loop's group rows (the read-only globals, then the literals); the value and flag cells
+# `perm(X.v_F)` / `perm(X.d_F)` less `(((block_of(X) == B) && (LO <= offset_of(X))) && (offset_of(X) < HI)) ? (S) : none` for each carried group whose cells have the field F (B, LO, HI and S as the group's cell row prints
+# them).  A snapshot is a `Perm` local that the invariant frames: the loop holds what it held before, so a wrong text could give the invariant an amount the method does not hold.  The rule is positive
+# identification: for a formal's place in a loop with applicable groups the text is exactly the expected one (a term dropped, doubled, with another share, another group's block, another `X`, a changed
+# condition or another order is refused) and nothing else is arithmetic (`perm_value_ok` still refuses it).  An accepted line is rewritten to its group-free form `<name> := perm(..)` for the rules that
+# follow, which then read what they read before the question (the literal rule and the read-only rule would otherwise read the group's block in a place they do not know).
+HELD_LIVE_ROW_RE = re.compile(r"^acc\(lvloc\((?P<g>GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv, (?P<s>write / [0-9]+)\)$")
+HELD_CELL_ROW_RE = re.compile(r"^forall k: Int :: \{ loc\((?P<b>GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\)), k\) \} \(\((?P<lo>.+?) <= k\) && \(k < (?P<hi>.+?)\)\) ==> "
+                              r"acc\(loc\((?P=b), k\)\.v_(?P<f>[\w$']+), (?P<s>write / [0-9]+)\)$")
+SNAPSHOT_ASSIGN_RE = re.compile(rf"^(?P<head>\s*(?P<name>k[lvd]_[\w$']*)\s*:=\s*)(?P<rhs>.*?)\s*$")
+SNAPSHOT_BASE_RE = re.compile(rf"^\(*(?:perm\(lvloc\(block_of\((?P<xl>{IDENT})\)\)\.lv\)|perm\((?P<xc>{IDENT})\.(?P<kind>[vd])_(?P<f>[\w$']+)\))")
+
+
+@dataclasses.dataclass
+class HeldSnapshots:
+    """What `lint_held_snapshots` found: the source with each accepted snapshot line rewritten to its group-free form (`rewritten`: line -> new code)."""
+    rewritten: dict[int, str] = dataclasses.field(default_factory=dict)
+
+    def view(self, src: Source) -> Source:
+        if not self.rewritten:
+            return src
+        return Source([self.rewritten.get(n, c) for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+def held_snapshot_expected(base: str, terms: list[str]) -> str:
+    """The text the lowering writes: `base - T1`, then `(that) - T2`, and so on (left-nested, one parenthesis per extra term)."""
+    text = base
+    for k, t in enumerate(terms):
+        text = f"{text} - {t}" if k == 0 else f"({text}) - {t}"
+    return text
+
+
+def held_snapshot_terms_live(x: str, groups: list[tuple[str, str]]) -> list[str]:
+    """The terms of the liveness snapshot of the place `x`: one `((lvloc(block_of(x)) == lvloc(G)) ? (S) : none)` per carried group `(G, S)`, in the order of the loop's rows."""
+    return [f"((lvloc(block_of({x})) == lvloc({g})) ? ({s}) : none)" for g, s in groups]
+
+
+def held_snapshot_terms_cell(x: str, groups: list[tuple[str, str, str, str]]) -> list[str]:
+    """The terms of the value or flag snapshot of the place `x`, one per carried group `(B, LO, HI, S)` whose cells have the snapshot's field."""
+    return [f"((((block_of({x}) == {b}) && ({lo} <= offset_of({x}))) && (offset_of({x}) < {hi})) ? ({s}) : none)" for b, lo, hi, s in groups]
+
+
+def _held_snapshot_problem(rhs: str, expected: str) -> bool:
+    """Whether the snapshot's text is not the expected one (whitespace normalized to single spaces: the emitter writes single spaces, and a space inside a token is no token)."""
+    return rhs != expected
+
+
+def _held_groups_twice(ids: list[str]) -> bool:
+    """Whether a loop's invariant carries one held group more than once (one term per group)."""
+    return len(set(ids)) != len(ids)
+
+
+def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> HeldSnapshots:
+    """The rule above.  Returns the lines to rewrite; a snapshot of a formal's place that is not the expected text is reported at its line."""
+    out = HeldSnapshots()
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        formals = {m.group("name") for f in method_formals(src, d) if (m := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))}
+        loops = viper_loops(src, d)
+        for n in range(d.body_line + 1, d.end_line + 1):
+            am = SNAPSHOT_ASSIGN_RE.match(src.code[n - 1])
+            if am is None:
+                continue
+            name, rhs = am.group("name"), " ".join(am.group("rhs").split())
+            bm = SNAPSHOT_BASE_RE.match(rhs)
+            if bm is None:
+                continue
+            kind = name[1]
+            x = bm.group("xl") if kind == "l" else bm.group("xc")
+            if x is None or x not in formals or (kind != "l" and bm.group("kind") != ("v" if kind == "v" else "d")):
+                continue
+            word = re.compile(rf"(?<![\w$'.]){re.escape(name)}(?![\w$'])")
+            loop = next((lp for lp in loops if any(word.search(t) for _l, t in lp.invariants)), None)
+            if loop is None or n > loop.head:
+                continue
+            rows = [" ".join(t.split()) for _l, t in loop.invariants]
+            if kind == "l":
+                carried = [(m.group("g"), m.group("s")) for t in rows if (m := HELD_LIVE_ROW_RE.match(t))]
+                ids = [g for g, _s in carried]
+                base = f"perm(lvloc(block_of({x})).lv)"
+                terms = held_snapshot_terms_live(x, carried)
+            else:
+                field = bm.group("f")
+                carried_c = [(m.group("b"), m.group("lo"), m.group("hi"), m.group("s")) for t in rows if (m := HELD_CELL_ROW_RE.match(t)) and m.group("f") == field]
+                ids = [b for b, _lo, _hi, _s in carried_c]
+                base = f"perm({x}.{'v' if kind == 'v' else 'd'}_{field})"
+                terms = held_snapshot_terms_cell(x, carried_c)
+            if not terms:
+                continue
+            if _held_groups_twice(ids):
+                add(n, f"the loop of line {loop.head} carries a held group twice: the snapshot `{name}` has one term per group (record 0075 item 9, \"Amended in session 7\")")
+                continue
+            if _held_snapshot_problem(rhs, held_snapshot_expected(base, terms)):
+                add(n, f"`{name}`, the snapshot of the parameter `{x}`'s place in the loop of line {loop.head}, is `{held_snapshot_expected(base, terms)}`: the place's own amount less one term per held group "
+                       "the loop carries, in the order of the loop's group rows, as the lowering writes it (record 0075 item 9, \"Amended in session 7\"; decision 0038 item 9)")
+                continue
+            out.rewritten[n] = f"{am.group('head')}{base}"
+    return out
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -21147,6 +21266,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     for lineno, why in seq_problems:
         add(lineno, why)
+    held_snaps = lint_held_snapshots(src, decls, add)  # question 657: the snapshots of a place beside a held group; an accepted line is read below in its group-free form
+    src = held_snaps.view(src)
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())

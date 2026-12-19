@@ -1,0 +1,24 @@
+// expect: error check @ L22
+// mode: c23, c++20
+// twin: tests/memory/main_args_loop_literal.c
+// Pins: 0075 item 9 ("Amended in session 7") and question 657 (S7 test-mutator-l1), a dropped invariant conjunct (`count == i` weakened to `count <= i`): the loop no longer proves count == argc, so the check fails; the held literal does not make the invariant's other rows pass for it
+// Pre-registered from record 0075 item 9 (Amended in session 7) and the probes of il-analyst-l1 (report 2), before any run: check at the marked line
+#include <cerastes.h>
+#include <stddef.h>
+
+int main(int argc, char **argv)
+{
+  const char *name = "prog";
+  int count = 0;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= argc && count <= i)
+  CERASTES_DECREASES(argc - i)
+  while (i < argc) {
+    if (argv[i] != NULL) {
+      count++;
+    }
+    i++;
+  }
+  CERASTES_CHECK(count == argc);  // <- here
+  return name[0] != 'p';
+}

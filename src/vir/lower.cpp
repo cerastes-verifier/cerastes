@@ -13588,6 +13588,111 @@ private:
         }
         return rows;
     }
+    // Record 0075 item 10 (b): whether the loop `s` of a holder carries the groups the function holds, in its invariants (`held_group_rows`): a loop that touches memory, or leaves the loop by a
+    // `return` or a jump out of it.  One decision for the group rows and for the place snapshots that subtract the groups' shares (record 0075 item 9, "Amended in session 7")
+    bool loop_carries_groups(const Stmt& s)
+    {
+        if (!holds_blocks(*fn_.f))
+        {
+            return false;
+        }
+        bool carry {stmt_touches(&s)};
+        if (!carry)
+        {
+            bool has_return {false};
+            std::set<int> gotos;
+            std::set<int> labels;
+            exits_of(s.body, has_return, gotos, labels);
+            exits_of(s.step, has_return, gotos, labels);
+            carry = has_return;
+            for (const int g : gotos)
+            {
+                carry = carry || labels.count(g) == 0U;
+            }
+        }
+        return carry;
+    }
+    // One held group as the loop's snapshots see it (record 0075 item 9, "Amended in session 7"): its liveness cell `lv` at the fixed `share`, and its value and flag cells `loc(block, k).v_<sfx>` for
+    // `first <= k < first + count`.  In the order of `held_group_rows` (the read-only globals by id, then the literals by id)
+    struct HeldGroup
+    {
+        E lv;
+        E share;
+        E block;
+        E first;
+        size_t count {0U};
+        std::string sfx;
+    };
+    std::vector<HeldGroup> held_groups(const Function& f)
+    {
+        std::vector<HeldGroup> out;
+        for (const int id : held_globals(f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            HeldGroup h;
+            h.block = global_block(id);
+            h.lv = low::dom("lvloc", {h.block});
+            h.share = read_only_share();
+            h.first = low::int_lit("0");
+            h.count = static_cast<size_t>(g.type.count);
+            h.sfx = cell_suffix(*g.type.element);
+            out.push_back(std::move(h));
+        }
+        for (const int id : held_literals(f))
+        {
+            const Literal& l {literal_by_id(id)};
+            HeldGroup h;
+            h.block = literal_block(id);
+            h.lv = low::dom("lvloc", {h.block});
+            h.share = literal_share();
+            h.first = literal_offset(id);
+            h.count = l.size();
+            h.sfx = cell_suffix(l.element);
+            out.push_back(std::move(h));
+        }
+        return out;
+    }
+    // Record 0075 item 9, "Amended in session 7" (question 657): the place's own amount of a liveness cell, `perm(..)` less the share of every carried group whose cell the place's may be (a parameter's
+    // block is a term nothing separates from a literal's or a read-only global's: in the model where they are one block `perm` already counts the group's share, which the group's own invariant asks
+    // for again).  `held` empty: the snapshot as it was
+    E place_live_snapshot(const Place& pl, const std::vector<HeldGroup>& held)
+    {
+        E amount {live_perm(lv_of(pl))};
+        for (const HeldGroup& h : held)
+        {
+            amount = low::bin(low::BinOp::Sub, amount,
+                              low::ite(low::bin(low::BinOp::Eq, live_cell(lv_of(pl)), h.lv), h.share, low::no_perm()));
+        }
+        return amount;
+    }
+    // The same for the value (`flag` false) or flag snapshot of a parameter's cell place, over the groups whose cells have the place's field: the cell is one of the group's when its block is the group's
+    // and its offset is among the group's
+    E place_cell_snapshot(const Place& pl, const std::vector<HeldGroup>& held, bool flag)
+    {
+        E amount {flag ? flag_perm(pl.recv, pl.type) : value_perm(pl.recv, pl.type)};
+        for (const HeldGroup& h : held)
+        {
+            if (h.sfx != pl.suffix)
+            {
+                continue;
+            }
+            const E off {off_of(pl.recv)};
+            const E in {low::and_(
+                low::and_(low::bin(low::BinOp::Eq, block_of(pl.recv), h.block), low::bin(low::BinOp::Le, h.first, off)),
+                low::bin(low::BinOp::Lt, off,
+                         h.first->kind == low::LExpr::Kind::IntLit && h.first->text == "0"
+                             ? low::int_lit(std::to_string(h.count))
+                             : low::bin(low::BinOp::Add, h.first, low::int_lit(std::to_string(h.count)))))};
+            amount = low::bin(low::BinOp::Sub, amount, low::ite(in, h.share, low::no_perm()));
+        }
+        return amount;
+    }
+    // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included), never a local cell, a heap place or a global (their blocks are provably apart from a
+    // group's; their Viper stays as it was)
+    bool place_beside_groups(const Place& pl) const
+    {
+        return !pl.cell && !pl.heap && pl.param >= 0 && pl.param < static_cast<int>(fn_.f->params.size());
+    }
     // Whether the address a store writes through is a literal itself (`*"abc" = 'x'`) or an element of one (`"abc"[0] = 'x'`): the store's permission row is the one that fails (no group has `write`)
     static bool literal_rooted(const Expr* a)
     {
@@ -28556,12 +28661,17 @@ private:
                     case_split(entry, low::bin(BinOp::Gt, low::var(k), low::no_perm()));
                 }
             };
+            // record 0075 item 9 ("Amended in session 7"): the groups this loop carries, which the snapshots of a parameter's place leave out
+            const std::vector<HeldGroup> carried {loop_carries_groups(s) ? held_groups(*fn_.f)
+                                                                         : std::vector<HeldGroup> {}};
             for (const Place& pl : places)
             {
+                const std::vector<HeldGroup> none_held;
+                const std::vector<HeldGroup>& beside {place_beside_groups(pl) ? carried : none_held};
                 if (pl.live)
                 {
                     fn_.snapshots.push_back(low::LVar {pl.kl, low::LType::Perm});
-                    assign(entry, pl.kl, live_perm(lv_of(pl)));
+                    assign(entry, pl.kl, place_live_snapshot(pl, beside));
                     catch_all(pl, pl.kl);
                 }
                 if (!pl.kt.empty())
@@ -28588,9 +28698,11 @@ private:
                 fn_.snapshots.push_back(low::LVar {pl.kd, low::LType::Perm});
                 fn_.snapshots.push_back(low::LVar {pl.vs, ltype(pl.type)});
                 fn_.snapshots.push_back(low::LVar {pl.ds, low::LType::Bool});
-                assign(entry, pl.kv, value_perm(pl.recv, pl.type));
+                assign(entry, pl.kv,
+                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, false) : value_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kv);
-                assign(entry, pl.kd, flag_perm(pl.recv, pl.type));
+                assign(entry, pl.kd,
+                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, true) : flag_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kd);
                 assign(entry, pl.ds, low::bool_lit(false));
                 low::LStmt fl;
@@ -29012,28 +29124,11 @@ private:
         // record 0075 item 10 (b): a loop of a holder that touches memory, or leaves the loop by a `return` or a jump out of it, carries the groups of every literal the function holds (the entry:
         // every literal), after the automatic invariants and before the user's; a literal's cells never change, so the text is the group's as it stands.  A loop that carries none frames them
         // out, and fails at its first read or call (fail closed)
-        if (holds_blocks(*fn_.f))
+        if (loop_carries_groups(s))
         {
-            bool carry {stmt_touches(&s)};
-            if (!carry)
+            for (E& row : held_group_rows(*fn_.f))
             {
-                bool has_return {false};
-                std::set<int> gotos;
-                std::set<int> labels;
-                exits_of(s.body, has_return, gotos, labels);
-                exits_of(s.step, has_return, gotos, labels);
-                carry = has_return;
-                for (const int g : gotos)
-                {
-                    carry = carry || labels.count(g) == 0U;
-                }
-            }
-            if (carry)
-            {
-                for (E& row : held_group_rows(*fn_.f))
-                {
-                    w.invariants.push_back(auto_invariant(std::move(row), s.loc));
-                }
+                w.invariants.push_back(auto_invariant(std::move(row), s.loc));
             }
         }
         const FramedScope framed {framed_ghosts_, framed_owner_ghosts(s, declared, wbs)};

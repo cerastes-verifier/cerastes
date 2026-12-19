@@ -1574,6 +1574,64 @@ class ArgClassTests(unittest.TestCase):
                 # the control is clean under the real lint: the word in a comment is not code
                 self.assertRegex(out.getvalue(), r"arg-live-comment\s+\d+\s+\d+\s+0\s+\(control\)")
 
+class HeldClassTests(unittest.TestCase):
+    """Question 657's classes (record 0075 item 9, "Amended in session 7"; the lint's "The snapshots of a place beside a held group"): each class changes one snapshot of the new form in one way (a term dropped, doubled, with another
+    share, another group's block, another place, a changed condition or else arm, two terms swapped, a term for a group the loop does not carry), on the corpus `testdata/held_snapshots/`, and the real lint refuses every mutant;
+    with the exactness check ablated every one of them is accepted (the classes are not vacuous)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "held_snapshots"
+    FILES = sorted(p.name for p in DATA.glob("snap_*.vpr"))
+    COUNTS = {"held-term-dropped": 17, "held-term-doubled": 17, "held-share-changed": 51, "held-block-other": 17, "held-place-other": 17, "held-cond-changed": 25, "held-else-changed": 17,
+              "held-order-swapped": 2, "held-term-extra": 15}
+
+    def all_mutants(self, scope="contracts"):
+        out = []
+        for name in self.FILES:
+            lines = (self.DATA / name).read_text().split("\n")
+            out += [(name, lines, m) for m in lm.generate(lines, lm.HELD_CLASSES, scope)]
+        return out
+
+    def test_the_classes_and_their_counts(self):
+        self.assertEqual(sorted(lm.HELD_CLASSES), sorted(self.COUNTS))
+        self.assertFalse(lm.HELD_CLASSES & lm.ARG_CLASSES)
+        self.assertEqual(len(lm.ARG_CLASSES), 51)
+        self.assertEqual(lm.CONTROLS & lm.HELD_CLASSES, set())
+        got: dict[str, int] = {}
+        for _n, _l, m in self.all_mutants():
+            got[m.cls] = got.get(m.cls, 0) + 1
+        self.assertEqual(got, self.COUNTS)
+        self.assertEqual(self.all_mutants("trusted"), [])  # the snapshots stand in a method's body
+
+    def test_a_mutant_changes_one_snapshot_line_and_nothing_else(self):
+        for name, lines, m in self.all_mutants():
+            (n, text), = m.edits.items()
+            self.assertEqual((m.drops, m.double_after, m.inserts), (set(), 0, []))
+            self.assertRegex(lines[n - 1], r"^\s*k[lvd]_[\w$']+ := .* - \(")
+            self.assertNotEqual(text, lines[n - 1])
+            self.assertEqual(text.split(" := ")[0], lines[n - 1].split(" := ")[0])
+
+    def test_the_real_lint_refuses_every_mutant_and_the_lint_without_the_exactness_check_accepts_them(self):
+        import contextlib
+        import lint_viper as lv
+        from unittest import mock
+        by_file: dict[str, list] = {}
+        for name, lines, m in self.all_mutants():
+            by_file.setdefault(name, []).append((lines, m))
+        total = 0
+        for name, items in by_file.items():
+            map_text = (self.DATA / f"{name}.map").read_text()
+            for lines, m in items:
+                mt, mm = lm.apply(lines, map_text, m)
+                real = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                (n, _t), = m.edits.items()
+                self.assertTrue([p for p in real if int(p.split(":")[1]) == n], (name, m.cls, m.desc, [p[:120] for p in real]))
+                with mock.patch.object(lv, "_held_snapshot_problem", lambda rhs, expected: False):
+                    ablated = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertEqual(ablated, [], (name, m.cls, m.desc, [p[:120] for p in ablated]))
+                total += 1
+        self.assertEqual(total, sum(self.COUNTS.values()))
+
+
 
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 

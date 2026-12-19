@@ -187,6 +187,10 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    S8: a havocked amount could exceed `write` and make the body vacuous); `acc` with such an amount is allowed in a
    loop invariant; `perm` stays refused in invariants (Viper refuses it); `inhale` and `assume` stay refused outside
    tagged lines.
+   **Amended by record 0075 item 9 (M4.6 session 7, question 657):** the liveness, value and flag snapshots of a
+   formal's or the entry's place in a loop that carries a held group are `perm(…)` minus one conditional term per
+   carried group, `((lvloc(block_of(X)) == lvloc(G)) ? S : none)` (`X` the place's pointer, `G` and `S` the group's
+   block and share, in the order of the groups' rows); the lint admits exactly that form there.
 
 10. **Still rejected** (fail closed; each pinned by a test):
 

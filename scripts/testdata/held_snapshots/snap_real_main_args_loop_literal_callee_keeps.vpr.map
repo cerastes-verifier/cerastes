@@ -1,0 +1,158 @@
+34	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+42	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+42	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+43	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+43	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	19	22	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+44	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+45	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+45	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+46	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+46	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+47	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+47	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+48	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+49	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+49	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+50	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+50	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+51	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+51	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+52	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+52	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+53	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+53	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+54	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+54	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+55	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+55	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+56	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+56	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+61	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take`
+62	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take`
+63	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take`
+64	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+65	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+66	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+67	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+68	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+69	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+70	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+71	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+72	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+73	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	10	5	internal check: well-formedness of the contract of `take`
+74	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take`
+74	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: Silicon's own check of the postcondition of `take`
+75	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+75	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+76	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+76	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+77	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+77	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+78	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+78	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+79	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+79	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+80	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+80	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+81	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+81	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+82	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+82	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+83	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: well-formedness of the contract of `take`
+83	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	11	5	internal check: Silicon's own check of the postcondition of `take`
+90	assert.failed	lifetime	tests/memory/main_args_loop_literal_callee_keeps.c	13	9	uses `v` after the object it points to may have ended
+92	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+93	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+94	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+95	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+96	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+97	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	14	3	returns without the permission to read `v[0..n + 1)` it borrowed	tests/memory/main_args_loop_literal_callee_keeps.c:11:this is the postcondition
+99	assert.failed	missing-return	tests/memory/main_args_loop_literal_callee_keeps.c	15	1	control may reach the end of `take` without returning a value
+105	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: well-formedness of the contract of `main`
+105	postcondition.violated	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the postcondition of `main`
+119	call.precondition	internal	tests/memory/main_args_loop_literal_callee_keeps.c	17	5	internal check: Silicon's own check of the call of program_start
+130	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+131	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+134	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: automatic range invariant of `i`
+134	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: automatic range invariant of `i`
+135	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	tests/memory/main_args_loop_literal_callee_keeps.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	invariant-entry	tests/memory/main_args_loop_literal_callee_keeps.c	24	3	this loop invariant may not hold on entry
+150	invariant.not.preserved	invariant-preserved	tests/memory/main_args_loop_literal_callee_keeps.c	24	3	this loop invariant may not be preserved by an iteration
+151	invariant.not.established	overflow	tests/memory/main_args_loop_literal_callee_keeps.c	25	27	signed `int` subtraction may overflow
+151	invariant.not.preserved	overflow	tests/memory/main_args_loop_literal_callee_keeps.c	25	27	signed `int` subtraction may overflow
+152	termination.failed	termination	tests/memory/main_args_loop_literal_callee_keeps.c	25	3	the measure of this loop may not decrease, or may not be bounded below by zero
+156	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+157	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+158	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+161	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+162	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+163	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+164	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+165	assert.failed	uninitialized	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	passes `argv` to `take`, whose parameter `v` needs every element of `v[0..n + 1)` to have a value; it may not have one here
+166	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+167	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+168	assert.failed	lifetime	tests/memory/main_args_loop_literal_callee_keeps.c	27	10	uses `argv` after the object it points to may have ended
+169	assert.failed	precondition	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	the precondition of `take` may not hold	tests/memory/main_args_loop_literal_callee_keeps.c:10:this is the requirement of `take`
+170	call.precondition	internal	tests/memory/main_args_loop_literal_callee_keeps.c	27	9	internal check: Silicon's own check of the precondition of `take`
+171	assert.failed	overflow	tests/memory/main_args_loop_literal_callee_keeps.c	28	6	signed `int` addition may overflow
+173	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	29	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+174	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	29	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+175	assert.failed[insufficient.permission]	permission	tests/memory/main_args_loop_literal_callee_keeps.c	29	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+177	assert.failed	null-dereference	tests/memory/main_args_loop_literal_callee_keeps.c	30	14	dereferences `name`, which may be null
+178	assert.failed	lifetime	tests/memory/main_args_loop_literal_callee_keeps.c	30	14	uses `name` after the object it points to may have ended
+179	assert.failed	out-of-bounds	tests/memory/main_args_loop_literal_callee_keeps.c	30	14	reads `name[0]` outside the object `name` points into
+180	assert.failed	permission	tests/memory/main_args_loop_literal_callee_keeps.c	30	14	reads `name[0]` without owning it: the object it points to may have ended
+181	assert.failed	uninitialized	tests/memory/main_args_loop_literal_callee_keeps.c	30	14	`name[0]` may be read here before it is given a value
+184	assert.failed	missing-return	tests/memory/main_args_loop_literal_callee_keeps.c	31	1	control may reach the end of `main` without returning a value
+190	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take (well-formedness)`
+191	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take (well-formedness)`
+192	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take (well-formedness)`
+193	not.wellformed	internal	tests/memory/main_args_loop_literal_callee_keeps.c	9	5	internal check: well-formedness of the contract of `take (well-formedness)`
+196	assert.failed	overflow	tests/memory/main_args_loop_literal_callee_keeps.c	10	71	signed `int` addition may overflow
+197	assert.failed	overflow	tests/memory/main_args_loop_literal_callee_keeps.c	11	51	signed `int` addition may overflow

@@ -36026,6 +36026,215 @@ class EntryArgsTests(unittest.TestCase):
             self.assertIn(name, __import__("inspect").getsource(lv.lint_entry_args) + __import__("inspect").getsource(lv._lint_argv_start) + __import__("inspect").getsource(lv._lint_argv_entry)
                           + __import__("inspect").getsource(lv._lint_argv_use_rows), name)
 
+HELD_DATA = Path(__file__).resolve().parent / "testdata" / "held_snapshots"
+
+
+def held_split_chain(rhs: str) -> tuple[str, list[str]]:
+    """The base `perm(..)` and the terms of a snapshot `base - T1`, `(base - T1) - T2`, ... (the inverse of `lv.held_snapshot_expected`)."""
+    terms: list[str] = []
+    while rhs.endswith(")"):
+        depth, i = 0, len(rhs) - 1
+        while True:
+            depth += (rhs[i] == ")") - (rhs[i] == "(")
+            if depth == 0:
+                break
+            i -= 1
+        if rhs[i - 3:i] != " - ":
+            break
+        terms.insert(0, rhs[i:])
+        rhs = rhs[:i - 3]
+        if rhs.startswith("(") and rhs.endswith(")") and not rhs.startswith("perm("):
+            rhs = rhs[1:-1]
+    return rhs, terms
+
+
+class HeldSnapshotTests(unittest.TestCase):
+    """Question 657 (record 0075 item 9, "Amended in session 7"; decision 0038 item 9's amendment; the lint's "The snapshots of a place beside a held group"): in a loop that carries held groups, the liveness, value
+    and flag snapshots of a FORMAL's place are `perm(..)` less one term `((<cond>) ? (S) : none)` per carried group, left-nested, in the order of the loop's group rows, exactly as the lowering writes them.  The base
+    programs are `scripts/testdata/held_snapshots/snap_*.vpr`: the VIR self-test's `mb_*` cases and two real tests of question 657 (the encoder's own output, frozen/l1b).  Each twin edits a snapshot so that exactly
+    the rule's exactness check must refuse it, at the snapshot's line, and with that check ablated (`mock.patch.object`) the edited text is ACCEPTED whole (the hole): a weakened rule fails its twin."""
+
+    TEXT = {p.stem[5:]: p.read_text(encoding="utf-8") for p in sorted(HELD_DATA.glob("snap_*.vpr"))}
+    MAP = {p.stem[5:-4]: p.read_text(encoding="utf-8") for p in sorted(HELD_DATA.glob("snap_*.vpr.map"))}
+    NO_EXACT = ("_held_snapshot_problem", lambda rhs, expected: False)
+    NO_TWICE = ("_held_groups_twice", lambda ids: False)
+    NO_CAP_LOCAL = ("_cap_local_ok", lambda *a, **k: False)
+    SNAP_RE = re.compile(r"^(?P<head>\s*(?P<name>k[lvd]_[\w$']+) := )(?P<rhs>.*)$")
+    FRAGMENT = "less one term per held group the loop carries"
+    # the programs whose snapshot lines are of the new form, with the number of such lines
+    NEW_FORM = {"mb_entry_lit": 1, "mb_entry_lit_two": 1, "mb_entry_lit_ro": 1, "mb_cell_char_lit": 3, "mb_cell_int_ro": 3, "mb_range_lit": 1, "mb_range_ro": 1, "mb_owns_range_lit": 1, "mb_range_lit_consume": 1,
+                 "real_main_args_loop_literal_callee_keeps": 1, "real_heldgroup_loop_callee_keeps": 1}
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.MAP[name], f"{name}.vpr", f"{name}.vpr.map")
+
+    def ablated(self, name, text, *rules):
+        with contextlib.ExitStack() as stack:
+            for rname, repl in rules:
+                stack.enter_context(mock.patch.object(lv, rname, repl))
+            return self.problems(name, text)
+
+    def snap_lines(self, text, new_only=True):
+        out = []
+        for n, l in enumerate(text.split("\n"), start=1):
+            m = self.SNAP_RE.match(l)
+            if m and (not new_only or " - (" in m.group("rhs")):
+                out.append((n, m.group("name"), m.group("rhs")))
+        return out
+
+    @staticmethod
+    def put(text, n, line):
+        lines = text.split("\n")
+        lines[n - 1] = line
+        return "\n".join(lines)
+
+    def mutations(self, rhs):
+        """Every mutant of one snapshot's text: (label, new right-hand side)."""
+        base, terms = held_split_chain(rhs)
+        build = lv.held_snapshot_expected
+        out = []
+        for k, t in enumerate(terms):
+            out.append((f"term {k} dropped", build(base, terms[:k] + terms[k + 1:])))
+            out.append((f"term {k} doubled", build(base, terms[:k + 1] + terms[k:])))
+            share = "(write / 2)" if "(write / 2)" in t else "(write / 3)"
+            for what, new in (("a third of the share", "(write / 5)"), ("the whole share", "(write)"), ("the other share", "(write / 3)" if share == "(write / 2)" else "(write / 2)")):
+                out.append((f"term {k} with {what}", build(base, terms[:k] + [t.replace(share, new, 1)] + terms[k + 1:])))
+            blk = re.search(r"GB_[\w$']+\(\)|LIT_[0-9]+\(\)", t).group()
+            out.append((f"term {k} of another group", build(base, terms[:k] + [t.replace(blk, "LIT_9()" if blk.startswith("GB_") else "GB_Z__9()")] + terms[k + 1:])))
+            x = re.search(r"p_[\w$']+", t).group()
+            out.append((f"term {k} about another place", build(base, terms[:k] + [t.replace(x, "p_other__9")] + terms[k + 1:])))
+            out.append((f"term {k} with `!=`", build(base, terms[:k] + [t.replace("==", "!=", 1)] + terms[k + 1:])))
+            out.append((f"term {k} with another else arm", build(base, terms[:k] + [t.replace(": none)", ": write)")] + terms[k + 1:])))
+            if "<=" in t:
+                out.append((f"term {k} with `<` for `<=`", build(base, terms[:k] + [t.replace("<=", "<", 1)] + terms[k + 1:])))
+                out.append((f"term {k} with `<=` for the upper `<`", build(base, terms[:k] + [re.sub(r"(offset_of\([^()]*\)) < ", r"\1 <= ", t, count=1)] + terms[k + 1:])))
+        if len(terms) > 1:
+            out.append(("terms swapped", build(base, [terms[1], terms[0]] + terms[2:])))
+        out.append(("a term for a group the loop does not carry", build(base, terms + [terms[0].replace("LIT_1()", "LIT_8()").replace("GB_K__0()", "GB_Y__8()")])))
+        out.append(("the unchanged `perm(..)` (every term dropped)", base))
+        return out
+
+    def test_the_corpus_is_clean_and_the_rule_reads_exactly_the_new_form(self):
+        self.assertEqual(sorted(self.TEXT), sorted(self.MAP))
+        for name, text in self.TEXT.items():
+            with self.subTest(program=name):
+                self.assertEqual(self.problems(name, text), [])
+                src, decls, _p, _b = lv.masked_source(text)
+                got = lv.lint_held_snapshots(src, decls, lambda _l, _w: None)
+                self.assertEqual(sorted(got.rewritten), [n for n, _k, _r in self.snap_lines(text)])
+                self.assertEqual(len(got.rewritten), self.NEW_FORM.get(name, 0))
+                for n, new in got.rewritten.items():
+                    self.assertNotIn(" - (", new)
+                    self.assertIn("perm(", new)
+
+    def test_the_chain_is_left_nested_and_parenthesized_as_the_emitter_writes_it(self):
+        self.assertEqual(lv.held_snapshot_expected("B", ["T1"]), "B - T1")
+        self.assertEqual(lv.held_snapshot_expected("B", ["T1", "T2"]), "(B - T1) - T2")
+        self.assertEqual(lv.held_snapshot_expected("B", ["T1", "T2", "T3"]), "((B - T1) - T2) - T3")
+        self.assertEqual(lv.held_snapshot_expected("B", []), "B")
+        text = self.TEXT["mb_entry_lit_ro"]
+        (n, name, rhs), = self.snap_lines(text)
+        base, terms = held_split_chain(rhs)
+        self.assertEqual(len(terms), 2)
+        self.assertIn("GB_K__0()", terms[0])  # the read-only global first, then the literal (the order of the group rows)
+        self.assertIn("LIT_1()", terms[1])
+        self.assertEqual(lv.held_snapshot_expected(base, terms), rhs)
+
+    def test_every_mutant_of_a_snapshot_is_refused_and_is_accepted_when_the_exactness_check_is_ablated(self):
+        count = [0]
+        for name in ("mb_entry_lit", "mb_entry_lit_two", "mb_entry_lit_ro", "mb_cell_char_lit", "mb_cell_int_ro", "mb_range_lit", "mb_owns_range_lit"):
+            text = self.TEXT[name]
+            for n, sname, rhs in self.snap_lines(text):
+                for label, new in self.mutations(rhs):
+                    with self.subTest(program=name, snapshot=sname, mutant=label):
+                        mutated = self.put(text, n, self.SNAP_RE.match(text.split("\n")[n - 1]).group("head") + new)
+                        probs = self.problems(name, mutated)
+                        hits = [p for p in probs if int(p.split(":")[1]) == n and (self.FRAGMENT in p or "a snapshot is `perm(...)`" in p)]
+                        self.assertTrue(hits, [p[:160] for p in probs])
+                        after = self.ablated(name, mutated, self.NO_EXACT)
+                        self.assertEqual(after, [], [p[:160] for p in after])
+                        count[0] += 1
+        self.assertEqual(count[0], 149)
+
+    def test_the_plain_snapshot_of_a_formal_in_a_loop_that_carries_a_group_is_refused(self):
+        # the dropped term (Audit L1's "held and not carried" cannot print it): the old text beside a carried group is the double count again, so it is refused where the emitter would have written the term
+        for name in ("mb_entry_lit", "mb_range_lit", "mb_cell_char_lit"):
+            text = self.TEXT[name]
+            for n, sname, rhs in self.snap_lines(text):
+                base, _terms = held_split_chain(rhs)
+                mutated = self.put(text, n, self.SNAP_RE.match(text.split("\n")[n - 1]).group("head") + base)
+                with self.subTest(program=name, snapshot=sname):
+                    self.assertTrue([p for p in self.problems(name, mutated) if self.FRAGMENT in p and int(p.split(":")[1]) == n])
+                    self.assertEqual(self.ablated(name, mutated, self.NO_EXACT), [])
+
+    def test_a_term_for_a_group_the_loop_does_not_carry_is_refused_by_the_rule_of_perm_locals(self):
+        text = self.TEXT["mb_range_lit"]
+        (n, name, rhs), = self.snap_lines(text)
+        lines = text.split("\n")
+        # the loop no longer carries the literal (its group rows are gone): the snapshot's term is arithmetic, which the old rule refuses; this rule does not read the line
+        kept = [l for l in lines if not (l.strip().startswith("invariant") and "LIT_1()" in l)]
+        mutated = "\n".join(kept)
+        n2 = next(i for i, l in enumerate(kept, start=1) if self.SNAP_RE.match(l) and " - (" in l)
+        probs = self.problems("mb_range_lit", mutated)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n2 and "a snapshot is `perm(...)`" in p], [p[:160] for p in probs])
+        src, decls, _p, _b = lv.masked_source(mutated)
+        self.assertEqual(lv.lint_held_snapshots(src, decls, lambda _l, _w: None).rewritten, {})
+
+    def test_a_group_carried_twice_is_refused(self):
+        text = self.TEXT["mb_range_lit"]
+        lines = text.split("\n")
+        live = next(i for i, l in enumerate(lines, start=1) if l.strip().startswith("invariant acc(lvloc(block_of(LIT_1())).lv"))
+        doubled = "\n".join(lines[:live] + [lines[live - 1]] + lines[live:])
+        (n, _name, _rhs), = self.snap_lines(doubled)
+        probs = self.problems("mb_range_lit", doubled)
+        self.assertTrue([p for p in probs if "carries a held group twice" in p and int(p.split(":")[1]) == n], [p[:160] for p in probs])
+        self.assertFalse([p for p in self.ablated("mb_range_lit", doubled, self.NO_TWICE) if "carries a held group twice" in p])
+
+    def test_only_a_formals_place_is_read_and_a_local_place_keeps_the_old_text_alone(self):
+        # a local or heap place (`v_x`, not a formal) beside a group: the plain `perm(..)`; a term on it is arithmetic for the old rule
+        text = self.TEXT["mb_beside_cell_lit"]
+        plain = [(n, k, r) for n, k, r in self.snap_lines(text, new_only=False) if "perm(" in r]
+        self.assertTrue(plain)
+        self.assertEqual(self.problems("mb_beside_cell_lit", text), [])
+        n, name, rhs = plain[0]
+        x = re.search(r"v_[\w$']+", rhs).group()
+        term = f" - ((lvloc(block_of({x})) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)"
+        mutated = self.put(text, n, self.SNAP_RE.match(text.split("\n")[n - 1]).group("head") + rhs + term)
+        probs = self.problems("mb_beside_cell_lit", mutated)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and "a snapshot is `perm(...)`" in p], [p[:160] for p in probs])
+        self.assertEqual(self.ablated("mb_beside_cell_lit", mutated, self.NO_EXACT), probs)
+
+    def test_a_lent_range_amount_that_names_the_formal_is_a_local_of_the_capped_dividend(self):
+        # `mb_range_lit_consume`: the holder's hoisted minimum `t__2 := (t__1 > 0) ? ... amt_0 ...` is the one assignment of a local that the capped dividend names; ablated, the rule of `Perm` locals refuses it
+        name = "mb_range_lit_consume"
+        text = self.TEXT[name]
+        t2 = next(i for i, l in enumerate(text.split("\n"), start=1) if l.strip().startswith("t__2 := (t__1 > 0)"))
+        self.assertEqual(self.problems(name, text), [])
+        probs = self.ablated(name, text, self.NO_CAP_LOCAL)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == t2 and "a snapshot is `perm(...)`" in p], [p[:160] for p in probs])
+        # a second assignment of the local, or a changed leaf, is not that shape
+        lines = text.split("\n")
+        twice = "\n".join(lines[:t2] + [lines[t2 - 1]] + lines[t2:])
+        self.assertTrue([p for p in self.problems(name, twice) if "a snapshot is `perm(...)`" in p])
+        changed = self.put(text, t2, lines[t2 - 1].replace("amt_0", "(amt_0 + amt_0)"))
+        self.assertTrue([p for p in self.problems(name, changed) if int(p.split(":")[1]) == t2])
+        self.assertTrue([p for p in self.ablated(name, changed, self.NO_CAP_LOCAL) if int(p.split(":")[1]) == t2])
+
+    def test_a_loop_whose_group_rows_were_read_elsewhere_is_still_a_loop_for_the_leak_rows(self):
+        # `mb_beside_heap_ro`: the loop's literal-free read-only rows are blanked for the loop reader; `lint_loop_row_presence` must still see the loop, or it refuses a `while` it cannot read
+        name = "mb_beside_heap_ro"
+        text = self.TEXT[name]
+        self.assertEqual(self.problems(name, text), [])
+        orig = lv.viper_loops
+        probs = self.ablated(name, text, ("viper_loops", lambda src, d, blank_ok=False: orig(src, d)))
+        self.assertTrue([p for p in probs if "a `while` the lint cannot read" in p], [p[:160] for p in probs])
+        # reading the loop is not a way past its leak rows: with the token row deleted the loop is refused
+        lines = text.split("\n")
+        tok = [i for i, l in enumerate(lines, start=1) if "forperm" in l and ".tok" in l]
+        if tok:
+            gone = "\n".join(l for i, l in enumerate(lines, start=1) if i != tok[-1])
+            self.assertTrue(self.problems(name, gone))
+
 
 if __name__ == "__main__":
     unittest.main()

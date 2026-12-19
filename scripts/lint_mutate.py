@@ -297,7 +297,16 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "arg-disjunct-crafted",
            "arg-disjunct-contract",
            "arg-clause-head",
-           "arg-clause-between")
+           "arg-clause-between",
+           "held-term-dropped",
+           "held-term-doubled",
+           "held-share-changed",
+           "held-block-other",
+           "held-place-other",
+           "held-cond-changed",
+           "held-else-changed",
+           "held-order-swapped",
+           "held-term-extra")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -310,7 +319,8 @@ RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ch
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
 TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("arg-decl-dropped")])
-ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):])
+ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
+HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -1841,6 +1851,77 @@ def _arg_row_mutants(lines: list[str], f: ArgFile, want) -> list[Mutant]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Question 657's classes (record 0075 item 9, "Amended in session 7"): the snapshots of a formal's place beside a held group
+# ---------------------------------------------------------------------------
+HELD_SNAPSHOT_LINE = re.compile(r"^(?P<head>\s*k[lvd]_[\w$']+ := )(?P<rhs>.*)$")
+
+
+def held_split_chain(rhs: str) -> tuple[str, list[str]]:
+    """The base `perm(..)` and the terms of `base - T1`, `(base - T1) - T2`, ... (the lowering's left-nested chain)."""
+    terms: list[str] = []
+    while rhs.endswith(")"):
+        depth, i = 0, len(rhs) - 1
+        while True:
+            depth += (rhs[i] == ")") - (rhs[i] == "(")
+            if depth == 0:
+                break
+            i -= 1
+        if rhs[i - 3:i] != " - ":
+            break
+        terms.insert(0, rhs[i:])
+        rhs = rhs[:i - 3]
+        if rhs.startswith("(") and rhs.endswith(")") and not rhs.startswith("perm("):
+            rhs = rhs[1:-1]
+    return rhs, terms
+
+
+def held_chain(base: str, terms: list[str]) -> str:
+    text = base
+    for k, t in enumerate(terms):
+        text = f"{text} - {t}" if k == 0 else f"({text}) - {t}"
+    return text
+
+
+def held_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """One change of one snapshot of the new form at a time: a term dropped (the chain then ends in the plain `perm(..)` when it was the only one), doubled, with another share, another group's block, another place, the
+    condition's `==` or an offset bound changed, the else arm `write`, two terms swapped, a term for a group the loop does not carry.  The text keeps its line, so the map stands."""
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        m = HELD_SNAPSHOT_LINE.match(text)
+        if m is None or " - (" not in m.group("rhs"):
+            continue
+        head = m.group("head")
+        base, terms = held_split_chain(m.group("rhs"))
+
+        def emit(cls: str, what: str, new_terms: list[str], new_base: str | None = None) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, n, f"{head.strip()} {what}", {n: head + held_chain(base if new_base is None else new_base, new_terms)}))
+
+        for k, t in enumerate(terms):
+            emit("held-term-dropped", f"term {k + 1} dropped", terms[:k] + terms[k + 1:])
+            emit("held-term-doubled", f"term {k + 1} stated twice", terms[:k + 1] + terms[k:])
+            share = "(write / 2)" if "(write / 2)" in t else "(write / 3)"
+            for what, new in (("a fifth", "(write / 5)"), ("the whole permission", "(write)"), ("the other share", "(write / 3)" if share == "(write / 2)" else "(write / 2)")):
+                emit("held-share-changed", f"term {k + 1} with {what}", terms[:k] + [t.replace(share, new, 1)] + terms[k + 1:])
+            blk = re.search(r"GB_[\w$']+\(\)|LIT_[0-9]+\(\)", t)
+            if blk:
+                emit("held-block-other", f"term {k + 1} of another group", terms[:k] + [t.replace(blk.group(), "LIT_9()" if blk.group().startswith("GB_") else "GB_Z__9()")] + terms[k + 1:])
+            x = re.search(r"p_[\w$']+", t)
+            if x:
+                emit("held-place-other", f"term {k + 1} about another place", terms[:k] + [t.replace(x.group(), "p_other__9")] + terms[k + 1:])
+            emit("held-cond-changed", f"term {k + 1} with `!=`", terms[:k] + [t.replace("==", "!=", 1)] + terms[k + 1:])
+            if "<=" in t:
+                emit("held-cond-changed", f"term {k + 1} with a lower bound `<`", terms[:k] + [t.replace("<=", "<", 1)] + terms[k + 1:])
+                emit("held-cond-changed", f"term {k + 1} with an upper bound `<=`", terms[:k] + [re.sub(r"(offset_of\([^()]*\)) < ", r"\1 <= ", t, count=1)] + terms[k + 1:])
+            emit("held-else-changed", f"term {k + 1} with the else arm `write`", terms[:k] + [t.replace(": none)", ": write)")] + terms[k + 1:])
+        if len(terms) > 1:
+            emit("held-order-swapped", "the first two terms swapped", [terms[1], terms[0]] + terms[2:])
+        if terms:
+            emit("held-term-extra", "a term for a group the loop does not carry", terms + [terms[0].replace("LIT_1()", "LIT_8()").replace("GB_K__0()", "GB_Y__8()")])
+    return out
+
+
 def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Part M's classes (record 0075 items 17 and 18): one change of the entry's arguments at a time.  The rows, the head and the domain's lines are reached by every scope; the entry's body, by `contracts`."""
     out: list[Mutant] = []
@@ -1996,6 +2077,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += tg_mutants(lines, meths, classes)
     if classes & ARG_CLASSES:
         out += arg_mutants(lines, classes, scope)
+    if classes & HELD_CLASSES and scope == "contracts":
+        out += held_mutants(lines, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":
