@@ -39,8 +39,18 @@ which question.
   execution starts from, the branch, the worktree and the build directory,
   and the advisor's checkpoints.
 - Before the first step that needs an advisor, check that one answers: the
-  `advisor` tool, or, if this session has none, an Agent call with
-  `model: fable`, briefed with the question and the paths to read.
+  `advisor` tool, or, if this session has none (Claude Code withdraws it
+  about 2027-01-01), the `advisor` agent (`.claude/agents/advisor.md`): an
+  Agent call with `subagent_type: advisor`. The agent does not see your
+  transcript, only your brief. A brief gives the session and the plan's
+  path; the kind of call (questions, a checkpoint, stuck, a change of
+  approach); for each question its facts, the paths to the evidence on disk
+  (reports, tool output, commits), every option with its consequence, your
+  recommended answer and whether it blocks; and the state log's path. Point
+  at the sources; do not summarize them. Start a fresh instance for each
+  batch, and resume it with SendMessage for a follow-up on the same batch.
+  Save each hand-back to `build/<session>/advisor-report-<n>.md` and note
+  it in the state log.
 - Only you call the advisor. The agents you spawn have the `advisor` tool
   too (the session's advisor setting reaches every agent; Claude Code has no
   per-agent switch), and their agent files forbid them to use it (the owner,
