@@ -46,11 +46,12 @@ which question.
   path; the kind of call (questions, a checkpoint, stuck, a change of
   approach); for each question its facts, the paths to the evidence on disk
   (reports, tool output, commits), every option with its consequence, your
-  recommended answer and whether it blocks; and the state log's path. Point
+  recommended answer and whether it blocks; the state log's path; and its
+  report's path, `build/<session>/advisor-report-<n>.md`, which it writes
+  as well as handing back (a resumed agent's hand-back can be lost). Point
   at the sources; do not summarize them. Start a fresh instance for each
   batch, and resume it with SendMessage for a follow-up on the same batch.
-  Save each hand-back to `build/<session>/advisor-report-<n>.md` and note
-  it in the state log.
+  Note each report in the state log.
 - Only you call the advisor. The agents you spawn have the `advisor` tool
   too (the session's advisor setting reaches every agent; Claude Code has no
   per-agent switch), and their agent files forbid them to use it (the owner,

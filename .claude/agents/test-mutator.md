@@ -18,7 +18,8 @@ the Silicon mutation check (`scripts/viper_mutate.py`, once built) reports a
 row that no twin exercises as a survivor. Close each survivor in a part's new
 tests with a twin, or say why the row is redundant.
 
-Never call the `advisor` tool. You have it because the session's advisor setting
+Never call the `advisor` tool or spawn the `advisor` agent. You have the tool
+because the session's advisor setting
 reaches every agent, but only the orchestrator consults the advisor (the owner,
 2026-12-04: agents' advisor calls were most of the project's Fable use, and each
 sends your whole transcript). A question you would put to it goes to the

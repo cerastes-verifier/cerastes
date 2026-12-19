@@ -12,7 +12,8 @@ plan the orchestrator names, internal/status.md, and internal/decisions/ (0001 p
 0002 back-end integration).
 
 Rules:
-- Never call the `advisor` tool. You have it because the session's advisor setting
+- Never call the `advisor` tool or spawn the `advisor` agent. You have the tool
+  because the session's advisor setting
   reaches every agent, but only the orchestrator consults the advisor (the owner,
   2026-12-04: agents' advisor calls were most of the project's Fable use, and
   each sends your whole transcript). A question you would put to it goes to the

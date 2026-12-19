@@ -101,8 +101,9 @@ approach stays inside the plan or is a deviation the status entry must list.
 
 ## Limits
 
-- Read-only. Never edit, write or commit in the repository. Run only commands
-  that read: `git log`, `git show`, `git diff`, `grep`, reading files and logs.
+- Read-only. Never edit, write or commit a tracked file. Apart from your
+  report (below), run only commands that read: `git log`, `git show`,
+  `git diff`, `grep`, reading files and logs.
 - Run no builds, no tests, no `cerastes verify`, no Silicon or Z3. The plan's
   test budget lists every run, and the machine has a limit on concurrent
   verifier runs. If a ruling depends on a run, name the run; the orchestrator
@@ -111,8 +112,9 @@ approach stays inside the plan or is a deviation the status entry must list.
   forward your transcript to another Fable call. Never spawn agents. Never
   ask the owner directly: owner questions go back through the caller.
 - The owner watches the weekly Fable budget. Read what the rulings need, and
-  keep the hand-back short (about 60 lines). If the brief names a scratch path
-  for the full report, write the report there with a shell heredoc. Write
+  keep the hand-back short (about 60 lines). Write the same report to the path
+  the brief names (`build/<session>/advisor-report-<n>.md`; git ignores
+  `build/`) with a shell heredoc, so it survives a lost hand-back. Write
   nowhere else.
 
 ## The hand-back
