@@ -2938,3 +2938,13 @@ session's 647 and 648 are 651 and 652 here; the session's commit `b0c98f71`, Com
   jobs cancelled at `timeout-minutes: 360`. **Answer (a):** split the nightly's full check into parts per platform,
   each under the limit, `scripts/check.sh` with its default unchanged; built in M4.6 session 6 as its own commit before
   the session's full check. Not taken: (b) drop the long tier from the nightly; (c) leave it.
+- **653. The session's full check red only on three long-tier timeouts** (asked of the owner in text after a push
+  notification, 2026-12-19 01:17Z; the owner's answer at about 01:20Z). Fail closed: a timeout fails the test whatever
+  it expects. The full check at `54621782` on the box with `CERASTES_JOBS=80` (the owner had asked for as many jobs as
+  made sense): 29,631 passed, 3 failed, 12 skipped; the three were Silicon timeouts at 900 s of Part V's `strcmp`-heavy
+  long-tier twins (`tests/long/vlibc/negative/string_cxx_strcmp_wrong.cpp` [c++20], `string_strcmp_equal_wrong.c` [c23,
+  c++20]), unchanged this session (their Viper the base's) and green in session 5's full check at 48 jobs; `check.sh`
+  stopped after its tests step, so its later steps did not run in that check. Options asked: (a) rerun the whole check
+  at 48 jobs (recommended), (b) at 64, (c) the long and static parts only. **The owner's answer:** "Just increase the
+  timeout for those 3 and the commit and finish. Theres no reason to rerun the entire test suite for this." Built: the
+  two files' `// timeout:` raised from 900 to 1800; no rerun of the suite.

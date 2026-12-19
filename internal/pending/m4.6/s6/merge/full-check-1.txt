@@ -1,0 +1,136 @@
+Sat Dec 19 01:19:18 AM UTC 2026
+1
+=== last 120
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_argument.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_address_error.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_address_error.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_alias.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_copy.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global_error.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_global_error.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer_error.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_initializer_error.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_unmarked_error.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_field_unmarked_error.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_local.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_return_rejected.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_return_rejected.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_returns.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_source.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_marked_source.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_null_argument.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_null_argument.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_unmarked.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_init_unmarked.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/strict_owner.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_alias_release.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_alias_release.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_double_free.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_double_free.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_unowned_result.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/strict_owner_unowned_result.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/system_route_fixed.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/system_route_rejected.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/system_route_rejected.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/trusted_never_returns.cpp [c++20]
+PASS  doc/modules/ROOT/examples/verifying/trusted_never_returns.cpp [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/trusted_never_returns.cpp [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/uninit_marker.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/uninitialized.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/unsequenced.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/unsequenced.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/unsequenced_calls.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/unsequenced_calls.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/vlibc_exit.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/vlibc_explicit.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c++20]
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c23] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c23] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c++20] native-ok: clang
+PASS  doc/modules/ROOT/examples/verifying/void_conditional.c [c++20] native-ok: GCC
+PASS  doc/modules/ROOT/examples/verifying/warning_shapes.c [c23]
+PASS  doc/modules/ROOT/examples/verifying/warning_shapes.c [c++20]
+
+29631 passed, 3 failed, 12 skipped, native-ok runs: clang 5711, GCC 5711
+
+=== FAIL lines
+3799:FAIL  tests/long/vlibc/negative/string_cxx_strcmp_wrong.cpp [c++20]
+3800-      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+3801-PASS  tests/long/vlibc/negative/string_memcpy_string_wrong.c [c23]
+3802-PASS  tests/long/vlibc/negative/string_memcpy_string_wrong.c [c++20]
+--
+3807:FAIL  tests/long/vlibc/negative/string_strcmp_equal_wrong.c [c23]
+3808-      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+3809:FAIL  tests/long/vlibc/negative/string_strcmp_equal_wrong.c [c++20]
+3810-      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 900 seconds (--timeout)
+3811-PASS  tests/long/vlibc/negative/string_strcmp_range_unterminated.c [c23]
+3812-PASS  tests/long/vlibc/negative/string_strcmp_range_unterminated.c [c++20]

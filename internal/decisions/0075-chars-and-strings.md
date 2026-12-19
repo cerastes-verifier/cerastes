@@ -740,7 +740,7 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     every reading of it, the one where it is true of the argument blocks alone among them, which is the reading every
     real execution gives; so it is never proved of a heap, local or freed block a real execution could load. A
     pointer equal to `argv[i]` plus an offset stays inside that block (the place rows
-    are unchanged). The argument is read by the auditor before Part M's code (session 6), with the lint rows that pin
+    are unchanged). The argument is read by the auditor before Part M's code (session 7), with the lint rows that pin
     `ARGV_LIVE` to `program_start` and the load row.
 
 **The lint, categories, tags**
