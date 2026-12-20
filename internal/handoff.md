@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Part D (Commit 10); M4.6 closed (record 0075 accepted, pending the full check of `1e4a48da`); question 662's rule waits on the owner; next: M4.6 session 9 (question 662's rule, as the owner answers) or M4.7's planning
+# Handoff after M4.6 session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Part D (Commit 10); M4.6 closed (record 0075 accepted; the full check green); question 662's rule waits on the owner; next: M4.6 session 9 (question 662's rule, as the owner answers) or M4.7's planning
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -17,14 +17,20 @@ branch `m4.6`, nothing pushed:
 - `8099ef4c`: your 15-minute defaults to questions 665 and 666 (two CI timeouts to the long tier; ubuntu-24.04
   exclusions).
 - `1e4a48da`, **Commit 10** (Part D): the pages of chars and strings and the tutorial chapter "Strings" (25 examples).
+- After them: the close (`30042764`) and its corrections (`8d7bea50`, `cd7a3052` the third read's page wording,
+  `25b5c932` the mutation lane's twin).
 
 ## 1. State
 
 - **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`07708f61`, pushed at this session's start on
-  your word) + the four commits above and the close. **Not pushed:** the push waits on your answer to question 664
+  your word) + the commits above. **Not pushed:** the push waits on your answer to question 664
   (§8); it is what lets GitHub's macOS runner confirm the fix.
-- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 24 jobs, at `1e4a48da`): running since 03:32:37Z; its result is the close correction's
-  (if this line is still here, read `~/cerastes-e1e2/base/build/m46s8-check.log` on the box).
+- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 24 jobs, at `1e4a48da`): **green** (06:05Z): 30,204 passed, 0 failed, 12 skipped
+  (native-ok clang and GCC 5,830 each); the VIR self-test 4,701 passed and its lint clean; the token table, the walker
+  oracle, the docs, headers and `check_parts.py` clean; "check.sh: all green", the long tier ran. The first green full
+  check since session 5's. Restarted at 48 jobs at 03:41Z when the box's load fell to about 2 (Sunday). Log:
+  `internal/pending/m4.6/s8/box-full-check.log.gz`. (`25b5c932`, a new twin test after it, ran on its own: both modes
+  pass.)
 - **CI.** Nightly 50490091122 (`506c145d`): every test slice red on every profile; diagnosed and fixed in the four
   commits (`internal/pending/m4.6/s8/status-details.md`, "CI read"), confirmed only by the next CI run after your push.
   Run 50565498625 (your push of `07708f61`, the PR tier in parts, its first run): Windows and both `static` parts
@@ -32,7 +38,13 @@ branch `m4.6`, nothing pushed:
   of `f546079c`, the tests 0 failed; macOS: the fortify set of `9a298425`); logs parsed into
   `internal/pending/m4.6/s8/ci/push-fails.txt`. Each part took 34 to 93 minutes (question 656's split works).
 - **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
-- **Machines.** The cleanup is the close correction's (the box's container `m4.6-s8-check` runs the full check).
+- **Machines.** This workstation: no process of the session's, the watchdog stopped (it killed nothing), the
+  worktrees `audit-a` and `base-wt` and the refs `refs/tmp/m4.6-s8-*` removed, `build/m4.6/s8` (3.2 GB) and the
+  scratchpad deleted after the reports went to `internal/pending/m4.6/s8/`; zombies 0 before and after; disk used/free
+  264/170 GB before the deletion, 261/173 GB after (the start was not measured; session 7 closed at 259/175). The
+  containers `cir-lib-ad` and `happy_goldstine` are not this session's. The box: container `m4.6-s8-check` (`--init`)
+  removed, no process of ours, the bundle, the lane's ref and logs deleted, the lane `~/cerastes-e1e2/base` at
+  `1e4a48da`; zombies 0 before and after; 346 GB free before and after.
 - **What session 8 left:** record 0075 accepted (As built; item 14 amended for macOS); `plan.md`'s rows marked done
   (the next planning session moves them to `internal/notes/done.md`); `internal/questions.md` 665 to 667;
   `internal/notes/m4.6.md` "Session 8", `m8.md` "From M4.6 session 8", `s15.md`, `s14.md`, `side-sessions.md`;

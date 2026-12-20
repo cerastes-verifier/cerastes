@@ -31,8 +31,9 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
   (Audit A1's blocking item); your answers 660, 661, 656; ten pins of the bound the argument rests on.
 - `8099ef4c`: your 15-minute defaults to questions 665 and 666 (two CI timeouts to the long tier; ubuntu-24.04).
 - `1e4a48da`, **Commit 10** (Part D): the pages of chars and strings and the tutorial chapter "Strings".
-Record 0075 is accepted with its As built section (pending the full check); `plan.md`'s rows are marked done; the notes are written.
-**The full check:** running on the box since 03:32:37Z (24 jobs, at `1e4a48da`); its result is the close correction's.
+Record 0075 is accepted with its As built section; `plan.md`'s rows are marked done; the notes are written.
+**The full check:** **green** at `1e4a48da` (the box, 48 jobs, 06:05Z): 30,204 passed, 0 failed, 12 skipped; the VIR
+self-test, lint, token table, walker oracle and docs clean; the first green full check since session 5's.
 
 **What you need to do:** answer questions 663 (662's rule: your literal rule flips about 40 tests; the redesign P
 flips 2), 664 (the push), 667 (a program's own `#if _FORTIFY_SOURCE` verifies what is not compiled) and 668 (657's
@@ -52,11 +53,15 @@ limit is wider than recorded); then merge and push; review 665 and 666.
   and operand role) flips 2 deliberately unsound tests and leaves one trusted obligation. Not built: question 663.
 - **Part D.** 25 doc examples, all verifying (the two `<string.h>` examples slimmed from up to 156 s to about 20 s per
   mode). Audit D and re-read D2 found acceptance overclaims (all fail closed: a user would get a rejection) and two
-  lost anchors; fixed.
+  lost anchors; fixed; the third read D3 passed (its three wording items taken, `cd7a3052`).
+- **The mutation lane** (the plan's, on the twelve new must-fail tests, C23): 608 mutants; 2 new unkilled groups, one
+  closed by a new twin (`25b5c932`), one argued redundant (owed to M4.8).
 
 **Deviations:** Commits B and C (the Linux nightly's fixes) and two test runs outside the plan's budget (a full Silicon
 run of the self-test cases, stopped and replaced by the 90 cases no earlier proof covered; the harness self-test
-through a wrapper, replaced by a direct run); question 662's rule not built; Audit A1's S4 (macOS pins) not taken.
+through a wrapper, replaced by a direct run: seven of its eight failures were never read, so "the wrapper's
+environment" is an inference from the one that was); question 662's rule not built; Audit A1's S4 (macOS pins) not
+taken; test-mutator-c discarded two drafts of the new `strcmp` twin (a rejection; an 81-second run) before the third.
 **Expectation corrections:** four self-test cases after their first Silicon run (question 160; reasons beside each).
 **Questions settled without you:** 665 and 666 by your 15-minute rule; none by the advisor (one advisor call timed out);
 667's default built nothing, so it stays open. **A wrong verification this session made reachable:** since the macOS
@@ -64,7 +69,10 @@ define, a program's own `#if _FORTIFY_SOURCE > 0` verifies for 0 while the nativ
 __EDG__`, older): question 667.
 **Surprises:** the Linux nightly's VIR stage; the literal rule's 40 flips; question 657's limit without a loop.
 **Sessions:** 8 of 10 used (627); a session 9 for questions 663 and 668 if you answer (a).
-**Machines:** the cleanup is the close correction's (the box's container `m4.6-s8-check` runs the full check).
+**Machines:** this workstation: no process left, watchdog stopped, side worktrees and refs removed, 3.2 GB of scratch
+deleted; zombies 0 before and after; disk 264/170 GB used/free before the deletion, 261/173 after (the start not
+measured; session 7 closed at 259/175). The box: container `m4.6-s8-check` removed, bundle, ref and logs deleted, lane
+at `1e4a48da`, no process of ours; zombies 0 before and after; 346 GB free before and after.
 **The first step of the next session:** CI of your push (the macOS job first), then questions 663 and 668 as answered
 (`internal/handoff.md` §3). Details: `internal/pending/m4.6/s8/status-details.md`.
 

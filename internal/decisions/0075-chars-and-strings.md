@@ -1,7 +1,7 @@
 # 0075 — Chars and strings (M4.6)
 
-- **Status:** **accepted** (2026-12-20, M4.6 session 8, with its As built section below; pending the full check of
-  `1e4a48da`, running at the close); **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
+- **Status:** **accepted** (2026-12-20, M4.6 session 8, with its As built section below; the full check of `1e4a48da`
+  green); **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
   checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-6-chars-and-strings.md`,
   approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
   the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter

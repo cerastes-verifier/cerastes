@@ -176,7 +176,39 @@ Session dir: build/m4.6/s8. Worktree .claude/worktrees/m4.6, branch m4.6.
   questions 665-667; record 0075 accepted + As built (COMMIT_D placeholder = 1e4a48da to fill); pending files under
   internal/pending/m4.6/s8/ (74 files); status-details.md.
 
+- ~03:36Z interim close commit 30042764 (status, handoff 223 lines, plan.md rows, record accepted + As built, notes,
+  questions 665-667, pending). Push run 50565498625 read: all failures the nightly's causes; PR parts 34-93 min.
+- ~03:38Z advisor (close checkpoint): restart the box at 48 (load low, Sunday); S2 residual is a wrong verification ->
+  As built + status; 667 open (default built nothing); "pending the full check" in record/plan/handoff; run the
+  mutation lane; D3 read of the post-D2 fixes; save scratch probes; 663 no independent read; final message mapping.
+- 03:41:08Z box full check RESTARTED at 48 jobs (container m4.6-s8-check re-created, --init true; old log kept as
+  build/m46s8-check-24jobs-stopped.log; no leftover processes; zombies 0); load 2.9.
+- ~03:43Z test-mutator-m (mutation lane, 8 jobs local) and auditor-d3 (third read of post-D2 page fixes) spawned.
+- 03:43Z correction commit 8d7bea50 (pending-the-full-check wording; 667 to §8; As built names the residual; 663 note;
+  probes and Apple-header note saved, no header copies).
+
+- ~03:55Z auditor-d3 (build/m4.6/s8/auditor-report-d-3.md): PASS WITH SHOULD-FIX, no blocking; three page items taken
+  (commit cd7a3052, text only; docs build and both checks clean).
+- ~04:10Z test-mutator-m report-1 (mutation lane, C23 only: the tool mutates the first mode): 12 tests, 608 mutants, 69
+  killed, 539 survived; vs base 82 unkilled groups, 80 old (M4.8), 2 NEW (exhale-dropped of a nested two-index
+  forall: v_schar closed by a probed twin; d_schar argued redundant). Resumed 04:14Z to write the twin as a test.
+
+- ~04:20Z test-mutator-m report-2: tests/memory/negative/main_args_struct_member_array_dangling.c (lifetime + permission
+  @ L25, both modes, pre-registered; --check-headers 10713 ok); d_schar group owed to M4.8.
+- 04:16Z commit 25b5c932 landed (the twin + mutation reports). Status/handoff updated (not yet committed). Background
+  waiter bp2dh2xex polls the box's exit file every 10 min.
+
+- 06:05:00Z FULL CHECK GREEN at 1e4a48da (box, 48 jobs, from 03:41Z): 30204 passed, 0 failed, 12 skipped, native-ok
+  clang 5830 / GCC 5830; VIR 4701 passed, lint 4701 clean; token table OK; walker oracle 0 failed; docs OK; headers
+  10712 ok; "check.sh: all green", "long tier: ran". Log gz in internal/pending/m4.6/s8/box-full-check.log.gz.
+- ~06:08Z box cleanup: container m4.6-s8-check removed; bundle, /tmp gz, lane ref refs/tmp/m4.6-s8 and the lane's
+  m46s8-* logs deleted; lane ~/cerastes-e1e2/base at 1e4a48da; no process of ours; zombies 0 before and after; 346G
+  free before and after (485G used).
+- ~06:10Z local: watchdog stopped (0 kills); worktrees audit-a and base-wt removed; refs/tmp/m4.6-s8-* deleted;
+  zombies 0; disk 264G used / 170G free before deleting build/m4.6/s8 (3.2G) and the scratchpad.
+
 ## Agents alive
+- none
 - (box) full check running in container m4.6-s8-check; edg-backend-box to be resumed for result + cleanup
 - test-mutator-d2 (slim 2 examples; waits for its runner go file)
 - (finished) il-analyst-662 report-1, test-mutator-d report-1 (both to be resumed by fresh instances from state files)
@@ -194,3 +226,5 @@ Session dir: build/m4.6/s8. Worktree .claude/worktrees/m4.6, branch m4.6.
 - D2: test runs outside the budget: the stopped full self-test run; the 90-case Silicon run (diagnosis of D1).
 - D3: question 662 not built this session (design showed the owner's literal rule flips ~40 tests; a redesign and the
   owner's answer first).
+- 06:07Z build/m4.6/s8 (3.2G) and the scratchpad deleted; disk 261G used / 173G free; zombies 0. Final close
+  correction committed (the full check green; machines; "pending the full check" removed from record, plan.md, handoff).
