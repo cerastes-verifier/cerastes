@@ -333,6 +333,8 @@ void define_ro_cases()
        {
            contract_read(k, true);
        });
+    // Question 160 (M4.6 session 8): the framing row asserts `block == T && 0 <= offset && offset < 4` as one conjunction, and for an unbounded `i` both bounds fail: Silicon reports
+    // one error for each (`0 <= offset` for a negative `i`, `offset < 4` for `i >= 4`), both at the row's line.
     lc("ro_contract_oob",
        "`requires(T[i] > 0)` with no bound on `i`: `__wf`'s framing row is an `out-of-bounds` row (the index may be outside T), at the clause's read",
        [=](Kit& k)
@@ -343,7 +345,7 @@ void define_ro_cases()
            k.req(f, k.gt(r, N(k, "0")));
            f->body = k.blk({k.ret(N(k, "0"))});
            k.done(f);
-           k.fail("out-of-bounds", r->loc);
+           k.fail_each_conjunct("out-of-bounds", r->loc, 2U);
        });
     // int main() { int j = 0; while (j < 3) invariant(0 <= j && j <= 3 && T[j] [> 0 | > 1]) decreases(3 - j) { j++; } return 0; }
     const auto inv_read = [=](Kit& k, bool wrong) -> void

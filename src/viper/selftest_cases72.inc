@@ -219,7 +219,7 @@ void define_mb_cases()
             has(k, ") : none)) - ((lvloc(block_of(p_argv__1)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)");
         });
     lc("mb_entry_lit_store_argv",
-       "twin: `argv[i] = NULL` inside the loop beside a literal: the entry holds a read share of `argv`, so the store fails `permission` (the model that aliases the literal's cell never makes it provable)",
+       "the twin: `argv[i] = NULL` inside the loop beside a literal: the entry holds a read share of `argv`, so the store fails `permission` (the model that aliases the literal's cell never makes it provable)",
        [=](Kit& k)
        {
            const Stmt* w {nullptr};
@@ -227,7 +227,7 @@ void define_mb_cases()
            k.fail("permission", w->loc);
        });
     lc("mb_entry_lit_wrong",
-       "twin: `check(count == argc - 1)` after the loop beside a literal: the check fails (no vacuity from the subtracted snapshot)",
+       "the twin: `check(count == argc - 1)` after the loop beside a literal: the check fails (no vacuity from the subtracted snapshot)",
        [=](Kit& k)
        {
            const Stmt* c {nullptr};
@@ -235,7 +235,7 @@ void define_mb_cases()
            k.fail("check", c->loc);
        });
     lc("mb_entry_lit_store_literal",
-       "twin: `s[0] = 'z'` through the literal inside the loop: no group has `write`, so the store fails `permission`",
+       "the twin: `s[0] = 'z'` through the literal inside the loop: no group has `write`, so the store fails `permission`",
        [=](Kit& k)
        {
            const Stmt* w {nullptr};
@@ -348,7 +348,7 @@ void define_mb_cases()
            lacks(k, "kl_p_p__0__0");
        });
     lc("mb_range_lit_write",
-       "twin: `p[i] = 0` inside the loop under `reads_range` beside a literal: `permission` at the store",
+       "the twin: `p[i] = 0` inside the loop under `reads_range` beside a literal: `permission` at the store",
        [=](Kit& k)
        {
            const Stmt* w {nullptr};
@@ -356,7 +356,7 @@ void define_mb_cases()
            k.fail("permission", w->loc);
        });
     lc("mb_range_lit_consume",
-       "twin: a callee that consumes `reads_range(p, n)` inside the loop beside a literal: the iteration ends without the permission it began with (`permission`, at the loop)",
+       "the twin: a callee that consumes `reads_range(p, n)` inside the loop beside a literal: the iteration ends without the permission it began with (`permission`, at the loop)",
        [=](Kit& k)
        {
            SrcLoc end;

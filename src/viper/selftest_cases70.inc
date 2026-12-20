@@ -80,6 +80,9 @@ void define_hc_cases()
     {
         SrcLoc stmt; // the statement the mode's failure names (`check`, a store, the call)
         SrcLoc read; // the read node of a check (`uninitialized` names it)
+        // mode 2: the second check and its read (`p[n - 1]`); mode 7: the loop's `check`
+        SrcLoc stmt2;
+        SrcLoc read2;
     };
     const auto blk = [=](Kit& k, bool uns, bool zero, int mode) -> Where
     {
@@ -119,8 +122,13 @@ void define_hc_cases()
         {
             const Expr* r0 {rd(N(k, "0"))};
             const Stmt* c {k.chk(k.eq_c(r0, ct, "0"))};
-            where = {c->loc, r0->loc};
-            in = {c, k.chk(k.eq_c(rd(k.sub(k.pv(f, 0), N(k, "1"))), ct, "0")), k.es(free_p())};
+            const Expr* r1 {rd(k.sub(k.pv(f, 0), N(k, "1")))};
+            const Stmt* c1 {k.chk(k.eq_c(r1, ct, "0"))};
+            where.stmt = c->loc;
+            where.read = r0->loc;
+            where.stmt2 = c1->loc;
+            where.read2 = r1->loc;
+            in = {c, c1, k.es(free_p())};
         }
         else if (mode == 3)
         {
@@ -147,11 +155,14 @@ void define_hc_cases()
         else if (mode == 7)
         {
             const Expr* ri {rd(k.v(i))};
-            where = {SrcLoc {}, ri->loc};
-            const Stmt* lp {k.whl(k.lt(k.v(i), k.pv(f, 0)),
-                                  {k.cl(k.land(k.le(N(k, "0"), k.v(i)), k.le(k.v(i), k.pv(f, 0))))},
-                                  {k.cl(k.sub(k.pv(f, 0), k.v(i)))},
-                                  k.blkc({k.chk(k.eq_c(ri, ct, "0")), k.asg(i, k.add(k.v(i), N(k, "1")))}))};
+            where.read = ri->loc;
+            // the loop's `check` is made inside the argument list, in the order it was before `where.stmt` named it
+            const Stmt* loop_check {nullptr};
+            const Stmt* lp {
+                k.whl(k.lt(k.v(i), k.pv(f, 0)), {k.cl(k.land(k.le(N(k, "0"), k.v(i)), k.le(k.v(i), k.pv(f, 0))))},
+                      {k.cl(k.sub(k.pv(f, 0), k.v(i)))},
+                      k.blkc({loop_check = k.chk(k.eq_c(ri, ct, "0")), k.asg(i, k.add(k.v(i), N(k, "1")))}))};
+            where.stmt2 = loop_check->loc;
             in = {k.decl(i, N(k, "0")), lp, k.es(free_p())};
         }
         else
@@ -220,14 +231,20 @@ void define_hc_cases()
        {
            blk(k, true, true, 2);
        });
+    // Question 160 (a new case's expectation corrected after its first run; M4.6 session 8): the first version named only the `uninitialized` row of the first read.  Silicon
+    // also reports the program's other failures, each a true failure of the wrong program: nothing was written, so the value `check(p[0] == 0)` compares is unconstrained
+    // (the `check` row of that statement fails), and `p[n - 1]` is read before any write too (its `uninitialized` row and its `check` row fail).
     lc("hc_malloc_read_before_write",
        "twin of hc_calloc_zero_read: through malloc's view the read of `p[0]` has no flag: `uninitialized` at the first check",
        [=](Kit& k)
        {
            const Where w {blk(k, false, false, 2)};
            k.fail_only("uninitialized", w.read, 1U, 0U);
+           k.fail("check", w.stmt);
+           k.fail("uninitialized", w.read2);
+           k.fail("check", w.stmt2);
        });
-    lc("hc_calloc_wrong_value", "twin: `check(p[1] == 1)` over calloc's zeros fails at the check",
+    lc("hc_calloc_wrong_value", "the twin: `check(p[1] == 1)` over calloc's zeros fails at the check",
        [=](Kit& k)
        {
            const Where w {blk(k, false, true, 3)};
@@ -239,11 +256,13 @@ void define_hc_cases()
        {
            blk(k, false, true, 7);
        });
-    lc("hc_malloc_loop_no_zero", "twin: the same loop over malloc's block: the read is `uninitialized`",
+    // Question 160 (M4.6 session 8): Silicon also fails the loop's `check(p[i] == 0)`: the read is of a cell nothing wrote (`uninitialized`), and the value it compares is unconstrained too.
+    lc("hc_malloc_loop_no_zero", "the twin: the same loop over malloc's block: the read is `uninitialized`",
        [=](Kit& k)
        {
            const Where w {blk(k, false, false, 7)};
            k.fail("uninitialized", w.read);
+           k.fail("check", w.stmt2);
        });
     lc("hc_index_at_n", "p[n] = 0 over a block of n characters: out of bounds (len(block_of(p)) == n)",
        [=](Kit& k)
@@ -413,24 +432,27 @@ void define_hc_cases()
        {
            gstr(k, 11);
        });
-    lc("hcstr_calloc_strlen_wrong", "twin: claiming `result == 1`: the postcondition fails at the return",
+    lc("hcstr_calloc_strlen_wrong", "the twin: claiming `result == 1`: the postcondition fails at the return",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 1)};
            k.fail("postcondition", pos.post);
        });
-    lc("hcstr_calloc_strlen_vacuity", "twin: `check(false)` after the call fails (the path is not empty)",
+    lc("hcstr_calloc_strlen_vacuity", "the twin: `check(false)` after the call fails (the path is not empty)",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 10)};
            k.fail("check", pos.chk);
        });
+    // Question 160 (M4.6 session 8): the call's other failing row.  `mylen`'s parameter needs every element of the range to have a value, and nothing was written into the
+    // block, so the flag quantifier (the `uninitialized` row of the call) fails besides `str_fz`'s precondition.
     lc("hcstr_malloc_no_terminator",
-       "twin: `p = malloc(n)` with no write: no cell is shown to be 0: `str_fz`'s precondition at the call (`out-of-bounds`)",
+       "the twin: `p = malloc(n)` with no write: no cell is shown to be 0: `str_fz`'s precondition at the call (`out-of-bounds`)",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 2)};
            k.fail("out-of-bounds", pos.call);
+           k.fail("uninitialized", pos.call);
        });
     lc("hcstr_malloc_terminated",
        "item 16: `p = malloc(n); p[0] = 0; mylen(p)`: the store is the ground term of the zero cell, `result == 0`",
@@ -443,14 +465,14 @@ void define_hc_cases()
        {
            gstr(k, 4);
        });
-    lc("hcstr_malloc_built_wrong", "twin: the same claiming `result == 2`: the postcondition fails",
+    lc("hcstr_malloc_built_wrong", "the twin: the same claiming `result == 2`: the postcondition fails",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 5)};
            k.fail("postcondition", pos.post);
        });
     lc("hcstr_calloc_overwritten",
-       "twin: `p[0] = 1; p[1] = 1` over a block of two: the block holds no 0 (`out-of-bounds` at the call)",
+       "the twin: `p[0] = 1; p[1] = 1` over a block of two: the block holds no 0 (`out-of-bounds` at the call)",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 6)};
@@ -463,14 +485,14 @@ void define_hc_cases()
            gstr(k, 7);
        });
     lc("hcstr_calloc_offset_end",
-       "twin: `mylen(p + n)`: the argument is at the block's end: no cell below it: `out-of-bounds` at the call",
+       "the twin: `mylen(p + n)`: the argument is at the block's end: no cell below it: `out-of-bounds` at the call",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 8)};
            k.fail("out-of-bounds", pos.call);
        });
     lc("hcstr_calloc_freed",
-       "twin: `free(p)` before the call: the block's cells are not held: `permission` (the marked row)",
+       "the twin: `free(p)` before the call: the block's cells are not held: `permission` (the marked row)",
        [=](Kit& k)
        {
            const Pos pos {gstr(k, 9)};
@@ -698,7 +720,7 @@ void define_hc_cases()
        {
            lit_blk(k, 0);
        });
-    lc("hcconst_malloc_16_at_k", "twin: p[16] over a block of 16: out-of-bounds",
+    lc("hcconst_malloc_16_at_k", "the twin: p[16] over a block of 16: out-of-bounds",
        [=](Kit& k)
        {
            const SrcLoc w {lit_blk(k, 1)};
@@ -710,13 +732,13 @@ void define_hc_cases()
        {
            lit_blk(k, 2);
        });
-    lc("hcconst_calloc_16_nonzero", "twin: `calloc(16, 1)` read as non-zero: `check(p[3] == 1)` fails",
+    lc("hcconst_calloc_16_nonzero", "the twin: `calloc(16, 1)` read as non-zero: `check(p[3] == 1)` fails",
        [=](Kit& k)
        {
            const SrcLoc w {lit_blk(k, 3)};
            k.fail("check", w);
        });
-    lc("hcconst_calloc_16_leak", "twin: a `calloc(16, 1)` block that is not freed leaks",
+    lc("hcconst_calloc_16_leak", "the twin: a `calloc(16, 1)` block that is not freed leaks",
        [=](Kit& k)
        {
            const SrcLoc w {lit_blk(k, 4)};
@@ -727,7 +749,7 @@ void define_hc_cases()
        {
            lit_blk(k, 5);
        });
-    lc("hcconst_malloc_2_at_k", "twin: p[2] over a block of 2: out-of-bounds",
+    lc("hcconst_malloc_2_at_k", "the twin: p[2] over a block of 2: out-of-bounds",
        [=](Kit& k)
        {
            const SrcLoc w {lit_blk(k, 6)};

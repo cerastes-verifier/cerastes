@@ -50,6 +50,9 @@ struct Expect
     std::string msg;      // restrict to checks whose message contains this ("" = any)
     int note_line {-1};   // when >= 0, the map entry must carry a note at this source line
     int only_hit {-1};    // when >= 0: of the `count` matching checks (in Viper line order) only this one must fail
+    // How many errors Silicon reports for each failing check: a check that asserts a conjunction whose conjuncts all fail is reported once per
+    // failed conjunct, at the one line (the harness matches the multiset of (category, line)); 1 for a check that is one assertion.
+    size_t repeat {1U};
 };
 
 // A kit for building programs: every node gets a fresh source line, so an expectation can name a node.
@@ -113,6 +116,14 @@ public:
     {
         Expect e {category, l.line, count, "", msg, -1};
         e.only_hit = static_cast<int>(index);
+        expects.push_back(e);
+    }
+
+    // The failing check is a conjunction (`a && b`) whose `times` conjuncts all fail for the program: Silicon reports one error for each, at the check's line.
+    void fail_each_conjunct(const std::string& category, const SrcLoc& l, size_t times)
+    {
+        Expect e {category, l.line, 1U, "", "", -1};
+        e.repeat = times;
         expects.push_back(e);
     }
 
@@ -1686,8 +1697,44 @@ bool is_struct_pointer_row(const MapRow& r)
            r.msg.size() >= tail.size() && r.msg.compare(r.msg.size() - tail.size(), tail.size(), tail) == 0;
 }
 
+// A lowering case's description is the first line of its `.vpr` (`// <description>`), and scripts/run_tests.py reads every comment line of a test's leading
+// block that starts with a header key as a header line (its `_EXPECT_RE`, `_MODE_RE`, `_TWIN_RE`, `_TWIN_EXEMPT_RE`, `_FE_OPTIONS_RE`, `_C_ONLY_RE`, `_VERIFY_OPTIONS_RE`,
+// `_TIMEOUT_RE`, and `_VERIFY_OPTIONS_NEAR_RE` for a line that nearly spells `verify-options:`): a description that begins with a key made 18 cases refuse to run in
+// Silicon (`twin:` does not apply to .vpr files; the Linux nightly 50490091122).  Returns the problem, or "".
+std::string description_problem(const std::string& doc)
+{
+    if (doc.find_first_of("\r\n") != std::string::npos)
+    {
+        return "the description has a line break: only its first line would be a comment in the .vpr";
+    }
+    static const std::vector<std::string> keys {
+        "expect", "mode", "twin", "twin-exempt", "cerastes-fe-options", "c-only", "verify-options", "timeout"};
+    // the harness strips the line and matches `//\s*<key>:`; the description follows `// `, so its leading blanks are the key's `\s*`
+    const size_t first {doc.find_first_not_of(" \t")};
+    const std::string rest {first == std::string::npos ? std::string {} : doc.substr(first)};
+    for (const std::string& key : keys)
+    {
+        if (rest.compare(0U, key.size() + 1U, key + ":") == 0)
+        {
+            return "the description starts with the header key `" + key +
+                   ":`, which scripts/run_tests.py reads as a header line of the .vpr; reword it (for example `the twin: ...`)";
+        }
+    }
+    static const std::regex nearly {R"(^verify[-_ ]?options?\b)", std::regex::icase};
+    if (std::regex_search(rest, nearly))
+    {
+        return "the description starts like the `verify-options:` directive, which scripts/run_tests.py reads as a header error in a .vpr";
+    }
+    return {};
+}
+
 bool run_lowering_case(const Case& c, const std::string& dir, std::string& problem)
 {
+    if (const std::string why {description_problem(c.doc)}; !why.empty())
+    {
+        problem = why;
+        return false;
+    }
     Kit k;
     c.build(k);
     std::vector<Diag> diags {check_program(k.prog)};
@@ -1778,7 +1825,10 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
             {
                 reason = "tuple.false";
             }
-            fails.emplace_back(r->vpr_line, std::string(hc) + ":" + reason);
+            for (size_t rep {0U}; rep < e.repeat; ++rep)
+            {
+                fails.emplace_back(r->vpr_line, std::string(hc) + ":" + reason);
+            }
         }
     }
     for (const Kit::RowCount& want : k.row_counts)
