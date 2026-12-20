@@ -1,0 +1,236 @@
+## string_subobject_element_memset.c
+V308 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(member(loc(block_of(v_v__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(memb
+V309 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(member(loc(block_of(v_v__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(memb
+V310 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_v__0), k), 1), j) } (((0 <= k) && (k < 2)) && ((0 
+V311 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_v__0), k), 1), j) } (((0 <= k) && (k < 2)) && ((0 
+V312 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_v__0)).lv)
+V281 surv={'assert-dropped': 1, 'bound-widened': 1} kill={'bound-widened': 1} | assert !(((offset_of(v_v__0) + 1) < 0) || (len(block_of(v_v__0)) <= (offset_of(v_v__0) + 1)))
+V282 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !((0 < 0) || (len(member(loc(block_of(v_v__0), offset_of(v_v__0) + 1), 1)) < 0))
+V285 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__8 != null) && ((t__8 == null) || (((t__8 == loc(block_of(t__8), offset_of(t__8))) && (0 <= offset
+V286 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) > none
+V288 surv={'assert-dropped': 1} kill={} | assert none < t__10
+V289 surv={'assert-dropped': 1} kill={} | assert t__10 < write
+V290 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V291 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V292 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V293 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) >= t__10
+V294 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert ((((((-128) <= 0) ? 1 : 0) != 0) && (((0 <= 255) ? 1 : 0) != 0)) ? 1 : 0) != 0
+V297 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__11 != null) ==> (perm(lvloc(block_of(t__11)).lv) > none)
+## string_subobject_member_strcpy.c
+V304 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(t__9), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__9), k).v_scha
+V305 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(t__9), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__9), k).d_scha
+V306 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__10), k).v_sc
+V307 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__10), k).d_sc
+V308 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_s__0)).lv)
+V258 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !((0 < 0) || (len(member(v_s__0, 0)) < 0))
+V265 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__1 != null) && ((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset
+V266 surv={'assert-dropped': 1} kill={} | assert !((t__2 > 0) && ((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) == none) || (perm(loc(block_of(t__
+V267 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__1)).lv) > none
+V268 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__3 != null) && ((t__3 == null) || (((t__3 == loc(block_of(t__3), offset_of(t__3))) && (0 <= offset
+V269 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__3)).lv) > none
+V270 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((((block_of(t__1) == block_of(t__3)) && (0 < t__2)) && (0 < t__4)) && (offset_of(t__1) < (offset_of(
+V274 surv={'assert-dropped': 1} kill={} | assert none < t__5
+V275 surv={'assert-dropped': 1} kill={} | assert t__5 < write
+V276 surv={'assert-dropped': 1} kill={} | assert none < t__7
+V277 surv={'assert-dropped': 1} kill={} | assert t__7 < write
+V278 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V279 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V280 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V281 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V282 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V283 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V284 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V285 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__1)).lv) >= (t__5 + ((lvloc(block_of(t__1)) == lvloc(block_of(t__3))) ? t__7 : no
+V286 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__3)).lv) >= (t__7 + ((lvloc(block_of(t__3)) == lvloc(block_of(t__1))) ? t__5 : no
+V287 surv={'assert-dropped': 1} kill={} | assert loc(block_of(t__1), offset_of(t__1) + t__0).v_schar == 0
+V288 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__0))) 
+V292 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__8 != null) ==> (perm(lvloc(block_of(t__8)).lv) > none)
+## string_subobject_pointer_local_memcpy.c
+V319 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_src__1), k) } ((0 <= k) && (k < 8)) ==> acc(loc(block_of(v_src__1), k
+V320 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_src__1), k) } ((0 <= k) && (k < 8)) ==> acc(loc(block_of(v_src__1), k
+V321 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_src__1)).lv)
+V325 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_m__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 
+V326 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_m__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 
+V327 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_m__0)).lv)
+V280 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !(((offset_of(v_src__1) + 0) < 0) || (len(block_of(v_src__1)) < (offset_of(v_src__1) + 0)))
+V285 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__8 != null) && ((t__8 == null) || (((t__8 == loc(block_of(t__8), offset_of(t__8))) && (0 <= offset
+V286 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) > none
+V287 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__10 != null) && ((t__10 == null) || (((t__10 == loc(block_of(t__10), offset_of(t__10))) && (0 <= o
+V288 surv={'assert-dropped': 1} kill={} | assert !((t__11 > 0) && ((perm(loc(block_of(t__10), offset_of(t__10)).v_schar) == none) || (perm(loc(block_of(
+V289 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__10)).lv) > none
+V290 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((((block_of(t__8) == block_of(t__10)) && (0 < t__9)) && (0 < t__11)) && (offset_of(t__8) < (offset_o
+V293 surv={'assert-dropped': 1} kill={} | assert none < t__12
+V294 surv={'assert-dropped': 1} kill={} | assert t__12 < write
+V295 surv={'assert-dropped': 1} kill={} | assert none < t__13
+V296 surv={'assert-dropped': 1} kill={} | assert t__13 < write
+V297 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V298 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V299 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V300 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__10), k) } ((offset_of(t__10) <= k) && (k < (offset_of(t__10) + t__11
+V301 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__10), k) } ((offset_of(t__10) <= k) && (k < (offset_of(t__10) + t__11
+V302 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__10), k) } ((offset_of(t__10) <= k) && (k < (offset_of(t__10) + t__11
+V303 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__10), k) } ((offset_of(t__10) <= k) && (k < (offset_of(t__10) + t__11
+V304 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) >= (t__12 + ((lvloc(block_of(t__8)) == lvloc(block_of(t__10))) ? t__13 :
+V305 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__10)).lv) >= (t__13 + ((lvloc(block_of(t__10)) == lvloc(block_of(t__8))) ? t__12 
+V306 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (v_p__2 != null) ==> (perm(lvloc(block_of(v_p__2)).lv) > none)
+V310 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__14 != null) ==> (perm(lvloc(block_of(t__14)).lv) > none)
+## string_subobject_pointer_param_memset.c
+V244 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (v_s__0 != null) && (offset_of(v_s__0) < len(block_of(v_s__0)))
+V245 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (v_s__0 != null) ==> (perm(lvloc(block_of(v_s__0)).lv) > none)
+V246 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !((0 < 0) || (len(member(v_s__0, 0)) < 0))
+V249 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__0 != null) && ((t__0 == null) || (((t__0 == loc(block_of(t__0), offset_of(t__0))) && (0 <= offset
+V250 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__0)).lv) > none
+V252 surv={'assert-dropped': 1} kill={} | assert none < t__2
+V253 surv={'assert-dropped': 1} kill={} | assert t__2 < write
+V254 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) 
+V255 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) 
+V256 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__0), k) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + t__1))) 
+V257 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__0)).lv) >= t__2
+V258 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert ((((((-128) <= 120) ? 1 : 0) != 0) && (((120 <= 255) ? 1 : 0) != 0)) ? 1 : 0) != 0
+V262 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__3 != null) ==> (perm(lvloc(block_of(t__3)).lv) > none)
+## string_subobject_row_strcpy.c
+V296 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_m__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 
+V297 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_m__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 
+V298 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_m__0)).lv)
+V253 surv={'assert-dropped': 1, 'bound-widened': 1} kill={'bound-widened': 1} | assert !(((offset_of(v_m__0) + 0) < 0) || (len(block_of(v_m__0)) <= (offset_of(v_m__0) + 0)))
+V254 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !((0 < 0) || (len(member(loc(block_of(v_m__0), offset_of(v_m__0) + 0), 0)) < 0))
+V261 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__1 != null) && ((t__1 == null) || (((t__1 == loc(block_of(t__1), offset_of(t__1))) && (0 <= offset
+V262 surv={'assert-dropped': 1} kill={} | assert !((t__2 > 0) && ((perm(loc(block_of(t__1), offset_of(t__1)).v_schar) == none) || (perm(loc(block_of(t__
+V263 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__1)).lv) > none
+V264 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__3 != null) && ((t__3 == null) || (((t__3 == loc(block_of(t__3), offset_of(t__3))) && (0 <= offset
+V265 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__3)).lv) > none
+V266 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((((block_of(t__1) == block_of(t__3)) && (0 < t__2)) && (0 < t__4)) && (offset_of(t__1) < (offset_of(
+V270 surv={'assert-dropped': 1} kill={} | assert none < t__5
+V271 surv={'assert-dropped': 1} kill={} | assert t__5 < write
+V272 surv={'assert-dropped': 1} kill={} | assert none < t__7
+V273 surv={'assert-dropped': 1} kill={} | assert t__7 < write
+V274 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V275 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V276 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V277 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__2))) 
+V278 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V279 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V280 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__3), k) } ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + t__4))) 
+V281 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__1)).lv) >= (t__5 + ((lvloc(block_of(t__1)) == lvloc(block_of(t__3))) ? t__7 : no
+V282 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__3)).lv) >= (t__7 + ((lvloc(block_of(t__3)) == lvloc(block_of(t__1))) ? t__5 : no
+V283 surv={'assert-dropped': 1} kill={} | assert loc(block_of(t__1), offset_of(t__1) + t__0).v_schar == 0
+V284 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__1), k) } ((offset_of(t__1) <= k) && (k < (offset_of(t__1) + t__0))) 
+V287 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__8 != null) ==> (perm(lvloc(block_of(t__8)).lv) > none)
+## string_strcmp_string_dropped_call.c
+V242 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} | assert forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + (s
+V243 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} | assert forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + (s
+V244 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0
+V245 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + (s
+V246 surv={'assert-dropped': 1, 'conjunct-dropped': 2} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(p_a__0), k) } ((offset_of(p_a__0) <= k) && (k < (offset_of(p_a__0) + (s
+V247 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(p_a__0)).lv) >= (amt_0 + ((lvloc(block_of(p_a__0)) == lvloc(block_of(p_b__1))) ? am
+V248 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} | assert forall k: Int :: { loc(block_of(p_b__1), k) } ((offset_of(p_b__1) <= k) && (k < (offset_of(p_b__1) + (s
+V249 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} | assert forall k: Int :: { loc(block_of(p_b__1), k) } ((offset_of(p_b__1) <= k) && (k < (offset_of(p_b__1) + (s
+V250 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((p_b__1 != null) && ((p_b__1 == null) || (((p_b__1 == loc(block_of(p_b__1), offset_of(p_b__1))) && (0
+V251 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(p_b__1), k) } ((offset_of(p_b__1) <= k) && (k < (offset_of(p_b__1) + (s
+V252 surv={'assert-dropped': 1, 'conjunct-dropped': 2} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(p_b__1), k) } ((offset_of(p_b__1) <= k) && (k < (offset_of(p_b__1) + (s
+V253 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(p_b__1)).lv) >= (amt_1 + ((lvloc(block_of(p_b__1)) == lvloc(block_of(p_a__0))) ? am
+V254 surv={} kill={'assert-dropped': 1} | assert (((((res != 0) ? 1 : 0) != 0) || (((sl_a__0 == sl_b__1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+## strings_strlen_unterminated_error.c
+V186 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_buf__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_buf__0), k
+V187 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_buf__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_buf__0), k
+V188 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_buf__0)).lv)
+V193 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_buf__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_buf__0), k
+V194 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_buf__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(v_buf__0), k
+V195 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_buf__0)).lv)
+V161 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((offset_of(v_buf__0) + 0) < 0) || (len(block_of(v_buf__0)) < (offset_of(v_buf__0) + 0)))
+V163 surv={'assert-dropped': 1, 'amount-raised': 1} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(v_buf__0) + 3)))
+V167 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__4 != null) && ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset
+V168 surv={'assert-dropped': 1} kill={} | assert !((t__5 > 0) && ((perm(loc(block_of(t__4), offset_of(t__4)).v_schar) == none) || (perm(loc(block_of(t__
+V169 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__4)).lv) > none
+V171 surv={'assert-dropped': 1} kill={} | assert none < t__6
+V172 surv={'assert-dropped': 1} kill={} | assert t__6 < write
+V173 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V174 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V175 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V176 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V177 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__4)).lv) >= t__6
+V178 surv={'assert-dropped': 1} kill={} | assert loc(block_of(t__4), offset_of(t__4) + t__3).v_schar == 0
+V179 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__3))) 
+## strings_literal_write_error.c
+V66 surv={'assert-dropped': 1} kill={} | assert v_s__0 != null
+V67 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (v_s__0 != null) ==> (perm(lvloc(block_of(v_s__0)).lv) > none)
+V68 surv={'assert-dropped': 1, 'bound-widened': 2} kill={} | assert !(((offset_of(v_s__0) + 1) < 0) || (len(block_of(v_s__0)) <= (offset_of(v_s__0) + 1)))
+V69 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !((121 < (-128)) || (127 < 121))
+V71 surv={} kill={'assert-dropped': 1} | assert !((perm(t__0.v_schar) != write) || (perm(t__0.d_schar) != write))
+## strings_upcase_zero_error.c
+V66 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert (((v_i__1 <= sl_s__0) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(block_of(v_s__0), q0) } (((0 <= (q0 -
+V67 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - 
+V68 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - 
+V77 surv={} kill={'clause-dropped': 1, 'bound-widened': 2} | invariant ((v_i__1 <= sl_s__0) ? 1 : 0) != 0
+V78 surv={'clause-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | invariant (((v_i__1 <= sl_s__0) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(block_of(v_s__0), q0) } (((0 <= (q
+V79 surv={} kill={'clause-dropped': 1, 'guard-true': 1, 'bound-widened': 2} | invariant forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - offset_of(v_s__0))) && ((q0 - offset_of
+V80 surv={'clause-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | invariant ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0
+V81 surv={'clause-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | invariant ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0
+V82 surv={'guard-true': 1, 'bound-widened': 2} kill={'clause-dropped': 1} | invariant forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - offset_of(v_s__0))) && ((q0 - offset_of
+V114 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert (((v_i__1 <= sl_s__0) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(block_of(v_s__0), q0) } (((0 <= (q0 -
+V115 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - 
+V116 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert ((((v_i__1 <= sl_s__0) ? 1 : 0) != 0) && (forall q0: Int :: { loc(block_of(v_s__0), q0) } ((0 <= (q0 - 
+## strings_heap_copy_short_error.c
+V262 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__2 != null) && ((t__2 == null) || (((t__2 == loc(block_of(t__2), offset_of(t__2))) && (0 <= offset
+V263 surv={'assert-dropped': 1} kill={} | assert !((t__3 > 0) && ((perm(loc(block_of(t__2), offset_of(t__2)).v_schar) == none) || (perm(loc(block_of(t__
+V264 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__2)).lv) > none
+V265 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__4 != null) && ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset
+V266 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__4)).lv) > none
+V267 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((((block_of(t__2) == block_of(t__4)) && (0 < t__3)) && (0 < t__5)) && (offset_of(t__2) < (offset_of(
+V271 surv={'assert-dropped': 1} kill={} | assert none < t__6
+V272 surv={'assert-dropped': 1} kill={} | assert t__6 < write
+V273 surv={'assert-dropped': 1} kill={} | assert none < t__8
+V274 surv={'assert-dropped': 1} kill={} | assert t__8 < write
+V275 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__2), k) } ((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__3))) 
+V276 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__2), k) } ((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__3))) 
+V277 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(t__2), k) } ((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__3))) 
+V278 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__2), k) } ((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__3))) 
+V279 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V280 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V281 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) 
+V282 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__2)).lv) >= (t__6 + ((lvloc(block_of(t__2)) == lvloc(block_of(t__4))) ? t__8 : no
+V283 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__4)).lv) >= (t__8 + ((lvloc(block_of(t__4)) == lvloc(block_of(t__2))) ? t__6 : no
+V284 surv={'assert-dropped': 1} kill={} | assert loc(block_of(t__2), offset_of(t__2) + t__1).v_schar == 0
+V285 surv={'assert-dropped': 1} kill={'guard-true': 1, 'bound-widened': 3} | assert forall k: Int :: { loc(block_of(t__2), k) } ((offset_of(t__2) <= k) && (k < (offset_of(t__2) + t__1))) 
+V286 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (v_buf__1 != null) ==> (perm(lvloc(block_of(v_buf__1)).lv) > none)
+V290 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__9 != null) ==> (perm(lvloc(block_of(t__9)).lv) > none)
+## strings_args_chars_error.c
+V62 surv={'assert-dropped': 1} kill={} | assert v_argv__1 != null
+V63 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (v_argv__1 != null) ==> ((perm(lvloc(block_of(v_argv__1)).lv) > none) || ARGV_LIVE(block_of(v_argv__1))
+V64 surv={'assert-dropped': 1, 'bound-widened': 2} kill={} | assert !(((offset_of(v_argv__1) + 0) < 0) || (len(block_of(v_argv__1)) <= (offset_of(v_argv__1) + 0)))
+V65 surv={'assert-dropped': 1} kill={} | assert perm(loc(block_of(v_argv__1), offset_of(v_argv__1) + 0).v_ptr_schar) > none
+V66 surv={'assert-dropped': 1} kill={} | assert loc(block_of(v_argv__1), offset_of(v_argv__1) + 0).d_ptr_schar
+V68 surv={'assert-dropped': 1} kill={} | assert t__0 != null
+V69 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__0 != null) ==> ((perm(lvloc(block_of(t__0)).lv) > none) || ARGV_LIVE(block_of(t__0)))
+V70 surv={'bound-widened': 2} kill={'assert-dropped': 1} | assert !(((offset_of(t__0) + 0) < 0) || (len(block_of(t__0)) <= (offset_of(t__0) + 0)))
+V71 surv={} kill={'assert-dropped': 1} | assert perm(loc(block_of(t__0), offset_of(t__0) + 0).v_schar) > none
+V72 surv={'assert-dropped': 1} kill={} | assert loc(block_of(t__0), offset_of(t__0) + 0).d_schar
+## string_h_overlap_error.c
+V291 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 6)) ==> acc(loc(block_of(v_a__0), k).v_
+V292 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 6)) ==> acc(loc(block_of(v_a__0), k).d_
+V293 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_a__0)).lv)
+V299 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 6)) ==> acc(loc(block_of(v_a__0), k).v_
+V300 surv={'exhale-dropped': 1} kill={} | exhale forall k: Int :: { loc(block_of(v_a__0), k) } ((0 <= k) && (k < 6)) ==> acc(loc(block_of(v_a__0), k).d_
+V301 surv={'exhale-dropped': 1} kill={} | exhale acc(lvloc(block_of(v_a__0)).lv)
+V251 surv={'assert-dropped': 1, 'bound-widened': 1} kill={} | assert !(((offset_of(v_a__0) + 2) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 2)))
+V252 surv={'assert-dropped': 1} kill={'bound-widened': 1} | assert !(((offset_of(v_a__0) + 0) < 0) || (len(block_of(v_a__0)) < (offset_of(v_a__0) + 0)))
+V257 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__6 != null) && ((t__6 == null) || (((t__6 == loc(block_of(t__6), offset_of(t__6))) && (0 <= offset
+V258 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__6)).lv) > none
+V259 surv={'assert-dropped': 1, 'conjunct-dropped': 2, 'bound-widened': 1} kill={} | assert (((t__8 != null) && ((t__8 == null) || (((t__8 == loc(block_of(t__8), offset_of(t__8))) && (0 <= offset
+V260 surv={'assert-dropped': 1} kill={} | assert !((t__9 > 0) && ((perm(loc(block_of(t__8), offset_of(t__8)).v_schar) == none) || (perm(loc(block_of(t__
+V261 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) > none
+V262 surv={'bound-widened': 1} kill={'assert-dropped': 1} | assert !(((((block_of(t__6) == block_of(t__8)) && (0 < t__7)) && (0 < t__9)) && (offset_of(t__6) < (offset_of(
+V265 surv={'assert-dropped': 1} kill={} | assert none < t__10
+V266 surv={'assert-dropped': 1} kill={} | assert t__10 < write
+V267 surv={'assert-dropped': 1} kill={} | assert none < t__11
+V268 surv={'assert-dropped': 1} kill={} | assert t__11 < write
+V269 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__6), k) } ((offset_of(t__6) <= k) && (k < (offset_of(t__6) + t__7))) 
+V270 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__6), k) } ((offset_of(t__6) <= k) && (k < (offset_of(t__6) + t__7))) 
+V271 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__6), k) } ((offset_of(t__6) <= k) && (k < (offset_of(t__6) + t__7))) 
+V272 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V273 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3, 'amount-raised': 1} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V274 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V275 surv={'assert-dropped': 1, 'guard-true': 1, 'bound-widened': 3} kill={} | assert forall k: Int :: { loc(block_of(t__8), k) } ((offset_of(t__8) <= k) && (k < (offset_of(t__8) + t__9))) 
+V276 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__6)).lv) >= (t__10 + ((lvloc(block_of(t__6)) == lvloc(block_of(t__8))) ? t__11 : 
+V277 surv={'assert-dropped': 1} kill={} | assert perm(lvloc(block_of(t__8)).lv) >= (t__11 + ((lvloc(block_of(t__8)) == lvloc(block_of(t__6))) ? t__10 : 
+V280 surv={'assert-dropped': 1, 'guard-true': 1} kill={} | assert (t__12 != null) ==> (perm(lvloc(block_of(t__12)).lv) > none)
