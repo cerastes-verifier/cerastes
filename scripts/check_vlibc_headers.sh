@@ -51,7 +51,9 @@ compiled=()
 for mode in c23 c++20; do
   args=()
   while IFS= read -r line; do
-    [[ "$line" == -D__CERASTES__=* ]] || args+=("$line")
+    # Also the driver's macOS `-D_FORTIFY_SOURCE=0` (decision 0075 item 14, amended in session 8): cerastes-fe refuses a -D of a
+    # reserved identifier, and the header check then reads the SDK's default headers, not the unfortified ones verify mode reads.
+    [[ "$line" == -D__CERASTES__=* || "$line" == -D_FORTIFY_SOURCE=* ]] || args+=("$line")
   done < <("$CERASTES_VERIFY" --cerastes_print_edg_command "$mode")
   [[ ${#args[@]} -gt 0 ]] || { echo "check_vlibc_headers.sh: no EDG arguments for $mode" >&2; exit 1; }
   # C++ only: EDG #541 (an exception specification that does not match the earlier declaration's) fires on glibc, where __THROW is

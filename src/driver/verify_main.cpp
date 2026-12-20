@@ -490,6 +490,12 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     edg = {
         "cerastes",
         "-D__CERASTES__=1", // before the user's options (0008)
+#if defined(__APPLE__)
+        // Decision 0075 item 14 (macOS): Apple's <_types.h> defines _FORTIFY_SOURCE as 2 when nothing has, and <_string.h> then (C only)
+        // includes <secure/_string.h>, which turns a call of memcpy, memset, strcpy and kin into __builtin___memcpy_chk and kin, a
+        // builtin with no contract.  Linux, and Windows/WSL, get nothing.
+        "-D_FORTIFY_SOURCE=0",
+#endif
         std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION,
     };
     // Decision 0046: the library directory is <vlibc>/include/vlibc (the shim); <vlibc>/include is searched too, for <vlibc/...>.  Both come

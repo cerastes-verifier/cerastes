@@ -485,11 +485,60 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     fortification** (P93 (b)): glibc declares none of the six with an asm label or a redirect; the shim declares
     `memcpy`, `memset` and `strcpy` with their names in parentheses (`void *(memcpy)(…)`), which macOS's
     `<secure/_string.h>` needs when it makes them function-like macros, and `vlibc_contracts.py` admits exactly that
-    spelling for exactly those names. No driver change: the driver already refuses `-D_FORTIFY_SOURCE` and
-    `-D__OPTIMIZE__` (reserved identifiers), and a unit that defines both itself and includes `<string.h>` is refused
-    at the shim's lines whether or not it calls anything (`annotation_reserved_library`: a contract in a library
-    file beside another source of contract or a body; fail closed; pinned by `string_reject_fortified.c`; Audit V1
-    S4: P93's earlier sentence, `call_without_contract`, predates the contracts). macOS is first seen in CI after Part V.
+    spelling for exactly those names. The driver refuses `-D_FORTIFY_SOURCE` and `-D__OPTIMIZE__` (reserved
+    identifiers), and on Linux a unit that defines both itself and includes `<string.h>` is refused at the shim's
+    lines whether or not it calls anything (`annotation_reserved_library`: a contract in a library file beside
+    another source of contract or a body; fail closed; pinned by `string_reject_fortified.c`; Audit V1 S4: P93's
+    earlier sentence, `call_without_contract`, predates the contracts). macOS is first seen in CI after Part V.
+    **macOS (amended in session 8, before the code: CI run 50435915072 and nightly 50490091122).** P93 (b) ran on
+    Linux only, and its "no driver change" does not hold on macOS: Apple's `<_types.h>` defines `_FORTIFY_SOURCE` as 2
+    when nothing has defined it, and at its end `<_string.h>` includes `<secure/_string.h>` when `__GNUC__` is defined,
+    `_FORTIFY_SOURCE > 0` and the language is C (not C++); that header makes `memcpy`, `memset` and `strcpy` (and
+    `memmove`, `strcat`, `strncpy` and the others it lists) function-like macros that expand a call to
+    `__builtin___memcpy_chk(d, s, n, __builtin_object_size(d, 0))` and its kin, a builtin with no contract
+    (`call_without_contract` at every C23 call; the shim's parenthesized declarations are untouched, the calls are
+    not). So **on macOS the driver passes `-D_FORTIFY_SOURCE=0` to EDG**, after `-D__CERASTES__=1` and before the
+    user's options, in the function that builds the verifier's EDG command (`build_edg_command`: `cerastes verify`,
+    the regeneration hook and the command probe); `cerastes-fe` (`src/driver/main.cpp`), which only prints the IL and
+    never verifies, keeps the system's default, and since it refuses a `-D` of a reserved identifier,
+    `check_vlibc_headers.sh` drops the probe's `-D_FORTIFY_SOURCE=` word as it drops `-D__CERASTES__=` (Audit A1's B1),
+    so on macOS the header check reads the SDK's default, fortified headers, where the parenthesized names are what it
+    exercises; on Linux it passes nothing (glibc fortifies only when a program
+    defines `_FORTIFY_SOURCE` itself, the case above). A C23 call of the six then resolves to the shim's declaration
+    on both platforms. **What is verified differs from the default native build on macOS (and on Linux whenever the
+    native build defines `_FORTIFY_SOURCE`, as GCC at `-O2` does on Ubuntu: Audit A1's N2), and for the three calls
+    that is sound:** an ordinary compiler fortifies the same call, and `__builtin___memcpy_chk(d, s, n, os)` behaves
+    as `memcpy(d, s, n)` whenever `n <= os` and aborts otherwise (`__builtin___memset_chk` and
+    `__builtin___strcpy_chk`, with `strlen(s) + 1` in place of `n`, alike; a checking version that also aborts when
+    source and destination overlap aborts only where the contracts, which own the destination and read the source,
+    exclude); `os` is the compiler's bound on the bytes from `d` to the end of
+    an object it points into, or `SIZE_MAX` when unknown: for `memcpy` and `memset` the whole object
+    (`__darwin_obsz0`, `__builtin_object_size(d, 0)`), for `strcpy` at the default level 2 the innermost subobject
+    (`__darwin_obsz`, `__builtin_object_size(d, 1)`: a member array, a matrix's row) (Apple's Libc,
+    `include/secure/_common.h` and `_string.h`, read in session 8). The contracts the verified call proves
+    (`owns_range(dest, n)`, `owns_range(s, n)`, `owns_range(dst, cerastes_strlen(src) + 1)`) hold only if those bytes
+    lie from `d` on inside the array `d` points into, which in cerastes's model is never wider than the innermost
+    array that holds `d`'s element: every range atom carries `offset_of(p) + n <= len(block_of(p))` (record 0060),
+    each row of a matrix and each member array is a block of its own (record 0064), and a byte-range argument is a
+    pointer to plain `char` (item 12); Audit A1 probed it (a `strcpy` or `memset` into a matrix row, a member array,
+    an element's member array, a member through an owned pointer, an offset into a heap block, a row of a
+    three-dimensional array: each over-size call fails `permission`, each fitting one verifies), and five pairs of
+    pins keep four of those shapes (`tests/vlibc/string_subobject_*.c` and `tests/vlibc/negative/string_subobject_*.c`:
+    a matrix row by `strcpy` and by `memcpy` through a pointer local, a member array, an element's member array, a
+    member through an owned pointer; the offset into a heap block and the row of a three-dimensional array were probed,
+    not pinned; Audit A2 probed a rows parameter too: its over-size calls fail `permission`). So `n <= os` on every execution the proof covers, and the fortified program
+    does what the verified one does. **Residuals, stated (Audit A1):** (S2) a program's own text that reads
+    `_FORTIFY_SOURCE` (`#if _FORTIFY_SOURCE > 0`, `#ifdef _FORTIFY_SOURCE`) reads it as cerastes defines it (0 on
+    macOS, undefined on Linux) and not as the native build does (on macOS undefined before any SDK header and 2 after
+    one; on Linux 3 under GCC at `-O2`), so what is verified is not what is compiled; it is the class of every configuration macro the two builds define
+    differently (`__EDG__`, `__OPTIMIZE__`, GCC's own `_FORTIFY_SOURCE 3` on Linux), older than this row and not
+    refused today (the owner is asked whether to refuse it); (S3) the macro channel rule (record 0011 item 4) treats
+    the driver's define as a command-line macro, not exempt as `__CERASTES__` is: if a system header expanded it
+    outside an `#if` or `#elif` line the unit would be refused (`program_macro_in_system_file`), fail closed; the
+    uses read are all `#if` lines. Every other name `<secure/_string.h>` and `<secure/_stdio.h>` fortify has no contract
+    on either platform (`call_without_contract`, as before). A macOS program that turns fortification back on (a
+    `#define _FORTIFY_SOURCE` of its own, or an `#undef` after which `<_types.h>` defines it as 2 again) reaches the
+    builtins and is refused at the call (fail closed, by reading: not run, macOS is seen only in CI).
     `vlibc_contracts.py`, `check_vlibc_headers.sh` and `tests/vlibc/trusted_contracts.txt` follow.
     **The helper's own contract (question 597; S61 (c)).** The six bodies verify, and `strcmp`'s guarded clause is
     well formed (the helper takes one length), but `memcmp`'s and `strcmp`'s bodies verify (13.5 s, 17.2 s) only when
@@ -864,7 +913,7 @@ verify` at `b646f329`, C23 and C++20, Linux; the drafts were the vlibc side sess
 | Probe | Found | Branch taken |
 |---|---|---|
 | (a) literals | every value site identifiable (`ck_string`: `length` with the terminator and any embedded zero, unsigned `value` bytes, `literal_kind`, `character_kind`; an argument or a pointer initializer is a `ck_address` `abk_constant` to it); each non-value site told apart by IL position; `"abc"[1]` not folded; C cuts a too-long initializer with warning #1828 | items 2, 8, 10 as written, with item 2's byte mapping and too-long refusal and item 10's identification text |
-| (b) `<string.h>`, `<cstring>` | the six plain, no asm label or redirect; fortified bodies only when a program defines `_FORTIFY_SOURCE` and `__OPTIMIZE__` itself (the driver refuses both as `-D`), then `call_without_contract`; macOS needs `(memcpy)`, `(memset)`, `(strcpy)` (the side session's finding) | item 14 as written, no driver change, the parenthesized spelling admitted |
+| (b) `<string.h>`, `<cstring>` | the six plain, no asm label or redirect; fortified bodies only when a program defines `_FORTIFY_SOURCE` and `__OPTIMIZE__` itself (the driver refuses both as `-D`), then `call_without_contract`; macOS needs `(memcpy)`, `(memset)`, `(strcpy)` (the side session's finding) | item 14 as written, no driver change, the parenthesized spelling admitted; **amended in session 8 for macOS** (P93 ran on Linux only; macOS's `<_types.h>` defaults `_FORTIFY_SOURCE` to 2): the driver passes `-D_FORTIFY_SOURCE=0` on macOS (item 14) |
 | (c) conversions | each of `char *`↔`void *` (C implicit and cast, C++ implicit, cast and `static_cast`) is an `eok_cast` naming both types | items 12 and 15 as written |
 | (d) `main` | `(int, char **)`, `(int, char *[])`, a third parameter and `(int)` are ordinary methods today, none the entry | item 17 as written |
 | (e) helpers in the shim | accepted, encoded (`pf___vlibc_bytes_equal__0` and its `__wf`; `byte_same`, `byte_is` inlined by `cerastes_forall`) and verified silently, C23 and C++20; native: `inline` enough unless a native program calls a helper | item 14's helpers as written |

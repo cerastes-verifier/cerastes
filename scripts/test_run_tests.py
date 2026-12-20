@@ -20930,6 +20930,22 @@ class SystemIncludeRouteTests(unittest.TestCase):
                 self.assertTrue(others_dash_i and max(others_dash_i) < ordinary[0] < last_system, words)
                 self.assert_platform_order_kept(mode, words, real)
 
+    def test_fortify_source_define_is_the_macos_drivers_alone(self):
+        # decision 0075 item 14 (answers 660, 661; M4.6 session 8): on macOS the driver's EDG command carries
+        # `-D_FORTIFY_SOURCE=0` right after `-D__CERASTES__=1` (Apple's <_types.h> defines _FORTIFY_SOURCE as 2 when nothing
+        # has, and the secure <string.h> turns memcpy and kin into builtins with no contract); on every other platform the
+        # word is absent.  Both halves are asserted, so dropping the define on macOS and adding it everywhere both fail.
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                words = self.edg_words(mode)
+                self.assertIn("-D__CERASTES__=1", words)
+                fortify = [i for i, w in enumerate(words) if w.startswith("-D_FORTIFY_SOURCE")]
+                if sys.platform == "darwin":
+                    self.assertEqual([words[i] for i in fortify], ["-D_FORTIFY_SOURCE=0"], words)
+                    self.assertEqual(fortify[0], words.index("-D__CERASTES__=1") + 1, words)
+                else:
+                    self.assertEqual(fortify, [], words)
+
     def assert_platform_order_kept(self, mode, words, real):
         """The directories the driver and the compiler both list keep the compiler's order, /usr/local/include among them."""
         compiler = self.env.get("CERASTES_CLANG_CC")
