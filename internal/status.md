@@ -36,8 +36,7 @@ session"): the local run was killed by the memory reaper (3,611 passed, 0 failed
 verdict; the later stages did not run. The last green full check is still session 5's.
 
 **What you need to do:** merge and push (put the main checkout's uncommitted `internal/handoff.md` aside first);
-review questions 654 to 661 (659 to 661 answered at the close); answer the handoff's §8 (one question, the trusted
-pointer-identity contract, default (a)); start session 8.
+review questions 654 to 662 (659 to 662 answered at the close); start session 8.
 
 **What happened.**
 - **Seven hours lost.** At 05:43Z I asked question 657 with the question dialog after you had said you were away; the
@@ -63,7 +62,7 @@ row's close not started (session 8, as question 645 had them).
 **Questions settled:** 654 to 658, all by you (none by the advisor).
 **Surprises:** the dialog's block; Audit ML's hole; question 657's limit is wider than its reproducer (any parameter
 place, `static const` arrays); the macOS fortify cause (P93 (b) was measured on Linux only); a trusted contract that
-states a pointer identity is unsound before Part M (handoff §8 question 4).
+states a pointer identity is unsound before Part M (question 662: refused in session 8).
 **Sessions:** 7 of 10 used (627); session 8: the macOS fix, Part D, the row's close; a session 9 possible.
 **Machines:** this workstation: no process or container left, zombies 0 before and after, disk used/free 259/176 GB at the
 start and 259/175 GB after (13 GB of session scratch deleted); the box: container `m4.6-s7-check` removed, no process

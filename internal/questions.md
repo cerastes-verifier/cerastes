@@ -3006,3 +3006,11 @@ questions anyway. They were on main instead of in your worktree").
   fails in C++. **Answer (a):** `#define _DARWIN_C_SOURCE 1` in the body (if the macro channel refuses it, keep the
   `_POSIX_C_SOURCE` define out of C++ builds on `__APPLE__`), in session 8's macOS fix. Not taken: (b) `; platform:
   linux`.
+- **662. A trusted contract that states a pointer identity** (the same close, the owner's "a a a a": answer (a)).
+  **Unsound, independent of Part M** (no wrong verdict found in the suite). A user's bodiless declaration such as `bool
+  same(char *a, char *b) CERASTES_ENSURES(r, r == (a == b));` is trusted as written (decision 0012 item 1) and its `==`
+  is the model's identity with no comparison row (decision 0037 item 12), so it hands the caller equalities the model
+  decides and C does not (`&a + 1 == &b`), and with Part M the equality from which `ARGV_LIVE` of another block follows
+  (Audit M0's note 1; `internal/notes/m8.md`). **Answer (a):** refuse a pointer `==`/`!=` in a trusted (bodiless)
+  contract's `ensures` unless the comparison row's condition is also stated: a small encoder rule with pins and its
+  audit, in session 8 after the macOS fix; fail closed. Not taken: (b) M4.8; (c) the user's obligation, documented.

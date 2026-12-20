@@ -61,10 +61,10 @@ tenth would be its overflow: a question to you the moment it is foreseen).
 1. **Merge and push:** put the main checkout's edit aside (`git -C /home/mborland/Documents/cerastes/cerastes checkout --
    internal/handoff.md`), then `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
    `main`. The push is what lets session 8 see the macOS fix's effect (it is checked only on GitHub's macOS runner).
-2. **Review** `internal/questions.md` 654 to 658 ("M4.6 session 7").
-3. **Answer §8's one open question** (or let its default stand); 659 to 661 you answered at the close.
+2. **Review** `internal/questions.md` 654 to 662 ("M4.6 session 7").
+3. Nothing to answer: §8 is empty (659 to 662 answered at the close).
 4. **Start M4.6 session 8:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
-   orchestrator --model opus --effort xhigh`, first message `M4.6, session 8, the macOS fix then Part D
+   orchestrator --model opus --effort xhigh`, first message `M4.6, session 8, the macOS fix, question 662, then Part D
    (.claude/plans/m4-6-chars-and-strings.md §6; internal/handoff.md §3)`.
 5. **When you like, a side session: the parallel lint** (§3, last item).
 
@@ -82,6 +82,9 @@ tenth would be its overflow: a question to you the moment it is foreseen).
   (3) `macro_channel_feature_posix.c`'s native GCC C++ build: `_POSIX_C_SOURCE` hides `quick_exit`; your answer 661: `_DARWIN_C_SOURCE` in the body. The
   fix is confirmed only by a macOS CI run after your push: land it as its own commit, ask for the push, and read the
   macOS job before the session's close if it finishes in time (else the next session reads it).
+- **Then question 662's rule** (your answer (a)): refuse a pointer `==`/`!=` in a trusted (bodiless) contract's
+  `ensures` unless the comparison row's condition is stated too (`internal/questions.md` 662; record first, its pins,
+  its audit; about an hour).
 - **Then Part D** (the plan's §6: the pages and the tutorial; `internal/notes/m4.6.md` "Session 6" and "Session 7" for
   what each page gains) **and the row's close** (record 0075 accepted with its As built; `plan.md`'s row; the notes; the
   worktree `m4.6-vlibc` removed).
@@ -179,7 +182,7 @@ the first two; details in `internal/pending/m4.6/s7/status-details.md`):
 - **The lint's grouping pass** (`lint_grouping_forms`) still accepts some regrouped clauses of declared functions'
   contracts on real output: your answer 659 closes it in the parallel-lint side session (not fail closed at the lint
   layer; no wrong verdict).
-- **A trusted contract that states a pointer identity is unsound, before and apart from Part M** (§8 question 1).
+- **A trusted contract that states a pointer identity is unsound, before and apart from Part M** (your answer 662: refused in session 8, §3).
 - **Part M:** a function other than `main` cannot use `argv[i]` (its first use fails `lifetime`): `parse_args(argc,
   argv)` does not verify; the argument strings are not modelled (581); an `ensures` of the entry deeper than the
   encoder's limit is refused with an untrue text (`main_args_reject_ensures_argc_deep.c`: a pre-approved flip for the
@@ -215,15 +218,4 @@ notes written; or, if the macOS work leaves no room, Part D opens session 9 (rep
 
 ## 8. Questions for the owner
 
-Questions 659 to 661 were answered at the close ((a) each; `internal/questions.md`); one stays open:
-
-1. **A trusted contract that states a pointer identity.** **Unsound, independent of Part M** (no wrong verdict found in
-   the suite).
-   - *The facts.* A user's bodiless declaration such as `bool same(char *a, char *b) CERASTES_ENSURES(r, r == (a ==
-     b));` is trusted (decision 0012 item 1), and its `==` is the model's identity with no comparison row (decision 0037
-     item 12): it hands the caller equalities the model decides and C does not (`&a + 1 == &b`), and with Part M it can
-     hand `main` the equality from which `ARGV_LIVE` of another block follows (Audit M0's note 1; `internal/notes/m8.md`).
-   - *Options.* (a) **Recommended:** refuse a pointer `==`/`!=` in a trusted (bodiless) contract's `ensures` unless the
-     comparison row's condition is also stated, a small encoder rule with pins, in session 8 after the macOS fix (about
-     1 hour with its audit). (b) M4.8. (c) Document it as the user's obligation.
-   - *If you say nothing:* (a), fail closed.
+None open. Questions 659 to 662 were answered at the close ((a) each; `internal/questions.md`).
