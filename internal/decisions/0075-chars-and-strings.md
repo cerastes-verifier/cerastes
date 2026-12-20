@@ -5,7 +5,9 @@
   approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
   the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter
   `tests/viper-smoke/memory/s61_*.vpr` with the part that builds each form) and by the audits (A; B, BL; V; C, CL; P;
-  H; M; D). From its filing on, this record wins over the plan. **Part A is built** (session 2, Commit 1): items 1 and 2 as amended by Audit A
+  H; M; D). From its filing on, this record wins over the plan. **Part M is built** (session 7, Commit 9: item 17 as
+  amended before its code; Audits M0, M, re-reads M2, M3; the lint rows' Audit ML and re-reads ML2, ML3) **and question
+  657's fix** (item 9's amendment; Audits L1, L1L). **Part A is built** (session 2, Commit 1): items 1 and 2 as amended by Audit A
   (`internal/pending/m4.6/s2/auditor-report-1.md`, blocking B1 fixed and re-read: `auditor-report-2.md`). Two S61 outcomes fell outside the plan's tables;
   the owner answered both at the filing (2026-12-16): **596** (item 17: the load of `argv[i]` through `ARGV_LIVE`)
   and **597** (item 14: a `cerastes_forall` under `!` in a read `pure` function's `ensures`, built in Part V). Owner

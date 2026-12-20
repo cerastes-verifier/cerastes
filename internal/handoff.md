@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 6 (2026-12-18/19): Commits 6, 7 and 8 (Parts C2, P and H), the nightly CI split, the macOS harness fix, question 649's pins, the side session merged; next: M4.6 session 7 (Part M, Commit 9)
+# Handoff after M4.6 session 7 (2026-12-19): Part M (Commit 9), question 657's fix, the lint's grouping (654), the PR tier in parts (656); macOS CI red on `<string.h>` (fortify); next: M4.6 session 8 (the macOS fix first, then Part D and the row's close)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -7,90 +7,93 @@ settled question) and in git. A session adds nothing here but its own state, ste
 
 **M4.6 Chars and strings** (`.claude/plans/m4-6-chars-and-strings.md`, approved 2026-12-15; record 0075 wins over the
 plan) builds the string atoms, string literals and `const` arrays as read-only storage, vlibc's `<string.h>`, heap
-`char` buffers, `main(argc, argv)`, three VeriFast ports and the tutorial chapter "Strings". **Session 6** committed,
+`char` buffers, `main(argc, argv)`, three VeriFast ports and the tutorial chapter "Strings". **Session 7** committed,
 on the branch `m4.6`:
-- `0190b331`: the harness self-test on macOS (CI run 50332903393: `NothingLeftBehindTests` read a zombie as alive
-  without `/proc`).
-- `b0c98f71`: the nightly full check in parts (your answer 650; decision 0016 item 15): `CERASTES_CHECK_PART`
-  (`static`, `tests-K-of-8`, `long`), 9 jobs per macOS and Linux profile at night, the default `check.sh` unchanged.
-- `5d548ed7`, **Commit 6** (Part C2, record 0075 item 11): `const` arrays; a global or `static` one is a read-only
-  block held at `write / 2`, with per-holder groups; the lint's read-only rules (Audit CL3's blocking item fixed).
-- `47b187d3`: question 649 (an element atom `s[k]` is a range of one cell: a literal argument for it is accepted; no
-  encoder change; record 0075 item 10 (m)), its 36 pins, the one-past literal, two slow forall twins to the long tier.
-- `ae5359e0`, **Commit 7** (Part P): the ports of VeriFast's `strlen.c`, `memcpy.c`, `memcmp.c`.
-- `b6950935`, **Commit 8** (Part H, record 0075 item 16): heap `char` buffers, `calloc`'s zero row, literal counts
-  (your 652), a string root; `own_payload_reject_string.c` re-expected (your 651); the lint's grouping fix.
-- `f052b35b`: `string_memcpy_string_wrong.c` to the long tier (it timed out twice; 98 s on a quiet machine).
-- `881d78ed`: two `strcmp` long-tier twins get `// timeout: 1800` (your answer 653).
-- `54621782`: the merge of `main` (your side session of 2026-12-18, `9453aa23` to `6379a84b`: every file query the
-  program steers refused, handoff §8 question 2 of session 5 closed without an EDG change).
-**6 of 10 sessions used** (question 627: ten accepted). Session 7 is Part M (Commit 9), session 8 Part D (Commit 10)
-and the row's close, as the plan's §6 has them.
+- `98316ff2`: the push and pull-request jobs in parts (your answer 656; decision 0016 item 15): each reference profile
+  runs `static` and `tests-1-of-4` to `tests-4-of-4` with `CERASTES_CHECK_BASE` set; Windows one job; 11 jobs a push.
+- `2b679a72`: the lint compares trusted rows with their grouping (your answer 654). **It landed over Audit G's BLOCKING
+  verdict, which was against the claim "closed", not the code:** the change is a strict tightening and closes the three
+  families and the views, but its wider pass still accepts some regrouped clauses of declared functions' contracts on
+  real output (§8 question 1).
+- `0ef16977`, **Commit 9** (Part M, record 0075 item 17): `main(int argc, char **argv)` as the entry, `ARGV_LIVE`
+  (your 596), the lint rows that pin it; four audit rounds on the code and three on the lint rows.
+- `f7524d0b`, **question 657's fix** (your answer (a); record 0075 item 9): a loop over `argv` (or over a parameter's
+  place) beside a string literal or a read-only `const` array no longer ends in an internal error.
+**7 of 10 sessions used** (question 627: ten accepted). Session 8: the macOS fix, then Part D (Commit 10) and the
+row's close, as the plan's §6 has them; if Part D and the close do not fit after the macOS work, a session 9 (the
+tenth would be its overflow: a question to you the moment it is foreseen).
 
 ## 1. State
 
-- **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`6379a84b`, pushed by you with the side
-  session) + session 6's eight commits and the merge, `54621782` at the code's end, then the close. Nothing of session 6
-  is pushed. `main` has moved, so `merge --ff-only m4.6` works only because `m4.6` now contains `main` (the merge).
-  The side session's branch `side-has-include` and its worktree `.claude/worktrees/side-has-include` are yours: not
-  deleted (merged into `m4.6`; delete them when you like).
-- **The full check** at `54621782` on the box (`CERASTES_LONG=1`, 80 jobs, 1 h 38 min): red only on three Silicon
-  timeouts at 900 s of Part V's `strcmp` long-tier twins (`string_cxx_strcmp_wrong.cpp` [c++20],
-  `string_strcmp_equal_wrong.c` [c23, c++20]); 29,631 passed, 3 failed, 12 skipped. Your answer 653: their timeouts
-  raised to 1800 s (`881d78ed`), no rerun. `check.sh` stopped after the tests step, so the VIR self-test, the corpus
-  lint, the token table, the walker oracle and the docs did not run in it (each ran elsewhere this session on the
-  merged or the H build, but for the token table and the walker oracle: `internal/pending/m4.6/s6/status-details.md`).
-  **So the last green full check is session 5's at `dc7d606b`**; the next session's full check is the first over all of
-  session 6. A local run of the three on the merged build after the raise (`--long`, quiet workstation) passed all three within 459 s. Your side session works on the merged tree: its 58 test runs and `SystemFixtureTests` passed in
-  that check; its refusal refuses none of this session's tests.
-- **CI.** Run 50332903393 (your push of `cfe85aa1`): macOS failed in the harness self-test (fixed by `0190b331`, not
-  yet run there); Windows green; Linux (the PR tier) red after **5 h 57 min of the 6 h job limit**, on one 300 s
-  timeout (`tests/memory/negative/forall_not_loop_allsame_inverted.c` [c23], Commit Q's, unchanged since): §8 question 3. Run 50396755079 (your push of `6379a84b`) will fail on macOS the same
-  way (`0190b331` is not on `main`). **None of sessions 3 to 6's tests has run on macOS yet.** The nightly split has
-  never run on GitHub: its part durations are estimates (each test part about 2.5 h of a 6 h limit).
-- **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged (the side session needed no EDG change).
-- **Machines.** This workstation: the session's worktrees, freezes, refs, scratch and scratchpad deleted; no process,
-  no container of the session's; zombies 0; disk used/free 258/176 GB before, 264/170 GB after. The box: `m4.6-s6-check` removed, no other of ours; the
-  bundles, ref and logs deleted; the lane `~/cerastes-e1e2/base` at `54621782`; zombies 0; 346 GB free.
-- **What session 6 left:** record 0075 items 10 ((l) the side session's, (m) question 649's), 11, 16 amended; record
-  0016 item 15; `internal/questions.md` 647 to 653 (647 and 648 the side session's; 651 and 652 were session 6's 647
-  and 648, cited so in some comments: the concordance line there); `internal/notes/m4.6.md` "Session 6";
-  `internal/pending/m4.6/s6/` (`c2/`, `649/`, `p/`, `h/`, `ci/`: designs, every audit report, proofs, reports;
-  `status-details.md`).
+- **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`021d01d2`: your side session's advisor-agent
+  commits) + session 7's four commits and the close. Nothing of session 7 is pushed. **The main checkout has an
+  uncommitted edit of `internal/handoff.md`** (your "a" answers to session 6's §8, now recorded as questions 654 to
+  656): put it aside before the merge (§2 step 1).
+- **The full check:** **not completed, stopped on your word** (2026-12-20 about 01:24Z: "If the only failures are
+  timeouts just end the session"). The local run (8 jobs) was killed by Claude Code's memory reaper when the long tier
+  ran eight `strcmp`-heavy Silicon runs (3,611 passed, 0 failed by then; locally the suite would now take most of a
+  day). The box run (`CERASTES_LONG=1`, 64 jobs, `--init` container, from 21:00Z, under a load of 1,750 to 2,800 from
+  others' CI) passed its stages before the tests (build, lint, EDG configuration, harness self-test) and was stopped at
+  about 75% of the tests (in `tests/scalar`): **22,005 passed, 87 failed, 13 skipped; all 87 failures timeouts** (86
+  Silicon at their limits, one front-end at 600 s), none a verdict (log: `internal/pending/m4.6/s7/box-check-partial.log.gz`).
+  Not run: the tests after `tests/scalar`, the Viper lint of the tests' output, the VIR self-test and its lint, the token
+  table, the walker oracle, the docs (each but the walker oracle ran in this session's proofs on the final code). **The
+  last green full check is still session 5's (`dc7d606b`)**; session 8's is the first over sessions 6 and 7: run it on
+  the box when its load is low (`uptime`), with as many jobs as memory allows.
+- **CI.** Run 50435915072 (your push of `506c145d`): Windows green; Linux cancelled at six hours (the PR tier's single
+  job, fixed by `98316ff2`); **macOS red: 18,786 passed, 32 failed**: 29 C23 `<string.h>` runs refused with
+  `call_without_contract` on `__builtin___memset_chk`-style calls, 2 C++ `restrict` pins that verify, 1 native GCC build
+  (§3, first step). Nightly 50490091122 (the first split run, 12:57Z): `macos-27-static` failed (unread; likely
+  the same cause); Windows and two Linux `static` parts green; the rest unread at the close.
+- **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
+- **Machines.** This workstation: no process or container of the session's (the watchdog stopped); worktrees and
+  `refs/tmp/m4.6-s7-*` removed; `build/m4.6/s7` (13 GB) and the scratchpad (1.7 GB) deleted after the reports went to
+  `internal/pending/m4.6/s7/`; zombies 0 before and after; disk used/free 259/176 GB at the start, 272/163 before the
+  cleanup, 259/175 after. The box: container `m4.6-s7-check` (`--init`) removed, no process of ours, the bundle, the
+  lane's ref and logs deleted, the lane `~/cerastes-e1e2/base` at `f7524d0b`; zombies 0 after; 346 GB free.
+- **What session 7 left:** record 0075 items 9 and 17 amended (with (a) to (f) and the listed limits); decision 0038
+  item 9 and decision 0016 item 15 amended; `internal/questions.md` 654 to 658; `internal/notes/m4.6.md` "Session 7";
+  `internal/notes/m8.md` "From M4.6 session 7"; `internal/pending/m4.6/s7/` (`ci/`, `g/`, `m/`, `l1/`, `mac/`,
+  `status-details.md`, the state log).
 
 ## 2. Owner steps
 
-1. **Merge and push:** on `main`, `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
-   `main`. If the main checkout has an uncommitted edit, put it aside first (`git -C ... checkout -- <file>`).
-2. **Review** `internal/questions.md` 649 to 653 ("M4.6 session 6"): 650 to 653 are your answers; 649 was settled with
-   the advisor.
+1. **Merge and push:** put the main checkout's edit aside (`git -C /home/mborland/Documents/cerastes/cerastes checkout --
+   internal/handoff.md`), then `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
+   `main`. The push is what lets session 8 see the macOS fix's effect (it is checked only on GitHub's macOS runner).
+2. **Review** `internal/questions.md` 654 to 658 ("M4.6 session 7").
 3. **Answer §8** (or let each default stand).
-4. **Start M4.6 session 7:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
-   orchestrator --model opus --effort xhigh`, first message `M4.6, session 7, Part M (.claude/plans/m4-6-chars-and-strings.md
-   §6; internal/handoff.md §3)`.
+4. **Start M4.6 session 8:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
+   orchestrator --model opus --effort xhigh`, first message `M4.6, session 8, the macOS fix then Part D
+   (.claude/plans/m4-6-chars-and-strings.md §6; internal/handoff.md §3)`.
+5. **When you like, a side session: the parallel lint** (§3, last item).
 
 ## 3. The next session's first steps
 
-- **CI first:** the run of your push (`gh run list --branch main`). It is the first macOS run of sessions 3 to 6's
-  tests and of `0190b331`, and the nightly after it is the first run of the split (decision 0016 item 15). Watch: the
-  harness self-test on macOS; every part's duration (a part over 4 h: raise N in `scripts/ci_toolchains.toml`'s
-  `[parts]`; over 6 h it is cancelled, reporting nothing); the `static` part's token table (its corpus is a
-  Silicon-free regeneration, run here once by hand); C1's `lit_*` and Part H's `heap_char_*` tests on macOS; vlibc's
-  `<string.h>` through the driver. A red job is fixed first.
-- **Read:** the plan's §6 (Part M), record 0075 item 17 with "The load of `argv[i]`" (question 596, `ARGV_LIVE`), item
-  18, `internal/notes/m4.6.md` "Session 6", this file.
-- **Part M's audit comes first:** record 0075 item 17 says the auditor reads its soundness argument (`ARGV_LIVE`: an
-  uninterpreted function, one `program_start` row, a disjunct in the load row of a loaded pointer, only in a program
-  with this entry) and the lint rows that pin `ARGV_LIVE` to `program_start` and the load row, before the code.
-- **The baseline** at the branch tip into `build/m4.6/s7/base`, from a side worktree of the tip (session 6's recipe:
-  `internal/pending/m4.6/s6/briefings/edg-backend-base.md`).
-- **Then Part M** as the plan's §6 says (edg-backend, il-analyst, lint-owner, test-mutator; Audit M, 45 minutes; Commit
-  9), and S61 (e)'s fixtures `s61_e_*` with it.
-- **The lint's grouping hole (§8 question 1)** if you answer (a): a lint-owner closes it before Part M's lint rows.
-- **Before every commit, lint the VIR self-test's Viper** (`build/cerastes-vir-selftest <dir>`, then `lint_viper.py
-  <dir>/*.vpr`) and the regenerated corpus (`lint_viper.py <regen dir>`), as `check.sh` does; **never pass `--help` to
-  `cerastes-vir-selftest`** (it takes any first argument as its output directory: two agents wrote 9,200 files into
-  `./--help` in session 6).
+- **CI first:** the run of your push and the nightly 50490091122 (every part's duration; `macos-27-static`'s failure).
+- **The macOS fix, before anything else** (a red job is fixed first): read
+  `internal/pending/m4.6/s7/mac/edg-backend-mac-report-1.md`. (1) The driver passes no `-D_FORTIFY_SOURCE=0` on any
+  platform (record 0075 item 14 and P93 (b) assumed it; P93 ran on Linux only); Apple's `<_types.h>` defines
+  `_FORTIFY_SOURCE` 2 by default and `<_string.h>` then includes `<secure/_string.h>` in C, which turns `memcpy`,
+  `memset`, `strcpy` into `__builtin___*_chk`. Fix: a macOS-only `-D_FORTIFY_SOURCE=0` in `build_edg_command`
+  (`src/driver/verify_main.cpp`, beside `-D__CERASTES__=1`), after record 0075 item 14's amendment (invariant 6); not on
+  Linux (`string_reject_fortified.c`, `platform: linux`). (2) The two `string_cxx_reject_user_restrict*.cpp` pins verify
+  on macOS: xnu's `<sys/cdefs.h>` empties `__restrict` in C++ (sound: native compilers see the same); §8 question 2.
+  (3) `macro_channel_feature_posix.c`'s native GCC C++ build: `_POSIX_C_SOURCE` hides `quick_exit`; §8 question 3. The
+  fix is confirmed only by a macOS CI run after your push: land it as its own commit, ask for the push, and read the
+  macOS job before the session's close if it finishes in time (else the next session reads it).
+- **Then Part D** (the plan's §6: the pages and the tutorial; `internal/notes/m4.6.md` "Session 6" and "Session 7" for
+  what each page gains) **and the row's close** (record 0075 accepted with its As built; `plan.md`'s row; the notes; the
+  worktree `m4.6-vlibc` removed).
+- **The baseline** at the tip into `build/m4.6/s8/base` (`internal/pending/m4.6/s7/m/briefings/edg-backend-base.md`);
+  before every commit lint the self-test's Viper and the regenerated corpus; never pass `--help` to the self-test.
+- **Side session: the parallel lint** (your request, 2026-12-19). The corpus lint takes about 25 minutes and the lint's
+  unit tests about 30, one job each. (1) Measure how the time splits between the token stage and the rules stage. (2)
+  The token stage already shards Java processes by `CERASTES_JOBS` (`scripts/viper_tokens/token_check.py`); sessions cap
+  it at 1 only by the workstation's memory rule: allow 4 to 8 when no verifier runs are going. (3) The rules stage is a
+  sequential loop in `scripts/lint_viper.py`'s `main()` (about line 21803): a process pool over files, problems in
+  input order, cross-file state per process; proof: serial and 8-worker output byte-identical over the corpora and
+  `scripts/testdata`, then a short read. (4) `scripts/test_lint_viper.py` sharded by class. About 2 to 3 hours.
 
 ## 4. Rules for every session
 
@@ -124,13 +127,18 @@ and the row's close, as the plan's §6 has them.
   part. Auditors cannot write files: they write their report to a scratch file and hand back its path, the verdict and
   the blocking list. **Give each pin set to one agent** (session 5 asked two test-mutators for the same re-read pins and
   got an exact duplicate).
-- **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks
-  (a push notification, then the question, as above); the rest at the close, each in full: whether it is fail closed or
-  unsound first, the facts, every option with its consequence, a recommended default.
+- **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks;
+  the rest at the close, each in full: whether it is fail closed or unsound first, the facts, every option with its
+  consequence, a recommended default. **Never the question dialog (`AskUserQuestion`): it blocks the whole session
+  until answered** (session 7 lost seven hours to one at 05:43Z while the owner slept). Always, present or away: a push
+  notification, the question in text in the session, a 15-minute background timer (`sleep 900` with
+  `run_in_background`), work on meanwhile; at the timer, build the recommended fail-closed answer and log it (the owner,
+  2026-12-19: "I still like the push notifications ... I just want them to expire after 15 minutes").
 - **Tests:** on this workstation or the box, whichever is faster; the plan lists every run; `check.sh` once, after the
   last code change; the box has no job cap from 21:00 to 05:00 UTC (24 jobs outside it) and is shared with others'
-  CI (its load reached 1,300 on 2026-12-17/18; check `uptime` and `free -g` first; the owner, 2026-12-18: in the uncapped
-  window use as many jobs as memory allows, not just 24; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
+  CI (its load reached 1,300 on 2026-12-17/18 and 1,500 to 2,600 on 2026-12-19 from 29 drone containers: choose the
+  machine by load, not cores; check `uptime` and `free -g` first; the owner, 2026-12-18: in the uncapped window use as
+  many jobs as memory allows, not just 24; 2026-12-19: more than 24 at the weekend if the load is low; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
   long-tier runs passed 900 s, though they finish within 459 s on a quiet machine and session 5's check at 48 jobs was
   green: the cause is not confirmed; their limit is now 1800 s); the recipe:
   `internal/pending/m4.6/s6/briefings/full-check.md` (a bundle into the lane `~/cerastes-e1e2/base`, `docker run -d
@@ -161,84 +169,82 @@ and the row's close, as the plan's §6 has them.
   session"); this file rewritten within 250 lines.
 
 
+
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (its last blocks), `internal/notes/s14.md`, `internal/notes/s15.md`, `internal/notes/m4.8.md`,
-`internal/notes/s12.md`, `internal/notes/s13.md`, `internal/notes/s9.md`, `internal/notes/m5.md`,
-`internal/notes/m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's. `internal/notes/m4.6.md`
-"Session 2" to "Session 6" hold what later parts must know. From session 6 (all fail closed but the first;
-`internal/pending/m4.6/s6/status-details.md`, "Limits listed"):
-- **The lint compares some trusted rows with their grouping parentheses dropped** (§8 question 1): fixed for every
-  counted heap view in Commit 8 (it was open in the `int` views since M4.5e2); still open for the `alloc_struct`
-  views' two-binder rows (204 regrouped mutants accepted), `copy_arr_<t>` (169, by design `norm_viper` there) and the
-  one-cell views' first clause; about 55 other `norm_viper` comparisons not probed. Not a wrong verdict: the encoder
-  writes the right rows; the lint, which is there to catch an encoder that does not, would miss a regrouping.
-- **Internal errors (exit 3):** a literal lent past its extent to a callee that itself holds a literal (Audit 649); a
-  group kept inside a loop body (M8); a pointer local tied to a `const` array passed to a function that holds it (M8).
-  With three literals held a past-extent lend can time out (Audit 649).
-- **Part H:** a zero row needs a ground term after a store (`calloc` then `p[0] = 'a'; strlen(p)` fails `out-of-bounds`:
-  an over-rejection); under `--strict-init` a counted character `malloc` cannot be received (as for `int`); the calloc
-  guard checks the size parameters' positions, not the routine's parameter count (no such routine exists).
-- **The lint, listed:** a group's bytes trusted (the encoder's); a loop that must carry a group not pinned; the lend
-  row's `assert false` placement; a malloc view's lead sentence before `; typed view:` not read; the empty-`if` rule
-  accepts two other whitespace spellings (no soundness weight); views of `short` and `unsigned` have no test.
-- **Older (sessions 3 to 5):** `__has_embed("f" limit(M))` with `M` a macro hangs the front end (the side session; not
-  chased); `my_strlen("abc" + 4294967296)` hangs it too; long literals are slow (256 bytes: 30 to 41 s); a folded
-  `K[c]` only at a single integer constant; the lint's limits in record 0075 item 14's 597 block; two branches of the
-  macro channel's classifier without self-test cases; Audit V2's notes N2 and N8; `walker_oracle.py:1921` can orphan a
-  front-end child; question 628's positions in some linemarker shapes; V2's five unevaluated positions;
-  `/usr/local/include` is read only through containers here.
+`internal/notes/m8.md` (its last blocks, "From M4.6 session 7" the newest), `internal/notes/s14.md`, `s15.md`, `m4.8.md`,
+`s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's.
+`internal/notes/m4.6.md` "Session 2" to "Session 7" hold what later parts must know. From session 7 (all fail closed but
+the first two; details in `internal/pending/m4.6/s7/status-details.md`):
+- **The lint's grouping pass** (`lint_grouping_forms`) still accepts some regrouped clauses of declared functions'
+  contracts on real output (§8 question 1): not fail closed at the lint layer (no wrong verdict: the encoder writes the
+  right rows).
+- **A trusted contract that states a pointer identity is unsound, before and apart from Part M** (§8 question 4).
+- **Part M:** a function other than `main` cannot use `argv[i]` (its first use fails `lifetime`): `parse_args(argc,
+  argv)` does not verify; the argument strings are not modelled (581); an `ensures` of the entry deeper than the
+  encoder's limit is refused with an untrue text (`main_args_reject_ensures_argc_deep.c`: a pre-approved flip for the
+  session that fixes it).
+- **Question 657's fix** covers formal and entry places only: a place through a loaded pointer or a global pointer
+  beside a held group in a loop, and a parameter's place lent to a callee beside a literal, still end in an internal
+  check (exit 3); a wrong program's same-field store beside a group prints an internal check beside its error.
+- **The checker crashes** on an `ensures` nested about 205 levels deep in an ordinary function (on the tip too).
+- **The lint's rule for question 657's snapshots** (Audit L1L's should-fix, `internal/pending/m4.6/s7/l1/`; lint layer
+  only: every text it wrongly accepts is refused by Silicon, because a snapshot cannot create permission): a blank line
+  in a loop header switches the rule off; the `blank_ok` companion covers one of 14 readers of the blanked view; the
+  rule claims a line by its first token (`none`, `write`, a plain `perm` through the formal's copy still admitted, as
+  before); `_cap_local_ok` is not tied to the capped dividend; a loop may drop a whole group kind. For the
+  parallel-lint side session or M4.8.
+- **From session 6, still open:** `internal/pending/m4.6/s6/status-details.md`, "Limits listed" (Audit G's S1 to S3 add
+  to its lint items).
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From M4.6 session 6: [an audit that finds a lint hole should check whether the same hole
-is older than the part (re-read HL found the `int` heap views open since M4.5e2)]; [a resumed agent's second
-hand-back can be refused: read its report file, or rerun the one probe yourself]; [cut each commit from a snapshot
-ref with a tree-id guard and land it through a detached checkout (`format.sh --check`, `--check-headers`,
-`check_parts.py verify`): six commits landed this way without a stray file]; [a merge of `main` after a side session:
-both sides numbered questions 647 and 648 and an amendment (l); the side whose number is in a diagnostic keeps it;
-count every citation (`src`, `tests`, `scripts`, diagnostics) before choosing]; [the box's state before a full check:
-the owner's side session may hold it]. **For the owner to confirm (from session 5):** questions asked in text after a
-push notification, with a 15-minute timer, instead of the dialog (651 and 652 this session; you answered in minutes).
+`internal/notes/process.md`. From M4.6 session 7: [never the question dialog: it blocks the session until answered,
+and it cost seven hours]; [when one lint change holds `lint_viper.py`, build the next lint rules in a private copy of
+`scripts/` and port the diff after the first lands]; [two commits from one worktree: cut each from per-path source refs
+(`refs/tmp/...`) and a file copy of the record without the later item's paragraph, and grep the commit object for the
+later item's names before landing]; [`land.sh`'s index reset drops `git add -N`: re-add new `.inc` files after it];
+[lint audits found more blocking holes than code audits: give a new trusted-text rule a full round with escapes];
+[a local full check no longer fits a session (8 jobs: most of a day; the long tier overruns memory): use the box].
 
 ## 7. Acceptance
 
-Each session's acceptance is in its plan; the results of finished sessions are in `internal/status.md`. The plan's
-Parts M and D each run one session later than its §6 says (question 645): session 7's acceptance is Commit 9 (Part M), session 8's
-Commit 10 (Part D) with record 0075 accepted and the row closed.
+Each session's acceptance is in its plan; the results of finished sessions are in `internal/status.md`. Session 8's: the
+macOS fix committed and the push asked for; Commit 10 (Part D); record 0075 accepted; the row closed in `plan.md`; the
+notes written; or, if the macOS work leaves no room, Part D opens session 9 (reported against ten).
 
 ## 8. Questions for the owner
 
-1. **Close the lint's grouping hole in the rule families it still has?** **Not fail closed at the lint layer** (no
-   wrong verdict: the encoder writes the right rows), on pushed `main`.
-   - *The facts.* The lint (record 0067) identifies each trusted row the encoder writes. Several rules compare rows
-     through `norm_viper`, which drops grouping parentheses, so a row that keeps the encoder's tokens and moves a
-     parenthesis compares equal. Re-read HL showed it on the counted heap views (a regrouped zero row let a false
-     assertion verify in Silicon); Commit 8 fixed every counted view (character and `int`). lint-owner-h2's survey
-     (`internal/pending/m4.6/s6/h/lint-owner-h2-report-1.md`, last section): 204 regrouped mutants accepted in the
-     `alloc_struct` views' two-binder rows (a regrouped `ensures` there would be false for every index), 169 in
-     `copy_arr_<t>`, and the one-cell views' first clause; about 55 other comparisons not probed.
-   - *Options.* (a) **Recommended:** a lint-owner closes them at the start of session 7, before Part M's lint rows
-     (the fix is the exact comparison Commit 8 uses; regenerate the 373 mutants with `scripts/lint_mutate.py`'s
-     `clause-regrouped` class over `scripts/testdata`, as that report's last section did; about 1 to 2 hours with a 30-minute
-     audit read). (b) M4.8, with the lint's other listed limits. (c) Leave it.
-   - *Recommendation:* (a): the lint is the only check of a trusted row. *If you say nothing:* (a), fail closed.
-2. **Is a nightly of about 56 jobs right?** Not a soundness matter.
-   - *The facts.* The split (`b0c98f71`) runs 9 jobs per macOS and Linux profile (8 test slices and `static`) on 5 Linux
-     profiles, macOS and Windows: about 56 jobs a night, run in waves on a plan's concurrency limit. Each part is
-     estimated at 2.5 h against the 6 h limit; nothing has run on GitHub yet.
-   - *Options.* (a) **Recommended:** keep it and read the first nightly; lower or raise N in `scripts/ci_toolchains.toml`'s
-     `[parts]` from what it shows. (b) Split only the reference profiles (`macos-27`, `ubuntu-26.04`) and run the other
-     Linux profiles at the PR tier at night.
-   - *Recommendation:* (a). *If you say nothing:* (a).
-3. **The push tier nearly fills GitHub's six-hour job limit on Linux.** Not a soundness matter: a cancelled job reports
-   nothing, so it cannot report a false green.
-   - *The facts.* CI run 50332903393 (your push of `cfe85aa1`): the Linux job, which runs the PR tier
-     (`CERASTES_CHECK_BASE`, a 1-in-8 sample of the Silicon runs), took 5 h 57 min of 360 minutes and failed on one
-     300 s Silicon timeout (`forall_not_loop_allsame_inverted.c` [c23]). The nightly split (`b0c98f71`) covers only
-     `schedule` and `workflow_dispatch`; a push of `m4.6` runs this tier and may be cancelled.
-   - *Options.* (a) **Recommended:** give the push and pull-request jobs the same parts (`tests-K-of-N` of the PR tier
-     beside `static`), a small change to `scripts/ci_profile.py` and the workflow, early in session 7; and move
-     `forall_not_loop_allsame_inverted.c` to the long tier if it times out again. (b) Raise the PR tier's sample from 1
-     in 8 to 1 in 16. (c) Leave it and dispatch the workflow by hand after a push.
-   - *Recommendation:* (a). *If you say nothing:* (a), as a short first item of session 7.
+1. **Question 654's remainder: close the lint's grouping pass for declared functions' contracts?** **Not fail closed
+   at the lint layer** (no wrong verdict: the encoder writes the right rows), on `m4.6`.
+   - *The facts.* Commit G (`2b679a72`) closed the three families session 6 found and the views, and is a strict
+     tightening (no text the tip refuses is accepted; 31,266 mutants, 0 regressions). Audit G
+     (`internal/pending/m4.6/s7/g/auditor-g-report-1.md`, B1) ran the commit's own rotation class over 32 real
+     declared-function files: 44 of 315 rotated clauses accepted (the tip 246), one turning a guarded row into "the result
+     is never null" for every result. The pass counts written forms instead of reading each clause's tree.
+   - *Options.* (a) **Recommended:** read each bodiless method's clause by `canon_viper`'s tree (or count the composite
+     guard as its own form), probe the rotation classes over `base/vpr` and `base/st`, in the parallel-lint side
+     session or early in session 8 (about 1 to 2 hours with a full audit round). (b) M4.8 with the lint's other listed
+     limits. (c) Leave it.
+   - *Recommendation:* (a). *If you say nothing:* (a), in the side session.
+2. **The two C++ `restrict` pins that verify on macOS: change their bodies or mark them Linux-only?** Not a soundness
+   matter (on macOS the program really has no `restrict`).
+   - *The facts.* `tests/vlibc/negative/string_cxx_reject_user_restrict.cpp` and `..._definition.cpp` expect
+     `unsupported_type` at L9 for a user's `__restrict`; xnu's `<sys/cdefs.h>` defines `__restrict` as nothing in C++.
+   - *Options.* (a) **Recommended:** spell it `__restrict__` in both bodies (no `expect:` change; the Linux verdict should
+     stay). (b) `; platform: linux` twins (they need your word).
+   - *If you say nothing:* (a).
+3. **The native GCC failure of `macro_channel_feature_posix.c` on macOS.** Not a soundness matter.
+   - *Options.* (a) **Recommended:** `#define _DARWIN_C_SOURCE 1` after the test's `_POSIX_C_SOURCE` (body only; if the
+     macro channel refuses it, guard the `_POSIX_C_SOURCE` define off for C++ on `__APPLE__`). (b) `; platform: linux`.
+   - *If you say nothing:* (a).
+4. **A trusted contract that states a pointer identity.** **Unsound, independent of Part M** (no wrong verdict found in
+   the suite).
+   - *The facts.* A user's bodiless declaration such as `bool same(char *a, char *b) CERASTES_ENSURES(r, r == (a ==
+     b));` is trusted (decision 0012 item 1), and its `==` is the model's identity with no comparison row (decision 0037
+     item 12): it hands the caller equalities the model decides and C does not (`&a + 1 == &b`), and with Part M it can
+     hand `main` the equality from which `ARGV_LIVE` of another block follows (Audit M0's note 1; `internal/notes/m8.md`).
+   - *Options.* (a) **Recommended:** refuse a pointer `==`/`!=` in a trusted (bodiless) contract's `ensures` unless the
+     comparison row's condition is also stated, a small encoder rule with pins, in session 8 after the macOS fix (about
+     1 hour with its audit). (b) M4.8. (c) Document it as the user's obligation.
+   - *If you say nothing:* (a), fail closed.

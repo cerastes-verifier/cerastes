@@ -21,6 +21,55 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 7 (2026-12-19): Commit 9 (Part M), question 657's fix, the lint's grouping (654), the PR tier in parts (656); seven hours lost to a blocking question dialog; macOS CI red on `<string.h>` (fortify; the fix is session 8's first step); 7 of 10 sessions used
+
+**Outcome.** Four commits on `m4.6`, nothing pushed:
+- `98316ff2`: the push and pull-request jobs in parts (question 656).
+- `2b679a72`: the lint compares trusted rows with their grouping (question 654). It landed over Audit G's BLOCKING
+  verdict, which was against the claim "closed", not the code: a strict tightening, three families and the views
+  closed; the wider pass's remainder is §8 question 1 of the handoff.
+- `0ef16977`, Commit 9: `main(int argc, char **argv)` as the program's entry (record 0075 item 17, `ARGV_LIVE`).
+- `f7524d0b`: question 657's fix (record 0075 item 9).
+**The full check:** not completed, stopped on your word ("If the only failures are timeouts just end the
+session"): the local run was killed by the memory reaper (3,611 passed, 0 failed); the box run (64 jobs, load 1,750 to
+2,800 from others' CI) reached about 75%: 22,005 passed, 87 failed, all timeouts (86 Silicon, 1 front end), none a
+verdict; the later stages did not run. The last green full check is still session 5's.
+
+**What you need to do:** merge and push (put the main checkout's uncommitted `internal/handoff.md` aside first);
+review questions 654 to 658; answer the handoff's §8 (four questions, each with a default); start session 8.
+
+**What happened.**
+- **Seven hours lost.** At 05:43Z I asked question 657 with the question dialog after you had said you were away; the
+  dialog blocks the session until answered, so nothing moved until your answer at about 13:00Z (the agents had
+  finished by 07:00Z). The rule is now in the handoff and in memory: a push, the question in text, a 15-minute timer.
+- **Part M:** a pre-code audit of item 17's argument and the three designs (Audit M0: PASS, seven should-fix taken;
+  the argument needed three premises, now in the record); four rounds on the code (M, M2, M3: three should-fix fixed,
+  one over-refusal pinned after the third round); three on the lint rows (Audit ML found a blocking hole: an unread
+  first row of `program_start` let `ensures false` verify must-fail programs; fixed; ML2, ML3 PASS). Every existing
+  program's Viper byte-identical (12,100 files); 85 new tests; self-test 4,665 + 1,323 cases.
+- **Question 657** (you chose to fix it now): a loop over `argv` in `main` ended in an internal error in any program with
+  a string literal. Fixed by subtracting the carried group's share from the loop's snapshot (Audit L1 PASS: no
+  permission created in any model; Audit L1L on its lint rule: PASS, five lint-layer should-fix items whose accepted texts Silicon refuses, in the handoff); 52 tests.
+- **CI:** run 50435915072's macOS job failed 32 tests: 29 C23 `<string.h>` runs (macOS's fortify macros: the driver never
+  passes `-D_FORTIFY_SOURCE=0`), 2 C++ `restrict` pins, 1 native GCC build; diagnosed (`internal/pending/m4.6/s7/mac/`),
+  not fixed (your answer 658: session 8 first). Linux was cancelled at six hours (fixed by `98316ff2`).
+
+**Deviations:** Part M's backstop edited by the il-analyst (its file); questions 654, 656, 657 built as their own commits
+(your answers); forms refused at the entry beyond item 17's list, home M8 (record 0075 item 17 (c)); Part D and the
+row's close not started (session 8, as question 645 had them).
+**Expectation corrections:** listed in `internal/pending/m4.6/s7/status-details.md` (new tests only, question 160; record
+0075 item 17's category `lifetime`, not `permission`).
+**Questions settled:** 654 to 658, all by you (none by the advisor).
+**Surprises:** the dialog's block; Audit ML's hole; question 657's limit is wider than its reproducer (any parameter
+place, `static const` arrays); the macOS fortify cause (P93 (b) was measured on Linux only); a trusted contract that
+states a pointer identity is unsound before Part M (handoff §8 question 4).
+**Sessions:** 7 of 10 used (627); session 8: the macOS fix, Part D, the row's close; a session 9 possible.
+**Machines:** this workstation: no process or container left, zombies 0 before and after, disk used/free 259/176 GB at the
+start and 259/175 GB after (13 GB of session scratch deleted); the box: container `m4.6-s7-check` removed, no process
+of ours, zombies 0 after, the lane at `f7524d0b`, 346 GB free before and after.
+**The first step of session 8:** CI (your push's run; the nightly 50490091122), then the macOS fix
+(`internal/pending/m4.6/s7/mac/edg-backend-mac-report-1.md`; record 0075 item 14 amended first).
+
 ## M4.6, session 6 (2026-12-18/19): Commits 6, 7 and 8 (Parts C2, P and H); the nightly CI split (650); the macOS harness fix; question 649's pins; the side session merged; the full check red only on three long-tier timeouts (raised, no rerun: 653); 6 of 10 sessions used
 
 **Outcome.** **Commit 6** (`5d548ed7`, record 0075 item 11): a `const` global or `static` local array of integers or
