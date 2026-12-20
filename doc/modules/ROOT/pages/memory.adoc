@@ -1771,11 +1771,15 @@ pass:[C++] `strlen` of a literal, which the compiler folds to a constant. A func
 that passes a literal to a callee that keeps it is reported at its `return` (`permission`: it "does not
 give back the share of the string literal").
 
-A function may return a literal, but the function that receives it cannot use it, and neither can one
-that reads it back from memory: nothing says the object it points to is alive there
-(xref:error-messages.adoc#_lifetime[`lifetime`], at the call that returns it). One limit is known: a function that reads a literal
-(or calls one that does) and lends a place of its own parameter (`cerastes_owns(*p)`) to a callee ends
-in a tool failure ("internal check: ... cerastes bug", exit status 3) instead of a verdict.
+A function may return a literal, but a call of it is reported, even when the result is discarded:
+nothing says the object the result points to is alive there
+(xref:error-messages.adoc#_lifetime[`lifetime`], at the call); a literal read back from memory is not
+readable either (`lifetime`). A call that passes a literal to a function that itself holds the same
+literal (a function that calls itself with it) is reported at the call (`permission`), although the
+program is correct. Known limits end in a tool failure ("internal check: ... cerastes bug", exit status
+3) instead of a verdict: a function that reads a literal (or calls one that does) and lends a place of
+its own parameter (such as `cerastes_owns(*p)`) to a callee, and in a loop beside a literal a `char`
+cell, a read place or a range of a parameter, or a place reached through a loaded or global pointer.
 
 [[const-arrays]]
 == `const` arrays
