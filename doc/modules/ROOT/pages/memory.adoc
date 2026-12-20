@@ -1370,7 +1370,8 @@ Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
 which cerastes cannot check as written); an element of the initializer that reads,
 writes or takes the address of the array itself; arrays of more than one
-dimension and of owning pointers; `const` arrays; a variable length; a range of elements
+dimension and of owning pointers; `const` arrays of other than integers and characters
+(<<const-arrays>>); a variable length; a range of elements
 in a loop invariant, a range or an element whose pointer is not a parameter; and in a
 `forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
@@ -1723,7 +1724,102 @@ member or element. A function may return the address of its
 `static` local; its caller can use the pointer when the contract says what it
 points to (<<results,Results that give a place>>), and otherwise a use of it is
 reported as xref:error-messages.adoc#_lifetime[`lifetime`]. A `static const`
-local is not supported yet.
+array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is
+not supported yet.
+
+[[string-literals]]
+== String literals
+
+A string literal read as a value is an object of its own that the program may read and never write.
+It may stand as the argument of a function that takes a string (xref:annotations.adoc#strings[Strings])
+or a range that is read, such as the source of `memcpy` (xref:verifying.adoc#string-h[`<string.h>`]); as the
+initializer or the assigned value of a pointer local to `char` (`const` or not); subscripted, or with
+an offset added (`"abc"[i]`, `*("abc" + i)`, `"abc" + n`), with `i` checked against its length and
+terminator; returned from a function whose result is a pointer to a character type; and as the
+argument of a pointer parameter that holds no atom. Every function that reads a literal, every
+function that calls one that does, and `main` know what its characters are:
+
+[source,c]
+----
+include::example$memory/literal_read.c[tag=source]
+----
+
+A write through a pointer into a literal is reported as
+xref:error-messages.adoc#_permission[`permission`] ("... or is a string literal, which no program may
+write"); in pass:[C++] the
+compiler refuses it first, since a literal's characters are `const` there. Each literal in the
+program text is its own object, and C lets two literals share storage, so nothing about their
+addresses can be proved beyond what their characters force: for two literals with the same
+characters, neither `p == q` nor `p != q` can be proved. A literal must be written as one or more ordinary quoted
+literals in a file cerastes verifies; a macro of your own that expands to one is fine.
+
+An array may be initialized from a literal: `char s[] = "abc";` and `char s[8] = "abc";` (a local, a
+global or a `static` local, of `char`, `signed char` or `unsigned char`) hold the literal's characters,
+its terminator when it fits, and zeros after it. A literal longer than the array is rejected.
+
+Not supported yet, each rejected: a literal as an arm of `?:`, in a cast, as the initializer of a
+member, of an array element, of a global or of a `static` pointer, as a default argument, in a
+contract, a loop clause, a `check`, ghost code or a `pure` function; a pointer to `unsigned char` or
+`signed char` set to a literal; a comparison of a literal with anything but a null pointer (a literal
+tested against null directly is always true: `array_address_null_test`, as for an array); a literal
+in a predicate, a lemma or a quantifier; `+__FILE__+`, `+__DATE__+`, `+__TIME__+`, `+__func__+` and the other predefined names and macros,
+raw string literals, a parenthesized literal as an initializer (`= ("abc")`), an array compound literal
+made from a literal, literals from
+a system header's macro or from a `-D` option, and literals made by `#` or by concatenation across
+macros; wide and UTF literals (`L"..."`, `u8"..."`, `u"..."`, `U"..."`); `sizeof("abc")`; and in
+pass:[C++] `strlen` of a literal, which the compiler folds to a constant. A function other than `main`
+that passes a literal to a callee that keeps it is reported at its `return` (`permission`: it "does not
+give back the share of the string literal").
+
+A function may return a literal, but the function that receives it cannot use it, and neither can one
+that reads it back from memory: nothing says the object it points to is alive there
+(xref:error-messages.adoc#_lifetime[`lifetime`], at the call that returns it). One limit is known: a function that reads a literal
+(or calls one that does) and lends a place of its own parameter (`cerastes_owns(*p)`) to a callee ends
+in a tool failure ("internal check: ... cerastes bug", exit status 3) instead of a verdict.
+
+[[const-arrays]]
+== `const` arrays
+
+An array of `const` integers or characters with an initializer is read-only. As a local it is an
+ordinary local array, which the compiler does not let the program write. As a global or a `static`
+local it is an object like a string literal: the program reads it, every function that reads it (and
+every function that calls one that does, and `main`) knows its values, and nothing may write it. It
+may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
+`*(K + 1)` are rejected), measured with `sizeof`, and passed, or a pointer into it, to a function of yours
+whose contract reads a range or takes a string (not to `memcpy`, `memcmp` or `memset`, which refuse a
+global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
+
+[source,c]
+----
+include::example$memory/const_arrays.c[tag=source]
+----
+
+Not supported yet, each rejected: a `const` array of `bool`, enumerations, `volatile` or `_Atomic`
+elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
+`pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
+that names the array; `return K` and `K == p`; a call that passes a pointer into the array to a function
+that also reads it itself (`permission`); and the rest of `const`: `const` structures and members,
+`const` arrays of structures, of pointers or of rows, `static const` scalars, the address of a whole
+`const` global (`&K`), `owns` or `owning` of a `const` place, `free` of a pointer to `const` or an
+allocation converted to one, and a conversion that removes `const` from what a pointer points to.
+
+[[program-arguments]]
+== The program's arguments
+
+`int main(int argc, char **argv)` (or `char *argv[]`) is the program's entry, and cerastes starts it
+as C describes: `argc` is not negative, `main` may read the pointers `argv[0]` to `argv[argc]` (not
+write them), `argv[argc]` is a null pointer, and each `argv[i]` below `argc` is not:
+
+[source,c]
+----
+include::example$memory/main_args.c[tag=source]
+----
+
+What the arguments point to is not described yet: reading or writing `argv[i][j]` is reported, and so
+is a use of `argv[i]` in a function other than `main` (passing `argv` itself to a function that reads
+the range is accepted at the call). Any other parameter list of `main` (a third parameter such as
+`envp`, `main(int)`, other types) is rejected, as are a `requires` on `main`, an `ensures` of `main`
+that holds an atom or names `argv`, a measure on `main`, and a call of it.
 
 [#results]
 == Results that give a place
@@ -2000,8 +2096,9 @@ types `short`, `int`, `long` and `long long` and their `unsigned` forms. The siz
 is written exactly so: the count, then `sizeof` of the pointer's own type.
 `sizeof(int) * n`, `n * sizeof *p`, `n * 4`, a constant count such as
 `2 * sizeof(int)`, a count that is itself a product (`n * m * sizeof(int)`),
-`calloc` of a count, and elements of a character, pointer or structure type are
-rejected; they are planned. The count may be any integer expression without a
+`calloc` of a count for these types, and elements of a pointer or structure type are
+rejected; they are planned. Characters have spellings of their own
+(<<heap-char-buffers,Character buffers>>). The count may be any integer expression without a
 call, an assignment or an increment; a negative count is
 xref:error-messages.adoc#_conversion[`conversion`] and a size that does not fit
 `size_t` is xref:error-messages.adoc#_overflow[`overflow`], both before anything
@@ -2034,6 +2131,25 @@ a pointer to an `int` that is not the start of an allocation the function holds
 points to unless the loop also names the pointer to its structure (`s`): its accesses
 are reported as `permission`. `realloc`, owners of
 arrays (`owning(n)`) and `cerastes_owns_block(p, n)` are planned.
+
+[#heap-char-buffers]
+*Character buffers.* For a pointer to `char`, `signed char` or `unsigned char`, `malloc(n)`,
+`malloc(n * sizeof(T))`, `calloc(n, 1)` and `calloc(n, sizeof(T))`, the result converted at once to
+`T *` (or assigned to one), allocate `n` characters, as an array on the heap of an integer type does:
+the function owns them, `p[i]` must lie in `[0, n)`, loops and `free` are as above. The characters
+of `malloc` have no value until the program writes them; those of `calloc` are all 0. The buffer, or a
+pointer into it, may be passed for a range; it may be passed as a string
+(xref:annotations.adoc#strings[Strings]: the string ends at the first zero in the buffer, which the call
+must show is there) when the pointer was declared with the allocation as its initializer and the
+callee takes the same character type (a pointer assigned the allocation later is rejected at the string
+call, `cerastes-string`). `malloc(n)` with a bare count for anything but a pointer to a character type
+is rejected, and so are `malloc(w * h)`, `malloc(strlen(s) + 1)`, `calloc(1, n)` and a `calloc` whose
+element size is not the character's.
+
+[source,c]
+----
+include::example$memory/heap_char_buffer.c[tag=source]
+----
 
 *Freeing.* `free(p)` needs the whole allocation that `p` points to the start
 of. Freeing it twice, freeing a local or global object or a structure's member,
@@ -3058,8 +3174,9 @@ These are rejected with a diagnostic, never approximated
   `cerastes_old` in a loop invariant other than the entry value of one element
   `a[k]` in the function of a quantifier (copy the value into a local before the
   loop);
-* globals defined in another file, `volatile`, `_Atomic`, `const` structure,
-  `const` array and thread-local globals, and `static const` locals;
+* globals defined in another file, `volatile`, `_Atomic`, `const` structure and
+  thread-local globals, `const` arrays of structures, pointers or rows, and `static const`
+  scalars (<<const-arrays>>);
 * an array of four or more dimensions, an array of three dimensions as a global, a
   `static` local or a member of a structure (<<three-dimensions>>), an array of arrays whose
   cells are structures (`struct point m[2][2]`), and an element structure with an
@@ -3133,8 +3250,8 @@ These are rejected with a diagnostic, never approximated
   object to the callee is the contract `requires(p == NULL || cerastes_owns_block(p))`,
   and there is no suppression for a pointer that dangles on purpose: cerastes proves
   or reports each use;
-* `realloc`, `calloc` of a count, and arrays on the heap of characters, pointers or
-  structures, or held by an owner (<<heap-arrays>>);
+* `realloc`, `calloc` of a count for elements other than characters, and arrays on the heap
+  of pointers or structures, or held by an owner (<<heap-arrays>>, <<heap-char-buffers,Character buffers>>);
 * in a function whose body is not in the file, an allocation that its contract
   takes or hands over through a pointer or a global (<<blocks-through-memory>>);
 * two pointers in a loop's invariant that each own an allocation through a
@@ -3149,11 +3266,16 @@ These are rejected with a diagnostic, never approximated
   allocator; `cerastes_owns_vlibc_block` is the spelling for vlibc's), and
   `vlibc_malloc`, `vlibc_calloc` and `cerastes_owns_vlibc_block` in pass:[C++]
   (<<vlibc-allocator,vlibc's allocator>>);
-* `void *` other than an allocation's result converted at once to `T *` and
-  the argument of `free` (<<heap>>), and pointers to unions, to functions and to
-  structures that are not supported;
+* `void *` other than an allocation's result converted at once to `T *`, the
+  argument of `free` (<<heap>>) and a pointer to plain `char` passed to `memcpy`,
+  `memcmp` or `memset` (xref:verifying.adoc#string-h[`<string.h>`]), and pointers to
+  unions, to functions and to structures that are not supported;
+* strings inside a structure or behind a pointer in memory, and the other limits of
+  xref:annotations.adoc#strings[Strings], <<string-literals>> and <<program-arguments>>;
 * `restrict`: on a parameter it is rejected because cerastes does not model the
-  promise it makes, and dropping the keyword does not change a program with
+  promise it makes (except on the C library's declarations of the functions vlibc gives
+  contracts, such as `memcpy` and `strcpy`, whose contracts promise what it asks:
+  xref:verifying.adoc#string-h[`<string.h>`]), and dropping the keyword does not change a program with
   defined behaviour (<<contracts,Pointer parameters and contracts>>); on a
   local, a global, a member, a result or the object a pointer points to it is
   rejected as a type; in the type of a cast or of a compound literal it is

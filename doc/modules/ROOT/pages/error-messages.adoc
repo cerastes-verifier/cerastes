@@ -51,7 +51,10 @@ those of the preprocessor rule (`cerastes-preprocessor_state_change`,
 that change its state], and that of a macro of yours that a system header expands
 (`cerastes-program_macro_in_system_file`) with xref:verifying.adoc#macro-in-system-file[system files],
 and that of a file of yours that the front end read as a system file
-(`cerastes-program_file_read_as_system`) with xref:verifying.adoc#program-file-as-system[system files].
+(`cerastes-program_file_read_as_system`) with xref:verifying.adoc#program-file-as-system[system files]. The
+rejections of strings (`cerastes-string`) and of a byte argument that does not point to plain `char`
+(`cerastes-byte_range`) are described with xref:annotations.adoc#strings[Strings] and
+xref:verifying.adoc#string-h[`<string.h>`].
 
 == precondition
 
@@ -642,6 +645,12 @@ right is missing:
 * at a read or a write of a global variable that the function's contract does
   not name (`cerastes_owns(g)` or `cerastes_reads(g)`;
   xref:memory.adoc#globals[Global variables]);
+* at a write into a string literal, which the program may only read ("writes `+*(s + 1)+` without
+  owning it: the object it points to may have ended, or is a string literal, which no program may
+  write"; xref:memory.adoc#string-literals[String literals]), and at a read of a character of the
+  program's arguments, which are not described yet ("reads `argv[0][0]` without owning it", beside
+  `out-of-bounds`: "reads `argv[0][0]` outside the object `argv[0]` points into";
+  xref:memory.adoc#program-arguments[The program's arguments]);
 * at a call, when the caller does not hold what the callee's `requires` asks
   for (`owns(*p)`, `reads(*p)`, `live(p)`), or passes one object to two
   parameters of which one owns it, whatever their types: `&s` and `&s.x` reach
@@ -1028,6 +1037,12 @@ may be outside the array; `f().data[j]` reads an element of the array member,
 whose index may be outside the array. An element read in a contract with an index outside the array its
 atom names is reported as `permission` in the contract instead, as any read the
 contract does not hold.
+
+A buffer passed to a function that takes a string (xref:annotations.adoc#strings[Strings]) must hold a
+terminator: when nothing shows a zero in the array, range or allocation from the argument on, the
+call is reported ("the buffer passed as a string is not shown to hold a terminator"). If the zero is
+there but known only from a fact about every element, a `CERASTES_CHECK` that names its cell lets the
+solver find it.
 
 A ghost sequence (xref:annotations.adoc#sequences[Ghost sequences]) is checked the same way at each
 operation that needs an index or a count, wherever the operation is written: "in

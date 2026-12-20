@@ -217,11 +217,13 @@ include::example$verifying/vlibc_explicit.c[tag=source]
 ----
 
 In this version vlibc covers `abort`, `exit` and `_Exit`, whose contract is
-that they do not return (`CERASTES_ENSURES(false)`), and `malloc`, `calloc` and
+that they do not return (`CERASTES_ENSURES(false)`); `malloc`, `calloc` and
 `free`, whose contracts say what an allocation is and that `free` takes the
-whole of one (xref:memory.adoc#heap[Allocated memory]). Every other function of
-the C library has no contract yet, and a call of one is rejected
-(`call_without_contract`); `realloc` gets its contract in a later milestone.
+whole of one (xref:memory.adoc#heap[Allocated memory]); and six functions of
+`<string.h>`: `strlen`, `strcmp`, `strcpy`, `memcpy`, `memcmp` and `memset`
+(<<string-h>>). Every other function of the C library has no contract yet, and
+a call of one is rejected (`call_without_contract`); `realloc` gets its
+contract in a later milestone.
 
 These contracts are *trusted*: cerastes verifies the calls against them, never
 the functions, which in your build are the platform's, and stay so.
@@ -248,6 +250,103 @@ only has to hold on the paths that return:
 ----
 include::example$verifying/vlibc_exit.c[tag=source]
 ----
+
+[[string-h]]
+=== `<string.h>`
+
+The six functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) take strings
+(xref:annotations.adoc#strings[Strings]) and ranges of characters
+(xref:memory.adoc#ranges[Ranges in contracts]):
+
+[cols="2,5"]
+|===
+|Function |Its contract
+
+|`strlen(s)`
+|`s` is a string; the result is its length, `cerastes_strlen(s)`.
+
+|`strcmp(s1, s2)`
+|`s1` and `s2` are strings; the result is 0 exactly when they have the same length and the same
+characters. Nothing is said about the sign of a result that is not 0.
+
+|`strcpy(dest, src)`
+|`src` is a string and the function owns the `cerastes_strlen(src) + 1` characters at `dest`, which
+need not hold values yet; afterwards each of them equals the character of `src` at the same index,
+`dest[cerastes_strlen(src)]` is 0, and the result is `dest`.
+
+|`memcpy(dest, src, n)`
+|The function owns the `n` characters at `dest`, which need not hold values yet, and reads the `n`
+at `src`; afterwards `dest[k] == src[k]` for every `k` below `n`, and the result is `dest`.
+
+|`memcmp(s1, s2, n)`
+|The function reads the `n` characters at each; the result is 0 exactly when they are equal, index
+by index. Nothing is said about the sign of a result that is not 0.
+
+|`memset(s, c, n)`
+|`c` is between -128 and 255 and the function owns the `n` characters at `s`, which need not hold
+values yet; afterwards each holds `c` as a `char` (`c - 256` when `c` is above 127), and the result
+is `s`.
+|===
+
+[source,c]
+----
+include::example$verifying/string_h.c[tag=source]
+----
+
+A `strcmp` of two strings held in local arrays can take the solver several minutes, past the
+driver's limit, which is then reported as a tool failure (exit status 3): pass such strings to a
+function of your own that takes them as parameters, as above.
+
+Because a function cannot own characters that the same call also reads through another argument,
+a `memcpy` or a `strcpy` whose source and destination overlap is reported at the call
+(xref:error-messages.adoc#_permission[`permission`]); C leaves such a call undefined:
+
+[source,c]
+----
+include::example$verifying/string_h_overlap_error.c[tag=source]
+----
+
+The `void *` parameters of `memcpy`, `memcmp` and `memset` take a pointer to plain `char`: the
+argument, before its conversion to `void *`, must have that type (a local array, a range or string
+parameter, an allocated buffer, a pointer into one of them, or a literal as a source). A pointer to
+another type (`int *`, `unsigned char *`, a structure) is rejected at the call
+(`cerastes-byte_range`), and so, for now, is a global or `static` array, `char` and `const` ones
+included; reading another object through characters is not supported yet. Their `void *` result is discarded, or
+converted back to `char *`.
+
+[source,c]
+----
+include::example$error-messages/byte_range_rejected.c[tag=source]
+----
+
+Copy between arrays of `char` instead:
+
+[source,c]
+----
+include::example$error-messages/byte_range_fixed.c[tag=source]
+----
+
+The C library declares the parameters of `memcpy` and `strcpy` `restrict`; on these
+declarations cerastes accepts it, because their contracts already promise everything `restrict` asks of the
+caller (the destination is owned, so nothing else the call reads can overlap it). On a declaration
+of your own `restrict` is still rejected.
+
+vlibc implements the six under its own names, `vlibc_strlen`, `vlibc_strcmp`, `vlibc_strcpy`,
+`vlibc_memcpy`, `vlibc_memcmp` and `vlibc_memset`, in `libvlibc`, with the same contracts, and
+cerastes verifies those implementations against them as part of its own tests (vlibc's
+`src/string.c`). Your program's calls of `strlen` and the others still reach the platform's
+functions, whose contracts stay trusted.
+
+On macOS the system's `<string.h>` makes `memcpy`, `memset`, `strcpy` and some others, in C, macros
+that call checking versions (`+__builtin___memcpy_chk+` and its kin) unless `+_FORTIFY_SOURCE+` is 0.
+On macOS, when cerastes verifies a file it defines `+_FORTIFY_SOURCE+` as 0, so it reads the plain
+functions; your ordinary build keeps the checking versions (and on Linux an ordinary build at `-O2`
+may define `+_FORTIFY_SOURCE+` too). That is safe for these calls: a checking version does what the
+plain function does whenever its bounds hold, and the contract of a verified call proves them. It
+also means that your own code that tests `+_FORTIFY_SOURCE+` (`+#if _FORTIFY_SOURCE > 0+`) may see
+another value under cerastes than in your build, on either platform, so do not make what a function
+computes depend on it. On Linux, a program that defines `+_FORTIFY_SOURCE+` and `+__OPTIMIZE__+` itself gets
+glibc's checking versions in the text cerastes reads, and it is rejected.
 
 The names vlibc covers are *reserved*: their contract comes from vlibc only. A
 contract written on another declaration of such a function is rejected
@@ -1420,7 +1519,7 @@ The constructs that are rejected in this version are:
   `switch` with an init-statement or with a declaration in its condition, and the
   forms of `switch` listed in <<control-flow>>.
 * *Declarations:* a `const` local with no initializer, a local initialized
-  from itself (`int x = x;`), `static const` and `static constexpr` locals,
+  from itself (`int x = x;`), `static const` and `static constexpr` scalar locals,
   `thread_local` and `extern` locals and globals, `volatile` globals, globals
   defined in another file (`extern` with no definition here), arrays other than
   those xref:memory.adoc#arrays[Arrays] describes (arrays of scalars as locals,
@@ -1448,10 +1547,16 @@ The constructs that are rejected in this version are:
   `std::terminate`).
 * *Contracts on the C library:* a contract on another declaration of a function
   that vlibc covers (`annotation_reserved_library`).
+* *Strings:* the forms that xref:annotations.adoc#strings[Strings],
+  xref:memory.adoc#string-literals[String literals], xref:memory.adoc#const-arrays[`const` arrays]
+  and xref:memory.adoc#program-arguments[The program's arguments] list as not supported yet
+  (`cerastes-string` among them), and an argument of `memcpy`, `memcmp` or `memset` that does not
+  point to plain `char` (`cerastes-byte_range`, <<string-h>>).
 * *Types:* pointers other than those xref:memory.adoc[Memory and ownership]
-  describes (`void *` other than an allocation's result converted at once and
-  the argument of `free`, `restrict` (on a parameter: cerastes does not model it;
-  drop the keyword),
+  describes (`void *` other than an allocation's result converted at once, the
+  argument of `free` and a `char *` given to the functions of <<string-h>>,
+  `restrict` (on a parameter of your own: cerastes does not model it; drop the
+  keyword),
   and pointers to unions, to functions and to structures that are not supported
   are rejected, and so are
   pointer conversions other than adding `const` to the object pointed to; its

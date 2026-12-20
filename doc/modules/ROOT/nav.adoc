@@ -14,6 +14,7 @@
 * xref:tutorial/lists.adoc[Predicates and a linked list]
 * xref:tutorial/trees.adoc[A tree that owns its subtrees]
 * xref:tutorial/sequences.adoc[What a list holds]
+* xref:tutorial/strings.adoc[Strings]
 
 .Reference
 * xref:annotations.adoc[Annotations]

@@ -103,6 +103,9 @@ text says. The messages in the output blocks are copied from a run.
 . xref:tutorial/sequences.adoc[What a list holds]: a stack's values as a ghost
   sequence, a reversal proved in place, a written step, a ghost local and a
   lemma.
+. xref:tutorial/strings.adoc[Strings]: the length of a string, literals and
+  constant tables, a string changed in place, `<string.h>`, a copy on the heap and
+  the program's arguments.
 
 List segments and pass:[C++] templates are
 not supported yet; each gets its chapter in the version that supports it. Until

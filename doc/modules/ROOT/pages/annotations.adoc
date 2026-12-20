@@ -1221,9 +1221,9 @@ include::example$annotations/predicates.cpp[tag=fold]
 
 == Specification functions
 
-`<cerastes.h>` declares eight functions in `namespace cerastes` for use in
-annotations: `owns`, `reads`, `live`, `old`, `forall`, `owns_range`, `reads_range` and
-`owns_block`. They are declared and type-checked like any function, and they
+`<cerastes.h>` declares these functions in `namespace cerastes` for use in
+annotations: `owns`, `reads`, `live`, `old`, `forall`, `owns_range`, `reads_range`,
+`owns_block`, and for strings `string`, `owns_string` and `strlen` (<<strings>>). They are declared and type-checked like any function, and they
 are never defined, so a program cannot call one. cerastes recognizes them by the
 declarations in `<cerastes.h>`: written `cerastes::old(x)`, or `old(x)` after
 `using namespace cerastes;` or `using cerastes::old;`, or as a template-id
@@ -1237,8 +1237,9 @@ included, even if argument-dependent lookup would find a function of yours:
 qualify your own functions there (this errs on the side of rejecting). C has no
 namespaces, so `<cerastes.h>` also declares the C spellings `cerastes_owns`,
 `cerastes_reads`, `cerastes_live`, `cerastes_owns_range`, `cerastes_reads_range`, `cerastes_forall` and
-`cerastes_old` (a macro), in C and in pass:[C++] alike, and `owns_block` with its C
-spelling `cerastes_owns_block` for allocations. Every name that begins with `cerastes_` or `CERASTES_`
+`cerastes_old` (a macro), in C and in pass:[C++] alike, `owns_block` with its C
+spelling `cerastes_owns_block` for allocations, and `cerastes_string`, `cerastes_owns_string` and
+`cerastes_strlen` for strings. Every name that begins with `cerastes_` or `CERASTES_`
 is reserved for `<cerastes.h>`: do not declare one of your own. cerastes refuses a macro of every such
 name that begins `CERASTES_` and of every name the header uses (<<_changing_the_cerastes_macro>>); a
 function or a macro of another such name is not detected. The functions:
@@ -1297,6 +1298,21 @@ an array, and one element])
 | for every value of the first parameter of the pure function `f`, the body of `f` holds, its other parameters
 given the trailing arguments (<<forall>>; xref:memory.adoc#quantifiers[Facts about every element]);
 `cerastes verify` accepts the C spelling, in C and pass:[C++]
+
+| `string(s)`
+| `cerastes_string(s)`
+| the parameter `s` points to a string the function may read: some length `n`, the characters
+`s[0]` to `s[n - 1]` none of them zero, and the terminator `s[n] == 0` (<<strings>>)
+
+| `owns_string(s)`
+| `cerastes_owns_string(s)`
+| the same, and the function may write the characters; it gives back a string of the same
+length (<<strings>>)
+
+| `strlen(s)`
+| `cerastes_strlen(s)`
+| the length `n` of the string a `string` or `owns_string` atom of the function's `requires`
+holds, a `size_t` (<<strings>>)
 |===
 
 `owns` and `reads` name a global variable or a member of a global structure (`+g.x+`), or, like
@@ -1510,6 +1526,113 @@ meaning:
 
 cerastes does not yet check that the lambda takes one more parameter than there are
 trailing arguments. Writing it correctly is your job today.
+
+[[strings]]
+== Strings
+
+A C string is a run of characters that ends at the first zero character, its _terminator_; nothing
+in its type says how long it is. Two atoms of `<cerastes.h>` describe a pointer parameter that holds
+one, and a term names its length:
+
+* `cerastes_string(s)` (`cerastes::string(s)` in pass:[C++]) in a `requires`: `s` points to a string
+  the function may read. There is a length `n`, the function's _length_ of `s`: the function may read
+  `s[0]` to `s[n]`, `s[n]` is 0, and no character before it is. In the `ensures` the atom only gives
+  the same parameter's string back.
+* `cerastes_owns_string(s)` (`cerastes::owns_string(s)`): the same, and the function may also write
+  the characters, so `s` is not a pointer to `const`. Its `ensures` form says again that `s[n]` is 0
+  and that no character before it is, for the same `n`: the function proves that it left the
+  terminator where it was and stored no zero before it. A function that changes the length of a
+  string is not supported yet.
+* `cerastes_strlen(s)` (`cerastes::strlen(s)`), a `size_t`: the length of a parameter whose string
+  atom the function's `requires` holds. It stands after that atom in the `requires`; in the `ensures`
+  (where it is the length on entry, which both atoms keep); in a loop invariant, a `check`, a
+  measure and ghost code; and as the count of a range or of a quantifier, alone or with a constant or a
+  parameter added or subtracted (`cerastes_reads_range(t, cerastes_strlen(s) + 1)` for another parameter
+  `t`). Anywhere else it is rejected (`cerastes-string`).
+
+[source,c]
+----
+include::example$annotations/strings_atoms.c[tag=source]
+----
+
+The parameter is a pointer to `char`, `signed char` or `unsigned char` (or a `typedef` of one, such
+as `uint8_t`) that the function never assigns. It has one string atom and no other atom. Inside the
+function the atom is the range `s[0]` to `s[n]`, exactly
+`cerastes_reads_range(s, cerastes_strlen(s) + 1)` (or `cerastes_owns_range` for the owned atom), and
+everything xref:memory.adoc#ranges[Ranges in contracts] says of a range holds: reads and writes of an
+element with their bound, loops, quantifiers, and lending the range to a callee. After a call of a
+function whose `ensures` gives back `cerastes_string(s)` the caller holds what it held before and has
+learned nothing new about the characters (without that `ensures` atom the callee keeps the share); after one that takes `cerastes_owns_string(s)` it knows that the string
+has the same length (again when the `ensures` gives the atom back), and about the characters only what
+the `ensures` says.
+
+=== What a call supplies
+
+The caller writes nothing for a string argument: cerastes works out the callee's length of it from
+the argument's shape.
+
+* A string literal, or a pointer into one at a constant offset: the literal's length from there.
+* The caller's own string parameter `p`: its length; `p + i` or `&p[i]`: that length minus `i`, and
+  the call must show `0 <= i` and `i` at most the length.
+* A named array, a range parameter of the caller's contract, a `const` array or a literal, or the
+  owner of an allocated character buffer, with or without an offset: the distance from the argument
+  to the first zero in that object. The call must show that the object holds a zero there; if it does
+  not, the call is reported (`out-of-bounds`: "the buffer passed as a string is not shown to hold a
+  terminator"). The solver finds the zero when the proof names its cell: a store of it, a read, a
+  `check`, or a fact such as the zeros of `calloc` or the terminator that `strcpy` writes. When the zero is
+  an interior cell known only from a fact about every element, add a `CERASTES_CHECK(buf[k] == 0)` that
+  names the cell.
+* A pointer local that points into one of these (the local holds a place in it, or is initialized
+  from one and never assigned): that object's rule, at the local's offset.
+
+A call lends the characters as a call that takes a range does: a read share for `cerastes_string`,
+and for `cerastes_owns_string` the caller must own them.
+
+[source,c]
+----
+include::example$annotations/strings_call_shapes.c[tag=source]
+----
+
+Any other argument is rejected at the call (`cerastes-string`: "cerastes cannot tell which buffer
+holds this string"): a pointer read from memory, a string inside a structure, the caller's own string
+minus an offset (`p - i`), or a pointer local that may point into one of two buffers:
+
+[source,c]
+----
+include::example$error-messages/string_untied_rejected.c[tag=source]
+----
+
+Pass each buffer by its own name instead:
+
+[source,c]
+----
+include::example$error-messages/string_untied_fixed.c[tag=source]
+----
+
+In pass:[C++] the atoms and the term are written in `namespace cerastes`:
+
+[source,cpp]
+----
+include::example$annotations/strings_cpp.cpp[tag=source]
+----
+
+When the owned atom's proof fails, the function is reported at its `return` (`postcondition`:
+"returns without `s` ending at `cerastes_strlen(s)` in a 0, which `cerastes_owns_string` promises", or
+"returns after setting an element of `s` before its terminator to 0, which `cerastes_owns_string`
+promises not to do"); a call that passes a string the caller has changed reports the callee's
+`precondition` ("... but the element at the end of its length may no longer be 0", "... an element
+before its terminator may have been set to 0"), and a pointer past the caller's own string
+`out-of-bounds` ("... it points outside the string ... this function was given").
+
+Not supported yet, each rejected: a string atom on anything but a parameter (a local, a global, the
+result, a member, an element of an array of pointers), in a `pure` function, a predicate or a lemma,
+in a loop invariant or a `check`, guarded by a condition or nested, beside `must_init` or
+`cerastes_owns_block`, or on a parameter whose address is taken; an `ensures` atom that the `requires`
+does not hold; `cerastes_strlen(s)` as a range's offset, in `owning(n)`, or with a signed `int` parameter
+added; a pointer to `wchar_t`, `char16_t`, `char32_t` or pass:[C++]'s
+`char8_t`. A function that changes the length of a string cannot be written yet either: its owned
+atom's `ensures` is reported. In pass:[C++] write `cerastes::strlen` qualified: with `<string.h>`
+included, an unqualified `strlen(s)` may name the library's function.
 
 [#sequences]
 == Ghost sequences

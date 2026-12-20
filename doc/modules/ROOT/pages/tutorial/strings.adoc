@@ -1,0 +1,182 @@
+= Strings
+:description: Verify C strings with cerastes: the length of a string, literals and constant tables, a function that writes a string in place, <string.h>, a copy on the heap and the program's arguments.
+
+A C string is a run of characters that ends at the first zero character, its _terminator_. Nothing in
+the type of a `char *` says how long the string is, so a function that walks one needs to know that a
+terminator is there before the end of the memory it may read. This chapter writes `strlen` and proves
+it, calls it on arrays and on string literals, reads a constant table, changes the characters of a
+string in place without moving its terminator, uses the functions of `<string.h>`, copies a string
+into a buffer from `malloc`, and counts the program's arguments. xref:annotations.adoc#strings[Strings]
+has the rules in full.
+
+== The length of a string
+
+[source,c]
+----
+include::example$tutorial/strings_strlen.c[tag=strlen]
+----
+
+`cerastes_string(s)` in the `requires` says that `s` points to a string the function may read: there
+is a length, `cerastes_strlen(s)`, the characters before it are not zero, and the one at it is. The
+loop's invariant keeps `i` at most that length, and the measure `cerastes_strlen(s) - i` shrinks on
+every iteration, so the loop ends. Inside the function the string is a range that the function reads,
+`s[0]` to `s[cerastes_strlen(s)]`, so every `s[i]` the loop reads is inside it. The `ensures` gives the
+string back and says that the result is its length.
+
+A caller writes nothing for the length: cerastes finds it from the argument. Here the argument is an
+array that holds `"hello"` and its terminator, and the length is the distance to the first zero in it:
+
+[source,c]
+----
+include::example$tutorial/strings_strlen.c[tag=caller]
+----
+
+An array without a terminator is not a string. The call is reported (line 25 of the whole file),
+because nothing shows that the buffer holds a zero:
+
+[source,c]
+----
+include::example$tutorial/strings_strlen_unterminated_error.c[tag=source]
+----
+
+[source,console]
+----
+strings_strlen_unterminated_error.c:25: error: out-of-bounds: the buffer passed as a string is not shown to hold a terminator
+----
+
+== Literals and constant tables
+
+A string literal is an object that the program may read and never write. It can be the argument of a
+function that takes a string, the value of a pointer local, or subscripted; every function that reads
+it knows its characters:
+
+[source,c]
+----
+include::example$tutorial/strings_literal.c[tag=source]
+----
+
+A write through a pointer to a literal is reported (line 13 of the whole file) in C, where a literal has type `char[4]`
+and the compiler accepts the store; in pass:[C++] it is `const char[4]` and the program does not
+compile:
+
+[source,c]
+----
+include::example$tutorial/strings_literal_write_error.c[tag=source]
+----
+
+[source,console]
+----
+strings_literal_write_error.c:13: error: permission: writes `*(s + 1)` without owning it: the object it points to may have ended, or is a string literal, which no program may write
+----
+
+An array of `const` integers or characters is the same kind of object when it is a global or a
+`static` local: the program reads it, and every function that reads it knows its values. Here a
+function promises a bound on any element of a table:
+
+[source,c]
+----
+include::example$tutorial/strings_table.c[tag=source]
+----
+
+== Changing a string in place
+
+`cerastes_owns_string(s)` lets the function write the characters as well. Its `ensures` gives back a
+string of the same length, so the function must prove that it left the terminator where it was and
+stored no zero before it. `upcase` turns lower-case letters into capitals; its invariant says that
+the characters it has passed are not zero and that the ones it has not reached are unchanged, each
+with a pure function and `cerastes_forall`
+(xref:tutorial/arrays.adoc[Arrays and quantifiers]):
+
+[source,c]
+----
+include::example$tutorial/strings_upcase.c[tag=upcase]
+----
+
+A caller then knows that its buffer still holds a string of the same length. A version that stores
+a zero in place of each `a` breaks the invariant (line 24 of the whole file), since the characters
+it has passed would no longer all be non-zero:
+
+[source,c]
+----
+include::example$tutorial/strings_upcase_zero_error.c[tag=source]
+----
+
+[source,console]
+----
+strings_upcase_zero_error.c:24: error: invariant-preserved: this loop invariant may not be preserved by an iteration
+----
+
+== `<string.h>`
+
+`strlen`, `strcmp`, `strcpy`, `memcpy`, `memcmp` and `memset` come with contracts in vlibc's
+`<string.h>` (xref:verifying.adoc#string-h[`<string.h>`]). `strcpy` and `memcpy` say what the
+destination holds afterwards, so a later read or `strlen` is known; `strcmp` and `memcmp` say when
+their result is 0:
+
+[source,c]
+----
+include::example$tutorial/strings_library.c[tag=source]
+----
+
+Each takes ranges and strings as the functions above do: `strcpy` needs a destination that holds the
+whole source with its terminator, and `memcpy` one that holds `n` characters, and neither may
+overlap its source.
+
+== A copy on the heap
+
+A buffer from `malloc(n)` for a `char *` holds `n` characters (`malloc(n * sizeof(char))` and
+`calloc(n, 1)` too, and those of `calloc` are all zero). `strcpy` may fill it once the buffer is not null and
+is long enough, and the program frees it:
+
+[source,c]
+----
+include::example$tutorial/strings_heap_copy.c[tag=source]
+----
+
+With room for fewer characters than `"abc"` and its terminator need (`n` may be 1), the call is
+reported (line 19 of the whole file):
+
+[source,c]
+----
+include::example$tutorial/strings_heap_copy_short_error.c[tag=source]
+----
+
+[source,console]
+----
+strings_heap_copy_short_error.c:19: error: permission: calls `strcpy`, which needs to own the range the pointer points to, without owning it
+----
+
+== The program's arguments
+
+`main(int argc, char **argv)` is where the program starts: `argc` is not negative, `main` may read
+the pointers `argv[0]` to `argv[argc]`, `argv[argc]` is a null pointer and every `argv[i]` below
+`argc` is not. A loop that counts them verifies:
+
+[source,c]
+----
+include::example$tutorial/strings_args.c[tag=source]
+----
+
+What the arguments point to is not described yet: reading a character of one is reported (line 13 of the whole file),
+both because nothing says how long the string is and because `main` holds nothing of it:
+
+[source,c]
+----
+include::example$tutorial/strings_args_chars_error.c[tag=source]
+----
+
+[source,console]
+----
+strings_args_chars_error.c:13: error: out-of-bounds: reads `argv[0][0]` outside the object `argv[0]` points into
+strings_args_chars_error.c:13: error: permission: reads `argv[0][0]` without owning it: the object it points to may have ended
+----
+
+== What is next
+
+A string inside a structure or behind a pointer in memory (a member, an element of an array of
+pointers, the strings of `argv`), a string atom on a local, a global or a result, a function that
+changes the length of a string, the other functions of `<string.h>`, and wide and UTF literals are
+not supported yet (xref:annotations.adoc#strings[Strings], xref:memory.adoc#string-literals[String
+literals], xref:memory.adoc#program-arguments[The program's arguments] and
+xref:verifying.adoc#string-h[`<string.h>`] list each). The ports of VeriFast's `strlen.c`, `memcpy.c` and `memcmp.c` are among the
+tests (`tests/memory/verifast/`), with VeriFast's own comments beside each change.
