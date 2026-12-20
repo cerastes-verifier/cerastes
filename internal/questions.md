@@ -3014,3 +3014,27 @@ questions anyway. They were on main instead of in your worktree").
   (Audit M0's note 1; `internal/notes/m8.md`). **Answer (a):** refuse a pointer `==`/`!=` in a trusted (bodiless)
   contract's `ensures` unless the comparison row's condition is also stated: a small encoder rule with pins and its
   audit, in session 8 after the macOS fix; fail closed. Not taken: (b) M4.8; (c) the user's obligation, documented.
+
+## M4.6 session 8 (2026-12-20): questions from 663 (asked in text after a push notification at 02:33Z)
+
+Five questions were asked together, each with a 15-minute default where a fail-closed one exists (the owner's rule of
+2026-12-09). Questions 663 (question 662's rule, redesigned) and 664 (the push of `main`) have no default; their answers
+are recorded when they come (until then `internal/handoff.md` §8 holds them).
+
+- **665. Two Silicon timeouts in CI** (no answer after 15 minutes: the default (a), built in `8099ef4c`). Fail closed (a
+  timeout fails the test). `tests/memory/negative/heap_loop_param_atoms_write_under_reads.c` timed out at 300 s in 7 of
+  10 nightly runs of 50490091122 and `tests/vlibc/negative/string_strcmp_string_wrong.c` in 3 (106 s and 84 s per mode
+  here under load; GitHub's runners about three times slower). **Answer (a), the default:** both to `tests/long/` with
+  `timeout: 900` (CI runs no long tier; the box's full check does); `insertion_sort_array_wrong.c` (one timeout) stays.
+  Not taken: (b) leave them. (`forall_not_loop_allsame_inverted.c` moved under answer 656, in `9a298425`.)
+- **666. ubuntu-24.04's two differences** (the default (a), built in `8099ef4c`). Fail closed: both still rejections.
+  Under glibc 2.39, `string_reject_fortified.c` gets a third `annotation_reserved_library` (the shim's `strcpy`, line 72)
+  and `matrix_row_truth_const_assert_c_linux.c` gets `array_address_null_test` for `unsupported_expression` (2.39's
+  `assert`). **Answer (a), the default:** profile exclusions with these reasons, as the profile has for three others.
+  Not taken: (b) leave the profile red.
+- **667. A residual of the macOS fix** (the default (a), scheduled; nothing built). Unsound in principle, a class older
+  than this row: with the driver's `-D_FORTIFY_SOURCE=0` on macOS, a program's own `#if _FORTIFY_SOURCE > 0` reads 0
+  under cerastes and 2 in the native build (on Linux GCC's `-O2` defines 3; `__EDG__`, `__OPTIMIZE__` alike), so what is
+  verified is not what is compiled. **Answer (a), the default:** refuse a verified file's own text that reads such a
+  configuration macro, after a design (which macros; the macro-tracking of record 0011 item 4 exists), in session 9 or a
+  side session; meanwhile stated in record 0075 item 14 and on `verifying.adoc`. Not taken: (b) document only (M8).

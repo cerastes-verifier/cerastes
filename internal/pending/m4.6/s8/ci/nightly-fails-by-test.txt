@@ -1,0 +1,95 @@
+build/vir-selftest/hc_calloc_wrong_value.vpr: ubuntu-26.04-gcc15-build
+build/vir-selftest/hcconst_calloc_16_leak.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcconst_calloc_16_nonzero.vpr: ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcconst_malloc_16_at_k.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcconst_malloc_2_at_k.vpr: ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hc_malloc_loop_no_zero.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hc_malloc_read_before_write.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_calloc_freed.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_calloc_offset_end.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_calloc_overwritten.vpr: ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_calloc_strlen_vacuity.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_calloc_strlen_wrong.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang22-gcc14
+build/vir-selftest/hcstr_malloc_built_wrong.vpr: ubuntu-26.04-gcc15-build
+build/vir-selftest/hcstr_malloc_no_terminator.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang22-gcc14
+build/vir-selftest/ro_contract_oob.vpr: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14 ubuntu-26.04-gcc15-build
+tests/annotations/macro_channel_feature_posix.c [c++20] native-ok: GCC: macos-27
+tests/memory/heap_char_memset_string.c [c23]: macos-27
+tests/memory/heap_char_memset_zero.c [c23]: macos-27
+tests/memory/heap_char_strcpy_into.c [c23]: macos-27
+tests/memory/lit_libc_memcpy_from_literal.c [c23]: macos-27
+tests/memory/negative/const_array_reject_memcpy_source.c [c23]: macos-27
+tests/memory/negative/forall_not_loop_allsame_inverted.c [c23]: ubuntu-26.04-clang20-gcc15 ubuntu-26.04-gcc15-build
+tests/memory/negative/heap_char_memset_short.c [c23]: macos-27
+tests/memory/negative/heap_char_memset_string_wrong.c [c23]: macos-27
+tests/memory/negative/heap_char_memset_wrong.c [c23]: macos-27
+tests/memory/negative/heap_char_strcpy_short.c [c23]: macos-27
+tests/memory/negative/heap_loop_param_atoms_write_under_reads.c [c++20]: ubuntu-24.04 ubuntu-26.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14
+tests/memory/negative/heap_loop_param_atoms_write_under_reads.c [c23]: ubuntu-24.04 ubuntu-26.04-clang20-gcc15 ubuntu-26.04-clang22-gcc14
+tests/memory/negative/insertion_sort_array_wrong.c [c23]: ubuntu-26.04-clang20-gcc15
+tests/memory/negative/lit_libc_memcpy_from_literal_wrong.c [c23]: macos-27
+tests/memory/negative/matrix_row_truth_const_assert_c_linux.c [c23]: ubuntu-24.04
+tests/viper-smoke/memory/s61_c_memcmp_vacuity_fail.vpr: macos-27
+tests/vlibc/negative/string_cxx_reject_user_restrict.cpp [c++20]: macos-27
+tests/vlibc/negative/string_cxx_reject_user_restrict_definition.cpp [c++20]: macos-27
+tests/vlibc/negative/string_macro_return_after_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_macro_return.c [c23]: macos-27
+tests/vlibc/negative/string_macro_return_identity.c [c23]: macos-27
+tests/vlibc/negative/string_memcpy_overlap.c [c23]: macos-27
+tests/vlibc/negative/string_memcpy_port_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memcpy_range_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memcpy_short_dest.c [c23]: macos-27
+tests/vlibc/negative/string_memcpy_short_source.c [c23]: macos-27
+tests/vlibc/negative/string_memset_class_high_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memset_class_negative_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memset_class_zero_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memset_c_too_big.c [c23]: macos-27
+tests/vlibc/negative/string_memset_owned_string_zero.c [c23]: macos-27
+tests/vlibc/negative/string_memset_range_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_memset_short.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_const_cast.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_int.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_schar.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_struct.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_uchar.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_void_expr.c [c23]: macos-27
+tests/vlibc/negative/string_reject_byte_range_void_var.c [c23]: macos-27
+tests/vlibc/negative/string_reject_fortified.c [c++20]: ubuntu-24.04
+tests/vlibc/negative/string_reject_fortified.c [c23]: ubuntu-24.04
+tests/vlibc/negative/string_reject_result_comma.c [c23]: macos-27
+tests/vlibc/negative/string_reject_result_int_ptr.c [c23]: macos-27
+tests/vlibc/negative/string_reject_result_truth.c [c23]: macos-27
+tests/vlibc/negative/string_reject_result_uchar_ptr.c [c23]: macos-27
+tests/vlibc/negative/string_reject_result_void_expr.c [c23]: macos-27
+tests/vlibc/negative/string_reject_user_restrict_definition.c [c23]: macos-27
+tests/vlibc/negative/string_reject_user_restrict_memset.c [c23]: macos-27
+tests/vlibc/negative/string_result_assigned_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_result_cast_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_result_discarded_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_result_implicit_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_result_return_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_strcmp_string_wrong.c [c++20]: macos-27 ubuntu-26.04
+tests/vlibc/negative/string_strcmp_string_wrong.c [c23]: ubuntu-26.04
+tests/vlibc/negative/string_strcpy_overlap.c [c23]: macos-27
+tests/vlibc/negative/string_strcpy_range_wrong.c [c23]: macos-27
+tests/vlibc/negative/string_strcpy_short_dest.c [c23]: macos-27
+tests/vlibc/negative/string_strcpy_string_short.c [c23]: macos-27
+tests/vlibc/negative/string_strcpy_unterminated_src.c [c23]: macos-27
+tests/vlibc/negative/string_strlen_after_strcpy_wrong.c [c23]: macos-27
+tests/vlibc/string_macro_return_after.c [c23]: macos-27
+tests/vlibc/string_memcpy_adjacent.c [c23]: macos-27
+tests/vlibc/string_memcpy_port.c [c23]: macos-27
+tests/vlibc/string_memcpy_sites.c [c23]: macos-27
+tests/vlibc/string_memset_class_high.c [c23]: macos-27
+tests/vlibc/string_memset_class_negative.c [c23]: macos-27
+tests/vlibc/string_memset_class_zero.c [c23]: macos-27
+tests/vlibc/string_memset_owned_string.c [c23]: macos-27
+tests/vlibc/string_memset_sites.c [c23]: macos-27
+tests/vlibc/string_memset_symbolic.c [c23]: macos-27
+tests/vlibc/string_result_cast.c [c23]: macos-27
+tests/vlibc/string_result_discarded.c [c23]: macos-27
+tests/vlibc/string_result_implicit.c [c23]: macos-27
+tests/vlibc/string_strcpy_array.c [c23]: macos-27
+tests/vlibc/string_strcpy_range.c [c23]: macos-27
+tests/vlibc/string_strcpy_string.c [c23]: macos-27
+tests/vlibc/string_strlen_after_strcpy.c [c23]: macos-27

@@ -1,0 +1,129 @@
+== build/vir-selftest/hc_calloc_wrong_value.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hc_malloc_loop_no_zero.vpr
+   [ubuntu-26.04-tests-2-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcconst_calloc_16_leak.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcconst_calloc_16_nonzero.vpr
+   [ubuntu-26.04-tests-1-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcconst_malloc_16_at_k.vpr
+   [ubuntu-26.04-tests-2-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcconst_malloc_2_at_k.vpr
+   [ubuntu-26.04-tests-4-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_calloc_freed.vpr
+   [ubuntu-26.04-tests-1-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_calloc_offset_end.vpr
+   [ubuntu-26.04-tests-2-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_calloc_overwritten.vpr
+   [ubuntu-26.04-tests-4-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_calloc_strlen_vacuity.vpr
+   [ubuntu-26.04-tests-1-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_calloc_strlen_wrong.vpr
+   [ubuntu-26.04-tests-4-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_malloc_built_wrong.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/hcstr_malloc_no_terminator.vpr
+   [ubuntu-26.04-tests-4-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/mb_entry_lit_store_argv.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/mb_entry_lit_store_literal.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/mb_entry_lit_wrong.vpr
+   [ubuntu-26.04-tests-1-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/mb_range_lit_consume.vpr
+   [ubuntu-26.04-tests-4-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== build/vir-selftest/mb_range_lit_write.vpr
+   [ubuntu-26.04-tests-3-of-4]
+       bad header: L1: `twin:` does not apply to .vpr files
+== tests/annotations/macro_channel_feature_posix.c [c++20] native-ok: GCC
+   [macos-27-tests-4-of-4]
+       GCC rejected the file (exit status 1); an annotated test must build with ordinary compilers || GCC printed diagnostics (-Wall -Wextra -Werror, no __CERASTES__): || In file included from /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/stdlib.h:36, || from tests/annotations/macro_channel_feature_posix.c:10:
+== tests/memory/negative/const_array_reject_memcpy_source.c [c23]
+   [macos-27-tests-2-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L14, got cerastes-call_without_contract @ L14: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_cxx_reject_user_restrict.cpp [c++20]
+   [macos-27-tests-2-of-4]
+       missing error: expected cerastes-unsupported_type @ L9 || expected a rejection (exit status 2), but the program verified
+== tests/vlibc/negative/string_cxx_reject_user_restrict_definition.cpp [c++20]
+   [macos-27-tests-1-of-4]
+       missing error: expected cerastes-unsupported_type @ L9 || expected a rejection (exit status 2), but the program verified
+== tests/vlibc/negative/string_macro_return.c [c23]
+   [macos-27-tests-3-of-4]
+       missing error: expected cerastes-program_macro_in_system_file @ L7 || unexpected error: cerastes-call_without_contract @ L17: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visibl
+== tests/vlibc/negative/string_macro_return_identity.c [c23]
+   [macos-27-tests-1-of-4]
+       missing error: expected cerastes-program_macro_in_system_file @ L6 || unexpected error: cerastes-call_without_contract @ L16: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visibl
+== tests/vlibc/negative/string_memcpy_port_wrong.c [c23]
+   [macos-27-tests-4-of-4]
+       expected verification errors, but the program was rejected (exit status 2): || L15: error #cerastes-call_without_contract: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio
+== tests/vlibc/negative/string_memcpy_range_wrong.c [c23]
+   [macos-27-tests-1-of-4]
+       expected verification errors, but the program was rejected (exit status 2): || L15: error #cerastes-call_without_contract: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L23: error #cerastes-call_without_contract: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L31: error #cerastes-call_without_contract: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio
+== tests/vlibc/negative/string_memset_range_wrong.c [c23]
+   [macos-27-tests-3-of-4]
+       expected verification errors, but the program was rejected (exit status 2): || L15: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L23: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L31: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio
+== tests/vlibc/negative/string_reject_byte_range_const_cast.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L14, got cerastes-call_without_contract @ L14: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_int.c [c23]
+   [macos-27-tests-3-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L14, got cerastes-call_without_contract @ L14: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_schar.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_struct.c [c23]
+   [macos-27-tests-4-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L15, got cerastes-call_without_contract @ L15: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_uchar.c [c23]
+   [macos-27-tests-3-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_void_expr.c [c23]
+   [macos-27-tests-3-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L15, got cerastes-call_without_contract @ L15: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_byte_range_void_var.c [c23]
+   [macos-27-tests-2-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L15, got cerastes-call_without_contract @ L15: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_result_comma.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_result_int_ptr.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_result_truth.c [c23]
+   [macos-27-tests-4-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_result_uchar_ptr.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_result_void_expr.c [c23]
+   [macos-27-tests-1-of-4]
+       wrong diagnostic at this line: expected error cerastes-byte_range @ L13, got cerastes-call_without_contract @ L13: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contrac
+== tests/vlibc/negative/string_reject_user_restrict_definition.c [c23]
+   [macos-27-tests-4-of-4]
+       unexpected error: cerastes-call_without_contract @ L14: the call to "__builtin___memcpy_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visibl
+== tests/vlibc/negative/string_reject_user_restrict_memset.c [c23]
+   [macos-27-tests-3-of-4]
+       wrong diagnostic at this line: expected error cerastes-unsupported_annotation @ L15, got incompatible_param @ L15: argument of type "unsigned long" is incompatible with parameter of type "<error-type> (*)(void *__restrict__, <erro || unexpected error: sym_not_a_type_name @ L10: function "__builtin_object_size" is not a type name || unexpected error: exp_type_specifier @ L10: expected a type specifier || unexpected warning: builtin_function_hidden @ L10: declaration hides built-in function "__builtin___memset_chk"
+== tests/vlibc/string_memset_class_high.c [c23]
+   [macos-27-tests-3-of-4]
+       expected verified, but the program was rejected (exit status 2): || L14: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L21: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L28: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio
+== tests/vlibc/string_memset_class_zero.c [c23]
+   [macos-27-tests-2-of-4]
+       expected verified, but the program was rejected (exit status 2): || L14: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio || L23: error #cerastes-call_without_contract: the call to "__builtin___memset_chk" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaratio

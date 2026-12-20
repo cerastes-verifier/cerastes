@@ -144,3 +144,6 @@ cause and fixes the shim; the clang-20 CI profiles then drop their exclusion.
   "with the cerastes commit it names" once cerastes can; today it checks out only cerastes's `include/`. M4.6
   verifies vlibc's bodies in cerastes's own check at the pinned commit. Whether vlibc's CI ever builds cerastes (it
   would need the EDG fork there) is unscheduled: a question for the owner when it matters.
+- **At M4.6's close (2026-12-20):** vlibc's CI still builds no verifier; vlibc's six `<string.h>` bodies are verified
+  by cerastes's own check at the pinned vlibc commit (`tests/vlibc/string_src_*`, record 0075 item 15). The parallel
+  lint (the owner's request of 2026-12-19) is a side session of its own (`internal/handoff.md` §3).

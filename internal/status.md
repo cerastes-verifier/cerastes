@@ -21,6 +21,49 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Commit 10 (Part D); M4.6 closed, record 0075 accepted; question 662's rule waits on the owner; 8 of 10 sessions used
+
+**Outcome.** Four commits on `m4.6`, nothing pushed (the push waits on your answer, question 664):
+- `f546079c`: the VIR self-test cases the Linux nightly refused (18 descriptions the harness read as `twin:` headers,
+  never run in Silicon; 4 expectations narrower than Silicon's errors; a guard so it cannot recur).
+- `9a298425`: the macOS fix: the driver passes `-D_FORTIFY_SOURCE=0` on macOS (record 0075 item 14 amended before the
+  code: why verifying the plain calls is sound for the fortified build, and two residuals); the header check adjusted
+  (Audit A1's blocking item); your answers 660, 661, 656; ten pins of the bound the argument rests on.
+- `8099ef4c`: your 15-minute defaults to questions 665 and 666 (two CI timeouts to the long tier; ubuntu-24.04).
+- `1e4a48da`, **Commit 10** (Part D): the pages of chars and strings and the tutorial chapter "Strings".
+Record 0075 is accepted with its As built section; `plan.md`'s rows are marked done; the notes are written.
+**The full check:** running on the box since 03:32:37Z (24 jobs, at `1e4a48da`); its result is the close correction's.
+
+**What you need to do:** answer questions 663 (662's rule: your literal rule flips about 40 tests; the redesign P
+flips 2), 664 (the push) and 668 (657's limit is wider than recorded); then merge and push; review 665 to 667.
+
+**What happened.**
+- **CI.** The nightly of 2026-12-19 (the first in parts) was red on Linux too: the VIR self-test stage failed on every
+  profile (18 cases whose description began `twin:` had never run in Silicon; 2 expected fewer errors), plus Silicon
+  timeouts on GitHub's slower runners and two ubuntu-24.04 differences. The run of your push of `07708f61` showed the
+  same causes; its PR-tier parts took 34 to 93 minutes (question 656's split works). All fixed in the four commits;
+  confirmed only after a push.
+- **The macOS fix** passed its proofs on Linux (object identity 34 of 34 TUs; every test's Viper identical to the base's
+  but the changed tests; rejections identical); Audit A1 found that the header check would fail on macOS (fixed) and
+  confirmed the soundness argument by probes (a cerastes range never passes the innermost array); re-read A2 passed.
+- **Question 662.** Your answer (a), built literally, turns about 40 existing tests into rejections; a first narrower
+  design left the hole open through `||` (two probes verify the wrong claim at the tip); the redesign P (by polarity
+  and operand role) flips 2 deliberately unsound tests and leaves one trusted obligation. Not built: question 663.
+- **Part D.** 25 doc examples, all verifying (the two `<string.h>` examples slimmed from up to 156 s to about 20 s per
+  mode). Audit D and re-read D2 found acceptance overclaims (all fail closed: a user would get a rejection) and two
+  lost anchors; fixed.
+
+**Deviations:** Commits B and C (the Linux nightly's fixes) and two test runs outside the plan's budget (a full Silicon
+run of the self-test cases, stopped and replaced by the 90 cases no earlier proof covered; the harness self-test
+through a wrapper, replaced by a direct run); question 662's rule not built; Audit A1's S4 (macOS pins) not taken.
+**Expectation corrections:** four self-test cases after their first Silicon run (question 160; reasons beside each).
+**Questions settled without you:** 665, 666, 667 by your 15-minute rule; none by the advisor (one advisor call timed out).
+**Surprises:** the Linux nightly's VIR stage; the literal rule's 40 flips; question 657's limit without a loop.
+**Sessions:** 8 of 10 used (627); a session 9 for questions 663 and 668 if you answer (a).
+**Machines:** the cleanup is the close correction's (the box's container `m4.6-s8-check` runs the full check).
+**The first step of the next session:** CI of your push (the macOS job first), then questions 663 and 668 as answered
+(`internal/handoff.md` §3). Details: `internal/pending/m4.6/s8/status-details.md`.
+
 ## M4.6, session 7 (2026-12-19): Commit 9 (Part M), question 657's fix, the lint's grouping (654), the PR tier in parts (656); seven hours lost to a blocking question dialog; macOS CI red on `<string.h>` (fortify; the fix is session 8's first step); 7 of 10 sessions used
 
 **Outcome.** Four commits on `m4.6`, nothing pushed:

@@ -7,7 +7,8 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the planning of M4.6
+planning sessions and the orchestrator read it and agents do not. The last change is M4.6's close (2026-12-20:
+its rows marked done); before it, the planning of M4.6
 (2026-12-15: its row at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions'
 scope rows moved to `internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows
 and lists that left this file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the
@@ -163,6 +164,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5f4 Recursive owning fields (three sessions) | 2026-12-07/08 | 0071 |
 | M4.5f5 Owning trees and mutual cycles (four sessions) | 2026-12-08/10 | 0073 |
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
+| M4.6 Chars and strings (eight sessions) | 2026-12-15/20 | 0075 (0011, 0016, 0028, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067 amended) |
 
 ## M4 — The rest of C
 
@@ -189,7 +191,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **10** (planned 8, likely 9, on 2026-12-15: `.claude/plans/m4-6-chars-and-strings.md`; questions 580 to 584, 596, 597; ten accepted, question 627), against the 1 (2) of its row; session 1 done 2026-12-16 (Step 0, record 0075, Commit R; Part A moved to session 2 by a compaction); session 2 done 2026-12-16 (Commits 1 and 2: Parts A and B); session 3 done 2026-12-17 (Commits Q, M, 3, CI: question 597's lift, the macro channel closed on the owner's order (question 624), Part V's V1; V2 to session 4; a tenth session likely, asked); session 4 done 2026-12-17 (Commit 4: Part V's V2; question 628's refusal of a program file read as a system file, on the owner's word (630); a CI lint fix (631); question 617's spike a no-go, home M8; Part C to session 5); session 5 done 2026-12-18 (questions 633 and 634 built; Commit 5: Part C1, string literals; C2 built and audited, parked for session 6 after a compaction, question 645); session 6 done 2026-12-18/19 (Commits 6, 7, 8: Parts C2, P, H; the macOS harness fix; the nightly full check in parts, question 650; question 649's pins; the side session of 2026-12-18 merged); session 7 done 2026-12-19 (Commit 9: Part M; question 657's fix; the lint's grouping, 654; the PR tier in parts, 656; macOS CI red on `<string.h>`: its fix opens session 8) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); question 662's rule (a pointer comparison in a trusted contract, unsound and older than the row) open with the owner (question 663) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
@@ -210,7 +212,7 @@ parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | planned 2026-12-15 (eight sessions, likely nine; nine expected since session 1): character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
+| **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | **done (2026-12-20, eight sessions of the planned eight, likely nine; record 0075 accepted)**: character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
 | **M4.7 Function pointers** | contracts on function types, calls through pointers; ports `byref.c`, `functions.c` (without its predicate families) |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
 | **S11 The loop place of a pointer into a heap structure's member** | the owner's answer to Q1 of M4.5e2 session 5 ("Fix this before M4.8"): in a unit that allocates `int` arrays, a pointer local into a heap structure's `int` member whose block's token the function does not hold loses its loop place (a false alarm, fail closed; `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); a second place kind for such pointers (today's one-cell place under the negated token guard): new semantics, one audit round (`internal/notes/m8.md`, "Added by M4.5e2 session 5") |

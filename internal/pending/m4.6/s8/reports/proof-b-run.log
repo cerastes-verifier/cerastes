@@ -1,0 +1,25 @@
+02:33:32Z
+PASS  build/m4.6/s8/proof-b/hc_calloc_wrong_value.vpr
+PASS  build/m4.6/s8/proof-b/hc_malloc_loop_no_zero.vpr
+PASS  build/m4.6/s8/proof-b/hc_malloc_read_before_write.vpr
+PASS  build/m4.6/s8/proof-b/hcconst_calloc_16_leak.vpr
+PASS  build/m4.6/s8/proof-b/hcconst_calloc_16_nonzero.vpr
+PASS  build/m4.6/s8/proof-b/hcconst_malloc_16_at_k.vpr
+PASS  build/m4.6/s8/proof-b/hcconst_malloc_2_at_k.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_calloc_freed.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_calloc_offset_end.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_calloc_overwritten.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_calloc_strlen_vacuity.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_calloc_strlen_wrong.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_malloc_built_wrong.vpr
+PASS  build/m4.6/s8/proof-b/hcstr_malloc_no_terminator.vpr
+PASS  build/m4.6/s8/proof-b/mb_entry_lit_store_argv.vpr
+PASS  build/m4.6/s8/proof-b/mb_entry_lit_store_literal.vpr
+PASS  build/m4.6/s8/proof-b/mb_entry_lit_wrong.vpr
+PASS  build/m4.6/s8/proof-b/mb_range_lit_consume.vpr
+PASS  build/m4.6/s8/proof-b/mb_range_lit_write.vpr
+PASS  build/m4.6/s8/proof-b/ro_contract_oob.vpr
+
+20 passed, 0 failed, 0 skipped
+exit 0
+02:34:21Z

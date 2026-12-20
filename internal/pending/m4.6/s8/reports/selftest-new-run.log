@@ -1,0 +1,101 @@
+2026-12-20T02:03:23Z
+PASS  build/m4.6/s8/selftest-new/hc_calloc_wrong_value.vpr
+FAIL  build/m4.6/s8/selftest-new/hc_malloc_loop_no_zero.vpr
+      unexpected error: assert:assertion.false @ L106: Assert might fail. Assertion loc(block_of(v_p__1), offset_of(v_p__1) + v_i__2).v_schar == 0 might not hold. (hc_malloc_loop_no_zero.vpr@106.14--106.76)
+FAIL  build/m4.6/s8/selftest-new/hc_malloc_read_before_write.vpr
+      unexpected error: assert:assertion.false @ L72: Assert might fail. Assertion loc(block_of(v_p__1), offset_of(v_p__1) + 0).v_schar == 0 might not hold. (hc_malloc_read_before_write.vpr@72.12--72.69)
+      unexpected error: assert:assertion.false @ L78: Assert might fail. Assertion loc(block_of(v_p__1), offset_of(v_p__1) + (v_n__0 - 1)).d_schar might not hold. (hc_malloc_read_before_write.vpr@78.12--78.75)
+      unexpected error: assert:assertion.false @ L79: Assert might fail. Assertion loc(block_of(v_p__1), offset_of(v_p__1) + (v_n__0 - 1)).v_schar == 0 might not hold. (hc_malloc_read_before_write.vpr@79.12--79.80)
+PASS  build/m4.6/s8/selftest-new/hcconst_calloc_16_leak.vpr
+PASS  build/m4.6/s8/selftest-new/hcconst_calloc_16_nonzero.vpr
+PASS  build/m4.6/s8/selftest-new/hcconst_malloc_16_at_k.vpr
+PASS  build/m4.6/s8/selftest-new/hcconst_malloc_2_at_k.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_calloc_freed.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_calloc_offset_end.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_calloc_overwritten.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_calloc_strlen_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_calloc_strlen_wrong.vpr
+PASS  build/m4.6/s8/selftest-new/hcstr_malloc_built_wrong.vpr
+FAIL  build/m4.6/s8/selftest-new/hcstr_malloc_no_terminator.vpr
+      unexpected error: assert:assertion.false @ L179: Assert might fail. Assertion (forall k: Int :: { loc(block_of(t__2), k) } offset_of(t__2) <= k && k < offset_of(t__2) + t__3 ==> loc(block_of(t__2), k).d_schar) might not hold. (hcstr_malloc_no_terminator.vpr@179.10--179.147)
+PASS  build/m4.6/s8/selftest-new/ma_argc_pos_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_call_owns_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_call_range.vpr
+PASS  build/m4.6/s8/selftest-new/ma_call_range_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_charread_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_charwrite_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_cmp_freed_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_cmp_other_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_cmp_scope_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_ensures.vpr
+PASS  build/m4.6/s8/selftest-new/ma_ensures_wrong.vpr
+PASS  build/m4.6/s8/selftest-new/ma_free_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_global.vpr
+PASS  build/m4.6/s8/selftest-new/ma_global_load.vpr
+PASS  build/m4.6/s8/selftest-new/ma_global_load_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_global_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_helper_load_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_one.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_one_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_store_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_two.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_two_store_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_two_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_load.vpr
+PASS  build/m4.6/s8/selftest-new/ma_load_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_loop.vpr
+PASS  build/m4.6/s8/selftest-new/ma_loop_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_loop_wrong.vpr
+PASS  build/m4.6/s8/selftest-new/ma_noargs_witness.vpr
+PASS  build/m4.6/s8/selftest-new/ma_noensures_nowf.vpr
+PASS  build/m4.6/s8/selftest-new/ma_nonnull_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_oob_fail.vpr
+PASS  build/m4.6/s8/selftest-new/ma_plain.vpr
+PASS  build/m4.6/s8/selftest-new/ma_plain_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_step.vpr
+PASS  build/m4.6/s8/selftest-new/ma_step_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/ma_store_fail.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_cell_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_cell_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_cell_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_cell_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_global_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_global_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_global_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_global_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_heap_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_heap_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_heap_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_beside_heap_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_cell_char_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_cell_char_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_cell_int_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_cell_int_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_store_argv.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_store_literal.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_two.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_two_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_lit_wrong.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_entry_ro_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_owns_range_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_owns_range_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_lit.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_lit_consume.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_lit_untouched.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_lit_vacuity.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_lit_write.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_ro.vpr
+PASS  build/m4.6/s8/selftest-new/mb_range_ro_vacuity.vpr
+FAIL  build/m4.6/s8/selftest-new/ro_contract_oob.vpr
+      unexpected error: assert:assertion.false @ L90: Assert might fail. Assertion offset_of(loc(GB_T__0(), 0 + p_i__0)) < 4 might not hold. (ro_contract_oob.vpr@90.10--90.158)
+
+86 passed, 4 failed, 0 skipped
+exit 1
+2026-12-20T02:06:45Z

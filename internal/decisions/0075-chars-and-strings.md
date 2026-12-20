@@ -1,6 +1,6 @@
 # 0075 — Chars and strings (M4.6)
 
-- **Status:** **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
+- **Status:** **accepted** (2026-12-20, M4.6 session 8, with its As built section below); **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
   checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-6-chars-and-strings.md`,
   approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
   the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter
@@ -938,6 +938,61 @@ test-mutator gives them a timeout line or leaves them out when the fixtures ente
 so the full check's load would time it out; the `strcmp` twins that fail after the call cover the same claim (a
 vacuous contract would make them verify); `nohint_fail` is moot after question 616's ground row.
 
+## As built (sessions 1 to 8: Step 0, Commits R and 1 to 10, the row's close)
+
+- **Status line.** Items 1 to 19 are built as stated above, with the amendments each item records in its own
+  paragraphs: item 2 by Audit A; items 3 to 7 as built in Part B (the `str_fz` blocks per cell field, the call's
+  ghost and rows); items 8 to 10 amended before C1's code ((a) to (f): one block per occurrence, holders from the VIR,
+  the value sites exactly, the written-literal test) and after Audit C1 ((g) to (m)); item 9 amended in session 7
+  (question 657: a held group beside a loop's place); item 11 (C2); items 12 to 15 (Part V, with question 597's
+  negated `cerastes_forall` and question 616's ground row of `strcpy`); item 14 amended in session 8 for macOS (the
+  driver's `-D_FORTIFY_SOURCE=0`, its soundness argument and residuals, Audits A1 and A2); item 16 (Part H); item 17
+  amended before Part M's code ((a) to (f)). Every form of the plan's §1 "Not built" is refused at its C line and
+  pinned with its home (M8 or S15). No wrong program that verifies is known in what this row built after the audits
+  of its eight sessions (A; B, BL and their re-reads; V1, V2, Q and their re-reads; C1, C2, CL and FIX5; P; H, HL; M0,
+  M, ML and re-reads M2, M3, ML2, ML3; G; L1, L1L; A1, A2, B and D of session 8), each gap they found closed fail
+  closed or pinned with a home. **One unsound gap older than this row** was found by Audit M0 and is not closed at the
+  close: a pointer `==`/`!=` in a trusted (bodiless) contract is the model's identity, which C's comparison is not
+  (question 662; decision 0037 item 12; the owner's answer (a), redesigned in session 8 as rule P, its designs and
+  probes in `internal/pending/m4.6/s8/662/`; question 663 to the owner). Reports:
+  `internal/pending/m4.6/s1/` to `s8/`.
+- **Commits** (branch `m4.6`): `0b93ce06` (this record filed, Step 0), `d27523d1` Commit R (the homes in messages and
+  comments), `7f1b1e35` Commit 1 (Part A), `f6d265da` Commit 2 (Part B), `e49cf210` Commit Q (question 597),
+  `3d170ba3` Commit M (question 624: a program macro inside a trusted file), `91cc5de9` Commit 3 (Part V, V1),
+  `d6e205af` Commit 4 (Part V, V2), `ef290f69` (question 628), `e51c70e7` Commit 5 (Part C1), `96cf3b3e` (questions
+  633, 634), `5d548ed7` Commit 6 (Part C2), `47b187d3` (question 649's pins), `ae5359e0` Commit 7 (Part P), `b6950935`
+  Commit 8 (Part H), `0ef16977` Commit 9 (Part M), `f7524d0b` (question 657), and in session 8 `f546079c` (the VIR
+  self-test cases the Linux nightly refused), `9a298425` (the macOS fix: item 14's amendment; answers 660, 661, 656),
+  `8099ef4c` (the owner's defaults 3 and 4: CI timeouts to the long tier, ubuntu-24.04 exclusions), `1e4a48da` Commit 10
+  (Part D: the pages and the tutorial chapter "Strings"), and the close; the CI and lint commits between them are in
+  `git log --grep 'M4.6'`.
+- **Question 657's listed limit is wider than item 9's parenthesis** (Audit D2, session 8, probes
+  `internal/pending/m4.6/s8/audits/d2/`): a function that reads a literal (or calls one that does) and lends an
+  `owns(*p)` place of its own parameter to a callee that gives it back ends in an internal check (exit 3), with no loop,
+  for an `int` cell and a `const char *` cell; and a rows parameter lent to `strcpy` beside a literal (Audit A2). Fail
+  closed; stated on `memory.adoc`; a fix is the next session's to weigh (handoff).
+- **Sessions:** eight, against the plan's "eight, likely nine" and the row's 1 (2); ten accepted (question 627).
+- **Listed limits** (each fail closed, pinned as it behaves): `internal/notes/m8.md` "Added by the planning of M4.6",
+  "Added by M4.6 session 4", "session 5", "From M4.6 session 7" and "From M4.6 session 8"; `internal/notes/s15.md`;
+  `internal/notes/m4.8.md` (the lint's).
+
 ## Consequences
 
-(Written at the row's close.)
+- A C string is verifiable where it is a parameter: `cerastes_string` and `cerastes_owns_string` over a range whose
+  length the encoder supplies at every call, with no magic wand (S14 stays after this row) and no axiom; a string
+  behind a pointer in memory (a member, `argv[i]`'s characters, an array of pointers) needs the length stored beside
+  the pointer or a predicate with a wand: M8.
+- Read-only static storage (literals, `const` arrays of integers and characters) is a block held at a fixed share
+  from `program_start` with its bytes as value rows in every holder; S15 builds the rest of `const` on it.
+- vlibc's `<string.h>` has six contracts whose `vlibc_` bodies cerastes verifies in its own check (a departure from
+  record 0048's "in vlibc's CI", question 590); a routine whose signature has `void *` is read as a byte range of
+  plain `char` (shape (B)); `restrict` is accepted only on a trusted library declaration whose `restrict` parameters
+  all have atoms.
+- `main(int argc, char **argv)` is the entry with its pointer array readable; the argument strings are not modelled.
+- On macOS the verifier reads the unfortified `<string.h>` that the native build fortifies; the divergence is sound for
+  the contracted calls and is a residual for a program's own text that reads `_FORTIFY_SOURCE` (with `__EDG__`,
+  `__OPTIMIZE__` and GCC's own `_FORTIFY_SOURCE` on Linux: a design is scheduled, the owner's default to question
+  5 of session 8).
+- Process: a VIR self-test case's description is its `.vpr`'s first line and the harness reads header keys there (the
+  self-test now refuses such a description); a case's expectation is checked against every error Silicon reports, not
+  the first only; the nightly in parts is the first check to run the VIR stage of every Linux profile.
