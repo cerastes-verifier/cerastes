@@ -14,7 +14,7 @@ on the branch `m4.6`:
 - `2b679a72`: the lint compares trusted rows with their grouping (your answer 654). **It landed over Audit G's BLOCKING
   verdict, which was against the claim "closed", not the code:** the change is a strict tightening and closes the three
   families and the views, but its wider pass still accepts some regrouped clauses of declared functions' contracts on
-  real output (§8 question 1).
+  real output (your answer 659: closed in the parallel-lint side session).
 - `0ef16977`, **Commit 9** (Part M, record 0075 item 17): `main(int argc, char **argv)` as the entry, `ARGV_LIVE`
   (your 596), the lint rows that pin it; four audit rounds on the code and three on the lint rows.
 - `f7524d0b`, **question 657's fix** (your answer (a); record 0075 item 9): a loop over `argv` (or over a parameter's
@@ -62,7 +62,7 @@ tenth would be its overflow: a question to you the moment it is foreseen).
    internal/handoff.md`), then `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push
    `main`. The push is what lets session 8 see the macOS fix's effect (it is checked only on GitHub's macOS runner).
 2. **Review** `internal/questions.md` 654 to 658 ("M4.6 session 7").
-3. **Answer §8** (or let each default stand).
+3. **Answer §8's one open question** (or let its default stand); 659 to 661 you answered at the close.
 4. **Start M4.6 session 8:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent
    orchestrator --model opus --effort xhigh`, first message `M4.6, session 8, the macOS fix then Part D
    (.claude/plans/m4-6-chars-and-strings.md §6; internal/handoff.md §3)`.
@@ -78,8 +78,8 @@ tenth would be its overflow: a question to you the moment it is foreseen).
   `memset`, `strcpy` into `__builtin___*_chk`. Fix: a macOS-only `-D_FORTIFY_SOURCE=0` in `build_edg_command`
   (`src/driver/verify_main.cpp`, beside `-D__CERASTES__=1`), after record 0075 item 14's amendment (invariant 6); not on
   Linux (`string_reject_fortified.c`, `platform: linux`). (2) The two `string_cxx_reject_user_restrict*.cpp` pins verify
-  on macOS: xnu's `<sys/cdefs.h>` empties `__restrict` in C++ (sound: native compilers see the same); §8 question 2.
-  (3) `macro_channel_feature_posix.c`'s native GCC C++ build: `_POSIX_C_SOURCE` hides `quick_exit`; §8 question 3. The
+  on macOS: xnu's `<sys/cdefs.h>` empties `__restrict` in C++ (sound); your answer 660: `__restrict__` in both bodies.
+  (3) `macro_channel_feature_posix.c`'s native GCC C++ build: `_POSIX_C_SOURCE` hides `quick_exit`; your answer 661: `_DARWIN_C_SOURCE` in the body. The
   fix is confirmed only by a macOS CI run after your push: land it as its own commit, ask for the push, and read the
   macOS job before the session's close if it finishes in time (else the next session reads it).
 - **Then Part D** (the plan's §6: the pages and the tutorial; `internal/notes/m4.6.md` "Session 6" and "Session 7" for
@@ -177,9 +177,9 @@ tenth would be its overflow: a question to you the moment it is foreseen).
 `internal/notes/m4.6.md` "Session 2" to "Session 7" hold what later parts must know. From session 7 (all fail closed but
 the first two; details in `internal/pending/m4.6/s7/status-details.md`):
 - **The lint's grouping pass** (`lint_grouping_forms`) still accepts some regrouped clauses of declared functions'
-  contracts on real output (§8 question 1): not fail closed at the lint layer (no wrong verdict: the encoder writes the
-  right rows).
-- **A trusted contract that states a pointer identity is unsound, before and apart from Part M** (§8 question 4).
+  contracts on real output: your answer 659 closes it in the parallel-lint side session (not fail closed at the lint
+  layer; no wrong verdict).
+- **A trusted contract that states a pointer identity is unsound, before and apart from Part M** (§8 question 1).
 - **Part M:** a function other than `main` cannot use `argv[i]` (its first use fails `lifetime`): `parse_args(argc,
   argv)` does not verify; the argument strings are not modelled (581); an `ensures` of the entry deeper than the
   encoder's limit is refused with an untrue text (`main_args_reject_ensures_argc_deep.c`: a pre-approved flip for the
@@ -215,30 +215,9 @@ notes written; or, if the macOS work leaves no room, Part D opens session 9 (rep
 
 ## 8. Questions for the owner
 
-1. **Question 654's remainder: close the lint's grouping pass for declared functions' contracts?** **Not fail closed
-   at the lint layer** (no wrong verdict: the encoder writes the right rows), on `m4.6`.
-   - *The facts.* Commit G (`2b679a72`) closed the three families session 6 found and the views, and is a strict
-     tightening (no text the tip refuses is accepted; 31,266 mutants, 0 regressions). Audit G
-     (`internal/pending/m4.6/s7/g/auditor-g-report-1.md`, B1) ran the commit's own rotation class over 32 real
-     declared-function files: 44 of 315 rotated clauses accepted (the tip 246), one turning a guarded row into "the result
-     is never null" for every result. The pass counts written forms instead of reading each clause's tree.
-   - *Options.* (a) **Recommended:** read each bodiless method's clause by `canon_viper`'s tree (or count the composite
-     guard as its own form), probe the rotation classes over `base/vpr` and `base/st`, in the parallel-lint side
-     session or early in session 8 (about 1 to 2 hours with a full audit round). (b) M4.8 with the lint's other listed
-     limits. (c) Leave it.
-   - *Recommendation:* (a). *If you say nothing:* (a), in the side session.
-2. **The two C++ `restrict` pins that verify on macOS: change their bodies or mark them Linux-only?** Not a soundness
-   matter (on macOS the program really has no `restrict`).
-   - *The facts.* `tests/vlibc/negative/string_cxx_reject_user_restrict.cpp` and `..._definition.cpp` expect
-     `unsupported_type` at L9 for a user's `__restrict`; xnu's `<sys/cdefs.h>` defines `__restrict` as nothing in C++.
-   - *Options.* (a) **Recommended:** spell it `__restrict__` in both bodies (no `expect:` change; the Linux verdict should
-     stay). (b) `; platform: linux` twins (they need your word).
-   - *If you say nothing:* (a).
-3. **The native GCC failure of `macro_channel_feature_posix.c` on macOS.** Not a soundness matter.
-   - *Options.* (a) **Recommended:** `#define _DARWIN_C_SOURCE 1` after the test's `_POSIX_C_SOURCE` (body only; if the
-     macro channel refuses it, guard the `_POSIX_C_SOURCE` define off for C++ on `__APPLE__`). (b) `; platform: linux`.
-   - *If you say nothing:* (a).
-4. **A trusted contract that states a pointer identity.** **Unsound, independent of Part M** (no wrong verdict found in
+Questions 659 to 661 were answered at the close ((a) each; `internal/questions.md`); one stays open:
+
+1. **A trusted contract that states a pointer identity.** **Unsound, independent of Part M** (no wrong verdict found in
    the suite).
    - *The facts.* A user's bodiless declaration such as `bool same(char *a, char *b) CERASTES_ENSURES(r, r == (a ==
      b));` is trusted (decision 0012 item 1), and its `==` is the model's identity with no comparison row (decision 0037

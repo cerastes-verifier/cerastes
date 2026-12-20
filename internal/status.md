@@ -36,7 +36,8 @@ session"): the local run was killed by the memory reaper (3,611 passed, 0 failed
 verdict; the later stages did not run. The last green full check is still session 5's.
 
 **What you need to do:** merge and push (put the main checkout's uncommitted `internal/handoff.md` aside first);
-review questions 654 to 658; answer the handoff's §8 (four questions, each with a default); start session 8.
+review questions 654 to 661 (659 to 661 answered at the close); answer the handoff's §8 (one question, the trusted
+pointer-identity contract, default (a)); start session 8.
 
 **What happened.**
 - **Seven hours lost.** At 05:43Z I asked question 657 with the question dialog after you had said you were away; the

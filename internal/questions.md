@@ -2989,3 +2989,20 @@ questions anyway. They were on main instead of in your worktree").
   showed it) and one native GCC build fails on Homebrew's `<cstdlib>`. **Answer (b):** finish Part M (question 654's
   commit and Commit 9) and question 657's fix in this session, then the full check; session 8 starts with the macOS
   fix. Not taken: (a) without 657's fix; (c) stop and park Part M; (d) the macOS fix now.
+- **659. Close the rest of the lint's grouping hole** (asked in text at the close of session 7, 2026-12-20; the owner's
+  answer (a), "A, a, a" for the first three). Not fail closed at the lint layer, no wrong verdict (the encoder writes
+  the right rows). Commit G (`2b679a72`) closed the three families of session 6 and the views; its wider pass
+  (`lint_grouping_forms`) counts written forms, and Audit G's rotation mutants over 32 real declared-function files
+  were 44 of 315 accepted (the tip 246), one turning a guarded row into "the result is never null". **Answer (a):** read
+  each clause by its parsed tree (`canon_viper`), probed with the rotation classes over the base corpora, in the
+  parallel-lint side session or early in session 8, with a full audit round. Not taken: (b) M4.8; (c) leave it.
+- **660. The two C++ `restrict` pins that verify on macOS** (the same message; answer (a)). Not a soundness matter: xnu's
+  `<sys/cdefs.h>` defines `__restrict` as nothing in C++, so on macOS the program has no `restrict`.
+  `tests/vlibc/negative/string_cxx_reject_user_restrict.cpp` and `..._definition.cpp` expect `unsupported_type` at L9.
+  **Answer (a):** spell it `__restrict__` in both bodies (no `expect:` change), in session 8's macOS fix. Not taken: (b)
+  `; platform: linux` twins.
+- **661. The native GCC build of `tests/annotations/macro_channel_feature_posix.c` on macOS** (the same message; answer
+  (a)). Not a soundness matter: `_POSIX_C_SOURCE` hides `quick_exit` in the macOS SDK and Homebrew GCC's `<cstdlib>`
+  fails in C++. **Answer (a):** `#define _DARWIN_C_SOURCE 1` in the body (if the macro channel refuses it, keep the
+  `_POSIX_C_SOURCE` define out of C++ builds on `__APPLE__`), in session 8's macOS fix. Not taken: (b) `; platform:
+  linux`.
