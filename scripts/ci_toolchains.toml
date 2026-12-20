@@ -129,6 +129,21 @@ test = "tests/vlibc/negative/reject_assert_glibc_third.c"
 mode = "c23"
 reason = "the test calls glibc 2.43's __assert_single_arg, which glibc 2.39 does not declare (implicit_func_decl)"
 
+[[profile.exclusions]]
+test = "tests/vlibc/negative/string_reject_fortified.c"
+mode = "c23"
+reason = "glibc 2.39 also fortifies strcpy, so a third annotation_reserved_library appears at vlibc's string.h line 72 (the nightly of 2026-12-19); still a rejection"
+
+[[profile.exclusions]]
+test = "tests/vlibc/negative/string_reject_fortified.c"
+mode = "c++20"
+reason = "glibc 2.39 also fortifies strcpy, so a third annotation_reserved_library appears at vlibc's string.h line 72 (the nightly of 2026-12-19); still a rejection"
+
+[[profile.exclusions]]
+test = "tests/memory/negative/matrix_row_truth_const_assert_c_linux.c"
+mode = "c23"
+reason = "glibc 2.39's assert is not glibc 2.43's C23 form, so array_address_null_test appears where unsupported_expression is expected (decision 0031 item 5); still a rejection"
+
 # The image's default clang 18: cerastes builds with it, but EDG emulating clang 18 is another language for some tests
 # (no standard [[assume]], non-constant enumerator values accepted; S8, record 0053 item 11; the linkage conflicts between
 # vlibc's shim and clang 18's headers are fixed, vlibc 1636715).  It stays at dispatch as the record of what the clang-18 emulation
