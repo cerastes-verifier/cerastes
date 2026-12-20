@@ -191,7 +191,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); question 662's rule (a pointer comparison in a trusted contract, unsound and older than the row) open with the owner (question 663) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; pending the full check of `1e4a48da`, running at the close): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); question 662's rule (a pointer comparison in a trusted contract, unsound and older than the row) open with the owner (question 663) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |

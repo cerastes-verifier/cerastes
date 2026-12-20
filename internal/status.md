@@ -31,11 +31,12 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
   (Audit A1's blocking item); your answers 660, 661, 656; ten pins of the bound the argument rests on.
 - `8099ef4c`: your 15-minute defaults to questions 665 and 666 (two CI timeouts to the long tier; ubuntu-24.04).
 - `1e4a48da`, **Commit 10** (Part D): the pages of chars and strings and the tutorial chapter "Strings".
-Record 0075 is accepted with its As built section; `plan.md`'s rows are marked done; the notes are written.
+Record 0075 is accepted with its As built section (pending the full check); `plan.md`'s rows are marked done; the notes are written.
 **The full check:** running on the box since 03:32:37Z (24 jobs, at `1e4a48da`); its result is the close correction's.
 
 **What you need to do:** answer questions 663 (662's rule: your literal rule flips about 40 tests; the redesign P
-flips 2), 664 (the push) and 668 (657's limit is wider than recorded); then merge and push; review 665 to 667.
+flips 2), 664 (the push), 667 (a program's own `#if _FORTIFY_SOURCE` verifies what is not compiled) and 668 (657's
+limit is wider than recorded); then merge and push; review 665 and 666.
 
 **What happened.**
 - **CI.** The nightly of 2026-12-19 (the first in parts) was red on Linux too: the VIR self-test stage failed on every
@@ -57,7 +58,10 @@ flips 2), 664 (the push) and 668 (657's limit is wider than recorded); then merg
 run of the self-test cases, stopped and replaced by the 90 cases no earlier proof covered; the harness self-test
 through a wrapper, replaced by a direct run); question 662's rule not built; Audit A1's S4 (macOS pins) not taken.
 **Expectation corrections:** four self-test cases after their first Silicon run (question 160; reasons beside each).
-**Questions settled without you:** 665, 666, 667 by your 15-minute rule; none by the advisor (one advisor call timed out).
+**Questions settled without you:** 665 and 666 by your 15-minute rule; none by the advisor (one advisor call timed out);
+667's default built nothing, so it stays open. **A wrong verification this session made reachable:** since the macOS
+define, a program's own `#if _FORTIFY_SOURCE > 0` verifies for 0 while the native build sees 2 (the class of `#ifdef
+__EDG__`, older): question 667.
 **Surprises:** the Linux nightly's VIR stage; the literal rule's 40 flips; question 657's limit without a loop.
 **Sessions:** 8 of 10 used (627); a session 9 for questions 663 and 668 if you answer (a).
 **Machines:** the cleanup is the close correction's (the box's container `m4.6-s8-check` runs the full check).

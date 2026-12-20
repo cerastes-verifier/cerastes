@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Part D (Commit 10); M4.6 closed (record 0075 accepted); question 662's rule waits on the owner; next: M4.6 session 9 (question 662's rule, as the owner answers) or M4.7's planning
+# Handoff after M4.6 session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Part D (Commit 10); M4.6 closed (record 0075 accepted, pending the full check of `1e4a48da`); question 662's rule waits on the owner; next: M4.6 session 9 (question 662's rule, as the owner answers) or M4.7's planning
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -41,10 +41,10 @@ branch `m4.6`, nothing pushed:
 
 ## 2. Owner steps
 
-1. **Answer §8** (questions 663, 664 and 668): 663 and 664 have no default.
+1. **Answer §8** (questions 663, 664, 667 and 668): 663, 664 and 667 have no default.
 2. **Merge and push** when you agree (question 664): `git -C /home/mborland/Documents/cerastes/cerastes merge
    --ff-only m4.6`, then push `main`.
-3. **Review** `internal/questions.md` 665 to 667 (your 15-minute defaults of this session).
+3. **Review** `internal/questions.md` 665 and 666 (your 15-minute defaults of this session).
 4. **Start the next session:** if you answer 663 (a) or 668 (a), `cd
    /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 && claude --agent orchestrator --model opus
    --effort xhigh`, first message `M4.6, session 9, questions 663 and 668 (internal/handoff.md §3)`; otherwise the next
@@ -63,10 +63,11 @@ branch `m4.6`, nothing pushed:
 - **Question 663 (662's rule), as you answer it:** rule P (design `internal/pending/m4.6/s8/662/design-P.md`: the
   record text in its §7, the tests in §6, the phase 2 plan in §7 of `design-B.md`: `src/vir/check.cpp` after
   `atoms(f)`, a new `src/viper/selftest_cases73.inc`); the two `old_loop_entry` tests rewritten with a designation, as
-  you allow; the trusted `requires` mirror; record first, a full audit round with escapes (`pc_polar*.c`, `e1` to `e6`).
+  you allow; the trusted `requires` mirror; record first, a full audit round with escapes (`pc_polar*.c`, `e1` to `e6`;
+  and whether the chain rule spans separate `ensures` clauses, the way `pc_polar2.c` escaped the first design).
 - **Question 668 (657's wider limit), as you answer it:** a design that extends question 657's fix from loops to a
   parameter's place lent to a callee beside a held group (Audit D2's `audits/d2/cell_beside_lit.c`).
-- **Question 667's design** (your default (a)): which configuration macros a verified file may not read
+- **Question 667, as you answer it:** if (a), a design: which configuration macros a verified file may not read
   (`_FORTIFY_SOURCE`, `__OPTIMIZE__`, `__EDG__`, ...), on record 0011 item 4's macro tracking; record first.
 - **Should-fix items carried** (`status-details.md`): Audit B's guard test (or a fixed line-1 prefix); the pages' finer
   limits; `object_identity.py`'s stale constants.
@@ -208,7 +209,8 @@ macOS CI result read; the full check once after the last code change; the cleanu
      hole; the same rule closes it with 0 flips.
    - *Options.* (a) Rule P, the 2 tests rewritten with a designation, and the `requires` mirror, in session 9 (about 4
      hours with its audit). (b) Your literal rule (about 40 flips; `r == a` cannot be written without a body). (c) M4.8.
-   - *Recommendation:* (a).
+   - *Recommendation:* (a). Rule P has had no independent read yet (no audit; one advisor call timed out): session 9's
+     full audit round is its first.
 2. **Question 664: may I fast-forward `main` and push?** Not a soundness matter. `m4.6` holds the four commits of §1;
    only the push lets GitHub's macOS runner confirm the macOS fix (and the Linux VIR stage). *Options:* (a) push (you
    run §2 step 2, or tell the next session to); (b) wait. *Recommendation:* (a). No default: nothing is pushed without
@@ -221,3 +223,12 @@ macOS CI result read; the full check once after the last code change; the cleanu
    covered a loop's places only. *Options:* (a) extend the fix in session 9 (a design like 657's: the held group's share
    beside a lent place; an audit; its own commit); (b) leave it a listed limit (stated on `memory.adoc`), M8.
    *Recommendation:* (a). *If you say nothing:* (a) as session 9's work, after question 663.
+4. **Question 667: a program's own text that reads `_FORTIFY_SOURCE`.** **Unsound in principle** (a wrong verification,
+   no instance in the suite), of a class older than M4.6. Since this session's macOS fix, `#if _FORTIFY_SOURCE > 0` in a
+   program's own text reads 0 under cerastes on macOS and 2 in the native build (on Linux GCC's `-O2` defines 3, and
+   `#ifdef __EDG__` already verifies a branch the native build never compiles), so what is verified is not what is
+   compiled. Asked at 02:33Z with a 15-minute default of "(a) as scheduled work", which builds nothing and so settles
+   nothing: it stays open. *Options:* (a) refuse a verified file's own text that reads a configuration macro the two
+   builds define differently, after a design (which macros; record 0011 item 4's macro tracking exists), in session 9
+   or a side session; (b) document it only (it is stated in record 0075 item 14 and on `verifying.adoc`), M8.
+   *Recommendation:* (a).

@@ -1,6 +1,7 @@
 # 0075 — Chars and strings (M4.6)
 
-- **Status:** **accepted** (2026-12-20, M4.6 session 8, with its As built section below); **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
+- **Status:** **accepted** (2026-12-20, M4.6 session 8, with its As built section below; pending the full check of
+  `1e4a48da`, running at the close); **filed** (2026-12-16, M4.6 session 1, after P93 and S61 and after the orchestrator's advisor
   checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-6-chars-and-strings.md`,
   approved by the owner on 2026-12-15); to be revised only by the decision tables of P93 and S61 (below, "Facts and
   the branches taken"; S61's fixtures are kept in `internal/pending/m4.6/s1/s61/` and enter
@@ -951,10 +952,14 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
   pinned with its home (M8 or S15). No wrong program that verifies is known in what this row built after the audits
   of its eight sessions (A; B, BL and their re-reads; V1, V2, Q and their re-reads; C1, C2, CL and FIX5; P; H, HL; M0,
   M, ML and re-reads M2, M3, ML2, ML3; G; L1, L1L; A1, A2, B and D of session 8), each gap they found closed fail
-  closed or pinned with a home. **One unsound gap older than this row** was found by Audit M0 and is not closed at the
+  closed or pinned with a home, but for the residual named below. **One unsound gap older than this row** was found by Audit M0 and is not closed at the
   close: a pointer `==`/`!=` in a trusted (bodiless) contract is the model's identity, which C's comparison is not
   (question 662; decision 0037 item 12; the owner's answer (a), redesigned in session 8 as rule P, its designs and
-  probes in `internal/pending/m4.6/s8/662/`; question 663 to the owner). Reports:
+  probes in `internal/pending/m4.6/s8/662/`; question 663 to the owner). **And one wrong verification this row's own amendment made reachable**, of a class older
+  than the row: since item 14's macOS define, a program whose own text reads `_FORTIFY_SOURCE` (`#if _FORTIFY_SOURCE >
+  0`) is verified for the value 0 while the native macOS build sees 2 (residual S2; the same class as `#ifdef
+  __EDG__`, which verifies a branch the native build never compiles, at the tip already): question 667 to the owner.
+  Reports:
   `internal/pending/m4.6/s1/` to `s8/`.
 - **Commits** (branch `m4.6`): `0b93ce06` (this record filed, Step 0), `d27523d1` Commit R (the homes in messages and
   comments), `7f1b1e35` Commit 1 (Part A), `f6d265da` Commit 2 (Part B), `e49cf210` Commit Q (question 597),

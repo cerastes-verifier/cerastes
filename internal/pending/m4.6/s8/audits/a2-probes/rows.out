@@ -1,0 +1,3 @@
+cerastes: error: /tmp/claude-1000/s/725945654988/scratchpad/a2/rows.c:10: internal check: Silicon's own check of the precondition of `strcpy` (cerastes bug: The precondition of method f_strcpy__7 might not hold. There might be insufficient permission to access lvloc(block_of(t__3)).lv (program.vpr@305.3--305.52))
+/tmp/claude-1000/s/725945654988/scratchpad/a2/rows.c:19: error: permission: calls `strcpy`, which needs to own the range the pointer points to, without owning it
+/tmp/claude-1000/s/725945654988/scratchpad/a2/rows.c:27: error: permission: calls `memset`, which needs to own `m[1][0..5)`, without owning it

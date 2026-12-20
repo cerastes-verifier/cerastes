@@ -3018,8 +3018,9 @@ questions anyway. They were on main instead of in your worktree").
 ## M4.6 session 8 (2026-12-20): questions from 663 (asked in text after a push notification at 02:33Z)
 
 Five questions were asked together, each with a 15-minute default where a fail-closed one exists (the owner's rule of
-2026-12-09). Questions 663 (question 662's rule, redesigned) and 664 (the push of `main`) have no default; their answers
-are recorded when they come (until then `internal/handoff.md` §8 holds them).
+2026-12-09). Questions 663 (question 662's rule, redesigned), 664 (the push of `main`) and 667 (a program's own text
+that reads `_FORTIFY_SOURCE`: its default built nothing, so it settled nothing) stay open in `internal/handoff.md` §8
+until answered; 668 was added at the close.
 
 - **665. Two Silicon timeouts in CI** (no answer after 15 minutes: the default (a), built in `8099ef4c`). Fail closed (a
   timeout fails the test). `tests/memory/negative/heap_loop_param_atoms_write_under_reads.c` timed out at 300 s in 7 of
@@ -3032,9 +3033,3 @@ are recorded when they come (until then `internal/handoff.md` §8 holds them).
   and `matrix_row_truth_const_assert_c_linux.c` gets `array_address_null_test` for `unsupported_expression` (2.39's
   `assert`). **Answer (a), the default:** profile exclusions with these reasons, as the profile has for three others.
   Not taken: (b) leave the profile red.
-- **667. A residual of the macOS fix** (the default (a), scheduled; nothing built). Unsound in principle, a class older
-  than this row: with the driver's `-D_FORTIFY_SOURCE=0` on macOS, a program's own `#if _FORTIFY_SOURCE > 0` reads 0
-  under cerastes and 2 in the native build (on Linux GCC's `-O2` defines 3; `__EDG__`, `__OPTIMIZE__` alike), so what is
-  verified is not what is compiled. **Answer (a), the default:** refuse a verified file's own text that reads such a
-  configuration macro, after a design (which macros; the macro-tracking of record 0011 item 4 exists), in session 9 or a
-  side session; meanwhile stated in record 0075 item 14 and on `verifying.adoc`. Not taken: (b) document only (M8).
