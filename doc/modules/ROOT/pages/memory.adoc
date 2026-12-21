@@ -244,7 +244,12 @@ A few more rules:
   say that its object exists: `cerastes_live(p)`, or an `owns` or `reads` of `*p`.
   A pointer result may be related to the parameters (`ensures(r, r == p || r ==
   q)`), and its object read as `*r` where an `owns` or `reads` of that object
-  comes before it (`ensures(r, r == p && cerastes_owns(*p) && *r == 0)`).
+  comes before it (`ensures(r, r == p && cerastes_owns(*p) && *r == 0)`). In the
+  contract of a function without a body, a comparison or an ordering of two pointers
+  may only say which object a result or a stored pointer is, that a stored pointer is
+  unchanged, weaken a claim, or relate pointers that C and the contract compare alike
+  (xref:annotations.adoc#trusted-pointer-comparisons[Pointers compared in a contract
+  without a body]).
 * A parameter of type `+int **+` may own the pointer it points to
   (`cerastes_owns(*pp)`), say where that pointer points (`*pp == q`,
   `cerastes_old(*pp)`), and own, read or require the liveness of the object
@@ -1554,7 +1559,12 @@ there says three things at once: both pointers are non-null, both point into
 the same object (or one past its end), and `p` comes before `q`. So `+p <= q && q <= p + n+` places `q` within the `n` elements at `p`, and nothing has to be
 proved before it is written. Because "the same object" is part of what it
 says, *its negation is not the opposite ordering*: `!(p < q)` also holds when
-the two point into different objects, and does not give `+q <= p+`.
+the two point into different objects, and does not give `+q <= p+`. C++ does not
+promise "the same object" for pointers into different objects (their order is
+unspecified), so in the contract of a function without a body, which nothing
+checks, an ordering of two arguments is rejected; one that places a result
+(`+p <= r && r < p + n+`, with an atom on `p` in the `requires`) is allowed (xref:annotations.adoc#trusted-pointer-comparisons[Pointers compared in a
+contract without a body]).
 
 [source,c]
 ----

@@ -208,6 +208,58 @@ include::example$annotations/entry_values.cpp[tag=by_pointer]
 Writing `old(x)` for a by-value parameter `x` is allowed and means `x`. `old`
 is meaningful only in `ensures`; using it anywhere else is an error.
 
+[[trusted-pointer-comparisons]]
+=== Pointers compared in a contract without a body
+
+In a contract, `==` and `!=` between two pointers mean "the same object and the same
+place", and an ordering (`<`, `+<=+`, `>`, `>=`) includes "the same object"
+(xref:memory.adoc#pointer-arithmetic-in-annotations[orderings in annotations]); neither
+is C's comparison. For a function with a body that is safe: the body proves the contract,
+and every comparison it makes in code is checked
+(xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]). The contract of a
+function without a body is trusted, and there the difference matters: in C a pointer one
+past the end of one array can compare equal to a pointer to the start of the next, and in
+pass:[C++] the order of pointers into different objects is unspecified, while the contract
+would call them different. So in the contract of a function without a body a comparison or
+an ordering of two pointers (neither a null constant) may be used in these ways only:
+
+* *To say which object a result or a stored pointer is:* `ensures(r, r == p)`,
+  `+ensures(r, r == (c ? p : q))+`, `+(c && r == p) || (!c && r == q)+`, and with an ordering
+  `+p <= r && r < p + n+` (the result points into the `n` elements at `p`; the `requires` must
+  hold an atom on `p`, such as `cerastes_owns_range(p, n)`, so that `p` is not null). The
+  function must return or store that very pointer, or a pointer into that very object, never
+  another pointer that only has the same address. cerastes cannot check this: it is part of
+  what you promise when you write a contract nothing verifies.
+* *To say that a stored pointer is unchanged:* `+*pp == old(*pp)+` where the `requires` owns
+  `+*pp+`, and `+a->b == old(a->b) && (a->b == NULL || a->b->x == old(a->b->x))+` where the
+  `requires` owns `+*a+` and `b` is an owning member: the same place on both sides, once under
+  `old`, every pointer on the way tied first.
+* *To weaken a claim:* `+ensures(r, r == 1 || p != q)+`, `+!(p == q) || r == 0+`: any use
+  that only makes the contract easier to satisfy.
+* *For `==` and `!=`, between pointers into one parameter's array:* `p`, `p + i` and
+  `+&p[i]+` of the same parameter `p` (`+requires(&p[1] != p)+`), which C and the contract
+  compare alike.
+* *For `==` and `!=`, between pointers the contract shows are not one past the end:* each
+  pointer is a parameter that the `requires` owns or reads (an `owns`, `reads` or string atom,
+  or a range of at least one element written as a number), or the address of a global. Then
+  C's answer and the contract's agree, and the comparison may stand anywhere.
+
+Anything else is rejected at the comparison (`cerastes-unsupported_expression`): a
+comparison whose answer is a value (`+ensures(r, r == (p == q))+`), a claim that two
+arguments are equal or ordered (`ensures(p == q)`, `+ensures(p <= q)+`,
+`+ensures(r, r == 1 || p == q)+`), two claims about one result that together relate two
+arguments (`+r == p && r == q+`, `+p <= r && r <= q+`, also when they are written in two
+`ensures`), and a `pure` function that compares pointers, applied in such a contract. In
+the `requires` of a function without a body the direction is the opposite: the contract
+may demand that two pointers are equal or ordered (`requires(p == q)`, `+requires(p <= q)+`),
+but not that they differ (`requires(p != q)`, `+requires(n == 0 || p != q)+`,
+`+requires(!(p < q))+`), unless, for `!=`, the pointers are of one parameter's array or the
+`requires` shows that neither is one past the end. To say more, give the function a body,
+or give each pointer an `owns` or `reads` atom. The message says which part of the
+contract holds the comparison (the `ensures` or the `requires`), names the uses it allows
+and ends with what is wrong with this one, for example "(its answer is used as a value)" or
+"(it asserts that two arguments are equal)".
+
 === Declarations that repeat a contract
 
 A function often has several declarations: one in a header, a definition, a

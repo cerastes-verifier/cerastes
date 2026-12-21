@@ -9,6 +9,7 @@
 #include <vector>
 #include <string>
 #include <unordered_set>
+#include <utility>
 
 #include "dec.h"
 
@@ -275,6 +276,978 @@ bool pointer_node(const Expr& e)
             return false;
     }
 }
+
+// Decision 0037 item 12, "Amended in M4.6 session 9" (questions 662 and 663): a pointer `==` or `!=` in the contract of a function without a body.  The model reads the
+// comparison as identity (the same object and offset) and C's reading is weaker (a pointer one past the end of one object may equal the start of the next), and nothing
+// checks a trusted contract: so each occurrence is accepted only where C's reading of the contract implies the model's (WEAK: `!=` at positive polarity, `==` at negative),
+// where both operands are shown not to be one past the end (STATED), or where the contract says what a result or a stored pointer designates (a DESIGNATION: STRONG, one
+// operand an output, the other an input).  Everything else is refused (fail closed).  In a `requires` (the mirror) a STRONG or a STATED occurrence is accepted.
+class TrustedPointerEq
+{
+public:
+    using Report = std::function<void(const SrcLoc&, std::string)>;
+
+    TrustedPointerEq(const Function& f, Report report) : f_(f), report_(std::move(report))
+    {
+        sites_ = contract_atoms(f);
+        blocks_ = contract_block_atoms(f);
+        for (const AtomSite& s : sites_)
+        {
+            if (s.in_ensures || !s.guards.empty() || s.atom == nullptr)
+            {
+                continue;
+            }
+            const Expr& a {*s.atom};
+            const PlaceKey pk {atom_place(a)};
+            if (!pk.valid() || pk.root < 0 || pk.root >= kGlobalSiteBase || !pk.via.empty())
+            {
+                continue;
+            }
+            if (a.atom == AtomKind::Owns || a.atom == AtomKind::Reads)
+            {
+                stated_.insert(pk.root);
+                nonnull_.insert(pk.root);
+            }
+            else if (is_range_atom(a.atom))
+            {
+                // a range atom holds its pointer non-null whatever its count (the `requires` of its Viper method says `p != null`); one past the end needs a literal count of at least 1 as well
+                if (a.string_atom || range_offset_is_zero(a))
+                {
+                    nonnull_.insert(pk.root);
+                }
+                if (a.string_atom || (range_offset_is_zero(a) && literal_at_least_one(a.b)))
+                {
+                    stated_.insert(pk.root);
+                }
+            }
+        }
+    }
+
+    void run()
+    {
+        in_requires_ = true;
+        clauses(f_.requires_);
+        in_requires_ = false;
+        // nothing is carried from one pass to the other: a node that both lists share is walked in each (Audit P's N2)
+        seen_.clear();
+        clauses(f_.ensures_);
+    }
+
+private:
+    enum class Pol
+    {
+        Pos,
+        Neg,
+        Val
+    };
+    struct Step
+    {
+        const Expr* node; // null: the root conjunction of the clauses
+        Pol pol;
+        int child;
+    };
+    enum class Cls
+    {
+        Weak,
+        Strong,
+        Value
+    };
+    enum class Role
+    {
+        Unknown,
+        Input,
+        Output
+    };
+
+    // THE test of what the rule looks at: a binary node comparing two pointers, `==`, `!=` or an ordering (the operators of the rule are listed here, in `asserts` and in `eq_or_ne` only)
+    static bool is_occurrence(const Expr& e)
+    {
+        if (e.kind != Expr::Kind::Binary || e.a == nullptr || e.b == nullptr || !e.a->type.is_ptr() ||
+            !e.b->type.is_ptr())
+        {
+            return false;
+        }
+        switch (e.bop)
+        {
+            case BinaryOp::Eq:
+            case BinaryOp::Ne:
+            case BinaryOp::Lt:
+            case BinaryOp::Le:
+            case BinaryOp::Gt:
+            case BinaryOp::Ge:
+                return true;
+            default:
+                return false;
+        }
+    }
+    // whether the operator, standing at positive polarity, asserts the relation (`==` and an ordering; `!=` states a difference); the classification by polarity depends on nothing else about the operator
+    static bool asserts(const Expr& e)
+    {
+        return e.bop != BinaryOp::Ne;
+    }
+    // `==` and `!=`: the operators that a STATED occurrence can be of (atoms never state an ordering: not being one past the end is not being in one object)
+    static bool eq_or_ne(const Expr& e)
+    {
+        return e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne;
+    }
+    // a comparison with a null constant: the lowering draws no row for it either
+    static bool has_null_operand(const Expr& e)
+    {
+        return e.a->kind == Expr::Kind::Null || e.b->kind == Expr::Kind::Null;
+    }
+
+    static Pol flip(Pol p)
+    {
+        return p == Pol::Pos ? Pol::Neg : p == Pol::Neg ? Pol::Pos : Pol::Val;
+    }
+
+    // a literal count of at least 1 (a `Const`, through conversions only when the value survives any integer type)
+    static bool literal_at_least_one(const Expr* n)
+    {
+        bool converted {false};
+        while (n != nullptr && n->kind == Expr::Kind::Convert)
+        {
+            converted = true;
+            n = n->a;
+        }
+        if (n == nullptr || n->kind != Expr::Kind::Const || !n->type.is_int() || n->value.empty() ||
+            n->value.size() > 18U)
+        {
+            return false;
+        }
+        unsigned long long v {0U};
+        for (const char c : n->value)
+        {
+            if (c < '0' || c > '9')
+            {
+                return false;
+            }
+            v = v * 10U + static_cast<unsigned long long>(c - '0');
+        }
+        return v >= 1U && (!converted || v <= 127U);
+    }
+
+    // whether the node a refusal stands at is an ordering (`<`, `<=`, `>`, `>=`) of two pointers
+    static bool ordering_at(const Expr& at)
+    {
+        return is_occurrence(at) && !eq_or_ne(at);
+    }
+
+    // one text for the `ensures`, naming the accepted uses, and one for the `requires` (decision 0037 item 12, "Where"), each for `==` and `!=` and for an ordering; a tail follows
+    std::string head(bool ordering) const
+    {
+        if (in_requires_)
+        {
+            if (ordering)
+            {
+                return "a comparison of two pointers in the `requires` of a function without a body must assert an ordering (`a <= b`): the caller proves the model's order and the function relies on C++'s, which is weaker (decision 0037 item 12) ";
+            }
+            return "a comparison of two pointers in the `requires` of a function without a body must assert an equality (`a == b`), or compare pointers that the contract shows are not one past the end of their objects or that lie in one array: the caller proves the model's identity and the function relies on C's equality, which is weaker (decision 0037 item 12) ";
+        }
+        if (ordering)
+        {
+            return "an ordering of two pointers in the `ensures` of a function without a body must say which object a result or a stored pointer designates (`p <= r`, with `p` a parameter that an `owns`, `reads`, string or range atom of the `requires` shows is not null), or only weaken the claim (`!(a < b)`); this one would read the model's order as C++'s (decision 0037 item 12) ";
+        }
+        return "a comparison of two pointers in the `ensures` of a function without a body must say which object a result or a stored pointer designates (`r == p`, `*pp == old(*pp)`), only weaken the claim (`!=`), or compare pointers that the contract shows are not one past the end of their objects or that lie in one array; this one would read the model's identity as C's equality (decision 0037 item 12) ";
+    }
+
+    void refuse(const Expr& at, const std::string& tail)
+    {
+        report_(at.loc, head(ordering_at(at)) + tail);
+    }
+
+    void clauses(const std::vector<Clause>& list)
+    {
+        list_ = &list;
+        int index {0};
+        for (const Clause& c : list)
+        {
+            if (!c.entry_args)
+            {
+                path_.clear();
+                path_.push_back(Step {nullptr, Pol::Pos, index});
+                walk(c.expr, Pol::Pos);
+            }
+            ++index;
+        }
+        path_.clear();
+        list_ = nullptr;
+    }
+
+    void under(const Expr* node, Pol node_pol, int child, const Expr* e, Pol pol)
+    {
+        path_.push_back(Step {node, node_pol, child});
+        walk(e, pol);
+        path_.pop_back();
+    }
+
+    // every child of a node the walk has no rule for, at a value position (an atom's place, count and offset, a call's arguments, a quantifier's body included)
+    void children(const Expr& e)
+    {
+        for (const Expr* x : {e.a, e.b, e.c})
+        {
+            walk(x, Pol::Val);
+        }
+        for (const Expr* x : e.args)
+        {
+            walk(x, Pol::Val);
+        }
+    }
+
+    // C's `c ? l1 : l2` of two comparisons is an `int` conditional of `bool_to_int` arms (the encoder turns it into a Bool one only when the clause reads memory: contract_truth)
+    static bool truth_shape(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::BoolToInt)
+        {
+            return x->a != nullptr && x->a->type.is_bool();
+        }
+        if (x->kind == Expr::Kind::Const)
+        {
+            return x->type.is_int() && (x->value == "0" || x->value == "1");
+        }
+        return x->kind == Expr::Kind::Cond && x->type.is_int() && truth_shape(x->b) && truth_shape(x->c);
+    }
+
+    void truth(const Expr* x, Pol pol)
+    {
+        if (x->kind == Expr::Kind::BoolToInt)
+        {
+            walk(x->a, pol);
+        }
+        else if (x->kind == Expr::Kind::Cond)
+        {
+            walk(x->a, Pol::Val);
+            path_.push_back(Step {x, pol, 1});
+            truth(x->b, pol);
+            path_.back().child = 2;
+            truth(x->c, pol);
+            path_.pop_back();
+        }
+    }
+
+    void walk(const Expr* e, Pol pol)
+    {
+        e = bool_core(e);
+        if (e == nullptr)
+        {
+            return;
+        }
+        switch (e->kind)
+        {
+            case Expr::Kind::Binary:
+                if (e->bop == BinaryOp::LAnd || e->bop == BinaryOp::LOr)
+                {
+                    under(e, pol, 0, e->a, pol);
+                    under(e, pol, 1, e->b, pol);
+                    return;
+                }
+                if (is_occurrence(*e))
+                {
+                    occurrence(*e, pol);
+                    return;
+                }
+                break;
+            case Expr::Kind::Unary:
+                if (e->uop == UnaryOp::Not)
+                {
+                    walk(e->a, flip(pol));
+                    return;
+                }
+                break;
+            case Expr::Kind::Cond:
+                if (e->type.is_bool())
+                {
+                    walk(e->a, Pol::Val);
+                    under(e, pol, 1, e->b, pol);
+                    under(e, pol, 2, e->c, pol);
+                    return;
+                }
+                break;
+            case Expr::Kind::ToBool:
+                if (e->a != nullptr && e->a->kind == Expr::Kind::Cond && truth_shape(e->a))
+                {
+                    truth(e->a, pol);
+                    return;
+                }
+                break;
+            case Expr::Kind::Old:
+            case Expr::Kind::ReportAt:
+                walk(e->a, pol);
+                return;
+            case Expr::Kind::Apply:
+                if (applies_pointer_comparison(*e) && seen_.insert({e, Pol::Val}).second)
+                {
+                    refuse(*e, "(the `pure` function '" + e->callee->c_name + "' compares pointers)");
+                }
+                break;
+            default:
+                break;
+        }
+        children(*e);
+    }
+
+    // whether the body of the `pure` function applied at `e`, or of one it applies, holds an occurrence (a `pure` body compares by identity with no row)
+    static bool applies_pointer_comparison(const Expr& e)
+    {
+        std::set<const Function*> seen;
+        return pure_compares(e.callee, seen);
+    }
+    static bool pure_compares(const Function* g, std::set<const Function*>& seen)
+    {
+        return g != nullptr && g->pure_body != nullptr && seen.insert(g).second && compares(g->pure_body, seen);
+    }
+    static bool compares(const Expr* e, std::set<const Function*>& seen)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Binary && is_occurrence(*e) && !has_null_operand(*e))
+        {
+            return true;
+        }
+        if (e->kind == Expr::Kind::Apply && pure_compares(e->callee, seen))
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (compares(x, seen))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (compares(x, seen))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- the places ----
+    // the place of the cell that `*x` reads, as the atom `owns(*x)` names it (one rule for both: atom_place of a stand-in atom)
+    static PlaceKey cell_place(const Expr* x)
+    {
+        Expr stand_in;
+        stand_in.kind = Expr::Kind::Atom;
+        stand_in.atom = AtomKind::Owns;
+        stand_in.a = x;
+        return atom_place(stand_in);
+    }
+
+    // an unguarded `owns` atom of the `requires` whose place holds the cell at `pk` (the same root and steps, its member path a prefix: no further load)
+    bool owned_cell(const PlaceKey& pk) const
+    {
+        if (!pk.valid() || pk.root < 0)
+        {
+            return false;
+        }
+        for (const AtomSite& s : sites_)
+        {
+            if (s.in_ensures || !s.guards.empty() || s.atom == nullptr || s.atom->atom != AtomKind::Owns)
+            {
+                continue;
+            }
+            const PlaceKey ak {atom_place(*s.atom)};
+            if (ak.valid() && ak.root == pk.root && ak.via == pk.via && ak.path.size() <= pk.path.size() &&
+                std::equal(ak.path.begin(), ak.path.end(), pk.path.begin()))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // whether the `requires` holds, anywhere and under any guard, an atom that can write through the root `root` (the function may change what is read through it)
+    bool may_write_through(int root) const
+    {
+        for (const std::vector<AtomSite>* list : {&sites_, &blocks_})
+        {
+            for (const AtomSite& s : *list)
+            {
+                if (s.in_ensures || s.atom == nullptr)
+                {
+                    continue;
+                }
+                const AtomKind k {s.atom->atom};
+                if ((k == AtomKind::Owns || k == AtomKind::OwnsRange || k == AtomKind::OwnsBlock) &&
+                    atom_place(*s.atom).root == root)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // a read after the call (a `Deref` not under `old`) that the function cannot change: a place of a parameter or a global that no atom of the `requires` can write through
+    bool read_is_input(const Expr& d) const
+    {
+        const PlaceKey pk {cell_place(d.a)};
+        return pk.valid() && pk.root >= 0 && !may_write_through(pk.root);
+    }
+
+    // an expression that holds no result and no read through a place the function may change (an index, a `?:` condition)
+    bool clean(const Expr* e) const
+    {
+        if (e == nullptr || e->kind == Expr::Kind::Old)
+        {
+            return true;
+        }
+        if (e->kind == Expr::Kind::Result || (e->kind == Expr::Kind::Deref && !read_is_input(*e)))
+        {
+            return false;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (!clean(x))
+            {
+                return false;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (!clean(x))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool input(const Expr* x) const
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Formal:
+            case Expr::Kind::Old:
+            case Expr::Kind::GlobalAddr:
+            case Expr::Kind::Null:
+                return true;
+            case Expr::Kind::Field:
+            {
+                const Expr* b {x};
+                while (b != nullptr && b->kind == Expr::Kind::Field)
+                {
+                    b = b->a;
+                }
+                return b != nullptr &&
+                       (b->kind == Expr::Kind::Formal ||
+                        (b->kind == Expr::Kind::Old && b->a != nullptr && b->a->kind == Expr::Kind::Formal));
+            }
+            case Expr::Kind::ElemAddr:
+                return input(x->a) && clean(x->b);
+            case Expr::Kind::Cond:
+                return x->type.is_ptr() && clean(x->a) && input(x->b) && input(x->c);
+            case Expr::Kind::Deref:
+                return read_is_input(*x);
+            default:
+                return false;
+        }
+    }
+
+    // the key of an output term, the same for the same place (the result, a member of it, a cell the function owns)
+    static void key_of(std::vector<int>& key, int tag, const PlaceKey& pk)
+    {
+        key.clear();
+        key.push_back(tag);
+        key.push_back(pk.root);
+        key.push_back(static_cast<int>(pk.via.size()));
+        key.insert(key.end(), pk.via.begin(), pk.via.end());
+        key.insert(key.end(), pk.path.begin(), pk.path.end());
+    }
+
+    Role role(const Expr* x, std::vector<int>& key) const
+    {
+        if (x == nullptr)
+        {
+            return Role::Unknown;
+        }
+        if (x->kind == Expr::Kind::Result)
+        {
+            key.assign({0});
+            return Role::Output;
+        }
+        if (x->kind == Expr::Kind::Field)
+        {
+            std::vector<int> members;
+            const Expr* b {x};
+            while (b != nullptr && b->kind == Expr::Kind::Field)
+            {
+                members.push_back(b->index);
+                b = b->a;
+            }
+            if (b != nullptr && b->kind == Expr::Kind::Result)
+            {
+                key.assign({1});
+                key.insert(key.end(), members.begin(), members.end());
+                return Role::Output;
+            }
+        }
+        else if (x->kind == Expr::Kind::Deref)
+        {
+            // an output's place holds NO loaded pointer (`*pp`, `p->q`, `g`; not `**ppp` under `owns(**ppp)`, not `a->b->x`): a function that re-points a pointer on the way makes two places
+            // one cell, which two keys would not show (Audit P2's B3).  A place that holds a load is neither an output nor (the function may write it) an input: no accepted form.
+            const PlaceKey pk {cell_place(x->a)};
+            if (owned_cell(pk) && !steps_have_load(pk.via))
+            {
+                key_of(key, 2, pk);
+                return Role::Output;
+            }
+        }
+        return input(x) ? Role::Input : Role::Unknown;
+    }
+
+    bool stated(const Expr* x) const
+    {
+        if (x != nullptr && x->kind == Expr::Kind::Old)
+        {
+            x = x->a;
+        }
+        if (x == nullptr)
+        {
+            return false;
+        }
+        return x->kind == Expr::Kind::GlobalAddr || (x->kind == Expr::Kind::Formal && stated_.count(x->index) != 0U);
+    }
+
+    // ---- same-root operands (decision 0037 item 12 (ii')) ----
+    // the parameter that `x` is a bare use of, with element offsets only (`p`, `old(p)`, `p + e`, `p - e`, `&p[e]`, chains of them), or -1: no member address, no load, no result, and an offset that
+    // holds no result and no read through a place the function may change.  A parameter is its entry value: `old` is transparent.
+    int same_root(const Expr* x) const
+    {
+        while (x != nullptr && x->kind == Expr::Kind::Old)
+        {
+            x = x->a;
+        }
+        if (x == nullptr || !x->type.is_ptr())
+        {
+            return -1;
+        }
+        if (x->kind == Expr::Kind::Formal)
+        {
+            return x->index;
+        }
+        if (x->kind == Expr::Kind::ElemAddr && clean(x->b))
+        {
+            return same_root(x->a);
+        }
+        return -1;
+    }
+
+    // ---- the frame tie (decision 0037 item 12 (iv)): `P == old(P)` ----
+    // an offset of a place that a tie may hold: constants and parameters (values that no call changes) under arithmetic
+    static bool tie_index(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Const:
+            case Expr::Kind::Formal:
+                return true;
+            case Expr::Kind::Convert:
+                return tie_index(x->a);
+            case Expr::Kind::Binary:
+                return (x->bop == BinaryOp::Add || x->bop == BinaryOp::Sub || x->bop == BinaryOp::Mul) &&
+                       tie_index(x->a) && tie_index(x->b);
+            default:
+                return false;
+        }
+    }
+    // the place grammar of a tie: loads and member steps over a parameter or a global's address; no result, no `old`, no call
+    static bool tie_place(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Formal:
+            case Expr::Kind::GlobalAddr:
+                return true;
+            case Expr::Kind::Deref:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::Field:
+                return tie_place(x->a);
+            case Expr::Kind::ElemAddr:
+                return tie_place(x->a) && tie_index(x->b);
+            default:
+                return false;
+        }
+    }
+    // the same tree, over the nodes of `tie_index` and `tie_place` (the node's own fields; the type where a conversion or a constant has one of its own)
+    static bool same_tree(const Expr* a, const Expr* b)
+    {
+        if (a == b)
+        {
+            return true;
+        }
+        if (a == nullptr || b == nullptr || a->kind != b->kind || a->type.str() != b->type.str())
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Const:
+                return a->value == b->value;
+            case Expr::Kind::Formal:
+                return a->index == b->index;
+            case Expr::Kind::GlobalAddr:
+                return a->global == b->global;
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::Field:
+                return a->index == b->index && same_tree(a->a, b->a);
+            case Expr::Kind::Deref:
+            case Expr::Kind::Convert:
+                return same_tree(a->a, b->a);
+            case Expr::Kind::ElemAddr:
+                return a->elem_form == b->elem_form && same_tree(a->a, b->a) && same_tree(a->b, b->b);
+            case Expr::Kind::Binary:
+                return a->bop == b->bop && same_tree(a->a, b->a) && same_tree(a->b, b->b);
+            default:
+                return false;
+        }
+    }
+    // ---- the frame tie (decision 0037 item 12 (iv)) ----
+    // `P == old(P)` by the two operands alone: one operand is `old(X)`, the other P, the same tree X as P, in either order and with either `==` or `!=` (the loose grammar of `tie_place`: whatever is a
+    // tie in shape, so that a tie that is not accepted is refused as one).  Whether the occurrence asserts the tie is its polarity's (STRONG), decided by the caller, never by the spelling:
+    // `P == old(P)`, `old(P) == P` and `!(P != old(P))` are one tie.  An ordering is no tie.
+    bool tie_shape(const Expr& e, const Expr*& p) const
+    {
+        if (!eq_or_ne(e))
+        {
+            return false;
+        }
+        const Expr* o {e.a->kind == Expr::Kind::Old ? e.a : e.b};
+        p = e.a->kind == Expr::Kind::Old ? e.b : e.a;
+        return o->kind == Expr::Kind::Old && p->kind != Expr::Kind::Old && tie_place(p) && same_tree(o->a, p);
+    }
+    // the address of a cell of a canonical place: a parameter or a global, members of it (nested structure members included), and loads of pointer members, each marked owning and each followed by a member
+    // selection of the pointee; `loaded` receives the loaded pointers, innermost first.  No subscript, no pointer arithmetic, no global, no load that is not an owning member's.
+    static bool canon_addr(const Expr* a, std::vector<const Expr*>& loaded)
+    {
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (a->kind == Expr::Kind::Formal || a->kind == Expr::Kind::GlobalAddr)
+        {
+            return true;
+        }
+        if (a->kind != Expr::Kind::MemberAddr || a->a == nullptr)
+        {
+            return false;
+        }
+        const Expr* b {a->a};
+        if (b->kind == Expr::Kind::Formal || b->kind == Expr::Kind::GlobalAddr || b->kind == Expr::Kind::MemberAddr)
+        {
+            return canon_addr(b, loaded);
+        }
+        if (b->kind != Expr::Kind::Deref || b->a == nullptr || b->a->kind != Expr::Kind::MemberAddr)
+        {
+            return false;
+        }
+        const Expr* c {b->a};
+        if (!owning_member(*c) || !canon_addr(c, loaded))
+        {
+            return false;
+        }
+        loaded.push_back(b);
+        return true;
+    }
+    // the member that the MemberAddr `m` selects is marked `[[cerastes::owning]]` (decision 0055)
+    static bool owning_member(const Expr& m)
+    {
+        const Expr* base {m.a};
+        if (base == nullptr || !base->type.is_ptr() || base->type.pointee == nullptr ||
+            base->type.pointee->struct_type == nullptr || m.index < 0 ||
+            static_cast<size_t>(m.index) >= base->type.pointee->struct_type->members.size())
+        {
+            return false;
+        }
+        return base->type.pointee->struct_type->members[static_cast<size_t>(m.index)].owning;
+    }
+    // `e`, standing at polarity `pol`, is a conjunct (through `&&`, and through `||` where a negation makes it one, and the position wrapper) that asserts the tie of `l`: a STRONG occurrence of
+    // the shape of a tie, whatever its spelling (`l == old(l)`, `old(l) == l`, `!(l != old(l))`)
+    bool is_tie_of(const Expr* e, const Expr* l, Pol pol) const
+    {
+        e = bool_core(e);
+        while (e != nullptr && e->kind == Expr::Kind::ReportAt)
+        {
+            e = bool_core(e->a);
+        }
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Unary && e->uop == UnaryOp::Not)
+        {
+            return is_tie_of(e->a, l, flip(pol));
+        }
+        if (e->kind != Expr::Kind::Binary)
+        {
+            return false;
+        }
+        if ((e->bop == BinaryOp::LAnd && pol == Pol::Pos) || (e->bop == BinaryOp::LOr && pol == Pol::Neg))
+        {
+            return is_tie_of(e->a, l, pol) || is_tie_of(e->b, l, pol);
+        }
+        const Expr* p {nullptr};
+        return is_occurrence(*e) && asserts(*e) == (pol == Pol::Pos) && tie_shape(*e, p) && same_tree(p, l);
+    }
+    // `l` is tied by a conjunct of a positive `&&` that is an ancestor of the occurrence being walked (the root conjunction of the clauses included): never one under `||`, a `?:` arm or `!`
+    bool tied_above(const Expr* l) const
+    {
+        for (size_t i {path_.size()}; i-- > 0U;)
+        {
+            const Step& s {path_[i]};
+            if (s.pol != Pol::Pos)
+            {
+                continue;
+            }
+            if (s.node == nullptr)
+            {
+                int index {0};
+                for (const Clause& c : *list_)
+                {
+                    if (index != s.child && !c.entry_args && is_tie_of(c.expr, l, Pol::Pos))
+                    {
+                        return true;
+                    }
+                    ++index;
+                }
+            }
+            else if (s.node->kind == Expr::Kind::Binary && s.node->bop == BinaryOp::LAnd &&
+                     is_tie_of(s.child == 0 ? s.node->b : s.node->a, l, Pol::Pos))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // a tie of a cell the function owns: P canonical, its first cell owned by an unguarded `owns` atom of the `requires`, every pointer loaded on the way tied above; the key is the place's, the
+    // same as that of a designation of the cell, so the chain rule sees both
+    bool canonical_tie(const Expr* p, std::vector<int>& key) const
+    {
+        std::vector<const Expr*> loaded;
+        if (p->kind != Expr::Kind::Deref || !canon_addr(p->a, loaded))
+        {
+            return false;
+        }
+        const PlaceKey first {cell_place(loaded.empty() ? p->a : loaded.front()->a)};
+        const PlaceKey whole {cell_place(p->a)};
+        if (!owned_cell(first) || !whole.valid() || whole.root < 0)
+        {
+            return false;
+        }
+        for (const Expr* l : loaded)
+        {
+            if (!tied_above(l))
+            {
+                return false;
+            }
+        }
+        key_of(key, 2, whole);
+        return true;
+    }
+
+    // ---- the verdict ----
+    void occurrence(const Expr& e, Pol pol)
+    {
+        walk(e.a, Pol::Val);
+        walk(e.b, Pol::Val);
+        if (has_null_operand(e))
+        {
+            return;
+        }
+        if (!seen_.insert({&e, pol}).second)
+        {
+            return;
+        }
+        // (ii') both operands lie in one array (or one past its end): C's answer is the model's, at any position, in either half; `==` and `!=` only (two null pointers satisfy `<=` in C++ and not in the model)
+        const int root_a {eq_or_ne(e) ? same_root(e.a) : -1};
+        if (root_a >= 0 && root_a == same_root(e.b))
+        {
+            return;
+        }
+        const Cls cls {pol == Pol::Val ? Cls::Value : asserts(e) == (pol == Pol::Pos) ? Cls::Strong : Cls::Weak};
+        const bool both_stated {eq_or_ne(e) && stated(e.a) && stated(e.b)};
+        if (in_requires_)
+        {
+            if (cls != Cls::Strong && !both_stated)
+            {
+                refuse(e, cls == Cls::Weak
+                              ? (eq_or_ne(e) ? "(a trusted `requires` may assert an equality, not a difference)"
+                                             : "(a trusted `requires` may assert an ordering, not its negation)")
+                              : "(its answer is used as a value)");
+            }
+            return;
+        }
+        if (cls == Cls::Weak || both_stated)
+        {
+            return;
+        }
+        if (cls == Cls::Value)
+        {
+            refuse(e, "(its answer is used as a value)");
+            return;
+        }
+        const Expr* tied {nullptr};
+        if (tie_shape(e, tied))
+        {
+            std::vector<int> key;
+            if (canonical_tie(tied, key))
+            {
+                designate(e, key, -1, true);
+            }
+            else
+            {
+                refuse(
+                    e,
+                    "(a tie `P == old(P)` is accepted only for a cell the function owns by an `owns` atom of the `requires`, named with no subscript and no arithmetic, reached through owning members, with every pointer loaded on the way tied in an enclosing `&&`)");
+            }
+            return;
+        }
+        std::vector<int> ka;
+        std::vector<int> kb;
+        const Role ra {role(e.a, ka)};
+        const Role rb {role(e.b, kb)};
+        if (ra == Role::Input && rb == Role::Input)
+        {
+            // the tails name only what the walk knows: two arguments, or two values that the contract does not name as set by the function (a cell it owns through another place, `g` beside `pp == &g`,
+            // is read through `*pp` as an input, so "that the function does not set" would be false of it)
+            refuse(
+                e,
+                both_arguments(e) ? (eq_or_ne(e) ? "(it asserts that two arguments are equal)"
+                                                 : "(it orders two values that the function does not set)")
+                : eq_or_ne(e)
+                    ? "(it asserts that two values are equal, neither of which the contract names as set by the function)"
+                    : "(it orders two values, neither of which the contract names as set by the function)");
+        }
+        else if (ra == Role::Output && rb == Role::Output)
+        {
+            refuse(e, "(it compares two results or stored pointers)");
+        }
+        else if (ra == Role::Unknown || rb == Role::Unknown)
+        {
+            refuse(e, "(an operand of no accepted form)");
+        }
+        else
+        {
+            const Expr* input {ra == Role::Output ? e.b : e.a};
+            const int root {same_root(input)};
+            if (!eq_or_ne(e) && !(root >= 0 && nonnull_.count(root) != 0U))
+            {
+                refuse(
+                    e,
+                    "(an ordering designates only against a parameter on which the `requires` holds an unguarded `owns`, `reads`, string or range atom: with a null argument C++'s answer is true and the model's false)");
+                return;
+            }
+            designate(e, ra == Role::Output ? ka : kb, root, false);
+        }
+    }
+    // both operands are parameters, their entry values, a global's address or an element offset of one (what the message calls arguments)
+    bool both_arguments(const Expr& e) const
+    {
+        const auto arg = [this](const Expr* x)
+        {
+            return x != nullptr &&
+                   (same_root(x) >= 0 || x->kind == Expr::Kind::GlobalAddr ||
+                    (x->kind == Expr::Kind::Old && x->a != nullptr && x->a->kind == Expr::Kind::GlobalAddr));
+        };
+        return arg(e.a) && arg(e.b);
+    }
+
+    // two designations of one output are alternatives only under an `||` at positive polarity, an `&&` at negative polarity or the arms of a `?:`
+    static bool alternatives(const std::vector<Step>& a, const std::vector<Step>& b)
+    {
+        for (size_t i {0U}; i < a.size() && i < b.size(); ++i)
+        {
+            if (a[i].node != b[i].node)
+            {
+                return false;
+            }
+            if (a[i].child == b[i].child)
+            {
+                continue;
+            }
+            const Expr* n {a[i].node};
+            if (n == nullptr)
+            {
+                return false;
+            }
+            if (n->kind == Expr::Kind::Cond)
+            {
+                return true;
+            }
+            if (n->kind == Expr::Kind::Binary)
+            {
+                return (n->bop == BinaryOp::LOr && a[i].pol == Pol::Pos) ||
+                       (n->bop == BinaryOp::LAnd && a[i].pol == Pol::Neg);
+            }
+            return false;
+        }
+        return false;
+    }
+
+    // `root`: the parameter the input of the designation is a same-root use of (-1: none).  Two designations of one output whose inputs are same-root of one parameter relate two pointers of one
+    // array (`p <= r && r < p + n`): accepted wherever they stand; two ties of one place state one claim twice.
+    void designate(const Expr& e, const std::vector<int>& key, int root, bool tie)
+    {
+        std::vector<Designation>& earlier {designations_[key]};
+        for (const Designation& other : earlier)
+        {
+            if (tie && other.tie)
+            {
+                continue;
+            }
+            if (root >= 0 && root == other.root)
+            {
+                continue;
+            }
+            if (!alternatives(other.path, path_))
+            {
+                refuse(e, "(two designations of one result or stored pointer that are not alternatives of each other)");
+                return;
+            }
+        }
+        earlier.push_back(Designation {path_, root, tie});
+    }
+
+    const Function& f_;
+    Report report_;
+    std::vector<AtomSite> sites_;
+    std::vector<AtomSite> blocks_;
+    std::set<int> stated_;
+    // the parameters that an unguarded atom of the `requires` shows are not null: `owns`, `reads`, a string or a range atom (of any count)
+    std::set<int> nonnull_;
+    bool in_requires_ {false};
+    std::vector<Step> path_;
+    std::set<std::pair<const Expr*, Pol>> seen_;
+    struct Designation
+    {
+        std::vector<Step> path;
+        int root;
+        bool tie;
+    };
+    std::map<std::vector<int>, std::vector<Designation>> designations_;
+    const std::vector<Clause>* list_ {nullptr};
+};
 
 class Checker
 {
@@ -3003,6 +3976,16 @@ private:
             }
         }
         atoms(f);
+        if (f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma)
+        {
+            // decision 0037 item 12, amended in M4.6 session 9 (question 663): the pointer comparisons of a trusted contract
+            TrustedPointerEq {f,
+                              [this](const SrcLoc& at, std::string why)
+                              {
+                                  err(at, std::move(why));
+                              }}
+                .run();
+        }
         instance_rules(f);
         list_site_rules(f);
         if (f.pure)

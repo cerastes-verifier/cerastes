@@ -1086,9 +1086,13 @@ include::example$error-messages/out_of_bounds_fixed.c[tag=source]
 them one past the end of its object; or `<`, `+<=+`, `>`, `>=` or `p - q` uses two
 pointers that may point into different objects. It is reported at the operator.
 (In a contract, `==` and `!=` of pointers mean "the same object and place", and
-are never reported.) In a contract, a loop invariant and a `CERASTES_CHECK`, an
+are never reported; in the contract of a function without a body, a comparison that
+this reading would make stronger than C's is rejected instead:
+xref:annotations.adoc#trusted-pointer-comparisons[Pointers compared in a contract without a body].)
+In a contract, a loop invariant and a `CERASTES_CHECK`, an
 ordering (`p < q`) is a statement that includes "the same object", and is never
-reported either; a difference `q - p` there is reported, at the annotation,
+reported either (in the contract of a function without a body some orderings are
+rejected, as some comparisons are); a difference `q - p` there is reported, at the annotation,
 where the clauses before it do not say that the two point into one object
 ("subtracts `p` from `q`, which may not point into one object": write the
 ordering first, `+p <= q && q - p == k+`;

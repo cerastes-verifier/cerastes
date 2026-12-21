@@ -220,6 +220,135 @@ contracts, call sites, ghost amounts), in `internal/il-inventory.md`, "M4.5b1b".
     result is only `WF`, so `ensures(r, r == p || r == q)` would always be reported): a contract states which object a
     pointer designates, the model's separation is by identity, and every comparison the code performs, whose C result
     is what a program can observe, keeps its check.
+    **Amended in M4.6 session 9 (questions 662 and 663, the owner's answers (a)): a pointer comparison in a contract
+    the program trusts.** *Why.* For a function with a body the identity reading is sound: the body proves the
+    contract, and every comparison it performs carries the row. A function without a body has a **trusted** contract
+    (decision 0012 item 1: a user's bodiless declaration, a function defined in another unit, a vlibc routine, a
+    platform view), which nothing checks, and C's `==` is weaker than identity: a pointer one past the end of `x` and a
+    pointer to the start of `y` may compare equal. So `bool same(char *a, char *b) ensures(r, r == (a == b));` let a
+    caller prove `same(&x[1], &y[0]) == 0` while C may return 1, and a first narrower design still let the same claim
+    through `||` (`r == 1 || a != b` with `r == 0 || a == b`; probes `internal/pending/m4.6/s8/662/probes/`). The
+    owner's literal answer to 662 (refuse unless the row's condition is stated) refused about 40 tests, `r == a`
+    among them; he chose this rule instead (663 (a)).
+    *Scope.* Every function without a statement body that is neither `pure`, a predicate nor a lemma (the checker's
+    trusted functions: `body == nullptr`, `trusted_reason` set), and in its `requires` and `ensures` every `==`,
+    `!=`, `<`, `<=`, `>` or `>=` whose two operands are pointers, neither a null constant (the lowering's own
+    exemption): an **occurrence**. An ordering in a contract draws no row: it is a statement that includes "the same
+    object" (record 0065 item 7), which C++ does not guarantee (C++20 [expr.rel]: the order of unrelated pointers is
+    unspecified, and two that compare equal, two null pointers among them, satisfy both `<=`; C leaves both
+    undefined), so a trusted `ensures(a <= b && b <= a)` states identity as `a == b` does, and a positive ordering is
+    stronger in the model than in C++ exactly as `==` is, and also where both pointers are null (the model's ordering
+    says "non-null"; Audit P's B2). The rule takes C++'s reading, the one that makes more orderings true (probes in `internal/pending/m4.6/s9/663/ord/`). The
+    difference of two pointers keeps its one-object row (record 0065 item 7: `p - q == 0` is `pointer-comparison`
+    where the contract does not place both in one object) and is not an occurrence.
+    *Polarity.* The clauses of the `ensures` are one conjunction, and so are those of the `requires`; each is walked
+    from its root at positive polarity; `&&` and `||` give their operands their own polarity, `!` flips it, the arms of
+    a `bool` `?:` keep it, `old(...)` keeps it; every other position (the condition of a `?:`, an operand of any other
+    operator, a comparison's own operands, an argument of a call or an application, a quantifier's body) is a
+    **value** position. The walk reaches every part of a clause: an atom's guard is the premise of an implication
+    (its polarity flipped: `a == b || owns(*c)` holds `owns(*c)` where `a != b`, so that `a == b` is at positive
+    polarity), and an atom's place, count and offset are value positions. `old(...)` and the encoder's position
+    wrapper are transparent; C's `int` form `c ? l1 : l2` of two truth values is read as a `bool` `?:` (as the
+    encoder's contract truth reads it). An occurrence at a value position is a VALUE occurrence; `==` and an ordering
+    at positive polarity, and `!=` at negative polarity, are STRONG; the others are WEAK.
+    *Which `ensures` occurrences are accepted* (the model reads `==` as identity, which implies C's equality, so the
+    caller's reading is sound exactly where C's reading of the contract implies the model's):
+    (i) a WEAK occurrence (`r == 1 || a != b`, `!(a == b) || r == 0`): the contract only gets harder to satisfy when the
+    model calls two pointers different that C calls equal;
+    (ii) a STATED occurrence, at any position: each operand is exactly a parameter (or its `old`) on which the
+    function's `requires` holds an unguarded `owns` or `reads` atom (any member path), a string atom (record 0075 item
+    3), or a range atom with no offset and a literal count of at least 1; or a global's address. Neither operand is then one
+    past the end of its object, so C's equality is the model's identity. Not stated: `p + i`, `&p[i]`, a member's
+    address, a loaded pointer, the result, `live`, `owns_block`, a guarded atom, a range with a variable count. Atoms
+    never state an ordering (not being one past the end is not being in one object);
+    (ii') a **same-root** occurrence, at any position, `==` or `!=` (not an ordering: `p <= old(p)` is true in C++ for a
+    null `p` and false in the model, Audit P's B2b): both operands are one bare parameter
+    (or its `old`) with element offsets only (`p`, `p + i`, `p - i`, `&p[i]`; no member address, no load): both lie
+    in one array or one past its end (a contract's pointer arithmetic is bounded there, record 0065 item 7), where C's
+    answer is the model's (`requires(owns_range(p, n) && &p[1] != p)`);
+    (iii) a **designation**: a STRONG occurrence of which one operand is an *output* (the result; a member of the
+    result; a cell read after the call through a place on which the `requires` holds an unguarded `owns` atom, `*pp`,
+    `p->q` or `g`, whose place holds **no loaded pointer** at all: not `**ppp` under `owns(**ppp)`, not `a->b->x`,
+    since the function may re-point the loaded pointer and make two places one cell, Audit P2's B3) and the other an
+    *input*: a parameter, an `old(...)`, a global's address, a
+    null constant, a member of a parameter passed by value (`s.q`), a pointer read after the call through a place the
+    `requires` does not own (`*pp` under `reads` or under no atom: the function cannot change it), `p + i`, `&p[i]`, or
+    a pointer `?:` of inputs (`c ? a : NULL`) whose condition is a value position; an input holds no result and no
+    read through an owned place after the call anywhere in it (an index, a `?:` condition included). A STRONG
+    **ordering** of one output against one input designates the output's object in the same way (`p <= r`: the result
+    points into `p`'s object at or after `p`), but only where the input's parameter (the bare parameter, or the root of
+    `p + i` or `&p[i]`) has an unguarded atom in the `requires` (`owns`, `reads`, a string or a range atom: none can be
+    given a null pointer: a must-fail test per atom kind), so neither side can be null (`ensures(r, p <= r)` alone, or
+    over a loaded pointer `old(*pp) <= *pp`, is refused: with null arguments C++'s answer is true and the model's
+    false, Audit P's B2a). Obligation H then reads: the result points into **that very object**, so it is not null
+    (C++ leaves the order of pointers into different objects, and of a null pointer, unspecified, so a pointer into
+    another object with a suitable address, or a null result under `r < p + n`, would satisfy C++'s reading and not
+    the model's; Audit P2's `n5`). The **chain rule**: two designations of one output (the same place;
+    `==` and orderings alike) are accepted only where their nearest common position is an `||` at positive polarity,
+    an `&&` at negative polarity, or the two arms of a `?:` (alternatives: `(c && r == a) || (!c && r == b)`,
+    `r == (c ? a : b)`), or where their two inputs are same-root (ii': `p <= r && r < p + n`, the form `memory.adoc`
+    teaches, relates two pointers of one array, on which C and the model agree); anywhere else, the root conjunction of
+    two clauses included, they are refused (`r == a && r == b`, `!(r != a || r != b)`, `a <= r && r <= b` and
+    `r == a && b <= r` state a relation of two inputs through the result);
+    (iv) a **frame tie** `P == old(P)` at STRONG polarity: the same place written twice, once under `old`, with no
+    result in it, where `P` is an output in this wider sense: a canonical place (a chain of `*` and `->` and member
+    selections from a parameter or a global, no subscript, no pointer arithmetic) whose root cell the `requires` owns
+    by an unguarded `owns` atom (`owns(*p)`, or `owns(g)` for a global's own cell: `g == old(g)`), reached from it only through members marked owning (decision 0055: the function owns
+    them), and every pointer loaded on the way is itself tied (as a frame tie, never by a designation) by a conjunct
+    of a positive `&&` that encloses the deep
+    tie (never a tie under an `||`, a `?:` arm or a `!`: `(c || a->b == old(a->b)) && a->b->x == old(a->b->x)` is
+    refused) (`a->b == old(a->b) && (a->b == NULL || a->b->x == old(a->b->x))`, the form the `not_invalidating` marker
+    splices, decision 0058). Then
+    both sides name one cell, which the function owns: unchanged it holds the same pointer in both readings; written,
+    it falls under obligation H. For the chain rule the tie is a designation of `P`, keyed by its canonical place
+    (`P == old(P) && P == q` is refused). Only a frame tie may pass through a loaded pointer. **The invariant** behind
+    (iii) and (iv): every designated or tied cell has an address fixed before the call (no pointer on its way that the
+    function may re-point is left untied) and is owned by an atom of the `requires`, so two different keys cannot name
+    one cell (the call would need the cell twice). An *input* read through a place the `requires` does not own may
+    still be an owned cell under another name where the `requires` states the alias (`qq == pp` beside `owns(*pp)`:
+    `*pp == *qq` is then accepted as a designation of `*pp` by the input `*qq`); it relates the cell to itself and
+    joins no two inputs, so the invariant holds (Audit P3's S1, `n6_out_out_alias.c`). **Classification by shape and polarity, never by operator:** an
+    occurrence is a tie, a designation or neither by its two operands and its polarity, whatever its spelling
+    (`!(P != old(P))`, `old(P) == P`, `!(r != a)` are a tie and a designation exactly as `P == old(P)` and `r == a`
+    are; Audit P2's B3a). Refused (Audit P's B1): a tie of a cell the function does not own (a read
+    through a `reads` place, or through a pointer another parameter's place may alias: `**ppp == old(**ppp)` beside
+    `*pp == q` with `*ppp == pp`), a tie spelled with a subscript (`pp[0] == old(pp[0])` beside `*pp == q`), and a tie
+    through a pointer the contract re-points (`a->b == n && a->b->x == old(a->b->x)`): each let the model relate two
+    inputs that C does not.
+    A designation is the author's promise, as every other part of a trusted contract is, that the function returns or
+    stores **that very pointer**, never a pointer into another object with the same address (**obligation H**: a
+    function that broke it, `return a == b ? b : a;` under `r == a`, would let its caller write through a pointer one
+    past the end of `x`; probe `e4_alias.c`). No syntax can check H; the owner accepted it with this rule (663 (a)),
+    and vlibc's routines meet it (their bodies are verified against `__r == __dest`, record 0075 item 15).
+    Every other occurrence is refused: a VALUE occurrence neither stated nor same-root (`r == (a == b)`,
+    `r == (a < b)`), a STRONG one between two inputs (`a == b`, `a <= b`, `r == 1 || a == b`, `!(a != b)`,
+    `old(a == b)`), between two outputs, or with an operand of no form named here, unless it is a frame tie. An
+    application of a `pure` function whose body, or that of a `pure` function it applies, holds an occurrence is
+    refused at any position, in the `requires` too (a `pure` body compares by identity with no row; the application
+    is not mapped to the callee's atoms: M8).
+    *The `requires` (the mirror).* The caller proves the model's reading of a trusted `requires` and the function
+    relies on C's, so it is sound exactly where the model's reading implies C's: walked with the same polarity, a
+    STRONG occurrence (`requires(a == b)`, `requires(a <= b)`), a STATED one and a same-root one are accepted; a WEAK
+    one (`requires(a != b)`, `requires(n == 0 || a != b)`, `requires(a != b || owns(*c))`, `requires(!(a < b))`) and
+    a VALUE one neither stated nor same-root are refused. A designation has no meaning there (nothing is an output).
+    *Where.* The checker (`check_program`, `src/vir/check.cpp`, after the atoms of the function, the `requires` and the
+    `ensures` walked separately, nothing carried from one pass to the other), on the VIR, refused as
+    `error #cerastes-unsupported_expression` at the comparison's C line (exit 2): a text for the `ensures` that names
+    the accepted uses and one for the `requires`, each with a tail naming the refusal (a value; two inputs; two outputs;
+    two designations of one output; an operand of no accepted form; a `pure` function that compares; in a `requires`,
+    a difference). No new tag, no front-end change; the rule only refuses, so the Viper of every accepted program is
+    unchanged. A function defined in another unit is trusted here even where its definition would verify the form
+    there (an over-rejection, fail closed).
+    *What changes.* `tests/memory/old_loop_entry_given_plain.c` and `negative/old_loop_entry_given_equal.c` told a
+    loop a pointer equality through `bool eq(const int *x, const int *y) ensures(r, r == (x == y))` (a VALUE occurrence
+    between two inputs). No trusted route can hand a loop an owned cell at `a + n` (a designated result's atom is
+    refused by record 0052 item 2a, and an equality of two inputs by this rule), so, on the owner's answer to question
+    669, both are rewritten with the equality in the `requires` of the function under test, which has a body
+    (`requires(owns_range(a, n) && owns(*b) && b == a + n)`), their verdicts and causes unchanged (the negative fails
+    on the same Viper row; its `expect:` line moves from line 27 to 20), and the old form is a pin of the refusal. The
+    vlibc contracts and the platform views are designations or null comparisons: unchanged. *Not covered (fail closed,
+    M8):* the stated forms `n >= 1` on a range's count and `owns(**pp)` for a loaded pointer; a `pure` application
+    mapped to its callee's atoms; an ordering stated by atoms.
 
 13. **A callee that keeps a cell.** A callee whose `requires` has `owns(*p)` and whose `ensures` does not return it keeps
     the cell: its caller's scope exit fails `lifetime` (0032 item 8's missing twin), and a later read of the cell fails
@@ -271,3 +400,5 @@ contracts, call sites, ghost amounts), in `internal/il-inventory.md`, "M4.5b1b".
 *2026-11-24, amended by 0061 (M4.5e1c): item 7 — `f__wf` of a contract holding a quantifier keeps every row of today's method and reads under the binder through ghost functions of the slot with four assumed facts (variant M); a contract without one keeps its `f__wf` byte for byte (0061 item 7).*
 
 *2026-11-24, amended by 0062 (M4.5e1d): item 7 — an application in a contract is a ghost function `hva_<m>__<g>_<pre|post>` of `f__wf`'s domain with three assumed facts (the result's range, the callee's `ensures` under its value `requires`, the keep fact), and in the method's contract it is guarded by `G` (0062 items 7, 8).*
+
+*2026-12-20, amended in M4.6 session 9 (questions 662 and 663; record 0075's As built lists the commit): item 12 — a pointer `==`, `!=` or ordering in the contract of a function without a body is accepted only if it is weak, stated by atoms (not an ordering), same-root, a designation of an output (with the chain rule) or a frame tie `P == old(P)`; the trusted `requires` is the mirror (strong, stated or same-root); everything else is `unsupported_expression` at the comparison.*
