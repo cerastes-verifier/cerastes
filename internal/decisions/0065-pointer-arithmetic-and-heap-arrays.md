@@ -979,7 +979,8 @@ the advisor (the element types; the owner and borrow lines).
   uncounted callee's and the return's `len == 1` rows, the loop entry rows, the token-based leak rows. Each consumer
   has a must-fail test with an n-slot block; one that verifies is a stop. `loop_token_exemption`'s terms stay without
   an offset conjunct (trap T5). `flag_follows` returns no conjunct for an array-allocated pointee (trap T7: no n-slot
-  block reaches an owner, so "match the slot" has nothing to match; dropping the conjunct can only add a false alarm).
+  block reaches an owner, so "match the slot" has nothing to match; dropping the conjunct can only add a false alarm;
+  S11 removes that early return: item 19, "Amended by S11").
 - **Loops** (item 19): a pointer local (not owning, not address-taken) of an array-allocated element type takes one
   range place over `[0, len(block_of(bound)))` of the block at its loop-entry value. The place is on only where the
   function holds that block's token (a pointer into a local array, a global or a range parameter keeps today's places),
@@ -1024,10 +1025,103 @@ its home (fail closed):** a pointer local of an array-allocated element type who
 hold at the loop's entry, and that no other place covers (a pointer into a heap structure's `int` member while the
 loop does not name the structure pointer, in a unit that allocates `int` arrays), gets no place in the loop, so its
 access is reported (`tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); the same function verifies in a
-unit without an `int` array, and naming the structure pointer in the loop is the workaround. (3) An effect inside a
-compound literal in the count is refused by the encoder with the effectful-count text. (4) The whole-block deallocation
+unit without an `int` array, and naming the structure pointer in the loop is the workaround (lifted by "Amended by S11"
+below). (3) An effect inside a compound literal in the count is refused by the encoder with the effectful-count text. (4) The whole-block deallocation
 view carries its own reason text ("the whole block of `T` elements, every element owned"), set by the lowering, which
 knows the unit is array-allocated; the lint requires it.
+
+**Amended by S11 (2026-12-21, before code; the row "The loop place of a pointer into a heap structure's member"; the
+owner's answers to Q1 of M4.5e2 session 5, "Fix this before M4.8", and to question 751).** The limit of the paragraph
+above, point (2), is lifted, and two residuals of the token places' guards are closed.
+
+**19a. The cell place.** A pointer local that this item gives a range place (not owning, its address not taken, used by
+the loop, no holder, its pointee type T array-allocated in the unit) **also takes the cell place that decision 0047 item
+10 gives a pointer local where T is not array-allocated**: the one cell `*B` (`B` the variable, or its entry ghost `hb_`
+when the loop assigns it), at the amounts held at the entry (`kv_<tag> := perm(B.v_T)`, `kd_<tag> := perm(B.d_T)`), with
+that place's value and flag snapshots, its four invariant conjunct kinds and its back-edge rows, unchanged in form. Its
+guard is the conjunction of:
+1. `B != null`;
+2. **`!tk_<tag>`**: the function does not hold the token of B's block at the loop's entry (this item's ghost);
+3. every conjunct the cell place has in a unit where T is not array-allocated: apart by receiver from every other value
+   place of the field and from every cell; outside every range place of the field (record 0060 item 11); the owners'
+   entry terms (records 0052 item 3 and 0054 item 3); apart by block from each array part of another structure (record
+   0064 item 15);
+4. for each range place H of this item that belongs to **another** root and the same field: `G_H ==> block_of(B) !=
+   block_of(B_H)`.
+
+Every reader of a value place treats it as it does in a unit without the array (the holders' case splits, a user
+invariant's read chain and `uninitialized` clause, the written sites' rows, the owners' flag clause): the site table
+below. The variable's token and liveness place is unchanged (it carries `kt` and `kl` whichever place is on); so are
+holders, owners, the range place and every unit in which T is not array-allocated.
+
+*No slot is held twice.* Against its own range place: conjunct 2 is the negation of that place's `tk`. Against another
+root's: conjunct 4, which conjunct 2 also implies (a slot of H's block has that block's token, held where H is on; every
+`tk_` ghost is read in one permission state), stated on its own so that a reader of the Viper sees it (question 754).
+Against every other place: conjunct 3, the argument of a unit without the array. A cell place that is on where the
+function holds nothing has the amounts `none`. The place adds no permission: each amount is what the function holds at
+the entry; the guards read the entry ghosts and, for an owner the loop writes, record 0054 item 3's current-value term;
+and Silicon proves the invariant at the entry and at the back edge, so two places on one slot fail the entry check.
+Where the token is held and the token place's guard is false, both places of B are off, as before this amendment: the
+block is the carrier's whose guard turned it off (an owner, an earlier root); if no carrier holds the cell the loop loses
+it (fail closed).
+
+*The claim (tested by the unit-switch sweep, question 755).* Giving a heap unit an unrelated counted allocation changes
+no outcome of a function with a loop, except through item 17's rows outside the loop's places and clauses (the per-type
+`free` rows, the `len == 1` user rows).
+
+*The sites (table T-A of S11's plan; `internal/pending/s11/s1/il-analyst-report-1.md`):* the place's own guard and
+value list in `loop_places`; the pairwise guards against another root's range place (conjunct 4, where a pointer local's
+place and a whole-block place of its own type were skipped together); a user invariant's read chains. Every other reader (the splits against holders, cells, arrays and ranges, the snapshots, the invariants and the
+back-edge rows, the resolution of written atoms) already tests whether the place has a value and follows without a
+change. Four points go beyond "as in a unit without the array":
+- **A user invariant's read chains (value, flag, framing) take conjunct 2 as well**: the arm of the cell place reads
+  `!tk_<tag> && q == B && kv_<tag> > none`. Without it the arm would claim a read the range place frames, since `kv` is
+  the entry permission whichever place is on. So where the token is held, the cell place and its arms are off; what is
+  left there is the apart conjunct on later places (kind 2 below) and the next point.
+- **`flag_follows` loses its early return for an array-allocated pointee** (trap T7, "Decided before the code (session
+  5)", item 18's bullet, amended). The clause it adds is the one a unit without the array has (record 0054 item 3 (e):
+  the owner's flag follows the block a place held at the entry). No n-slot block reaches it: it is stated for full owners
+  only, whose carrier states `offset_of == 0` and `len == 1`, with the `len == 1` user row at the loop's entry and its
+  back edge. It is an invariant and an ending row, proved and never assumed. It is not under `!tk_<tag>`: it reads the
+  entry snapshots, and is needed where the token is held (`tests/memory/owning_loop_handoff_read.c` fails with
+  `uninitialized` beside an unrelated `int` array without it; its pair in a unit with the array:
+  `heap_array_loop_owner_handoff_read.c` and `negative/heap_array_loop_owner_handoff_read_uninit.c`).
+- **The split `B == R` between two pointer locals' places** stays wherever it stood: it was written for two places without
+  a cell of any two types, so its condition keeps that case beside the new one (an `int *` and a `char *` in one loop).
+- **The new case splits against an array part of a structure** stand after the splits of the parts and the holders, so
+  that no line of the older text moves.
+
+*The Viper it may change (what the build is held to; "As built (S11)" says what the proofs showed).* Only programs that
+assign a `tk_h<k>` ghost change (38 of the suite's); no line of such a program is removed or moved; and each added or
+changed line is one of:
+1. the cell place's own lines: the declarations, snapshots, invariants and back-edge rows that name its `kv_`, `kd_`,
+   `vs_` or `ds_` (a written site's hold rows and the owner's flag clause included);
+2. the guard of another pointer local's place that gains the apart conjunct against `B`;
+3. an empty case split `if (C) { }` with `B` or its block as an operand;
+4. a user invariant's read chain, its `uninitialized` clause, its framing assert, or a written atom's row, that gains one
+   arm, disjunct or conjunct for the place;
+5. the separation invariant of a written `owns_block` site or a written array part against the cell place, and its entry
+   and back-edge rows (records 0054 and 0064), as a unit without the array has them. No program with a `tk_h` ghost has a
+   written site today, so none of the 38 is expected to show this kind; a self-test case and a pair of tests are to pin
+   it.
+
+**19b. A null test on the other root (questions 751 and 756; built in this row's Part B).** Wherever the guard of a token
+place, or the pairwise guard of two heap array places, says that this root's block is not the block of another root O, it
+reads `O != null ==> block_of(A) != block_of(O)`: the form audit H1's issue 1 gave places over an array-allocated block,
+now at every such site (`add_token`'s conjunct; the heap place's `gt`; the pairwise guard of two heap array places).
+*Sound because* the conjunct says only "the other place is not on this block": where `O == null` every place of O is off
+(each of its guards begins with `O != null`: a parameter's or a loaded root's value, liveness and token guards, a pointer
+local's, an array part's), so no token and no cell is held twice, and where `O != null` the conjunct is the old one. The
+token term of the back-edge leak row (`loop_token_exemption`) reads the same guard as the token invariant and its
+back-edge row: it widens by exactly the states in which the place is on and holds the token. The premise is confirmed
+site by site (table T-B of the plan) before this part's code. *What it gives back:* a call in a loop that needs a block's
+token while another pointer root of the loop is null at its entry.
+
+**19c. A range parameter whose base may be null** ("leaves the range test of a whole-block place undecided", the third
+residual; question 756). Closed by an argument why no program reaches it with the shapes tried, and a pair of tests, if
+the session's probes find no correct program that fails (table T-C of the plan). If one fails because the base may be
+null, the range test of a whole-block place gains the null test on the range's base (`base != null ==> ...`), only if a
+range place whose base is null holds no slot of a held block. "As built (S11)" says which.
 
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with
