@@ -1,0 +1,132 @@
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+36	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+38	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+39	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	5	5	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+45	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+45	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+46	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+46	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+47	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+47	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+48	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+48	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+49	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+49	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+50	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+50	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+51	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+51	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+52	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+52	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+53	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: well-formedness of the contract of `f`
+53	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+74	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	26	the value may not fit in `unsigned long` (a conversion must be exact)
+75	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+76	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	26	the value may not fit in `unsigned long` (a conversion must be exact)
+77	assert.failed	precondition	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+78	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	25	internal check: Silicon's own check of the precondition of `malloc`
+79	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	8	25	uses the pointer after the object it points to may have ended
+81	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	9	7	uses `p` after the object it points to may have ended
+83	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	12	negating the smallest value of `int` overflows
+85	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+86	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+87	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+88	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+89	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+90	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	10	5	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+106	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	this loop begins without the permission to every element of `a[0..n)`
+107	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	this loop begins without the permission to every element of `a[0..n)`
+109	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	this loop begins without the permission to `*p`
+110	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	this loop begins without the permission to `*p`
+114	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: automatic range invariant of `i`
+114	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: automatic range invariant of `i`
+115	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	13	3	this loop invariant may not hold on entry
+128	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	13	3	this loop invariant may not be preserved by an iteration
+129	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	14	24	signed `int` subtraction may overflow
+129	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	14	24	signed `int` subtraction may overflow
+130	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+132	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	16	10	dereferences `p`, which may be null
+133	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	16	10	uses `p` after the object it points to may have ended
+134	assert.failed	out-of-bounds	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	16	10	writes `p[i]` outside the object `p` points into
+136	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	16	10	writes `p[i]` without owning it: the object it points to may have ended
+139	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	17	10	dereferences `a`, which may be null
+140	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	17	10	uses `a` after the object it points to may have ended
+141	assert.failed	out-of-bounds	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	17	10	writes `a[i]` outside the object `a` points into
+143	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	17	10	writes `a[i]` without owning it: the object it points to may have ended
+146	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	18	6	signed `int` addition may overflow
+149	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `*p` that it began with
+150	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `*p` that it began with
+152	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+154	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `*p` that it began with
+157	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the allocation `*p` that it began with
+159	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+160	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	19	3	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+162	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p`, which may not point to an allocation
+163	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+164	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p`, which may not be the start of an allocation
+165	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	the liveness cell of a block is at slot -2
+166	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p` while a pointer to it may still be in use elsewhere
+171	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+177	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	frees `p` without owning all of it: `*p` is not owned here
+182	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	the range of the value under its flag
+183	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	20	7	internal check: Silicon's own check of the precondition of `free`
+185	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+186	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+187	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+188	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+189	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+190	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	21	3	returns without owning `a[0..n)`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c:6:this is the postcondition
+192	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	22	1	control may reach the end of `f` without returning a value
+194	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	22	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+200	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+201	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+202	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+202	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+203	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+203	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+209	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+210	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+215	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+216	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+217	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r3_range_plain.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+226	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+227	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+235	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

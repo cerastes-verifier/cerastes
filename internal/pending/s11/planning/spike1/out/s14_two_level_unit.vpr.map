@@ -1,0 +1,116 @@
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	6	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	7	5	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	6	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	8	5	internal check: well-formedness of the contract of `f`
+34	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	10	43	internal check: Silicon's own check of the precondition of `malloc`
+52	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	10	43	uses the pointer after the object it points to may have ended
+54	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	11	7	uses `s` after the object it points to may have ended
+56	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	12	12	negating the smallest value of `int` overflows
+58	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	12	5	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c:8:this is the postcondition
+61	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	14	11	dereferences `s`, which may be null
+63	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	14	11	writes `s->in.a` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+66	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	15	11	dereferences `s`, which may be null
+68	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	15	11	writes `s->in.b` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+71	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	16	8	dereferences `s`, which may be null
+73	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	16	8	writes `s->z` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+76	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	17	14	forms `&s->in`, but `s` may be null or point past the end of its object
+77	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	17	14	uses `s` after the object it points to may have ended
+95	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	this loop begins without the permission to `*r`
+96	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	this loop begins without the permission to `*r`
+100	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: automatic range invariant of `i`
+100	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: automatic range invariant of `i`
+101	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	21	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	19	3	this loop invariant may not hold on entry
+109	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	19	3	this loop invariant may not be preserved by an iteration
+110	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	20	24	signed `int` subtraction may overflow
+110	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	20	24	signed `int` subtraction may overflow
+111	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	20	3	the measure of this loop may not decrease, or may not be bounded below by zero
+113	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	22	8	dereferences `r`, which may be null
+114	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	22	8	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+117	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	23	6	signed `int` addition may overflow
+120	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	24	3	an iteration of this loop ends without the permission to `*r` that it began with
+121	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	24	3	an iteration of this loop ends without the permission to `*r` that it began with
+124	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	24	3	an iteration of this loop ends without the permission to `*r` that it began with
+127	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	24	3	an iteration of this loop ends without the allocation `*r` that it began with
+130	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	passes `s`, which may point outside the structures this function holds
+131	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s`, which may not point to an allocation
+132	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+133	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s`, which may not be the start of an allocation
+134	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	the liveness cell of a block is at slot -2
+135	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s` while a pointer to it may still be in use elsewhere
+136	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	the lengths of a block
+137	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s` without owning all of it: `s->in.a` is not owned here
+138	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	the range of the value under its flag
+139	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s` without owning all of it: `s->in.b` is not owned here
+140	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	the range of the value under its flag
+141	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	frees `s` without owning all of it: `s->z` is not owned here
+142	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	the range of the value under its flag
+143	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	25	7	internal check: Silicon's own check of the precondition of `free`
+145	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	26	3	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c:8:this is the postcondition
+147	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	27	1	control may reach the end of `f` without returning a value
+149	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	27	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+154	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	29	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+155	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	30	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+156	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	29	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+156	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	29	5	internal check: Silicon's own check of the postcondition of `cerastes_s11_unit_int`
+157	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	31	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+157	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	31	5	internal check: Silicon's own check of the postcondition of `cerastes_s11_unit_int`
+167	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	26	the value may not fit in `unsigned long` (a conversion must be exact)
+168	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+169	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	26	the value may not fit in `unsigned long` (a conversion must be exact)
+170	assert.failed	precondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+171	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	25	internal check: Silicon's own check of the precondition of `malloc`
+172	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	33	25	uses the pointer after the object it points to may have ended
+174	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p`, which may not point to an allocation
+175	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+176	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p`, which may not be the start of an allocation
+177	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	the liveness cell of a block is at slot -2
+178	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p` while a pointer to it may still be in use elsewhere
+183	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p` without owning all of it: `*p` is not owned here
+189	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	frees `p` without owning all of it: `*p` is not owned here
+194	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	the range of the value under its flag
+195	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	34	7	internal check: Silicon's own check of the precondition of `free`
+197	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	35	3	the postcondition of `cerastes_s11_unit_int` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c:31:this is the postcondition
+199	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	36	1	control may reach the end of `cerastes_s11_unit_int` without returning a value
+201	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	36	1	`cerastes_s11_unit_int` may return while it still owns an allocation that its `ensures` does not hand back
+207	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+207	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+208	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+208	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+214	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+215	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+221	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+222	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+223	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+223	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+224	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+224	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+230	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+231	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+236	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+237	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+240	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	8	40	negating the smallest value of `int` overflows
+245	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	29	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int (well-formedness)`
+246	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s14_two_level_unit.c	29	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int (well-formedness)`
+254	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+262	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+270	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+271	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+279	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

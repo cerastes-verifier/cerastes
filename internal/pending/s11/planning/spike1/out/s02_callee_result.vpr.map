@@ -1,0 +1,47 @@
+30	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	8	5	internal check: well-formedness of the contract of `f`
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	9	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	8	5	internal check: well-formedness of the contract of `f`
+32	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	10	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	10	5	internal check: Silicon's own check of the postcondition of `f`
+42	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	12	15	internal check: Silicon's own check of the precondition of `get`
+43	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	12	15	uses the pointer after the object it points to may have ended
+47	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	16	3	internal check: automatic range invariant of `i`
+47	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	16	3	internal check: automatic range invariant of `i`
+48	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	14	3	this loop invariant may not hold on entry
+48	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	14	3	this loop invariant may not be preserved by an iteration
+49	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	15	24	signed `int` subtraction may overflow
+49	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	15	24	signed `int` subtraction may overflow
+50	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+52	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	17	8	dereferences `r`, which may be null
+53	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	17	8	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+56	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	18	6	signed `int` addition may overflow
+59	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+60	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+61	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+62	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+63	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+64	assert.failed	uninitialized	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	passes `r` to `put`, whose parameter `p` needs `*p` to have a value; it may not have one here
+65	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+66	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+67	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+68	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+69	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	calls `put`, which needs to own `*r`, without owning it
+70	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	7	uses `r` after the object it points to may have ended
+71	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	20	6	internal check: Silicon's own check of the precondition of `put`
+73	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	21	3	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c:10:this is the postcondition
+75	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	22	1	control may reach the end of `f` without returning a value
+82	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	4	6	internal check: well-formedness of the contract of `get`
+82	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	4	6	internal check: Silicon's own check of the postcondition of `get`
+83	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	4	6	internal check: well-formedness of the contract of `get`
+83	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	4	6	internal check: Silicon's own check of the postcondition of `get`
+84	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	5	5	internal check: well-formedness of the contract of `get`
+84	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	5	5	internal check: Silicon's own check of the postcondition of `get`
+90	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	6	6	internal check: well-formedness of the contract of `put`
+91	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	6	6	internal check: well-formedness of the contract of `put`
+92	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	7	5	internal check: well-formedness of the contract of `put`
+97	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	8	5	internal check: well-formedness of the contract of `f (well-formedness)`
+98	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	8	5	internal check: well-formedness of the contract of `f (well-formedness)`
+106	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	4	6	internal check: well-formedness of the contract of `get (well-formedness)`
+114	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	6	6	internal check: well-formedness of the contract of `put (well-formedness)`
+115	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s02_callee_result.c	6	6	internal check: well-formedness of the contract of `put (well-formedness)`

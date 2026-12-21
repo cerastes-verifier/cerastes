@@ -1,0 +1,25 @@
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+struct buf { int a[4]; int k; };
+int f(int n)
+    CERASTES_REQUIRES(2 <= n && n <= 100)
+    CERASTES_ENSURES(r, r == 0 || r == -1)
+{
+  struct buf *s = (struct buf *)malloc(sizeof(struct buf));
+  if (s == NULL) {
+    return -1;
+  }
+  s->a[1] = 1;
+  s->k = 1;
+  int *r = &s->a[1];
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= n)
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    *r = 9;
+    i++;
+  }
+  free(s);
+  return 0;
+}
