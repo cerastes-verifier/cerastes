@@ -51,7 +51,9 @@ those of the preprocessor rule (`cerastes-preprocessor_state_change`,
 that change its state], and that of a macro of yours that a system header expands
 (`cerastes-program_macro_in_system_file`) with xref:verifying.adoc#macro-in-system-file[system files],
 and that of a file of yours that the front end read as a system file
-(`cerastes-program_file_read_as_system`) with xref:verifying.adoc#program-file-as-system[system files]. The
+(`cerastes-program_file_read_as_system`) with xref:verifying.adoc#program-file-as-system[system files], and that
+of a program that reads a macro your build defines differently (`cerastes-config_macro_read`) in
+xref:verifying.adoc#config-macros[Macros your build defines differently]. The
 rejections of strings (`cerastes-string`) and of a byte argument that does not point to plain `char`
 (`cerastes-byte_range`) are described with xref:annotations.adoc#strings[Strings] and
 xref:verifying.adoc#string-h[`<string.h>`].

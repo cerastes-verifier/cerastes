@@ -3104,3 +3104,88 @@ The owner answered session 8's §8 questions in the main checkout's `internal/ha
   - *Settled by the orchestrator alone, for the owner's review:* two new tests parked (`trusted_ptr_cmp_ni_guard*`, an
     older lint gap); Audit QL2's D1, D2 and N1 carried (lint layer only) instead of a third lint round; Audit Q's S1 to
     S3 taken as listed limits (fail closed), S1's narrowing left to question 671.
+
+## M4.6 session 10 (2026-12-21): session 9's open questions (answered by the owner), and questions from 673
+
+The owner answered session 9's §8 questions in the main checkout's `internal/handoff.md` (uncommitted there) and in the
+session's first message: "M4.6 Session 10 using a as the answer to questions 671 and 672".
+
+- **671. Some wrong programs outside the suite end in the internal check instead of `permission`** (question 668's
+  fix; Audit Q's S1). Fail closed. **Answer (a):** accepted as the listed limit it is (record 0075 item 9); nothing is
+  built. Not taken: (b) a later session restores the old text in those shapes.
+- **672. Question 667's build** (the design `internal/pending/m4.6/s9/667/design-667.md`). Unsound in principle before.
+  **Answer (a):** in M4.6 session 10, with the design's three defaults: (i) groups D (compiler identity) and E
+  (capability probes) in the first build; (ii) groups F (`__cpp_*`, `__cpp_lib_*`) and G (instruction-set macros)
+  later, as stated residuals; (iii) a listed name in a skipped group or an unused macro body refused too. Not taken:
+  (b) a side session; (c) after M4.7. Built as decision 0011 item 4's sub-item "No configuration macro read in a
+  verified file" (`config_macro_read`).
+- **Settled by the orchestrator with the advisor, for the owner's review (all fail closed; within answer 672):**
+  - *Reached names (route (a)).* The design's expansion records see every use of a system macro that expands a
+    defined listed macro, but not one that expands a listed macro cerastes leaves undefined (no record exists).
+    **Settled:** the taint closure of decision 0074 item 18 (a) over the listed names, for macros defined outside the
+    verified files; a verified file's read of a tainted name is refused (also `#ifdef __GNUC_PREREQ`, which makes no
+    record). Fail-closed insurance: the session's evidence found no system macro on Linux that names an undefined
+    listed macro (macOS is not measured). Wider than the design the owner answered; the suite holds no read of a
+    tainted name that is not refused earlier.
+  - *What the record states besides the design:* one error per line (a fixed order of the routes); the reads the
+    scan counts though they are not reads (a listed run in a raw string, a character literal, a pp-number, a macro
+    parameter's name), as fail-closed limits; a record with no positioned root refused with no position; the residual
+    of a native build given a `-D` the verifier refuses (the reserved feature macros are written in the program's own
+    text, not given as `-D`, item 2); routes (a) and (c) measured on Linux only.
+- **673. Two existing tests flip under question 667's rule** (asked in text after a push notification at about 19:37Z;
+  the owner's "A" at about 19:40Z). Fail closed (both become rejections). `tests/memory/lit_has_paste_not_a_file_query.c`
+  (`verified`, question 647's neighbour: a pasted `__has_*` that is not a file query) pastes `__has_c_attribute` /
+  `__has_cpp_attribute` and evaluates it in `#if`: a group E capability probe, refused by the new rule; its twin
+  `negative/lit_has_paste_not_a_file_query_wrong.c` (`error postcondition`) is refused before Silicon. **Answer (a):**
+  both re-expected as `rejected cerastes-config_macro_read`; every `__has_*` the front end knows is now a file query
+  (647) or a capability probe (667). Not taken: (b) rewrite both to a paste no rule refuses; (c) delete both.
+- **674. Two standard macros refused through the list's additions** (asked in text after a push notification at about
+  19:53Z; the owner's "Follow recommendation" at about 19:53Z). Fail closed. The regenerated evidence added 20 names to
+  the list under the design's own membership rule (a difference at the default flags or under an ordinary flag:
+  `__FLT_EVAL_METHOD__` and its kin, `__GCC_IEC_559`, the `<stdc-predef.h>` names, `__STDC_HOSTED__`, `__STDC_UTF_16__`,
+  `__STDC_UTF_32__`, `__LITTLE_ENDIAN__`, `__BITINT_MAXWIDTH__`, five compiler-identity names), and two standard macros
+  expand to them: `FLT_EVAL_METHOD` (`<float.h>`) and `BITINT_MAXWIDTH` (`<limits.h>`, 8388608 under cerastes and clang,
+  65535 under gcc 16); no test, example or vlibc file reads either. **Answer (a):** keep both names; a program that
+  reads either macro is refused. Not taken: (b) leave the two names off, a stated residual.
+- **Settled by the orchestrator with the advisor (fail closed):** the 20 additions themselves (the design's §1.3 rule
+  applied to the regenerated evidence; the suite holds no read of any); `CHAR_MIN`, `CHAR_MAX` and `math_errhandling`
+  (indirect macros a flag changes) left off and stated as a residual, an open question for the owner at the close.
+- **675. 107 public macros that gcc and cerastes define differently** (Audit A's B3; asked in text after a push
+  notification at 20:56Z; the owner's "A" at about 20:57Z). Unsound in principle while unlisted. cerastes reads clang's
+  `<float.h>` and `<tgmath.h>` and glibc, a gcc build reads gcc's own: in C 79 names only gcc defines (`<float.h>`'s
+  C23 `FLT_SNAN`, `DBL_SNAN`, `LDBL_SNAN`, `*_IS_IEC_60559`, `DEC_EVAL_METHOD`, `DEC32/64/128_*`, `DEC_INFINITY`,
+  `DEC_NAN`, and 46 C23 `<tgmath.h>` macros `acospi` to `ufromfpx`); in C++ 28 glibc macros that one C++ library
+  suppresses (`timeradd`, `ITIMER_*`, `isascii`, `toascii`, `NL_SETD`, the `is*_l` family). No test reads any; no new
+  taint. **Answer (a):** listed now, a sixth group (H, "the build's own headers"); `static_assert` and `thread_local`
+  (defined as macros by cerastes's headers for the keywords) stay off, which would refuse ordinary code. Not taken:
+  (b) stated as a residual for a later session.
+- **676. An older unsound hole in the source scan of record 0074 item 18** (Audit A2's B2; asked in text after a push
+  notification at about 21:33Z; the owner's "A" at about 21:35Z). Unsound, at the pushed tip: the scan's reader took a
+  `'` in a number for a digit separator before `$` or a byte from 0x80, paired the quotes one off and read live
+  tokens as a string, so a hidden `__COUNTER__` (and, in session 10's rule, a hidden `#if __OPTIMIZE__` or `##`)
+  reached Viper. **Answer (a):** fix the shared reader in session 10, fail closed (record 0074 item 18 amended): a `'`
+  continues a number exactly where EDG's lexer says; next to `$`, a high byte or a UCN both readings or a refusal; the
+  audit's shapes pinned; generated shapes checked against gcc and clang; every existing verdict unchanged. Not taken:
+  (b) state it and fix it later.
+- **Settled by the orchestrator with the advisor (Audit A2's B1 and B3 remainder; fail closed):** the paste gate
+  reads raw bytes (`##`, `%:%:` anywhere in a verified file's spliced text, a command-line body or a reached macro's
+  text), the reach rooted also in raw identifier runs; `CERASTES_ATTRIBUTES_`, `VLIBC_STRING_H`, `VLIBC_STDLIB_H`
+  stated beside `__CERASTES__` (vlibc's verified shim headers read their own guards, so they cannot be listed).
+  - *The gate and the pieces split* (the test-mutator's prediction: raw comment runs as pieces would flip
+    `tests/annotations/pp_paste_ident_outer_harmless.c`): the gate reads raw bytes and raw identifier runs, comments
+    and literals included; the pieces, the targets they form and the reported line rest on the reader's identifiers,
+    as the direct reads do. No existing test changes.
+- **677. The third audit re-read blocks: commit with the remaining holes stated, or hold** (Audit A3; asked in text
+  after a push notification at about 22:28Z; the owner's "A" at about 22:38Z). Unsound residuals either way (holding
+  leaves the tip without the rule). Audit A3 found two items this session caused (a macro text the reader cannot read
+  was read only up to the failure, a regression of the `__COUNTER__` channel against the tip; the paste gate's raw
+  runs did not split at a non-identifier UTF-8 character) and older or exotic reader disagreements (a non-identifier
+  UTF-8 character glued to a name in a computed `#include`; header names followed by a comment opener; `#warning ...
+  /*`, where clang alone differs; a digit separator in a skipped group; a lone carriage return). **Answer (a):** c7
+  fixes the two, a scoped re-read, the commit and the full check tonight; the rest stated as unsound residuals in
+  records 0011 and 0074, for a later session that scans the front end's own tokens. If the scoped re-read finds
+  another item this session caused, nothing commits. Not taken: (b) hold for an eleventh session; (c) commit c6 as it is.
+- **Settled by the orchestrator alone under answer 677, for review:** Audit A4's N1 (a non-identifier UTF-8 character
+  glued to a piece of a formed name, `i5_piece_glued.c`, verified on c7; its `__COUNTER__` twin reaches Viper at the
+  base) is the stated B2 residual, its wording widened in records 0011 and 0074, not a new item the session caused.
+

@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
@@ -15,10 +16,12 @@
 #include <vector>
 
 #include "check.h"
+#include "config_macros.h"
 #include "emit.h"
 #include "lower.h"
 #include "macro_channel.h"
 #include "pipeline.h"
+#include "pp_scan.h"
 #include "report.h"
 #include "silicon.h"
 #include "silicon_output.h"
@@ -1378,11 +1381,242 @@ void test_directive_classifier(Checks& c)
     c.expect(!is_if("#if X ?\?/\nB\n", 1U), "a trigraph backslash makes the file unclassifiable");
 }
 
+// Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10): the closed list, and the macro names that a
+// `#define` or `#undef` writes, which the reader gives apart from the reads.
+void test_config_macros(Checks& c)
+{
+    const std::vector<ConfigMacro>& list {config_macros()};
+    c.eq(list.size(), static_cast<size_t>(213U), "the list holds 213 names");
+    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
+                                      {ConfigGroup::build_flags, 46U},
+                                      {ConfigGroup::library, 4U},
+                                      {ConfigGroup::compiler, 25U},
+                                      {ConfigGroup::probes, 11U},
+                                      {ConfigGroup::build_headers, 107U}})
+    {
+        c.eq(static_cast<size_t>(std::count_if(list.begin(), list.end(),
+                                               [&](const ConfigMacro& m)
+                                               {
+                                                   return m.group == group;
+                                               })),
+             want, "the number of names of a group");
+    }
+    bool sorted {true};
+    bool identifiers {true};
+    bool found {true};
+    bool read_back {true};
+    for (size_t k {0U}; k < list.size(); ++k)
+    {
+        const std::string name {list[k].name};
+        sorted = sorted && (k == 0U || std::string {list[k - 1U].name} < name);
+        bool ok {!name.empty() && (std::isalpha(static_cast<unsigned char>(name[0])) != 0 || name[0] == '_')};
+        for (const char ch : name)
+        {
+            ok = ok && (std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_');
+        }
+        identifiers = identifiers && ok;
+        const ConfigMacro* m {find_config_macro(name)};
+        found = found && m != nullptr && std::string {m->name} == name && m->group == list[k].group;
+        std::vector<PpIdentifier> ids;
+        std::string why;
+        pp_identifiers("int x = " + name + ";\n", false, ids, why);
+        read_back = read_back && ids.size() == 3U && ids[2].name == name && ids[2].line == 1U && ids[2].col == 9U;
+        c.expect(std::string {config_group_clause(list[k].group)}.size() > 10U, "a group clause for " + name);
+    }
+    c.expect(find_config_macro("__STDC_UTF_16__")->group == ConfigGroup::build_flags &&
+                 find_config_macro("__STDC_UTF_32__")->group == ConfigGroup::build_flags,
+             "`__STDC_UTF_16__` and `__STDC_UTF_32__` are in group B");
+    c.expect(sorted, "the list is sorted by name, so it has no duplicate");
+    c.expect(identifiers, "every member is spelled as an identifier");
+    c.expect(found, "every member is found by name, with its group");
+    c.expect(read_back, "every member, written as an identifier, is read back by the preprocessor reader");
+    // The record's "Not on the list, on purpose": the standard's and the platform's macros, the user's feature macros, `__CERASTES__`, the
+    // operators with their own refusal and the groups left to M8
+    for (const char* n : {"__STDC_VERSION__",
+                          "__cplusplus",
+                          "__STDC__",
+                          "__linux__",
+                          "__x86_64__",
+                          "__LP64__",
+                          "__GLIBC__",
+                          "__BYTE_ORDER__",
+                          "__SIZEOF_INT__",
+                          "__INT_MAX__",
+                          "_GNU_SOURCE",
+                          "_POSIX_C_SOURCE",
+                          "_DEFAULT_SOURCE",
+                          "_LIBCPP_HARDENING_MODE",
+                          "NDEBUG",
+                          "__CERASTES__",
+                          "__STRICT_ANSI__",
+                          "__has_include",
+                          "__has_include_next",
+                          "__has_embed",
+                          "__COUNTER__",
+                          "__DATE__",
+                          "__TIME__",
+                          "__TIMESTAMP__",
+                          "_Pragma",
+                          "__cpp_constexpr",
+                          "__cpp_lib_concepts",
+                          "__SSE4_2__",
+                          "__AVX2__"})
+    {
+        c.expect(find_config_macro(n) == nullptr, std::string {n} + " is not on the list");
+    }
+    for (const char* n : {"__EDG__", "_FORTIFY_SOURCE", "__OPTIMIZE__", "__GNUC__", "__clang__", "__has_builtin",
+                          "_LIBCPP_VERSION", "__GLIBCXX__", "linux", "unix", "__USE_FORTIFY_LEVEL", "__STDC_HOSTED__",
+                          "__FLT_EVAL_METHOD__", "__LITTLE_ENDIAN__", "__STDC_UTF_16__", "__BITINT_MAXWIDTH__"})
+    {
+        c.expect(find_config_macro(n) != nullptr, std::string {n} + " is on the list");
+    }
+    // The macro names that `#define` and `#undef` write
+    auto operands = [](const std::string& text)
+    {
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> numbers;
+        PpHazards hazards;
+        std::string why;
+        pp_identifiers(text, false, ids, why, &numbers, nullptr, std::string(), &hazards);
+        std::string out;
+        for (const PpIdentifier& o : hazards.macro_operands)
+        {
+            out += o.name + "@" + std::to_string(o.line) + ":" + std::to_string(o.col) + " ";
+        }
+        return out;
+    };
+    c.eq(operands("#define __EDG__ 1\n"), std::string {"__EDG__@1:9 "}, "`#define N` writes N");
+    c.eq(operands("#undef __EDG__\n"), std::string {"__EDG__@1:8 "}, "`#undef N` writes N");
+    c.eq(operands("  #  undef  /* c */ __EDG__\n"), std::string {"__EDG__@1:21 "},
+         "blanks and a comment before the name are skipped");
+    c.eq(operands("#define __EDG__(x) x\n"), std::string {"__EDG__@1:9 "},
+         "a function-like macro's name is the operand");
+    c.eq(operands("#define M __EDG__\n"), std::string {"M@1:9 "}, "the body of a definition is read, not written");
+    c.eq(operands("#undef X __EDG__\n"), std::string {"X@1:8 "}, "an identifier after the operand is a read");
+    c.eq(operands("#undef 1 __EDG__\n"), std::string {},
+         "a token that is no identifier after `#undef` leaves no operand");
+    c.eq(operands("#define F(__EDG__) __EDG__\n"), std::string {"F@1:9 "},
+         "a parameter named like a listed macro is a read");
+    c.eq(operands("#if __EDG__\n#ifdef __EDG__\nint x = __EDG__;\n#elif defined(__EDG__)\n#endif\n"), std::string {},
+         "an #if, #ifdef, defined, code or #elif holds no operand");
+    c.eq(operands("#if 0\n#define __EDG__ 1\n#endif\n"), std::string {"__EDG__@2:9 "},
+         "a definition in a skipped group writes its name all the same");
+    c.eq(operands("int a; #define __EDG__ 1\n"), std::string {}, "`#define` after code on its line is no directive");
+    // a name split by a line splice is the name, where it starts
+    {
+        std::vector<PpIdentifier> ids;
+        std::string why;
+        pp_identifiers("#if __ED\\\nG__ > 0\nint x = __EDG\\  \n__;\n#define __ED\\\nG__ 1\n", false, ids, why);
+        std::string got;
+        for (const PpIdentifier& i : ids)
+        {
+            got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+        }
+        c.eq(got, std::string {"__EDG__@1:5 int@3:1 x@3:5 __EDG__@3:9 __EDG__@5:9 "},
+             "a spliced name is one identifier, at its first line");
+        c.eq(operands("#define __ED\\\nG__ 1\n#undef \\\n__OPTIMIZE__\n"),
+             std::string {"__EDG__@1:9 __OPTIMIZE__@4:1 "}, "a spliced operand is one operand, at its first line");
+    }
+    c.eq(operands("#define \\u005f_EDG__ 1\n"), std::string {"__EDG__@1:9 "},
+         "a universal character name spells the name");
+    // the two readings of an unterminated literal agree on an operand that precedes it
+    c.eq(operands("#define __EDG__ \"abc\n#undef __OPTIMIZE__ '\n"), std::string {"__EDG__@1:9 __OPTIMIZE__@2:8 "},
+         "an operand before an unterminated literal is one in both readings");
+    // The raw scan (decision 0011 item 4 (b), Audit A2's B1): `##` and `%:%:` anywhere in the spliced bytes, and every run of identifier characters
+    auto paste_raw = [](const std::string& text)
+    {
+        return pp_raw_scan(text).paste;
+    };
+    c.expect(paste_raw("#define CAT(a, b) a ## b\n"), "a paste in a function-like macro");
+    c.expect(paste_raw("#define CAT(a, b) a##b\n"), "a paste with no blanks");
+    c.expect(paste_raw("%:define CAT(a, b) a %:%: b\n"), "a digraph paste");
+    c.expect(!paste_raw("#define N 1\nint x = 2;\n"), "no paste");
+    c.expect(!paste_raw("# #\n% : % :\n%:\\\n#\n"), "`# #`, a spaced digraph and a single `%:` and `#` are no paste");
+    c.expect(paste_raw("int a; a ## b;\n"), "a `##` outside a `#define` counts (the bytes, not the reader's tokens)");
+    c.expect(paste_raw("// a ## b\n"), "a `##` in a line comment counts");
+    c.expect(paste_raw("/* %:%: */\n"), "a `%:%:` in a block comment counts");
+    c.expect(paste_raw("const char* s = \"##\";\n"), "a `##` in a string literal counts");
+    c.expect(paste_raw("#if 0\n#define A a ## b\n#endif\n"), "a paste in a skipped group counts");
+    c.expect(paste_raw("#define A a #\\\n# b\n"), "a paste split by a line splice counts");
+    c.expect(paste_raw("#define A a %:\\\n%: b\n"), "a digraph paste split by a line splice counts");
+    c.expect(paste_raw("#define D(a, b) (DROP(0'$') a ## b DROP('9'9))\n"),
+             "a paste after a quote that the reader pairs one off counts (Audit A2's d03)");
+    {
+        const PpRawScan r {pp_raw_scan("int ab_1 = 0x1F$;\n// \xC3\xA9t\xC3\xA9 u\n  q")};
+        std::string got;
+        for (const PpIdentifier& i : r.runs)
+        {
+            got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+        }
+        c.eq(got, std::string {"int@1:1 ab_1@1:5 0x1F$@1:12 \xC3\xA9t\xC3\xA9@2:4 t@2:6 u@2:10 q@3:3 "},
+             "every raw run of identifier characters, `$` and high bytes included, with its place");
+    }
+    {
+        // Audit A3's B2: a byte from 0x80 splits a run for the gate too (the front end, gcc and clang split U+00D7 from the name after it)
+        const PpRawScan r {pp_raw_scan("\xC3\x97__CONCAT(a) b\xC3\x97 \xC3\x97\xC3\x97")};
+        std::string got;
+        for (const PpIdentifier& i : r.runs)
+        {
+            got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+        }
+        c.eq(got, std::string {"\xC3\x97__CONCAT@1:1 __CONCAT@1:3 a@1:12 b\xC3\x97@1:15 b@1:15 \xC3\x97\xC3\x97@1:19 "},
+             "a raw run is also looked up split at the bytes from 0x80, the unsplit run kept");
+    }
+    // Audit A3's B1: a macro's replacement-list text (macro_params given) that the reader cannot read exactly returns false, so the callers refuse the
+    // macro instead of reading it up to the failure
+    {
+        std::vector<PpIdentifier> ids;
+        std::string why;
+        const std::set<std::string> params {"x"};
+        const bool ok {pp_identifiers("( DROP(0$'\"') __OPTIMIZE__", false, ids, why, nullptr, nullptr, std::string(),
+                                      nullptr, &params)};
+        c.expect(!ok && !why.empty(), "a macro text that holds `0$'` is unreadable, with the reason");
+        const bool ok2 {pp_identifiers("( DROP(0 $ '\"') __OPTIMIZE__", false, ids, why, nullptr, nullptr,
+                                       std::string(), nullptr, &params)};
+        c.expect(ok2, "the same text with blanks is read");
+    }
+    // The digit separator (decision 0074 item 18, Audit A2's B2; the front end's lexer: lexical.c `skip_digit_separator`): a `'` continues a pp-number
+    // only before an ASCII letter, a digit or `_`; before `$`, a byte from 0x80 or a UCN the old reading continued, and both are read
+    auto idents = [](const std::string& text, bool& ok)
+    {
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> numbers;
+        std::string why;
+        ok = pp_identifiers(text, false, ids, why, &numbers);
+        std::string out;
+        for (const PpIdentifier& i : ids)
+        {
+            out += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+        }
+        return out;
+    };
+    bool read_ok {false};
+    c.eq(idents("int x = 1'000 + 0x1'F; q\n", read_ok), std::string {"int@1:1 x@1:5 F@1:21 q@1:24 "},
+         "a digit separator before an ASCII digit or letter continues the number");
+    c.expect(read_ok, "the separators read exactly");
+    // `0'$' '"' __OPTIMIZE__ '"' '9'9`: the front end reads `0`, the literal `'$'`, the literal `'"'`, the identifier, the literal `'"'`
+    // and `'9'`, `9`; the old reading paired the quotes one off and hid the identifier
+    c.eq(idents("DROP(0'$' '\"') __OPTIMIZE__ DROP('\"' '9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
+         true, "an identifier after `0'$'` and a `'\"'` literal is read (Audit A2's e01)");
+    c.eq(idents("DROP(0'\xC3\xA9') x __OPTIMIZE__ y DROP('9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
+         true, "an identifier after `0'<UTF-8 letter>'` is read (Audit A2's d02)");
+    c.eq(idents("DROP(0'\\u00e9') x __OPTIMIZE__ y DROP('9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
+         true, "an identifier after `0'<UCN>'` is read");
+    c.expect(!(idents("DROP(0$'x' '\"') __OPTIMIZE__ DROP('\"' '9'9)\n", read_ok), read_ok),
+             "a quote after a number that holds `$` is refused: gcc and clang disagree (Audit A2's e03)");
+    c.expect(!(idents("x = 0\xC3\xA9'x' + 1;\n", read_ok), read_ok),
+             "a quote after a number that holds a high byte is refused");
+    c.expect(!(idents("x = 0\\u00e9'x' + 1;\n", read_ok), read_ok),
+             "a quote after a number that holds a UCN is refused");
+    c.expect((idents("x = 0$ + 1; y = '$';\n", read_ok), read_ok), "`$` in a number with no quote after it is read");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
     test_directive_classifier(c);
+    test_config_macros(c);
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);

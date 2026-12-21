@@ -45113,6 +45113,11 @@ void verify_encode()
     {
         return;
     }
+    // Decision 0011 item 4, "No configuration macro read in a verified file" (questions 667 and 672): after the channel check, still before anything is written.
+    if (report_config_macro_reads())
+    {
+        return;
+    }
 
     vir::Program& program {enc.program()};
     std::vector<vir::Diag> problems {vir::check_program(program)};

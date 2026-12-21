@@ -202,16 +202,19 @@ namespace {
 
 // One reading of the text.  `to_line_end`: an unterminated string or character literal runs to the end of the line (the front end's
 // reading); else its opening quote stands alone and the text after it is read as tokens again (gcc's and clang's reading).
-bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, std::vector<PpIdentifier>& out,
-                      std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
-                      const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params,
-                      std::string& why)
+bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, bool wide_separator,
+                      std::vector<PpIdentifier>& out, std::vector<PpIdentifier>* numbers,
+                      std::vector<PpIdentifier>* unchecked_pastes, const std::string& variadic_param,
+                      PpHazards* hazards, const std::set<std::string>* macro_params, std::string& why)
 {
     const Spliced sp {splice_lines(text)};
     const std::string& s {sp.s};
     const size_t n {s.size()};
-    bool line_start {true};         // only blanks and comments since the newline: a `#` here starts a directive
-    bool after_hash {false};        // the next token names the directive
+    bool line_start {true};  // only blanks and comments since the newline: a `#` here starts a directive
+    bool after_hash {false}; // the next token names the directive
+    bool after_define {
+        false}; // the previous token is the directive name `define` (the next identifier is its macro name)
+    bool after_undef {false};       // the previous token is the directive name `undef`
     bool header_ok {false};         // after `#include` and the like: `<` starts a header name
     bool after_paste {false};       // the previous token is `##` (or `%:%:`)
     bool after_comma {false};       // the previous token is `,`
@@ -440,6 +443,8 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             end_line();
             line_start = true;
             after_hash = false;
+            after_define = false;
+            after_undef = false;
             header_ok = false;
             after_paste = false;
             after_comma = false;
@@ -483,6 +488,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         }
         const bool was_line_start {line_start};
         const bool was_after_hash {after_hash};
+        const bool was_after_define {after_define};
+        const bool was_after_undef {after_undef};
+        after_define = false;
+        after_undef = false;
         const bool was_after_paste {after_paste};
         const bool was_after_comma {after_comma};
         const bool was_paste_after_comma {paste_after_comma};
@@ -518,21 +527,61 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(s[i + 1U])) != 0))
         {
             size_t j {i + 1U};
+            // Whether the run so far holds `$`, a byte from 0x80 or a universal character name: the front end's lexer takes them for
+            // identifier characters of a pp-number (lexical.c, is_identifier_char), gcc takes `$` and clang does not.
+            bool exotic {false};
+            bool wide_taken {
+                false}; // the old reading continued over a quote before `$` and the like: what follows is that reading's, read apart
+            std::uint32_t number_ucn {0U};
             while (j < n)
             {
                 const char d {s[j]};
                 if (is_id_char(d) || d == '.')
                 {
+                    exotic = exotic || (!wide_taken && (d == '$' || static_cast<unsigned char>(d) >= 0x80U));
                     ++j;
+                }
+                else if (const size_t ulen {ucn_at(s, j, number_ucn)}; ulen != 0U)
+                {
+                    exotic = exotic || !wide_taken;
+                    j += ulen;
                 }
                 else if ((d == '+' || d == '-') &&
                          (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P'))
                 {
                     ++j;
                 }
-                else if (d == '\'' && j + 1U < n && is_id_char(s[j + 1U]))
+                else if (d == '\'' && j + 1U < n)
                 {
-                    ++j; // a digit separator
+                    // A digit separator.  The front end's lexer (lexical.c, `skip_digit_separator`, with `fetch_pp_tokens`, which a
+                    // directive and a macro's argument and replacement list are read with) continues a pp-number over a `'` only when
+                    // the next byte is an ASCII letter, a digit or `_` (`dig_or_nondig`); gcc and clang the same.  Before `$`, a byte from
+                    // 0x80 or a universal character name the number ends and the quote opens a character literal; the old reading
+                    // (the `wide_separator` one) continued over it, and both are read (the union), so that a quote paired one off cannot
+                    // hide a token.  After a number that holds `$`, a high byte or a UCN the compilers disagree (gcc: `0$'x'` is the number
+                    // `0$` and a literal, clang and the front end read it otherwise): refused, the text cannot be read exactly.
+                    if (exotic)
+                    {
+                        why =
+                            "a quote after the number at line " + std::to_string(sp.line[i]) +
+                            ", which holds `$`, a byte from 0x80 or a universal character name, is read differently by gcc and clang";
+                        return false;
+                    }
+                    const unsigned char e {static_cast<unsigned char>(s[j + 1U])};
+                    const bool ascii_id {(std::isalnum(e) != 0 && e < 0x80U) || e == '_'};
+                    if (ascii_id)
+                    {
+                        ++j;
+                    }
+                    else if (wide_separator && (is_id_char(s[j + 1U]) || ucn_at(s, j + 1U, number_ucn) != 0U))
+                    {
+                        wide_taken = true;
+                        ++j;
+                    }
+                    else
+                    {
+                        break;
+                    }
                 }
                 else
                 {
@@ -693,10 +742,16 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                     define_stage = 1; // the next identifier is the macro's name
                     params.clear();
                     all_params = false;
+                    after_define = true;
                 }
+                after_undef = name == "undef";
                 continue;
             }
             out.push_back({name, sp.line[start], sp.col[start]});
+            if ((was_after_define || was_after_undef) && hazards != nullptr)
+            {
+                hazards->macro_operands.push_back({name, sp.line[start], sp.col[start]});
+            }
             if ((name == "__has_embed" || name == "__has_include" || name == "__has_include_next") &&
                 hazards != nullptr)
             {
@@ -870,49 +925,129 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
                     std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
                     const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params)
 {
-    // Both readings of an unterminated literal, and the identifiers either finds (a union: never a miss)
-    std::vector<PpIdentifier> a;
-    std::vector<PpIdentifier> b;
-    std::vector<PpIdentifier> na;
-    std::vector<PpIdentifier> nb;
-    std::vector<PpIdentifier> va;
-    std::vector<PpIdentifier> vb;
-    PpHazards ha;
-    PpHazards hb;
-    const bool ok_a {read_identifiers(text, cplusplus, true, a, numbers != nullptr ? &na : nullptr,
-                                      unchecked_pastes != nullptr ? &va : nullptr, variadic_param,
-                                      hazards != nullptr ? &ha : nullptr, macro_params, why)};
-    const bool ok_b {read_identifiers(text, cplusplus, false, b, numbers != nullptr ? &nb : nullptr,
-                                      unchecked_pastes != nullptr ? &vb : nullptr, variadic_param,
-                                      hazards != nullptr ? &hb : nullptr, macro_params, why)};
-    a.insert(a.end(), b.begin(), b.end());
-    sort_unique(a);
-    out.insert(out.end(), a.begin(), a.end());
+    // The readings of the text (a union of what each finds: never a miss): an unterminated literal runs to the end of the line (the front end's
+    // reading) or its quote stands alone (gcc's and clang's), and a `'` before `$`, a byte from 0x80 or a universal character name continues a
+    // pp-number (the reader's old reading) or does not (the front end's, gcc's and clang's); 2 x 2 readings
+    struct Reading
+    {
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> nums;
+        std::vector<PpIdentifier> unchecked;
+        PpHazards hz;
+    };
+    std::vector<Reading> readings(4U);
+    bool ok {true};
+    for (size_t k {0U}; k < readings.size(); ++k)
+    {
+        Reading& r {readings[k]};
+        ok = read_identifiers(text, cplusplus, (k & 1U) == 0U, (k & 2U) != 0U, r.ids,
+                              numbers != nullptr ? &r.nums : nullptr,
+                              unchecked_pastes != nullptr ? &r.unchecked : nullptr, variadic_param,
+                              hazards != nullptr ? &r.hz : nullptr, macro_params, why) &&
+             ok;
+    }
+    auto merge = [&](auto field, auto& dest)
+    {
+        std::vector<PpIdentifier> all;
+        for (const Reading& r : readings)
+        {
+            all.insert(all.end(), (r.*field).begin(), (r.*field).end());
+        }
+        sort_unique(all);
+        dest.insert(dest.end(), all.begin(), all.end());
+    };
+    auto merge_hz = [&](auto field, auto& dest)
+    {
+        std::vector<PpIdentifier> all;
+        for (const Reading& r : readings)
+        {
+            all.insert(all.end(), (r.hz.*field).begin(), (r.hz.*field).end());
+        }
+        sort_unique(all);
+        dest.insert(dest.end(), all.begin(), all.end());
+    };
+    merge(&Reading::ids, out);
     if (numbers != nullptr)
     {
-        na.insert(na.end(), nb.begin(), nb.end());
-        sort_unique(na);
-        numbers->insert(numbers->end(), na.begin(), na.end());
+        merge(&Reading::nums, *numbers);
     }
     if (unchecked_pastes != nullptr)
     {
-        va.insert(va.end(), vb.begin(), vb.end());
-        sort_unique(va);
-        unchecked_pastes->insert(unchecked_pastes->end(), va.begin(), va.end());
+        merge(&Reading::unchecked, *unchecked_pastes);
     }
     if (hazards != nullptr)
     {
-        ha.empty_middle.insert(ha.empty_middle.end(), hb.empty_middle.begin(), hb.empty_middle.end());
-        sort_unique(ha.empty_middle);
-        hazards->empty_middle.insert(hazards->empty_middle.end(), ha.empty_middle.begin(), ha.empty_middle.end());
-        ha.unterminated.insert(ha.unterminated.end(), hb.unterminated.begin(), hb.unterminated.end());
-        sort_unique(ha.unterminated);
-        hazards->unterminated.insert(hazards->unterminated.end(), ha.unterminated.begin(), ha.unterminated.end());
-        ha.embeds.insert(ha.embeds.end(), hb.embeds.begin(), hb.embeds.end());
-        sort_unique(ha.embeds);
-        hazards->embeds.insert(hazards->embeds.end(), ha.embeds.begin(), ha.embeds.end());
+        merge_hz(&PpHazards::empty_middle, hazards->empty_middle);
+        merge_hz(&PpHazards::unterminated, hazards->unterminated);
+        merge_hz(&PpHazards::embeds, hazards->embeds);
+        // an operand only where every reading says so (an exemption, so the intersection, not the union)
+        std::vector<PpIdentifier> common {readings[0].hz.macro_operands};
+        sort_unique(common);
+        for (size_t k {1U}; k < readings.size(); ++k)
+        {
+            std::vector<PpIdentifier> other {readings[k].hz.macro_operands};
+            sort_unique(other);
+            std::vector<PpIdentifier> keep;
+            for (const PpIdentifier& x : common)
+            {
+                if (std::binary_search(other.begin(), other.end(), x,
+                                       [](const PpIdentifier& l, const PpIdentifier& r)
+                                       {
+                                           return std::tie(l.line, l.col, l.name) < std::tie(r.line, r.col, r.name);
+                                       }))
+                {
+                    keep.push_back(x);
+                }
+            }
+            common = std::move(keep);
+        }
+        hazards->macro_operands.insert(hazards->macro_operands.end(), common.begin(), common.end());
     }
-    return ok_a && ok_b;
+    return ok;
+}
+
+PpRawScan pp_raw_scan(const std::string& text)
+{
+    PpRawScan r;
+    const Spliced sp {splice_lines(text)};
+    const std::string& s {sp.s};
+    r.paste = s.find("##") != std::string::npos || s.find("%:%:") != std::string::npos;
+    for (size_t i {0U}; i < s.size();)
+    {
+        if (!is_id_char(s[i]))
+        {
+            ++i;
+            continue;
+        }
+        size_t e {i};
+        while (e < s.size() && is_id_char(s[e]))
+        {
+            ++e;
+        }
+        r.runs.push_back({s.substr(i, e - i), sp.line[i], sp.col[i]});
+        // A byte from 0x80 is an identifier character here but the front end, gcc and clang split a character that is no identifier character
+        // (U+00D7, `x` in `×__CONCAT`) from the name after it (Audit A3's B2): the pieces between high bytes are runs too (the unsplit run stays)
+        for (size_t k {i}; k < e;)
+        {
+            if (static_cast<unsigned char>(s[k]) >= 0x80U)
+            {
+                ++k;
+                continue;
+            }
+            size_t m {k};
+            while (m < e && static_cast<unsigned char>(s[m]) < 0x80U)
+            {
+                ++m;
+            }
+            if (k != i || m != e)
+            {
+                r.runs.push_back({s.substr(k, m - k), sp.line[k], sp.col[k]});
+            }
+            k = m;
+        }
+        i = e;
+    }
+    return r;
 }
 
 } // namespace cerastes

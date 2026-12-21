@@ -7,6 +7,10 @@
 
 #include <set>
 
+#include <string>
+#include <vector>
+
+#include "diagnostics.h"
 #include "edg_il.h"
 
 namespace cerastes {
@@ -23,5 +27,27 @@ void check_annotations();
 void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,
                              const std::set<a_statement_ptr>& read_statements,
                              const std::set<a_routine_ptr>& read_routines, bool encoded);
+
+// Decision 0011 item 4, "No configuration macro read in a verified file": the reads of a listed name that the text of the verified files
+// holds, by route (the order is the order in which a line is reported once: direct read, reached name, formed name, expansion record), and a macro
+// of the command line that holds one (no position).  `what` is the argument of `config_macro_read`.
+enum class ConfigRoute
+{
+    direct,
+    reached,
+    formed,
+    expansion,
+    command_line
+};
+
+struct ConfigRead
+{
+    DiagPos at; // `known` false: no position
+    ConfigRoute route;
+    std::string what;
+};
+
+// The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
+std::vector<ConfigRead> config_macro_text_reads();
 
 } // namespace cerastes

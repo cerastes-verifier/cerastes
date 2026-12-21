@@ -139,6 +139,12 @@ CERASTES_DIAG(line_directive_in_verify, error,
 CERASTES_DIAG(program_macro_in_system_file, error,
               "the macro \"%s\" (%s) is expanded inside \"%s\" at line %s, a file that cerastes trusts for what it says: "
               "a macro of the program cannot change a system header or a library header (decision 0011 item 4)")
+// A configuration macro read in a verified file (decision 0011 item 4, "No configuration macro read in a verified file", questions 667 and
+// 672): the argument says what was found (the macro read, a macro of a system header that reaches one, a name the preprocessor can form, a
+// macro the program writes that expands to one, a macro of the command line that holds one) and why the build may read another value.
+CERASTES_DIAG(config_macro_read, error,
+              "%s: cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). "
+              "Test a macro of your own instead, and give the same -D to cerastes and to your build")
 // A file of the program's own that the front end read as a system file (decision 0011 item 4, question 628): the first argument is the file as the front end names it.
 CERASTES_DIAG(program_file_read_as_system, error,
               "\"%s\" is a file of the program, which cerastes verifies, but the front end read it as a system file, because it was "

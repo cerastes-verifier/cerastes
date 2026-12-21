@@ -617,7 +617,29 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     its name is in the pool or a concatenation of two or more pool tokens, a reachable macro adding its replacement
     lists' tokens (parameter names left out), until nothing changes; `__COUNTER__`, `_Pragma` and a tainted name
     formable by concatenation are refused once each, at the earliest own-file place that supplies a piece. (c) An
-    unterminated literal is read both ways (and, from round 7, refused). The pinned headers hold no `__COUNTER__`, no
+    unterminated literal is read both ways (and, from round 7, refused). **Amended in M4.6 session 10 (question 676, the owner's answer (a);
+    Audit A2's B2, `internal/pending/m4.6/s10/`):** the reader took a `'` inside a pp-number for a digit separator
+    before any identifier character, `$` and bytes from 0x80 included, where gcc and clang do not; after `0'$'` it paired
+    the quotes one off and read the live tokens that follow as a string literal, so `int a = DROP(0'$' '"') __COUNTER__
+    DROP('"' '9'9);` reached Viper (older than session 10, at the tip it began from). The reader now continues a
+    pp-number with `'` where EDG's lexer does in live text (EDG's `skip_digit_separator`: before an ASCII letter,
+    digit or `_`), and where the next character is `$`, a byte from 0x80 or a universal character name it takes both
+    readings; a `'` right after a number that holds one of those, a shape where gcc and clang disagree (`0$'x'`), is
+    refused (`preprocessor_scan_incomplete`), and so is a macro's replacement text of any origin (the command line, a
+    verified file, a system file) that the reader cannot read, which before was read up to the failure (Audit A3's B1). The same reader serves
+    record 0011 item 4's configuration-macro scan. **Open, unsound (Audit A3, stated; the owner's answer (a) to
+    question 677):** the reader and the front end read three shapes differently, and there a hidden `__COUNTER__` (and,
+    under record 0011 item 4, a hidden configuration macro) reaches Viper: a header name followed by a comment opener
+    (`#include <a//b> /*` in a skipped group, where the front end and clang read a line comment; `#include "a\"b" /*`
+    with a file named `a\`, where the front end and gcc read the header name `"a\"`) (B3), a non-identifier UTF-8
+    character glued to a name or to a piece of one inside a computed `#include` (B2), and `#warning ... /*`, which
+    clang alone reads without a comment (B4). **The front end itself reads two shapes differently from gcc and
+    clang**, which no scan of its tokens fixes: in a skipped group it reads the quote of `1'0 /*` as a character
+    literal where they read a comment (X1), and a lone carriage return does not end a line for it (X2); a wrong program
+    verifies through either with no macro at all (Audit A3's `q07v_value.c`, `cr2_nomacro.c`; the stock build
+    of the fork's source reproduces both, gcc 16 does not; unmodified upstream main is not checked). Scanning the front
+    end's tokens would close B2 and B3's quoted form; B3's skipped form, B4 and X2 need refusals, X1 an EDG fix or a
+    refusal. The `__COUNTER__` forms of B2, B3, X1 and X2 are older than session 10. The pinned headers hold no `__COUNTER__`, no
     diagnostic pragma, no paste onto a variadic argument and no unterminated literal; no existing test changed outcome
     in session 3 (10,403 regenerated, every front-end-only test unchanged). Not identifier-forming: stringizing,
     `defined`, `__has_include`; comments do not re-split (probed); an ordinary string literal is one token for the
@@ -841,3 +863,5 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
 - Code verified with ghost locals and lemmas compiles unchanged with any other compiler: the attribute and its
   macros are nothing to it, and the EDG fork makes any use of a ghost name from real code an error.
 - What is not built (§1 of the plan, "Not built") is refused at its C line, each with a pin and its home.
+
+*2026-12-21, amended in M4.6 session 10 (question 676): item 18 — the scan's reader continues a pp-number with `'` as EDG's lexer does, and next to `$`, a byte from 0x80 or a universal character name it takes both readings or refuses (Audit A2's B2).*

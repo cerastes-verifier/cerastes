@@ -24,6 +24,8 @@
 #include <string>
 #include <vector>
 
+#include "annotation_checks.h"
+#include "config_macros.h"
 #include "diagnostics.h"
 #include "edg_il.h"
 #include "il_query.h"
@@ -995,6 +997,126 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
         verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
         report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
     }
+}
+
+// Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672).  The text routes come from
+// annotation_checks.cpp (`config_macro_text_reads`); the fourth route is read here from the front end's macro invocation records: a record of
+// a listed macro whose outermost invocation lies in a verified file (the same predicate as the text scan's: not a system file, a library file and a
+// vlibc source included), a check that does not rest on reading the text.  A line of a verified file is reported once, by the first route in the order
+// direct read, reached name, formed name, expansion record; a macro of the command line once, with no position.
+bool report_config_macro_reads()
+{
+    const size_t before {reported_count()};
+    const std::vector<ConfigRead> reads {config_macro_text_reads()};
+    std::map<std::pair<std::string, unsigned long>, size_t> best; // (file, line) -> the read that reports it
+    std::set<std::string> command_line;
+    for (size_t k {0U}; k < reads.size(); ++k)
+    {
+        const ConfigRead& r {reads[k]};
+        if (!r.at.known)
+        {
+            if (command_line.insert(r.what).second)
+            {
+                report_at(Diag::config_macro_read, DiagPos(), {r.what});
+            }
+            continue;
+        }
+        const auto [it, fresh] {best.emplace(std::make_pair(r.at.full_name, r.at.line), k)};
+        if (!fresh && static_cast<int>(r.route) < static_cast<int>(reads[it->second].route))
+        {
+            it->second = k;
+        }
+    }
+    std::set<std::pair<std::string, unsigned long>> lines; // the lines the text routes report
+    for (const auto& [key, k] : best)
+    {
+        lines.insert(key);
+        report_at(Diag::config_macro_read, reads[k].at, {reads[k].what});
+    }
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    std::map<a_macro_ptr, const ConfigMacro*>
+        listed; // one answer per macro: a header invokes the same few macros thousands of times
+    auto listed_macro = [&](a_macro_ptr m)
+    {
+        auto it {listed.find(m)};
+        if (it == listed.end())
+        {
+            it = listed.emplace(m, find_config_macro(macro_name_of(m))).first;
+        }
+        return it->second;
+    };
+    std::set<std::string> unplaced; // a listed macro whose outermost invocation has no position, once per name
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr)
+        {
+            break;
+        }
+        if (r->assoc_macro == nullptr)
+        {
+            if (r->parent_macro_index >= NO_PARENT_MACRO_INVOCATION)
+            {
+                tree.problem = "the macro invocation record " + std::to_string(i) + " has no macro and a parent";
+            }
+            continue;
+        }
+        if (r->parent_macro_index < NO_PARENT_MACRO_INVOCATION)
+        {
+            tree.problem = "the macro invocation record " + std::to_string(i) + " has a macro and a negative parent";
+            break;
+        }
+        const ConfigMacro* m {listed_macro(r->assoc_macro)};
+        if (m == nullptr)
+        {
+            continue;
+        }
+        const a_macro_invocation_record_index root {root_of(tree, i)};
+        if (root == 0)
+        {
+            break;
+        }
+        a_macro_invocation_record_ptr top {tree.at(root)};
+        if (top == nullptr)
+        {
+            break;
+        }
+        const std::string name {m->name};
+        const std::string top_name {macro_name_of(top->assoc_macro)};
+        const std::string what {
+            (top_name == name ? "the macro \"" + name + "\" is read here"
+                              : "the macro \"" + top_name + "\" written here expands to the macro \"" + name + "\"") +
+            ", and " + config_group_clause(m->group)};
+        if (top->start.seq == 0U)
+        {
+            // the outermost invocation has no position: refused with no position (fail closed)
+            if (unplaced.insert(name).second)
+            {
+                report_at(Diag::config_macro_read, DiagPos(),
+                          {"the macro \"" + name + "\" is expanded where the front end recorded no position, and " +
+                           config_group_clause(m->group)});
+            }
+            continue;
+        }
+        if (!seq_in_verified_file(top->start.seq))
+        {
+            continue; // a system file's own text: trusted for what it says
+        }
+        const DiagPos at {place_of(top->start)};
+        if (!lines.insert(std::make_pair(at.full_name, at.line)).second)
+        {
+            continue;
+        }
+        report_at(Diag::config_macro_read, at, {what});
+    }
+    if (!tree.problem.empty())
+    {
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
+        return true;
+    }
+    return reported_count() != before;
 }
 
 } // namespace cerastes

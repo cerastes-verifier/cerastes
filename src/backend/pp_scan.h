@@ -32,6 +32,11 @@ struct PpHazards
     // token (named as written), wherever the text writes it, a skipped group included (record 0075 item 10 (h), question 642): the bytes
     // of a file of the translation environment, or a condition on which files exist there.
     std::vector<PpIdentifier> embeds;
+    // The identifier that comes immediately after the directive name of a `#define` or an `#undef` (blanks and comments between are
+    // skipped; any other token in between, or no identifier, leaves none): the macro name that the directive writes (decision 0011 item 4,
+    // "No configuration macro read in a verified file": writing a macro is not reading it).  Such an identifier is also in `out`.  The two
+    // readings of an unterminated literal (below) are intersected here: a position is an operand only when both readings say so.
+    std::vector<PpIdentifier> macro_operands;
 };
 
 // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
@@ -54,9 +59,22 @@ struct PpHazards
 //    `p` on its left).  A `#define` parameter list the reader cannot read makes every identifier a parameter.
 //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
 //  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
+//  * `macro_operands`: the macro name that a `#define` or `#undef` writes (M4.6 session 10, question 667).
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,
                     const std::set<std::string>* macro_params = nullptr);
+
+// The raw bytes of a text, line splices joined, read by no tokenizer (decision 0011 item 4 (b), Audit A2's B1): `paste` when the two characters
+// `##` or the four `%:%:` occur anywhere (comments, string and character literals and skipped groups included), and every maximal run of
+// identifier characters (letters, digits, `_`, `$`, bytes from 0x80) with its place.  The paste gate and the reach of the formed-name route
+// rest on these, not on the reader, so that a quote the reader pairs differently from the front end cannot hide a `##` or a name.
+struct PpRawScan
+{
+    bool paste {false};
+    std::vector<PpIdentifier> runs;
+};
+
+PpRawScan pp_raw_scan(const std::string& text);
 
 } // namespace cerastes

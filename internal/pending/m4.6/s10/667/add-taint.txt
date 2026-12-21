@@ -1,0 +1,3 @@
+tainted before: 12 after: 14
+NEW BITINT_MAXWIDTH ['__BITINT_MAXWIDTH__']
+NEW FLT_EVAL_METHOD ['__FLT_EVAL_METHOD__']

@@ -33,6 +33,7 @@
 
 #include "annotation_il.h"
 #include "attribute.h"
+#include "config_macros.h"
 #include "decls.h"
 #include "diagnostics.h"
 #include "expr_tree.h"
@@ -2046,7 +2047,14 @@ struct PpMacro
         unchecked_paste; // the right operand of a `##` that the front end does not check (`__VA_OPT__`, `__VA_ARGS__`, a named variadic parameter), or empty
     std::string
         empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
-    std::string unterminated; // the first unterminated character or string literal of the list (round 7), or empty
+    std::string unterminated;  // the first unterminated character or string literal of the list (round 7), or empty
+    bool command_line {false}; // defined on the command line (`-D`)
+    std::string unreadable; // why the reader could not read the replacement-list text exactly (Audit A3's B1), or empty
+    DiagPos
+        where; // the `#define`'s place (known for a macro with a position, not for the command line or the compiler's)
+    bool paste {false}; // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
+    std::vector<std::string>
+        raw_body; // every raw run of identifier characters of the replacement-list text (parameters included)
 };
 
 // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
@@ -2129,9 +2137,13 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             std::vector<PpIdentifier> unchecked;
             PpHazards hazards;
             std::string why;
-            // the "( " keeps a leading `#` of the body from reading as a directive
-            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
-                                 &params);
+            // the "( " keeps a leading `#` of the body from reading as a directive.  A text the reader cannot read exactly is not read up to the failure
+            // (Audit A3's B1): `unreadable` makes the callers refuse the program
+            if (!pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
+                                &params))
+            {
+                d.unreadable = why.empty() ? "the replacement list cannot be read exactly" : why;
+            }
             if (!unchecked.empty())
             {
                 d.unchecked_paste = unchecked.front().name;
@@ -2143,6 +2155,12 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             if (!hazards.unterminated.empty())
             {
                 d.unterminated = hazards.unterminated.front().name;
+            }
+            // the raw bytes of the replacement-list text, not the reader's tokens (Audit A2's B1)
+            d.paste = pp_raw_scan(text).paste;
+            for (const PpIdentifier& r : pp_raw_scan(text.substr(from)).runs)
+            {
+                d.raw_body.push_back(r.name);
             }
             for (const PpIdentifier& id : ids)
             {
@@ -2158,38 +2176,77 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
         }
         const a_source_file_ptr f {directive_file(m)};
         d.own = f != nullptr && own_source_file(f);
+        d.command_line = m->is_command_line_definition != 0;
+        if (f != nullptr && !d.unreadable.empty())
+        {
+            a_const_char* file_name {nullptr};
+            a_const_char* full_name {nullptr};
+            a_line_number line {0U};
+            a_boolean at_end {FALSE};
+            if (conv_seq_to_file_and_line(m->source_corresp.decl_position.seq, &file_name, &full_name, &line,
+                                          &at_end) != nullptr)
+            {
+                d.where.known = true;
+                d.where.file = file_name != nullptr ? file_name : (full_name != nullptr ? full_name : "");
+                d.where.full_name = full_name != nullptr ? full_name : "";
+                d.where.line = line;
+                d.where.col = 0U;
+            }
+        }
         out.push_back(std::move(d));
     }
     return out;
 }
 
-// The macros whose expansion reaches `_Pragma` or `__COUNTER__`: a closure over the names (every definition of a name counts).
-// `refused_at_definition`: the names all of whose reaching definitions are in own files, which the scan refuses there.
-void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& tainted,
-                       std::set<std::string>& refused_at_definition)
+// A macro whose replacement-list text the reader cannot read exactly (a quote after a number that holds `$`, a high byte or a universal character
+// name, where gcc and clang disagree; an unterminated raw string) is refused, with no position for a macro of the command line or the compiler
+// and at its `#define` for one of a file (Audit A3's B1: reading it up to the failure let `-DX='DROP(0$'"'"'"'"') __OPTIMIZE__'` through).
+void report_unreadable_macros(const std::vector<PpMacro>& defs)
 {
-    std::vector<bool> reaches(defs.size(), false);
+    for (const PpMacro& d : defs)
+    {
+        if (d.unreadable.empty())
+        {
+            continue;
+        }
+        const std::string what {"the replacement list of the macro \"" + d.name + "\"" +
+                                (d.command_line ? ", defined on the command line," : "") +
+                                " cannot be read exactly: " + d.unreadable};
+        report_at(Diag::preprocessor_scan_incomplete, d.where, {what});
+    }
+}
+
+// The macros whose expansion reaches one of `targets` (`_Pragma` and `__COUNTER__`, record 0074 item 18; the configuration macros, decision 0011
+// item 4): a closure over the names (every definition of a name counts).  `refused_at_definition`: the names all of whose reaching
+// definitions are in own files, which the scan refuses there.  `reaches`, when given, maps each tainted name to the first target it was found
+// to reach (through a chain of tainted names or directly).
+void pp_tainted_macros(const std::vector<PpMacro>& defs, const std::set<std::string>& targets,
+                       std::set<std::string>& tainted, std::set<std::string>& refused_at_definition,
+                       std::map<std::string, std::string>* reaches = nullptr)
+{
+    std::vector<bool> reaches_target(defs.size(), false);
     for (bool changed {true}; changed;)
     {
         changed = false;
         for (size_t k {0U}; k < defs.size(); ++k)
         {
-            if (reaches[k])
+            if (reaches_target[k])
             {
                 continue;
             }
             for (const std::string& b : defs[k].body)
             {
-                bool hit {tainted.count(b) != 0U && b != defs[k].name};
-                for (const char* t : kPpTargets)
-                {
-                    hit = hit || b == t;
-                }
+                const bool direct {targets.count(b) != 0U};
+                const bool hit {direct || (tainted.count(b) != 0U && b != defs[k].name)};
                 if (hit)
                 {
-                    reaches[k] = true;
+                    reaches_target[k] = true;
                     changed = true;
                     tainted.insert(defs[k].name);
+                    if (reaches != nullptr)
+                    {
+                        reaches->emplace(defs[k].name, direct ? b : (*reaches)[b]);
+                    }
                     break;
                 }
             }
@@ -2200,7 +2257,7 @@ void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& 
         bool all_own {true};
         for (size_t k {0U}; k < defs.size(); ++k)
         {
-            if (defs[k].name == n && reaches[k] && !defs[k].own)
+            if (defs[k].name == n && reaches_target[k] && !defs[k].own)
             {
                 all_own = false;
             }
@@ -2384,9 +2441,11 @@ void check_preprocessor_operators()
     }
     collect_own_files(primary->first_child_file, 0, records);
     const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
+    report_unreadable_macros(defs);
     std::set<std::string> tainted;
     std::set<std::string> refused_at_definition;
-    pp_tainted_macros(defs, tainted, refused_at_definition);
+    const std::set<std::string> pp_targets {std::begin(kPpTargets), std::end(kPpTargets)};
+    pp_tainted_macros(defs, pp_targets, tainted, refused_at_definition);
     // what must not be formable: the targets and the names of tainted macros that are refused where they are written (an own-only
     // tainted macro is refused at its definition instead)
     std::set<std::string> triggers;
@@ -2678,6 +2737,324 @@ void check_preprocessor_operators()
     {
         report_file_queries_of_the_program(written_queries);
     }
+}
+
+// ---- decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672) -------------------------------
+// The text routes: a listed name read in a verified file (the files `check_preprocessor_operators` scans: `own_source_file`), a tainted name read
+// there (a macro defined outside the verified files whose replacement lists reach a listed name), a listed or tainted name that the preprocessor
+// can form by pasting (a second pool, the same fixpoint with these names as the triggers), and a macro of the command line whose replacement list
+// holds a listed name.  Run at the last gate (macro_channel.cpp, `report_config_macro_reads`), never from `check_annotations`; nothing is reported here.
+std::string config_what_clause(const std::string& listed)
+{
+    const ConfigMacro* m {find_config_macro(listed)};
+    return m != nullptr ? config_group_clause(m->group) : "";
+}
+
+DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col)
+{
+    DiagPos p;
+    p.known = true;
+    p.file = f->file_name ? f->file_name : f->full_name;
+    p.full_name = f->full_name;
+    p.line = line;
+    p.col = col;
+    return p;
+}
+
+std::vector<ConfigRead> scan_config_macro_text()
+{
+    std::vector<ConfigRead> reads;
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary == nullptr)
+    {
+        return reads;
+    }
+    const bool cplusplus {il_header.source_language != sl_C};
+    std::vector<a_source_file_ptr> files;
+    if (own_source_file(primary))
+    {
+        files.push_back(primary);
+    }
+    collect_own_files(primary->first_child_file, 0, files);
+    const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
+    report_unreadable_macros(defs);
+    // The tainted names: the closure over the definitions outside the verified files (a macro of a verified file has its listed token
+    // refused where it is written)
+    std::set<std::string> targets;
+    for (const ConfigMacro& m : config_macros())
+    {
+        targets.insert(m.name);
+    }
+    std::vector<PpMacro> outside;
+    for (const PpMacro& d : defs)
+    {
+        if (!d.own)
+        {
+            outside.push_back(d);
+        }
+    }
+    std::set<std::string> tainted;
+    std::set<std::string> unused;
+    std::map<std::string, std::string> reaches;
+    pp_tainted_macros(outside, targets, tainted, unused, &reaches);
+    for (auto it {tainted.begin()}; it != tainted.end();)
+    {
+        it = targets.count(*it) != 0U ? tainted.erase(it) : std::next(it); // a listed name is a direct read
+    }
+    // A macro of the command line whose replacement list holds a listed name or a tainted one (every tainted macro defined on the command line):
+    // no position, used or not.  A system file's own `#if X` is a protected root, exempt from the expansion records and invisible to the text
+    // routes, so the refusal of the definition is the only catch for a macro whose expansion reaches a listed name.
+    for (const PpMacro& d : defs)
+    {
+        if (!d.command_line)
+        {
+            continue;
+        }
+        for (const std::string& b : d.body)
+        {
+            if (const ConfigMacro* m {find_config_macro(b)}; m != nullptr)
+            {
+                reads.push_back({DiagPos(), ConfigRoute::command_line,
+                                 "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
+                                     "\" in its replacement list, and " + config_group_clause(m->group)});
+                break;
+            }
+            if (b != d.name && tainted.count(b) != 0U)
+            {
+                const std::string& reached {reaches[b]};
+                reads.push_back({DiagPos(), ConfigRoute::command_line,
+                                 "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
+                                     "\" in its replacement list, which reaches the macro \"" + reached + "\" (" +
+                                     config_what_clause(reached) + ")"});
+                break;
+            }
+        }
+    }
+    // the names the preprocessor can form: every listed name, and the tainted names
+    std::set<std::string> triggers;
+    for (const ConfigMacro& m : config_macros())
+    {
+        triggers.insert(m.name);
+    }
+    triggers.insert(tainted.begin(), tainted.end());
+    std::map<std::string, std::vector<const PpMacro*>> macros;
+    for (const PpMacro& d : defs)
+    {
+        macros[d.name].push_back(&d);
+    }
+    std::set<std::string> done;
+    std::set<std::string> written; // the triggers the scan refused where they are written
+    std::vector<DiagPos> places;
+    PpPool pool;
+    std::map<std::string, size_t> own_first;
+    // Whether a paste can happen at all (decision 0011 item 4 (b)): some replacement list that feeds the pool holds the paste operator.  A new
+    // identifier arises only from a paste, so with none no name is formed, whatever the program's own identifiers concatenate to
+    bool paste_possible {false};
+    std::set<std::string>
+        raw_names; // every raw run of identifier characters of a verified file and of a command-line body (the gate only)
+    for (a_source_file_ptr f : files)
+    {
+        if (!done.insert(f->full_name).second)
+        {
+            continue;
+        }
+        std::ifstream in(f->full_name, std::ios::binary);
+        if (!in)
+        {
+            report_pp_scan_incomplete(std::string("cannot read \"") + f->full_name + "\"", f);
+            continue;
+        }
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> nums;
+        PpHazards hazards;
+        std::string why;
+        if (!pp_identifiers(text, cplusplus, ids, why, &nums, nullptr, std::string(), &hazards))
+        {
+            report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // The paste gate rests on the raw bytes of the file, line splices joined, not on the reader's tokens (Audit A2's B1: a quote the reader
+        // pairs differently from the front end hid a `##`): `##` or `%:%:` anywhere (comments, literals and skipped groups included), and every raw
+        // run of identifier characters, which opens the gate below when it names a macro that reaches a paste.  The pieces stay the reader's.
+        const PpRawScan raw {pp_raw_scan(text)};
+        paste_possible = paste_possible || raw.paste;
+        for (const PpIdentifier& r : raw.runs)
+        {
+            raw_names.insert(r.name);
+        }
+        std::set<std::tuple<unsigned long, unsigned long, std::string>> operands;
+        for (const PpIdentifier& o : hazards.macro_operands)
+        {
+            operands.insert({o.line, o.col, o.name});
+        }
+        std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
+        for (const PpIdentifier& id : ids)
+        {
+            tokens.emplace_back(&id, false);
+        }
+        for (const PpIdentifier& n : nums)
+        {
+            tokens.emplace_back(&n, true);
+        }
+        std::stable_sort(tokens.begin(), tokens.end(),
+                         [](const auto& x, const auto& y)
+                         {
+                             return std::tie(x.first->line, x.first->col) < std::tie(y.first->line, y.first->col);
+                         });
+        for (const auto& [tok, is_number] : tokens)
+        {
+            const PpIdentifier& id {*tok};
+            const DiagPos p {config_pos(f, id.line, id.col)};
+            bool direct {false};
+            // the macro name that a `#define` or `#undef` writes is written, not read
+            if (!is_number && operands.count({id.line, id.col, id.name}) == 0U)
+            {
+                if (const ConfigMacro* m {find_config_macro(id.name)}; m != nullptr)
+                {
+                    direct = true;
+                    written.insert(id.name);
+                    reads.push_back(
+                        {p, ConfigRoute::direct,
+                         "the macro \"" + id.name + "\" is read here, and " + config_group_clause(m->group)});
+                }
+                else if (tainted.count(id.name) != 0U)
+                {
+                    direct = true;
+                    written.insert(id.name);
+                    const std::string& reached {reaches[id.name]};
+                    reads.push_back({p, ConfigRoute::reached,
+                                     "the macro \"" + id.name +
+                                         "\" is read here, and its replacement list reaches the macro \"" + reached +
+                                         "\" (" + config_what_clause(reached) + ")"});
+                }
+            }
+            if (direct)
+            {
+                continue; // refused where it is written: a trigger is no piece of another
+            }
+            const auto [it, fresh] {own_first.emplace(id.name, places.size())};
+            if (fresh)
+            {
+                places.push_back(p);
+            }
+            pool.add(id.name, it->second);
+        }
+    }
+    // Every macro of the command line is a root of the pool, whether or not the program's text names it (a system header's own `#if X` can read
+    // it, a program's paste can reach it): its replacement list's tokens are pieces with no place of their own, so a name formed from pieces
+    // that come only from a command line is reported with no position, and one with a piece of the program's text at the earliest such piece
+    for (const PpMacro& d : defs)
+    {
+        if (!d.command_line)
+        {
+            continue;
+        }
+        paste_possible = paste_possible || d.paste;
+        raw_names.insert(d.raw_body.begin(), d.raw_body.end());
+        for (const std::string& b : d.body)
+        {
+            pool.add(b, kNoPlace);
+        }
+        for (const std::string& b : d.numbers)
+        {
+            pool.add(b, kNoPlace);
+        }
+    }
+    // The gate (the record's precondition, Audit A2's B1; it decides only whether the route may report, the pieces stay the reader's): it also opens
+    // when a raw run of identifier characters of a verified file or of a command-line body names a macro whose replacement text reaches a paste, a
+    // closure taken over the macros' bodies by their raw runs (a macro of any origin whose text holds `##` or `%:%:`, or whose raw runs name one)
+    if (!paste_possible)
+    {
+        std::set<std::string> reaches_paste;
+        for (bool changed {true}; changed;)
+        {
+            changed = false;
+            for (const PpMacro& d : defs)
+            {
+                if (reaches_paste.count(d.name) != 0U)
+                {
+                    continue;
+                }
+                const bool hit {d.paste || std::any_of(d.raw_body.begin(), d.raw_body.end(),
+                                                       [&](const std::string& r)
+                                                       {
+                                                           return reaches_paste.count(r) != 0U;
+                                                       })};
+                if (hit)
+                {
+                    reaches_paste.insert(d.name);
+                    changed = true;
+                }
+            }
+        }
+        paste_possible = std::any_of(raw_names.begin(), raw_names.end(),
+                                     [&](const std::string& r)
+                                     {
+                                         return reaches_paste.count(r) != 0U;
+                                     });
+    }
+    // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (const auto& [name, list] : macros)
+        {
+            PpSpelling how;
+            if (triggers.count(name) != 0U || !pp_spell(name, pool, 1U, false, how))
+            {
+                continue;
+            }
+            changed = pool.add(name, how.origin) || changed;
+            for (const PpMacro* d : list)
+            {
+                for (const std::string& b : d->body)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+                for (const std::string& b : d->numbers)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+            }
+        }
+    }
+    // The names the preprocessor can form from two or more pieces of the program and of the macros it reaches, at the earliest own place
+    // that supplies a piece
+    for (const std::string& t : triggers)
+    {
+        PpSpelling how;
+        if (!paste_possible || written.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
+        {
+            continue;
+        }
+        std::string spelled;
+        for (const std::string& part : how.pieces)
+        {
+            spelled += (spelled.empty() ? "\"" : ", \"") + part + "\"";
+        }
+        DiagPos at;
+        if (how.origin != kNoPlace)
+        {
+            at = places[how.origin];
+        }
+        // else no piece has a place in the program (every piece comes from a command-line macro or is a number of the front end): no position
+        const std::string tail {std::string(at.known ? " can be formed here" : " can be formed") +
+                                " by token pasting from the identifiers " + spelled +
+                                " of the program and of the macros it can reach, and "};
+        if (const ConfigMacro* m {find_config_macro(t)}; m != nullptr)
+        {
+            reads.push_back(
+                {at, ConfigRoute::formed, "the macro \"" + t + "\"" + tail + config_group_clause(m->group)});
+        }
+        else
+        {
+            const std::string& reached {reaches[t]};
+            reads.push_back({at, ConfigRoute::formed,
+                             "the macro \"" + t + "\"" + tail + "its replacement list reaches the macro \"" + reached +
+                                 "\" (" + config_what_clause(reached) + ")"});
+        }
+    }
+    return reads;
 }
 
 void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_template_ptr>& proto_owner)
@@ -4863,6 +5240,11 @@ void refuse_ghost_code()
 }
 
 } // namespace
+
+std::vector<ConfigRead> config_macro_text_reads()
+{
+    return scan_config_macro_text();
+}
 
 // Step 2 of the sweep (called from the encoder at its end): the spec-only variables and marked statements that stand where the reader reads them and that it did not read.
 void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,

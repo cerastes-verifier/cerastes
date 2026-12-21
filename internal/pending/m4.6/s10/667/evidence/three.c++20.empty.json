@@ -1,0 +1,5124 @@
+{
+"__GCC_IEC_559_COMPLEX": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DBL_EPSILON__": {
+"ce": "2.2204460492503131e-16",
+"cl": "2.2204460492503131e-16",
+"gc": "double(2.22044604925031308084726333618164062e-16L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT64_C_SUFFIX__": {
+"ce": "L",
+"cl": "L",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT16_MAX__": {
+"ce": "6.5504e+4F16",
+"cl": "6.5504e+4F16",
+"gc": "6.55040000000000000000000000000000000e+4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC128_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "34",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-33D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_MAX__": {
+"ce": "32767",
+"cl": "32767",
+"gc": "0x7fffffffffffffffL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__WINT_UNSIGNED__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "18",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_CHAR_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INTPTR_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_BOOL_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT8_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-125)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__EDG_PTRDIFF_TYPE__": {
+"ce": "long",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__DEC64X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6143D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_NEGZERO": {
+"ce": "0x0020",
+"cl": "0x0020",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__EDG_TYPE_TRAITS_ENABLED": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__INT_FAST16_WIDTH__": {
+"ce": "16",
+"cl": "16",
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINTPTR_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__VERSION__": {
+"ce": "\"Clang 21.1.6 (Fedora 21.1.6-1.fc43)\"",
+"cl": "\"Ubuntu Clang 21.1.8 (6ubuntu1)\"",
+"gc": "\"16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\"",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_FAST32_MAX__": {
+"ce": "4294967295U",
+"cl": "4294967295U",
+"gc": "0xffffffffffffffffUL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__BFLT16_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-37)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-6142)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.38953138925153547590470800371487867e+38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang_wide_literal_encoding__": {
+"ce": "\"UTF-32\"",
+"cl": "\"UTF-32\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang_minor__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OPENCL_MEMORY_SCOPE_DEVICE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "2.22507385850720138309023271733240406e-308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000001E-383DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__cpp_rvalue_reference": {
+"ce": null,
+"cl": null,
+"gc": "200610L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-16381)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT16_NORM_MAX__": {
+"ce": "6.5504e+4F16",
+"cl": "6.5504e+4F16",
+"gc": "6.55040000000000000000000000000000000e+4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC128_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000000000000000000000001E-6143DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_WCHAR_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTPTR_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC32_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "7",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_C": {
+"ce": "c ## UL",
+"cl": "c##UL",
+"gc": "c ## UL",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__cpp_named_character_escapes": {
+"ce": null,
+"cl": "202207L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__FLT32_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-37)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CHAR8_TYPE__": {
+"ce": null,
+"cl": null,
+"gc": "unsigned char",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999E384DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__seg_fs": {
+"ce": "__attribute__((address_space(257)))",
+"cl": "__attribute__((address_space(257)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__pic__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__MEMORY_SCOPE_WRKGRP": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_template_auto": {
+"ce": null,
+"cl": "201606L",
+"gc": "201606L",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__UINT8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INTMAX_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "4932",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__ARRAY_OPERATORS": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT16_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__MEMORY_SCOPE_WVFRNT": {
+"ce": "3",
+"cl": "3",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT32_C_SUFFIX__": {
+"ce": "U",
+"cl": "U",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__EDG_RUNTIME_USES_NAMESPACES": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__LDBL_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_NEGSUBNORMAL": {
+"ce": "0x0010",
+"cl": "0x0010",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTPTR_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTPTR_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT_EVAL_METHOD__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_BOOL": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__private_extern__": {
+"ce": "extern",
+"cl": "extern",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST32_TYPE__": {
+"ce": "int",
+"cl": "int",
+"gc": "long int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32X_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-307)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999E96DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_CHAR16_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "7.81250000000000000000000000000000000e-3BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__VARIADIC_TEMPLATES": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__cpp_constexpr": {
+"ce": "201907L",
+"cl": "202002L",
+"gc": "202002L",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__SSP_STRONG__": {
+"ce": null,
+"cl": null,
+"gc": "3",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GXX_ABI_VERSION": {
+"ce": "1002",
+"cl": "1002",
+"gc": "1021",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__CLANG_ATOMIC_INT_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_UTF_32__": {
+"ce": null,
+"cl": "1",
+"gc": "1",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__DEC128_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999999999999999999999E6144DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OPENCL_MEMORY_SCOPE_WORK_ITEM": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "385",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "6145",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST32_MAX__": {
+"ce": "2147483647",
+"cl": "2147483647",
+"gc": "0x7fffffffffffffffL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "2.22044604925031308084726333618164062e-16F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "1024",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__llvm__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "9.18354961579912115600575419704879436e-41BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-4931)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "24",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__POINTER_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "2.22044604925031308084726333618164062e-16F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-95DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__EDG_CONSTEXPR_ENABLED__": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__BFLT16_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "1024",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "8",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "6.47517511943802511092443895822764655e-4966F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__WCHAR_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "(-__WCHAR_MAX__ - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_CHAR8_T_LOCK_FREE": {
+"ce": null,
+"cl": "2",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__cpp_runtime_arrays": {
+"ce": null,
+"cl": null,
+"gc": "198712L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_DENORM_MIN__": {
+"ce": "1.40129846e-45F",
+"cl": "1.40129846e-45F",
+"gc": "1.40129846432481707092372958328991613e-45F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_POINTER_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__NO_MATH_INLINES": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__EDG_IA64_ABI": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__cpp_structured_bindings": {
+"ce": "201606L",
+"cl": "202411L",
+"gc": "201606L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__CET__": {
+"ce": null,
+"cl": null,
+"gc": "3",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__seg_gs": {
+"ce": "__attribute__((address_space(256)))",
+"cl": "__attribute__((address_space(256)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_UTF_16__": {
+"ce": null,
+"cl": "1",
+"gc": "1",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__UINT_FAST16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OPENCL_MEMORY_SCOPE_WORK_GROUP": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CHAR16_T_AND_CHAR32_T": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT_LEAST8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTMAX_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64X_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000000000000000000000001E-6143D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_NORM_MAX__": {
+"ce": "3.40282347e+38F",
+"cl": "3.40282347e+38F",
+"gc": "3.40282346638528859811704183484516925e+38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32X_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "15",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "34",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GNUC_GNU_INLINE__": {
+"ce": null,
+"cl": "1",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__FLT64X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-16381)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__STDC_IEC_60559_BFP__": {
+"ce": null,
+"cl": null,
+"gc": "201404L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BITINT_MAXWIDTH__": {
+"ce": "8388608",
+"cl": "8388608",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT16_MIN__": {
+"ce": "6.103515625e-5F16",
+"cl": "6.103515625e-5F16",
+"gc": "6.10351562500000000000000000000000000e-5F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__INT32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT64_C": {
+"ce": "c ## UL",
+"cl": "c##UL",
+"gc": "c ## UL",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__INTMAX_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__WINT_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0U",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUC_STDC_INLINE__": {
+"ce": "1",
+"cl": null,
+"gc": "1",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"",
+null,
+""
+]
+},
+"__FLT128_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.92592994438723585305597794258492732e-34F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.36210314311209350626267781732175260e-4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__PTRDIFF_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-1021)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_MIN__": {
+"ce": "1.17549435e-38F",
+"cl": "1.17549435e-38F",
+"gc": "1.17549435082228750796873653722224568e-38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FPCLASS_POSZERO": {
+"ce": "0x0040",
+"cl": "0x0040",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-382)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT16_EPSILON__": {
+"ce": "9.765625e-4F16",
+"cl": "9.765625e-4F16",
+"gc": "9.76562500000000000000000000000000000e-4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "38",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__clang__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_LEAST64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DBL_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_TYPE__": {
+"ce": "short",
+"cl": "short",
+"gc": "long int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32X_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "308",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__cpp_static_assert": {
+"ce": "201411L",
+"cl": "202306L",
+"gc": "201411L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.40282346638528859811704183484516925e+38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_modules": {
+"ce": "201907L",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT_FAST16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang_literal_encoding__": {
+"ce": "\"UTF-8\"",
+"cl": "\"UTF-8\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_LEAST32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT8_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DBL_MIN__": {
+"ce": "2.2250738585072014e-308",
+"cl": "2.2250738585072014e-308",
+"gc": "double(2.22507385850720138309023271733240406e-308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-307)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_POSNORMAL": {
+"ce": "0x0100",
+"cl": "0x0100",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DECIMAL_BID_FORMAT__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__MMX_WITH_SSE__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "308",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.38953138925153547590470800371487867e+38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_NEGNORMAL": {
+"ce": "0x0008",
+"cl": "0x0008",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_WCHAR_T": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"_STDC_PREDEF_H": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "16384",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "4.94065645841246544176568792868221372e-324F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC128_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6143DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "9",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT64_C_SUFFIX__": {
+"ce": "UL",
+"cl": "UL",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-1021)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "17",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLOAT128__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__EDG_VERSION__": {
+"ce": "700",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT_LEAST64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176502126385303097021e+4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__cpp_placeholder_variables": {
+"ce": null,
+"cl": "202306L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__MEMORY_SCOPE_SINGLE": {
+"ce": "4",
+"cl": "4",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_pack_indexing": {
+"ce": null,
+"cl": "202311L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__cpp_nontype_template_parameter_class": {
+"ce": null,
+"cl": null,
+"gc": "201806L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GNUC_WIDE_EXECUTION_CHARSET_NAME": {
+"ce": null,
+"cl": null,
+"gc": "\"UTF-32LE\"",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__EDG_SIZE_TYPE__": {
+"ce": "unsigned long",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__FPCLASS_QNAN": {
+"ce": "0x0002",
+"cl": "0x0002",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GXX_CONSTEXPR_ASM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_NEGINF": {
+"ce": "0x0004",
+"cl": "0x0004",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_unicode_characters": {
+"ce": "200704L",
+"cl": "200704L",
+"gc": "201411L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT16_DENORM_MIN__": {
+"ce": "5.9604644775390625e-8F16",
+"cl": "5.9604644775390625e-8F16",
+"gc": "5.96046447753906250000000000000000000e-8F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT32_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.40129846432481707092372958328991613e-45F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_LLONG_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__SIG_ATOMIC_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "(-__SIG_ATOMIC_MAX__ - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GCC_IEC_559": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__SIZE_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.08420217248550443400745280086994171e-19F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000001E-95DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DECIMAL_DIG__": {
+"ce": "__LDBL_DECIMAL_DIG__",
+"cl": "__LDBL_DECIMAL_DIG__",
+"gc": "21",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT128_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "113",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__clang_patchlevel__": {
+"ce": "8",
+"cl": "8",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST16_TYPE__": {
+"ce": "unsigned short",
+"cl": "unsigned short",
+"gc": "long unsigned int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_LEAST8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_nontype_template_args": {
+"ce": "201911L",
+"cl": "201411L",
+"gc": "201911L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_LEAST16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "17",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-125)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT16_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__PIE__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__INT_FAST32_WIDTH__": {
+"ce": "32",
+"cl": "32",
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__INT64_C": {
+"ce": "c ## L",
+"cl": "c##L",
+"gc": "c ## L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__DEC64_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"unix": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__STDC_IEC_559_COMPLEX__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"linux": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__DBL_NORM_MAX__": {
+"ce": "1.7976931348623157e+308",
+"cl": "1.7976931348623157e+308",
+"gc": "double(1.79769313486231570814527423731704357e+308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__PLACEMENT_DELETE": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT_FAST16_MAX__": {
+"ce": "65535",
+"cl": "65535",
+"gc": "0xffffffffffffffffUL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC_EVAL_METHOD__": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "2.22507385850720138309023271733240406e-308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INTMAX_C": {
+"ce": "c ## L",
+"cl": "c##L",
+"gc": "c ## L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__UINT_FAST32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC32_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_SHORT_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTPTR_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "53",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-4931)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__RTTI": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__SIZEOF_FLOAT80__": {
+"ce": null,
+"cl": null,
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIG_ATOMIC_TYPE__": {
+"ce": null,
+"cl": null,
+"gc": "int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_MAX__": {
+"ce": "3.40282347e+38F",
+"cl": "3.40282347e+38F",
+"gc": "3.40282346638528859811704183484516925e+38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DBL_MAX__": {
+"ce": "1.7976931348623157e+308",
+"cl": "1.7976931348623157e+308",
+"gc": "double(1.79769313486231570814527423731704357e+308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__BFLT16_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "4",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-33DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-94)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__OPENCL_MEMORY_SCOPE_SUB_GROUP": {
+"ce": "4",
+"cl": "4",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "53",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIGNED_CHARS__": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__DEC64X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "6145",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__clang_version__": {
+"ce": "\"21.1.8 \"",
+"cl": "\"21.1.8 (6ubuntu1)\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_LEAST8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__LITTLE_ENDIAN__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLOAT_WORD_ORDER__": {
+"ce": null,
+"cl": null,
+"gc": "__ORDER_LITTLE_ENDIAN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__ATOMIC_HLE_ACQUIRE": {
+"ce": null,
+"cl": null,
+"gc": "65536",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__cpp_static_call_operator": {
+"ce": null,
+"cl": "202207L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__STDC_IEC_559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999999999999999999999E6144D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.64519953188247460252840593361941982e-4951F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "21",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176508575932662800702e+4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "4.94065645841246544176568792868221372e-324F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__HAVE_SPECULATION_SAFE_VALUE": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_ISO_10646__": {
+"ce": null,
+"cl": null,
+"gc": "201706L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.17549435082228750796873653722224568e-38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__LONG_LONG_WIDTH__": {
+"ce": null,
+"cl": null,
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_EPSILON__": {
+"ce": "1.19209290e-7F",
+"cl": "1.19209290e-7F",
+"gc": "1.19209289550781250000000000000000000e-7F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__ATOMIC_HLE_RELEASE": {
+"ce": null,
+"cl": null,
+"gc": "131072",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__EDG__": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINTMAX_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BOOL_WIDTH__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_SNAN": {
+"ce": "0x0001",
+"cl": "0x0001",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_LEAST8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.19209289550781250000000000000000000e-7F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_EVAL_METHOD_TS_18661_3__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__LLONG_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OBJC_BOOL_IS_BOOL": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_explicit_bool": {
+"ce": "201806L",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__UINT32_C": {
+"ce": "c ## U",
+"cl": "c##U",
+"gc": "c ## U",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__CLANG_ATOMIC_CHAR32_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUG__": {
+"ce": "4",
+"cl": "4",
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176502126385303097021e+4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__MEMORY_SCOPE_DEVICE": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_coroutines": {
+"ce": "201902L",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__FLT128_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "36",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__tune_k8__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-15DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-383DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT32_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__SCHAR_WIDTH__": {
+"ce": null,
+"cl": null,
+"gc": "8",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES": {
+"ce": "3",
+"cl": "3",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__PTRDIFF_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "33",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__cpp_variadic_friend": {
+"ce": null,
+"cl": "202403L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__BFLT16_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "38",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_C_SUFFIX__": {
+"ce": "UL",
+"cl": "UL",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INTPTR_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC32_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "97",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.36210314311209350626267781732175260e-4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DBL_DENORM_MIN__": {
+"ce": "4.9406564584124654e-324",
+"cl": "4.9406564584124654e-324",
+"gc": "double(4.94065645841246544176568792868221372e-324L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT128_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176508575932662800702e+4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "6",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__clang_major__": {
+"ce": "21",
+"cl": "21",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "4932",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_TYPE__": {
+"ce": "unsigned int",
+"cl": "unsigned int",
+"gc": "long unsigned int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__MEMORY_SCOPE_SYSTEM": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__PIC__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__INT64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTMAX_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "15",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_POSINF": {
+"ce": "0x0200",
+"cl": "0x0200",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_IEC_60559_COMPLEX__": {
+"ce": null,
+"cl": null,
+"gc": "201404L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__pie__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__UINT_LEAST32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__cpp_deduction_guides": {
+"ce": "201907L",
+"cl": "201703L",
+"gc": "201907L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__cpp_deleted_function": {
+"ce": null,
+"cl": "202403L",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__FLT32_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.17549435082228750796873653722224568e-38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GNUC__": {
+"ce": "4",
+"cl": "4",
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC64X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-6142)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_POSSUBNORMAL": {
+"ce": "0x0080",
+"cl": "0x0080",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUC_EXECUTION_CHARSET_NAME": {
+"ce": null,
+"cl": null,
+"gc": "\"UTF-8\"",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "16384",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GNUC_MINOR__": {
+"ce": "2",
+"cl": "2",
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_FAST64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_LONG_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CONSTANT_CFSTRINGS__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INTMAX_C_SUFFIX__": {
+"ce": "L",
+"cl": "L",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.40282346638528859811704183484516925e+38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT16_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+}
+}

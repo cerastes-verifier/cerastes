@@ -1,0 +1,10587 @@
+[
+{
+"name": "_FORTIFY_SOURCE",
+"class": "a:B",
+"kinds": {
+"native-only": 5
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"native-only",
+"3"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "_STDC_PREDEF_H",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__ATOMIC_HLE_ACQUIRE",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"65536"
+],
+"gcc-16@-O2": [
+"native-only",
+"65536"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__ATOMIC_HLE_RELEASE",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"131072"
+],
+"gcc-16@-O2": [
+"native-only",
+"131072"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"4"
+],
+"gcc-16@-O2": [
+"native-only",
+"4"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9.18354961579912115600575419704879436e-41BF16"
+],
+"gcc-16@-O2": [
+"native-only",
+"9.18354961579912115600575419704879436e-41BF16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"7.81250000000000000000000000000000000e-3BF16"
+],
+"gcc-16@-O2": [
+"native-only",
+"7.81250000000000000000000000000000000e-3BF16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0"
+],
+"gcc-16@-O2": [
+"native-only",
+"0"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"8"
+],
+"gcc-16@-O2": [
+"native-only",
+"8"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"38"
+],
+"gcc-16@-O2": [
+"native-only",
+"38"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"128"
+],
+"gcc-16@-O2": [
+"native-only",
+"128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.38953138925153547590470800371487867e+38BF16"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.38953138925153547590470800371487867e+38BF16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-37)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-37)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-125)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-125)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.17549435082228750796873653722224568e-38BF16"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.17549435082228750796873653722224568e-38BF16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BFLT16_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.38953138925153547590470800371487867e+38BF16"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.38953138925153547590470800371487867e+38BF16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__BITINT_MAXWIDTH__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"65535"
+],
+"gcc-16@-O2": [
+"value",
+"65535"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"8388608",
+""
+]
+},
+{
+"name": "__BOOL_WIDTH__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__CET__",
+"class": "a:B",
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3"
+],
+"gcc-16@-O2": [
+"native-only",
+"3"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__CHAR8_TYPE__",
+"class": null,
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"unsigned char"
+],
+"gcc-16@-O2": [
+"native-only",
+"unsigned char"
+],
+"clang-21@none": [
+"native-only",
+"unsigned char"
+],
+"clang-21@-O2": [
+"native-only",
+"unsigned char"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_BOOL_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_CHAR16_T_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_CHAR32_T_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_CHAR8_T_LOCK_FREE",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_CHAR_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_INT_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_LLONG_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_LONG_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_POINTER_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_SHORT_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CLANG_ATOMIC_WCHAR_T_LOCK_FREE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__CONSTANT_CFSTRINGS__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__DBL_DENORM_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"((double)4.94065645841246544176568792868221372e-324L)"
+],
+"gcc-16@-O2": [
+"value",
+"((double)4.94065645841246544176568792868221372e-324L)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"4.9406564584124654e-324",
+""
+]
+},
+{
+"name": "__DBL_EPSILON__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"((double)2.22044604925031308084726333618164062e-16L)"
+],
+"gcc-16@-O2": [
+"value",
+"((double)2.22044604925031308084726333618164062e-16L)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2.2204460492503131e-16",
+""
+]
+},
+{
+"name": "__DBL_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DBL_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"((double)1.79769313486231570814527423731704357e+308L)"
+],
+"gcc-16@-O2": [
+"value",
+"((double)1.79769313486231570814527423731704357e+308L)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1.7976931348623157e+308",
+""
+]
+},
+{
+"name": "__DBL_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"((double)2.22507385850720138309023271733240406e-308L)"
+],
+"gcc-16@-O2": [
+"value",
+"((double)2.22507385850720138309023271733240406e-308L)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2.2250738585072014e-308",
+""
+]
+},
+{
+"name": "__DBL_NORM_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"((double)1.79769313486231570814527423731704357e+308L)"
+],
+"gcc-16@-O2": [
+"value",
+"((double)1.79769313486231570814527423731704357e+308L)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1.7976931348623157e+308",
+""
+]
+},
+{
+"name": "__DEC128_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-33DL"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-33DL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"34"
+],
+"gcc-16@-O2": [
+"native-only",
+"34"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"6145"
+],
+"gcc-16@-O2": [
+"native-only",
+"6145"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9.999999999999999999999999999999999E6144DL"
+],
+"gcc-16@-O2": [
+"native-only",
+"9.999999999999999999999999999999999E6144DL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-6142)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-6142)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-6143DL"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-6143DL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC128_SUBNORMAL_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0.000000000000000000000000000000001E-6143DL"
+],
+"gcc-16@-O2": [
+"native-only",
+"0.000000000000000000000000000000001E-6143DL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-6DF"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-6DF"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"7"
+],
+"gcc-16@-O2": [
+"native-only",
+"7"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"97"
+],
+"gcc-16@-O2": [
+"native-only",
+"97"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9.999999E96DF"
+],
+"gcc-16@-O2": [
+"native-only",
+"9.999999E96DF"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-94)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-94)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-95DF"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-95DF"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC32_SUBNORMAL_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0.000001E-95DF"
+],
+"gcc-16@-O2": [
+"native-only",
+"0.000001E-95DF"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-33D64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-33D64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"34"
+],
+"gcc-16@-O2": [
+"native-only",
+"34"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"6145"
+],
+"gcc-16@-O2": [
+"native-only",
+"6145"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9.999999999999999999999999999999999E6144D64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"9.999999999999999999999999999999999E6144D64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-6142)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-6142)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-6143D64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-6143D64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64X_SUBNORMAL_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0.000000000000000000000000000000001E-6143D64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"0.000000000000000000000000000000001E-6143D64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-15DD"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-15DD"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"16"
+],
+"gcc-16@-O2": [
+"native-only",
+"16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"385"
+],
+"gcc-16@-O2": [
+"native-only",
+"385"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9.999999999999999E384DD"
+],
+"gcc-16@-O2": [
+"native-only",
+"9.999999999999999E384DD"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-382)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-382)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1E-383DD"
+],
+"gcc-16@-O2": [
+"native-only",
+"1E-383DD"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DEC64_SUBNORMAL_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0.000000000000001E-383DD"
+],
+"gcc-16@-O2": [
+"native-only",
+"0.000000000000001E-383DD"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DECIMAL_BID_FORMAT__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"21"
+],
+"gcc-16@-O2": [
+"value",
+"21"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"__LDBL_DECIMAL_DIG__",
+""
+]
+},
+{
+"name": "__DEC_EVAL_METHOD__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__EDG_PTRDIFF_TYPE__",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"long",
+""
+]
+},
+{
+"name": "__EDG_SIZE_TYPE__",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"unsigned long",
+""
+]
+},
+{
+"name": "__EDG_VERSION__",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"700",
+""
+]
+},
+{
+"name": "__EDG__",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__FLOAT128__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__FLOAT_WORD_ORDER__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"__ORDER_LITTLE_ENDIAN__"
+],
+"gcc-16@-O2": [
+"native-only",
+"__ORDER_LITTLE_ENDIAN__"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"36"
+],
+"gcc-16@-O2": [
+"native-only",
+"36"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"6.47517511943802511092443895822764655e-4966F128"
+],
+"gcc-16@-O2": [
+"native-only",
+"6.47517511943802511092443895822764655e-4966F128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"33"
+],
+"gcc-16@-O2": [
+"native-only",
+"33"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.92592994438723585305597794258492732e-34F128"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.92592994438723585305597794258492732e-34F128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"113"
+],
+"gcc-16@-O2": [
+"native-only",
+"113"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"4932"
+],
+"gcc-16@-O2": [
+"native-only",
+"4932"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"16384"
+],
+"gcc-16@-O2": [
+"native-only",
+"16384"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.18973149535723176508575932662800702e+4932F128"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.18973149535723176508575932662800702e+4932F128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-4931)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-4931)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-16381)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-16381)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.36210314311209350626267781732175260e-4932F128"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.36210314311209350626267781732175260e-4932F128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT128_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.18973149535723176508575932662800702e+4932F128"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.18973149535723176508575932662800702e+4932F128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT16_DENORM_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"5.96046447753906250000000000000000000e-8F16"
+],
+"gcc-16@-O2": [
+"value",
+"5.96046447753906250000000000000000000e-8F16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"5.9604644775390625e-8F16",
+""
+]
+},
+{
+"name": "__FLT16_EPSILON__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"9.76562500000000000000000000000000000e-4F16"
+],
+"gcc-16@-O2": [
+"value",
+"9.76562500000000000000000000000000000e-4F16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"9.765625e-4F16",
+""
+]
+},
+{
+"name": "__FLT16_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT16_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"6.55040000000000000000000000000000000e+4F16"
+],
+"gcc-16@-O2": [
+"value",
+"6.55040000000000000000000000000000000e+4F16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"6.5504e+4F16",
+""
+]
+},
+{
+"name": "__FLT16_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"6.10351562500000000000000000000000000e-5F16"
+],
+"gcc-16@-O2": [
+"value",
+"6.10351562500000000000000000000000000e-5F16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"6.103515625e-5F16",
+""
+]
+},
+{
+"name": "__FLT16_NORM_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"6.55040000000000000000000000000000000e+4F16"
+],
+"gcc-16@-O2": [
+"value",
+"6.55040000000000000000000000000000000e+4F16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"6.5504e+4F16",
+""
+]
+},
+{
+"name": "__FLT32X_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"17"
+],
+"gcc-16@-O2": [
+"native-only",
+"17"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"4.94065645841246544176568792868221372e-324F32x"
+],
+"gcc-16@-O2": [
+"native-only",
+"4.94065645841246544176568792868221372e-324F32x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"15"
+],
+"gcc-16@-O2": [
+"native-only",
+"15"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2.22044604925031308084726333618164062e-16F32x"
+],
+"gcc-16@-O2": [
+"native-only",
+"2.22044604925031308084726333618164062e-16F32x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"53"
+],
+"gcc-16@-O2": [
+"native-only",
+"53"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"308"
+],
+"gcc-16@-O2": [
+"native-only",
+"308"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1024"
+],
+"gcc-16@-O2": [
+"native-only",
+"1024"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F32x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F32x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-307)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-307)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-1021)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-1021)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2.22507385850720138309023271733240406e-308F32x"
+],
+"gcc-16@-O2": [
+"native-only",
+"2.22507385850720138309023271733240406e-308F32x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32X_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F32x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F32x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"9"
+],
+"gcc-16@-O2": [
+"native-only",
+"9"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.40129846432481707092372958328991613e-45F32"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.40129846432481707092372958328991613e-45F32"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"6"
+],
+"gcc-16@-O2": [
+"native-only",
+"6"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.19209289550781250000000000000000000e-7F32"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.19209289550781250000000000000000000e-7F32"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"24"
+],
+"gcc-16@-O2": [
+"native-only",
+"24"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"38"
+],
+"gcc-16@-O2": [
+"native-only",
+"38"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"128"
+],
+"gcc-16@-O2": [
+"native-only",
+"128"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.40282346638528859811704183484516925e+38F32"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.40282346638528859811704183484516925e+38F32"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-37)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-37)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-125)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-125)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.17549435082228750796873653722224568e-38F32"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.17549435082228750796873653722224568e-38F32"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT32_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.40282346638528859811704183484516925e+38F32"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.40282346638528859811704183484516925e+38F32"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"21"
+],
+"gcc-16@-O2": [
+"native-only",
+"21"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.64519953188247460252840593361941982e-4951F64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.64519953188247460252840593361941982e-4951F64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"18"
+],
+"gcc-16@-O2": [
+"native-only",
+"18"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.08420217248550443400745280086994171e-19F64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.08420217248550443400745280086994171e-19F64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"64"
+],
+"gcc-16@-O2": [
+"native-only",
+"64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"4932"
+],
+"gcc-16@-O2": [
+"native-only",
+"4932"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"16384"
+],
+"gcc-16@-O2": [
+"native-only",
+"16384"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.18973149535723176502126385303097021e+4932F64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.18973149535723176502126385303097021e+4932F64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-4931)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-4931)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-16381)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-16381)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3.36210314311209350626267781732175260e-4932F64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"3.36210314311209350626267781732175260e-4932F64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64X_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.18973149535723176502126385303097021e+4932F64x"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.18973149535723176502126385303097021e+4932F64x"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_DECIMAL_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"17"
+],
+"gcc-16@-O2": [
+"native-only",
+"17"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_DENORM_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"4.94065645841246544176568792868221372e-324F64"
+],
+"gcc-16@-O2": [
+"native-only",
+"4.94065645841246544176568792868221372e-324F64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"15"
+],
+"gcc-16@-O2": [
+"native-only",
+"15"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_EPSILON__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2.22044604925031308084726333618164062e-16F64"
+],
+"gcc-16@-O2": [
+"native-only",
+"2.22044604925031308084726333618164062e-16F64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_HAS_DENORM__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_HAS_INFINITY__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_HAS_QUIET_NAN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MANT_DIG__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"53"
+],
+"gcc-16@-O2": [
+"native-only",
+"53"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MAX_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"308"
+],
+"gcc-16@-O2": [
+"native-only",
+"308"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MAX_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1024"
+],
+"gcc-16@-O2": [
+"native-only",
+"1024"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F64"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MIN_10_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-307)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-307)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MIN_EXP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-1021)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-1021)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2.22507385850720138309023271733240406e-308F64"
+],
+"gcc-16@-O2": [
+"native-only",
+"2.22507385850720138309023271733240406e-308F64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT64_NORM_MAX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F64"
+],
+"gcc-16@-O2": [
+"native-only",
+"1.79769313486231570814527423731704357e+308F64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT_DENORM_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"1.40129846432481707092372958328991613e-45F"
+],
+"gcc-16@-O2": [
+"value",
+"1.40129846432481707092372958328991613e-45F"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1.40129846e-45F",
+""
+]
+},
+{
+"name": "__FLT_EPSILON__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"1.19209289550781250000000000000000000e-7F"
+],
+"gcc-16@-O2": [
+"value",
+"1.19209289550781250000000000000000000e-7F"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1.19209290e-7F",
+""
+]
+},
+{
+"name": "__FLT_EVAL_METHOD_TS_18661_3__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0"
+],
+"gcc-16@-O2": [
+"native-only",
+"0"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT_EVAL_METHOD__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0"
+],
+"gcc-16@-O2": [
+"native-only",
+"0"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__FLT_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"3.40282346638528859811704183484516925e+38F"
+],
+"gcc-16@-O2": [
+"value",
+"3.40282346638528859811704183484516925e+38F"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"3.40282347e+38F",
+""
+]
+},
+{
+"name": "__FLT_MIN__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"1.17549435082228750796873653722224568e-38F"
+],
+"gcc-16@-O2": [
+"value",
+"1.17549435082228750796873653722224568e-38F"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1.17549435e-38F",
+""
+]
+},
+{
+"name": "__FLT_NORM_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"3.40282346638528859811704183484516925e+38F"
+],
+"gcc-16@-O2": [
+"value",
+"3.40282346638528859811704183484516925e+38F"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"3.40282347e+38F",
+""
+]
+},
+{
+"name": "__FPCLASS_NEGINF",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0004",
+""
+]
+},
+{
+"name": "__FPCLASS_NEGNORMAL",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0008",
+""
+]
+},
+{
+"name": "__FPCLASS_NEGSUBNORMAL",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0010",
+""
+]
+},
+{
+"name": "__FPCLASS_NEGZERO",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0020",
+""
+]
+},
+{
+"name": "__FPCLASS_POSINF",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0200",
+""
+]
+},
+{
+"name": "__FPCLASS_POSNORMAL",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0100",
+""
+]
+},
+{
+"name": "__FPCLASS_POSSUBNORMAL",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0080",
+""
+]
+},
+{
+"name": "__FPCLASS_POSZERO",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0040",
+""
+]
+},
+{
+"name": "__FPCLASS_QNAN",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0002",
+""
+]
+},
+{
+"name": "__FPCLASS_SNAN",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0x0001",
+""
+]
+},
+{
+"name": "__GCC_ATOMIC_CHAR8_T_LOCK_FREE",
+"class": null,
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__GCC_IEC_559",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__GCC_IEC_559_COMPLEX",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__GNUC_EXECUTION_CHARSET_NAME",
+"class": "a:D",
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"\"UTF-8\""
+],
+"gcc-16@-O2": [
+"native-only",
+"\"UTF-8\""
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__GNUC_MINOR__",
+"class": "a:D",
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"0"
+],
+"gcc-16@-O2": [
+"value",
+"0"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__GNUC_WIDE_EXECUTION_CHARSET_NAME",
+"class": "a:D",
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"\"UTF-32LE\""
+],
+"gcc-16@-O2": [
+"native-only",
+"\"UTF-32LE\""
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__GNUC__",
+"class": "a:D",
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"16"
+],
+"gcc-16@-O2": [
+"value",
+"16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"4",
+""
+]
+},
+{
+"name": "__GXX_ABI_VERSION",
+"class": "a:D",
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"1021"
+],
+"gcc-16@-O2": [
+"value",
+"1021"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1002",
+""
+]
+},
+{
+"name": "__HAVE_SPECULATION_SAFE_VALUE",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__INT16_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"",
+""
+]
+},
+{
+"name": "__INT16_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hd\"",
+""
+]
+},
+{
+"name": "__INT16_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hi\"",
+""
+]
+},
+{
+"name": "__INT32_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"",
+""
+]
+},
+{
+"name": "__INT32_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"d\"",
+""
+]
+},
+{
+"name": "__INT32_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"i\"",
+""
+]
+},
+{
+"name": "__INT64_C",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"value",
+"c##L"
+],
+"clang-21@-O2": [
+"value",
+"c##L"
+],
+"cerastes": [
+"c ## L",
+"(c)"
+]
+},
+{
+"name": "__INT64_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"L",
+""
+]
+},
+{
+"name": "__INT64_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__INT64_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__INT8_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"",
+""
+]
+},
+{
+"name": "__INT8_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhd\"",
+""
+]
+},
+{
+"name": "__INT8_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhi\"",
+""
+]
+},
+{
+"name": "__INTMAX_C",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"value",
+"c##L"
+],
+"clang-21@-O2": [
+"value",
+"c##L"
+],
+"cerastes": [
+"c ## L",
+"(c)"
+]
+},
+{
+"name": "__INTMAX_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"L",
+""
+]
+},
+{
+"name": "__INTMAX_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__INTMAX_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__INTPTR_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__INTPTR_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__INT_FAST16_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hd\"",
+""
+]
+},
+{
+"name": "__INT_FAST16_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hi\"",
+""
+]
+},
+{
+"name": "__INT_FAST16_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"0x7fffffffffffffffL"
+],
+"gcc-16@-O2": [
+"value",
+"0x7fffffffffffffffL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"32767",
+""
+]
+},
+{
+"name": "__INT_FAST16_TYPE__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"long int"
+],
+"gcc-16@-O2": [
+"value",
+"long int"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"short",
+""
+]
+},
+{
+"name": "__INT_FAST16_WIDTH__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"64"
+],
+"gcc-16@-O2": [
+"value",
+"64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"16",
+""
+]
+},
+{
+"name": "__INT_FAST32_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"d\"",
+""
+]
+},
+{
+"name": "__INT_FAST32_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"i\"",
+""
+]
+},
+{
+"name": "__INT_FAST32_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"0x7fffffffffffffffL"
+],
+"gcc-16@-O2": [
+"value",
+"0x7fffffffffffffffL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2147483647",
+""
+]
+},
+{
+"name": "__INT_FAST32_TYPE__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"long int"
+],
+"gcc-16@-O2": [
+"value",
+"long int"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"int",
+""
+]
+},
+{
+"name": "__INT_FAST32_WIDTH__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"64"
+],
+"gcc-16@-O2": [
+"value",
+"64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"32",
+""
+]
+},
+{
+"name": "__INT_FAST64_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__INT_FAST64_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__INT_FAST8_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhd\"",
+""
+]
+},
+{
+"name": "__INT_FAST8_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhi\"",
+""
+]
+},
+{
+"name": "__INT_LEAST16_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hd\"",
+""
+]
+},
+{
+"name": "__INT_LEAST16_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hi\"",
+""
+]
+},
+{
+"name": "__INT_LEAST32_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"d\"",
+""
+]
+},
+{
+"name": "__INT_LEAST32_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"i\"",
+""
+]
+},
+{
+"name": "__INT_LEAST64_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__INT_LEAST64_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__INT_LEAST8_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhd\"",
+""
+]
+},
+{
+"name": "__INT_LEAST8_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhi\"",
+""
+]
+},
+{
+"name": "__LDBL_IS_IEC_60559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__LITTLE_ENDIAN__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__LLONG_WIDTH__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"64",
+""
+]
+},
+{
+"name": "__LONG_LONG_WIDTH__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"64"
+],
+"gcc-16@-O2": [
+"native-only",
+"64"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__MEMORY_SCOPE_DEVICE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__MEMORY_SCOPE_SINGLE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"4",
+""
+]
+},
+{
+"name": "__MEMORY_SCOPE_SYSTEM",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0",
+""
+]
+},
+{
+"name": "__MEMORY_SCOPE_WRKGRP",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__MEMORY_SCOPE_WVFRNT",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"3",
+""
+]
+},
+{
+"name": "__MMX_WITH_SSE__",
+"class": "b:G",
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__NO_INLINE__",
+"class": "a:B",
+"kinds": {
+"cerastes-only": 10
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__NO_MATH_INLINES",
+"class": "a:B",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__OBJC_BOOL_IS_BOOL",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0",
+""
+]
+},
+{
+"name": "__OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"3",
+""
+]
+},
+{
+"name": "__OPENCL_MEMORY_SCOPE_DEVICE",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"2",
+""
+]
+},
+{
+"name": "__OPENCL_MEMORY_SCOPE_SUB_GROUP",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"4",
+""
+]
+},
+{
+"name": "__OPENCL_MEMORY_SCOPE_WORK_GROUP",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__OPENCL_MEMORY_SCOPE_WORK_ITEM",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"0",
+""
+]
+},
+{
+"name": "__OPTIMIZE_SIZE__",
+"class": "a:B",
+"kinds": {
+"native-only": 2
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__OPTIMIZE__",
+"class": "a:B",
+"kinds": {
+"native-only": 10
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"native-only",
+"1"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__PIC__",
+"class": "a:B",
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__PIE__",
+"class": "a:B",
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__POINTER_WIDTH__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"64",
+""
+]
+},
+{
+"name": "__PTRDIFF_FMTd__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ld\"",
+""
+]
+},
+{
+"name": "__PTRDIFF_FMTi__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"li\"",
+""
+]
+},
+{
+"name": "__SCHAR_WIDTH__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"8"
+],
+"gcc-16@-O2": [
+"native-only",
+"8"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIGNED_CHARS__",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__SIG_ATOMIC_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-__SIG_ATOMIC_MAX__ - 1)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-__SIG_ATOMIC_MAX__ - 1)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIG_ATOMIC_TYPE__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"int"
+],
+"gcc-16@-O2": [
+"native-only",
+"int"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIZEOF_FLOAT80__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"16"
+],
+"gcc-16@-O2": [
+"native-only",
+"16"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIZE_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIZE_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__SIZE_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__SIZE_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__SIZE_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__SIZE_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__SSP_STRONG__",
+"class": "a:B",
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"3"
+],
+"gcc-16@-O2": [
+"native-only",
+"3"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__STDC_IEC_559_COMPLEX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__STDC_IEC_559__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"1"
+],
+"gcc-16@-O2": [
+"native-only",
+"1"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__STDC_IEC_60559_BFP__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"201404L"
+],
+"gcc-16@-O2": [
+"native-only",
+"201404L"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__STDC_IEC_60559_COMPLEX__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"201404L"
+],
+"gcc-16@-O2": [
+"native-only",
+"201404L"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__STDC_ISO_10646__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"201706L"
+],
+"gcc-16@-O2": [
+"native-only",
+"201706L"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT16_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"",
+""
+]
+},
+{
+"name": "__UINT16_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT16_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hX\"",
+""
+]
+},
+{
+"name": "__UINT16_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT16_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ho\"",
+""
+]
+},
+{
+"name": "__UINT16_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hu\"",
+""
+]
+},
+{
+"name": "__UINT16_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hx\"",
+""
+]
+},
+{
+"name": "__UINT32_C",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"value",
+"c##U"
+],
+"clang-21@-O2": [
+"value",
+"c##U"
+],
+"cerastes": [
+"c ## U",
+"(c)"
+]
+},
+{
+"name": "__UINT32_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"U",
+""
+]
+},
+{
+"name": "__UINT32_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"B\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"B\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT32_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"X\"",
+""
+]
+},
+{
+"name": "__UINT32_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"b\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"b\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT32_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"o\"",
+""
+]
+},
+{
+"name": "__UINT32_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"u\"",
+""
+]
+},
+{
+"name": "__UINT32_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"x\"",
+""
+]
+},
+{
+"name": "__UINT64_C",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"value",
+"c##UL"
+],
+"clang-21@-O2": [
+"value",
+"c##UL"
+],
+"cerastes": [
+"c ## UL",
+"(c)"
+]
+},
+{
+"name": "__UINT64_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"UL",
+""
+]
+},
+{
+"name": "__UINT64_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT64_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__UINT64_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT64_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__UINT64_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__UINT64_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__UINT8_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"",
+""
+]
+},
+{
+"name": "__UINT8_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT8_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhX\"",
+""
+]
+},
+{
+"name": "__UINT8_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT8_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hho\"",
+""
+]
+},
+{
+"name": "__UINT8_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhu\"",
+""
+]
+},
+{
+"name": "__UINT8_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhx\"",
+""
+]
+},
+{
+"name": "__UINTMAX_C",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"value",
+"c##UL"
+],
+"clang-21@-O2": [
+"value",
+"c##UL"
+],
+"cerastes": [
+"c ## UL",
+"(c)"
+]
+},
+{
+"name": "__UINTMAX_C_SUFFIX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"UL",
+""
+]
+},
+{
+"name": "__UINTMAX_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINTMAX_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__UINTMAX_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINTMAX_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__UINTMAX_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__UINTMAX_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__UINTMAX_WIDTH__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"64",
+""
+]
+},
+{
+"name": "__UINTPTR_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINTPTR_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__UINTPTR_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINTPTR_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__UINTPTR_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__UINTPTR_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__UINTPTR_WIDTH__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"64",
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hX\"",
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ho\"",
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hu\"",
+""
+]
+},
+{
+"name": "__UINT_FAST16_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hx\"",
+""
+]
+},
+{
+"name": "__UINT_FAST16_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"0xffffffffffffffffUL"
+],
+"gcc-16@-O2": [
+"value",
+"0xffffffffffffffffUL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"65535",
+""
+]
+},
+{
+"name": "__UINT_FAST16_TYPE__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"long unsigned int"
+],
+"gcc-16@-O2": [
+"value",
+"long unsigned int"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"unsigned short",
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"B\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"B\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"X\"",
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"b\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"b\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"o\"",
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"u\"",
+""
+]
+},
+{
+"name": "__UINT_FAST32_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"x\"",
+""
+]
+},
+{
+"name": "__UINT_FAST32_MAX__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"0xffffffffffffffffUL"
+],
+"gcc-16@-O2": [
+"value",
+"0xffffffffffffffffUL"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"4294967295U",
+""
+]
+},
+{
+"name": "__UINT_FAST32_TYPE__",
+"class": null,
+"kinds": {
+"value": 7
+},
+"gcc-16@none": [
+"value",
+"long unsigned int"
+],
+"gcc-16@-O2": [
+"value",
+"long unsigned int"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"unsigned int",
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__UINT_FAST64_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhX\"",
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hho\"",
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhu\"",
+""
+]
+},
+{
+"name": "__UINT_FAST8_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhx\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hX\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"ho\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hu\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST16_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hx\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"B\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"B\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"X\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"b\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"b\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"o\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"u\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST32_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"x\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lX\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"lb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"lb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lo\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lu\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST64_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"lx\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTB__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhB\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhB\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTX__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhX\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTb__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"same",
+"same"
+],
+"gcc-16@-O2": [
+"same",
+"same"
+],
+"clang-21@none": [
+"native-only",
+"\"hhb\""
+],
+"clang-21@-O2": [
+"native-only",
+"\"hhb\""
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTo__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hho\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTu__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhu\"",
+""
+]
+},
+{
+"name": "__UINT_LEAST8_FMTx__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"hhx\"",
+""
+]
+},
+{
+"name": "__VERSION__",
+"class": "a:D",
+"kinds": {
+"value": 14
+},
+"gcc-16@none": [
+"value",
+"\"16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\""
+],
+"gcc-16@-O2": [
+"value",
+"\"16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\""
+],
+"clang-21@none": [
+"value",
+"\"Ubuntu Clang 21.1.8 (6ubuntu1)\""
+],
+"clang-21@-O2": [
+"value",
+"\"Ubuntu Clang 21.1.8 (6ubuntu1)\""
+],
+"cerastes": [
+"\"Clang 21.1.6 (Fedora 21.1.6-1.fc43)\"",
+""
+]
+},
+{
+"name": "__WCHAR_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"(-__WCHAR_MAX__ - 1)"
+],
+"gcc-16@-O2": [
+"native-only",
+"(-__WCHAR_MAX__ - 1)"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__WINT_MIN__",
+"class": null,
+"kinds": {
+"native-only": 7
+},
+"gcc-16@none": [
+"native-only",
+"0U"
+],
+"gcc-16@-O2": [
+"native-only",
+"0U"
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__WINT_UNSIGNED__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__clang__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__clang_literal_encoding__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"UTF-8\"",
+""
+]
+},
+{
+"name": "__clang_major__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"21",
+""
+]
+},
+{
+"name": "__clang_minor__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__clang_patchlevel__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"8",
+""
+]
+},
+{
+"name": "__clang_version__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7,
+"value": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"value",
+"\"21.1.8 (6ubuntu1)\""
+],
+"clang-21@-O2": [
+"value",
+"\"21.1.8 (6ubuntu1)\""
+],
+"cerastes": [
+"\"21.1.8 \"",
+""
+]
+},
+{
+"name": "__clang_wide_literal_encoding__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"\"UTF-32\"",
+""
+]
+},
+{
+"name": "__llvm__",
+"class": "a:D",
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "__pic__",
+"class": "a:B",
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__pie__",
+"class": "a:B",
+"kinds": {
+"native-only": 14
+},
+"gcc-16@none": [
+"native-only",
+"2"
+],
+"gcc-16@-O2": [
+"native-only",
+"2"
+],
+"clang-21@none": [
+"native-only",
+"2"
+],
+"clang-21@-O2": [
+"native-only",
+"2"
+],
+"cerastes": [
+null,
+""
+]
+},
+{
+"name": "__seg_fs",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"__attribute__((address_space(257)))",
+""
+]
+},
+{
+"name": "__seg_gs",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"__attribute__((address_space(256)))",
+""
+]
+},
+{
+"name": "__tune_k8__",
+"class": null,
+"kinds": {
+"cerastes-only": 7
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"same",
+"same"
+],
+"clang-21@-O2": [
+"same",
+"same"
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "linux",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"1",
+""
+]
+},
+{
+"name": "unix",
+"class": "a:A",
+"kinds": {
+"cerastes-only": 14
+},
+"gcc-16@none": [
+"cerastes-only",
+null
+],
+"gcc-16@-O2": [
+"cerastes-only",
+null
+],
+"clang-21@none": [
+"cerastes-only",
+null
+],
+"clang-21@-O2": [
+"cerastes-only",
+null
+],
+"cerastes": [
+"1",
+""
+]
+}
+]

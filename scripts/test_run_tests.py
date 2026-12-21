@@ -10322,6 +10322,42 @@ class SameFileTests(unittest.TestCase):
                 self.assertTrue(rt.same_file(str(root / "real" / "h.h"), "link/h.h"))
                 self.assertFalse(rt.same_file(str(root / "real" / "g.h"), "link/h.h"))
 
+    def test_a_position_less_error_needs_the_none_form(self):
+        # `rejected <tag> @ none` (session 10): it matches exactly one error with no file; without it such an error is unexpected
+        with tempfile.TemporaryDirectory() as tmp:
+            write_gen(tmp)
+            reg = rt.TagRegistry.load(tmp)
+        tag = "cerastes-config_macro_read"
+        bare = rt.FeDiag("error", tag, None, None, None, "-DX holds __EDG__")
+        at7 = rt.FeDiag("error", tag, "t.c", 7, 1, "read")
+        none = rt.ExpectedDiag("error", tag, 0, None, True)
+        line7 = rt.ExpectedDiag("error", tag, 7)
+        # the form matches a position-less error, beside a positioned one
+        self.assertEqual(rt.compare_diags([none, line7], [bare, at7], reg, "t.c"), [])
+        self.assertEqual(rt.compare_diags([line7, none], [at7, bare], reg, "t.c"), [])
+        # a position-less error without the form is unexpected, as before
+        problems = rt.compare_diags([line7], [bare, at7], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("unexpected error (in no file)", problems[0])
+        # the form without such an error is missing
+        problems = rt.compare_diags([none, line7], [at7], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("missing error: expected cerastes-config_macro_read @ none", problems[0])
+        # the form does not match a positioned error (and the positioned one is then unexpected)
+        problems = rt.compare_diags([none], [at7], reg, "t.c")
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("missing error: expected cerastes-config_macro_read @ none" in p for p in problems), problems)
+        self.assertTrue(any("unexpected error" in p for p in problems), problems)
+        # one `none` line names one error: a second position-less error is unexpected, a second line is missing
+        problems = rt.compare_diags([none], [bare, bare], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("unexpected error", problems[0])
+        self.assertEqual(len(rt.compare_diags([none, none], [bare], reg, "t.c")), 1)
+        # the tag still has to match
+        other = rt.FeDiag("error", "cerastes-unsupported_type", None, None, None, "m")
+        problems = rt.compare_diags([none], [other], reg, "t.c")
+        self.assertEqual(len(problems), 2, problems)
+
     def test_compare_diags_takes_the_absolute_header_for_the_relative_expectation(self):
         with tempfile.TemporaryDirectory() as tmp:
             write_gen(tmp)
@@ -13708,6 +13744,30 @@ class VerifyHeaderTests(unittest.TestCase):
         self.assertTrue(rt.expects_failure(exp))
         self.assertEqual(exp.modes, ["c++20"])
 
+    def test_rejected_none_grammar(self):
+        # `rejected <tag> @ none` (question 667's build, session 10): one error the driver prints with no position
+        exp = self.parse("// expect: rejected cerastes-config_macro_read @ none\n"
+                         "// expect: rejected cerastes-config_macro_read @ L7\n", ".c")
+        self.assertEqual(exp.kind, "rejected")
+        self.assertEqual(exp.diags, [
+            rt.ExpectedDiag("error", "cerastes-config_macro_read", 0, None, True),
+            rt.ExpectedDiag("error", "cerastes-config_macro_read", 7)])
+        self.assertEqual(str(exp.diags[0]), "cerastes-config_macro_read @ none")
+        self.assertTrue(exp.diags[0].positionless and not exp.diags[1].positionless)
+        self.assertTrue(rt.expects_failure(exp))
+        # no other outcome kind has the form, and it has no spelling but `@ none`
+        for text in ("// expect: error check @ none\n",
+                     "// expect: frontend-error undefined_identifier @ none\n",
+                     "// expect: frontend-warning undefined_identifier @ none\n",
+                     "// expect: verified\n// expect: rejected cerastes-config_macro_read @ none\n",
+                     "// expect: rejected cerastes-config_macro_read @ None\n",
+                     "// expect: rejected cerastes-config_macro_read @ none extra\n",
+                     "// expect: rejected cerastes-config_macro_read @ L0\n",
+                     "// expect: rejected cerastes-config_macro_read none\n",
+                     "// expect: rejected @ none\n"):
+            with self.subTest(text), self.assertRaises(rt.HeaderError):
+                self.parse(text)
+
     def test_the_old_rejected_grammar_is_gone(self):
         # `rejected <tag>` without a line named no line to check: now a header error.
         for text in ("// expect: rejected unsupported-union\n",
@@ -14261,6 +14321,21 @@ class EvaluateVerifyTests(unittest.TestCase):
         text = (f'"{VF}", line 3 (col. 5): error #cerastes-unsupported_type: no pointers\n'
                 f'1 error detected in the compilation of "{VF}".\n')
         self.assertEqual(self.evaluate(["rejected cerastes-unsupported_type @ L3"], 2, "", text), [])
+
+    def test_rejected_none_form_in_a_verify_run(self):
+        # a macro of the command line has no position: `rejected <tag> @ none` names it, beside the `#if` line that reads it
+        bare = "error #cerastes-config_macro_read: the macro \"X\" is defined on the command line\n"
+        at4 = f'"{VF}", line 4 (col. 5): error #cerastes-config_macro_read: the macro "X" is read here\n'
+        both = bare + at4 + f'2 errors detected in the compilation of "{VF}".\n'
+        expects = ["rejected cerastes-config_macro_read @ none", "rejected cerastes-config_macro_read @ L4"]
+        self.assertEqual(self.evaluate(expects, 2, "", both), [])
+        # without the form the position-less error fails the test
+        self.assertFails(self.evaluate(expects[1:], 2, "", both), "unexpected error (in no file)")
+        # the form without such an error fails it
+        only4 = at4 + f'1 error detected in the compilation of "{VF}".\n'
+        self.assertFails(self.evaluate(expects, 2, "", only4), "missing error: expected cerastes-config_macro_read @ none")
+        # the form does not name the positioned error
+        self.assertFails(self.evaluate(expects[:1], 2, "", only4), "unexpected error")
 
     def test_rejected_wrong_line_tag_missing_unexpected(self):
         self.assertFails(self.evaluate(["rejected undefined_identifier @ L5"], 2, "", REJECTION),
@@ -19191,7 +19266,8 @@ SELFTEST_ONLY_TAGS = {
 # Tags with no reproducer of any kind (neither a source test nor the self-test hook).
 # Empty today; an entry needs its reason, and goes when a test names the tag.
 NO_REPRODUCER_TAGS: dict[str, str] = {}
-# Tags reached by an input that a test file cannot express (a path on disk).
+# Tags reached by an input that a test file cannot express (a path on disk).  `preprocessor_scan_incomplete` left this list in session 10:
+# tests/scalar/negative/config_read_hidden_direct_dollar_number.c names it (PreprocessorScanIncompleteTests still runs the stdin and 257-level cases).
 STDIN_ONLY_TAGS = {
     "spec_marker_in_system_file": "reached by a marker physically in a system header, which a test file cannot "
                                   "write (a frontend-error expectation names lines of the test file only); "
@@ -19199,11 +19275,6 @@ STDIN_ONLY_TAGS = {
     "source_scan_incomplete": "reached when the primary source is read from standard input "
                               "(`cerastes-fe.sh -`), which a test file cannot be; "
                               "SourceFromStdinTests runs it and its twin",
-    "preprocessor_scan_incomplete": "reached when the primary source is read from standard input "
-                                    "(`cerastes-fe.sh -`) or by an include tree deeper than 256 levels "
-                                    "(257 header files, which a test directory does not hold; EDG's own "
-                                    "errors come first for an unterminated raw string and a self-including "
-                                    "header); PreprocessorScanIncompleteTests runs both and their twins",
 }
 # Tags reached only through a hook of `cerastes verify` (`--cerastes_verify_selftest=<hook>`), never by a program.
 VERIFY_HOOK_ONLY_TAGS = {
