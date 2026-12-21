@@ -7635,7 +7635,7 @@ private:
                     else if (pe != nullptr && pe->kind == tk_routine)
                     {
                         reject(Diag::unsupported_annotation, ns[0U]->position,
-                               "\"" + an + "\" on parameter " + pname + " (a pointer to a function: M4.7)");
+                               "\"" + an + "\" on parameter " + pname + " (a pointer to a function: M8)");
                         reported_types->insert(k);
                         bad = true;
                     }
@@ -26162,7 +26162,7 @@ private:
             if (pe != nullptr && pe->kind == tk_routine)
             {
                 reject(Diag::unsupported_annotation, at,
-                       "\"" + an + "\" on `" + name + "` (a pointer to a function: M4.7)");
+                       "\"" + an + "\" on `" + name + "` (a pointer to a function: M8)");
                 r.skip = r.bad = true;
                 continue;
             }
@@ -32258,7 +32258,7 @@ private:
                 Diag::unsupported_expression, cast->position,
                 "the result of `" + name +
                     "` converted to `void *`, or to a pointer to nothing a type describes: only a conversion to a pointer to the object's type is "
-                    "supported (decision 0047 item 11; `void *` objects: M4.7, M8)");
+                    "supported (decision 0047 item 11; `void *` objects: M8)");
             return nullptr;
         }
         if (pointee_qualified(cast->type))
@@ -32437,7 +32437,7 @@ private:
                         : sh.zeroed ? ", or `(char *)" + name + "(n, 1)` for an array of characters"
                                     : ", or `(T *)" + name + "(n * sizeof(T))` for an array (`(char *)" + name +
                                           "(n)` for characters)") +
-                       " (decisions 0047 item 11 and 0065 item 1; `void *` objects: M4.7, M8)");
+                       " (decisions 0047 item 11 and 0065 item 1; `void *` objects: M8)");
             return nullptr;
         }
         if (ops.size() != 2U)
@@ -43606,7 +43606,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             }
             else if (pe != nullptr && pe->kind == tk_routine)
             {
-                refuse_owning(own[0U]->position, "a pointer to a function: M4.7; decision 0055 item 2");
+                refuse_owning(own[0U]->position, "a pointer to a function: M8; decision 0055 item 2");
             }
             else if (pe != nullptr && pe->kind == tk_void)
             {
@@ -43656,7 +43656,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             }
             else if (pe != nullptr && pe->kind == tk_routine)
             {
-                refuse_ref(ref[0U]->position, "a pointer to a function: M4.7; decision 0058 item 4");
+                refuse_ref(ref[0U]->position, "a pointer to a function: M8; decision 0058 item 4");
             }
             else if (pe != nullptr && pe->kind == tk_void)
             {
@@ -44309,7 +44309,7 @@ void Encoder::declaration_level_checks(const IlEntities& ents)
                     {
                         reject(
                             Diag::unsupported_declaration, p,
-                            "a typedef or alias of a type that contains an array type without being one (a pointer to an array: M8; a function type with an array parameter: M4.7; decision 0024 item 6)");
+                            "a typedef or alias of a type that contains an array type without being one (a pointer to an array: M8; a function type with an array parameter: M8; decision 0024 item 6)");
                     }
                 }
             }

@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L8
 // mode: c23, c++20
 // twin: tests/memory/owning_param.c
-// Pins: 0040 item 3: owning on a pointer to function is rejected (M4.7)
+// Pins: 0040 item 3: owning on a pointer to function is rejected (M8)
 #include <cerastes.h>
 #include <stddef.h>
 
