@@ -1559,7 +1559,7 @@ there says three things at once: both pointers are non-null, both point into
 the same object (or one past its end), and `p` comes before `q`. So `+p <= q && q <= p + n+` places `q` within the `n` elements at `p`, and nothing has to be
 proved before it is written. Because "the same object" is part of what it
 says, *its negation is not the opposite ordering*: `!(p < q)` also holds when
-the two point into different objects, and does not give `+q <= p+`. C++ does not
+the two point into different objects, and does not give `+q <= p+`. pass:[C++] does not
 promise "the same object" for pointers into different objects (their order is
 unspecified), so in the contract of a function without a body, which nothing
 checks, an ordering of two arguments is rejected; one that places a result
