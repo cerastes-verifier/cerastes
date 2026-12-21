@@ -1026,9 +1026,9 @@ hold at the loop's entry, and that no other place covers (a pointer into a heap 
 loop does not name the structure pointer, in a unit that allocates `int` arrays), gets no place in the loop, so its
 access is reported (`tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); the same function verifies in a
 unit without an `int` array, and naming the structure pointer in the loop is the workaround (lifted by "Amended by S11"
-below). (3) An effect inside a compound literal in the count is refused by the encoder with the effectful-count text. (4) The whole-block deallocation
-view carries its own reason text ("the whole block of `T` elements, every element owned"), set by the lowering, which
-knows the unit is array-allocated; the lint requires it.
+below). (3) An effect inside a compound literal in the count is refused by the encoder with the effectful-count text.
+(4) The whole-block deallocation view carries its own reason text ("the whole block of `T` elements, every element
+owned"), set by the lowering, which knows the unit is array-allocated; the lint requires it.
 
 **Amended by S11 (2026-12-21, before code; the row "The loop place of a pointer into a heap structure's member"; the
 owner's answers to Q1 of M4.5e2 session 5, "Fix this before M4.8", and to question 751).** The limit of the paragraph
@@ -1071,9 +1071,10 @@ no outcome of a function with a loop, except through item 17's rows outside the 
 
 *The sites (table T-A of S11's plan; `internal/pending/s11/s1/il-analyst-report-1.md`):* the place's own guard and
 value list in `loop_places`; the pairwise guards against another root's range place (conjunct 4, where a pointer local's
-place and a whole-block place of its own type were skipped together); a user invariant's read chains. Every other reader (the splits against holders, cells, arrays and ranges, the snapshots, the invariants and the
-back-edge rows, the resolution of written atoms) already tests whether the place has a value and follows without a
-change. Four points go beyond "as in a unit without the array":
+place and a whole-block place of its own type were skipped together); a user invariant's read chains. Every other reader
+(the splits against holders, cells, arrays and ranges, the snapshots, the invariants and the back-edge rows, the
+resolution of written atoms) already tests whether the place has a value and follows without a change. Four points go
+beyond "as in a unit without the array":
 - **A user invariant's read chains (value, flag, framing) take conjunct 2 as well**: the arm of the cell place reads
   `!tk_<tag> && q == B && kv_<tag> > none`. Without it the arm would claim a read the range place frames, since `kv` is
   the entry permission whichever place is on. So where the token is held, the cell place and its arms are off; what is
@@ -1105,17 +1106,28 @@ changed line is one of:
    written site today, so none of the 38 is expected to show this kind; a self-test case and a pair of tests are to pin
    it.
 
-**19b. A null test on the other root (questions 751 and 756; built in this row's Part B).** Wherever the guard of a token
-place, or the pairwise guard of two heap array places, says that this root's block is not the block of another root O, it
-reads `O != null ==> block_of(A) != block_of(O)`: the form audit H1's issue 1 gave places over an array-allocated block,
-now at every such site (`add_token`'s conjunct; the heap place's `gt`; the pairwise guard of two heap array places).
+**19b. A null test on the other root (questions 751 and 756; built in this row's Part B).** Wherever the guard of a
+token place, the pairwise guard of two heap array places, or the guard of a value place against a heap array part says
+that this root's block is not the block of another root O, it reads `O != null ==> block_of(A) != block_of(O)` (for a
+part, `O` is the pointer the part's first slot is taken from, and the block that slot's): the form audit H1's issue 1
+gave places over an array-allocated block. *The sites (table T-B of the plan;
+`internal/pending/s11/s1/il-analyst-b-report-1.md`):* `add_token`'s conjunct; the heap place's `gt`; the pairwise guard
+of two heap array places; and **a value place (a parameter's, a loaded root's, a pointer local's, 19a's cell place)
+against a heap array part of another structure**, which `m8.md` did not name: the probes found two correct programs that
+fail for it (`int *x` written in a loop beside `struct buf { int a[4]; } *s` that is null at the entry; a false alarm of
+units without a counted allocation too). Unchanged: a disjointness against an array or a global's own address (never
+null), against a whole-block place (it stands under that place's guard), and the written sites' rows (under the other
+place's guard).
 *Sound because* the conjunct says only "the other place is not on this block": where `O == null` every place of O is off
-(each of its guards begins with `O != null`: a parameter's or a loaded root's value, liveness and token guards, a pointer
-local's, an array part's), so no token and no cell is held twice, and where `O != null` the conjunct is the old one. The
-token term of the back-edge leak row (`loop_token_exemption`) reads the same guard as the token invariant and its
-back-edge row: it widens by exactly the states in which the place is on and holds the token. The premise is confirmed
-site by site (table T-B of the plan) before this part's code. *What it gives back:* a call in a loop that needs a block's
-token while another pointer root of the loop is null at its entry.
+(each of its guards begins with `O != null`: a parameter's or a loaded root's value, liveness and token guards, a
+pointer local's, its range place's, an array part's; read site by site, table T-B), so no token and no cell is held
+twice, and where `O != null` the conjunct is the old one. The token term of the back-edge leak row
+(`loop_token_exemption`) reads the same guard as the token invariant and its back-edge row: it widens by exactly the
+states in which the place is on and holds the token. *What it gives back:* a call in a loop that needs a block's token,
+or an access of a cell in a loop beside a structure with an array member, while another pointer root of the loop is null
+at its entry. *What it does not:* the disjointness by RECEIVER of a value place and a member of a structure whose
+pointer is null (`x != loc(member(p, k), 0)`), a false alarm of its own (fail closed), pinned by
+`tests/memory/negative/heap_loop_null_root_receiver_false_alarm.c`, home M8.
 
 **19c. A range parameter whose base may be null** ("leaves the range test of a whole-block place undecided", the third
 residual; question 756). Closed by an argument why no program reaches it with the shapes tried, and a pair of tests, if
