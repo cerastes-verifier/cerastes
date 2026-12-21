@@ -1,0 +1,110 @@
+33	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	6	internal check: well-formedness of the contract of `set`
+47	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	6	internal check: well-formedness of the contract of `set`
+48	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	18	internal check: well-formedness of the contract of `set`
+49	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	55	internal check: well-formedness of the contract of `set`
+49	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	3	55	internal check: Silicon's own check of the postcondition of `set`
+54	assert.failed	null-dereference	c8_owns_cell_assigned_lit.c	3	96	dereferences `p`, which may be null
+55	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	96	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object, or is a string literal, which no program may write
+58	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+59	assert.failed	internal	c8_owns_cell_assigned_lit.c	3	101	internal check: WF of a pointer parameter
+60	assert.failed	internal	c8_owns_cell_assigned_lit.c	3	101	internal check: a pointer parameter points into its block
+61	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+62	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+63	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+64	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+65	assert.failed	permission	c8_owns_cell_assigned_lit.c	3	101	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:3:this is the postcondition
+71	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	24	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	82	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	c8_owns_cell_assigned_lit.c	4	82	internal check: Silicon's own check of the postcondition of `f`
+104	assert.failed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: two places the contract of `f` owns are different
+105	assert.failed	null-dereference	c8_owns_cell_assigned_lit.c	6	17	dereferences `"abc"`, which may be null
+106	assert.failed	out-of-bounds	c8_owns_cell_assigned_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+107	assert.failed	permission	c8_owns_cell_assigned_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+108	assert.failed	uninitialized	c8_owns_cell_assigned_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+110	assert.failed	lifetime	c8_owns_cell_assigned_lit.c	8	12	uses `p` after the object it points to may have ended
+112	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+113	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+114	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+115	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+116	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+117	assert.failed	uninitialized	c8_owns_cell_assigned_lit.c	9	6	passes `r` to `set`, whose parameter `p` needs `*p` to have a value; it may not have one here
+118	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+119	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+121	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+122	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+123	assert.failed	permission	c8_owns_cell_assigned_lit.c	9	6	calls `set`, which needs to own `*r`, without owning it
+124	assert.failed	lifetime	c8_owns_cell_assigned_lit.c	9	7	uses `r` after the object it points to may have ended
+125	call.precondition	internal	c8_owns_cell_assigned_lit.c	9	6	internal check: Silicon's own check of the precondition of `set`
+126	assert.failed[insufficient.permission]	permission	c8_owns_cell_assigned_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+127	assert.failed[insufficient.permission]	permission	c8_owns_cell_assigned_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+128	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+129	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns `*p` and `*q` as owned places, but they may be the same object	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+130	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+131	assert.failed	internal	c8_owns_cell_assigned_lit.c	10	1	internal check: WF of a pointer parameter
+132	assert.failed	internal	c8_owns_cell_assigned_lit.c	10	1	internal check: a pointer parameter points into its block
+133	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+134	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+135	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+136	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+137	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*p`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+138	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+139	assert.failed	internal	c8_owns_cell_assigned_lit.c	10	1	internal check: WF of a pointer parameter
+140	assert.failed	internal	c8_owns_cell_assigned_lit.c	10	1	internal check: a pointer parameter points into its block
+141	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+142	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+143	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+144	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+145	assert.failed	permission	c8_owns_cell_assigned_lit.c	10	1	returns without owning `*q`, which its contract promises	c8_owns_cell_assigned_lit.c:4:this is the postcondition
+151	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	6	internal check: well-formedness of the contract of `set (well-formedness)`
+152	not.wellformed	internal	c8_owns_cell_assigned_lit.c	3	6	internal check: well-formedness of the contract of `set (well-formedness)`
+160	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+161	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+162	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+163	not.wellformed	internal	c8_owns_cell_assigned_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`

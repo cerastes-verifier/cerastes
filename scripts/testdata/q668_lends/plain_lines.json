@@ -1,0 +1,79 @@
+{
+ "cell_lit": {
+  "114": "  t__0 := perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "cell_local_copy_lit": {
+  "120": "  t__0 := perm(lvloc(block_of(v_r__3)).lv)"
+ },
+ "cell_ro": {
+  "110": "  assert none < (perm(lvloc(block_of(v_p__0)).lv) / 2)",
+  "111": "  assert (perm(lvloc(block_of(v_p__0)).lv) / 2) < write",
+  "112": "  assert perm(lvloc(block_of(v_p__0)).lv) >= (perm(lvloc(block_of(v_p__0)).lv) / 2)",
+  "114": "  f_set__0(v_p__0, perm(lvloc(block_of(v_p__0)).lv) / 2)"
+ },
+ "cell_ro_lit": {
+  "146": "  t__0 := perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "cell_ro_loop": {
+  "148": "    assert none < (perm(lvloc(block_of(v_p__0)).lv) / 2)",
+  "149": "    assert (perm(lvloc(block_of(v_p__0)).lv) / 2) < write",
+  "150": "    assert perm(lvloc(block_of(v_p__0)).lv) >= (perm(lvloc(block_of(v_p__0)).lv) / 2)",
+  "152": "    f_set__0(v_p__0, perm(lvloc(block_of(v_p__0)).lv) / 2)"
+ },
+ "cell_to_reads_lit": {
+  "117": "  t__0 := (((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "cell_two_lit": {
+  "170": "  t__0 := perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "member_lit": {
+  "113": "  t__0 := perm(lvloc(block_of(loc(member(v_s__0, 0), 0))).lv)"
+ },
+ "range_lit": {
+  "144": "  t__2 := perm(lvloc(block_of(t__0)).lv)"
+ },
+ "range_lit_loop": {
+  "170": "    t__2 := perm(lvloc(block_of(t__0)).lv)"
+ },
+ "range_offset_lit": {
+  "148": "  t__2 := perm(lvloc(block_of(t__0)).lv)"
+ },
+ "range_ro": {
+  "143": "  t__2 := perm(lvloc(block_of(t__0)).lv) / 2"
+ },
+ "range_to_reads_lit": {
+  "156": "  t__2 := (t__1 > 0) ? ((((perm(loc(block_of(t__0), offset_of(t__0)).v_int) < perm(loc(block_of(t__0), offset_of(t__0)).d_int)) ? perm(loc(block_of(t__0), offset_of(t__0)).v_int) : perm(loc(block_of(t__0), offset_of(t__0)).d_int)) < perm(lvloc(block_of(t__0)).lv)) ? ((perm(loc(block_of(t__0), offset_of(t__0)).v_int) < perm(loc(block_of(t__0), offset_of(t__0)).d_int)) ? perm(loc(block_of(t__0), offset_of(t__0)).v_int) : perm(loc(block_of(t__0), offset_of(t__0)).d_int)) : perm(lvloc(block_of(t__0)).lv)) : perm(lvloc(block_of(t__0)).lv)"
+ },
+ "reads_cell_ro": {
+  "117": "  assert none < (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "118": "  assert (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2) < write",
+  "119": "  assert perm(v_p__0.v_int) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "120": "  assert perm(v_p__0.d_int) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "121": "  assert perm(lvloc(block_of(v_p__0)).lv) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "123": "  t__0 := f_get__0(v_p__0, ((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)"
+ },
+ "reads_char_lit": {
+  "116": "  t__0 := (((perm(v_p__0.v_schar) < perm(v_p__0.d_schar)) ? perm(v_p__0.v_schar) : perm(v_p__0.d_schar)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_schar) < perm(v_p__0.d_schar)) ? perm(v_p__0.v_schar) : perm(v_p__0.d_schar)) : perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "reads_char_loop_lit": {
+  "156": "    t__0 := (((perm(v_p__0.v_schar) < perm(v_p__0.d_schar)) ? perm(v_p__0.v_schar) : perm(v_p__0.d_schar)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_schar) < perm(v_p__0.d_schar)) ? perm(v_p__0.v_schar) : perm(v_p__0.d_schar)) : perm(lvloc(block_of(v_p__0)).lv)"
+ },
+ "reads_ro_loop": {
+  "155": "    assert none < (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "156": "    assert (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2) < write",
+  "157": "    assert perm(v_p__0.v_int) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "158": "    assert perm(v_p__0.d_int) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "159": "    assert perm(lvloc(block_of(v_p__0)).lv) >= (((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)",
+  "161": "    t__0 := f_get__0(v_p__0, ((((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) < perm(lvloc(block_of(v_p__0)).lv)) ? ((perm(v_p__0.v_int) < perm(v_p__0.d_int)) ? perm(v_p__0.v_int) : perm(v_p__0.d_int)) : perm(lvloc(block_of(v_p__0)).lv)) / 2)"
+ },
+ "strcpy_dest_lit": {
+  "267": "  t__6 := perm(lvloc(block_of(t__3)).lv)"
+ },
+ "struct_lit": {
+  "122": "  t__0 := perm(lvloc(block_of(v_s__0)).lv)"
+ },
+ "two_cells_lit": {
+  "155": "  t__0 := perm(lvloc(block_of(v_p__0)).lv)",
+  "156": "  t__1 := perm(lvloc(block_of(v_q__1)).lv)"
+ }
+}

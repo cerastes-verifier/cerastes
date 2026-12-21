@@ -191,6 +191,10 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    formal's or the entry's place in a loop that carries a held group are `perm(…)` minus one conditional term per
    carried group, `((lvloc(block_of(X)) == lvloc(G)) ? S : none)` (`X` the place's pointer, `G` and `S` the group's
    block and share, in the order of the groups' rows); the lint admits exactly that form there.
+   **Amended by record 0075 item 9 (M4.6 session 9, question 668):** the amount a call lends from a parameter's own
+   place beside held groups is the same `perm(…)` less the same terms (all the function's groups for a liveness cell,
+   those of the cell's field for a value or flag cell, with the cell's range test); the lint admits exactly that form
+   in a lend amount and reads it as the plain `perm(…)` for every other rule (`lint_held_lends`).
 
 10. **Still rejected** (fail closed; each pinned by a test):
 

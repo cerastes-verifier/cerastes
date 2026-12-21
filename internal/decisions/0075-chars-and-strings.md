@@ -256,11 +256,51 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    internal error's, and no program of the suite has the new text (the regeneration is byte-identical).
    **Listed limits (fail closed; Audit L1):** a place reached through a loaded pointer (`reads(*pp) && reads(**pp)`) or
    through a global pointer, beside a held group in a loop, still ends in the same internal check (the fix covers
-   formal and entry places only); a parameter's place lent to a callee beside a literal (a `char` cell, with or without
-   a loop; an `owns(*p)` or `reads(*p)` cell or an `owns_range` in a loop) ends in an internal check of the callee's
-   precondition even when the callee gives the share back (older than the fix: the lent amount's cap counts the
-   literal's share; `reads_range` and `argv` lends verify); both are owed to the session that next touches loop
-   places.
+   formal and entry places only). (A parameter's place lent to a callee beside a literal was the second listed limit:
+   question 668's amendment below.)
+   **Amended in session 9 (question 668, the owner's answer (a)): a parameter's place lent to a callee beside a held
+   group.** A function that holds a group (a literal's or a read-only global's) and lends a place of its own parameter
+   to a callee (`owns(*p)`, an `owns_range`, or a `reads` cell of the group's field; a row `m[0]` into `strcpy`, an
+   element `p + 1`, a member `&s->a`) ended in an internal check (exit 3, fail closed; Audit D2's
+   `cell_beside_lit.c`, Audit A2's `rows.c`; read-only globals alike): the amount the call lends takes
+   `perm(lvloc(block_of(p)).lv)` (and, for a `reads` cell, `perm(p.v_f)` and `perm(p.d_f)`); `perm` of a field sums
+   every chunk whose receiver may be the same term (item 8: nothing says a parameter's block is not a literal's or a
+   read-only global's), so in the model where they are one block it already counts the group's share, which the
+   exhale of the callee's precondition cannot draw (it consumes from the chunk whose receiver it can prove equal: the
+   place's own). **Fix:** where the call's argument is, as written, an unassigned parameter's own place (the
+   parameter's copy; a pointer local whose one initializer is such a place, which is never assigned and whose address
+   is never taken, one level only (a local copied from such a local does not qualify), `int *r = p; set(r);`, on the
+   owner's answer to question 670, read positively from the initializer as the encoder's string-root chain is, so a
+   pointer local tied to a literal, whose block is the group's, never qualifies; or an element, row or member address
+   over either), the amount takes the place's own amount: the same
+   `perm(..)` less one term `((lvloc(block_of(p)) == lvloc(G)) ? S : none)` per held group of the function, in the
+   order of the groups' rows, and for a `reads` cell of a held group's field the cell's value and flag amounts less
+   `((block_of(p) == B && first <= offset_of(p) && offset_of(p) < first + count) ? S : none)` (the terms of the
+   loop's snapshots). It applies to `owns` and `owns_range` sites, to a `reads` cell when a held group has the cell's
+   field or the caller holds the parameter's place by `owns`, and to a `reads_range` site that no read amount of the
+   caller bounds; elsewhere the text is as it was. **Sound:** a group's chunk contributes at most its share `S` to
+   `perm`, so `perm` less the terms is at most what the non-group chunks hold, in every model; the lent amount is a
+   monotone function of it, so it is never more than it was (where the blocks differ every term is `none` and the
+   value is today's), the callee gives back what it was lent, and a non-positive amount fails the call's own
+   `none < amount` row (fail closed); nothing is created. **Byte identity:** every program of the suite keeps its
+   Viper (the regeneration: 12,376 files identical, the only differences question 663's two rewritten tests), among
+   them every lend that verified before (`reads_range` bounded by a caller's read amount, a string or literal-rooted
+   argument, `argv`, a local, heap or global place; question 657's tests and the `mb_beside_*` self-test cases).
+   Outside the suite the new text also reaches some lends that verified before and still verify (a program that
+   declares a predicate, which Silicon checks in its other exhale mode; a call whose alias the caller can prove), and
+   a wrong program of those shapes whose callee keeps the cell can now end in the internal check instead of its
+   `permission` error (fail closed; Audit Q's S1, probes `w8k_provable_alias_keep.c`, `p3_pred_reads_keep.c`; the
+   narrowing that would restore the old text there, by Silicon's exhale mode, is not built). The lint reads an accepted own
+   amount in its plain form (`lint_held_lends`, decision 0038 item 9's family). **Listed limits (fail closed, M8):**
+   a place that is not the parameter's own as written (a pointer local that is assigned, whose address is taken,
+   copied from another local, or initialized from anything but such a place; a place reached through a loaded or
+   global pointer; a structure with an array member lent whole) keeps its text and its internal check; so do an owned
+   range lent to a `reads_range` callee where the function holds another read site of the same field (Audit Q's S2),
+   and a `cerastes_live(p)` site of the callee (S3); a callee that keeps the lent cell of a `reads` place of the
+   group's field is wrong and fails, and beside its own `permission` error, or without it, prints an internal check
+   (exit 3), as the store limit below. Two places lent in one call with no held group (a fresh local
+   cell and a parameter's range, `internal/pending/m4.6/s9/663/rw/plain_b.c`) is a different limit of the same
+   mechanism (nothing separates the two blocks): fail closed, M8.
    **Listed limit (fail closed):** a program that stores through a `reads` place of the same field as a carried
    group's cells (a `char` store through `reads(*p)` or a `char` `reads_range` beside a literal; an `int` store beside a
    `const int` array) is wrong and fails, but beside its own error it also prints an internal check (exit 3): the failed

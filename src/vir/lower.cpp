@@ -2703,6 +2703,10 @@ private:
         std::map<int, size_t> label_depth;
         // Decision 0038 item 3: the pointer parameters (by index) the function assigns; their formal's place is not automatic.
         std::set<int> assigned_params;
+        // Record 0075 item 9, "Amended in session 9" (question 668, the owner's answer to 670): the ids of the Vars the body writes (`assigned_vars`), and, for each pointer local the body declares with an
+        // initializer exactly once, that initializer (null for a variable declared more than once).  A call's lent place that is a pointer local reads its initializer from here
+        std::set<int> assigned_vars;
+        std::map<const Var*, const Expr*> local_init;
         // Decision 0063 item 5: the array globals whose bound local (`ga_<name>`, assigned once at the entry: `loc(GB_g(), 0)`) the method declares; the rows in code over a
         // global array name that local (a Viper local, the shape e1a's and e1b's rows have)
         std::set<int> garrays;
@@ -13654,31 +13658,36 @@ private:
     }
     // Record 0075 item 9, "Amended in session 7" (question 657): the place's own amount of a liveness cell, `perm(..)` less the share of every carried group whose cell the place's may be (a parameter's
     // block is a term nothing separates from a literal's or a read-only global's: in the model where they are one block `perm` already counts the group's share, which the group's own invariant asks
-    // for again).  `held` empty: the snapshot as it was
-    E place_live_snapshot(const Place& pl, const std::vector<HeldGroup>& held)
+    // for again).  `held` empty: the snapshot as it was.  `ptr` is the place's pointer (a loop's snapshot, or, from the amended item 9 of session 9, the pointer a call lends)
+    E own_live_perm(const E& ptr, const std::vector<HeldGroup>& held)
     {
-        E amount {live_perm(lv_of(pl))};
+        E amount {live_perm(ptr)};
         for (const HeldGroup& h : held)
         {
             amount = low::bin(low::BinOp::Sub, amount,
-                              low::ite(low::bin(low::BinOp::Eq, live_cell(lv_of(pl)), h.lv), h.share, low::no_perm()));
+                              low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), h.lv), h.share, low::no_perm()));
         }
         return amount;
     }
-    // The same for the value (`flag` false) or flag snapshot of a parameter's cell place, over the groups whose cells have the place's field: the cell is one of the group's when its block is the group's
-    // and its offset is among the group's
-    E place_cell_snapshot(const Place& pl, const std::vector<HeldGroup>& held, bool flag)
+    E place_live_snapshot(const Place& pl, const std::vector<HeldGroup>& held)
     {
-        E amount {flag ? flag_perm(pl.recv, pl.type) : value_perm(pl.recv, pl.type)};
+        return own_live_perm(lv_of(pl), held);
+    }
+    // The same for the value (`flag` false) or flag amount of the cell `recv` of type `type` (cell field suffix `suffix`), over the groups whose cells have that field: the cell is one of the group's
+    // when its block is the group's and its offset is among the group's
+    E own_cell_perm(const E& recv, const Type& type, const std::string& suffix, const std::vector<HeldGroup>& held,
+                    bool flag)
+    {
+        E amount {flag ? flag_perm(recv, type) : value_perm(recv, type)};
         for (const HeldGroup& h : held)
         {
-            if (h.sfx != pl.suffix)
+            if (h.sfx != suffix)
             {
                 continue;
             }
-            const E off {off_of(pl.recv)};
+            const E off {off_of(recv)};
             const E in {low::and_(
-                low::and_(low::bin(low::BinOp::Eq, block_of(pl.recv), h.block), low::bin(low::BinOp::Le, h.first, off)),
+                low::and_(low::bin(low::BinOp::Eq, block_of(recv), h.block), low::bin(low::BinOp::Le, h.first, off)),
                 low::bin(low::BinOp::Lt, off,
                          h.first->kind == low::LExpr::Kind::IntLit && h.first->text == "0"
                              ? low::int_lit(std::to_string(h.count))
@@ -13686,6 +13695,10 @@ private:
             amount = low::bin(low::BinOp::Sub, amount, low::ite(in, h.share, low::no_perm()));
         }
         return amount;
+    }
+    E place_cell_snapshot(const Place& pl, const std::vector<HeldGroup>& held, bool flag)
+    {
+        return own_cell_perm(pl.recv, pl.type, pl.suffix, held, flag);
     }
     // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included), never a local cell, a heap place or a global (their blocks are provably apart from a
     // group's; their Viper stays as it was)
@@ -13705,6 +13718,116 @@ private:
             a = a->a;
         }
         return a != nullptr && a->kind == Expr::Kind::LiteralAddr;
+    }
+    // Record 0075 item 9, "Amended in session 9" (question 668): the declarations of the body with an initializer, by variable (`fn_.local_init`; a variable declared twice maps to null, a guard: C's scopes
+    // give each declaration its own Var)
+    void collect_local_inits(const Stmt& s)
+    {
+        switch (s.kind)
+        {
+            case Stmt::Kind::Decl:
+                if (s.var != nullptr)
+                {
+                    const auto it {fn_.local_init.find(s.var)};
+                    fn_.local_init[s.var] = it == fn_.local_init.end() ? s.expr : nullptr;
+                }
+                break;
+            case Stmt::Kind::If:
+                if (s.then_body != nullptr)
+                {
+                    collect_local_inits(*s.then_body);
+                }
+                if (s.else_body != nullptr)
+                {
+                    collect_local_inits(*s.else_body);
+                }
+                break;
+            case Stmt::Kind::While:
+                if (s.body != nullptr)
+                {
+                    collect_local_inits(*s.body);
+                }
+                if (s.step != nullptr)
+                {
+                    collect_local_inits(*s.step);
+                }
+                break;
+            case Stmt::Kind::Switch:
+                if (s.body != nullptr)
+                {
+                    collect_local_inits(*s.body);
+                }
+                break;
+            case Stmt::Kind::Block:
+                for (const Stmt* c : s.stmts)
+                {
+                    collect_local_inits(*c);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    // The root of the pointer chain `a` strips: `ReportAt`, `ElemAddr` (an offset, an element, a row) and `MemberAddr` (a member's address)
+    static const Expr* place_chain_root(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::ElemAddr ||
+                                a->kind == Expr::Kind::MemberAddr))
+        {
+            a = a->a;
+        }
+        return a;
+    }
+    // Record 0075 item 9, "Amended in session 9" (question 668): the index of the parameter whose own place the pointer expression `a` is, as written, or -1.  Positive identification: a chain of `ElemAddr`
+    // and `MemberAddr` nodes over (1) a parameter's copy, or a `Formal`, of a parameter the body never assigns whose copy's address is never taken; or (2) a pointer local whose one initializer is
+    // such a chain over (1) (one level only: a local copied from a local is not), which the body never assigns, whose address is never taken and which is no owning, ghost or compound-literal variable
+    // (the owner's answer to question 670).  Never a literal, a global, a local's address, a call's result, a load or a conditional: those keep the text they had (a pointer local tied to a literal has the
+    // group's own block, so the own amount would lend nothing).
+    int formal_param_of_place(const Expr* a) const
+    {
+        const Expr* r {place_chain_root(a)};
+        if (r == nullptr)
+        {
+            return -1;
+        }
+        auto param_root = [&](const Expr* x) -> int
+        {
+            if (x->kind == Expr::Kind::Formal)
+            {
+                return x->index >= 0 && static_cast<size_t>(x->index) < fn_.f->params.size() &&
+                               fn_.assigned_params.count(x->index) == 0U
+                           ? x->index
+                           : -1;
+            }
+            if (x->kind == Expr::Kind::Local && x->var != nullptr && x->var->is_param_copy &&
+                x->var->param_index >= 0 && static_cast<size_t>(x->var->param_index) < fn_.f->params.size() &&
+                !x->var->address_taken && fn_.assigned_params.count(x->var->param_index) == 0U)
+            {
+                return x->var->param_index;
+            }
+            return -1;
+        };
+        if (const int k {param_root(r)}; k >= 0)
+        {
+            return k;
+        }
+        if (r->kind != Expr::Kind::Local || r->var == nullptr)
+        {
+            return -1;
+        }
+        const Var* v {r->var};
+        if (v->is_param_copy || !v->type.is_ptr() || v->address_taken || v->owning || v->ref_to_uninit ||
+            v->compound_literal || v->ghost || fn_.assigned_vars.count(v->id) != 0U)
+        {
+            return -1;
+        }
+        const auto it {fn_.local_init.find(v)};
+        if (it == fn_.local_init.end() || it->second == nullptr)
+        {
+            return -1;
+        }
+        const Expr* init {place_chain_root(it->second)};
+        return init == nullptr ? -1 : param_root(init);
     }
     // A unit with literals says that the object a store's pointer reaches may be one (`p = "abc"; p[0] = 'x'`: the lowering does not know the pointer); a unit without them keeps its text
     std::string literal_unit_suffix() const
@@ -18860,16 +18983,64 @@ private:
             }
         }
         // 4. the amounts: a `reads` atom's is a fraction of the least the caller holds of every value and flag cell the atom takes, and of the liveness cell
+        //
+        // Record 0075 item 9, "Amended in session 9" (question 668 and the owner's answer to 670): in a function that holds a group (a literal's or a read-only global's), a place of the caller's own
+        // parameter that a call lends takes the place's OWN amount, `perm(..)` less one term per held group (`own_live_perm`, `own_cell_perm`: the terms of the loop's snapshots), because `perm` of a
+        // cell sums every chunk that may be the same cell and in the model where the parameter's block is the group's it already counts the group's share, which the exhale of the callee's precondition
+        // cannot draw.  `own_param` is the positive identification (the argument is, as written, an unassigned parameter's place, or a pointer local whose one initializer is such a place:
+        // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no member path, no array part, no string argument).  Where it does not hold the text is as it was.
+        const std::vector<HeldGroup> held_now {held_groups(*fn_.f)};
+        auto own_param = [&](const S& x) -> int
+        {
+            if (held_now.empty() || x.synth || !x.site->via.empty() || !x.site->path.empty() ||
+                site_has_arrays(*x.site))
+            {
+                return -1;
+            }
+            const int param {site_key(*x.site)};
+            if (param < 0 || static_cast<size_t>(param) >= e.args.size())
+            {
+                return -1;
+            }
+            for (const StrArg& a : e.str_args)
+            {
+                if (a.param == param)
+                {
+                    return -1;
+                }
+            }
+            return formal_param_of_place(e.args[static_cast<size_t>(param)]);
+        };
         for (size_t xi {0U}; xi < n; ++xi)
         {
             const S& x {ss[xi]};
+            const int own_formal {own_param(x)};
             if (x.range)
             {
                 // record 0060 item 6: `owns_range`: the liveness cell's; `reads_range`: where the range is not empty the least of the first slot's two cells, the liveness cell
                 // and the caller's own read amounts of the field (audit round 1, S2), else the liveness cell's.  `perm` cannot stand under a quantifier, so the amount is
                 // bound to a `Perm` local, and every row after it names the local.
-                E m {live_perm(x.root)};
                 const bool from_literal {lent_from_literal(x)};
+                // a `reads_range` that the caller's own read amount of a field it holds bounds keeps its text (the least below contains that amount); any other lend of a parameter's range takes the own amount
+                bool bounded {false};
+                if (own_formal >= 0 && x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
+                {
+                    const std::set<std::string> held_fields {range_fields(x)};
+                    const FnAtoms& caller {atoms_of(*fn_.f)};
+                    for (int j {0}; j < caller.nreq; ++j)
+                    {
+                        const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                        bool shares {false};
+                        for (const std::string& f : site_fields(cs))
+                        {
+                            shares = shares || held_fields.count(f) != 0U;
+                        }
+                        bounded =
+                            bounded ||
+                            ((cs.atom->atom == AtomKind::Reads || cs.atom->atom == AtomKind::ReadsRange) && shares);
+                    }
+                }
+                E m {own_formal >= 0 && !bounded ? own_live_perm(x.root, held_now) : live_perm(x.root)};
                 if (x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
                 {
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
@@ -18903,14 +19074,51 @@ private:
                     bind(low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1), low::LType::Perm));
                 continue;
             }
-            E m {live_perm(x.root)};
+            // the own amount of a cell lend (design 668, 2.2 (d)): an `owns` site always; a `reads` site when a held group has the field of one of its cells (its liveness, value and flag amounts all
+            // take the own amount), or when the caller holds the parameter's place by `owns` (the liveness amount alone: the caller's value and flag amounts are `write`); a caller that holds the
+            // place by `reads` and no group of the field is bounded by its own amount already
+            bool own_live_cell {false};
+            bool own_value_cells {false};
+            if (own_formal >= 0)
+            {
+                if (x.site->atom->atom == AtomKind::Owns)
+                {
+                    own_live_cell = true;
+                }
+                else if (x.site->atom->atom == AtomKind::Reads)
+                {
+                    for (const Cell& c : x.cells)
+                    {
+                        for (const HeldGroup& h : held_now)
+                        {
+                            own_value_cells = own_value_cells || h.sfx == cell_suffix(c.type);
+                        }
+                    }
+                    own_live_cell = own_value_cells;
+                    if (!own_live_cell)
+                    {
+                        const FnAtoms& caller {atoms_of(*fn_.f)};
+                        for (int j {0}; j < caller.nreq; ++j)
+                        {
+                            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                            own_live_cell =
+                                own_live_cell ||
+                                ((cs.atom->atom == AtomKind::Owns || cs.atom->atom == AtomKind::OwnsRange) &&
+                                 cs.via.empty() && cs.path.empty() && site_key(cs) == own_formal);
+                        }
+                    }
+                }
+            }
+            E m {own_live_cell ? own_live_perm(x.root, held_now) : live_perm(x.root)};
             if (x.site->atom->atom == AtomKind::Reads)
             {
                 E least;
                 for (const Cell& c : x.cells)
                 {
-                    const E v {value_perm(c.recv, c.type)};
-                    const E d {flag_perm(c.recv, c.type)};
+                    const E v {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), held_now, false)
+                                               : value_perm(c.recv, c.type)};
+                    const E d {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), held_now, true)
+                                               : flag_perm(c.recv, c.type)};
                     least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
                 }
                 // decision 0063 item 8: the array parts of a `reads` site count like a `reads_range`'s first slot (record 0060 item 6): the least of the first slot's two
@@ -33667,6 +33875,8 @@ private:
         label_depths(*f.body, fn_.scopes.size());
         // the pointer parameters the body assigns: their formal's place is not automatic in a loop (decision 0038 item 3)
         fn_.assigned_params = assigned_params(f);
+        fn_.assigned_vars = assigned_vars(f);
+        collect_local_inits(*f.body);
         {
             // record 0074 item 16: every expression of a lemma's body is an annotation expression, lowered as a `check`'s (rows at its nodes' positions, a getter's held row says "this ghost statement")
             const bool saved_annot {annot_};

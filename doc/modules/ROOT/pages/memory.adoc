@@ -1786,10 +1786,16 @@ nothing says the object the result points to is alive there
 (xref:error-messages.adoc#_lifetime[`lifetime`], at the call); a literal read back from memory is not
 readable either (`lifetime`). A call that passes a literal to a function that itself holds the same
 literal (a function that calls itself with it) is reported at the call (`permission`), although the
-program is correct. Known limits end in a tool failure ("internal check: ... cerastes bug", exit status
-3) instead of a verdict: a function that reads a literal (or calls one that does) and lends a place of
-its own parameter (such as `cerastes_owns(*p)`) to a callee, and in a loop beside a literal a `char`
-cell, a read place or a range of a parameter, or a place reached through a loaded or global pointer.
+program is correct. A function that reads a literal or a `const` global (or calls one that does) may
+lend a place of its own parameter to a callee: `cerastes_owns(*p)`, a range, a read cell, an element,
+a row or a member of it, also through a pointer local initialized from it, never assigned and whose
+address is never taken (`+int *r = p;+`). Known limits end in a tool failure ("internal check: ...
+cerastes bug", exit status 3) instead of a verdict, beside a literal or a `const` global: lending a
+place reached through a loaded or global pointer, a structure with an array member as a whole, or a
+pointer local that copies the parameter but is assigned, has its address taken or is copied again;
+lending an owned range to a callee that only reads it while the function also reads another cell of
+the same type; lending to a callee that only needs `cerastes_live`; a wrong program whose callee keeps
+a read cell; and a loop over a place reached through a loaded or global pointer.
 
 [[const-arrays]]
 == `const` arrays

@@ -1632,6 +1632,94 @@ class HeldClassTests(unittest.TestCase):
         self.assertEqual(total, sum(self.COUNTS.values()))
 
 
+class LendClassTests(unittest.TestCase):
+    """Question 668's classes (record 0075 item 9, "Amended in session 9"; the lint's "The lends of a formal's place beside a held group"): each class changes one lend amount of the new form in one way (a term dropped, doubled, with another
+    share, another group's block, another place or other bounds, a changed condition or else arm, two terms swapped, a term for a group the method does not hold, the `-` a `+`, the head dropped, the chain under a subtraction,
+    followed by one or compared; a chain replaced by its plain `perm` beside another chain of the place, the printer's parentheses dropped before a `/`, a division appended to a bare chain), on the corpus `testdata/q668_lends/`, and the real lint refuses every mutant at its line; with the check that the class is about ablated none of the sampled mutants is refused by the rule."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q668_lends"
+    FILES = sorted(p.name for p in DATA.glob("lend_*.vpr"))
+    SAMPLE = ("lend_cell_ro.vpr", "lend_cell_ro_lit.vpr", "lend_cell_two_lit.vpr", "lend_range_lit.vpr", "lend_reads_char_lit.vpr", "lend_reads_cell_ro.vpr", "lend_range_to_reads_lit.vpr", "lend_member_lit.vpr")
+    COUNTS = {"lend-term-dropped": 4, "lend-term-doubled": 168, "lend-share-changed": 504, "lend-block-other": 168, "lend-place-other": 280, "lend-head-other": 166, "lend-cond-changed": 504, "lend-else-changed": 168,
+              "lend-order-swapped": 2, "lend-term-extra": 166, "lend-op-plus": 166, "lend-term-alone": 166, "lend-negated": 166, "lend-trailing-sub": 166, "lend-compared": 166, "lend-bound-changed": 208,
+              "lend-perm-bare": 145, "lend-paren-dropped": 9, "lend-div-appended": 12}
+
+    def all_mutants(self, scope="contracts", names=None):
+        out = []
+        for name in names or self.FILES:
+            lines = (self.DATA / name).read_text().split("\n")
+            out += [(name, lines, m) for m in lm.generate(lines, lm.LEND_CLASSES, scope)]
+        return out
+
+    def test_the_classes_and_their_counts(self):
+        self.assertEqual(sorted(lm.LEND_CLASSES), sorted(self.COUNTS))
+        self.assertFalse(lm.LEND_CLASSES & (lm.ARG_CLASSES | lm.HELD_CLASSES))
+        self.assertEqual(lm.CONTROLS & lm.LEND_CLASSES, set())
+        self.assertEqual(len(lm.CLASSES), len(set(lm.CLASSES)))
+        self.assertEqual(lm.CLASSES[-len(lm.LEND_CLASSES):], tuple(sorted(lm.LEND_CLASSES, key=lm.CLASSES.index)))
+        got: dict[str, int] = {}
+        for _n, _l, m in self.all_mutants():
+            got[m.cls] = got.get(m.cls, 0) + 1
+        self.assertEqual(got, self.COUNTS)
+        self.assertEqual(self.all_mutants("trusted"), [])  # the amounts stand in a method's body
+
+    def test_a_mutant_changes_one_amount_on_one_line_and_nothing_else(self):
+        for name, lines, m in self.all_mutants():
+            (n, text), = m.edits.items()
+            self.assertEqual((m.drops, m.double_after, m.inserts), (set(), 0, []))
+            self.assertIn("? (write", lines[n - 1])
+            self.assertNotEqual(text, lines[n - 1])
+            self.assertEqual(m.line, n)
+            self.assertFalse(lines[n - 1].lstrip().startswith(("requires", "ensures", "invariant", "//")))
+
+    def test_a_chain_with_every_term_dropped_is_the_plain_lend_and_is_no_mutant(self):
+        # the plain `perm(..)` is what the lowering writes for a place that is not a formal's (and wrote for a formal's before question 668): the class never takes the last term
+        for name, lines, m in self.all_mutants():
+            if m.cls == "lend-term-dropped":
+                (n, text), = m.edits.items()
+                self.assertGreater(text.count("? (write"), 0)
+        self.assertEqual(sum(1 for _n, _l, m in self.all_mutants() if m.cls == "lend-term-dropped"), 4)  # the two programs of two groups, each of two terms
+
+    def test_the_real_lint_refuses_a_sample_of_every_class_at_its_line_and_without_the_class_check_the_rule_does_not(self):
+        import contextlib
+        import lint_viper as lv
+        from unittest import mock
+        ablate = {"lend-negated": ("_held_lend_context_ok",), "lend-trailing-sub": ("_held_lend_context_ok",), "lend-compared": ("_held_lend_context_ok",), "lend-term-alone": ("_held_lend_remnant", "_held_lend_context_ok"),
+                  "lend-perm-bare": ("_held_lend_bare_perm",), "lend-paren-dropped": ("_held_lend_chain_operand_ok",), "lend-div-appended": ("_held_lend_chain_operand_ok",)}
+        seen: dict[str, int] = {}
+        for name, lines, m in self.all_mutants(names=self.SAMPLE):
+            seen[m.cls] = seen.get(m.cls, 0) + 1
+            if seen[m.cls] > 3:
+                continue
+            map_text = (self.DATA / f"{name}.map").read_text()
+            mt, mm = lm.apply(lines, map_text, m)
+            real = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+            self.assertTrue([p for p in real if int(p.split(":")[1]) == m.line and "Amended in session 9" in p], (name, m.cls, m.desc, [p[:120] for p in real]))
+            with contextlib.ExitStack() as stack:
+                for rname in ablate.get(m.cls, ("_held_lend_problem",)):
+                    stack.enter_context(mock.patch.object(lv, rname, (lambda marked: True) if rname in ("_held_lend_context_ok", "_held_lend_chain_operand_ok") else (lambda *a, **k: []) if rname == "_held_lend_bare_perm" else (lambda *a, **k: False)))
+                after = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+            self.assertEqual([p for p in after if int(p.split(":")[1]) == m.line and "Amended in session 9" in p], [], (name, m.cls, m.desc, [p[:120] for p in after]))
+        self.assertEqual(sorted(seen), sorted(lm.LEND_CLASSES))
+
+    def test_the_tool_prints_a_row_per_class_and_refuses_the_lend_corpus_without_a_clean_mutant(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("lend_cell_two_lit.vpr", "lend_reads_char_lit.vpr", "lend_cell_ro.vpr"):
+                (Path(tmp) / name).write_text((self.DATA / name).read_text())
+                (Path(tmp) / f"{name}.map").write_text((self.DATA / f"{name}.map").read_text())
+            out = io.StringIO()
+            classes = ",".join(sorted(lm.LEND_CLASSES))
+            with contextlib.redirect_stdout(out):
+                rc = lm.run(["--new", str(Path(__file__).resolve().parent / "lint_viper.py"), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, "--max-per-class", "2", "--seed", "1", "--jobs", "1", tmp])
+        self.assertEqual(rc, 0, out.getvalue()[-2000:])
+        rows = {x.split()[0]: x.split() for x in out.getvalue().splitlines() if x.split() and x.split()[0] in lm.LEND_CLASSES}
+        self.assertEqual(sorted(rows), sorted(lm.LEND_CLASSES))
+        for cls, row in rows.items():
+            self.assertEqual(row[2], "0", row)  # no clean mutant
+        self.assertIn("clean mutants of expected classes 0", out.getvalue())
+
+
 
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 

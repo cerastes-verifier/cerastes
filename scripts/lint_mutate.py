@@ -306,7 +306,26 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "held-cond-changed",
            "held-else-changed",
            "held-order-swapped",
-           "held-term-extra")
+           "held-term-extra",
+           "lend-term-dropped",
+           "lend-term-doubled",
+           "lend-share-changed",
+           "lend-block-other",
+           "lend-place-other",
+           "lend-head-other",
+           "lend-cond-changed",
+           "lend-else-changed",
+           "lend-order-swapped",
+           "lend-term-extra",
+           "lend-op-plus",
+           "lend-term-alone",
+           "lend-negated",
+           "lend-trailing-sub",
+           "lend-compared",
+           "lend-bound-changed",
+           "lend-perm-bare",
+           "lend-paren-dropped",
+           "lend-div-appended")
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -320,7 +339,8 @@ CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("a
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
 TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("arg-decl-dropped")])
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
-HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):])
+HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
+LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -1922,6 +1942,125 @@ def held_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Question 668's classes (record 0075 item 9, "Amended in session 9"): the lends of a formal's place beside a held group
+# ---------------------------------------------------------------------------
+LEND_TERM_START = re.compile(r"^\(\(.*\) \? ", re.S)
+
+
+def lend_group_end(s: str, i: int) -> int:
+    """The index after the `)` that closes the `(` at `s[i]`, or -1."""
+    depth = 0
+    for j in range(i, len(s)):
+        depth += (s[j] == "(") - (s[j] == ")")
+        if depth == 0:
+            return j + 1
+    return -1
+
+
+def lend_chains(text: str) -> list[tuple[int, int, str, list[str]]]:
+    """Each chain of one body line, `perm(..) - T1`, `(perm(..) - T1) - T2`, ... (liveness `perm(lvloc(block_of(X)).lv)` or cell `perm(C.v_f)`, `perm(C.d_f)`; a `T` is a group `((` conditional): (first index,
+    end index, the `perm(..)`, its terms), in the text's order."""
+    out: list[tuple[int, int, str, list[str]]] = []
+    for m in re.finditer(r"(?<![\w$'.])perm\(", text):
+        e = lend_group_end(text, m.end() - 1)
+        if e < 0:
+            continue
+        inner = text[m.end():e - 1]
+        if not ((inner.startswith("lvloc(block_of(") and inner.endswith(")).lv")) or re.search(r"\.[vd]_[\w$']+$", inner)):
+            continue
+        opens = 0
+        while m.start() - opens > 0 and text[m.start() - opens - 1] == "(":
+            opens += 1
+        j, terms = e, []
+        while text[j:j + 3] == " - " and text[j + 3:j + 4] == "(":
+            ge = lend_group_end(text, j + 3)
+            if ge < 0 or LEND_TERM_START.match(text[j + 3:ge]) is None:
+                break
+            terms.append(text[j + 3:ge])
+            j = ge
+            if len(terms) <= opens and text.startswith(") - (", j):
+                j += 1
+                continue
+            break
+        if terms:
+            out.append((m.start() - (len(terms) - 1), j, text[m.start():e], terms))
+    return out
+
+
+def lend_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """One change of one lend amount of the new form at a time: a term dropped (never the last one: the plain `perm(..)` is the lend the lowering writes for a place that is not a formal's), doubled, with another share, another
+    group's block, another place (in a term, or in the `perm` alone), the condition's `==`, an offset bound or the `&&` changed, the else arm `write`, two terms swapped, a term for a group the method does not hold, the
+    `-` a `+`, the head dropped (a term alone), the chain under a subtraction (`write - chain`) or followed by one (`chain - none`); and (Audit QL) a chain replaced by its plain `perm(..)` beside another chain of the same
+    place on the line (`lend-perm-bare`: the own amount is written for every `perm` of the place or for none), the printer's parentheses taken off a chain that stands before a `/` (`lend-paren-dropped`: `(chain) / 2` becomes
+    `chain / 2`, which is `perm(..) - (T / 2)`) and a division appended to a chain that has no parentheses of its own (`lend-div-appended`: `chain / 3`).  The text keeps its line, so the map stands."""
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        if HELD_SNAPSHOT_LINE.match(text) or "? (write" not in text or text.lstrip().startswith(("requires", "ensures", "invariant", "decreases", "//")):
+            continue
+        found = lend_chains(text)
+
+        def place_of(head: str) -> str:
+            hit = re.search(r"\(block_of\((.+?)\)\)\.lv\)$", head) or re.search(r"^perm\((.+)\.[vd]_[\w$']+\)$", head)
+            return hit.group(1) if hit else ""
+
+        for first, last, head, terms in found:
+
+            def emit(cls: str, what: str, new_terms: list[str], new_head: str | None = None, raw: str | None = None) -> None:
+                if cls in classes:
+                    new = raw if raw is not None else held_chain(head if new_head is None else new_head, new_terms)
+                    out.append(Mutant(cls, n, f"{head[:40]} {what}", {n: text[:first] + new + text[last:]}))
+
+            place = re.search(r"\(block_of\((.+?)\)\)\.lv\)$", head) or re.search(r"^perm\((.+)\.[vd]_[\w$']+\)$", head)
+            x = place.group(1) if place else ""
+            chain = held_chain(head, terms)
+            for k, t in enumerate(terms):
+                if len(terms) > 1:
+                    emit("lend-term-dropped", f"term {k + 1} dropped", terms[:k] + terms[k + 1:])
+                emit("lend-term-doubled", f"term {k + 1} stated twice", terms[:k + 1] + terms[k:])
+                share = re.search(r"\(write / [0-9]+\)", t).group()
+                for what, new in (("a fifth", "(write / 5)"), ("the whole permission", "(write)"), ("the other share", "(write / 3)" if share == "(write / 2)" else "(write / 2)")):
+                    emit("lend-share-changed", f"term {k + 1} with {what}", terms[:k] + [t.replace(share, new, 1)] + terms[k + 1:])
+                blk = re.search(r"GB_[\w$']+\(\)|LIT_[0-9]+\(\)", t)
+                if blk:
+                    emit("lend-block-other", f"term {k + 1} of another group", terms[:k] + [t.replace(blk.group(), "LIT_9()" if blk.group().startswith("GB_") else "GB_Z__9()")] + terms[k + 1:])
+                if x:
+                    emit("lend-place-other", f"term {k + 1} about another place", terms[:k] + [t.replace(x, "v_other__9")] + terms[k + 1:])
+                emit("lend-cond-changed", f"term {k + 1} with `!=`" if "lvloc(" in t else f"term {k + 1} with `!=` for the block test", terms[:k] + [t.replace("==", "!=", 1)] + terms[k + 1:])
+                if "<=" in t:
+                    emit("lend-cond-changed", f"term {k + 1} with a lower bound `<`", terms[:k] + [t.replace("<=", "<", 1)] + terms[k + 1:])
+                    emit("lend-cond-changed", f"term {k + 1} with an upper bound `<=`", terms[:k] + [re.sub(r"(offset_of\([^()]*\)) < ", r"\1 <= ", t, count=1)] + terms[k + 1:])
+                    emit("lend-cond-changed", f"term {k + 1} with `||` for the first `&&`", terms[:k] + [t.replace("&&", "||", 1)] + terms[k + 1:])
+                emit("lend-else-changed", f"term {k + 1} with the else arm `write`", terms[:k] + [t.replace(": none)", ": write)")] + terms[k + 1:])
+                if "offset_of(" in t:
+                    emit("lend-place-other", f"term {k + 1} with the offset bounds about another place", terms[:k] + [re.sub(r"offset_of\((" + re.escape(x) + r")\)", "offset_of(v_other__9)", t)] + terms[k + 1:])
+                    hi = re.search(r"\(offset_of\(" + re.escape(x) + r"\) < (\(offset_of\([^()]*\(\)\) \+ )?([0-9]+)(\))?\)\)", t)
+                    if hi:
+                        emit("lend-bound-changed", f"term {k + 1} with the upper bound one more", terms[:k] + [t[:hi.start(2)] + str(int(hi.group(2)) + 1) + t[hi.end(2):]] + terms[k + 1:])
+                    lo = re.search(r"\(\((\(\(block_of\(" + re.escape(x) + r"\) == [^()]*(?:\(\))?\)?\) && \()(0|offset_of\([^()]*\(\)\))( <= offset_of)", t)
+                    if lo:
+                        low = "1" if lo.group(2) == "0" else "(" + lo.group(2) + " + 1)"
+                        emit("lend-bound-changed", f"term {k + 1} with the lower bound one further", terms[:k] + [t[:lo.start(2)] + low + t[lo.end(2):]] + terms[k + 1:])
+            if x:
+                emit("lend-head-other", "the `perm` about another place", terms, new_head=head.replace(x, "v_other__9"))
+            if len(terms) > 1:
+                emit("lend-order-swapped", "the first two terms swapped", [terms[1], terms[0]] + terms[2:])
+            emit("lend-term-extra", "a term for a group the method does not hold", terms + [terms[0].replace("LIT_1()", "LIT_8()").replace("GB_K__0()", "GB_Y__8()")])
+            emit("lend-op-plus", "the `-` of the first term a `+`", terms, raw=chain.replace(" - ", " + ", 1) if len(terms) == 1 else chain.replace(f"{head} - ", f"{head} + ", 1))
+            emit("lend-term-alone", "the `perm` dropped (a term alone)", terms[:1], raw=terms[0])
+            emit("lend-negated", "the chain under a subtraction", terms, raw=f"(write - ({chain}))")
+            emit("lend-trailing-sub", "the chain followed by a subtraction", terms, raw=f"(({chain}) - none)")
+            emit("lend-compared", "the chain compared with `==` (a guard, not an amount)", terms, raw=f"(({chain}) == none)")
+            if x and sum(1 for _f, _l, h, _t in found if place_of(h) == x) > 1:
+                emit("lend-perm-bare", "the chain replaced by its plain `perm`, beside another chain of the place", terms, raw=head)
+            if first > 0 and text[first - 1] == "(" and text[last:last + 4] == ") / ":
+                if "lend-paren-dropped" in classes:
+                    out.append(Mutant("lend-paren-dropped", n, f"{head[:40]} the parentheses before `/` dropped", {n: text[:first - 1] + chain + text[last + 1:]}))
+            elif not (first > 0 and text[first - 1] == "(" and text[last:last + 1] == ")"):
+                emit("lend-div-appended", "a division appended to a chain without parentheses of its own", terms, raw=f"{chain} / 3")
+    return out
+
+
 def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
     """Part M's classes (record 0075 items 17 and 18): one change of the entry's arguments at a time.  The rows, the head and the domain's lines are reached by every scope; the entry's body, by `contracts`."""
     out: list[Mutant] = []
@@ -2079,6 +2218,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
         out += arg_mutants(lines, classes, scope)
     if classes & HELD_CLASSES and scope == "contracts":
         out += held_mutants(lines, classes)
+    if classes & LEND_CLASSES and scope == "contracts":
+        out += lend_mutants(lines, classes)
     if classes & CALL_CLASSES and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":

@@ -1,0 +1,89 @@
+32	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	b3_owns_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	b3_owns_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set`
+44	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set`
+45	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set`
+46	not.wellformed	internal	b3_owns_cell_ro.c	4	18	internal check: well-formedness of the contract of `set`
+47	not.wellformed	internal	b3_owns_cell_ro.c	4	55	internal check: well-formedness of the contract of `set`
+47	postcondition.violated	internal	b3_owns_cell_ro.c	4	55	internal check: Silicon's own check of the postcondition of `set`
+54	assert.failed	null-dereference	b3_owns_cell_ro.c	4	96	dereferences `p`, which may be null
+55	assert.failed	permission	b3_owns_cell_ro.c	4	96	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+58	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+59	assert.failed	internal	b3_owns_cell_ro.c	4	101	internal check: WF of a pointer parameter
+60	assert.failed	internal	b3_owns_cell_ro.c	4	101	internal check: a pointer parameter points into its block
+61	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+62	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+63	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+64	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+65	assert.failed	permission	b3_owns_cell_ro.c	4	101	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:4:this is the postcondition
+71	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	b3_owns_cell_ro.c	5	23	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+82	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+83	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+84	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	b3_owns_cell_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	b3_owns_cell_ro.c	5	79	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	b3_owns_cell_ro.c	5	79	internal check: Silicon's own check of the postcondition of `f`
+98	assert.failed	out-of-bounds	b3_owns_cell_ro.c	7	12	reads `K[i]`, whose index may be outside `K`
+99	assert.failed	permission	b3_owns_cell_ro.c	7	12	reads `K[i]` without owning it: `f` needs `reads(K)` or `owns(K)` in its contract
+100	assert.failed	uninitialized	b3_owns_cell_ro.c	7	12	`K[i]` may be read here before it is given a value
+102	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+103	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+104	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+105	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+106	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+107	assert.failed	uninitialized	b3_owns_cell_ro.c	9	6	passes `p` to `set`, whose parameter `p` needs `*p` to have a value; it may not have one here
+108	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+109	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+110	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+111	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+112	assert.failed	permission	b3_owns_cell_ro.c	9	6	calls `set`, which needs to own `*p`, without owning it
+113	assert.failed	lifetime	b3_owns_cell_ro.c	9	7	uses `p` after the object it points to may have ended
+114	call.precondition	internal	b3_owns_cell_ro.c	9	6	internal check: Silicon's own check of the precondition of `set`
+115	assert.failed[insufficient.permission]	permission	b3_owns_cell_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+116	assert.failed[insufficient.permission]	permission	b3_owns_cell_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+117	assert.failed	permission	b3_owns_cell_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+118	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+119	assert.failed	internal	b3_owns_cell_ro.c	10	1	internal check: WF of a pointer parameter
+120	assert.failed	internal	b3_owns_cell_ro.c	10	1	internal check: a pointer parameter points into its block
+121	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+122	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+123	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+124	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+125	assert.failed	permission	b3_owns_cell_ro.c	10	1	returns without owning `*p`, which its contract promises	b3_owns_cell_ro.c:5:this is the postcondition
+131	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set (well-formedness)`
+132	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set (well-formedness)`
+133	not.wellformed	internal	b3_owns_cell_ro.c	4	6	internal check: well-formedness of the contract of `set (well-formedness)`
+141	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+142	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+143	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+144	not.wellformed	internal	b3_owns_cell_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`

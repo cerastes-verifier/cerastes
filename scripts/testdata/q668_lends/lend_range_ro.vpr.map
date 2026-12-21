@@ -1,0 +1,136 @@
+32	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	b4_owns_range_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	b4_owns_range_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill`
+44	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill`
+45	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill`
+46	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill`
+47	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+48	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+49	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+50	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+51	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+52	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+53	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+54	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+55	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+56	not.wellformed	internal	b4_owns_range_ro.c	4	26	internal check: well-formedness of the contract of `fill`
+57	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+57	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+58	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+58	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+59	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+59	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+60	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+60	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+61	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+61	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+62	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+62	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+63	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+63	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+64	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+64	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+65	not.wellformed	internal	b4_owns_range_ro.c	4	81	internal check: well-formedness of the contract of `fill`
+65	postcondition.violated	internal	b4_owns_range_ro.c	4	81	internal check: Silicon's own check of the postcondition of `fill`
+74	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+75	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+76	assert.failed	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+77	assert.failed	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+78	assert.failed	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+79	assert.failed	permission	b4_owns_range_ro.c	4	127	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:4:this is the postcondition
+85	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+88	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+89	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+90	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+91	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+92	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+93	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+94	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+95	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+96	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+97	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+98	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+99	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+100	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+101	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+104	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+105	not.wellformed	internal	b4_owns_range_ro.c	5	30	internal check: well-formedness of the contract of `f`
+106	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+107	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+107	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+108	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+108	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+109	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+109	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+110	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+110	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+111	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f`
+111	postcondition.violated	internal	b4_owns_range_ro.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+112	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+112	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+113	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+113	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+114	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+114	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+115	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+115	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+116	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+116	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+117	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+117	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+118	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+118	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+119	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+119	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+120	not.wellformed	internal	b4_owns_range_ro.c	5	115	internal check: well-formedness of the contract of `f`
+120	postcondition.violated	internal	b4_owns_range_ro.c	5	115	internal check: Silicon's own check of the postcondition of `f`
+135	assert.failed	out-of-bounds	b4_owns_range_ro.c	7	12	reads `K[i]`, whose index may be outside `K`
+136	assert.failed	permission	b4_owns_range_ro.c	7	12	reads `K[i]` without owning it: `f` needs `reads(K)` or `owns(K)` in its contract
+137	assert.failed	uninitialized	b4_owns_range_ro.c	7	12	`K[i]` may be read here before it is given a value
+141	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+142	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+144	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+145	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+146	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+147	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+148	assert.failed	uninitialized	b4_owns_range_ro.c	9	7	passes `p` to `fill`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+149	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+150	assert.failed	permission	b4_owns_range_ro.c	9	7	calls `fill`, which needs to own `p[0..n)`, without owning it
+151	assert.failed	lifetime	b4_owns_range_ro.c	9	8	uses `p` after the object it points to may have ended
+152	assert.failed	precondition	b4_owns_range_ro.c	9	7	the precondition of `fill` may not hold	b4_owns_range_ro.c:4:this is the requirement of `fill`
+153	call.precondition	internal	b4_owns_range_ro.c	9	7	internal check: Silicon's own check of the precondition of `fill`
+154	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+155	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+156	assert.failed	permission	b4_owns_range_ro.c	10	1	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+157	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+158	assert.failed[insufficient.permission]	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+159	assert.failed	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+160	assert.failed	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+161	assert.failed	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+162	assert.failed	permission	b4_owns_range_ro.c	10	1	returns without owning `p[0..n)`, which its contract promises	b4_owns_range_ro.c:5:this is the postcondition
+168	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+169	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+170	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+171	not.wellformed	internal	b4_owns_range_ro.c	4	6	internal check: well-formedness of the contract of `fill (well-formedness)`
+179	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+180	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+181	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+182	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+183	not.wellformed	internal	b4_owns_range_ro.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`

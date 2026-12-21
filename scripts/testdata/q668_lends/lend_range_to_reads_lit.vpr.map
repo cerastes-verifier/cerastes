@@ -1,0 +1,156 @@
+33	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum`
+47	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum`
+48	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum`
+49	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+50	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+51	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+52	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+53	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+54	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+55	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+56	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+57	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+58	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	30	internal check: well-formedness of the contract of `sum`
+59	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum`
+59	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: Silicon's own check of the postcondition of `sum`
+60	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+60	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+61	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+61	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+62	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+62	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+63	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+63	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+64	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+64	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+65	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+65	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+66	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+66	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+67	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+67	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+68	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: well-formedness of the contract of `sum`
+68	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	3	85	internal check: Silicon's own check of the postcondition of `sum`
+75	assert.failed	null-dereference	c1_owns_range_to_reads_lit.c	3	143	dereferences `p`, which may be null
+76	assert.failed	lifetime	c1_owns_range_to_reads_lit.c	3	143	uses `p` after the object it points to may have ended
+77	assert.failed	out-of-bounds	c1_owns_range_to_reads_lit.c	3	143	reads `p[0]` outside the object `p` points into
+78	assert.failed	permission	c1_owns_range_to_reads_lit.c	3	143	reads `p[0]` without owning it: the object it points to may have ended
+79	assert.failed	uninitialized	c1_owns_range_to_reads_lit.c	3	143	`p[0]` may be read here before it is given a value
+81	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+82	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+83	assert.failed	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+84	assert.failed	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+85	assert.failed	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+86	assert.failed	permission	c1_owns_range_to_reads_lit.c	3	135	returns without the permission to read `p[0..n)` it borrowed	c1_owns_range_to_reads_lit.c:3:this is the postcondition
+88	assert.failed	missing-return	c1_owns_range_to_reads_lit.c	3	148	control may reach the end of `sum` without returning a value
+94	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+95	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+96	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+97	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+98	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+99	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+100	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+101	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+104	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+105	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+106	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+107	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+108	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+109	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+110	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+111	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+112	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+113	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+114	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+115	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	22	internal check: well-formedness of the contract of `f`
+116	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+116	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+117	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+117	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+118	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+118	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+119	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+119	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+120	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+120	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+121	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+121	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+122	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+122	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+123	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+123	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+124	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f`
+124	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+125	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+125	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+126	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+126	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+127	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+127	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+128	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+128	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+129	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+129	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+130	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+130	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+131	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+131	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+132	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+132	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+133	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: well-formedness of the contract of `f`
+133	postcondition.violated	internal	c1_owns_range_to_reads_lit.c	4	87	internal check: Silicon's own check of the postcondition of `f`
+146	assert.failed	null-dereference	c1_owns_range_to_reads_lit.c	6	17	dereferences `"abc"`, which may be null
+147	assert.failed	out-of-bounds	c1_owns_range_to_reads_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+148	assert.failed	permission	c1_owns_range_to_reads_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+149	assert.failed	uninitialized	c1_owns_range_to_reads_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+153	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+154	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+155	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+158	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+159	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+160	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+161	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+162	assert.failed	uninitialized	c1_owns_range_to_reads_lit.c	8	13	passes `p` to `sum`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+163	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+164	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	13	calls `sum`, which needs to read `p[0..n)`, without the permission to read it
+165	assert.failed	lifetime	c1_owns_range_to_reads_lit.c	8	14	uses `p` after the object it points to may have ended
+166	assert.failed	precondition	c1_owns_range_to_reads_lit.c	8	13	the precondition of `sum` may not hold	c1_owns_range_to_reads_lit.c:3:this is the requirement of `sum`
+167	call.precondition	internal	c1_owns_range_to_reads_lit.c	8	13	internal check: Silicon's own check of the precondition of `sum`
+169	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+170	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+171	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+172	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+173	assert.failed[insufficient.permission]	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+174	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+175	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+176	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+177	assert.failed	permission	c1_owns_range_to_reads_lit.c	8	3	returns without owning `p[0..n)`, which its contract promises	c1_owns_range_to_reads_lit.c:4:this is the postcondition
+179	assert.failed	missing-return	c1_owns_range_to_reads_lit.c	9	1	control may reach the end of `f` without returning a value
+185	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+186	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+187	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+188	not.wellformed	internal	c1_owns_range_to_reads_lit.c	3	5	internal check: well-formedness of the contract of `sum (well-formedness)`
+196	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+197	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+198	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+199	not.wellformed	internal	c1_owns_range_to_reads_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`

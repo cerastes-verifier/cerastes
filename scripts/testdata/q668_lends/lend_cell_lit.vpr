@@ -1,0 +1,150 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  function LIT_1(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first
+method program_start()
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  decreases _
+
+// C/C++ function `set`
+method f_set__0(p_p__0: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)
+  ensures (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)
+  decreases
+{
+  var v_p__0: Ref
+  v_p__0 := p_p__0
+  assert v_p__0 != null
+  assert !((perm(v_p__0.v_int) != write) || (perm(v_p__0.d_int) != write))
+  v_p__0.v_int := 1
+  v_p__0.d_int := true
+  assert p_p__0 != null
+  assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  assert offset_of(p_p__0) < len(block_of(p_p__0))
+  assert perm(p_p__0.v_int) == write
+  assert perm(p_p__0.d_int) == write
+  assert p_p__0.d_int
+  assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+  label l_end
+}
+
+// C/C++ function `f`
+method f_f__1(p_p__0: Ref, amt_0: Perm)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  requires (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  ensures (((((((p_p__0 != null) && ((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0)))))) && (offset_of(p_p__0) < len(block_of(p_p__0)))) && acc(p_p__0.v_int)) && acc(p_p__0.d_int)) && p_p__0.d_int) && (((-2147483648) <= p_p__0.v_int) && (p_p__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_p__0)).lv, amt_0)
+  decreases
+{
+  var v_p__0: Ref
+  var v_s__1: Ref
+  var v_c__2: Int
+  var t__0: Perm
+  v_p__0 := p_p__0
+  v_s__1 := LIT_1()
+  assert v_s__1 != null
+  assert (v_s__1 != null) ==> (perm(lvloc(block_of(v_s__1)).lv) > none)
+  assert !(((offset_of(v_s__1) + 0) < 0) || (len(block_of(v_s__1)) <= (offset_of(v_s__1) + 0)))
+  assert perm(loc(block_of(v_s__1), offset_of(v_s__1) + 0).v_schar) > none
+  assert loc(block_of(v_s__1), offset_of(v_s__1) + 0).d_schar
+  v_c__2 := loc(block_of(v_s__1), offset_of(v_s__1) + 0).v_schar
+  assert v_p__0 != null
+  assert (v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0))))
+  assert offset_of(v_p__0) < len(block_of(v_p__0))
+  assert perm(v_p__0.v_int) == write
+  assert perm(v_p__0.d_int) == write
+  assert v_p__0.d_int
+  assert !((v_p__0.v_int < (-2147483648)) || (2147483647 < v_p__0.v_int))
+  assert perm(lvloc(block_of(v_p__0)).lv) > none
+  t__0 := perm(lvloc(block_of(v_p__0)).lv) - ((lvloc(block_of(v_p__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
+  assert none < (((t__0 < (write / 2)) ? t__0 : (write / 2)) / 2)
+  assert (((t__0 < (write / 2)) ? t__0 : (write / 2)) / 2) < write
+  assert perm(lvloc(block_of(v_p__0)).lv) >= (((t__0 < (write / 2)) ? t__0 : (write / 2)) / 2)
+  assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+  f_set__0(v_p__0, ((t__0 < (write / 2)) ? t__0 : (write / 2)) / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 2)
+  assert p_p__0 != null
+  assert (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  assert offset_of(p_p__0) < len(block_of(p_p__0))
+  assert perm(p_p__0.v_int) == write
+  assert perm(p_p__0.d_int) == write
+  assert p_p__0.d_int
+  assert !((p_p__0.v_int < (-2147483648)) || (2147483647 < p_p__0.v_int))
+  assert perm(lvloc(block_of(p_p__0)).lv) >= amt_0
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `set`
+method f_set__0__wf(p_p__0: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `f`
+method f_f__1__wf(p_p__0: Ref, amt_0: Perm)
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

@@ -1,0 +1,108 @@
+33	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get`
+48	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	23	internal check: well-formedness of the contract of `get`
+49	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get`
+49	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+50	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	61	internal check: well-formedness of the contract of `get`
+50	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	3	61	internal check: Silicon's own check of the postcondition of `get`
+55	assert.failed	null-dereference	c2_owns_cell_to_reads_int_lit.c	3	121	dereferences `p`, which may be null
+56	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	121	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+57	assert.failed	uninitialized	c2_owns_cell_to_reads_int_lit.c	3	121	`*p` may be read here before it is given a value
+59	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+60	assert.failed	internal	c2_owns_cell_to_reads_int_lit.c	3	114	internal check: WF of a pointer parameter
+61	assert.failed	internal	c2_owns_cell_to_reads_int_lit.c	3	114	internal check: a pointer parameter points into its block
+62	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+63	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+64	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+65	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+66	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	3	114	returns without the permission to read `*p`, which it borrowed	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+67	assert.failed	postcondition	c2_owns_cell_to_reads_int_lit.c	3	114	the postcondition of `get` may not hold	c2_owns_cell_to_reads_int_lit.c:3:this is the postcondition
+69	assert.failed	missing-return	c2_owns_cell_to_reads_int_lit.c	3	125	control may reach the end of `get` without returning a value
+75	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	15	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	52	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	c2_owns_cell_to_reads_int_lit.c	4	52	internal check: Silicon's own check of the postcondition of `f`
+104	assert.failed	null-dereference	c2_owns_cell_to_reads_int_lit.c	6	17	dereferences `"abc"`, which may be null
+105	assert.failed	out-of-bounds	c2_owns_cell_to_reads_int_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+106	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+107	assert.failed	uninitialized	c2_owns_cell_to_reads_int_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+109	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+110	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+111	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+112	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+113	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+114	assert.failed	uninitialized	c2_owns_cell_to_reads_int_lit.c	8	13	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+115	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+116	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+118	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+119	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+120	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+121	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+122	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+123	assert.failed	lifetime	c2_owns_cell_to_reads_int_lit.c	8	14	uses `p` after the object it points to may have ended
+124	call.precondition	internal	c2_owns_cell_to_reads_int_lit.c	8	13	internal check: Silicon's own check of the precondition of `get`
+126	assert.failed[insufficient.permission]	permission	c2_owns_cell_to_reads_int_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+127	assert.failed[insufficient.permission]	permission	c2_owns_cell_to_reads_int_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+128	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+129	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+130	assert.failed	internal	c2_owns_cell_to_reads_int_lit.c	8	3	internal check: WF of a pointer parameter
+131	assert.failed	internal	c2_owns_cell_to_reads_int_lit.c	8	3	internal check: a pointer parameter points into its block
+132	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+133	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+134	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+135	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+136	assert.failed	permission	c2_owns_cell_to_reads_int_lit.c	8	3	returns without owning `*p`, which its contract promises	c2_owns_cell_to_reads_int_lit.c:4:this is the postcondition
+138	assert.failed	missing-return	c2_owns_cell_to_reads_int_lit.c	9	1	control may reach the end of `f` without returning a value
+144	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+145	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+146	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+147	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+155	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+156	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+157	not.wellformed	internal	c2_owns_cell_to_reads_int_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -89,6 +89,13 @@ status 1) on:
   the snapshot is what the method holds), and is never assigned inside a loop whose invariant mentions it (a
   havocked amount could exceed `write` and make the body vacuous); `acc(x.f, k)` with such an amount is allowed in
   an invariant, `perm(...)` in an invariant is refused (Viper refuses it; the snapshot is the way);
+* the amounts of a place beside a held group (questions 657 and 668; record 0075 item 9, "Amended in session 7" and "Amended in session 9"; decision 0038 item 9): the one arithmetic the lend and
+  snapshot rules above admit.  A loop's snapshot of a formal's place (`lint_held_snapshots`) and a lend of a formal's place to a callee (`lint_held_lends`: the liveness `perm(lvloc(block_of(X)).lv)` and the
+  value and flag cells `perm(C.v_f)`, `perm(C.d_f)` of the lend's amount, in a method body) are `perm(...)` less ONE conditional term per held group, `base - T1`, `(base - T1) - T2`, ..., the terms in the
+  order of the group rows (of the loop's invariants, of the method's `requires`), the liveness cell's over all of them, a value or flag cell's over the groups of its field with the range test, each term
+  `((<cond>) ? (<share>) : none)` with the row's own block, bounds and share, and the same place in the `perm` and in every term.  The rule is positive identification: an accepted amount is read by every
+  other rule as the plain `perm(...)` (the text it read before the question), anything near it that is not exactly that (a term dropped, doubled, reordered, with another share, group, place, condition or
+  else arm, a `+`, a term for a group the method does not hold, a term left alone) is reported at its line;
 * a heap block's array part as a loop place (decision 0064 item 15, Part D): its first slot is bound to a local X and its permissions are snapshotted at
   the loop's entry in two `Perm` locals that the method assigns ONCE, `perm(X.v_t)` and `perm(X.d_t)` (`amount_snapshots`); under the part's guard
   `g ==> ` (required) the permission conjunct is `forall k :: { loc(block_of(X), k) } offset_of(X) <= k && k < offset_of(X) + N ==> acc(loc(block_of(X),
@@ -21134,6 +21141,279 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
     return out
 
 
+# ---------------------------------------------------------------------------
+# The lends of a formal's place beside a held group (question 668; record 0075 item 9, "Amended in session 9"; decision 0038 item 9)
+# ---------------------------------------------------------------------------
+#
+# The lowering lends a callee a formal's place (a parameter's own cell, range or struct member) from a function that holds a group (a literal's or a read-only global's, held in the function's `requires`) the
+# amount of the place's OWN permission, `perm(..)` less one conditional term per held group, exactly as the loops' snapshots above: the liveness cell of the place `X`
+#     perm(lvloc(block_of(X)).lv) - ((lvloc(block_of(X)) == lvloc(G)) ? (S) : none)
+# and, from the second group on, `(<chain so far>) - (<term>)` (left-nested), the terms in the order of the method's group rows (the read-only globals, then the literals), over ALL the groups the method holds; the
+# value and flag cells `perm(C.v_F)` / `perm(C.d_F)` of a `reads` atom less `((((block_of(C) == B) && (LO <= offset_of(C))) && (offset_of(C) < HI)) ? (S) : none)` for each group whose cells have the field F (B,
+# LO, HI and S as the group's cell row prints them).  The amount is the dividend of the call's `/ (n + 1)`, the minimum with the caller's other amounts, the cap of a literal holder, and the rows and the argument of
+# the call (`none < amount`, `amount < write`, `perm(..) >= amount`, the call).  It is only ever smaller than the plain `perm(..)` that the lend used to be (a term is `S` or `none`, `S > none`), so it lends no
+# more than before; it is a lend, not a snapshot that a loop invariant frames, and the lint reads it as hygiene of the amount's shape, as for the loops' snapshots.  The rule is positive identification: in a
+# method's body (the lines the snapshots rule reads are its own), a `perm(..)` of a liveness or value or flag cell followed by ` - ` and a term-shaped group (a `((` conditional) is a chain, and is accepted only when
+# it is EXACTLY the expected text for the method's own rows (the same place in the `perm` and in every term, one term per group in the rows' order, the share, block, bounds and else arm the rows print), not under a
+# subtraction and not followed by another subtraction; the accepted chain is rewritten to the plain `perm(..)` (and the pair of parentheses that the printer put around it as an operand is taken off) for every
+# rule that follows, which then read the text they read before the question.  A chain that is anything else, a term left behind (`? (write / D) : none)` outside an accepted chain) and a group held twice are
+# reported at their line.  `X`'s provenance is not read (the amount is `<=` the plain one whatever `X` is: record 0075 item 9's soundness paragraph).
+LEND_FIELD_RE = re.compile(r"^(?P<c>.+)\.(?P<k>[vd])_(?P<f>[\w$']+)$", re.S)
+LEND_PLACE_RE = re.compile(r"^[\w$'(), +.\-]+$")
+LEND_TERM_SHAPE_RE = re.compile(r"^\(\(.*\) \? .*\)$", re.S)
+LEND_REMNANT_RE = re.compile(r"\? \(write(?: / [0-9]+)?\) : none\)")
+LEND_FRAGMENT = "less one term per held group the method holds"
+
+
+@dataclasses.dataclass
+class HeldLends:
+    """What `lint_held_lends` found: the source with each accepted amount rewritten to its plain form (`rewritten`: line -> new code)."""
+    rewritten: dict[int, str] = dataclasses.field(default_factory=dict)
+
+    def view(self, src: Source) -> Source:
+        if not self.rewritten:
+            return src
+        return Source([self.rewritten.get(n, c) for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+def _lend_group_end(s: str, i: int) -> int:
+    """The index after the `)` that closes the `(` at `s[i]`, or -1 when there is none."""
+    depth = 0
+    for j in range(i, len(s)):
+        if s[j] == "(":
+            depth += 1
+        elif s[j] == ")":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    return -1
+
+
+def _lend_place_ok(x: str) -> bool:
+    """Whether `x` is a place term as the lowering prints one (identifiers, `loc(member(v, 0), 0)`, `p.v_ptr_int`): balanced, and no condition, comparison or conditional in it."""
+    return bool(x) and LEND_PLACE_RE.match(x) is not None and _lend_group_end("(" + x + ")", 0) == len(x) + 2
+
+
+def _lend_heads(code: str) -> list[tuple[int, int, str, str, str]]:
+    """Each `perm(..)` of the line that is a liveness amount (`perm(lvloc(block_of(X)).lv)`: kind `l`) or a value or flag cell's (`perm(C.v_F)`: kind `v`; `perm(C.d_F)`: kind `d`): (start, end, kind, place, field)."""
+    out: list[tuple[int, int, str, str, str]] = []
+    for m in re.finditer(r"(?<![\w$'.])perm\(", code):
+        end = _lend_group_end(code, m.end() - 1)
+        if end < 0:
+            continue
+        inner = code[m.end():end - 1]
+        if inner.startswith("lvloc(block_of(") and inner.endswith(")).lv"):
+            x = inner[len("lvloc(block_of("):-len(")).lv")]
+            if _lend_place_ok(x):
+                out.append((m.start(), end, "l", x, ""))
+        elif (fm := LEND_FIELD_RE.match(inner)) is not None and _lend_place_ok(fm.group("c")):
+            out.append((m.start(), end, fm.group("k"), fm.group("c"), fm.group("f")))
+    return out
+
+
+def _lend_chain_parse(code: str, start: int, end: int) -> tuple[int, int, int]:
+    """The chain that starts at the head `code[start:end]`: (first index, end index, number of terms), or (start, end, 0) when the head is not followed by ` - ` or ` + ` and a term-shaped group.  The first term follows
+    the head; each later one follows `) - ` of the chain's own parentheses (one `(` before the head per later term)."""
+    opens = 0
+    while start - opens > 0 and code[start - opens - 1] == "(":
+        opens += 1
+    j, terms = end, 0
+    while True:
+        gap = code[j:j + 3]
+        if (terms == 0 and gap not in (" - ", " + ")) or (terms > 0 and gap != " - "):
+            break
+        if j + 3 >= len(code) or code[j + 3] != "(":
+            break
+        ge = _lend_group_end(code, j + 3)
+        if ge < 0 or LEND_TERM_SHAPE_RE.match(code[j + 3:ge]) is None:
+            break
+        terms += 1
+        j = ge
+        if terms <= opens and code.startswith(") - (", j):
+            ahead = _lend_group_end(code, j + 4)
+            if ahead > 0 and LEND_TERM_SHAPE_RE.match(code[j + 4:ahead]) is not None:
+                j += 1
+                continue
+        break
+    return (start - max(terms - 1, 0), j, terms) if terms else (start, end, 0)
+
+
+def _held_lend_problem(found: str, expected: str) -> bool:
+    """Whether the chain's text is not the expected one (single spaces: the emitter writes them, and a space inside a token is no token)."""
+    return found != expected
+
+
+def _held_lend_unheld(terms: list[str]) -> bool:
+    """Whether the method has no group for the amount's cell (no term to subtract: a chain there subtracts a group the method does not hold)."""
+    return not terms
+
+
+def _lend_perms_to_p(code: str) -> str:
+    """The line with each balanced `perm(..)` replaced by `P`."""
+    out: list[str] = []
+    i = 0
+    while (m := re.compile(r"(?<![\w$'.])perm\(").search(code, i)) is not None:
+        e = _lend_group_end(code, m.end() - 1)
+        if e < 0:
+            break
+        out += [code[i:m.start()], "P"]
+        i = e
+    out.append(code[i:])
+    return "".join(out)
+
+
+def _lend_split_args(text: str) -> list[str]:
+    """The arguments of a call's parenthesis (`text` is what stands between the outer parentheses): split at the commas outside every parenthesis."""
+    out: list[str] = []
+    depth, start = 0, 0
+    for i, c in enumerate(text):
+        depth += (c == "(") - (c == ")")
+        if c == "," and depth == 0:
+            out.append(text[start:i].strip())
+            start = i + 1
+    out.append(text[start:].strip())
+    return out
+
+
+def _held_lend_context_ok(marked: str) -> bool:
+    """Whether the line (each accepted chain replaced by the word `CHAIN`) is one where the lowering writes a lend amount, and the chain stands in an amount expression there: the right-hand side of a temporary (`t__N := A`),
+    a row of the call (`assert none < A`, `assert A < write`, `assert perm(..) >= A`) or an argument of a call (`f_x(.., A)`, with or without a target); an amount expression is `perm(..)`, `CHAIN`, a `t__N`, an `amt_N`, `write`,
+    `none`, a number and `( ) < > ? : /` only, so a chain under a subtraction, in a comparison with `==`, a guard, a conjunction, a negation or any other text is not read: a smaller amount in such a place is not a smaller lend.
+    This check reads WHERE a chain stands, not how the expression around it is built: `<`, `>`, `?` and `:` are in the alphabet, so a chain in the condition of a conditional is accepted with either polarity (the maximum
+    for the minimum, `<` turned `>`), as the base rules accept any condition on the plain `perm(..)` text; Silicon checks the amount at the call.  How a chain stands next to `/` is `_held_lend_chain_operand_ok`'s."""
+    t = _lend_perms_to_p(marked)
+    amount = re.compile(r"(?:\s|P|CHAIN|t__[0-9]+|amt_[0-9]+|write|none|[0-9]+|[()<>?:/])*")
+    for frame in (r"^\s*t__[0-9]+ := (?P<a>.*)$", r"^\s*assert none < (?P<a>.*)$", r"^\s*assert (?P<a>.*) < write$", r"^\s*assert P >= (?P<a>.*)$"):
+        if (m := re.match(frame, t)) is not None and amount.fullmatch(m.group("a")):
+            return True
+    if (m := re.match(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?f_[\w$']+\((?P<a>.*)\)$", t)) is not None:
+        args = [a for a in _lend_split_args(m.group("a")) if "CHAIN" in a]
+        return bool(args) and all(amount.fullmatch(a) for a in args)
+    return False
+
+
+def _held_lend_remnant(code: str) -> bool:
+    """Whether the line still holds a group's term `? (write / D) : none)` (outside every accepted chain)."""
+    return LEND_REMNANT_RE.search(code) is not None
+
+
+def _held_lend_chain_operand_ok(marked: str) -> bool:
+    """Whether every chain of the line (the word `CHAIN`; the printer's own pair of parentheses around it stays: `(CHAIN)`) is a whole operand where it stands next to a `/`: `(CHAIN) / 2` is the own amount halved, but
+    `CHAIN / 2` is `perm(..) - (T / 2)` (`/` binds tighter than `-`), and `write / CHAIN` is `(write / perm(..)) - T`: neither is the amount, and the rules that follow would read the plain `perm(..) / 2` and `write / perm(..)`.  So a
+    chain stands next to a `/` only inside its own parentheses and as the dividend (never the divisor), and next to no other operator (`_held_lend_context_ok`'s alphabet has no `+ - *`)."""
+    return re.search(r"CHAIN\s*/", marked) is None and re.search(r"/\s*\(*\s*CHAIN", marked) is None
+
+
+def _held_lend_bare_perm(code: str, bare: list[tuple[int, int, str, str, str]], chained: set[str], live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]]) -> list[str]:
+    """The `perm(..)` of the line that has no chain, about a place whose amount IS a chain on the line, in a cell that the method holds a group of (liveness: any group; a value or flag cell: a group of its field): the lowering
+    writes the own amount of a place, one term per held group, for every `perm` of it, or none of them (the plain text, the lend before question 668); a line that mixes the two lends the minimum of a chain and a plain amount, which
+    is not the record's row (Audit QL, B1).  `bare` are the line's heads that carry no chain, `chained` the places of its accepted chains.  The left `perm(..)` of the row `assert perm(..) >= A` is the caller's holding, not a lend,
+    and is exempt."""
+    out: list[str] = []
+    row = re.match(r"^\s*assert (?=perm\()", code)
+    for start, end, kind, x, field in bare:
+        if x not in chained or (row is not None and start == row.end()):
+            continue
+        if (kind == "l" and live) or (kind != "l" and any(f == field for _b, _lo, _hi, _s, f in cells)):
+            msg = (f"`{code[start:end]}` is a lend amount of the place `{x}` without its terms, on a line where another amount of that place has them: the place's own amount {LEND_FRAGMENT} is written for every `perm(..)` of it or for none "
+                   "(record 0075 item 9, \"Amended in session 9\")")
+            if msg not in out:
+                out.append(msg)
+    return out
+
+
+def _held_lend_rows(src: Source, d: Decl) -> tuple[list[tuple[str, str]], list[tuple[str, str, str, str, str]]]:
+    """The groups the method `d` holds, from its `requires` rows in their order: the liveness rows `(G, S)` and the value rows `(B, LO, HI, S, F)`."""
+    live: list[tuple[str, str]] = []
+    cells: list[tuple[str, str, str, str, str]] = []
+    for kw, _ln, text in clause_texts(src, d):
+        if kw != "requires":
+            continue
+        t = " ".join(text.split())
+        if (m := HELD_LIVE_ROW_RE.match(t)) is not None:
+            live.append((m.group("g"), m.group("s")))
+        elif (m := HELD_CELL_ROW_RE.match(t)) is not None:
+            cells.append((m.group("b"), m.group("lo"), m.group("hi"), m.group("s"), m.group("f")))
+    return live, cells
+
+
+def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]]) -> tuple[str | None, list[str]]:
+    """One body line: (its text with every accepted chain rewritten, or None when there is none), and the reasons it is refused."""
+    spans: list[tuple[int, int, str, bool]] = []
+    why: list[str] = []
+    bare: list[tuple[int, int, str, str, str]] = []
+    chained: set[str] = set()
+    for start, end, kind, x, field in _lend_heads(code):
+        first, last, terms = _lend_chain_parse(code, start, end)
+        if not terms:
+            bare.append((start, end, kind, x, field))
+            continue
+        head = code[start:end]
+        if kind == "l":
+            groups: list = list(live)
+            expected_terms = held_snapshot_terms_live(x, live)
+            ids = [g for g, _s in live]
+        else:
+            groups = [(b, lo, hi, s) for b, lo, hi, s, f in cells if f == field]
+            expected_terms = held_snapshot_terms_cell(x, groups)
+            ids = [b for b, _lo, _hi, _s in groups]
+        found = code[first:last]
+        if _held_lend_unheld(expected_terms):
+            why.append(f"`{found[:80]}`: the method holds no group " + ("(no `acc(lvloc(G).lv, S)` row in its `requires`)" if kind == "l" else f"with the field `{field}` (no cell row of that field in its `requires`)")
+                       + f", so a lend of `{head}` has no term to subtract ({LEND_FRAGMENT}; record 0075 item 9, \"Amended in session 9\")")
+            continue
+        if _held_groups_twice(ids):
+            why.append(f"the method holds a group more than once: the amount `{head}` has one term per group (record 0075 item 9, \"Amended in session 9\")")
+            continue
+        want = held_snapshot_expected(head, expected_terms)
+        if _held_lend_problem(found, want):
+            why.append(f"`{found[:120]}` is a lend amount of the place `{x}` that is not `{want[:200]}`: the place's own amount {LEND_FRAGMENT}, in the order of the method's group rows, as the lowering writes it "
+                       "(record 0075 item 9, \"Amended in session 9\"; decision 0038 item 9)")
+            continue
+        s, e = first, last
+        paren = False
+        if s > 0 and e < len(code) and code[s - 1] == "(" and code[e] == ")" and not (s > 1 and re.match(r"[\w$']", code[s - 2])):
+            s, e, paren = s - 1, e + 1, True
+        spans.append((s, e, head, paren))
+        chained.add(x)
+    new, marked = code, code
+    for s, e, head, paren in sorted(spans, reverse=True):
+        new = new[:s] + head + new[e:]
+        marked = marked[:s] + ("(CHAIN)" if paren else "CHAIN") + marked[e:]
+    if spans:
+        why += _held_lend_bare_perm(code, bare, chained, live, cells)
+    if spans and not why and not _held_lend_chain_operand_ok(marked):
+        why.append("a lend amount stands next to a `/` only as its own parenthesized dividend, `(perm(..) - T1) / 2`: `perm(..) - T1 / 2` divides the last term only, and `write / (perm(..) - T1)` divides by the amount "
+                   "(record 0075 item 9, \"Amended in session 9\")")
+    if spans and not why and not _held_lend_context_ok(marked):
+        why.append(f"a lend amount stands only as the right-hand side of a temporary, in a row of the call (`assert none < A`, `assert A < write`, `assert perm(..) >= A`) or as an argument of a call, in an expression of `perm(..)`, "
+                   "`t__N`, `amt_N`, `write`, `none`, numbers and `( ) < > ? : /`: a smaller amount under a subtraction, in a comparison with `==`, a guard or a conjunction is not a smaller lend "
+                   "(record 0075 item 9, \"Amended in session 9\")")
+    if not why and _held_lend_remnant(new):
+        why.append(f"a held group's term `? (write / D) : none)` stands outside an exact lend amount: a term belongs to a chain `perm(..) - T1`, `(perm(..) - T1) - T2`, ... of the method's own group rows ({LEND_FRAGMENT}; "
+                   "record 0075 item 9, \"Amended in session 9\")")
+    return (new if spans and new != code else None), why
+
+
+def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> HeldLends:
+    """The rule above.  Returns the lines to rewrite; a chain that is not exactly the expected amount is reported at its line (a line with a refused chain is not rewritten, so the rules that follow refuse it too)."""
+    out = HeldLends()
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        live, cells = _held_lend_rows(src, d)
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = src.code[n - 1]
+            if ("perm(" not in code and "? (write" not in code) or SNAPSHOT_ASSIGN_RE.match(code) is not None:
+                continue
+            new, why = _held_lend_line(code, live, cells)
+            for w in why:
+                add(n, w)
+            if new is not None and not why:
+                out.rewritten[n] = new
+    return out
+
+
 def lint_vpr(text: str, map_text: str | None, name: str = "<vpr>",
              map_name: str | None = None) -> list[str]:
     """Problems of one Viper file with its position map (None: the map is missing): the rules of `_lint_vpr_variants` and the type witness's (record 0064 item 17,
@@ -21268,6 +21548,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         add(lineno, why)
     held_snaps = lint_held_snapshots(src, decls, add)  # question 657: the snapshots of a place beside a held group; an accepted line is read below in its group-free form
     src = held_snaps.view(src)
+    held_lends = lint_held_lends(src, decls, add)  # question 668: the lend of a formal's place beside a held group; an accepted amount is read below in its plain `perm(..)` form
+    src = held_lends.view(src)
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())

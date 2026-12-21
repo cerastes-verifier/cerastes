@@ -81,6 +81,8 @@ public:
         return Type::integer(prog.enum_type(name, bits, is_signed, scoped, lo, hi));
     }
     std::vector<Expect> expects;
+    // The Silicon reason an expectation line names when the row's id does not give it (a call's precondition that lacks a permission is `insufficient.permission`, not `assertion.false`): (category, source line) -> reason
+    std::map<std::pair<std::string, int>, std::string> reasons;
     // Position-map rows that must exist without failing (category, message substring): for the checks that cannot be made
     // to fail from VIR (an internal backstop).
     std::vector<std::pair<std::string, std::string>> map_requires;
@@ -108,6 +110,13 @@ public:
               const std::string& msg = "")
     {
         expects.push_back(Expect {category, l.line, count, id, msg});
+    }
+
+    // One check at the node fails, and Silicon's reason for it is `reason` (the row's id does not give it: a call's precondition that lacks a permission).
+    void fail_reason(const std::string& category, const SrcLoc& l, const std::string& reason)
+    {
+        fail(category, l);
+        reasons[{category, l.line}] = reason;
     }
 
     // `count` checks match; only the `index`-th (Viper line order) must fail (the others sit on paths a contract makes vacuous).
@@ -1608,6 +1617,7 @@ void define_quantifier_loops();
 #include "selftest_cases71.inc"
 #include "selftest_cases72.inc"
 #include "selftest_cases73.inc"
+#include "selftest_cases74.inc"
 
 namespace {
 
@@ -1825,6 +1835,10 @@ bool run_lowering_case(const Case& c, const std::string& dir, std::string& probl
             else if (std::string(hc) == "termination")
             {
                 reason = "tuple.false";
+            }
+            if (const auto given {k.reasons.find({e.category, e.line})}; given != k.reasons.end())
+            {
+                reason = given->second;
             }
             for (size_t rep {0U}; rep < e.repeat; ++rep)
             {
@@ -2099,6 +2113,7 @@ int main(int argc, char** argv)
     define_ma_cases();
     define_mb_cases();
     define_pe_cases();
+    define_mc_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

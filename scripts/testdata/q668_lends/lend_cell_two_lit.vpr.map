@@ -1,0 +1,184 @@
+34	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+35	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+36	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+42	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+42	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+43	not.wellformed	internal	g7_callee_holds_lit.c	3	101	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+43	postcondition.violated	internal	g7_callee_holds_lit.c	3	101	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+44	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+45	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+45	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+46	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+46	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+47	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+47	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+48	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+48	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+49	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+49	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+50	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+50	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+51	not.wellformed	internal	g7_callee_holds_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_2`
+51	postcondition.violated	internal	g7_callee_holds_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_2`
+56	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+57	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+58	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+59	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+60	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+61	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+62	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+63	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+64	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+65	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+66	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+67	not.wellformed	internal	g7_callee_holds_lit.c	3	17	internal check: well-formedness of the contract of `get`
+68	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+68	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+69	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+69	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+70	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+70	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+71	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+71	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+72	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+72	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+73	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+73	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+74	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+74	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+75	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+75	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+76	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get`
+76	postcondition.violated	internal	g7_callee_holds_lit.c	3	5	internal check: Silicon's own check of the postcondition of `get`
+77	not.wellformed	internal	g7_callee_holds_lit.c	3	54	internal check: well-formedness of the contract of `get`
+77	postcondition.violated	internal	g7_callee_holds_lit.c	3	54	internal check: Silicon's own check of the postcondition of `get`
+83	assert.failed	null-dereference	g7_callee_holds_lit.c	3	106	dereferences `"abc"`, which may be null
+84	assert.failed	out-of-bounds	g7_callee_holds_lit.c	3	106	reads `("abc")[1]` outside the object `"abc"` points into
+85	assert.failed	permission	g7_callee_holds_lit.c	3	106	reads `("abc")[1]` without owning it: the object it points to may have ended
+86	assert.failed	uninitialized	g7_callee_holds_lit.c	3	106	`("abc")[1]` may be read here before it is given a value
+88	assert.failed	null-dereference	g7_callee_holds_lit.c	3	114	dereferences `p`, which may be null
+89	assert.failed	permission	g7_callee_holds_lit.c	3	114	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object, or is a string literal, which no program may write
+93	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	3	119	`get` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+94	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	3	119	`get` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+95	assert.failed	permission	g7_callee_holds_lit.c	3	119	`get` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+96	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+97	assert.failed	internal	g7_callee_holds_lit.c	3	119	internal check: WF of a pointer parameter
+98	assert.failed	internal	g7_callee_holds_lit.c	3	119	internal check: a pointer parameter points into its block
+99	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+100	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+101	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+102	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+103	assert.failed	permission	g7_callee_holds_lit.c	3	119	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:3:this is the postcondition
+105	assert.failed	missing-return	g7_callee_holds_lit.c	3	129	control may reach the end of `get` without returning a value
+111	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+112	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+113	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+114	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+115	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+116	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+117	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+118	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+119	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+120	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+121	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+122	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+123	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+124	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+125	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+126	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+127	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+128	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+129	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+130	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+131	not.wellformed	internal	g7_callee_holds_lit.c	4	15	internal check: well-formedness of the contract of `f`
+132	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+132	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+133	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+133	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+134	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+134	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+135	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+135	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+136	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+136	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+137	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+137	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+138	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+138	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+139	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+139	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+140	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+140	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+141	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+141	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+142	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+142	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+143	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+143	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+144	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+144	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+145	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+145	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+146	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+146	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+147	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+147	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+148	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f`
+148	postcondition.violated	internal	g7_callee_holds_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+149	not.wellformed	internal	g7_callee_holds_lit.c	4	52	internal check: well-formedness of the contract of `f`
+149	postcondition.violated	internal	g7_callee_holds_lit.c	4	52	internal check: Silicon's own check of the postcondition of `f`
+157	assert.failed	null-dereference	g7_callee_holds_lit.c	6	17	dereferences `"abc"`, which may be null
+158	assert.failed	out-of-bounds	g7_callee_holds_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+159	assert.failed	permission	g7_callee_holds_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+160	assert.failed	uninitialized	g7_callee_holds_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+162	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+163	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+164	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+165	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+166	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+167	assert.failed	uninitialized	g7_callee_holds_lit.c	7	17	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+168	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+169	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+171	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+172	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+173	assert.failed	permission	g7_callee_holds_lit.c	7	17	calls `get`, which needs to own `*p`, without owning it
+174	assert.failed	lifetime	g7_callee_holds_lit.c	7	18	uses `p` after the object it points to may have ended
+175	call.precondition	internal	g7_callee_holds_lit.c	7	17	internal check: Silicon's own check of the precondition of `get`
+176	assert.failed	overflow	g7_callee_holds_lit.c	7	12	signed `int` addition may overflow
+177	assert.failed	overflow	g7_callee_holds_lit.c	7	21	signed `int` subtraction may overflow
+178	assert.failed	overflow	g7_callee_holds_lit.c	7	26	signed `int` subtraction may overflow
+180	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+181	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+182	assert.failed	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+183	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+184	assert.failed[insufficient.permission]	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+185	assert.failed	permission	g7_callee_holds_lit.c	7	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+186	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+187	assert.failed	internal	g7_callee_holds_lit.c	7	3	internal check: WF of a pointer parameter
+188	assert.failed	internal	g7_callee_holds_lit.c	7	3	internal check: a pointer parameter points into its block
+189	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+190	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+191	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+192	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+193	assert.failed	permission	g7_callee_holds_lit.c	7	3	returns without owning `*p`, which its contract promises	g7_callee_holds_lit.c:4:this is the postcondition
+195	assert.failed	missing-return	g7_callee_holds_lit.c	8	1	control may reach the end of `f` without returning a value
+201	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+202	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+203	not.wellformed	internal	g7_callee_holds_lit.c	3	5	internal check: well-formedness of the contract of `get (well-formedness)`
+211	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+212	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+213	not.wellformed	internal	g7_callee_holds_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`

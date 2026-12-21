@@ -1,0 +1,148 @@
+31	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+31	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+32	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+32	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+33	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	e1_reads_char_loop_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	e1_reads_char_loop_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get`
+45	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	e1_reads_char_loop_lit.c	3	25	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get`
+47	postcondition.violated	internal	e1_reads_char_loop_lit.c	3	6	internal check: Silicon's own check of the postcondition of `get`
+48	not.wellformed	internal	e1_reads_char_loop_lit.c	3	63	internal check: well-formedness of the contract of `get`
+48	postcondition.violated	internal	e1_reads_char_loop_lit.c	3	63	internal check: Silicon's own check of the postcondition of `get`
+53	assert.failed	null-dereference	e1_reads_char_loop_lit.c	3	123	dereferences `p`, which may be null
+54	assert.failed	permission	e1_reads_char_loop_lit.c	3	123	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+55	assert.failed	uninitialized	e1_reads_char_loop_lit.c	3	123	`*p` may be read here before it is given a value
+57	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+58	assert.failed	internal	e1_reads_char_loop_lit.c	3	116	internal check: WF of a pointer parameter
+59	assert.failed	internal	e1_reads_char_loop_lit.c	3	116	internal check: a pointer parameter points into its block
+60	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+61	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+62	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+63	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+64	assert.failed	permission	e1_reads_char_loop_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:3:this is the postcondition
+65	assert.failed	postcondition	e1_reads_char_loop_lit.c	3	116	the postcondition of `get` may not hold	e1_reads_char_loop_lit.c:3:this is the postcondition
+67	assert.failed	missing-return	e1_reads_char_loop_lit.c	3	127	control may reach the end of `get` without returning a value
+73	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	e1_reads_char_loop_lit.c	4	23	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	5	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	e1_reads_char_loop_lit.c	4	82	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	e1_reads_char_loop_lit.c	4	82	internal check: Silicon's own check of the postcondition of `f`
+111	assert.failed	null-dereference	e1_reads_char_loop_lit.c	6	17	dereferences `"abc"`, which may be null
+112	assert.failed	out-of-bounds	e1_reads_char_loop_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+113	assert.failed	permission	e1_reads_char_loop_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+114	assert.failed	uninitialized	e1_reads_char_loop_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+128	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: automatic range invariant of `c`
+128	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: automatic range invariant of `c`
+129	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: automatic range invariant of `i`
+129	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: automatic range invariant of `i`
+130	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	e1_reads_char_loop_lit.c	10	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	invariant-entry	e1_reads_char_loop_lit.c	8	3	this loop invariant may not hold on entry
+143	invariant.not.preserved	invariant-preserved	e1_reads_char_loop_lit.c	8	3	this loop invariant may not be preserved by an iteration
+144	invariant.not.established	overflow	e1_reads_char_loop_lit.c	9	24	signed `int` subtraction may overflow
+144	invariant.not.preserved	overflow	e1_reads_char_loop_lit.c	9	24	signed `int` subtraction may overflow
+145	termination.failed	termination	e1_reads_char_loop_lit.c	9	3	the measure of this loop may not decrease, or may not be bounded below by zero
+147	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+148	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+149	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+150	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+151	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+152	assert.failed	uninitialized	e1_reads_char_loop_lit.c	11	12	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+153	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+154	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+157	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+158	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+159	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+160	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+161	assert.failed	permission	e1_reads_char_loop_lit.c	11	12	calls `get`, which needs to read `*p`, without the permission to read it
+162	assert.failed	lifetime	e1_reads_char_loop_lit.c	11	13	uses `p` after the object it points to may have ended
+163	call.precondition	internal	e1_reads_char_loop_lit.c	11	12	internal check: Silicon's own check of the precondition of `get`
+165	assert.failed	overflow	e1_reads_char_loop_lit.c	12	6	signed `int` addition may overflow
+167	assert.failed	permission	e1_reads_char_loop_lit.c	13	3	an iteration of this loop ends without the permission to `*p` that it began with
+168	assert.failed	permission	e1_reads_char_loop_lit.c	13	3	an iteration of this loop ends without the permission to `*p` that it began with
+171	assert.failed[insufficient.permission]	permission	e1_reads_char_loop_lit.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+172	assert.failed[insufficient.permission]	permission	e1_reads_char_loop_lit.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+173	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+174	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+175	assert.failed	internal	e1_reads_char_loop_lit.c	14	3	internal check: WF of a pointer parameter
+176	assert.failed	internal	e1_reads_char_loop_lit.c	14	3	internal check: a pointer parameter points into its block
+177	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+178	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+179	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+180	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+181	assert.failed	permission	e1_reads_char_loop_lit.c	14	3	returns without the permission to read `*p`, which it borrowed	e1_reads_char_loop_lit.c:4:this is the postcondition
+183	assert.failed	missing-return	e1_reads_char_loop_lit.c	15	1	control may reach the end of `f` without returning a value
+189	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+190	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+191	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+192	not.wellformed	internal	e1_reads_char_loop_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+200	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+201	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+202	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`
+203	not.wellformed	internal	e1_reads_char_loop_lit.c	4	5	internal check: well-formedness of the contract of `f (well-formedness)`

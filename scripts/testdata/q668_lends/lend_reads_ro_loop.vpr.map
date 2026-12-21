@@ -1,0 +1,138 @@
+32	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	e2_reads_int_ro_loop.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	e2_reads_int_ro_loop.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get`
+44	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get`
+45	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	e2_reads_int_ro_loop.c	4	23	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get`
+47	postcondition.violated	internal	e2_reads_int_ro_loop.c	4	5	internal check: Silicon's own check of the postcondition of `get`
+48	not.wellformed	internal	e2_reads_int_ro_loop.c	4	61	internal check: well-formedness of the contract of `get`
+48	postcondition.violated	internal	e2_reads_int_ro_loop.c	4	61	internal check: Silicon's own check of the postcondition of `get`
+55	assert.failed	null-dereference	e2_reads_int_ro_loop.c	4	121	dereferences `p`, which may be null
+56	assert.failed	permission	e2_reads_int_ro_loop.c	4	121	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+57	assert.failed	uninitialized	e2_reads_int_ro_loop.c	4	121	`*p` may be read here before it is given a value
+59	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+60	assert.failed	internal	e2_reads_int_ro_loop.c	4	114	internal check: WF of a pointer parameter
+61	assert.failed	internal	e2_reads_int_ro_loop.c	4	114	internal check: a pointer parameter points into its block
+62	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+63	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+64	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+65	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+66	assert.failed	permission	e2_reads_int_ro_loop.c	4	114	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:4:this is the postcondition
+67	assert.failed	postcondition	e2_reads_int_ro_loop.c	4	114	the postcondition of `get` may not hold	e2_reads_int_ro_loop.c:4:this is the postcondition
+69	assert.failed	missing-return	e2_reads_int_ro_loop.c	4	125	control may reach the end of `get` without returning a value
+75	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	e2_reads_int_ro_loop.c	5	29	internal check: well-formedness of the contract of `f`
+87	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	e2_reads_int_ro_loop.c	5	107	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	e2_reads_int_ro_loop.c	5	107	internal check: Silicon's own check of the postcondition of `f`
+113	assert.failed	out-of-bounds	e2_reads_int_ro_loop.c	7	12	reads `K[j]`, whose index may be outside `K`
+114	assert.failed	permission	e2_reads_int_ro_loop.c	7	12	reads `K[j]` without owning it: `f` needs `reads(K)` or `owns(K)` in its contract
+115	assert.failed	uninitialized	e2_reads_int_ro_loop.c	7	12	`K[j]` may be read here before it is given a value
+129	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: automatic range invariant of `c`
+129	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: automatic range invariant of `c`
+130	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: automatic range invariant of `i`
+130	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: automatic range invariant of `i`
+131	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	e2_reads_int_ro_loop.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	invariant-entry	e2_reads_int_ro_loop.c	9	3	this loop invariant may not hold on entry
+142	invariant.not.preserved	invariant-preserved	e2_reads_int_ro_loop.c	9	3	this loop invariant may not be preserved by an iteration
+143	invariant.not.established	overflow	e2_reads_int_ro_loop.c	10	24	signed `int` subtraction may overflow
+143	invariant.not.preserved	overflow	e2_reads_int_ro_loop.c	10	24	signed `int` subtraction may overflow
+144	termination.failed	termination	e2_reads_int_ro_loop.c	10	3	the measure of this loop may not decrease, or may not be bounded below by zero
+146	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+147	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+148	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+149	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+150	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+151	assert.failed	uninitialized	e2_reads_int_ro_loop.c	12	12	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+152	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+153	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+155	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+156	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+157	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+158	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+159	assert.failed	permission	e2_reads_int_ro_loop.c	12	12	calls `get`, which needs to read `*p`, without the permission to read it
+160	assert.failed	lifetime	e2_reads_int_ro_loop.c	12	13	uses `p` after the object it points to may have ended
+161	call.precondition	internal	e2_reads_int_ro_loop.c	12	12	internal check: Silicon's own check of the precondition of `get`
+163	assert.failed	overflow	e2_reads_int_ro_loop.c	13	6	signed `int` addition may overflow
+165	assert.failed	permission	e2_reads_int_ro_loop.c	14	3	an iteration of this loop ends without the permission to `*p` that it began with
+166	assert.failed	permission	e2_reads_int_ro_loop.c	14	3	an iteration of this loop ends without the permission to `*p` that it began with
+169	assert.failed[insufficient.permission]	permission	e2_reads_int_ro_loop.c	15	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+170	assert.failed[insufficient.permission]	permission	e2_reads_int_ro_loop.c	15	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+171	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+172	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+173	assert.failed	internal	e2_reads_int_ro_loop.c	15	3	internal check: WF of a pointer parameter
+174	assert.failed	internal	e2_reads_int_ro_loop.c	15	3	internal check: a pointer parameter points into its block
+175	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+176	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+177	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+178	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+179	assert.failed	permission	e2_reads_int_ro_loop.c	15	3	returns without the permission to read `*p`, which it borrowed	e2_reads_int_ro_loop.c:5:this is the postcondition
+181	assert.failed	missing-return	e2_reads_int_ro_loop.c	16	1	control may reach the end of `f` without returning a value
+187	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+188	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+189	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+190	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+191	not.wellformed	internal	e2_reads_int_ro_loop.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+199	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+200	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+201	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+202	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+203	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+204	not.wellformed	internal	e2_reads_int_ro_loop.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`

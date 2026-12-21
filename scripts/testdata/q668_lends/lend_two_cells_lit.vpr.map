@@ -1,0 +1,144 @@
+33	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	g6_two_cells_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	g6_two_cells_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap`
+47	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap`
+48	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap`
+49	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap`
+50	not.wellformed	internal	g6_two_cells_lit.c	3	27	internal check: well-formedness of the contract of `swap`
+51	not.wellformed	internal	g6_two_cells_lit.c	3	85	internal check: well-formedness of the contract of `swap`
+51	postcondition.violated	internal	g6_two_cells_lit.c	3	85	internal check: Silicon's own check of the postcondition of `swap`
+60	assert.failed	internal	g6_two_cells_lit.c	3	6	internal check: two places the contract of `swap` owns are different
+61	assert.failed	null-dereference	g6_two_cells_lit.c	3	152	dereferences `a`, which may be null
+62	assert.failed	permission	g6_two_cells_lit.c	3	152	reads `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+63	assert.failed	uninitialized	g6_two_cells_lit.c	3	152	`*a` may be read here before it is given a value
+65	assert.failed	null-dereference	g6_two_cells_lit.c	3	161	dereferences `b`, which may be null
+66	assert.failed	permission	g6_two_cells_lit.c	3	161	reads `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+67	assert.failed	uninitialized	g6_two_cells_lit.c	3	161	`*b` may be read here before it is given a value
+68	assert.failed	null-dereference	g6_two_cells_lit.c	3	159	dereferences `a`, which may be null
+69	assert.failed	permission	g6_two_cells_lit.c	3	159	writes `*a` without owning it: the object it points to may have ended, or `a` may be one past the end of its object, or is a string literal, which no program may write
+72	assert.failed	null-dereference	g6_two_cells_lit.c	3	168	dereferences `b`, which may be null
+73	assert.failed	permission	g6_two_cells_lit.c	3	168	writes `*b` without owning it: the object it points to may have ended, or `b` may be one past the end of its object, or is a string literal, which no program may write
+76	assert.failed	permission	g6_two_cells_lit.c	3	173	returns `*a` and `*b` as owned places, but they may be the same object	g6_two_cells_lit.c:3:this is the postcondition
+77	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+78	assert.failed	internal	g6_two_cells_lit.c	3	173	internal check: WF of a pointer parameter
+79	assert.failed	internal	g6_two_cells_lit.c	3	173	internal check: a pointer parameter points into its block
+80	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+81	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+82	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+83	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+84	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*a`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+85	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+86	assert.failed	internal	g6_two_cells_lit.c	3	173	internal check: WF of a pointer parameter
+87	assert.failed	internal	g6_two_cells_lit.c	3	173	internal check: a pointer parameter points into its block
+88	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+89	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+90	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+91	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+92	assert.failed	permission	g6_two_cells_lit.c	3	173	returns without owning `*b`, which its contract promises	g6_two_cells_lit.c:3:this is the postcondition
+98	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+99	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+100	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+101	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+104	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+105	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+106	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+107	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+108	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+109	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+110	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+111	not.wellformed	internal	g6_two_cells_lit.c	4	24	internal check: well-formedness of the contract of `f`
+112	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+112	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+113	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+113	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+114	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+114	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+115	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+115	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+116	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+116	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+117	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+117	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+118	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+118	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+119	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f`
+119	postcondition.violated	internal	g6_two_cells_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+120	not.wellformed	internal	g6_two_cells_lit.c	4	82	internal check: well-formedness of the contract of `f`
+120	postcondition.violated	internal	g6_two_cells_lit.c	4	82	internal check: Silicon's own check of the postcondition of `f`
+131	assert.failed	internal	g6_two_cells_lit.c	4	6	internal check: two places the contract of `f` owns are different
+132	assert.failed	null-dereference	g6_two_cells_lit.c	6	17	dereferences `"abc"`, which may be null
+133	assert.failed	out-of-bounds	g6_two_cells_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+134	assert.failed	permission	g6_two_cells_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+135	assert.failed	uninitialized	g6_two_cells_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+137	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+138	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+139	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+140	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+141	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+142	assert.failed	uninitialized	g6_two_cells_lit.c	8	7	passes `p` to `swap`, whose parameter `a` needs `*a` to have a value; it may not have one here
+143	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+144	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+145	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+146	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+147	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+148	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+149	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+150	assert.failed	uninitialized	g6_two_cells_lit.c	8	7	passes `q` to `swap`, whose parameter `b` needs `*b` to have a value; it may not have one here
+151	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+152	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+153	assert.failed	permission	g6_two_cells_lit.c	8	7	passes `*p` to `swap` twice, but one of the two places is to be owned and they may be the same object
+157	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+158	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+159	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+160	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+161	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*p`, without owning it
+162	assert.failed	permission	g6_two_cells_lit.c	8	7	calls `swap`, which needs to own `*q`, without owning it
+163	assert.failed	lifetime	g6_two_cells_lit.c	8	8	uses `p` after the object it points to may have ended
+164	assert.failed	lifetime	g6_two_cells_lit.c	8	11	uses `q` after the object it points to may have ended
+165	call.precondition	internal	g6_two_cells_lit.c	8	7	internal check: Silicon's own check of the precondition of `swap`
+166	assert.failed[insufficient.permission]	permission	g6_two_cells_lit.c	9	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+167	assert.failed[insufficient.permission]	permission	g6_two_cells_lit.c	9	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+168	assert.failed	permission	g6_two_cells_lit.c	9	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+169	assert.failed	permission	g6_two_cells_lit.c	9	1	returns `*p` and `*q` as owned places, but they may be the same object	g6_two_cells_lit.c:4:this is the postcondition
+170	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+171	assert.failed	internal	g6_two_cells_lit.c	9	1	internal check: WF of a pointer parameter
+172	assert.failed	internal	g6_two_cells_lit.c	9	1	internal check: a pointer parameter points into its block
+173	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+174	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+175	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+176	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+177	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*p`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+178	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+179	assert.failed	internal	g6_two_cells_lit.c	9	1	internal check: WF of a pointer parameter
+180	assert.failed	internal	g6_two_cells_lit.c	9	1	internal check: a pointer parameter points into its block
+181	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+182	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+183	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+184	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+185	assert.failed	permission	g6_two_cells_lit.c	9	1	returns without owning `*q`, which its contract promises	g6_two_cells_lit.c:4:this is the postcondition
+191	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+192	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+193	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+194	not.wellformed	internal	g6_two_cells_lit.c	3	6	internal check: well-formedness of the contract of `swap (well-formedness)`
+202	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+203	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+204	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+205	not.wellformed	internal	g6_two_cells_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`

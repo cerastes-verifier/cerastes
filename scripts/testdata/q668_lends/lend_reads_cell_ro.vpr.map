@@ -1,0 +1,102 @@
+32	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+33	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+34	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+34	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+35	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+35	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+36	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	b5_reads_cell_ro.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	b5_reads_cell_ro.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get`
+44	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get`
+45	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	b5_reads_cell_ro.c	4	23	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get`
+47	postcondition.violated	internal	b5_reads_cell_ro.c	4	5	internal check: Silicon's own check of the postcondition of `get`
+48	not.wellformed	internal	b5_reads_cell_ro.c	4	61	internal check: well-formedness of the contract of `get`
+48	postcondition.violated	internal	b5_reads_cell_ro.c	4	61	internal check: Silicon's own check of the postcondition of `get`
+55	assert.failed	null-dereference	b5_reads_cell_ro.c	4	121	dereferences `p`, which may be null
+56	assert.failed	permission	b5_reads_cell_ro.c	4	121	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+57	assert.failed	uninitialized	b5_reads_cell_ro.c	4	121	`*p` may be read here before it is given a value
+59	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+60	assert.failed	internal	b5_reads_cell_ro.c	4	114	internal check: WF of a pointer parameter
+61	assert.failed	internal	b5_reads_cell_ro.c	4	114	internal check: a pointer parameter points into its block
+62	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+63	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+64	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+65	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+66	assert.failed	permission	b5_reads_cell_ro.c	4	114	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:4:this is the postcondition
+67	assert.failed	postcondition	b5_reads_cell_ro.c	4	114	the postcondition of `get` may not hold	b5_reads_cell_ro.c:4:this is the postcondition
+69	assert.failed	missing-return	b5_reads_cell_ro.c	4	125	control may reach the end of `get` without returning a value
+75	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	b5_reads_cell_ro.c	5	22	internal check: well-formedness of the contract of `f`
+86	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	b5_reads_cell_ro.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	b5_reads_cell_ro.c	5	79	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	b5_reads_cell_ro.c	5	79	internal check: Silicon's own check of the postcondition of `f`
+104	assert.failed	out-of-bounds	b5_reads_cell_ro.c	7	12	reads `K[i]`, whose index may be outside `K`
+105	assert.failed	permission	b5_reads_cell_ro.c	7	12	reads `K[i]` without owning it: `f` needs `reads(K)` or `owns(K)` in its contract
+106	assert.failed	uninitialized	b5_reads_cell_ro.c	7	12	`K[i]` may be read here before it is given a value
+108	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+109	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+110	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+111	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+112	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+113	assert.failed	uninitialized	b5_reads_cell_ro.c	9	13	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+114	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+115	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+117	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+118	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+119	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+120	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+121	assert.failed	permission	b5_reads_cell_ro.c	9	13	calls `get`, which needs to read `*p`, without the permission to read it
+122	assert.failed	lifetime	b5_reads_cell_ro.c	9	14	uses `p` after the object it points to may have ended
+123	call.precondition	internal	b5_reads_cell_ro.c	9	13	internal check: Silicon's own check of the precondition of `get`
+125	assert.failed[insufficient.permission]	permission	b5_reads_cell_ro.c	9	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+126	assert.failed[insufficient.permission]	permission	b5_reads_cell_ro.c	9	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+127	assert.failed	permission	b5_reads_cell_ro.c	9	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+128	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+129	assert.failed	internal	b5_reads_cell_ro.c	9	3	internal check: WF of a pointer parameter
+130	assert.failed	internal	b5_reads_cell_ro.c	9	3	internal check: a pointer parameter points into its block
+131	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+132	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+133	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+134	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+135	assert.failed	permission	b5_reads_cell_ro.c	9	3	returns without the permission to read `*p`, which it borrowed	b5_reads_cell_ro.c:5:this is the postcondition
+137	assert.failed	missing-return	b5_reads_cell_ro.c	10	1	control may reach the end of `f` without returning a value
+143	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+144	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+145	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+146	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+147	not.wellformed	internal	b5_reads_cell_ro.c	4	5	internal check: well-formedness of the contract of `get (well-formedness)`
+155	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+156	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+157	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+158	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+159	not.wellformed	internal	b5_reads_cell_ro.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`

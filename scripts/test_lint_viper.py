@@ -36236,5 +36236,354 @@ class HeldSnapshotTests(unittest.TestCase):
             self.assertTrue(self.problems(name, gone))
 
 
+LEND_DATA = Path(__file__).resolve().parent / "testdata" / "q668_lends"
+
+
+class HeldLendTests(unittest.TestCase):
+    """Question 668 (record 0075 item 9, "Amended in session 9"; decision 0038 item 9's amendment; the lint's "The lends of a formal's place beside a held group"): the lowering lends a formal's place, from a method that holds
+    groups, `perm(..)` less one conditional term per group (liveness: all of the method's groups; a value or flag cell: the groups of its field, with the range test).  The programs are `scripts/testdata/q668_lends/lend_*.vpr`:
+    the base lowering's own Viper of the probes of `$S/668/p` (the encoder's output of the baseline binary) with the lend amounts replaced by the text the fix emits (the hand-edited Viper of `$S/668/e`, which Silicon verifies;
+    `plain_lines.json` holds the base lowering's own line for each amount, the text the other rules must read).  Each twin edits one amount so that exactly one check of the rule must refuse it, at the amount's line, and
+    with that check ablated (`mock.patch.object`) the edited text is ACCEPTED (the hole): a weakened rule fails its twin."""
+
+    TEXT = {p.stem[5:]: p.read_text(encoding="utf-8") for p in sorted(LEND_DATA.glob("lend_*.vpr"))}
+    MAP = {p.stem[5:-4]: p.read_text(encoding="utf-8") for p in sorted(LEND_DATA.glob("lend_*.vpr.map"))}
+    PLAIN = {k: {int(n): t for n, t in v.items()} for k, v in __import__("json").loads((LEND_DATA / "plain_lines.json").read_text(encoding="utf-8")).items()}
+    FRAGMENT = "Amended in session 9"
+    NO_EXACT = ("_held_lend_problem", lambda found, expected: False)
+    NO_UNHELD = ("_held_lend_unheld", lambda terms: False)
+    NO_CONTEXT = ("_held_lend_context_ok", lambda marked: True)
+    NO_REMNANT = ("_held_lend_remnant", lambda code: False)
+    NO_TWICE = ("_held_groups_twice", lambda ids: False)
+    NO_BARE = ("_held_lend_bare_perm", lambda *a, **k: [])
+    NO_OPERAND = ("_held_lend_chain_operand_ok", lambda marked: True)
+    # the number of amounts the rule rewrites in each program (the lines of the plain amounts: the rows, the call, the bound local)
+    COUNTS = {"cell_lit": 1, "cell_local_copy_lit": 1, "cell_ro": 4, "cell_ro_lit": 1, "cell_ro_loop": 4, "cell_to_reads_lit": 1, "cell_two_lit": 1, "member_lit": 1, "range_lit": 1, "range_lit_loop": 1, "range_offset_lit": 1, "range_ro": 1,
+              "range_to_reads_lit": 1, "reads_cell_ro": 6, "reads_char_lit": 1, "reads_char_loop_lit": 1, "reads_ro_loop": 6, "strcpy_dest_lit": 1, "struct_lit": 1, "two_cells_lit": 2}
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, self.MAP[name], f"{name}.vpr", f"{name}.vpr.map")
+
+    def ablated(self, name, text, *rules):
+        with contextlib.ExitStack() as stack:
+            for rname, repl in rules:
+                stack.enter_context(mock.patch.object(lv, rname, repl))
+            return self.problems(name, text)
+
+    def found(self, text):
+        src, decls, _p, _b = lv.masked_source(text)
+        return lv.lint_held_lends(src, decls, lambda _l, _w: None)
+
+    def mine(self, probs, n):
+        return [p for p in probs if int(p.split(":")[1]) == n and self.FRAGMENT in p]
+
+    @staticmethod
+    def put(text, n, line):
+        lines = text.split("\n")
+        lines[n - 1] = line
+        return "\n".join(lines)
+
+    def test_the_corpus_is_clean_and_the_rule_reads_every_amount_as_the_plain_text_the_base_lowering_wrote(self):
+        self.assertEqual(sorted(self.TEXT), sorted(self.MAP))
+        self.assertEqual(sorted(self.TEXT), sorted(self.COUNTS))
+        self.assertEqual(sorted(self.TEXT), sorted(self.PLAIN))
+        for name, text in self.TEXT.items():
+            with self.subTest(program=name):
+                self.assertEqual(self.problems(name, text), [])
+                got = self.found(text)
+                self.assertEqual(got.rewritten, self.PLAIN[name])
+                self.assertEqual(len(got.rewritten), self.COUNTS[name])
+                lines = text.split("\n")
+                for n, new in got.rewritten.items():
+                    self.assertIn(" - ((", lines[n - 1])
+                    self.assertNotIn(" - ", new.replace("none)", ""))  # no arithmetic is left on the line
+                    self.assertNotIn("? (write", new)
+                view = got.view(lv.split_source(text))
+                self.assertEqual([c for n, c in enumerate(view.code, start=1) if n in got.rewritten], [self.PLAIN[name][n] for n in sorted(got.rewritten)])
+
+    def test_without_the_rule_the_base_rules_refuse_every_amount(self):
+        # the hook is what makes the amounts readable: with the rule returning nothing, the rules of `Perm` locals and the literal and read-only rules refuse the chains (the first run of the base lint on the hand-edited Viper)
+        for name, text in self.TEXT.items():
+            with self.subTest(program=name):
+                with mock.patch.object(lv, "lint_held_lends", lambda src, decls, add: lv.HeldLends()):
+                    probs = self.problems(name, text)
+                self.assertTrue(probs, name)
+                # a line that assigns the amount or passes it is refused (the rule of `Perm` locals, the literal and read-only rules); an `assert` row of the call is read by no other rule, which is why this one reads it
+                for n in self.PLAIN[name]:
+                    if not self.TEXT[name].split("\n")[n - 1].lstrip().startswith("assert"):
+                        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n], (name, n))
+
+    def test_the_chain_is_left_nested_over_all_groups_for_liveness_and_the_fields_groups_for_a_cell(self):
+        text = self.TEXT["cell_ro_lit"]
+        (n, new), = self.found(text).rewritten.items()
+        line = text.split("\n")[n - 1]
+        self.assertIn("GB_K__0())) ? (write / 2) : none)) - ((", line)  # the read-only global first, then the literal (the order of the group rows)
+        self.assertIn("LIT_1()", line.split("GB_K__0()")[1])
+        self.assertEqual(new, "  t__0 := perm(lvloc(block_of(v_p__0)).lv)")
+        # a value or flag cell: only the groups whose cells have its field (here `schar`; the `int` cell of the other global has none), each term with the range test
+        text = self.TEXT["reads_char_lit"]
+        (n, new), = self.found(text).rewritten.items()
+        line = text.split("\n")[n - 1]
+        self.assertIn("perm(v_p__0.v_schar) - ((((block_of(v_p__0) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_p__0))) && (offset_of(v_p__0) < (offset_of(LIT_1()) + 4))) ? (write / 2) : none)", line)
+        self.assertIn("perm(v_p__0.d_schar) - ((((block_of(v_p__0)", line)
+        self.assertEqual(new.count("perm("), line.count("perm("))
+
+    def test_the_printers_parentheses_around_an_operand_come_off_and_a_calls_do_not(self):
+        live = [("block_of(LIT_1())", "write / 2")]
+        term = "((lvloc(block_of(v_p__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)"
+        base = "perm(lvloc(block_of(v_p__0)).lv)"
+        chain = f"{base} - {term}"
+        for text, want in ((f"t__0 := {chain}", f"t__0 := {base}"),
+                           (f"assert none < (({chain}) / 2)", f"assert none < ({base} / 2)"),
+                           (f"assert (({chain}) / 2) < write", f"assert ({base} / 2) < write"),
+                           (f"f_g__0(v_p__0, ({chain}) / 2)", f"f_g__0(v_p__0, {base} / 2)"),
+                           (f"t__1 := ((t__2 < ({chain})) ? t__2 : ({chain}))", f"t__1 := ((t__2 < {base}) ? t__2 : {base})"),
+                           (f"f_g__0({chain})", f"f_g__0({base})")):
+            new, why = lv._held_lend_line(text, live, [])
+            self.assertEqual((new, why), (want, []), text)
+        # the chain of two groups is `(base - T1) - T2`: one `(` before the `perm` per later term
+        live2 = [("GB_K__0()", "write / 3"), ("block_of(LIT_1())", "write / 3")]
+        t1 = "((lvloc(block_of(v_p__0)) == lvloc(GB_K__0())) ? (write / 3) : none)"
+        t2 = "((lvloc(block_of(v_p__0)) == lvloc(block_of(LIT_1()))) ? (write / 3) : none)"
+        self.assertEqual(lv._held_lend_line(f"t__0 := ({base} - {t1}) - {t2}", live2, []), (f"t__0 := {base}", []))
+        self.assertEqual(lv._held_lend_line(f"  assert ((({base} - {t1}) - {t2}) / 2) < write", live2, []), (f"  assert ({base} / 2) < write", []))
+
+    def test_the_amounts_the_lowering_writes_elsewhere_are_not_read(self):
+        # the plain `perm(..)` of a place that is not a formal's, the output amounts of a call (`perm(..) - none`, `- (none + ...)`), the snapshots of a loop and a line without a chain are none of this rule's business
+        live = [("block_of(LIT_1())", "write / 2")]
+        for text in ("t__0 := perm(lvloc(block_of(v_p__0)).lv)", "out_0 := (perm(lvloc(block_of(res)).lv) - none) / (0 + 1)",
+                     "out_0 := ((perm(lvloc(block_of(res)).lv) - (none + ((lvloc(block_of(res)) == lvloc(block_of(x))) ? amt_0 : none))) / (0 + 1))",
+                     "assert perm(lvloc(block_of(p_p__0)).lv) >= (amt_0 + ((lvloc(block_of(p_p__0)) == lvloc(block_of(p_q__1))) ? amt_1 : none))",
+                     "t__2 := (t__1 > 0) ? perm(loc(block_of(t__0), offset_of(t__0)).v_int) : perm(lvloc(block_of(t__0)).lv)"):
+            self.assertEqual(lv._held_lend_line(text, live, []), (None, []), text)
+        for name in ("range_lit_loop", "reads_char_loop_lit", "cell_ro_loop", "reads_ro_loop"):
+            text = self.TEXT[name]
+            kl = [n for n, l in enumerate(text.split("\n"), start=1) if re.match(r"^\s*k[lvd]_[\w$']+ := ", l) and " - (" in l]
+            self.assertTrue(kl, name)
+            self.assertFalse(set(kl) & set(self.found(text).rewritten), name)  # the loop snapshots are question 657's rule: this rule leaves their lines to it
+
+    def test_the_amount_of_a_loops_snapshot_keeps_its_own_rule_and_its_own_message(self):
+        name = "range_lit_loop"
+        text = self.TEXT[name]
+        n = next(i for i, l in enumerate(text.split("\n"), start=1) if re.match(r"^\s*k[lvd]_[\w$']+ := ", l) and " - (" in l)
+        mutated = self.put(text, n, text.split("\n")[n - 1].replace("(write / 2)", "(write / 5)"))
+        probs = [p for p in self.problems(name, mutated) if int(p.split(":")[1]) == n]
+        self.assertTrue([p for p in probs if "less one term per held group the loop carries" in p], probs)
+        self.assertFalse([p for p in probs if self.FRAGMENT in p and "the method holds" in p], probs)
+
+    def test_a_plain_amount_in_a_method_that_holds_groups_is_accepted_as_before(self):
+        # the lowering writes the plain `perm(..)` for a place that is not a formal's (and wrote it for a formal's before question 668: the internal check of the old limit, exit 3, fail closed): a chain with every term dropped is that text
+        for name in ("cell_lit", "range_lit", "cell_ro", "reads_char_lit"):
+            text = self.TEXT[name]
+            for n, plain in self.PLAIN[name].items():
+                text = self.put(text, n, plain)
+            self.assertEqual(self.problems(name, text), [], name)
+            self.assertEqual(self.found(text).rewritten, {}, name)
+
+    def mutants(self, names, per_class):
+        import lint_mutate as lm
+        out = []
+        for name in names:
+            lines = self.TEXT[name].split("\n")
+            seen: dict[str, int] = {}
+            for m in lm.generate(lines, lm.LEND_CLASSES, "contracts"):
+                seen[m.cls] = seen.get(m.cls, 0) + 1
+                if seen[m.cls] <= per_class:
+                    out.append((name, lines, m))
+        return out
+
+    def test_every_sampled_mutant_of_an_amount_is_refused_and_is_accepted_when_its_check_is_ablated(self):
+        import lint_mutate as lm
+        by_class = {"lend-negated": self.NO_CONTEXT, "lend-trailing-sub": self.NO_CONTEXT, "lend-compared": self.NO_CONTEXT, "lend-term-alone": (self.NO_REMNANT, self.NO_CONTEXT),
+                    "lend-perm-bare": self.NO_BARE, "lend-paren-dropped": self.NO_OPERAND, "lend-div-appended": self.NO_OPERAND}
+        checked: dict[str, int] = {}
+        for name, lines, m in self.mutants(("cell_ro", "cell_ro_lit", "cell_two_lit", "range_lit", "reads_char_lit", "reads_cell_ro", "range_to_reads_lit", "member_lit"), 2):
+            mt, mm = lm.apply(lines, self.MAP[name], m)
+            with self.subTest(program=name, mutant=m.cls, what=m.desc):
+                real = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(self.mine(real, m.line), [p[:140] for p in real])
+                rules = by_class.get(m.cls, self.NO_EXACT)
+                after = self.ablated(name, mt, *(rules if isinstance(rules[0], tuple) else (rules,)))
+                self.assertEqual(self.mine(after, m.line), [], [p[:140] for p in after])
+                if m.cls in ("lend-perm-bare", "lend-paren-dropped"):
+                    self.assertEqual(after, [], [p[:140] for p in after])  # the whole text is accepted: the check is all that stood between the mutant and the other rules
+                if m.cls not in by_class and m.cls != "lend-head-other":
+                    self.assertEqual(after, [], [p[:140] for p in after])  # the whole text is accepted: the exactness check is the one thing that stood between the mutant and the other rules (a `perm` of another place is another plain place for them: they refuse it as they refuse any)
+                checked[m.cls] = checked.get(m.cls, 0) + 1
+        self.assertEqual(sorted(checked), sorted(lm.LEND_CLASSES))
+
+    def test_a_chain_in_a_method_that_holds_no_group_of_that_cell_is_refused(self):
+        name = "cell_lit"
+        text = self.TEXT[name]
+        lines = text.split("\n")
+        live = [i for i, l in enumerate(lines, start=1) if re.match(r"^\s*requires acc\(lvloc\(block_of\(LIT_1\(\)\)\)\.lv, write / 2\)$", l)]
+        self.assertEqual(len(live), 1)
+        (n, _plain), = self.PLAIN[name].items()
+        gone = self.put(text, live[0], "  // dropped")
+        probs = self.problems(name, gone)
+        hits = [p for p in probs if int(p.split(":")[1]) == n and "the method holds no group" in p]
+        self.assertTrue(hits, [p[:140] for p in probs])
+        after = self.ablated(name, gone, self.NO_UNHELD, self.NO_EXACT)
+        self.assertEqual([p for p in after if int(p.split(":")[1]) == n and self.FRAGMENT in p], [])
+        # the cell's own field: a method whose groups have only `int` cells holds none for a `schar` amount
+        text = self.TEXT["reads_char_lit"]
+        schar = [i for i, l in enumerate(text.split("\n"), start=1) if "acc(loc(block_of(LIT_1()), k).v_schar, write / 2)" in l and l.lstrip().startswith("requires")]
+        self.assertEqual(len(schar), 1)
+        gone = self.put(text, schar[0], "  // dropped")
+        (n, *_), = [(n,) for n in self.PLAIN["reads_char_lit"]]
+        probs = self.problems("reads_char_lit", gone)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and "with the field `schar`" in p], [p[:140] for p in probs])
+
+    def test_a_group_held_twice_is_refused(self):
+        import lint_mutate as lm
+        name = "cell_lit"
+        text = self.TEXT[name]
+        lines = text.split("\n")
+        live = next(i for i, l in enumerate(lines, start=1) if re.match(r"^\s*requires acc\(lvloc\(block_of\(LIT_1\(\)\)\)\.lv, write / 2\)$", l))
+        mt, mm = lm.apply(lines, self.MAP[name], lm.Mutant("t", live, "the row twice", double_after=live))
+        (n, _plain), = self.PLAIN[name].items()
+        n += 1  # the doubled row shifts the later lines
+        probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and "holds a group more than once" in p], [p[:140] for p in probs])
+        with mock.patch.object(lv, self.NO_TWICE[0], self.NO_TWICE[1]):
+            after = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+        self.assertFalse([p for p in after if "holds a group more than once" in p])
+
+    def test_a_term_left_without_its_chain_and_a_chain_outside_a_body_are_not_read(self):
+        name = "cell_lit"
+        text = self.TEXT[name]
+        (n, _plain), = self.PLAIN[name].items()
+        line = text.split("\n")[n - 1]
+        term = line[line.index(" - ((") + 3:]
+        # the term alone in a body line is refused by the remnant check; the rule does not rewrite it
+        mutated = self.put(text, n, "  t__0 := " + term)
+        probs = self.problems(name, mutated)
+        self.assertTrue([p for p in probs if int(p.split(":")[1]) == n and "outside an exact lend amount" in p], [p[:140] for p in probs])
+        self.assertEqual(self.found(mutated).rewritten, {})
+        # a chain in an `ensures` row (outside the body): not rewritten (the rule reads bodies), refused by the rules that read the clauses as before
+        lines = text.split("\n")
+        ens = next(i for i, l in enumerate(lines, start=1) if l.lstrip().startswith("ensures") and "perm(" not in l)
+        mutated = self.put(text, ens, lines[ens - 1] + " && (" + line.split(" := ")[1] + " > none)")
+        self.assertEqual(self.found(mutated).rewritten, self.found(text).rewritten)
+        self.assertTrue([p for p in self.problems(name, mutated) if int(p.split(":")[1]) == ens])
+
+    def test_a_chain_stands_only_where_the_lowering_writes_a_lend_amount(self):
+        ok = lv._held_lend_context_ok
+        for text in ("  t__0 := CHAIN", "  t__0 := (t__1 > 0) ? (perm(a.v_int) < CHAIN) ? perm(a.v_int) : CHAIN : CHAIN", "  assert none < ((CHAIN) / 2)", "  assert ((CHAIN) / 2) < write", "  assert perm(lvloc(block_of(a)).lv) >= ((CHAIN) / 2)",
+                     "  f_set__0(v_p__0, (CHAIN) / 2)", "  t__2 := f_get__0(v_p__0, ((CHAIN) / 2), amt_0)", "  t__1, o := f_get__0(v_p__0, CHAIN)", "  f_h__0(f(v_p__0, 1), CHAIN)"):
+            self.assertTrue(ok(text), text)
+        for text in ("  t__0 := write - CHAIN", "  t__0 := CHAIN - none", "  t__0 := (CHAIN == none) ? write : none", "  assert (v_p__0 != null) ==> (CHAIN > none)", "  assert none < (CHAIN && x)",
+                     "  assert !(CHAIN < write)", "  inhale acc(v_p__0.v_int, CHAIN)", "  exhale acc(v_p__0.v_int, CHAIN)", "  if (CHAIN > none) {", "  x := CHAIN", "  t__0 := t__1 + CHAIN", "  assert CHAIN >= none",
+                     "  f_set__0(v_p__0, CHAIN * 2)", "  f_set__0(v_p__0, CHAIN - 1)", "  v_x := f_set__0(CHAIN == none)", "  assert perm(a.v_int) >= (CHAIN + 1)"):
+            self.assertFalse(ok(text), text)
+
+    def test_the_context_check_reads_where_a_chain_stands_and_not_the_polarity_of_a_condition(self):
+        # Audit QL, should-fix 3: a chain in the condition of a conditional is accepted with either polarity, as the base accepts any condition on the plain `perm(..)` text; this pins that statement of the check's comment
+        ok = lv._held_lend_context_ok
+        for text in ("  t__0 := ((CHAIN) < none) ? write : none", "  t__0 := ((CHAIN) > none) ? write : none", "  t__0 := ((perm(a.v_int) < (CHAIN)) ? (CHAIN) : perm(a.v_int))", "  t__0 := ((perm(a.v_int) > (CHAIN)) ? (CHAIN) : perm(a.v_int))"):
+            self.assertTrue(ok(text), text)
+        self.assertIn("either polarity", __import__("inspect").getsource(lv._held_lend_context_ok))
+
+    def test_a_chain_next_to_a_slash_is_a_parenthesized_dividend_and_nothing_else(self):
+        # Audit QL, should-fix 1 and 2: `(perm(..) - T) / 2` is the own amount halved; `perm(..) - T / 2` (`/` binds tighter) subtracts half of the last term, `write / perm(..) - T` is `(write / perm(..)) - T`
+        ok = lv._held_lend_chain_operand_ok
+        for text in ("  t__0 := (CHAIN)", "  t__0 := CHAIN", "  assert none < ((CHAIN) / 2)", "  assert ((CHAIN) / 2) < write", "  f_set__0(v_p__0, (CHAIN) / 2)", "  f_set__0(v_p__0, ((CHAIN) / (n + 1)))", "  f_set__0(v_p__0, (CHAIN)/2)",
+                     "  assert none < (((CHAIN) / 2) < t__1 ? ((CHAIN) / 2) : t__1)", "  t__0 := 3 / 2"):
+            self.assertTrue(ok(text), text)
+        for text in ("  assert none < (CHAIN / 2)", "  f_set__0(v_p__0, CHAIN / 2)", "  f_set__0(v_p__0, CHAIN/2)", "  t__0 := CHAIN / 2", "  assert (CHAIN / 2) < write", "  t__0 := write / CHAIN", "  t__0 := write / (CHAIN)",
+                     "  t__0 := 1 / CHAIN", "  t__0 := ((CHAIN) / 2) / CHAIN", "  t__0 := ((CHAIN) / (CHAIN))", "  t__0 := (write / ((CHAIN)))", "  t__0 := ((CHAIN) / 2) < (CHAIN / 3) ? 1 : 2"):
+            self.assertFalse(ok(text), text)
+        # on the lowering's own lines: the parenthesized operand reads, the same text without its parentheses is refused at its line
+        live = [("block_of(LIT_1())", "write / 2")]
+        base = "perm(lvloc(block_of(v_p__0)).lv)"
+        chain = f"{base} - ((lvloc(block_of(v_p__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)"
+        for line, plain in ((f"  assert none < (({chain}) / 2)", f"  assert none < ({base} / 2)"), (f"  f_set__0(v_p__0, ({chain}) / 2)", f"  f_set__0(v_p__0, {base} / 2)")):
+            self.assertEqual(lv._held_lend_line(line, live, []), (plain, []), line)
+        for line in (f"  assert none < ({chain} / 2)", f"  f_set__0(v_p__0, {chain} / 2)", f"  t__0 := {chain} / 2", f"  assert ({chain} / 2) < write", f"  t__0 := write / {chain}", f"  t__0 := (write / {chain})"):
+            new, why = lv._held_lend_line(line, live, [])
+            self.assertTrue([w for w in why if "next to a `/`" in w], (line, why))  # a line with a reason is not rewritten by `lint_held_lends`
+        # with the check ablated the unparenthesized text is read as the plain `perm(..) / 2`, which the base rules accept: the hole this check closes
+        with mock.patch.object(lv, *self.NO_OPERAND):
+            self.assertEqual(lv._held_lend_line(f"  f_set__0(v_p__0, {chain} / 2)", live, []), (f"  f_set__0(v_p__0, {base} / 2)", []))
+
+    def test_a_lend_without_its_terms_beside_a_chain_of_the_same_place_is_refused(self):
+        # Audit QL, B1: the own amount is written for every `perm(..)` of the place or for none; the auditor's `rc_v3` (the cell `perm`s plain, the liveness ones chains) and `rc_v4` (the liveness ones plain) verified under Silicon
+        import lint_mutate as lm
+        name = "reads_char_lit"
+        text = self.TEXT[name]
+        (n, _plain), = self.PLAIN[name].items()
+        lines = text.split("\n")
+        chains = lm.lend_chains(lines[n - 1])
+        kinds = [("l" if "lvloc(" in h else "v" if ".v_" in h else "d") for _f, _l, h, _t in chains]
+        self.assertEqual(sorted(set(kinds)), ["d", "l", "v"])
+        self.assertGreater(len(chains), 3)
+        for what, plain_kinds in (("rc_v3: the value and flag cells plain", {"v", "d"}), ("rc_v4: the liveness amounts plain", {"l"}), ("one value cell plain", None)):
+            line = lines[n - 1]
+            picked = [c for c, k in zip(chains, kinds) if (k in plain_kinds if plain_kinds else k == "v")]
+            if plain_kinds is None:
+                picked = picked[:1]
+            for first, last, head, _t in sorted(picked, reverse=True):
+                line = line[:first] + head + line[last:]
+            mutated = self.put(text, n, line)
+            with self.subTest(what):
+                probs = self.problems(name, mutated)
+                self.assertTrue([p for p in self.mine(probs, n) if "without its terms" in p], [p[:140] for p in probs])
+                self.assertEqual(self.found(mutated).rewritten.get(n), None)
+                after = self.ablated(name, mutated, self.NO_BARE)
+                self.assertEqual(after, [], [p[:140] for p in after])
+        # every amount plain is the text before the question (accepted by design), and a different place's plain `perm(..)` is not this place's
+        everything = self.put(text, n, self.PLAIN[name][n])
+        self.assertEqual(self.problems(name, everything), [])
+
+    def test_the_left_perm_of_a_holding_row_and_the_cells_the_method_holds_no_group_of_are_not_lends(self):
+        live = [("block_of(LIT_1())", "write / 2")]
+        base = "perm(lvloc(block_of(v_p__0)).lv)"
+        chain = f"{base} - ((lvloc(block_of(v_p__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)"
+        # `assert perm(..) >= A`: the left `perm(..)` is the caller's holding
+        self.assertEqual(lv._held_lend_line(f"  assert {base} >= (({chain}) / 2)", live, []), (f"  assert {base} >= ({base} / 2)", []))
+        # a `perm(..)` of the same place that is not the row's left one is a lend without its terms
+        for line in (f"  t__0 := (({chain}) < {base}) ? ({chain}) : {base}", f"  assert none < (({chain}) / 2) && {base} >= none", f"  assert ({base} < ({chain})) ? 1 : 2", f"  f_g__0(v_p__0, {base}, ({chain}) / 2)"):
+            new, why = lv._held_lend_line(line, live, [])
+            self.assertTrue([w for w in why if "without its terms" in w], (line, why))
+        # a `perm(..)` of another place, or of a cell the method holds no group of (here: a value cell, the method has only a liveness group), is the plain amount it always was
+        other = "perm(lvloc(block_of(v_q__1)).lv)"
+        cell = "perm(v_p__0.v_int)"
+        for line in (f"  t__0 := (({chain}) < {other}) ? ({chain}) : {other}", f"  t__0 := (({chain}) < {cell}) ? ({chain}) : {cell}"):
+            new, why = lv._held_lend_line(line, live, [])
+            self.assertEqual(why, [], line)
+            self.assertNotEqual(new, None, line)
+
+    def test_a_pointer_local_copy_of_a_formal_is_a_place_like_any_other(self):
+        # question 670 (a): `int *r = p; set(r);` lends the local's place with the same form, the local's name as the receiver; the rule reads the shape only, so nothing is added for it
+        name = "cell_lit"
+        text = self.TEXT[name]
+        (n, plain), = self.PLAIN[name].items()
+        line = text.split("\n")[n - 1]
+        src, decls, _p, _b = lv.masked_source(text)
+        rows = lv._held_lend_rows(src, next(d for d in decls if d.name == "f_f__1"))
+        self.assertEqual(lv._held_lend_line(line.replace("v_p__0", "v_r__3"), *rows), (plain.replace("v_p__0", "v_r__3"), []))
+        # one place in the `perm` and in every term still: the local in the `perm` and the formal in the term is refused
+        mixed = line.replace("perm(lvloc(block_of(v_p__0))", "perm(lvloc(block_of(v_r__3))", 1)
+        self.assertTrue(lv._held_lend_line(mixed, *rows)[1])
+
+    def test_the_place_of_a_chain_is_a_place_term(self):
+        for ok in ("v_p__0", "t__0", "loc(member(v_s__0, 0), 0)", "p_pp__0.v_ptr_int", "(v_p__0 + 1)"):
+            self.assertTrue(lv._lend_place_ok(ok), ok)
+        for bad in ("", "a ? b : c", "x == y", "a && b", "f(", "a)(b", "a) - (b"):
+            self.assertFalse(lv._lend_place_ok(bad), bad)
+        # the heads the rule reads, and only them
+        heads = lv._lend_heads("x := (perm(lvloc(block_of(t__0)).lv) < perm(loc(block_of(t__0), offset_of(t__0)).v_int)) ? perm(v_s__0.d_schar) : perm(lvloc(GB_K__0()).lv)")
+        self.assertEqual([(k, x, f) for _s, _e, k, x, f in heads], [("l", "t__0", ""), ("v", "loc(block_of(t__0), offset_of(t__0))", "int"), ("d", "v_s__0", "schar")])
+        self.assertEqual(lv._lend_heads("assert perm(lvloc(block_of(a)).lv) >= (amt_0 + b)"), [(7, 34, "l", "a", "")])
+
+    def test_the_rules_are_functions_that_a_weakening_would_have_to_change(self):
+        # the ablations above name these functions: they exist and the rule's line reader calls each
+        for name in ("_held_lend_problem", "_held_lend_unheld", "_held_lend_context_ok", "_held_lend_remnant", "_held_groups_twice", "_held_lend_bare_perm", "_held_lend_chain_operand_ok"):
+            self.assertTrue(callable(getattr(lv, name)), name)
+            self.assertIn(name, __import__("inspect").getsource(lv._held_lend_line), name)
+        self.assertIn("_held_lend_line", __import__("inspect").getsource(lv.lint_held_lends))
+        self.assertIn("lint_held_lends", __import__("inspect").getsource(lv._lint_vpr_once))
+
+
 if __name__ == "__main__":
     unittest.main()

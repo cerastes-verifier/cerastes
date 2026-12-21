@@ -1,0 +1,108 @@
+31	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+31	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+32	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+32	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+33	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	b7_reads_char_cell_lit.c	6	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	b7_reads_char_cell_lit.c	6	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+44	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get`
+45	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get`
+46	not.wellformed	internal	b7_reads_char_cell_lit.c	3	25	internal check: well-formedness of the contract of `get`
+47	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get`
+47	postcondition.violated	internal	b7_reads_char_cell_lit.c	3	6	internal check: Silicon's own check of the postcondition of `get`
+48	not.wellformed	internal	b7_reads_char_cell_lit.c	3	63	internal check: well-formedness of the contract of `get`
+48	postcondition.violated	internal	b7_reads_char_cell_lit.c	3	63	internal check: Silicon's own check of the postcondition of `get`
+53	assert.failed	null-dereference	b7_reads_char_cell_lit.c	3	123	dereferences `p`, which may be null
+54	assert.failed	permission	b7_reads_char_cell_lit.c	3	123	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+55	assert.failed	uninitialized	b7_reads_char_cell_lit.c	3	123	`*p` may be read here before it is given a value
+57	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+58	assert.failed	internal	b7_reads_char_cell_lit.c	3	116	internal check: WF of a pointer parameter
+59	assert.failed	internal	b7_reads_char_cell_lit.c	3	116	internal check: a pointer parameter points into its block
+60	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+61	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+62	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+63	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+64	assert.failed	permission	b7_reads_char_cell_lit.c	3	116	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:3:this is the postcondition
+65	assert.failed	postcondition	b7_reads_char_cell_lit.c	3	116	the postcondition of `get` may not hold	b7_reads_char_cell_lit.c:3:this is the postcondition
+67	assert.failed	missing-return	b7_reads_char_cell_lit.c	3	127	control may reach the end of `get` without returning a value
+73	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	b7_reads_char_cell_lit.c	4	17	internal check: well-formedness of the contract of `f`
+85	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	6	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	b7_reads_char_cell_lit.c	4	55	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	b7_reads_char_cell_lit.c	4	55	internal check: Silicon's own check of the postcondition of `f`
+102	assert.failed	null-dereference	b7_reads_char_cell_lit.c	6	17	dereferences `"abc"`, which may be null
+103	assert.failed	out-of-bounds	b7_reads_char_cell_lit.c	6	17	reads `("abc")[0]` outside the object `"abc"` points into
+104	assert.failed	permission	b7_reads_char_cell_lit.c	6	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+105	assert.failed	uninitialized	b7_reads_char_cell_lit.c	6	17	`("abc")[0]` may be read here before it is given a value
+107	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+108	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+109	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+110	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+111	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+112	assert.failed	uninitialized	b7_reads_char_cell_lit.c	8	13	passes `p` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+113	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+114	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+117	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+118	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+119	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+120	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+121	assert.failed	permission	b7_reads_char_cell_lit.c	8	13	calls `get`, which needs to read `*p`, without the permission to read it
+122	assert.failed	lifetime	b7_reads_char_cell_lit.c	8	14	uses `p` after the object it points to may have ended
+123	call.precondition	internal	b7_reads_char_cell_lit.c	8	13	internal check: Silicon's own check of the precondition of `get`
+125	assert.failed[insufficient.permission]	permission	b7_reads_char_cell_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+126	assert.failed[insufficient.permission]	permission	b7_reads_char_cell_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+127	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+128	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+129	assert.failed	internal	b7_reads_char_cell_lit.c	8	3	internal check: WF of a pointer parameter
+130	assert.failed	internal	b7_reads_char_cell_lit.c	8	3	internal check: a pointer parameter points into its block
+131	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+132	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+133	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+134	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+135	assert.failed	permission	b7_reads_char_cell_lit.c	8	3	returns without the permission to read `*p`, which it borrowed	b7_reads_char_cell_lit.c:4:this is the postcondition
+137	assert.failed	missing-return	b7_reads_char_cell_lit.c	9	1	control may reach the end of `f` without returning a value
+143	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+144	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+145	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+146	not.wellformed	internal	b7_reads_char_cell_lit.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+154	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+155	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`
+156	not.wellformed	internal	b7_reads_char_cell_lit.c	4	6	internal check: well-formedness of the contract of `f (well-formedness)`

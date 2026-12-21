@@ -1,0 +1,100 @@
+33	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+33	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+34	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+34	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+35	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+35	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+36	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+36	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+37	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+37	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+38	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+38	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+39	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+39	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+40	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+40	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+41	not.wellformed	internal	g4_member_cell_lit.c	7	12	internal check: well-formedness of the trusted contract of program_start for the string literal `LIT_1`
+41	postcondition.violated	internal	g4_member_cell_lit.c	7	12	internal check: Silicon's own check of the trusted contract of program_start for the string literal `LIT_1`
+46	not.wellformed	internal	g4_member_cell_lit.c	4	6	internal check: well-formedness of the contract of `seta`
+47	not.wellformed	internal	g4_member_cell_lit.c	4	6	internal check: well-formedness of the contract of `seta`
+48	not.wellformed	internal	g4_member_cell_lit.c	4	19	internal check: well-formedness of the contract of `seta`
+49	not.wellformed	internal	g4_member_cell_lit.c	4	56	internal check: well-formedness of the contract of `seta`
+49	postcondition.violated	internal	g4_member_cell_lit.c	4	56	internal check: Silicon's own check of the postcondition of `seta`
+54	assert.failed	null-dereference	g4_member_cell_lit.c	4	97	dereferences `p`, which may be null
+55	assert.failed	permission	g4_member_cell_lit.c	4	97	writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object, or is a string literal, which no program may write
+58	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+59	assert.failed	internal	g4_member_cell_lit.c	4	102	internal check: WF of a pointer parameter
+60	assert.failed	internal	g4_member_cell_lit.c	4	102	internal check: a pointer parameter points into its block
+61	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+62	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+63	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+64	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+65	assert.failed	permission	g4_member_cell_lit.c	4	102	returns without owning `*p`, which its contract promises	g4_member_cell_lit.c:4:this is the postcondition
+71	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	g4_member_cell_lit.c	5	21	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+84	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	g4_member_cell_lit.c	5	6	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	g4_member_cell_lit.c	5	58	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	g4_member_cell_lit.c	5	58	internal check: Silicon's own check of the postcondition of `f`
+98	assert.failed	null-dereference	g4_member_cell_lit.c	7	17	dereferences `"abc"`, which may be null
+99	assert.failed	out-of-bounds	g4_member_cell_lit.c	7	17	reads `("abc")[0]` outside the object `"abc"` points into
+100	assert.failed	permission	g4_member_cell_lit.c	7	17	reads `("abc")[0]` without owning it: the object it points to may have ended
+101	assert.failed	uninitialized	g4_member_cell_lit.c	7	17	`("abc")[0]` may be read here before it is given a value
+103	assert.failed	null-dereference	g4_member_cell_lit.c	9	10	forms `&s->a`, but `s` may be null or point past the end of its object
+104	assert.failed	lifetime	g4_member_cell_lit.c	9	10	uses `s` after the object it points to may have ended
+105	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+106	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+107	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+108	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+109	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+110	assert.failed	uninitialized	g4_member_cell_lit.c	9	7	passes `&s->a` to `seta`, whose parameter `p` needs `*p` to have a value; it may not have one here
+111	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+112	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+114	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+115	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+116	assert.failed	permission	g4_member_cell_lit.c	9	7	calls `seta`, which needs to own `s->a`, without owning it
+117	call.precondition	internal	g4_member_cell_lit.c	9	7	internal check: Silicon's own check of the precondition of `seta`
+118	assert.failed[insufficient.permission]	permission	g4_member_cell_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+119	assert.failed[insufficient.permission]	permission	g4_member_cell_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+120	assert.failed	permission	g4_member_cell_lit.c	10	1	`f` does not give back the share of the string literal "abc" it holds (record 0075 item 9)
+121	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+122	assert.failed	internal	g4_member_cell_lit.c	10	1	internal check: WF of a pointer parameter
+123	assert.failed	internal	g4_member_cell_lit.c	10	1	internal check: a pointer parameter points into its block
+124	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+125	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+126	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+127	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+128	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+129	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+130	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+131	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+132	assert.failed	permission	g4_member_cell_lit.c	10	1	returns without owning `*s`, which its contract promises	g4_member_cell_lit.c:5:this is the postcondition
+138	not.wellformed	internal	g4_member_cell_lit.c	4	6	internal check: well-formedness of the contract of `seta (well-formedness)`
+139	not.wellformed	internal	g4_member_cell_lit.c	4	6	internal check: well-formedness of the contract of `seta (well-formedness)`
+147	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+148	not.wellformed	internal	g4_member_cell_lit.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
