@@ -1,0 +1,37 @@
+diff --git a/internal/handoff.md b/internal/handoff.md
+index 35b00887..dbebfacb 100644
+--- a/internal/handoff.md
++++ b/internal/handoff.md
+@@ -223,10 +223,16 @@ macOS CI result read; the full check once after the last code change; the cleanu
+      hours with its audit). (b) Your literal rule (about 40 flips; `r == a` cannot be written without a body). (c) M4.8.
+    - *Recommendation:* (a). Rule P has had no independent read yet (no audit; one advisor call timed out): session 9's
+      full audit round is its first.
++
++a.
++
+ 2. **Question 664: may I fast-forward `main` and push?** Not a soundness matter. `m4.6` holds the four commits of §1;
+    only the push lets GitHub's macOS runner confirm the macOS fix (and the Linux VIR stage). *Options:* (a) push (you
+    run §2 step 2, or tell the next session to); (b) wait. *Recommendation:* (a). No default: nothing is pushed without
+    your word.
++
++I have already done so.
++
+ 3. **Question 668: question 657's limit is wider than recorded.** Fail closed (exit 3 with "internal check ... cerastes
+    bug", never a wrong proof), but a user meets it early: a function that reads a string literal (or calls one that
+    does) and lends a place of its own parameter (`cerastes_owns(*p)`) to a callee ends in the internal check, with no
+@@ -235,6 +241,9 @@ macOS CI result read; the full check once after the last code change; the cleanu
+    covered a loop's places only. *Options:* (a) extend the fix in session 9 (a design like 657's: the held group's share
+    beside a lent place; an audit; its own commit); (b) leave it a listed limit (stated on `memory.adoc`), M8.
+    *Recommendation:* (a). *If you say nothing:* (a) as session 9's work, after question 663.
++
++a
++
+ 4. **Question 667: a program's own text that reads `_FORTIFY_SOURCE`.** **Unsound in principle** (a wrong verification,
+    no instance in the suite), of a class older than M4.6. Since this session's macOS fix, `#if _FORTIFY_SOURCE > 0` in a
+    program's own text reads 0 under cerastes on macOS and 2 in the native build (on Linux GCC's `-O2` defines 3, and
+@@ -244,3 +253,5 @@ macOS CI result read; the full check once after the last code change; the cleanu
+    builds define differently, after a design (which macros; record 0011 item 4's macro tracking exists), in session 9
+    or a side session; (b) document it only (it is stated in record 0075 item 14 and on `verifying.adoc`), M8.
+    *Recommendation:* (a).
++
++a

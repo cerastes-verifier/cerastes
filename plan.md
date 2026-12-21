@@ -7,8 +7,8 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is M4.6's close (2026-12-20:
-its rows marked done); before it, the planning of M4.6
+planning sessions and the orchestrator read it and agents do not. The last change is M4.6 session 9 (2026-12-21:
+its rows name questions 663 and 668; M4.6's close, 2026-12-20, marked them done); before it, the planning of M4.6
 (2026-12-15: its row at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions'
 scope rows moved to `internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows
 and lists that left this file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the
@@ -164,7 +164,7 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5f4 Recursive owning fields (three sessions) | 2026-12-07/08 | 0071 |
 | M4.5f5 Owning trees and mutual cycles (four sessions) | 2026-12-08/10 | 0073 |
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
-| M4.6 Chars and strings (eight sessions) | 2026-12-15/20 | 0075 (0011, 0016, 0028, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067 amended) |
+| M4.6 Chars and strings (nine sessions) | 2026-12-15/21 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067 amended) |
 
 ## M4 — The rest of C
 
@@ -191,7 +191,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); question 662's rule (a pointer comparison in a trusted contract, unsound and older than the row) open with the owner (question 663) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); question 667 designed, its build the owner's call (question 672) |
 | 2 | **M4.7 Function pointers** | done sessions only | 1 |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |

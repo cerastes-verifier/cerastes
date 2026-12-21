@@ -1016,7 +1016,10 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
   `owns(*p)` place of its own parameter to a callee that gives it back ends in an internal check (exit 3), with no loop,
   for an `int` cell and a `const char *` cell; and a rows parameter lent to `strcpy` beside a literal (Audit A2). Fail
   closed; stated on `memory.adoc`; a fix is the next session's to weigh (handoff).
-- **Sessions:** eight, against the plan's "eight, likely nine" and the row's 1 (2); ten accepted (question 627).
+- **Session 9** (2026-12-20/21, the owner's answers to questions 663, 668, 669 and 670): `d73ea998` (question 663:
+  decision 0037 item 12 amended, rule P, outside this record) and `3ed5d389` (question 668: item 9's amendment
+  "Amended in session 9", with question 670's pointer-local copy; decision 0038 item 9's lint line).
+- **Sessions:** nine, against the plan's "eight, likely nine" and the row's 1 (2); ten accepted (question 627).
 - **Listed limits** (each fail closed, pinned as it behaves): `internal/notes/m8.md` "Added by the planning of M4.6",
   "Added by M4.6 session 4", "session 5", "From M4.6 session 7" and "From M4.6 session 8"; `internal/notes/s15.md`;
   `internal/notes/m4.8.md` (the lint's).

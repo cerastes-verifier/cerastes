@@ -282,3 +282,11 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   the test's whole guarded row, so a twin cannot close another test's group: judge new groups at the row's consequent
   and write the reasons; (4) an agent resumed past its replacement point for a small task still finished it, but a
   fresh instance per audit round kept every other agent under 350k. [M4.5f3 session 6]
+- **From M4.6 session 9:** (1) a rule over contract syntax converges only when it is stated as an invariant on what
+  the model can name (here: every designated or tied cell has a fixed address and an owning atom); two audit rounds
+  were spent closing spellings one at a time. (2) A scan of the suite's Viper is not a build: the predicted "2 flips"
+  were 6 on the first build; pre-register the regeneration, and treat a third flip as a stop. (3) Build an independent
+  item in its own worktree (its own build directory) while another item's audit may still send fixes into the shared
+  build: it saved about two hours. (4) A cut that must carry only one item's part of a shared file (`selftest.cpp`,
+  `memory.adoc`) is made with `cut2.sh`'s `path=file`. (5) After an API-limit stop, resume each agent with a message;
+  it continues from its state file.

@@ -3033,3 +3033,68 @@ until answered; 668 was added at the close.
   and `matrix_row_truth_const_assert_c_linux.c` gets `array_address_null_test` for `unsupported_expression` (2.39's
   `assert`). **Answer (a), the default:** profile exclusions with these reasons, as the profile has for three others.
   Not taken: (b) leave the profile red.
+
+## M4.6 session 9 (2026-12-20): session 8's open questions (answered by the owner), and questions from 669
+
+The owner answered session 8's §8 questions in the main checkout's `internal/handoff.md` (uncommitted there): "a" to
+663, 668 and 667, and "I have already done so" to 664.
+
+- **663. Question 662's rule, redesigned** (the owner's answer (a)). Unsound before (older than M4.6). **Answer (a):**
+  rule P, the two `old_loop_entry` tests rewritten, and the trusted `requires` mirror, in session 9 (decision 0037 item
+  12, amended). Not taken: (b) the literal rule (about 40 flips; `r == a` inexpressible without a body); (c) M4.8.
+- **664. Fast-forward `main` and push** (the owner: "I have already done so"): `main` = `origin/main` = `e27bfed6`.
+- **667. A program's own text that reads `_FORTIFY_SOURCE`** (the owner's answer (a)). Unsound in principle. **Answer
+  (a):** refuse a verified file's own text that reads a configuration macro the two builds define differently, after a
+  design, "in session 9 or a side session"; session 9's first message named 663 and 668 only, so it is carried (the
+  handoff). Not taken: (b) document only.
+- **668. Question 657's limit is wider than recorded** (the owner's answer (a)). Fail closed. **Answer (a):** extend
+  657's fix to a parameter's place lent to a callee beside a held group, a design, an audit, its own commit (record
+  0075 item 9, amended). Not taken: (b) a listed limit, M8.
+- **669. The two `old_loop_entry` tests cannot be rewritten with a designation** (asked in text after a push
+  notification, 13:50Z; the owner's "Option a" at about 14:00Z). Fail closed (tests only). No trusted route can hand a
+  loop an owned cell at `a + n` (a designated result's atom is refused by record 0052 item 2a; an equality of two
+  inputs by rule P). **Answer (a):** rewrite both with the equality in the `requires` of the function under test
+  (`requires(owns_range(a, n) && owns(*b) && b == a + n)`), verdict and cause unchanged (the negative fails on the same
+  Viper row; its `expect:` line moves from line 27 to 20). Not taken: (b) delete both; (c) re-expect them as refusals.
+- **670. Question 668's fix for a pointer local that copies a parameter** (asked in text after a push notification at
+  about 14:07Z; the owner's "Option a." at about 14:08Z). Fail closed (an internal check, exit 3). **Answer (a):** a
+  pointer local whose one initializer is a parameter's own place and which is never assigned (`int *r = p; set(r);`)
+  gets the same own amount, in session 9. Not taken: (b) a listed limit, M8.
+- **Settled by the orchestrator with the advisor, for the owner's review (all within answer 663's rule; none changes an
+  `expect:` line):**
+  - *The frame tie.* The first build of rule P refused `a->b->x == old(a->b->x)` (an owning chain on a bodiless
+    declaration, and the equalities the `not_invalidating` marker splices: `owning_field_bodiless_chain.c`,
+    `not_invalidating_bodiless_chain.c` and its vacuity twin). **Settled:** `P == old(P)` (the same place on both
+    sides, one under `old`, no result) is accepted at STRONG polarity whatever `P`'s ownership: a cell the function does
+    not write holds the same pointer in both readings; one it writes falls under obligation H. Not taken: accepting
+    any load through an owning chain as an output (it would also accept `a->b->x == q`, which no test needs).
+  - *Same-root comparisons.* The mirror refused `requires(owns_range(p, n) && &p[1] != p)`
+    (`ptr_spec_result_add_bound_wrong.c`). **Settled:** two operands that are one bare parameter with element offsets
+    only lie in one array or one past it, where C's answer is the model's: accepted anywhere.
+  - *Orderings.* The tests found that a pointer ordering in a trusted contract carries the same hole
+    (`ensures(a <= b && b <= a)` verified a wrong claim: an ordering in a contract is a statement that includes "the
+    same object", and C++ leaves the order of unrelated pointers unspecified). **Settled:** orderings are occurrences
+    of the rule (positive STRONG, negated WEAK, else VALUE; never stated by atoms; same-root anywhere; a STRONG
+    ordering of an output against an input designates; the chain rule allows two designations whose inputs are
+    same-root, `p <= r && r < p + n`). One suite file has a trusted ordering (`ptr_spec_result_order.c`): unchanged.
+  - *Audit P's narrowing* (the first full audit round blocked two of the classes above: the frame tie, through another
+    spelling `pp[0]`, an alias root `**ppp` or a re-pointed link; and an ordering where both pointers are null, true in
+    C++ and false in the model). **Settled (with the advisor):** a tie only of a canonical place (no subscript) whose
+    root cell the `requires` owns (a parameter's `*p`, or a global's own cell under `owns(g)`, which the session's
+    regeneration showed `owns_block_global_bodiless_pathpartner.c` needs), reached only through owning members, every
+    loaded link tied by an enclosing positive `&&` conjunct, the tie always a designation for the chain rule;
+    same-root comparisons for `==`/`!=` only; an ordering designates only where the input's parameter has an atom in
+    the `requires` (none admits null). No `expect:` line changes; the classes' consumers (`owning_field_bodiless_chain.c`,
+    `not_invalidating_bodiless_chain.c`, `ptr_spec_result_order.c`) stay byte-identical. Not taken: dropping the tie or
+    the ordering designation (flips those tests: the owner's).
+  - *Audit P2's narrowing* (the re-read blocked again: one cell named under two place keys through a loaded pointer the
+    contract re-points, `**ppp` after `*ppp = pp`, older than the session's fix; and a tie spelled `!(P != old(P))`,
+    which skipped the tie rule). **Settled (with the advisor; not the earlier fallback of dropping a class, since the
+    hole was in the definition of an output):** the invariant "every designated or tied cell has an address fixed
+    before the call and an owning atom of the `requires`"; an output's place holds no loaded pointer; only a frame tie
+    passes through a load; every occurrence classified by its operands and polarity, never by its operator. As a
+    consequence `!(a->b != old(a->b))` is a tie like `a->b == old(a->b)` (Audit P2's probe `e3_not.c`, refused on the
+    second build, now accepted: sound under the invariant). Audit P3 passed; no `expect:` line changed.
+  - *The self-test harness's reason override* (`Kit::fail_reason`): three new cases of question 668 failed only on the
+    Silicon reason the harness writes for a call-precondition row; **settled:** an optional reason per case, default
+    unchanged (no other case's Viper changes), rather than dropping the three cases.

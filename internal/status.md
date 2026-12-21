@@ -21,6 +21,59 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 9 (2026-12-20/21): questions 663 (rule P) and 668 (a lend beside a held group) committed; the full check green; 9 of 10 sessions used
+
+**Outcome.** Two of the owner's answers to session 8's questions are built, audited and committed on the branch `m4.6`
+(nothing pushed). `d73ea998` **question 663**: in the contract of a function without a body, a pointer `==`, `!=` or
+ordering is accepted only if it is weak, stated by atoms, same-root, a designation of an output whose place holds no
+loaded pointer, or a frame tie of an owned cell; the trusted `requires` is the mirror; everything else is
+`unsupported_expression` at the comparison (decision 0037 item 12, amended). `3ed5d389` **question 668** (with 670): a
+function that holds a literal or a `const` global may lend a place of its own parameter, or a never-assigned
+pointer-local copy, to a callee (an internal check before; record 0075 item 9 amended; the lint's `lint_held_lends`).
+`47cc9a23` fixes a page; `e39833a8` adds two twins from 668's mutation lane. **Question 667** has a design only.
+**The full check** (box, 24 jobs, `47cc9a23`): **green** (30,911 passed, 0 failed, 12 skipped; the VIR self-test's 4,802
+cases passed; "check.sh: all green", the long tier ran; a first run at `3ed5d389` stopped at the doc check on a bare
+C++, fixed in `47cc9a23`; `e39833a8` ran on its own: 4 passed). CI run 50629777328 (the owner's push of `e27bfed6`):
+green on every job, macOS included.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): drop the main checkout's uncommitted answers
+(`git checkout -- internal/handoff.md`), merge and push; answer questions 671 (some wrong programs outside the suite now
+end in the internal check instead of `permission`: fail closed; default accept) and 672 (question 667's build: M4.6
+session 10 recommended, with the design's three defaults).
+
+**How it went.** The first build of rule P flipped four tests beyond the two pre-registered, so the rule was widened
+(frame ties, same-root comparisons) and extended to orderings, which carry the same hole (C++ leaves their order
+unspecified). Three audit rounds followed: P blocked the tie (another spelling, an alias root, a re-pointed link) and
+orderings with null pointers; P2 blocked one cell named under two place keys through a re-pointed loaded pointer; the
+fix stated one invariant (every designated or tied cell has a fixed address and an owning atom) and classified by
+operands and polarity; P3 passed. 668 was built in its own worktree during 663's audits (Audit Q passed with should-fix;
+the lint passed QL and its re-read). Every proof held its pre-registration: the regeneration changed only the two
+rewritten tests; rejections changed only by the new pins; the two items compose at HEAD.
+
+**Settled without the owner** (with the advisor; `internal/questions.md` "M4.6 session 9"): the widening; Audit P's and
+P2's narrowings; the global tie root; `e3_not.c` accepted (a tie spelled `!(P != old(P))`); the harness's
+`Kit::fail_reason`; Audit QL2's D1, D2, N1 carried. **The owner's answers this session:** 669 (a), 670 (a).
+
+**Deviations** (`internal/pending/m4.6/s9/status-details.md`): a 22-hour pause on the weekly API limit; the watchdog's
+timer ended unnoticed (05:20Z to 15:36Z on 12-21, nothing killed); 668 in its own worktree; 667's design-only agent;
+two tests parked (an older lint gap); five builds of 663's rule; the full check twice (the first stopped at the doc
+check: a bare C++ the session's local HTML-only doc check missed).
+
+**Expectation corrections** (question 160, new tests and cases only): `trusted_ptr_cmp_ord_null_string.c`,
+`reject_trusted_ptr_cmp_order_bridge.c`, `reject_trusted_ptr_cmp_old_cpp.cpp`, three `mc_lend_local_*` cases.
+
+**Surprises.** The scan-based "2 flips" was 6 on the first build; an ordering in a contract is as strong as `==`;
+rule P's walk relies on the encoder never sharing a node (true; written into the record); a binary built in a worktree
+reads that tree's `tests/vlibc/negative`.
+
+**Cleanup.** This workstation: no container created or removed (`cir-lib-ad`, `happy_goldstine` not ours); processes:
+the watchdog and every agent's runs stopped, none left; zombies 0 before, 0 after; disk used/free 261/173 GB at the
+start, 261/173 GB after (`build/m4.6/s9`, 9.7 GB, and the scratchpad deleted; four worktrees and six refs removed). The
+box: container `m4.6-s9-check` (`--init`) removed, none kept; no process of ours; zombies 0 before, 0 after; disk 346 GB
+free before the run, 465 GB after the cleanup (a shared machine); the lane at `47cc9a23`.
+
+**Next.** The owner's answers to §8; then M4.6 session 10 (question 667 from its design, CI first) or M4.7's planning.
+
 ## M4.6, session 8 (2026-12-20): the macOS fix, the Linux nightly's fixes, Commit 10 (Part D); M4.6 closed, record 0075 accepted; question 662's rule waits on the owner; 8 of 10 sessions used
 
 **Outcome.** Four commits on `m4.6`, nothing pushed (the push waits on your answer, question 664):

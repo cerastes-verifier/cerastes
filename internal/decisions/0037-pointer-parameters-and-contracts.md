@@ -332,7 +332,10 @@ contracts, call sites, ghost amounts), in `internal/il-inventory.md`, "M4.5b1b".
     one (`requires(a != b)`, `requires(n == 0 || a != b)`, `requires(a != b || owns(*c))`, `requires(!(a < b))`) and
     a VALUE one neither stated nor same-root are refused. A designation has no meaning there (nothing is an output).
     *Where.* The checker (`check_program`, `src/vir/check.cpp`, after the atoms of the function, the `requires` and the
-    `ensures` walked separately, nothing carried from one pass to the other), on the VIR, refused as
+    `ensures` walked separately, nothing carried from one pass to the other; within one pass a node met again at the
+    same polarity is skipped, which relies on the encoder building a fresh node at every position of a contract: no
+    contract shares a node (read in `encode.cpp`; an instrumented regeneration of the whole suite found none; a change
+    that shares nodes must first make the skip deduplicate the message only), on the VIR, refused as
     `error #cerastes-unsupported_expression` at the comparison's C line (exit 2): a text for the `ensures` that names
     the accepted uses and one for the `requires`, each with a tail naming the refusal (a value; two inputs; two outputs;
     two designations of one output; an operand of no accepted form; a `pure` function that compares; in a `requires`,
