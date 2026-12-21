@@ -47,17 +47,21 @@ unspecified). Three audit rounds followed: P blocked the tie (another spelling, 
 orderings with null pointers; P2 blocked one cell named under two place keys through a re-pointed loaded pointer; the
 fix stated one invariant (every designated or tied cell has a fixed address and an owning atom) and classified by
 operands and polarity; P3 passed. 668 was built in its own worktree during 663's audits (Audit Q passed with should-fix;
-the lint passed QL and its re-read). Every proof held its pre-registration: the regeneration changed only the two
-rewritten tests; rejections changed only by the new pins; the two items compose at HEAD.
+the lint's Audit QL found B1, treated as blocking, fixed and re-read). The final builds' proofs held their
+pre-registration (the regeneration changed only the two rewritten tests; rejections only by the new pins; the items
+compose at HEAD); the first build stopped on four extra flips and p3 on `owns_block_global_bodiless_pathpartner.c`.
 
-**Settled without the owner** (with the advisor; `internal/questions.md` "M4.6 session 9"): the widening; Audit P's and
-P2's narrowings; the global tie root; `e3_not.c` accepted (a tie spelled `!(P != old(P))`); the harness's
-`Kit::fail_reason`; Audit QL2's D1, D2, N1 carried. **The owner's answers this session:** 669 (a), 670 (a).
+**Settled without the owner** (`internal/questions.md` "M4.6 session 9"): with the advisor, the widening and Audit P's
+and P2's narrowings; by the orchestrator alone, the global tie root and `e3_not.c` (both read by a later audit), the
+harness's `Kit::fail_reason`, the two parked tests, QL2's items carried, Audit Q's S1 to S3 as listed limits. **The
+owner's answers this session:** 669 (a), 670 (a).
 
 **Deviations** (`internal/pending/m4.6/s9/status-details.md`): a 22-hour pause on the weekly API limit; the watchdog's
 timer ended unnoticed (05:20Z to 15:36Z on 12-21, nothing killed); 668 in its own worktree; 667's design-only agent;
 two tests parked (an older lint gap); five builds of 663's rule; the full check twice (the first stopped at the doc
-check: a bare C++ the session's local HTML-only doc check missed).
+check: a bare C++ the session's local HTML-only doc check missed); `Kit::fail_reason` and three changed `mc_*`
+expectations committed without an auditor's read (proof: only those three `.vpr` differ); 663's page text not re-read
+by an auditor after the last two narrowings.
 
 **Expectation corrections** (question 160, new tests and cases only): `trusted_ptr_cmp_ord_null_string.c`,
 `reject_trusted_ptr_cmp_order_bridge.c`, `reject_trusted_ptr_cmp_old_cpp.cpp`, three `mc_lend_local_*` cases.

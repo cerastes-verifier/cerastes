@@ -55,9 +55,10 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
    /home/mborland/Documents/cerastes/cerastes checkout -- internal/handoff.md`; then **merge and push** when you agree:
    `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push `main`.
 2. **Answer §8** (questions 671 and 672).
-3. **Review** `internal/questions.md` "M4.6 session 9" (settled without you, each with the advisor: the widening of
-   rule P by ties, same-root comparisons and orderings; Audit P's and Audit P2's narrowings; the global tie root; the
-   self-test harness's reason override).
+3. **Review** `internal/questions.md` "M4.6 session 9" (settled without you: with the advisor, the widening of rule P
+   by ties, same-root comparisons and orderings and Audit P's and Audit P2's narrowings; by the orchestrator alone, the
+   global tie root and `e3_not.c` (read by later audits), the harness's reason override, two parked tests, the lint's
+   carried items, Audit Q's S1 to S3 as listed limits).
 4. **Start the next session:** if you answer 672 (a), `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6
    && claude --agent orchestrator --model opus --effort xhigh`, first message `M4.6, session 10, question 667
    (internal/handoff.md §3)`; otherwise M4.7 Function pointers needs its planning session first.
@@ -76,7 +77,9 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   _FORTIFY_SOURCE 2`, `#undef _FORTIFY_SOURCE` before `<string.h>`; `platform: macos`) belong with it.
 - **Should-fix items carried:** Audit B's guard test (or a fixed line-1 prefix of every self-test `.vpr`); the pages'
   finer limits (session 8's Audits D, D2); `object_identity.py`'s stale constants (34 TUs, 33 files); Audit QL2's D1,
-  D2, N1 and the parked `ni_guard` tests' lint gap (`internal/notes/m4.8.md`, "From M4.6 session 9").
+  D2, N1 and the parked `ni_guard` tests' lint gap (`internal/notes/m4.8.md`, "From M4.6 session 9"); question 668's
+  paragraph in `internal/encoding.md` beside question 657's (line 458; the edg-backend's file); a read of 663's page
+  text against the final rule (narrowed twice after Audit P read the pages).
 - **The baseline** at the tip into `build/m4.6/s10/base` (`internal/pending/m4.6/s9/briefings/edg-backend-base.md`);
   a binary built in a worktree reads that tree's `tests/vlibc/negative`: run its proofs from that tree.
 - **Side session: the parallel lint** (your request, 2026-12-19). The corpus lint takes about 30 minutes and the lint's

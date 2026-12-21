@@ -1,3 +1,5 @@
+**NEVER SENT** (a draft for a case that did not arise: Audit P3 passed). The number 671 was later given to another question.
+
 # Draft owner question (send only if the third read of 663's fix finds another wrong verification)
 
 **Question 671: question 663's rule after three audit rounds.** Unsound as it stands (the third read found <finding>);

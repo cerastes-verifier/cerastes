@@ -3079,7 +3079,8 @@ The owner answered session 8's §8 questions in the main checkout's `internal/ha
     same-root, `p <= r && r < p + n`). One suite file has a trusted ordering (`ptr_spec_result_order.c`): unchanged.
   - *Audit P's narrowing* (the first full audit round blocked two of the classes above: the frame tie, through another
     spelling `pp[0]`, an alias root `**ppp` or a re-pointed link; and an ordering where both pointers are null, true in
-    C++ and false in the model). **Settled (with the advisor):** a tie only of a canonical place (no subscript) whose
+    C++ and false in the model). **Settled (with the advisor), except the global root, which the orchestrator added alone
+    when the regeneration showed the flip (Audit P2 read it afterwards):** a tie only of a canonical place (no subscript) whose
     root cell the `requires` owns (a parameter's `*p`, or a global's own cell under `owns(g)`, which the session's
     regeneration showed `owns_block_global_bodiless_pathpartner.c` needs), reached only through owning members, every
     loaded link tied by an enclosing positive `&&` conjunct, the tie always a designation for the chain rule;
@@ -3094,7 +3095,12 @@ The owner answered session 8's §8 questions in the main checkout's `internal/ha
     before the call and an owning atom of the `requires`"; an output's place holds no loaded pointer; only a frame tie
     passes through a load; every occurrence classified by its operands and polarity, never by its operator. As a
     consequence `!(a->b != old(a->b))` is a tie like `a->b == old(a->b)` (Audit P2's probe `e3_not.c`, refused on the
-    second build, now accepted: sound under the invariant). Audit P3 passed; no `expect:` line changed.
+    second build, now accepted: sound under the invariant; the orchestrator's call alone, read by Audit P3 afterwards).
+    Audit P3 passed; no `expect:` line changed.
   - *The self-test harness's reason override* (`Kit::fail_reason`): three new cases of question 668 failed only on the
-    Silicon reason the harness writes for a call-precondition row; **settled:** an optional reason per case, default
-    unchanged (no other case's Viper changes), rather than dropping the three cases.
+    Silicon reason the harness writes for a call-precondition row; **settled by the orchestrator alone (no auditor read
+    it):** an optional reason per case, default unchanged (the self-test output differs only in those three `.vpr`),
+    rather than dropping the three cases.
+  - *Settled by the orchestrator alone, for the owner's review:* two new tests parked (`trusted_ptr_cmp_ni_guard*`, an
+    older lint gap); Audit QL2's D1, D2 and N1 carried (lint layer only) instead of a third lint round; Audit Q's S1 to
+    S3 taken as listed limits (fail closed), S1's narrowing left to question 671.
