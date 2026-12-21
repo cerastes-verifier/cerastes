@@ -1,0 +1,43 @@
+# Mon Dec 21 09:34:25 PM UTC 2026  (updated: reject_not_invalidating_typedef_used.c restored, audit finding 1; 16 files)
+$ grep -rn 'M4\.7' tests/
+tests/memory/negative/reject_struct_function_pointer_member.c:4:// Pins: 0043 item 2: a pointer-to-function member is rejected (M4.7)
+tests/memory/negative/reject_not_invalidating_typedef_used.c:4:// Pins: 0042 item 4 (record 0058 follows it): the same typedef used as a parameter type: the pointer to a function is unsupported_type a
+$ git diff --stat -- tests/
+ tests/memory/negative/global_void_pointer.c                      | 2 +-
+ tests/memory/negative/reject_free_malloc.c                       | 2 +-
+ tests/memory/negative/reject_free_null.c                         | 2 +-
+ tests/memory/negative/reject_malloc_discarded.c                  | 2 +-
+ tests/memory/negative/reject_malloc_discarded_glibc.c            | 2 +-
+ tests/memory/negative/reject_malloc_truth_test.c                 | 2 +-
+ tests/memory/negative/reject_marked_field_function_pointer.c     | 2 +-
+ tests/memory/negative/reject_marker_function_pointer.c           | 2 +-
+ tests/memory/negative/reject_not_invalidating_function_pointer.c | 2 +-
+ tests/memory/negative/reject_owning_field_function_pointer.c     | 2 +-
+ tests/memory/negative/reject_owning_function_pointer.c           | 2 +-
+ tests/memory/negative/reject_owning_global_function_pointer.c    | 2 +-
+ tests/memory/negative/reject_struct_void_pointer_member.c        | 2 +-
+ tests/memory/negative/reject_void_pointer.c                      | 2 +-
+ tests/memory/negative/reject_void_pointer_param.c                | 2 +-
+ tests/memory/negative/reject_void_to_int_pointer.c               | 2 +-
+ 16 files changed, 16 insertions(+), 16 deletions(-)
+$ git diff --numstat -- tests/
+1	1	tests/memory/negative/global_void_pointer.c
+1	1	tests/memory/negative/reject_free_malloc.c
+1	1	tests/memory/negative/reject_free_null.c
+1	1	tests/memory/negative/reject_malloc_discarded.c
+1	1	tests/memory/negative/reject_malloc_discarded_glibc.c
+1	1	tests/memory/negative/reject_malloc_truth_test.c
+1	1	tests/memory/negative/reject_marked_field_function_pointer.c
+1	1	tests/memory/negative/reject_marker_function_pointer.c
+1	1	tests/memory/negative/reject_not_invalidating_function_pointer.c
+1	1	tests/memory/negative/reject_owning_field_function_pointer.c
+1	1	tests/memory/negative/reject_owning_function_pointer.c
+1	1	tests/memory/negative/reject_owning_global_function_pointer.c
+1	1	tests/memory/negative/reject_struct_void_pointer_member.c
+1	1	tests/memory/negative/reject_void_pointer.c
+1	1	tests/memory/negative/reject_void_pointer_param.c
+1	1	tests/memory/negative/reject_void_to_int_pointer.c
+changed expect lines:
+0
+$ git diff --quiet -- tests/memory/negative/reject_not_invalidating_typedef_used.c; echo $?
+0

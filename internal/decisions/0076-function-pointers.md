@@ -1,0 +1,331 @@
+# 0076 — Function pointers (M4.7)
+
+- **Status:** **filed** (2026-12-21, M4.7 session 1, after P94 and S62 (a) and (c) and after the orchestrator's advisor
+  checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-7-function-pointers.md`,
+  approved by the owner on 2026-12-21); to be revised only by the decision tables of P94 and S62 (below, "Facts and the
+  branches taken") and by the audits (A, X, B, C, R, N, P, N2, D; F for the fork series). From its filing on, this
+  record wins over the plan. Owner decisions (`internal/questions.md`, "The planning of M4.7", 2026-12-21):
+  - **700:** a function pointer may stand in every position (parameters, locals, results, structure members, globals,
+    arrays: items 9 to 11).
+  - **701:** `byref.c` is ported whole; a predicate instance over the place `*n` is built here (items 13 to 16).
+  - **702:** satisfaction is by type: the user writes nothing but `p != NULL` (items 3 and 6).
+  - **714** (corrects 702's text): the functions this unit converts are proved; one trusted method per function type
+    stands for a function this unit did not convert; the unit's exported functions of the type's signature are possible
+    targets (item 8 widens it to every exported function: the advisor's finding); a recursion only another unit could
+    close through a pointer is a stated limit (items 5 and 8).
+  - **715:** a function that is only declared may take and return function pointers (item 8).
+  - **716:** `&x` of a pointer local is a by-reference argument too (item 17).
+  - Settled by the planner, for the owner's review (704 to 713; each fail closed): the contract on a typedef, by a fork
+    series on today's pin (item 12); a function type without a contract is identified by its signature and has the
+    empty contract (item 1); a value is a number, and a dispatcher Silicon verifies holds the proofs (items 2 and 5); a
+    recursion through a pointer that this unit can see is refused (item 7); `null-dereference` for a null call and one
+    new category, `function-type` (items 5, 6, 18); a contract type follows the rules of a contract without a body
+    (item 1).
+  - Settled at the filing, for the owner's review (the advisor's call 1,
+    `internal/pending/m4.7/s1/advisor-report-1.md`; questions 719 to 722): item 8's rule of the escaped functions,
+    which replaces the plan's "possible targets of the type's signature" (two programs verified wrongly under it); the
+    message grammar of item 5; a designator as an operand of `==` in contracts (item 4); two forms refused without a
+    consumer (a predicate over a structure with a function-pointer member, a `const` local or parameter). **Open:
+    question 717** (item 8).
+- **Amends** 0006 items 2 and 3 (`requires` and `ensures` on a typedef of a function type; still not on a function
+  pointer, an alias or a lambda); 0007 item 4 (the typedef's declarator, by a flag: item 12); 0011 items 5, 6 and 10 (a
+  call through a pointer; the trusted method of a function type; the category `function-type`); 0013 item 5 (there are
+  function pointers now: the limit is widened by item 8); 0015's note on `atexit` (the same sentence); 0018's list of
+  integer-backed types (a third kind, `is_fn`: item 2); 0021 items 1 and 4 (the callee expression is an argument: item
+  6); 0032 item 2, 0043 item 2, 0060 item 2 and 0063 (the positions of items 9 and 10); 0041 item 3 (assumption (b))
+  and item 12 (the implicit atoms see through a pointer: items 7 and 8); 0069 item 4 and 0070 items 2, 3 and 12 (an
+  instance over a place: items 13 to 17); 0075 item 11 (`const` arrays of function pointers: item 10). The forms of
+  "Not built" whose home the records 0028, 0032, 0040, 0042, 0045, 0047, 0052, 0055, 0058 and 0063 give as M4.7 (`void
+  *` objects, markers and `owning` on a pointer to a function, a typedef of a function type with an array parameter) go
+  to M8 (Commit R). New tag `function_pointer_recursion`; new category `function-type`.
+
+## Context
+
+cerastes refused every function pointer: the type at its declaration, a call that does not name a function, and a
+function's name as a value. Two parts of the encoding rested on that: record 0013 item 5's termination argument ("there
+are no function pointers") and record 0041 item 12's implicit atoms, which follow the calls the encoder sees. VeriFast
+gives a function type a contract (`typedef bool int_predicate(int x); //@ requires …; //@ ensures …;`) and has the user
+state, by a fact `is_int_predicate(p) == true`, that a pointer refers to a function that meets it; the fact is produced
+where a function is converted to the pointer. The owner chose satisfaction by type instead (702): the C type system
+already carries the pointer from the conversion to the call, so the proof is made once per function and type and
+nothing is written about a value.
+
+## Decision
+
+**Function types and values (Parts A, X and B)**
+
+1. **A function type and its contract.** A function type is either **a contract type**: a typedef of a function type
+   whose declarator carries at least one `requires` or `ensures` after its parameter list (`typedef bool
+   int_predicate(int x) CERASTES_REQUIRES(…) CERASTES_ENSURES(r, …);`), one type per typedef, found by following the
+   typedefs of the unstripped type to the routine type that holds the attributes; or **a plain type**: any other
+   function type, identified by its parameter and result types (so `bool (*)(int)` and a typedef without a contract are
+   one type), with the empty contract. **The type is read as each declaration spells it** (the IL's `declared_type`):
+   the composite type the front end forms from several declarations can lose the typedef, and with it a written
+   `requires` (P94 (a)). A parameter written `K p` is `K *p`, as C has it. A contract type's contract is read as a
+   function's is (record 0006 item 2, amended: a typedef of a function type may carry one; the parameters by position,
+   the result by its name), **under the rules of a contract on a function without a body** (no predicate instance: 0069
+   item 4; rule P: 0037 item 12; 0052 item 2a; no marker), and a function with a body's where those are narrower: item
+   5's trusted method assumes it. Its parameter and result types are what a function's signature takes, without a
+   function pointer. Every declaration of a function gives one parameter, and the result, the same function type, and
+   every declaration of a variable (Part C) gives the variable the same one, else `annotation_mismatch`. `seq_shape` is
+   tested before any of this, and a contract on a typedef that has the shape of `cerastes_seq`'s own is refused, never
+   dropped. A declaration whose type reaches a function type through a node the reader does not positively identify is
+   refused.
+2. **The value.** A pointer to a function type K is, in VIR, `Type::Int` with an `IntType` of K (`is_fn`: no bounds,
+   and reading one is an internal error), and in Viper `Int`. 0 is the null pointer; **each function the unit converts
+   to a pointer gets a positive number** when its first conversion is read; any other value is a function this unit did
+   not convert. It is refused wherever an enumeration is (arithmetic, unary and bitwise operators, compound assignment,
+   `++`, a subscript, a count, a bound variable, a `switch`), and also in an ordering and in every conversion to or
+   from another type. Accepted: `==` and `!=` between two values of one K and against a null constant, `!p`, `p` as a
+   condition, `?:` with arms of one K, assignment, passing, returning, and the call (item 6). No fact is stated about a
+   value (no `requires`, `ensures`, invariant or atom conjunct) and none is needed. Two functions have two numbers: C
+   gives distinct functions distinct addresses (a linker's folding of identical code, which breaks that, is outside the
+   platforms cerastes describes). No Viper domain, function, axiom or `inhale` is added; the lint learns the field
+   prefix `fn_` and the two method stems of item 5, and refuses any range or other fact about an `fn_` cell or a
+   pointer's formal.
+3. **By type** (answer 702). The typing rule the encoder enforces, with `check.cpp` behind it: a value of type pointer
+   to K comes only from a null constant, a conversion to K (item 4), another value of that same type, or from outside
+   the unit (a parameter of a function another unit may call, an unknown global, what a declared-only function returns
+   or writes). K of an expression is its VIR value's `IntType`, never the IL expression's type. **The front end does
+   not help here:** two contract types and the plain type of one signature are one type to it, so it assigns one to
+   another without a word or a node, types `?:` by its first arm, and lets a redeclared variable take either; the
+   encoder compares K of source and destination at every site, the arms of `?:` one by one. So at run time a value is
+   null, a function this unit converted to K (proved: item 5), or a function some other unit converted to K (trusted:
+   items 5 and 8). The user writes `p != NULL` where a call needs it and nothing else.
+4. **A conversion site** is a function designator `f` or `&f` (parenthesized or not; the IL holds it as the routine, as
+   the address of the routine, or, in C and in C++, as a folded address constant) where a value of type pointer to K is
+   expected: an argument, an initializer (static ones included), the right side of an assignment, a `return`, an arm of
+   `?:`, an operand of `==` or `!=` whose other operand has that type. K is always the destination's (the callee's
+   `vir::Param`, the variable, member, element or result). It makes `f` **an implementer of K** and yields `f`'s
+   number. `f` is a function a direct call could name there (record 0011 item 5) whose parameter and result types are
+   K's exactly, and none of the refused designators of "Not built". A designator anywhere else is refused. **The folded
+   constant is read by its source tree** (`a_constant::expr`): casts, `_Generic`, a comma, `1 ? f : g` and others fold
+   to the same constant (P94 (c)), so the reader takes it only where the tree is `f` or `&f`, refuses a constant
+   without a tree, and compares the routine's own signature with K's. (A static initializer holds its constant
+   directly; what the front end folds before any tree is kept, C's `&*f` in a `return` or an argument and a static `(K
+   *){f}`, has the value of `f` and is read as `f`.) So `inc != NULL`, `inc == dec`, `if (inc)`, `bool b = inc;`,
+   `(*inc)(x)` and `(&inc)(x)` are refused: no value of a type K stands there. A function that is only declared, with a
+   contract, is an implementer as one with a body is. Signatures are compared after C's adjustment of parameter types
+   (`int a[3]` is `int *`), and by the VIR's types: C's compatible enumeration types, which the front end accepts
+   without a word, are refused. The operand of `==` and `!=` is a site in a contract, a `check` and a loop invariant
+   too (`ensures(r, r == inc || r == dec)`): a function has one address and no object around it, so the comparison of
+   numbers is exact and rule P (0037 item 12) does not concern it; the function named there becomes an implementer as
+   anywhere else.
+5. **The dispatcher** ("the pointer satisfies the type"). For each K with an implementer or a call, the encoder writes
+   two `vir::Function`s under stems no C name can have. **`fnptr_ext_<k>`** has no body: K's parameters, then the
+   pointer; K's contract; trusted, with the reason "a function this unit did not convert to `<name>`: another unit's
+   proof" (answer 714; the trust a declared function without a body has, record 0011 item 6, with 0041's assumption (b)
+   and the limit of item 8). **`fnptr_call_<k>`** has the same signature, K's contract and one more `requires`, `fp !=
+   NULL`; its body is `if (fp == f1) return f1(args); … if (fp == fN) return fN(args); return fnptr_ext_<k>(args, fp);`
+   over K's implementers. It is checked, lowered and verified as any function is, so for every implementer K's
+   `requires` gives its `requires`, and what it returns gives K's `ensures`, under every row of a direct call, the leak
+   rows included; K's contract is checked for well-formedness once, at the typedef's lines. **The trusted method's
+   contract is the dispatcher's without `fp != NULL`, clause for clause:** its `ensures` are assumed, so the lint
+   compares the two. While a branch is lowered, every map entry but an `internal` one gets the category
+   **`function-type`**, the position of that implementer's first conversion to K, and a message of one fixed grammar
+   that names the function and the type and keeps the row's own category and text: "`f` does not satisfy `K`:
+   [<category>] <the row's own message>". So the lint reads the row's own category back from the brackets, inside a
+   branch of a dispatcher only, and refuses `function-type` anywhere else and any other non-`internal` category inside
+   one (it anchors on the backquotes, not on the first bracket). "First conversion" is by source order. A row of the
+   dispatcher outside a branch (its entry, the call of `fnptr_ext_<k>` at its end) is `internal`: it holds by
+   construction and has no C line. The harness reads the bracket too: `expect: error function-type:<row category> @
+   L<n>`, so that the must-fail twins of one conversion are told apart. The note (a map entry has one) is the row's
+   own, the clause that fails (the implementer's `requires` or the type's `ensures`), or the function's declaration
+   where the row has none. Nothing else is trusted. The success line is unchanged (record 0011 item 9: its sentence
+   about functions defined elsewhere covers the method), and the Verifying page says what it stands for.
+6. **A call through a pointer** `e(args)` or `(*e)(args)` (one indirection of the designator; `(**e)(args)` with `e` a
+   pointer to K is refused; on a `K **` it is the call of the loaded pointer), with `e` any expression of type pointer
+   to K the value readers take (a parameter, a local, `s->cb`, `tab[i]`, a global, a call's result), is a call of
+   `fnptr_call_<k>` with `e` as its last argument. So `e` is sequenced as an argument is (records 0020 item 4 and
+   0021), K's `requires` are `precondition` rows at the call with notes at the typedef, K's `ensures` are what the
+   caller learns, and `fp != NULL` is a row of category **`null-dereference`**. It stands where a call of a function
+   with K's contract may: not in a contract, a `pure` function, a predicate or a lemma.
+7. **The call graph and termination.** `edges_` is keyed by routine and the dispatcher has none, so **at the completion
+   point** (after the last body is read, before any reader of the graph and before `check_program`: between the
+   `encode_body` loop and `add_static_local_atoms`, P94 (e)) each function that calls through a pointer to K gets a
+   marked `edges_` entry to every implementer of K with a verified body, and the dispatcher's body is written. From
+   then on the implicit atoms of `static` locals, the held and read-only groups and the loop analyses see through a
+   pointer as through a direct call, and the dispatcher carries the union of its implementers' implicit atoms. **The
+   implicit atoms of `fnptr_call_<k>` and `fnptr_ext_<k>` are a set** (they come from the implementers, from item 8's
+   escaped functions and from what each reaches): one `owns(s)` twice would make the dispatcher's `requires` infeasible
+   and every implementer's proof vacuous (record 0041 item 12, audit S4). **A cycle that holds a marked edge is
+   refused** (a new tag, at a conversion site on it: "recursion through a function pointer"; the first such site in
+   source order, and no `missing_decreases` beside it), before the implied instance measures are settled, which would
+   else give it one: the dispatcher has no measure and a function type takes none.
+8. **What this unit did not convert** (answers 714 and 715). The danger is a `static` local: no contract can name one,
+   so a call that may reach its function must take the implicit atom itself (record 0041 item 12), and a foreign
+   function reaches this unit by a name it can link to or by any pointer it was ever given, whatever its type.
+   - **The escaped functions** are (a) every function the unit converts (every function that has a number: item 2) and
+     (b) every function with a verified body whose name has no internal linkage, `main` apart (record 0041 item 3 (d)).
+   - **`fnptr_ext_<k>`, for every K,** counts, for atoms, as calling every escaped function: it, the dispatcher and
+     every caller through K carry their implicit atoms (each function's whole set: its own `static` locals and those of
+     all it reaches). So a call through a pointer never leaves such a local's value known.
+   - **A function used only through its contract** (without a body here, and neither `pure`, a predicate nor a lemma;
+     vlibc's apart) counts, for atoms, as calling every function of (a): it may call a pointer it was given earlier
+     (`set_hook(cb); … fire();`). **Open, the owner's (question 717): (b) for these functions too.** An exported
+     function with a `static` local that calls a declared-only function, which calls it back by name, verifies a wrong
+     `check` of that local today, function pointers or not (`internal/pending/m4.7/s1/orch/`): record 0041 item 12's
+     sentence that a caller without a body "only loses the two-call report" is wrong when the owner of the local is
+     what called it. Until the answer it is a stated limit, unsound in principle.
+   - **A function without a body whose signature mentions a pointer to K** (as a parameter, a result, or through a
+     pointee or a member of one) is called as any declared function is, by its trusted contract, which may compare the
+     pointer. It counts as calling through K: its callers get item 7's marked edges, so a cycle through it and an
+     implementer is refused, and it carries the `static` locals' atoms that `fnptr_call_<k>` carries.
+   - A method without a body carries `static` locals' atoms only, in its `requires` and its `ensures` alike (a
+     `noreturn` one in its `requires` only), never a string literal's or a read-only object's group: those never
+     change, so the caller's own hold is right.
+   - **Not detected: a recursion that closes only through a foreign function** that calls back a function of this unit,
+     by name or through a pointer. Record 0013 item 5's limit is widened to it ("or when another unit hands this unit a
+     pointer to one of its own functions, or calls one it was given"), and the Verifying page says so.
+   - Library routines carry nothing: no routine of vlibc that returns calls program code (`abort`, `exit`, `_Exit`, the
+     allocators and `<string.h>`). A routine that could call program code gets no contract before this rule covers it.
+
+**Cells, arrays and results (Parts C and R)**
+
+9. **Cells.** A function pointer may be a structure member, a global, a `static` local, a local whose address is taken
+   and a member of a heap structure, and the pointee of `owns`, `reads` and of a pointer to pointer. Its cell is
+   `v_fn_<n>_<name>: Int` with its flag `d_fn_…`, numbered as an enumeration's; an atom over it has no range conjunct;
+   zero is null in every zero fill (`calloc`'s view: record 0047 item 2's platform assumption, stated for function
+   pointers too). A static initializer `= f` is a conversion site at the declaration and a known value leaf;
+   `program_start` states it as it states an integer's. An unknown global (record 0041 item 3) holds an unknown value,
+   which item 3 covers.
+10. **Arrays.** An array of function pointers is accepted where an array of object pointers is (automatic, global,
+    `static`, member), with initializer lists (each element a conversion site), range atoms over `K **`, and
+    quantifiers whose `pure` function takes the array as a pointer to its elements and reads an element only to compare
+    it (`t[k] != NULL`; in a contract, as record 0061 has pointer elements). **A `const` array of function pointers**
+    is read-only storage as record 0075 item 11's integers are: its holders know each element's value by per-index
+    rows, so `table[i](x)` needs only the index in range and non-null elements. A mutable table gives its reader
+    nothing but the type: non-null is stated by a quantifier.
+11. **Results.** A function may return a function pointer; `return f;` is a conversion site; its contract may compare
+    the result (`ensures(r, r != NULL)`). `pick(k)(x)` is item 6.
+
+**The fork series and the pin (Part B)**
+
+12. **The series** (branch `cerastes-fntype` from `f6ef17b29e`, four commits, tip `59c521cb6e`; tests in C23 and C++20
+    under test attributes, no `cerastes` string in EDG; merged into the fork's `cerastes` when its suites have run on
+    the box and Audit F has passed; `internal/upstream/attribute-registration.md` §5.16). A new registration flag,
+    `RAF_TYPEDEF_FUNCTION_TYPE`: an entity-attached attribute that has it may also stand after the parameter list of
+    **the function declarator of a typedef declaration at file or namespace scope** whose declared type is that
+    function type, with a prototype, written `F(params)` with no parentheses around the name, the only name the
+    declaration gives. It stays on the routine type, its arguments are parsed with the parameters in scope, and the
+    result name is allowed with the scopes a function's `ensures` has. A later declaration of the typedef must repeat
+    an equivalent list, also when one of the two has none, else it is an error (the typedef keeps its first type, so a
+    different contract would vanish). Two typedefs of one name that C++ lookup merges (a using-declaration after a
+    typedef, two using-directives) are not compared: P94 (d) says what the reader sees, and a use of such a name is
+    refused if it cannot tell. Everything else stays #1835: a typedef of a pointer to a function, an alias-declaration,
+    a block-scope or member typedef, a template, several names. The macro `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES` says
+    that the front end has it. cerastes sets the flag on `requires` and `ensures` only, **in the commit that lands the
+    reader** (the pin moves first and changes nothing). **A function declared through a contract type is refused by
+    cerastes**, read from each declaration's own type: the routine's type after a definition no longer shows it.
+
+**An instance over a place (Parts N1 and N2; amends records 0069 and 0070)**
+
+13. **The form** (answer 701; amends 0070 item 2). In a function's `requires` and `ensures`, the argument of an
+    instance of a user predicate may be `*n`, with `n` a parameter of type pointer to pointer to the predicate's
+    structure, **when an unguarded `cerastes_owns(*n)` stands earlier in the same clause list** (the encoder refuses
+    any other order: Viper finds such a contract not well formed). It is the instance of the value the cell holds in
+    the state the clause is read in: at entry for a `requires`, at the return for an `ensures` (after `*n = next` the
+    function owes the instance of `next`). Under the same condition and with that instance held, a getter may be
+    applied to `*n` (`g(*n)`, `cerastes_seq_len(g(*n))`, `cerastes_old_value` of them in an `ensures`), in the contract
+    (T: the chapter's filter says the list did not grow) and as the measure (P). Anything else of §1's by-reference
+    list is refused.
+14. **The atom beside it.** The rule that no atom stands beside an instance (0069 item 4: two liveness lines on one
+    cell would make the `requires` infeasible and the body verify vacuously) admits exactly item 13's `owns(*n)`: its
+    liveness line is the cell's block's, the instance's is the pointee's, and item 16's row refuses the one case where
+    they meet.
+15. **The address of a link as an argument.** For a callee that holds an instance over the place of its parameter, the
+    argument may be `&v->m` (`v` an unmarked pointer variable whose address is not taken, or a parameter; `m` a pointer
+    member). The cell is matched by `call_atoms` first, then the instance of its value.
+16. **Rows.** The unit is 0070 item 3's with the cell's value as `a` (the nullable guard included; never an unguarded
+    liveness `acc`), written over the cell's own text, with no temporary. At a call and at a return: the atom's rows
+    first (so the cell's permission is shown before it is read), then the separation row, then the instance's rows. **A
+    separation row compares liveness cells** (`lvloc(block_of(n))` against `lvloc(block_of(*n))`) at each call and
+    return, category `permission`; an infeasible `requires` can be established by no caller, and the row gives the
+    failure a category. The strict pair row includes loaded pointers. The leak exemption of a returned instance is a
+    snapshot of the cell's value, taken at the return after those rows. No row is keyed by a parameter index for a
+    loaded argument. A recursion that leaves the list at `*n` as long as it was fails `termination`.
+17. **The address of a local** (Part N2; answer 716). The argument of item 15 may also be `&x`, `x` a pointer local of
+    the caller. `x` is then a memory cell (record 0032), and the instance, `fold`, `unfold` and the caller's reads take
+    `x` as the value its cell holds at that point; its address is taken only as such an argument. A loop that carries
+    the instance of such a local, an `owning` list variable and every other use of `&x` keep their pins.
+
+**Diagnostics and pages**
+
+18. One new error category, `function-type` (record 0011 item 10's tables, the harness's `DRIVER_CATEGORIES`, from
+    which the lint's list is derived, `tests/README.md`, a section of "Error messages" with its must-fail example); one
+    new rejection tag (item 7); every other refusal uses the existing carriers with a text that names the form and its
+    home. Pages: "Annotations" (a contract on a function type; the sentence that forbids it), "Memory and ownership"
+    (function pointers, their cells, `const` tables; an instance over a place), "Verifying a program" (what is trusted
+    about a pointer this file did not make, the possible targets, the widened limit; the not-supported list), the
+    tutorial chapter (Part D).
+
+## Not built
+
+Each form is refused at its C line and pinned; its home is M8 unless said.
+
+- **Function types:** one whose parameter or result is a function pointer; a marker or `owning` in a function type's
+  parameter list, once a pointer to the type is used (a function declared through a marked typedef stays as 0042 item 4
+  has it); a typedef of a function type with an array parameter (refused at the typedef, as today: write a pointer
+  parameter); a predicate instance in a contract type's contract (713); `decreases` on a function type (so no measured
+  recursion through a pointer); a contract on a typedef of a pointer to a function, on an alias-declaration, at block
+  scope or in a template (the fork's refusals; M5, M7); a function declared through a contract type (`int_predicate
+  f;`); a variadic function type; `functions.c`'s predicate families and predicate constructors.
+- **Values:** a conversion between function types, to or from `void *` or an integer, a cast, `*f`; ordering and
+  arithmetic; a designator of `main` (record 0041: `program_start` is reached once), of a `pure` function, a predicate,
+  a lemma, a spec function, a library routine, a variadic or `noreturn` function, or of a function no direct call could
+  name; a function-pointer parameter, result, local or call in a `pure` function (item 10's element comparison apart),
+  a predicate, a getter, a lemma or ghost code (each reader refuses it itself, with the tag it has today for a type it
+  cannot hold); one in a sequence or a measure; `owning`, the initialization markers and `not_invalidating` on one; a
+  counted heap block of function pointers; the library's own callback routines   (`qsort`, `bsearch`, `atexit`,
+  `signal`: no contract, `void *`); C++'s own forms (references to functions, member pointers, lambdas, overload sets:
+  M7).
+- **By reference:** an instance over any other loaded place (`nodes(s->head)` in a contract, `**pp`, an element), in a
+  loop invariant or a `check`, or beside `reads(*n)`; the list predicates of `owning` fields over a place; a predicate
+  loop in a function that holds `owns(*n)` (0070 item 11); `fold` and `unfold` of `*n` directly; any use of `&x` but
+  item 17's.
+- **S15:** a `const` function-pointer object that is not an array (a `const` structure of them included).
+- **Inside the row:** a form a later part builds is refused until its part lands, with a message naming it.
+
+## Facts and the branches taken
+
+**P94** (edg-backend, 2026-12-21, `internal/pending/m4.7/s1/edg-backend-report-1.md`; the evidence in
+`internal/il-inventory.md`, "M4.7: function pointers"; `--il_display` and two readers at the sources of `6e27aaf7`, C23
+and C++20):
+
+| Probe | Found | Branch taken |
+|---|---|---|
+| (a) the type | in each declaration's own type the typedef survives from the pointer to the routine type, at every position and in every spelling; the composite type of several declarations loses it, for functions and for variables; `seq_shape` takes none of them, but a user's typedef of the header's own shape | item 1 as written, read from `declared_type`; the comparison extended to results and variables; a contract on the sequence shape refused |
+| (b) the callee | a plain value expression at every form; `(*p)` one indirection whose type equals its operand's; no conversion node | item 6 as written; `(**p)(v)` pinned |
+| (c) the designator | the routine, its address or the folded constant, the last in C too; many refused spellings fold to that constant and are told apart by its source tree only | item 4 with the source-tree rule |
+| (d) under the series | session 4's (Part B's first step) | |
+| (e) the graph's readers | three, all after the last body; no reader before; the VIR's own graph is rebuilt from the calls and sees the dispatcher | item 7's completion point, with no move and no pre-pass |
+
+**S62** (the second il-analyst, 2026-12-21, `internal/pending/m4.7/s1/il-analyst-s62-report-1.md` and `-2.md`; Silicon
+at the pins; the fixtures are cerastes's own emission of C programs that write the pointer as an `int` and the two
+methods as C functions, with the range `requires` of the pointer's formal removed by hand; the times are measurements,
+not guarantees):
+
+| Spike | Found | Branch taken |
+|---|---|---|
+| (a) the dispatcher | the positives verify in 4 to 7 s: a type over integers, types that own, read and consume through a pointer parameter, one over `cerastes_old`, a reading implementer of an owning type; each of 31 must-fail twins fails at its own row and only there: an implementer that promises less (`postcondition`), requires more (`precondition`), needs or keeps a permission (`permission`, `leak`), a caller without `p != NULL`, `assert false` at every entry, in every branch and after every call; an exported function with a `static` local that calls through the pointer and then checks the local **verifies without item 8's atoms and fails at the `check` with them**, through a declared-only function too; one row of the dispatcher per clause needs `fp != NULL` as a `requires` entry of its own | items 2 and 5 to 8 as written |
+| (b) cells, `const` tables | session 5 (before Part C) | |
+| (c) an instance over a place | `nodes_filter` by reference verifies in 9 to 16 s with a count getter and with a sequence getter, and so does a caller that passes `&s->head`; the `requires` is feasible; each of 21 must-fail twins fails at a row with a category: `assert false` after the `requires`, under `*n == NULL` and after each call; the old value's instance returned and `free(node)` without `*n = next` (`permission`); a recursion that does not shorten the list (`termination`); a read of `*n` kept across the call (`check`); the cell inside its own node, from honest C and from an impossible state (the separation row); without the separation row that impossible state fails only at Viper's own precondition; `nodes(*n) && owns(*n)` in that order is not well formed; no entry hint is needed. Not exercised: two instances in one contract, `*n == *m`, a predicate loop, the call through the pointer inside the filter (S62 (d)) | items 13 to 15 as written, item 16 with the order of its rows and its snapshot; its strict pair row with a loaded pointer and two places in one contract are not carried by this evidence: spiked at Part N1's start, or refused |
+| (d) the ports whole | before Part P | |
+| (e) the address of a local | before Part N2 | |
+
+## Consequences
+
+- A C callback is verifiable where C puts it: the type says what a call may assume and what it needs, the conversion is
+  where a function is proved to meet it, and the user writes nothing about a pointer but `p != NULL`.
+- What is trusted grows by one method per function type: a function another unit converted to the type meets its
+  contract. The single-unit assumption already trusts that unit's declared functions the same way.
+- Termination has a wider blind spot than before (item 8): a recursion that closes only through another unit's use of a
+  pointer is not seen. A recursion this unit can see is refused, so no measured recursion through a pointer exists
+  before a function type can carry a measure (M8).
+- An implementer is proved once per type, for every call: a function whose contract is stronger than the type's is
+  refused at its conversion even where one caller would meet it. The contract belongs on the type.
+- A `static` local of an escaped function (converted, or not of internal linkage) is unknown after every call through a
+  pointer, and that of a converted function after every call of a declared-only function: a program that relied on such
+  a value needs a parameter or a global. No program without a function pointer changes.
+- A predicate instance over a place (`nodes(*n)`) makes the by-reference list functions of C verifiable; every other
+  loaded place stays M8.

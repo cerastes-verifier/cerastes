@@ -1,0 +1,25 @@
+s62_c_byref_seq successfully lines= wall=14.890266163
+s62_c_byref_stack_false_fail found 1 error lines=335, wall=15.833745197
+s62_c_byref_stack_false_seq_fail found 1 error lines=373, wall=13.663690683
+s62_c_byref_stack_seq successfully lines= wall=13.511106486
+s62_c_byref_stack successfully lines= wall=15.595056450
+s62_c_byref successfully lines= wall=14.316320172
+s62_c_false_call_drop_fail found 1 error lines=175, wall=11.354407444
+s62_c_false_call_drop_seq_fail found 1 error lines=214, wall=12.263195275
+s62_c_false_call_keep_fail found 1 error lines=101, wall=10.711200108
+s62_c_false_call_keep_seq_fail found 1 error lines=141, wall=11.653473796
+s62_c_false_null_fail found 1 error lines=193, wall=11.526494563
+s62_c_false_null_seq_fail found 1 error lines=232, wall=11.870935212
+s62_c_false_requires_fail found 1 error lines=64, wall=6.341423468
+s62_c_false_requires_seq_fail found 1 error lines=104, wall=7.595714187
+s62_c_no_shorten_fail found 1 error lines=113, wall=12.044429852
+s62_c_no_shorten_seq_fail found 1 error lines=152, wall=13.296287804
+s62_c_old_value_drop_fail found 1 error lines=165, wall=11.541093900
+s62_c_old_value_drop_seq_fail found 1 error lines=204, wall=12.470357734
+s62_c_old_value_keep_fail found 1 error lines=130, wall=11.058037803
+s62_c_old_value_keep_seq_fail found 1 error lines=169, wall=11.238329411
+s62_c_self_cell_fail found 1 error lines=350, wall=11.612665343
+s62_c_self_held_fail found 1 error lines=314, wall=11.768918107
+s62_c_self_held_seq_fail found 1 error lines=352, wall=11.226295408
+s62_c_stale_read_fail found 2 error lines=102,178, wall=11.167613300
+s62_c_stale_read_seq_fail found 2 error lines=142,217, wall=11.138584673

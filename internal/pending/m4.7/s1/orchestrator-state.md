@@ -1,0 +1,27 @@
+# M4.7 session 1: orchestrator state
+- 2026-12-21T21:11:18Z start; plan .claude/plans/m4-7-function-pointers.md, from Step 0; branch m4.7 at b22e7529 (clean)
+- commits: NO attribution trailer (CLAUDE.md overrides the harness reminders)
+- session 10 of M4.6 runs beside: worktree m4.6 untouched; our cap 5 verifier runs, <= 12 - pgrep -c java; no watchdog; no local check.sh
+- 2026-12-21T21:13:27Z read: plan, handoff, notes/m4.7.md, records' items, planning texts. Advisor: no `advisor` tool in this session; the agent `advisor` is used.
+- tools adapted from s9 into build/m4.7/s1/tools (land.sh pointed at refs/heads/m4.6: FIXED to m4.7 before any use)
+- briefings written: build/m4.7/s1/briefings/{common,edg-backend,il-analyst-s62,test-mutator,lint-owner,edg-fork}.md
+- DEVIATION 1 (within the cap of 5): shares of Step 0: edg-backend 3, S62 agent 2, test-mutator 0 (nothing of its can run before Part A), lint-owner 0; the plan had 1/1/2/1
+- 2026-12-21T21:13:44Z agents started: edg-backend (ad61b98b810dca2b6), il-analyst-s62 (aa0a463e614c5940f), test-mutator (aaacd02cc556992c2), lint-owner (a02568f9387c5d849), edg-fork (a9631b753376cd20a); state files build/m4.7/s1/<role>-state.md
+- meanwhile: the orchestrator drafts record 0076 from the plan's §2 (build/m4.7/s1/record-0076-draft.md)
+- 2026-12-21T21:15:38Z record draft  build/m4.7/s1/record-0076-draft.md; open points O1 to O5 in record-open-points.md (for the advisor's checkpoint); probes build/m4.7/s1/orch/o1_*.c to run on the base binary
+- 2026-12-21T21:21:22Z BOOTSTRAP-DONE (21:20Z). lint-owner done (report 1: 4 decisions -> O6..O10); agent finished, not resumed this session unless needed
+- 2026-12-21T21:21:22Z ran 2 probes (o1_*): both verified, exit 0: the exported-static-local callback hole exists TODAY (question for the owner at the close, advisor first)
+- 2026-12-21T21:21:48Z draft of record 0076 edited for O1 to O10 (proposals; the advisor reads them before filing); FILL marks wait for P94 and S62
+- 2026-12-21T21:24:10Z test-mutator report 1 in (F1 table: 7 encode.cpp sites + 17 test comment lines; F6, F7 empty; O11 to O14). Resumed: Commit R's test comments, then task 2 (Part A's tests)
+- FOR THE OWNER at the close: O14 (forall_reject_form_pointer_global.c outside the Flips; F5 is Part A's)
+- 2026-12-21T21:26:46Z edg-backend report 1 in: build, frozen/base, P94 (a)(b)(c)(e) first branch each, no stop; its 5 decisions adopted into the draft (declared_type; variables and results compared; K p = K *p; contract on the seq shape refused; one designator indirection; the folded constant by its source tree in C too). It is near its context limit: replaced.
+- edg-backend-r (ac84273247261a48d) started: Commit R's 7 strings, base DONE, the proof. Baseline driver build/m4.7/s1/edg-backend/baseline.sh still running (pid 1215481), ~22:20Z
+- test-mutator: Commit R's 17 comment lines are in the tree
+- 2026-12-21T21:27:00Z auditor-r (aa41a011233f0f74d) started: Commit R's 20-minute read, beside the proof
+- 2026-12-21T21:34:25Z auditor-r report 1 (saved): PASS on points 1 to 3; point 4 waits for the proof. Finding 1 taken (one comment restored to M4.7 by the test-mutator: Commit R is 7 strings + 16 comments); findings 2, 5 taken in the draft; finding 4 and note 7 (a sequence with a marker is called "a pointer to a function", fail closed; probe orch/seqmark.c) -> Part A's briefing
+- 2026-12-21T21:34:37Z il-analyst-s62 report 1 (disk): S62 (a) PASS (6 positives, 31 twins each at its row; the unframed possible target verifies = the reason for item 8). (c) in progress
+- 2026-12-21T21:36:31Z test-mutator report 2 in: Commit R's 16 comments done; Part A's tests pre-registered, 139 files (31/61/47),  build/m4.7/s1/part-a-tests (DEVIATION 2: the plan said about 70; ten near-duplicates named for dropping in session 2). Agent at 376k tokens: replaced when next needed.
+- S62's fixtures enter tests/viper-smoke with the part that builds each form (M4.6's precedent), kept in internal/pending/m4.7/s1/s62 until then
+- 2026-12-21T21:37:00Z edg-fork reports 1, 2 in: FP approach 1; series committed on cerastes-fntype: 8449abf52e, b79f89bc56, 3e793816f6, 59c521cb6e (tip); checked: no trailer, no "cerastes" string, owner's clone untouched, no container left. Agent done (session 3 starts a fresh one). internal/upstream/attribute-registration.md §5.16 is in the tree, uncommitted -> the Step 0 commit. Its choices accepted (stricter than functions: a later typedef without the list is an error)
+- fork worktree .claude/worktrees/m4.7-fork keeps build/ (956 MB) for session 3; m4.7-edg not created yet (session 3)
+- 2026-12-21T21:45:04Z il-analyst-s62 report 2: S62 (c) PASS (4 positives, 21 twins; nothing for the owner); agent done. Record draft complete (31 KB), reflowed. Advisor call 1 started (brief briefings/advisor-1.md: checkpoint before filing, Q1 to Q8)

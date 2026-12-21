@@ -620,6 +620,55 @@ instantiation scope that was pushed after the code was entered is on the scope s
 first), which also ends the false refusal of a ghost statement that instantiated a constexpr or deduced-return template (its body's
 statements were counted as the code's). B5 (S25): a set of overloads that are all spec-only hides a function of an enclosing scope from real code; when resolution finds no viable function in the set no function is selected and nothing was refused; the name of such a set is now refused as a single one is. **Not built:** the mixed set (a function of the program and a spec-only overload of one name in one scope, an ambiguity between them): the general rule would be in overload resolution; the embedding program closes it by giving a spec-only function a name that nothing else declares.
 
+### 5.16 T1 to T4: a contract on a typedef of a function type (branch `cerastes-fntype`, from `f6ef17b29e`; local, not pushed)
+
+What it does. A registered, entity-attached attribute with the new flag `RAF_TYPEDEF_FUNCTION_TYPE` (the feature macro is
+`EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`, the test attributes `edg::r_tpre`, `edg::r_tpost`, `edg::r_tany`) can also stand
+after the parameter list of the function declarator of a typedef declaration:
+
+    typedef bool int_predicate(int x) [[ns::pre(x > 0)]] [[ns::post(r, r || x < 9)]];
+
+The attribute stays on the function type (the `tk_routine` entry that the typedef names, location `al_post_func`), its
+arguments are scanned with the parameters in scope, and a signature that starts with `R` names the result with the levels
+a function's has (the result `{1,0}`, the parameters one level up in such an attribute). A program that embeds the front
+end uses it to give a function type a contract: what a call through a pointer of that type may assume, and what a
+function converted to it must meet.
+
+The accepted position is identified positively: a typedef declaration at file or namespace scope (not class, function or
+template scope) with one declarator (it is followed by `;`), whose function declarator applies to the declarator-id
+itself, with no parentheses of its own, and whose function type has a prototype. Everything else is the error it was:
+a pointer or reference to function, a pointer to member, an alias-declaration, a member or block typedef (in a template
+too), several names, a returned or parenthesized function declarator, a parameter of function type, a type-id, the
+attribute in front of the declaration or after the declarator-id, and any attribute without the flag. A later
+declaration of the typedef must have equivalent attributes of this kind, in order (a parameter is its position), or it
+is the redeclaration mismatch error, also when one of the two has none: the typedef keeps its first type, so they would
+be lost.
+
+The mechanism (no IL layout, enumeration or `il_display` change): `r_declarator` gives a typedef no `func_info`, so it
+passes a new declarator flag `DI_IS_TYPEDEF_FUNCTION_DECLARATOR` to `function_declarator`; a field of the declaration
+state (`on_typedef_function_declarator`) is set while the attributes are attached, and `check_target_entity_match`
+accepts the target `r` on a `tk_routine` then; `decl_typedef` calls `check_typedef_function_type_attributes`. A flagged
+attribute's target cannot have a property switch for `r` (there is no routine to check).
+
+| Letter | SHA | Subject |
+|---|---|---|
+| T1 | `8449abf52e` | The flag: accepted on a file-scope or namespace-scope typedef, everything else refused |
+| T2 | `b79f89bc56` | A signature that starts with `R` names the result |
+| T3 | `3e793816f6` | A later declaration of the typedef must have the same attributes; the feature macro |
+| T4 | `59c521cb6e` | The pending-change notes: shorter titles and `allowed_words` (notes only) |
+
+Tests (C++20 and C23; recorded with `edgy -W`, both 64-bit configurations): `GH-typedef-fn`, `-c`, `-err`, `-err-c`,
+`-result`, `-result-c`, `-result-err`, `-redecl`, `-redecl-c`, `-redecl-err`, `-redecl-err-c`.
+
+Not built, and where the attributes can be lost afterwards (a reader must rest on the typedef, not on a type that the
+front end composed): the composite type of a redeclared variable or function, or of the arms of `?:`, can name another
+typedef of the same function type (each arm or declaration wins in some order) or be a plain function type without
+attributes, with no diagnostic (`extern F *p; extern int (*p)(int);`); two function types with different contracts are
+the same type to the language, so a conversion between them is silent; a using-declaration that follows a typedef of
+the same name, or a using-directive that brings a second one, is not compared; a template substitution that rebuilds a
+function type copies no attribute of it (a namespace-scope typedef's type is never dependent); a function declared with
+the typedef does not get them. Modules (IFC) and the correspondence of several translation units were not examined.
+
 ## 6. What an embedding program writes and what it gets
 
 A program registers its namespace before calling `edg_main` (example from the

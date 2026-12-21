@@ -1,0 +1,5 @@
+"/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seqtag.c", line 3: error #cerastes-sequence: a ghost sequence "cerastes_seq(int)" where only a `pure` function's parameter or result stands one (a member, a global, an ordinary local, an ordinary function's parameter or result, a pointee: M8, record 0074 item 3; a lemma's parameter and a ghost local: Parts G and L) (decision 0074)
+  void p_tag(TagF *p) { (void)p; }
+       ^
+
+1 error detected in the compilation of "/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/build/m4.7/s1/p94/a_seqtag.c".
