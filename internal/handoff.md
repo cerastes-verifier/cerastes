@@ -225,6 +225,9 @@ file (250 lines at most). M4.7's planning session sets its own.
    - *Options.* (a) Accept it as the listed limit it is now. (b) A later session restores the old text in those shapes
      (by Silicon's exhale mode and a provable alias): a design and an audit round.
    - *Recommendation:* (a); (b) belongs with the lint side session's next round of 668 work if you want it.
+
+b
+
 2. **Question 672: question 667's build** (the design `internal/pending/m4.6/s9/667/design-667.md`). **Unsound in
    principle** today (your answer (a) to 667 stands): a program's own `#if _FORTIFY_SOURCE` or `#ifdef __EDG__` verifies
    a branch the native build does not compile.
@@ -237,6 +240,9 @@ file (250 lines at most). M4.7's planning session sets its own.
      residuals: **yes**; (iii) a listed name in a skipped group or an unused macro body refused too, as `__COUNTER__`
      already is: **yes**.
    - *Recommendation:* (a) with the three defaults.
+
+b, can be done in the same side session as the questions above and below
+
 3. **Question 763 (S11): a loop beside a structure pointer that may be null reports a false `permission`.** **Fail
    closed** (a correct program is refused; no wrong program verifies); older than S11 and outside its plan.
    - *The facts.* `struct pair *p = NULL; if (c) { p = calloc(...); } int *x = malloc(...);`, then a loop that writes `p->a`
@@ -248,3 +254,5 @@ file (250 lines at most). M4.7's planning session sets its own.
    - *Options.* (a) A short session of its own before M4.8 (the rule, its proofs, an audit). (b) M4.8, which you said is
      getting too much (499). (c) M8, as pinned: the pages' own idiom `p == NULL || ...` keeps failing there until then.
    - *Recommendation:* (a), the advisor's too. Unanswered: nothing is built.
+
+   a
