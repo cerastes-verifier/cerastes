@@ -1538,9 +1538,17 @@ The constructs that are rejected in this version are:
   `bool` underlying type or an enumerator outside the range of `int`, an
   enumeration declared without its enumerators and without an underlying type,
   lambdas, templates, `constexpr` and `consteval` functions,
-  variadic functions, function pointers, `CERASTES_REQUIRES` on `main`, a
+  variadic functions, `CERASTES_REQUIRES` on `main`, a
   `main` declared not to return, and `CERASTES_ENSURES` on a function declared
   not to return.
+* *Function pointers* other than parameters and locals whose address is not taken:
+  structure members, globals, `static` locals, array elements, results and pointers to
+  them; a parameter of a function without a body; a function type with a function pointer
+  among its parameters or as its result, or a variadic one; a contract on a function type;
+  a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against
+  null are accepted); a function's name anywhere but where a function pointer is
+  expected; and a call that could come back to its caller through a function pointer
+  (`cerastes-function_pointer_recursion`).
 * *Calls:* of a function with no body in the file and no contract, among them
   the functions of the C library that <<vlibc,vlibc>> does not cover yet (for
   example `quick_exit`, `+__builtin_trap+`, `+__builtin_unreachable+` and
@@ -1557,7 +1565,7 @@ The constructs that are rejected in this version are:
   argument of `free` and a `char *` given to the functions of <<string-h>>,
   `restrict` (on a parameter of your own: cerastes does not model it; drop the
   keyword),
-  and pointers to unions, to functions and to structures that are not supported
+  and pointers to unions and to structures that are not supported
   are rejected, and so are
   pointer conversions other than adding `const` to the object pointed to; its
   xref:memory.adoc#not-yet[list] names the rest, such as `+owns(*r.q)+` of a

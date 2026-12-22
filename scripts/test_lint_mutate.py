@@ -1724,5 +1724,77 @@ class LendClassTests(unittest.TestCase):
 ZERO_SCHAR = " && (forall k: Int :: { loc(block_of(res), k) } ((0 <= k) && (k < p_n__0)) ==> (loc(block_of(res), k).d_schar && (loc(block_of(res), k).v_schar == 0)))"
 
 
+class FnptrClassTests(unittest.TestCase):
+    """Record 0076's classes (M4.7 Part A) over `testdata/q76_fnptr/` (the dispatcher and the trusted method of `int (*)(int)` with two implementers, the fixture of test_lint_viper.py's FnptrMethodTests):
+    each class changes what it says, and the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
+    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2}
+
+    def read(self):
+        return (self.DATA / "fnptr_int.vpr").read_text().split("\n"), (self.DATA / "fnptr_int.vpr.map").read_text()
+
+    def test_the_classes_and_their_counts(self):
+        lines, map_text = self.read()
+        self.assertEqual(sorted(lm.FNPTR_CLASSES), sorted(self.COUNTS))
+        got: dict[str, int] = {}
+        for m in lm.generate(lines, lm.FNPTR_CLASSES, "trusted", map_text):
+            got[m.cls] = got.get(m.cls, 0) + 1
+        self.assertEqual(got, self.COUNTS)
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read()
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+            for m in lm.generate(lines, lm.FNPTR_CLASSES, "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                self.assertNotEqual((mt, mm), ("\n".join(lines), map_text), (m.cls, m.desc))
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (m.cls, m.line, m.desc))
+
+    def mutants(self, name, classes):
+        """The mutants of `classes` of an emitted file of the directory and whether the real lint leaves each clean."""
+        import lint_viper as lv
+        from unittest import mock
+        lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+        map_text = (self.DATA / f"{name}.vpr.map").read_text()
+        out = []
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+            for m in lm.generate(lines, frozenset(classes), "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                out.append((m.desc, not lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")))
+        return out
+
+    def test_a_branch_whose_number_only_a_comparison_brings_to_the_pointer_is_not_lost(self):
+        # Audit A, L1 (`q = needs; if (p == q) return p(0);`): both branches' drops are refused
+        got = self.mutants("fnptr_compare", {"fnptr-branch-dropped"})
+        self.assertEqual([clean for _d, clean in got], [False, False], got)
+
+    def test_a_stronger_contract_on_both_methods_is_refused(self):
+        # Audit A, L2, on emitted text: the result's, and the values of `static` locals (an enumeration's cells are not mutated by the class)
+        for name, at_least in (("fnptr_compare", 2), ("fnptr_static_local_atoms", 1)):
+            with self.subTest(name):
+                got = self.mutants(name, {"fnptr-contract-stronger"})
+                self.assertGreaterEqual(len(got), at_least, got)
+                self.assertFalse([d for d, clean in got if clean])
+
+    def test_without_the_rules_the_mutants_are_clean(self):
+        # the rules of record 0076 are what refuses them: with `lint_fnptr` doing nothing, a changed `ensures` of the trusted method and a branch's wrapper on the tail lint clean
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read()
+
+        def nothing(src, decls, map_text, *rest):
+            return map_text
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_fnptr", nothing):
+            clean = set()
+            for m in lm.generate(lines, frozenset({"fnptr-ext-ensures-changed"}), "trusted", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                clean.add((m.cls, not lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")))
+        self.assertIn(("fnptr-ext-ensures-changed", True), clean)
+
+
 if __name__ == "__main__":
     unittest.main()

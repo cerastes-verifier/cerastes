@@ -107,7 +107,10 @@ nothing is written about a value.
    to the same constant (P94 (c)), so the reader takes it only where the tree is `f` or `&f`, refuses a constant
    without a tree, and compares the routine's own signature with K's. (A static initializer holds its constant
    directly; what the front end folds before any tree is kept, C's `&*f` in a `return` or an argument and a static `(K
-   *){f}`, has the value of `f` and is read as `f`.) So `inc != NULL`, `inc == dec`, `if (inc)`, `bool b = inc;`,
+   *){f}`, has the value of `f` and is read as `f`. Two more forms, found while building: a use of a `const` local that
+   was initialized with a designator is folded to the function's constant, its source tree the variable, and is read as
+   the variable; a cast the compiler generates between compatible function types, `int (const int)` to `int (int)`, is
+   read through, the signatures compared as below.) So `inc != NULL`, `inc == dec`, `if (inc)`, `bool b = inc;`,
    `(*inc)(x)` and `(&inc)(x)` are refused: no value of a type K stands there. A function that is only declared, with a
    contract, is an implementer as one with a body is. Signatures are compared after C's adjustment of parameter types
    (`int a[3]` is `int *`), and by the VIR's types: C's compatible enumeration types, which the front end accepts
@@ -132,7 +135,9 @@ nothing is written about a value.
    branch of a dispatcher only, and refuses `function-type` anywhere else and any other non-`internal` category inside
    one (it anchors on the backquotes, not on the first bracket). "First conversion" is by source order. A row of the
    dispatcher outside a branch (its entry, the call of `fnptr_ext_<k>` at its end) is `internal`: it holds by
-   construction and has no C line. The harness reads the bracket too: `expect: error function-type:<row category> @
+   construction and has no C line. The dispatcher draws no pointer-use row (`lifetime`) on an argument it passes on or a
+   pointer it returns: the caller draws its own on its arguments and on the result, each implementer its own on what it
+   uses and returns. The harness reads the bracket too: `expect: error function-type:<row category> @
    L<n>`, so that the must-fail twins of one conversion are told apart. The note (a map entry has one) is the row's
    own, the clause that fails (the implementer's `requires` or the type's `ensures`), or the function's declaration
    where the row has none. Nothing else is trusted. The success line is unchanged (record 0011 item 9: its sentence
@@ -278,14 +283,19 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   scope or in a template (the fork's refusals; M5, M7); a function declared through a contract type (`int_predicate
   f;`); a variadic function type; `functions.c`'s predicate families and predicate constructors.
 - **Values:** a conversion between function types, to or from `void *` or an integer, a cast, `*f`; ordering and
-  arithmetic; a designator of `main` (record 0041: `program_start` is reached once), of a `pure` function, a predicate,
-  a lemma, a spec function, a library routine, a variadic or `noreturn` function, or of a function no direct call could
-  name; a function-pointer parameter, result, local or call in a `pure` function (item 10's element comparison apart),
-  a predicate, a getter, a lemma or ghost code (each reader refuses it itself, with the tag it has today for a type it
+  arithmetic; a designator of `main` (record 0041: `program_start` is reached once), of a `pure` function, a
+  predicate, a lemma, a spec function, a library routine, a variadic or `noreturn` function, a function whose contract
+  holds `cerastes_string` (a plain type has no string to give it), or of a function no direct call could name; a
+  function-pointer parameter, result, local or call in a `pure` function (item 10's element comparison apart), a
+  predicate, a getter, a lemma or ghost code (each reader refuses it itself, with the tag it has today for a type it
   cannot hold); one in a sequence or a measure; `owning`, the initialization markers and `not_invalidating` on one; a
-  counted heap block of function pointers; the library's own callback routines   (`qsort`, `bsearch`, `atexit`,
+  counted heap block of function pointers; the library's own callback routines (`qsort`, `bsearch`, `atexit`,
   `signal`: no contract, `void *`); C++'s own forms (references to functions, member pointers, lambdas, overload sets:
   M7).
+- **Until Part X: an `owning` `static` local** (or one with an owning member) that an escaped function reaches (its own or
+  a callee's), in a unit that converts or calls through a pointer: item 8's atom would hand its block through the trusted method, whose contract
+  would have to say that the block returned is the one taken (record 0054 item 2). Refused at its declaration; the
+  message names the way out, a file-scope variable, which a contract can name.
 - **By reference:** an instance over any other loaded place (`nodes(s->head)` in a contract, `**pp`, an element), in a
   loop invariant or a `check`, or beside `reads(*n)`; the list predicates of `owning` fields over a place; a predicate
   loop in a function that holds `owns(*n)` (0070 item 11); `fold` and `unfold` of `*n` directly; any use of `&x` but

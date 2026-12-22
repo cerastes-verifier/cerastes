@@ -109,7 +109,10 @@ level-2 section per category of `run_tests.DRIVER_CATEGORIES` (decision 0011 ite
 titled with the category name (`== overflow`), and each section includes, in a
 tagged region, at least one example whose header expects `error <that category> @ ...`
 (a `rejected` or `verified` example does not count, nor one that expects another
-category; an include in a comment does not count).  A section that is not a category,
+category; an include in a comment does not count).  For `function-type` the header
+names the failing row too, `error function-type:<row category> @ ...` (record 0076
+item 5): any row category counts for the section `== function-type`, and none counts
+for the section of the row's own category.  A section that is not a category,
 a category twice and a missing category are problems.  The rule is inactive while the
 page does not exist and the tree has no verify test; it is mandatory (a missing page
 is a problem) once any `verified`, `error` or `rejected` C or C++ test is under
@@ -1282,8 +1285,9 @@ def check_error_messages(root: Path, component: Path, text: str | None,
         seen[title] = first
         if not any(title in example_error_categories(inc, component)
                    for inc in includes if first <= inc.line <= last and not inc.in_comment):
+            expects = f"{title}:<row category>" if title == rt.FUNCTION_TYPE else title
             problem(first, f"the section `== {title}` includes no example whose header expects "
-                           f"`error {title} @ ...`: show the error with a must-fail example")
+                           f"`error {expects} @ ...`: show the error with a must-fail example")
     for category in sorted(rt.DRIVER_CATEGORIES - set(seen)):
         problem(1, f"no section `== {category}`: every category of the driver is explained "
                    "(decision 0011 item 10)")

@@ -36,6 +36,15 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  The classes of record 0076 (M4.7 Part A, the two methods of a function type; both scopes):
+  fnptr-ext-ensures-changed  an `ensures` of the trusted method `fnptr_ext_<k>` replaced by `ensures false`, or dropped
+  fnptr-ext-tag-dropped      the trusted method's tag dropped
+  function-type-moved        the map alone: a `function-type` entry unwrapped, its wrapper given to a row of the tail, or another branch's message given to it
+  fnptr-branch-dropped       a whole branch of a dispatcher dropped (refused where the implementer's number is written down in a value that reaches a dispatcher; else check_program alone)
+  fn-range-added             a range on the pointer's formal stated by both methods of one type (equal clauses, and still a fact about a pointer)
+  fnptr-contract-stronger    BOTH methods of one plain type state more than the type, alike: `ensures res == 7` added, the result's `ensures` narrowed to [7, 7], or a value fact of a `static` local
+                             conjoined to its atom's `requires` and `ensures` (equal clauses that Silicon cannot refute where the type has no implementer; a contract type is left out)
+
   Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
   --scope contracts, and --scope trusted for the rows a bodyless method assumes):
   string-bound-dropped   the prologue row `requires (0 <= SL) && ((SL + 1) <= MAX)` dropped
@@ -204,6 +213,7 @@ is --jobs, else CERASTES_JOBS, else 1.
 
 import argparse
 import collections
+import itertools
 import multiprocessing
 import random
 import re
@@ -224,6 +234,7 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -341,11 +352,12 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
 KINDS = ("alloc_arr_struct", "zero_arr_struct", "alloc_arr_row", "alloc_arr_mat", "zero_arr_row", "zero_arr_mat", "alloc_arr_", "zero_arr_", "copy_arr_",
-         "alloc_struct_", "alloc_", "program_start", "f_", "pf_", "pg_")
+         "alloc_struct_", "alloc_", "program_start", "fnptr_call_", "fnptr_ext_", "f_", "pf_", "pg_")
 
 
 def kind_of(method: str) -> str:
@@ -372,6 +384,7 @@ class Mutant:
     drops: set[int] = field(default_factory=set)
     double_after: int = 0  # a line to state twice (0: none)
     inserts: list[tuple[int, str, int]] = field(default_factory=list)  # (after this line, a new line, the line whose map entries it takes (0: none)); the later lines and the map shift
+    retags: dict[int, tuple[str, str]] = field(default_factory=dict)  # line -> (category, message) of its map entries, the text left alone
 
 
 def methods_of(lines: list[str]) -> list[Method]:
@@ -668,7 +681,7 @@ def offset_mutants(lines: list[str], meth: Method, classes: frozenset[str]) -> l
 
 _CALL_SHAPE = re.compile(r"^\s*assert \(\(\(\((?P<a>[\w$']+) != null\) && .* && \(0 <= (?P<t>[\w$']+)\)\) && \(0 <= (?P<n>[\w$']+)\)\) && "
                          r"\(\(\(offset_of\((?P=a)\) \+ (?P=t)\) \+ (?P=n)\) <= len\(block_of\((?P=a)\)\)\)$")
-_CALL_STMT = re.compile(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?(?P<f>f_[\w$']+)\((?P<args>.*)\)$")
+_CALL_STMT = re.compile(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?(?P<f>(?:f_|fnptr_call_)[\w$']+)\((?P<args>.*)\)$")
 
 
 def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
@@ -2192,12 +2205,118 @@ def arg_mutants(lines: list[str], classes: frozenset[str], scope: str) -> list[M
     return out
 
 
-def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Mutant]:
+# record 0076 (M4.7 Part A): the two methods of a function type.  The classes: an `ensures` of the trusted method (it is assumed) replaced by `ensures false`, or dropped; its trusted tag
+# dropped; a `function-type` entry of the map unwrapped (its row's own category and text), given to a row of the tail, or given the message of another branch's (another function's name);
+# a whole branch of the dispatcher dropped (an implementer without a branch: the lint sees it where the function's number is written down).  Both scopes.
+_FNPTR_BRANCH = re.compile(r"^  if \(v_[\w$']+ == [1-9][0-9]*\) \{$")
+_FUNCTION_TYPE_MSG = re.compile(r"^`[^`]+` does not satisfy `[^`]+`: \[(?P<row>[a-z][a-z-]*)\] (?P<msg>.*)$")
+
+
+def fnptr_branches(lines: list[str], meth: Method) -> list[range]:
+    """The line ranges of the branches of the dispatcher `meth`."""
+    out: list[range] = []
+    n = meth.line
+    while n < len(lines) and not METHOD_RE.match(lines[n]):
+        if _FNPTR_BRANCH.match(lines[n]):
+            end = next(k for k in range(n + 1, len(lines)) if lines[k] == "  }")
+            out.append(range(n + 1, end + 2))
+            n = end
+        n += 1
+    return out
+
+
+_STATIC_CELL = re.compile(r"acc\((?P<cell>loc\(GB_[\w$']+\(\), 0\)\.v_(?:schar|uchar|short|ushort|int|uint|long|ulong))\)")
+
+
+def fnptr_stronger(lines: list[str], call: Method, ext: Method) -> list[Mutant]:
+    """The mutants of class `fnptr-contract-stronger` for one plain type: the same change to both methods."""
+    def clauses(meth: Method, keyword: str) -> list[int]:
+        return [n for n in meth.rows if lines[n - 1].strip().startswith(keyword + " ")]
+
+    out: list[Mutant] = []
+    head = lines[call.line - 1]
+    if re.search(r"returns \(res: Int[,)]", head):
+        out.append(Mutant("fnptr-contract-stronger", call.line, f"{call.name}: `ensures res == 7` by both methods",
+                          inserts=[(m.rows[-1], "  ensures res == 7", 0) for m in (call, ext)]))
+        narrowed = {n: "  ensures (7 <= res) && (res <= 7)" for m in (call, ext) for n in clauses(m, "ensures") if re.search(r"<= res\) && \(res <=", lines[n - 1])}
+        if narrowed:
+            out.append(Mutant("fnptr-contract-stronger", min(narrowed), f"{call.name}: the range of `res` narrowed in both methods", narrowed))
+    cells = {c.group("cell") for n in clauses(call, "ensures") for c in _STATIC_CELL.finditer(lines[n - 1])}
+    for cell in sorted(cells):
+        edits = {n: f"{lines[n - 1]} && ({cell} == 7)" for m in (call, ext) for n in m.rows if f"acc({cell})" in lines[n - 1]}
+        out.append(Mutant("fnptr-contract-stronger", min(edits), f"{call.name}: a value of `{cell}` stated by both methods", edits))
+    return out
+
+
+def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    out: list[Mutant] = []
+    entries: dict[int, list[str]] = {}
+    for row in (map_text or "").split("\n"):
+        f = row.split("\t")
+        if len(f) in (7, 8) and f[0].isdigit():
+            entries.setdefault(int(f[0]), f)
+    for meth in meths:
+        if meth.name.endswith("__wf"):
+            continue
+        if "fn-range-added" in classes and meth.name.startswith("fnptr_call_") and meth.rows:
+            stem = meth.name.replace("fnptr_call_", "fnptr_ext_")
+            ext = next((m for m in meths if m.name == stem and m.rows), None)
+            formals = [p.partition(":")[0].strip() for p in lines[meth.line - 1].partition("(")[2].partition(")")[0].split(",") if not p.strip().endswith("Perm")]
+            if ext is not None and formals:
+                row = f"  requires ((-2147483648) <= {formals[-1]}) && ({formals[-1]} <= 2147483647)"
+                out.append(Mutant("fn-range-added", meth.line, f"{meth.name}: a range on the pointer, by both methods",
+                                  inserts=[(meth.rows[0] - 1, row, meth.rows[0]), (ext.rows[0] - 1, row, ext.rows[0])]))
+        if "fnptr-contract-stronger" in classes and meth.name.startswith("fnptr_call_") and meth.rows:
+            ext = next((m for m in meths if m.name == meth.name.replace("fnptr_call_", "fnptr_ext_") and m.rows), None)
+            above = list(itertools.takewhile(lambda text: text.startswith("//"), reversed(lines[:meth.line - 1])))
+            if ext is not None and not any(text.startswith("// C/C++ contract type ") for text in above):
+                out += fnptr_stronger(lines, meth, ext)
+        if meth.name.startswith("fnptr_ext_"):
+            if "fnptr-ext-ensures-changed" in classes:
+                for n in meth.rows:
+                    if (cm := CLAUSE_RE.match(lines[n - 1])) is not None and cm.group(2) == "ensures":
+                        out.append(Mutant("fnptr-ext-ensures-changed", n, f"{meth.name}: `ensures false`", {n: f"{cm.group(1)}ensures false"}))
+                        out.append(Mutant("fnptr-ext-ensures-changed", n, f"{meth.name}: the `ensures` dropped", drops={n}))
+            if "fnptr-ext-tag-dropped" in classes:
+                for n in range(meth.line - 1, 0, -1):
+                    if not lines[n - 1].startswith("//"):
+                        break
+                    if "cerastes:trusted-contract" in lines[n - 1]:
+                        out.append(Mutant("fnptr-ext-tag-dropped", n, f"{meth.name}: the trusted tag dropped", {n: DROPPED}))
+                        break
+        if not meth.name.startswith("fnptr_call_"):
+            continue
+        branches = fnptr_branches(lines, meth)
+        if "fnptr-branch-dropped" in classes:
+            for b in branches:
+                out.append(Mutant("fnptr-branch-dropped", b.start, f"{meth.name}: a branch dropped", drops=set(b)))
+        if "function-type-moved" not in classes:
+            continue
+        wrapped = [[n for n in b if n in entries and entries[n][2] == "function-type"] for b in branches]
+        inside = {n for b in branches for n in b}
+        end = next((k + 1 for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines) + 1)
+        tail = [n for n in range(meth.line, end) if n in entries and n not in inside]
+        for k, rows in enumerate(wrapped):
+            for n in rows:
+                m = _FUNCTION_TYPE_MSG.match(entries[n][6])
+                if m is not None:
+                    out.append(Mutant("function-type-moved", n, f"{meth.name}: the wrapper taken off", retags={n: (m.group("row"), m.group("msg"))}))
+                if tail:
+                    out.append(Mutant("function-type-moved", n, f"{meth.name}: a row of the tail given the wrapper", retags={tail[-1]: ("function-type", entries[n][6])}))
+                other = next((o[0] for j, o in enumerate(wrapped) if j != k and o), None)
+                if other is not None:
+                    out.append(Mutant("function-type-moved", n, f"{meth.name}: the row of another branch's function", retags={n: ("function-type", entries[other][6])}))
+    return out
+
+
+def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
     types = struct_types(lines)
     out: list[Mutant] = []
     in_scope = [m for m in meths if scope == "contracts" or not m.has_body]
+    if classes & FNPTR_CLASSES:
+        out += fnptr_mutants(lines, meths, classes, map_text)
     if classes & OFFSET_CLASSES:
         for meth in in_scope:
             out += offset_mutants(lines, meth, classes)
@@ -2288,7 +2407,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str) -> list[Muta
                 continue
             w = witness_of(head)
             have = {e.partition("=")[0] for e in w[1]} if w else set()
-            c_built = meth.name.startswith("f_") or meth.name == "program_start"
+            c_built = meth.name.startswith(("f_", "fnptr_call_", "fnptr_ext_")) or meth.name == "program_start"
             cls = "witness-added-formal" if c_built else "witness-added-head"
             if cls not in classes:
                 continue
@@ -2338,6 +2457,14 @@ def apply(lines: list[str], map_text: str | None, mut: Mutant) -> tuple[str, str
     for n in mut.drops:
         new[n - 1] = DROPPED
     entries = [e for e in map_text.split("\n") if e.strip()] if map_text is not None else None
+    if entries is not None and mut.retags:
+        retagged = []
+        for e in entries:
+            f = e.split("\t")
+            if f[0].isdigit() and int(f[0]) in mut.retags:
+                f[2], f[6] = mut.retags[int(f[0])]
+            retagged.append("\t".join(f))
+        entries = retagged
     if entries is not None and mut.drops:
         entries = [e for e in entries if not (re.match(r"\d+", e) and int(re.match(r"\d+", e).group()) in mut.drops)]
     if mut.double_after:
@@ -2394,7 +2521,7 @@ def judge_file(job: tuple[str, frozenset[str], str, int, int]):
     own_base = lintcmp.lint_text(base_lint, text, map_text, "F") if base_lint else None
     if own_new:
         return path, False, None, []
-    muts = generate(lines, classes, scope)
+    muts = generate(lines, classes, scope, map_text)
     if cap:
         by_class: dict[str, list[Mutant]] = {}
         for m in muts:

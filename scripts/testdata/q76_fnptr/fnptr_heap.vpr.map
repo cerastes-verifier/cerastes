@@ -1,0 +1,58 @@
+31	not.wellformed	internal	p3.c	4	6	internal check: well-formedness of the contract of `alloc`
+31	postcondition.violated	internal	p3.c	4	6	internal check: Silicon's own check of the postcondition of `alloc`
+32	not.wellformed	internal	p3.c	5	5	internal check: well-formedness of the contract of `alloc`
+32	postcondition.violated	internal	p3.c	5	5	internal check: Silicon's own check of the postcondition of `alloc`
+36	call.precondition	internal	p3.c	7	18	internal check: Silicon's own check of the precondition of `malloc`
+37	assert.failed	lifetime	p3.c	7	18	uses the pointer after the object it points to may have ended
+39	assert.failed	permission	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+40	assert.failed	internal	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+41	assert.failed	permission	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+42	assert.failed	permission	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+43	assert.failed	internal	p3.c	7	5	the liveness cell of a block is at slot -2	p3.c:5:this is the postcondition
+44	assert.failed	permission	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+45	assert.failed	internal	p3.c	7	5	the lengths of a block	p3.c:5:this is the postcondition
+46	assert.failed	permission	p3.c	7	5	returns without owning the whole allocation `r` points to, which its contract promises	p3.c:5:this is the postcondition
+47	assert.failed	uninitialized	p3.c	7	5	returns `*r` without a value, but its contract promises the whole allocation with its contents	p3.c:5:this is the postcondition
+48	assert.failed	internal	p3.c	7	5	the range of the value under its flag	p3.c:5:this is the postcondition
+49	assert.failed	internal	p3.c	7	5	internal check: the pointer a function returns is well-formed
+51	assert.failed	missing-return	p3.c	8	1	control may reach the end of `alloc` without returning a value
+53	assert.failed	leak	p3.c	8	1	`alloc` may return while it still owns an allocation that its `ensures` does not hand back
+58	not.wellformed	internal	p3.c	10	6	internal check: well-formedness of the contract of `nothing`
+58	postcondition.violated	internal	p3.c	10	6	internal check: Silicon's own check of the postcondition of `nothing`
+62	assert.failed	internal	p3.c	12	5	internal check: the pointer a function returns is well-formed
+64	assert.failed	missing-return	p3.c	13	1	control may reach the end of `nothing` without returning a value
+66	assert.failed	leak	p3.c	13	1	`nothing` may return while it still owns an allocation that its `ensures` does not hand back
+71	not.wellformed	internal	p3.c	16	5	internal check: well-formedness of the contract of `use`
+78	assert.failed	null-dereference	p3.c	18	15	calls `f`, which may be null	p3.c:18:a call through a function pointer needs it to be non-null
+79	call.precondition	internal	p3.c	18	15	internal check: Silicon's own check of the precondition of `fnptr_call_1`
+80	assert.failed	lifetime	p3.c	18	15	uses the pointer after the object it points to may have ended
+83	assert.failed	leak	p3.c	19	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+88	not.wellformed	internal	p3.c	21	5	internal check: well-formedness of the contract of `main`
+88	postcondition.violated	internal	p3.c	21	5	internal check: Silicon's own check of the postcondition of `main`
+91	assert.failed	precondition	p3.c	23	8	the precondition of `use` may not hold	p3.c:16:this is the requirement of `use`
+92	call.precondition	internal	p3.c	23	8	internal check: Silicon's own check of the precondition of `use`
+93	assert.failed	precondition	p3.c	24	8	the precondition of `use` may not hold	p3.c:16:this is the requirement of `use`
+94	call.precondition	internal	p3.c	24	8	internal check: Silicon's own check of the precondition of `use`
+97	assert.failed	missing-return	p3.c	26	1	control may reach the end of `main` without returning a value
+99	assert.failed	leak	p3.c	26	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
+105	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+105	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+106	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+106	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+112	not.wellformed	internal	p3.c	15	6	internal check: well-formedness of the contract of `fnptr_ext_1`
+112	postcondition.violated	internal	p3.c	15	6	internal check: Silicon's own check of the postcondition of `fnptr_ext_1`
+117	not.wellformed	internal	p3.c	15	6	internal check: well-formedness of the contract of `fnptr_call_1`
+118	not.wellformed	internal	p3.c	15	6	internal check: well-formedness of the contract of `fnptr_call_1`
+118	postcondition.violated	internal	p3.c	15	6	internal check: Silicon's own check of the postcondition of `fnptr_call_1`
+127	call.precondition	internal	p3.c	23	9	internal check: Silicon's own check of the precondition of `alloc`
+129	assert.failed	internal	p3.c	23	9	internal check: the pointer a function returns is well-formed
+130	assert.failed	function-type	p3.c	23	9	`alloc` does not satisfy `int * (void)`: [leak] `fnptr_call_1` may return while it still owns an allocation that its `ensures` does not hand back	p3.c:4:`alloc` is declared here
+134	call.precondition	internal	p3.c	24	9	internal check: Silicon's own check of the precondition of `nothing`
+136	assert.failed	internal	p3.c	24	9	internal check: the pointer a function returns is well-formed
+137	assert.failed	function-type	p3.c	24	9	`nothing` does not satisfy `int * (void)`: [leak] `fnptr_call_1` may return while it still owns an allocation that its `ensures` does not hand back	p3.c:10:`nothing` is declared here
+140	call.precondition	internal	p3.c	15	6	internal check: Silicon's own check of the precondition of `fnptr_ext_1`
+142	assert.failed	internal	p3.c	15	6	internal check: the pointer a function returns is well-formed
+143	assert.failed	internal	p3.c	15	6	`fnptr_call_1` may return while it still owns an allocation that its `ensures` does not hand back
+145	assert.failed	internal	p3.c	15	6	control may reach the end of `fnptr_call_1` without returning a value
+151	not.wellformed	internal	p3.c	4	6	internal check: well-formedness of the contract of `alloc (well-formedness)`
+166	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

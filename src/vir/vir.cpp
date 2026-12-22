@@ -723,7 +723,7 @@ Type Program::array_of(const Type& element, unsigned long long count)
 
 Type Program::seq_of(const Type& element)
 {
-    if (!element.is_int() || element.int_type == nullptr || element.int_type->is_enum)
+    if (!element.is_int() || element.int_type == nullptr || element.int_type->is_enum || element.int_type->is_fn)
     {
         throw std::logic_error(
             "Program::seq_of: the element of a sequence is an integer type that is no enumeration (record 0074 item 1)");
@@ -796,6 +796,45 @@ const IntType* Program::enum_type(const std::string& name, int bits, bool is_sig
     t->hi = hi;
     enum_types_.push_back(std::move(t));
     return enum_types_.back().get();
+}
+
+FnType* Program::add_fn_type(const std::string& c_name, Type ret, std::vector<Param> params, SrcLoc loc)
+{
+    auto v {std::make_unique<IntType>()};
+    v->name = "pointer to `" + c_name + "`";
+    v->is_fn = true;
+    FnType& k {fn_types_.emplace_back()};
+    k.id = static_cast<int>(fn_types_.size());
+    k.c_name = c_name;
+    k.ret = ret;
+    k.params = std::move(params);
+    k.loc = std::move(loc);
+    v->fn = &k;
+    k.value_type = v.get();
+    fn_int_types_.push_back(std::move(v));
+    return &k;
+}
+
+int Program::fn_convert(FnType* k, const Function* f, SrcLoc site)
+{
+    const auto n {fn_numbers_.find(f)};
+    const int number {n != fn_numbers_.end() ? n->second : static_cast<int>(fn_numbers_.size()) + 1};
+    fn_numbers_.emplace(f, number);
+    for (FnType::Implementer& i : k->implementers)
+    {
+        if (i.f == f)
+        {
+            // the earlier position in source order (the encoder may reach a later conversion first)
+            if (site.file == i.site.file &&
+                (site.line < i.site.line || (site.line == i.site.line && site.column < i.site.column)))
+            {
+                i.site = std::move(site);
+            }
+            return number;
+        }
+    }
+    k->implementers.push_back(FnType::Implementer {f, number, std::move(site)});
+    return number;
 }
 
 Function* Program::add_function(std::string c_name, Type ret, SrcLoc loc, SrcLoc end_loc)
@@ -914,6 +953,22 @@ const Expr* Builder::bool_const(bool value, SrcLoc loc)
 {
     Expr* e {fresh(p_, Expr::Kind::Const, Type::bool_type(), std::move(loc))};
     e->value = value ? "true" : "false";
+    return e;
+}
+
+const Expr* Builder::fn_value(FnType* k, const Function* f, SrcLoc loc)
+{
+    const int number {p_.fn_convert(k, f, loc)};
+    Expr* e {fresh(p_, Expr::Kind::Const, Type::integer(k->value_type), std::move(loc))};
+    e->value = std::to_string(number);
+    e->c_text = f->c_name;
+    return e;
+}
+
+const Expr* Builder::fn_null(const FnType* k, SrcLoc loc)
+{
+    Expr* e {fresh(p_, Expr::Kind::Const, Type::integer(k->value_type), std::move(loc))};
+    e->value = "0";
     return e;
 }
 
@@ -2036,8 +2091,8 @@ const Expr* Builder::compound_value(const Type& xt, const Expr* xval, BinaryOp o
     {
         return rhs; // ill-typed on purpose
     }
-    // An enumeration operand (decision 0018 item 8): the arithmetic on it, which check_program rejects; never promoted here.
-    if (xt.int_type->is_enum || rhs->type.int_type->is_enum)
+    // An enumeration operand (decision 0018 item 8), or a pointer to a function (record 0076): the arithmetic on it, which check_program rejects; never promoted here.
+    if (xt.int_type->is_enum || rhs->type.int_type->is_enum || xt.int_type->is_fn || rhs->type.int_type->is_fn)
     {
         return binary(op, xval, rhs, loc);
     }

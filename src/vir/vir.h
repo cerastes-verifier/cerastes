@@ -54,6 +54,8 @@ struct SrcLoc
 // `unsigned int` and `char32_t` are one type, `char` and `signed char` are one type.  `bits` is at most 128.
 // An enumeration (decision 0018 item 3) is the same type only as itself, and its values are [lo, hi], not the
 // range of its bits and signedness (which are those of its underlying or compatible type).
+struct FnType; // a function type K (record 0076); defined below, after Param
+
 struct IntType
 {
     std::string name; // "int", "unsigned long", "char", ... (for messages and Viper comments)
@@ -64,6 +66,11 @@ struct IntType
     // an enumeration's value range, decimal (dec::range_of)
     std::string lo;
     std::string hi;
+    // A pointer to a function type K (record 0076 item 2; Program::add_fn_type): `fn` is K, the type is the same type only as itself, it is never an
+    // enumeration, and it has NO bounds: a value is 0 (null), the number of a function (Program::fn_convert) or any other integer (a function this unit
+    // did not convert).  Reading its bounds (dec::range_of) throws.  `bits` is 0 and `is_signed` false; nothing may read them.
+    bool is_fn {false};
+    const FnType* fn {nullptr};
 };
 
 struct StructType;
@@ -180,7 +187,7 @@ struct Type
         {
             return true;
         }
-        if (int_type->is_enum || o.int_type->is_enum)
+        if (int_type->is_enum || o.int_type->is_enum || int_type->is_fn || o.int_type->is_fn)
         {
             return int_type == o.int_type;
         }
@@ -776,6 +783,9 @@ struct Clause
     // Record 0075 item 17: set by Builder::give_entry_args on the one synthetic clause `reads_range(argv, argc + 1)` of the entry `main(int argc, char **argv)`, and by nothing else.  The clause is
     // never printed as a method `requires` (the entry's rows are program_start's); every rule that reads `requires_` names it by this field, never by its shape alone.
     bool entry_args {false};
+    // Record 0076 items 5 and 6: the dispatcher's one `requires` entry `fp != NULL` (`fp` its last parameter).  Its row at a call is `null-dereference`.  Only on a
+    // function with `fn_dispatch` set (check_program).
+    bool fn_nonnull {false};
 };
 
 // The shape of a loop statement (decision 0014 items 4 and 5).
@@ -883,6 +893,10 @@ struct Stmt
     // Fold, Unfold: cerastes inserted the statement (record 0071 item 6: the `unfold` before a statement that dereferences a list node), the user did not write it.  Only an `unfold` of a list instance
     // over a pointer variable is admitted (check_program); it is lowered as a guarded `unfold` with no row (item 6), and every rule keyed on a `fold` or an `unfold` statement sees it as a written one.
     bool inserted {false};
+    // If only, record 0076 item 5: a branch of a dispatcher (`fp == f` for the implementer `fn_impl`).  While `then_body` is lowered every map entry but an `internal` one gets
+    // the category `function-type`, the position `fn_site` (the implementer's first conversion to the type) and a message that names `fn_impl` and the type.
+    const Function* fn_impl {nullptr};
+    SrcLoc fn_site;
 };
 
 // ---- functions and programs ----------------------------------------------------------------------------------
@@ -1093,6 +1107,32 @@ struct Param
     bool not_invalidating {false};
 };
 
+// ---- function types (record 0076 items 1, 2 and 5) --------------------------------------------------------------
+
+// A function type K, owned by the Program and compared by identity, never by shape: two K with one signature are two types (the encoder interns plain types by
+// signature; record 0076 item 1).  A pointer to K is `Type::integer(value_type)`.
+struct FnType
+{
+    int id {0};         // <k>: 1, 2, ... in the order of creation; the stems `fnptr_call_<k>` and `fnptr_ext_<k>`
+    std::string c_name; // K as a message names it (`int (int)`; from Part B the typedef's name)
+    SrcLoc loc;         // where the type is first spelled
+    Type ret {Type::void_type()}; // K's signature, without the pointer
+    std::vector<Param> params;
+    const IntType* value_type {nullptr}; // the IntType (is_fn) of a pointer to K
+    // K is a contract type (record 0076 item 1; Part B): the dispatcher and the trusted method carry its clauses, the same in both.  False for a plain type, whose contract is empty.
+    bool contracted {false};
+    struct Implementer
+    {
+        const Function* f {nullptr};
+        int number {0}; // Program::fn_convert's number of `f`
+        SrcLoc site;    // the first conversion to K in source order
+    };
+    std::vector<Implementer>
+        implementers; // in the order of the first registration; the dispatcher has one branch for each, in this order
+    Function* call {nullptr}; // the dispatcher `fnptr_call_<k>` (null: K has no implementer and no call)
+    Function* ext {nullptr};  // the trusted method `fnptr_ext_<k>` for a function this unit did not convert
+};
+
 // Record 0070 items 1 to 3 (M4.5f2): the body of a read predicate as data (never derived from the parameter's type: trap 1).  The body's block atom stays the predicate's
 // one `requires_` clause (record 0069 item 2); this holds the rest: the guard, the nested instance and the value clauses.  `plain()` is 0069's shape.  The invariants (check.cpp
 // `predicate_rules` states and checks each) are in build/m4.5f2/s1/vir-predicate-body.md.
@@ -1210,6 +1250,10 @@ struct Function
     // `RefToUninit`; `MustInit` is refused (the encoder never sets it).  check_program: a `RefToUninit` needs a pointer result and an `ensures` `OwnsBlock`
     // on the `Result`.
     InitMarker result_init {InitMarker::None};
+    // Record 0076 item 5: set on the dispatcher `fnptr_call_<k>` resp. on the trusted method `fnptr_ext_<k>` of a function type, both of them ordinary Functions whose
+    // parameters are the type's, then the pointer.  check_program states their shape.
+    const FnType* fn_dispatch {nullptr};
+    const FnType* fn_ext {nullptr};
     // Decision 0047 item 2 (D): the function ends the allocation its one pointer parameter starts (the typed view of `free`): the `requires` holds an
     // `OwnsBlock` atom on parameter 0 (guarded `p == NULL ||`) that the `ensures` does not return, and the lowering adds the free checks (`invalid-free`).
     // check_program: a void function of exactly one pointer parameter, a `requires` `OwnsBlock` on it, no `ensures` `OwnsBlock` on it.
@@ -1406,6 +1450,21 @@ public:
         return entry_ != nullptr && !entry_->params.empty();
     }
 
+    // A new function type (record 0076), never interned: each call makes a distinct type (the encoder interns plain types by signature).  `params` are K's
+    // parameters.  `value_type` is created with it.  The pointer stays valid for the life of the Program.
+    FnType* add_fn_type(const std::string& c_name, Type ret, std::vector<Param> params, SrcLoc loc);
+    const std::deque<FnType>& fn_types() const
+    {
+        return fn_types_;
+    }
+    std::deque<FnType>& fn_types()
+    {
+        return fn_types_;
+    }
+    // Registers `f` as an implementer of `k` (a no-op for one already registered, except that an earlier `site` in the same file replaces the kept one) and
+    // returns `f`'s number: one positive number per function for the whole Program, whatever the types.
+    int fn_convert(FnType* k, const Function* f, SrcLoc site);
+
     // Arena (used by the Builder).
     Expr* new_expr()
     {
@@ -1422,6 +1481,10 @@ private:
     std::deque<std::unique_ptr<IntType>> int_types_;
     std::deque<Type> pointees_;                       // the interned pointee types of pointer_to
     std::deque<std::unique_ptr<IntType>> enum_types_; // apart from int_types_, so int_type() never returns one
+    std::deque<std::unique_ptr<IntType>>
+        fn_int_types_; // the value types of the function types, apart for the same reason
+    std::deque<FnType> fn_types_;
+    std::map<const Function*, int> fn_numbers_; // the numbers fn_convert gave
     std::deque<Function> functions_;
     std::deque<NamedConst> named_consts_;
     std::deque<Global> globals_;
@@ -1940,6 +2003,12 @@ public:
     // `b` = `Binary(Add, StrLen(formal), Const "1")` of `size_t_type`, `c` null; `amount` numbered as range_atom() (the requires atoms 0, 1, ..., an ensures atom the number of the requires
     // atom it returns).  c_text "cerastes_string(p)" / "cerastes_owns_string(p)" when `formal` has a spelling.
     const Expr* string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc);
+
+    // Record 0076 items 2 and 4: the value of a designator of `f` where a pointer to `k` is expected: a `Const` of `k->value_type` whose value is `f`'s number, c_text
+    // `f`'s name (override with `text` for `&f`).  Registers `f` as an implementer of `k` at `loc` (Program::fn_convert), so no value exists without its branch.
+    const Expr* fn_value(FnType* k, const Function* f, SrcLoc loc);
+    // The null pointer to `k`: the `Const` "0" of `k->value_type`.
+    const Expr* fn_null(const FnType* k, SrcLoc loc);
 
     // Pointers (decision 0032).  `ptr_type` is a Ptr type from Program::pointer_to.
     const Expr* null_const(Type ptr_type, SrcLoc loc);

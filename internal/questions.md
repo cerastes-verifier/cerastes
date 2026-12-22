@@ -3248,3 +3248,29 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   amended; every other `const` object that is not an array stays S15's).
 - **722, a user predicate over a structure with a function-pointer member: (b).** Built in Part C (session 5; record
   0076 item 9, amended); session 2 sizes it and tells the owner.
+
+**Settled with the advisor in session 2** (`internal/pending/m4.7/s2/advisor-report-1.md`), for the owner's review:
+- **723. Record 0076 item 8's first two bullets in Commit 1** (fail closed; a deviation from the plan's split, no change
+  of the record). The escaped functions, and their `static` locals' atoms on the trusted method, the dispatcher and every
+  caller through a function type, are built in Part A, not Part X. Without them Commit 1 would verify a wrong program (an
+  exported function sets its `static` local, calls through a pointer and checks the local), and items 5 and 7 of the
+  record could not both hold. Part X keeps the declared-only functions (717's half; a function pointer in the signature
+  of one). *Alternative:* the plan's split, a committed state that verifies a wrong program.
+- **724. Part X may follow Commit 1 in the same session**, under gates read at the split point: Commit 1 landed by about
+  hour 6; no compaction; the existing programs that Part X changes listed by rule before its code, an `expect:` line
+  among them being the owner's; a fresh auditor; if Part X cannot land, the session closes on Commit 1. No soundness
+  content.
+- **725. The one `expect:` line that 717's fix changes: (a), the owner, 2026-12-21** (asked in the session at 22:24 New York
+  time, answered the same evening). A `static` local that owns heap memory and whose address a contract of this file hands
+  out (`return &s;` under `ensures(r, owns(*r))`) is refused at its declaration when a function without a body, or the
+  trusted method of a function type, carries its atom: a caller in another file may write it while it holds the atom, and
+  nothing here proves what it owns afterwards. `tests/memory/negative/owning_field_cover_fresh_leak.c` becomes `rejected
+  cerastes-unsupported_declaration @ L20`; a new test, the same program with `pick` declared `static`, keeps the leak the
+  old line pinned. **The refusal goes by type, wider than the question's text said** (told to the owner the same evening;
+  his answer: "Ill follow your recommendation on how to proceed"): any function of the file, a declared-only one too,
+  whose contract hands out a structure of the local's type makes the local refused, whether or not its own address is
+  handed out; without it the lowering would drop the block of such a structure's field and a caller's leak would go
+  unreported. The twin also renames `user` to `main` (an exported `user` reaches `pick`). *Not taken:* (b) accept it and state the trust on the page (two files that each verify can free one
+  block twice); (c) leave the shape as it is today (717's hole stays for it). The rest of the question was settled with
+  the advisor (`internal/pending/m4.7/s2/advisor-report-2.md`): for every other `static` local record 0054's rows for
+  contracts without a body are not drawn (record 0076 item 8).

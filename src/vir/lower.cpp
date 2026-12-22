@@ -74,6 +74,15 @@ std::string method_name(const Function& f)
         return std::string("pg_") + (f.direct_form ? std::string("unf") : sanitize(f.c_name)) + "__" +
                std::to_string(f.id);
     }
+    // record 0076 item 5: the dispatcher and the trusted method of a function type, under stems no C name can have (every method of a C function starts `f_`)
+    if (f.fn_dispatch != nullptr)
+    {
+        return "fnptr_call_" + std::to_string(f.fn_dispatch->id);
+    }
+    if (f.fn_ext != nullptr)
+    {
+        return "fnptr_ext_" + std::to_string(f.fn_ext->id);
+    }
     // record 0071 item 2: a list predicate cerastes writes is `PL_<name>__<id>` (`P_` is a user's, which no `PL_` name equals)
     return (f.pure        ? "pf_"
             : f.predicate ? (f.list_predicate ? "PL_" : "P_")
@@ -990,7 +999,9 @@ public:
             // every read `pure` function has its definition check, a contract or not (record 0062 item 9: its body is a clause)
             // a read predicate has no contract to check (record 0069 item 2: its one `requires` is its body, and the body holds no operation)
             // the entry's synthetic clause (record 0075 item 17) is no contract of the user's: it alone selects nothing
-            if (!f.predicate && (f.pure || has_user_requires(f) || !f.ensures_.empty() || !f.decreases_.empty()))
+            // record 0076 item 5: the type's contract is checked for well-formedness once (on the trusted method), never on the dispatcher, whose one other clause is `fp != NULL`
+            if (!f.predicate && f.fn_dispatch == nullptr &&
+                (f.pure || has_user_requires(f) || !f.ensures_.empty() || !f.decreases_.empty()))
             {
                 wf_method(f);
             }
@@ -2585,6 +2596,11 @@ private:
             if (members[comp[i]] > 1 || self)
             {
                 on_cycle_.insert(&f);
+                if (f.fn_dispatch != nullptr)
+                {
+                    internal_error(f.loc,
+                                   "a recursion through a function pointer reached lowering (record 0076 item 7)");
+                }
             }
         }
     }
@@ -3573,6 +3589,10 @@ private:
                                       " reached the dummy value of a scalar (record 0074 item 11, T4)");
             return low::int_lit("0");
         }
+        if (v.type.int_type->is_fn)
+        {
+            return low::int_lit("0"); // record 0076 item 2: the null pointer; a function pointer has no range
+        }
         const dec::Range r {dec::range_of(*v.type.int_type)};
         return low::int_lit(dec::in_range("0", r) ? "0" : r.lo);
     }
@@ -3679,6 +3699,12 @@ private:
             return "bool";
         }
         const IntType& it {*t.int_type};
+        if (it.is_fn)
+        {
+            // record 0076: no cell, member or global holds a pointer to a function yet (check_program's FnRules); M4.7 Part C names these `v_fn_...`
+            internal_error(SrcLoc {}, "a memory cell of a pointer to a function reached lowering (record 0076 item 9)");
+            return "int";
+        }
         if (it.is_enum)
         {
             auto found {enum_suffix_.find(&it)};
@@ -7500,6 +7526,11 @@ private:
         if (cmode_ != CMode::None)
         {
             return; // a contract has no heap and no liveness to check (decision 0037 item 7)
+        }
+        if (in_dispatcher())
+        {
+            // record 0076 item 5: a dispatcher only passes its parameters and a result on; the caller through the type draws the use rows at the call, and every implementer its own
+            return;
         }
         if (address_or_null(operand))
         {
@@ -15621,8 +15652,9 @@ private:
             return "bool";
         }
         const IntType& it {*t.int_type};
-        if (it.is_enum)
+        if (it.is_enum || it.is_fn)
         {
+            // (a type that is itself only, as an enumeration's: record 0076)
             return "enum@" + std::to_string(reinterpret_cast<uintptr_t>(&it));
         }
         return std::to_string(it.bits) + (it.is_signed ? "s" : "u");
@@ -19827,6 +19859,17 @@ private:
             m.has_note = true;
             m.note_loc = c.loc.known() ? c.loc : callee.loc;
             m.note_text = "this is the requirement of `" + callee.c_name + "`";
+            if (c.fn_nonnull)
+            {
+                // record 0076 item 6: `fp != NULL` of a call through a pointer, the call's own need: the pointer is the last argument
+                m = meta("null-dereference", e.loc,
+                         "calls " +
+                             quoted(e.args.empty() ? std::string() : e.args.back()->c_text, "a function pointer") +
+                             ", which may be null");
+                m.has_note = true;
+                m.note_loc = m.loc;
+                m.note_text = "a call through a function pointer needs it to be non-null";
+            }
             // A clause with a quantifier is one row per conjunct (record 0061 item 7: the quantifier is a row of its own, under at most a guard)
             std::vector<E> rows;
             if (has_forall(c.expr))
@@ -20316,7 +20359,7 @@ private:
     // (decision 0032 item 6): `p != null ==> perm(lvloc(block_of(p)).lv) > none`, with WF for a store into a pointer cell (decision 0040 item 2).
     void struct_ptr_uses(const Expr& operand, const LV& v, const E& guard, const Deps& gdep, Full& full, bool with_wf)
     {
-        if (cmode_ != CMode::None || !has_pointer_leaf(operand.type))
+        if (cmode_ != CMode::None || in_dispatcher() || !has_pointer_leaf(operand.type))
         {
             return;
         }
@@ -21896,6 +21939,10 @@ private:
                 {
                     stmt(*s.else_body, i.else_body);
                 }
+                if (s.fn_impl != nullptr)
+                {
+                    function_type_rows(i.then_body, s); // record 0076 item 5: every row of this branch
+                }
                 out.push_back(std::move(i));
                 break;
             }
@@ -22389,6 +22436,77 @@ private:
         }
     }
 
+    // ---- function types (record 0076 item 5) ----
+
+    bool in_dispatcher() const
+    {
+        return fn_.f != nullptr && fn_.f->fn_dispatch != nullptr;
+    }
+
+    // Every check of `body`, nested statements included
+    template <typename F>
+    static void each_check(std::vector<low::LStmt>& body, const F& f)
+    {
+        for (low::LStmt& st : body)
+        {
+            f(st.check);
+            f(st.termination);
+            f(st.decreases_check);
+            f(st.decreases_instance);
+            for (low::LInvariant& inv : st.invariants)
+            {
+                for (low::Check& c : inv.checks)
+                {
+                    f(c);
+                }
+            }
+            each_check(st.then_body, f);
+            each_check(st.else_body, f);
+            each_check(st.stmts, f);
+        }
+    }
+
+    // The rows of a branch of a dispatcher (`if (fp == f) return f(...)`): every entry but an `internal` one gets the category `function-type`, the position of the
+    // implementer's first conversion to the type, and a message of one fixed grammar that keeps the row's own category and text; the note is the row's own, or the
+    // function's declaration where the row has none (record 0076 item 5).  Everything the branch emitted is in `body`, so no entry escapes.
+    void function_type_rows(std::vector<low::LStmt>& body, const Stmt& s)
+    {
+        const Function& impl {*s.fn_impl};
+        const std::string type {fn_.f->fn_dispatch != nullptr ? fn_.f->fn_dispatch->c_name : std::string()};
+        each_check(body,
+                   [&](low::Check& c)
+                   {
+                       if (c.viper_id.empty() || c.meta.category == "internal")
+                       {
+                           return;
+                       }
+                       low::Meta& m {c.meta};
+                       m.message =
+                           "`" + impl.c_name + "` does not satisfy `" + type + "`: [" + m.category + "] " + m.message;
+                       m.category = "function-type";
+                       m.loc = s.fn_site;
+                       if (!m.has_note)
+                       {
+                           m.has_note = true;
+                           m.note_loc = impl.loc;
+                           m.note_text = "`" + impl.c_name + "` is declared here";
+                       }
+                   });
+    }
+
+    // Every row of a dispatcher outside a branch holds by construction and has no C line: `internal` (record 0076 item 5)
+    static void dispatcher_rows(std::vector<low::LStmt>& body)
+    {
+        each_check(body,
+                   [](low::Check& c)
+                   {
+                       if (!c.viper_id.empty() && c.meta.category != "function-type")
+                       {
+                           c.meta.category = "internal";
+                       }
+                   });
+    }
+
     void ret(const Stmt& s, std::vector<low::LStmt>& out)
     {
         if (s.expr != nullptr && s.expr->type.is_struct())
@@ -22456,6 +22574,10 @@ private:
                 }
             }
             postconditions(s.loc, out);
+            if (fn_.f->fn_dispatch != nullptr)
+            {
+                leak_row(*fn_.f, out); // record 0076 item 5
+            }
         }
         low::LStmt g;
         g.kind = low::LStmt::Kind::Goto;
@@ -28455,9 +28577,9 @@ private:
                 w.invariants.push_back(std::move(sinv));
                 continue;
             }
-            if (!v.type.is_int() || v.address_taken)
+            if (!v.type.is_int() || v.address_taken || v.type.int_type->is_fn)
             {
-                continue; // a cell is a Ref: its range is the place's conjunct (decision 0038 item 3)
+                continue; // a cell is a Ref: its range is the place's conjunct (decision 0038 item 3); a function pointer has no range (record 0076 item 2)
             }
             const dec::Range r {dec::range_of(*v.type.int_type)};
             low::LInvariant inv;
@@ -33471,6 +33593,16 @@ private:
         m.name = fn_.method;
         // a lemma's method is marked "C/C++ lemma" (the lint identifies it from this line; its `__wf` method keeps its own comment)
         m.comment = std::string {f.lemma ? "C/C++ lemma `" : "C/C++ function `"} + f.c_name + "`";
+        if (f.fn_dispatch != nullptr)
+        {
+            m.comment = std::string {f.fn_dispatch->contracted ? "C/C++ contract type `" : "C/C++ function type `"} +
+                        f.fn_dispatch->c_name + "`: the dispatcher";
+        }
+        if (f.fn_ext != nullptr)
+        {
+            m.comment = std::string {f.fn_ext->contracted ? "C/C++ contract type `" : "C/C++ function type `"} +
+                        f.fn_ext->c_name + "`: a function this unit did not convert";
+        }
         const FnAtoms& fa {atoms_of(f)};
         for (size_t k {0U}; k < f.params.size(); ++k)
         {
@@ -33537,9 +33669,9 @@ private:
                     }
                     continue;
                 }
-                if (!lv.type.is_int())
+                if (!lv.type.is_int() || lv.type.int_type->is_fn)
                 {
-                    continue;
+                    continue; // record 0076 item 2: no fact about a function pointer
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, f.c_name));
             }
@@ -33868,7 +34000,11 @@ private:
                 assign(m.body, held_name(l), low::bool_lit(false));
             }
         }
-        prologue(m.body, &f);
+        if (f.fn_dispatch == nullptr)
+        {
+            // record 0076 item 5: a row of the dispatcher outside a branch is `internal`, and the constants' rows are every C function's
+            prologue(m.body, &f);
+        }
         user_targets_.clear();
         user_names_.clear();
         collect_gotos(*f.body, user_targets_);
@@ -33902,6 +34038,10 @@ private:
                 scope_end(m.body, param_cells, fn_.scopes.size() - 1U, f.end_loc, true);
             }
             postconditions(f.end_loc, m.body);
+            if (f.fn_dispatch != nullptr)
+            {
+                leak_row(f, m.body);
+            }
         }
         else
         {
@@ -33913,7 +34053,16 @@ private:
         end.kind = low::LStmt::Kind::Label;
         end.name = kEndLabel;
         m.body.push_back(std::move(end));
-        leak_row(f, m.body); // decision 0047 item 7: one row after the end label
+        if (f.fn_dispatch == nullptr)
+        {
+            leak_row(f, m.body); // decision 0047 item 7: one row after the end label
+        }
+        else
+        {
+            // record 0076 item 5: the dispatcher's leak rows stand on each path (in every branch before its `goto`, and after the trusted call), so that a block an
+            // implementer keeps is reported for that implementer; then every row outside a branch is `internal`
+            dispatcher_rows(m.body);
+        }
         for (const auto& v : f.locals())
         {
             // A cell's Viper local holds the Ref of its one-slot block (decision 0032 item 4).
@@ -36693,9 +36842,9 @@ private:
                     }
                     continue;
                 }
-                if (!lv.type.is_int())
+                if (!lv.type.is_int() || lv.type.int_type->is_fn)
                 {
-                    continue;
+                    continue; // record 0076 item 2: no fact about a function pointer
                 }
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
             }

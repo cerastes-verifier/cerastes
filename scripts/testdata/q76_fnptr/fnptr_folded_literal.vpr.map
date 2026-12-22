@@ -1,0 +1,25 @@
+5	not.wellformed	internal	l1const.c	3	5	internal check: well-formedness of the contract of `needs`
+6	not.wellformed	internal	l1const.c	3	18	internal check: well-formedness of the contract of `needs`
+7	not.wellformed	internal	l1const.c	3	5	internal check: well-formedness of the contract of `needs`
+7	postcondition.violated	internal	l1const.c	3	5	internal check: Silicon's own check of the postcondition of `needs`
+14	assert.failed	missing-return	l1const.c	3	55	control may reach the end of `needs` without returning a value
+20	not.wellformed	internal	l1const.c	4	25	internal check: well-formedness of the contract of `call`
+21	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `call`
+21	postcondition.violated	internal	l1const.c	4	5	internal check: Silicon's own check of the postcondition of `call`
+30	assert.failed	null-dereference	l1const.c	5	54	calls `p`, which may be null	l1const.c:5:a call through a function pointer needs it to be non-null
+31	call.precondition	internal	l1const.c	5	54	internal check: Silicon's own check of the precondition of `int (int)`
+37	assert.failed	missing-return	l1const.c	5	71	control may reach the end of `call` without returning a value
+44	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `int (int)`
+45	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `int (int)`
+45	postcondition.violated	internal	l1const.c	4	5	internal check: Silicon's own check of the postcondition of `int (int)`
+50	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `int (int)`
+51	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `int (int)`
+52	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `int (int)`
+52	postcondition.violated	internal	l1const.c	4	5	internal check: Silicon's own check of the postcondition of `int (int)`
+62	assert.failed	function-type	l1const.c	5	23	`needs` does not satisfy `int (int)`: [precondition] the precondition of `needs` may not hold	l1const.c:3:this is the requirement of `needs`
+63	call.precondition	internal	l1const.c	5	23	internal check: Silicon's own check of the precondition of `needs`
+67	call.precondition	internal	l1const.c	4	5	internal check: Silicon's own check of the precondition of `int (int)`
+70	assert.failed	internal	l1const.c	4	5	control may reach the end of `int (int)` without returning a value
+76	not.wellformed	internal	l1const.c	3	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+77	not.wellformed	internal	l1const.c	3	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+85	not.wellformed	internal	l1const.c	4	5	internal check: well-formedness of the contract of `call (well-formedness)`

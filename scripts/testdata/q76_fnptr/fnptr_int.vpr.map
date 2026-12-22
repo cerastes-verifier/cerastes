@@ -1,0 +1,29 @@
+2	not.wellformed	internal	t.c	102	5	message of line 2
+3	postcondition.violated	postcondition	t.c	103	5	message of line 3
+8	assert.failed	overflow	t.c	108	5	message of line 8
+11	assert.failed	missing-return	t.c	111	5	message of line 11
+15	not.wellformed	internal	t.c	115	5	message of line 15
+16	postcondition.violated	postcondition	t.c	116	5	message of line 16
+21	assert.failed	overflow	t.c	121	5	message of line 21
+24	assert.failed	missing-return	t.c	124	5	message of line 24
+29	not.wellformed	internal	t.c	129	5	message of line 29
+30	not.wellformed	internal	t.c	130	5	message of line 30
+31	postcondition.violated	internal	t.c	131	5	message of line 31
+42	assert.failed	function-type	t.c	201	5	`inc` does not satisfy `int (int)`: [precondition] message
+43	call.precondition	function-type	t.c	201	5	`inc` does not satisfy `int (int)`: [precondition] message
+45	assert.failed	function-type	t.c	201	5	`inc` does not satisfy `int (int)`: [postcondition] message
+49	assert.failed	function-type	t.c	202	5	`dbl` does not satisfy `int (int)`: [precondition] message
+50	call.precondition	function-type	t.c	202	5	`dbl` does not satisfy `int (int)`: [precondition] message
+52	assert.failed	function-type	t.c	202	5	`dbl` does not satisfy `int (int)`: [postcondition] message
+55	assert.failed	internal	t.c	155	5	message of line 55
+56	call.precondition	internal	t.c	156	5	message of line 56
+58	assert.failed	internal	t.c	158	5	message of line 58
+60	assert.failed	internal	t.c	160	5	message of line 60
+65	not.wellformed	internal	t.c	165	5	message of line 65
+66	postcondition.violated	internal	t.c	166	5	message of line 66
+69	not.wellformed	internal	t.c	169	5	message of line 69
+70	not.wellformed	internal	t.c	170	5	message of line 70
+78	assert.failed	null-dereference	t.c	178	5	message of line 78
+79	call.precondition	precondition	t.c	179	5	message of line 79
+87	call.precondition	precondition	t.c	187	5	message of line 87
+88	call.precondition	precondition	t.c	188	5	message of line 88
