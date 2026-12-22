@@ -668,8 +668,8 @@ array-allocated type, because no n-slot block may be taken for one object: a cal
 ("returns `p`, which may be an array of objects, where its contract promises one object"), the three owner value rows
 (`owner_one_object_row`, after the offset-and-token conjunct: "owning `v` receives the start of an array: an owner holds one
 object (an owner of an array: M8)"), and a written `owns_block` site's and an owner's loop entry and back edge ("this
-loop's invariant takes `p` as one object, but it may be an array"); an owner therefore never holds an n-slot block, and
-`flag_follows` returns no conjunct for the type (trap T7). Each consumer of an owner that an `int **` alias store can
+loop's invariant takes `p` as one object, but it may be an array"); an owner therefore never holds an n-slot block, so the
+owner's flag clause `flag_follows` needs no slot to match (trap T7; S11 removed its early return for the type, below). Each consumer of an owner that an `int **` alias store can
 reach has its own n-slot must-fail test (item 18 re-argued). **The loop place** (item 19, `loop_places`, a `HeapArr` with
 `whole`): a pointer local (not owning, not address-taken, used by the loop) of an array-allocated element type takes one
 range place over `[0, len(block_of(bound)))` of the block at its entry value, beside the token-and-liveness place every heap
@@ -677,8 +677,19 @@ place has. Its guard is the token place's guard (`bound != null` and disjoint BY
 part, owner entry snapshot and range place, null-tested: `o.lroot != null ==> block_of(hb) != block_of(o.lroot)`, so a
 correct loop beside a pointer that may be null verifies) and a token ghost `tk_<tag> := perm(loc(block_of(hb), -1).tok) >
 none` taken in `heap_entry_` before any other snapshot (a pointer into a local array, a global or a range parameter holds no
-token and keeps today's places; a pointer into a heap structure's integer member that the loop does not reach through the
-structure pointer gets none: a fail-closed limit, M8). The place carries the AMOUNTS held at entry (`kav_`/`kad_` from
+token, so its range place is off). **The cell place beside it** (S11; record 0065 item 19, "Amended by S11", 19a): the
+same pointer local also takes the one-cell place of record 0047 item 10 (`kv_`/`kd_` at the entry amounts, `vs_`/`ds_`,
+the four invariant kinds and their back-edge rows), guarded `bound != null && !tk_<tag>` and then every apart conjunct
+of a unit without the array; so a pointer to a cell the function holds without a token of its own (a member of a heap
+structure or of a parameter's block, a callee's cell, an element of an array member) keeps its object in the loop. It is
+also apart from another root's range place of the type, by block, under that place's guard (implied by `!tk`, stated so
+the text shows it). A user invariant's read chain, flag chain and framing assert take its arm under `!tk_<tag>` only (the
+range place frames the read where the token is held); an array part of a structure is split from it after the parts' and
+holders' splits, and the old split between two places without a cell, of any two types, stays where it was.
+`flag_follows` no longer returns early for an array-allocated pointee: beside an array, an owner of one cell needs
+it for a pointer local's cell place, and no n-slot block reaches it (full owners only, with `offset_of == 0` and
+`len == 1`). Where the token is held the cell place and its arms are off and only the apart conjunct on later places is
+left. The range place carries the AMOUNTS held at entry (`kav_`/`kad_` from
 `loc(block_of(bound), 0)`, not full permission: S53's F1), so the entry rows, the invariants (permissions at the entry
 amounts, flags kept, the range under the flag, values kept where `kav < write`) and the back-edge rows are the array part's
 over `[0, len)`; every other value place of the field (a parameter's one-cell place, a loaded place) gets `gv &&= guard ==>

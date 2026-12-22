@@ -2744,6 +2744,8 @@ private:
         // Decision 0047 item 10 (heap places): the object a pointer VARIABLE designates at the loop's entry, through its base `lroot` (the variable, or its entry ghost).
         // The first leaf (`live`) also carries the block's free token: the snapshot `kt` of its permission, guarded by `gt`, and `tptr` is the pointee type.
         bool heap {false};
+        // Record 0065 item 19 (S11, 19a): the one-cell place of a pointer local of an array-allocated type, beside its range place; off where the function holds the block's token at entry
+        bool whole {false};
         std::string kt;
         // Decision 0054 item 3 (the token place of a heap variable): its relation to each owner the loop carries (by owner, `snap` the
         // entry snapshot `ad_`, `kind` as for OwnerPair)
@@ -26501,7 +26503,9 @@ private:
                 // record 0065 item 19: the block of an array-allocated type is one range place, [0, len), and not the one cell the pointer designates: the place that is left is the token's
                 // and the liveness cell's (no value)
                 const bool whole_place {!pt.is_struct() && array_allocated(pt)};
-                const bool cell_less {whole_place || (cells.empty() && !harr_leaves.empty())};
+                const bool cell_less {cells.empty() && !harr_leaves.empty()};
+                // (S11, 19a) the range place's ghost "the block's token is held at entry" (assigned below, where the range place is built): the one-cell place beside it is off where it is true
+                const std::string held {"tk_" + tag + suffix_of_loop};
                 const Cell cell_less_cell {hb, pt, "*" + v.name, {}, ""};
                 for (size_t ci {0U}; ci < (cell_less ? 1U : cells.size()); ++ci)
                 {
@@ -26520,6 +26524,14 @@ private:
                     pl.mpath = c.path;
                     name(pl, tag + join_path(c.path));
                     pl.gv = gnull;
+                    if (whole_place)
+                    {
+                        // (S11, 19a) the range place holds the cell where the token is held: the one-cell place and the arms of a user invariant's read chains are off there
+                        const E not_held {low::not_(low::var(held))};
+                        pl.whole = true;
+                        pl.gv = low::and_(pl.gv, not_held);
+                        pl.wg = not_held;
+                    }
                     if (pl.live)
                     {
                         pl.gl = gnull;
@@ -26622,7 +26634,6 @@ private:
                     fn_.snapshots.push_back(low::LVar {ha.kd, low::LType::Perm});
                     // (the token place's guard keeps the block apart from every carrying owner's, `owner_bg`, and from every other token place's.)  The token is held where its permission at the
                     // entry is positive: a ghost taken in `heap_entry_`, before every snapshot, because the guards of the other places name it (below) and they are read at the snapshots
-                    const std::string held {"tk_" + tag + suffix_of_loop};
                     fn_.snapshots.push_back(low::LVar {held, low::LType::Bool});
                     assign(heap_entry_, held,
                            low::bin(low::BinOp::Gt, low::perm_of(tok_slot(hb), "tok"), low::no_perm()));
@@ -28262,7 +28273,10 @@ private:
             }
             for (Place& pl : places)
             {
-                if (!pl.cell && pl.value && pl.suffix == h.cmp && !(pl.heap && pl.ptee == h.ptee))
+                // (S11, 19a) the one-cell place of an array-allocated type is apart from ANOTHER root's range place of its own type (the skip of a place and a part of one structure type
+                // would hide the pair); its own range place is kept from it by `!tk`
+                const bool other_whole {pl.whole && h.whole && !same_expr(pl.lroot, h.hb)};
+                if (!pl.cell && pl.value && pl.suffix == h.cmp && (!(pl.heap && pl.ptee == h.ptee) || other_whole))
                 {
                     // a whole-block place that is off (no token held) holds nothing, so it must not turn off the place that does hold the cell (a parameter's `owns(*q)` that `r = q` aliases)
                     const E apart {low::bin(low::BinOp::Ne, block_of(pl.recv), block_of(h.bound))};
@@ -28555,7 +28569,7 @@ private:
             const HeapArr& h {harrs[hi]};
             for (const Place& pl : places)
             {
-                if (!pl.cell && pl.value && pl.suffix == h.cmp && !(pl.heap && pl.ptee == h.ptee))
+                if (!pl.cell && !pl.whole && pl.value && pl.suffix == h.cmp && !(pl.heap && pl.ptee == h.ptee))
                 {
                     case_split_once(entry, low::bin(low::BinOp::Eq, block_of(pl.recv), block_of(h.bound)));
                 }
@@ -28597,6 +28611,15 @@ private:
                     {
                         case_split_once(entry, low::bin(low::BinOp::Eq, block_of(first), block_of(h.bound)));
                     }
+                }
+            }
+            // (S11, 19a) the splits of the one-cell places of array-allocated types against the parts of structures stand after the parts' and the holders': `case_split_once` would
+            // otherwise put one of them where an identical older split stood below (a range place against another range place is split by the parts' loop above)
+            for (const Place& pl : places)
+            {
+                if (pl.whole && !h.whole && pl.value && pl.suffix == h.cmp)
+                {
+                    case_split_once(entry, low::bin(low::BinOp::Eq, block_of(pl.recv), block_of(h.bound)));
                 }
             }
         }
@@ -28754,7 +28777,12 @@ private:
                     {
                         case_split(entry, low::bin(BinOp::Eq, block_of(b->lroot), block_of(a->lroot)));
                     }
-                    if (a->suffix == b->suffix &&
+                    // (S11) `old_suffix` keeps the split of two places without a cell of any two types, where one of them now has the one-cell place of 19a
+                    auto old_suffix = [](const Place& p)
+                    {
+                        return p.whole ? std::string() : p.suffix;
+                    };
+                    if ((a->suffix == b->suffix || old_suffix(*a) == old_suffix(*b)) &&
                         (!(a->ptee == b->ptee && a->ptee.is_struct()) || a->mpath == b->mpath))
                     {
                         case_split(entry, low::bin(BinOp::Eq, b->recv, a->recv));
@@ -32367,13 +32395,8 @@ private:
     E flag_follows(const LoopOwner& lo, const E& g, const std::vector<Cell>& cells, const Place& pl,
                    const std::vector<Place>& places)
     {
-        // S8, record 0065 item 17 (trap T7): no n-slot block reaches an owner (the value rows and the loop rows report one), so there is no slot to match: for an array-allocated pointee
-        // the conjunct is dropped, which can only add a false alarm
-        if (lo.owner.var->type.is_ptr() && lo.owner.var->type.pointee != nullptr &&
-            array_allocated(*lo.owner.var->type.pointee))
-        {
-            return nullptr;
-        }
+        // Record 0065 item 19 (S11): for an array-allocated pointee too.  No n-slot block reaches an owner that has this clause (both callers state it for a full owner without a key only,
+        // whose invariant says `offset_of(v) == 0` and `len(block_of(v)) == 1`, with the `len == 1` row at the loop's entry and at its back edge), so the one cell is the block
         if (!pl.heap || !pl.value || pl.kd.empty())
         {
             return nullptr;

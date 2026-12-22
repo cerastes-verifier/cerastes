@@ -172,7 +172,7 @@ void define_h1c_cases()
        {
            // Silicon ends the path at the first failed marked row (the `v_` row); the exit of the loop with the block still held is the leak the loop's body would leave if it ran no more
            const SrcLoc back {fillread(k, 6)};
-           k.fail_only("permission", back, 3U, 0U,
+           k.fail_only("permission", back, 4U, 0U,
                        "an iteration of this loop ends without the permission to `*p` that it began with");
            k.fail("leak", k.prog.functions().back().end_loc);
        });

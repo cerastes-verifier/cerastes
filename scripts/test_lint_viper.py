@@ -36585,5 +36585,451 @@ class HeldLendTests(unittest.TestCase):
         self.assertIn("lint_held_lends", __import__("inspect").getsource(lv._lint_vpr_once))
 
 
+class CellPlaceChainTests(unittest.TestCase):
+    """Record 0065 item 19a (S11 Part A): `lint_cell_place_chains`, a G rule. The read chain of a user row reads the one cell of a pointer local under the negated token ghost of
+    that pointer; a value arm that is off while its framing disjunct is on would make the clause a statement about the chain's dummy 0, which Silicon cannot see. The fixture is
+    the lowering's text of a loop whose invariant is `*r == 0`, `r` a cell that a declared function handed back (the function holds no block token): value arms on two lines, a
+    flag arm, a framing disjunct before the loop and one at the back edge. Each mutant changes one role, or one occurrence, and the rule must refuse it; six of them are the
+    classes the battery of the session ran with Silicon (`value-flip` verifies there). It is read with the rule alone as well as with the whole lint."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "s11"
+    VALUE = "((!tk_h1__0) && ((v_r__1 == v_r__1) && (kv_h1__0 > none)))"
+    FLAG = "((!tk_h1__0) && ((v_r__1 == v_r__1) && (kd_h1__0 > none)))"
+    DROPPED = "((v_r__1 == v_r__1) && (%s_h1__0 > none))"
+
+    def text(self):
+        return (self.DATA / "cell_chain.vpr").read_text()
+
+    def rule(self, text):
+        src = lv.split_source(text)
+        out: list[str] = []
+        lv.lint_cell_place_chains(src, lv.declarations(src), lambda n, why: out.append(f"{n}: {why}"))
+        return out
+
+    def lines(self, text, role):
+        """The indices of the lines that hold the cell place's condition in `role`."""
+        mark = {"value": self.VALUE + " ? ", "framing": self.VALUE + " || ", "flag": self.FLAG + " ? "}[role]
+        out = [i for i, l in enumerate(text.split("\n")) if mark in l]
+        self.assertEqual(len(out), {"value": 2, "framing": 2, "flag": 1}[role], role)
+        return out
+
+    def edit(self, text, at, old, new):
+        lines = text.split("\n")
+        for i in at:
+            self.assertEqual(lines[i].count(old), 1, (i, old))
+            lines[i] = lines[i].replace(old, new)
+        return "\n".join(lines)
+
+    def refused(self, text, fragment):
+        probs = self.rule(text)
+        self.assertTrue(any(fragment in p for p in probs), probs)
+        # the whole lint says so too: the rule is in the dispatch
+        full = lv.lint_vpr(text, (self.DATA / "cell_chain.vpr.map").read_text(), "cell_chain.vpr", "cell_chain.vpr.map")
+        self.assertTrue(any(fragment in p for p in full), full)
+
+    def test_the_emitted_chains_are_clean(self):
+        self.assertEqual(self.rule(self.text()), [])
+        self.assertEqual(lv.lint_vpr(self.text(), (self.DATA / "cell_chain.vpr.map").read_text(), "cell_chain.vpr", "cell_chain.vpr.map"), [])
+
+    def test_each_role_with_the_ghost_dropped_or_flipped_is_refused(self):
+        for role, cond, amount in (("framing", self.VALUE, "kv"), ("value", self.VALUE, "kv"), ("flag", self.FLAG, "kd")):
+            for edit, new, fragment in (("drop", self.DROPPED % amount, "names no token ghost"), ("flip", cond.replace("!tk_", "tk_"), "names `tk_h1__0`")):
+                at = self.lines(self.text(), role)
+                with self.subTest(role=role, edit=edit, occurrences="all"):
+                    self.refused(self.edit(self.text(), at, cond, new), fragment)
+                for i in at:
+                    with self.subTest(role=role, edit=edit, occurrence=i):
+                        self.refused(self.edit(self.text(), [i], cond, new), fragment)
+
+    def test_the_ghost_is_the_one_of_the_places_own_pointer(self):
+        at = self.lines(self.text(), "value")
+        self.refused(self.edit(self.text(), at, self.VALUE, self.VALUE.replace("!tk_h1__0", "!tk_h9__0")), "names `!tk_h9__0`")
+        self.refused(self.edit(self.text(), at, self.VALUE, self.VALUE.replace("v_r__1 == v_r__1", "v_r__1 == v_zz__9")), "compares with `v_zz__9`")
+        # a ghost assigned twice is no ghost: the amount's tag has none, and the negated literal is refused
+        twice = self.text().replace("  tk_h1__0 := perm(", "  tk_h1__0 := false\n  tk_h1__0 := perm(", 1)
+        self.assertNotEqual(twice, self.text())
+        self.assertTrue(any("has no token ghost `tk_h1__0`" in p for p in self.rule(twice)))
+
+    def test_the_value_arms_and_the_framing_disjuncts_are_the_same_conditions(self):
+        more = self.VALUE.replace("(!tk_h1__0)", "((!tk_h1__0) && (v_n__0 > 0))")
+        value, framing = self.lines(self.text(), "value"), self.lines(self.text(), "framing")
+        self.refused(self.edit(self.text(), value, self.VALUE, more), "no value arm of the method has the identical condition: the framing would pass")
+        self.refused(self.edit(self.text(), framing, self.VALUE, more), "no framing `assert` of the method has the identical condition")
+        # the converse: the framing disjunct with no value arm at all, and a value arm with no disjunct at all
+        no_arm = self.edit(self.text(), value, self.VALUE + " ? v_r__1.v_int : ", "")
+        self.refused(no_arm, "the framing would pass where the chain yields its dummy")
+        self.refused(self.edit(self.text(), framing, self.VALUE + " || ", ""), "no framing `assert` of the method has the identical condition")
+
+    def test_the_flag_arm_follows_its_value_arm(self):
+        flag = self.lines(self.text(), "flag")
+        more = self.FLAG.replace("(!tk_h1__0)", "((!tk_h1__0) && (v_n__0 > 0))")
+        self.refused(self.edit(self.text(), flag, self.FLAG, more), "a flag arm names a token ghost and no value arm")
+
+    def test_the_arm_selects_the_read_of_its_own_cell(self):
+        value = self.lines(self.text(), "value")
+        self.refused(self.edit(self.text(), value, self.VALUE + " ? v_r__1.v_int", self.VALUE + " ? v_r__1.d_int"), "selects a branch that is not the read")
+        self.refused(self.edit(self.text(), value, self.VALUE + " ? v_r__1.v_int", self.VALUE + " ? v_zz__9.v_int"), "selects a branch that is not the read")
+
+    def test_a_cell_condition_stands_in_a_chain_or_a_framing_assert(self):
+        framing = self.lines(self.text(), "framing")
+        text = self.text().split("\n")
+        i = framing[0]
+        text[i] = text[i].replace("  assert ", "  exhale ", 1)
+        self.refused("\n".join(text), "neither a value or flag arm")
+
+    def test_a_negated_ghost_beside_a_range_places_amount_is_refused(self):
+        framing = self.lines(self.text(), "framing")
+        old = "((v_r__1 != null) && tk_h1__0) && (block_of(v_r__1) == block_of(v_r__1))"
+        self.refused(self.edit(self.text(), framing, old, old.replace("tk_h1__0", "!tk_h1__0")), "names a negated token ghost")
+
+    def add_line(self, text, line):
+        """`text` with `line` right before the framing `assert` that stands before the loop."""
+        lines = text.split("\n")
+        lines.insert(self.lines(text, "framing")[0], line)
+        return "\n".join(lines)
+
+    def test_a_framing_disjunct_of_a_read_that_has_no_chain_needs_no_value_arm(self):
+        # an element of a local array is read at its place under a bounds test, and its framing condition names every place of the field (corpus: heap_char_loop_local_array.c)
+        other = self.VALUE.replace("v_r__1 == v_r__1", "loc(block_of(v_a__9), q0) == v_r__1")
+        line = f"  assert (v_n__0 > 0) ==> ({other} || (0 < v_n__0))"
+        self.assertEqual(self.rule(self.add_line(self.text(), line)), [])
+        chain = "  assert ((v_n__0 > 0) && (kav_h9_0__0 > none)) ? loc(block_of(v_a__9), q0).v_int : 0"
+        probs = self.rule(self.add_line(self.add_line(self.text(), line), chain))
+        self.assertTrue(any("the framing would pass where the chain yields its dummy" in p for p in probs), probs)
+
+    def test_a_framing_disjunct_in_the_prior_of_an_invariant_is_judged(self):
+        line = f"    invariant ((v_n__0 > 0) && ({self.VALUE} || (0 < v_n__0))) ==> (v_n__0 > 0)"
+        self.assertEqual(self.rule(self.add_line(self.text(), line)), [])
+        for bad in (self.VALUE.replace("!tk_", "tk_"), self.DROPPED % "kv"):
+            probs = self.rule(self.add_line(self.text(), line.replace(self.VALUE, bad)))
+            self.assertTrue(any("record 0065 item 19a" in p for p in probs), probs)
+        # a prior does not stand for the framing `assert`: the value arms still want their disjunct there
+        framing = self.lines(self.text(), "framing")
+        lines = self.edit(self.text(), framing, self.VALUE + " || ", "").split("\n")
+        lines.insert(framing[0], line)
+        moved = "\n".join(lines)
+        self.assertTrue(any("no framing `assert` of the method has the identical condition" in p for p in self.rule(moved)))
+
+    def test_a_method_without_a_cell_amount_of_a_ghost_is_not_judged(self):
+        # the older text: the range places' amounts are `kav_`/`kad_`, and a unit without the array has no token ghost
+        older = ["method f()", "{", "  assert a ==> ((v_q__1 == v_q__1) && (kv_h1__0 > none))", "  invariant ((v_q__1 == v_q__1) && (kv_h1__0 > none)) ? v_q__1.v_int : 0", "}"]
+        self.assertEqual(self.rule("\n".join(older)), [])
+
+
+class LoopGuardedTermTests(unittest.TestCase):
+    """Record 0065 item 19 (S11): the guard of a whole-block loop place beside a range atom that has a guard G over the formal X holds `!(G && block_of(X) == block_of(B))`
+    (`guarded_disjointness_problem`, part of the G rule `loop_place_conjunct_problem`).  The fixtures are the lowering's text (c23):
+    `range_maybe_null` of tests/memory/heap_array_loop_range_maybe_null.c (`a == NULL || cerastes_owns_range(a, m)` beside a `malloc`'d block); `guarded_two` two ranges
+    under two guards, the second a `reads_range` at an amount; `guarded_leaf` a range over `struct { int x; }` (the atom's rows are leaf rows); `guarded_index` a range over
+    `struct { int v[4]; }` (its rows have a bound variable per index step).  Each mutant edits every occurrence, so the loop's rows and invariants stay in step."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "s11"
+    G = "(!(((p_a__0 == null) ? 1 : 0) != 0))"
+    EQ = "(block_of(p_a__0) == block_of(v_p__3))"
+    TERM = f"(!({G} && {EQ}))"
+    G_A = "(!((((((p_a__0 == null) ? 1 : 0) != 0) || (((p_m__2 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0))"
+    G_B = "(!((((((p_b__1 == null) ? 1 : 0) != 0) || (((p_m__2 <= 0) ? 1 : 0) != 0)) ? 1 : 0) != 0))"
+
+    def problems(self, name, text):
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map")
+
+    def text(self, name="range_maybe_null"):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    def edited(self, old, new, name="range_maybe_null"):
+        text = self.text(name)
+        self.assertGreater(text.count(old), 1, old)  # the back-edge row's `if` and the invariants
+        return text.replace(old, new)
+
+    def refused(self, text, fragment, name="range_maybe_null"):
+        probs = self.problems(name, text)
+        self.assertTrue(any(fragment in p for p in probs), (fragment, probs[:3]))
+
+    def test_the_emitted_text_is_accepted(self):
+        for name in ("range_maybe_null", "guarded_two", "guarded_leaf", "guarded_index"):
+            with self.subTest(name):
+                self.assertEqual(self.problems(name, self.text(name)), [])
+        self.assertIn(self.TERM, self.text())
+        self.assertIn(f"(!({self.G_A} && (block_of(p_a__0) == block_of(v_p__4))))", self.text("guarded_two"))
+        self.assertIn(f"(!({self.G_B} && (block_of(p_b__1) == block_of(v_p__4))))", self.text("guarded_two"))
+
+    def test_the_guards_are_read_from_the_requires(self):
+        def guards(name):
+            src = lv.split_source(self.text(name))
+            d = next(d for d in lv.declarations(src) if d.name.startswith("f_f__"))
+            return lv.range_atom_guards(src, d)
+
+        self.assertEqual(guards("range_maybe_null"), {"p_a__0": {"".join(self.G[1:-1].split())}})
+        self.assertEqual(guards("guarded_two"), {"p_a__0": {"".join(self.G_A[1:-1].split())}, "p_b__1": {"".join(self.G_B[1:-1].split())}})
+        self.assertEqual(list(guards("guarded_leaf")), ["p_a__0"])
+        self.assertEqual(list(guards("guarded_index")), ["p_s__0"])
+
+    def test_the_guard_of_another_formal_is_refused(self):
+        a, b = "(block_of(p_a__0) == block_of(v_p__4))", "(block_of(p_b__1) == block_of(v_p__4))"
+        self.refused(self.edited(f"{self.G_A} && {a}", f"{self.G_B} && {a}", "guarded_two"), "is not a guard under which the method's `requires` states a range atom over `p_a__0`", "guarded_two")
+        self.refused(self.edited(f"{self.G_B} && {b}", f"{self.G_A} && {b}", "guarded_two"), "is not a guard under which the method's `requires` states a range atom over `p_b__1`", "guarded_two")
+
+    def test_another_guard_than_the_atoms_is_refused(self):
+        for bad in ("true", "false", f"(!{self.G})", "(p_a__0 != null)", f"({self.G} && (p_m__1 > 0))", "(!(p_a__0 == null))"):
+            with self.subTest(bad):
+                self.refused(self.edited(f"{self.G} && {self.EQ}", f"{bad} && {self.EQ}"), "is not a guard under which the method's `requires` states a range atom")
+        for name, formal in (("guarded_leaf", "p_a__0"), ("guarded_index", "p_s__0")):
+            old = f"{self.G.replace('p_a__0', formal)} && (block_of({formal}) == block_of(v_p__"
+            with self.subTest(name):
+                self.refused(self.edited(old, f"true && (block_of({formal}) == block_of(v_p__", name), "is not a guard under which", name)
+
+    def test_the_bare_term_over_a_guarded_atom_is_refused(self):
+        self.refused(self.edited(self.TERM, f"(!{self.EQ})"), "drops the guard of the range atom over `p_a__0`")
+        self.refused(self.edited(self.TERM, "(!(block_of(p_a__0) == block_of(v_p__3)))"), "drops the guard")
+
+    def test_the_bare_term_stays_over_an_atom_with_no_guard(self):
+        # the older disjointness term: the `requires` states the atom with no guard (or over that formal not at all)
+        text = self.text().replace(f"requires {self.G} ==> (forall", "requires (forall").replace(self.TERM, f"(!{self.EQ})")
+        src = lv.split_source(text)
+        d = next(d for d in lv.declarations(src) if d.name == "f_f__0")
+        self.assertEqual(lv.range_atom_guards(src, d), {"p_a__0": {""}})
+        self.assertEqual(lv.guarded_disjointness_problem("!(block_of(p_a__0)==block_of(v_p__3))", "v_p__3", lambda: lv.range_atom_guards(src, d)), (False, None))
+        self.assertEqual(lv.guarded_disjointness_problem("!(block_of(p_a__0)==block_of(v_p__3))", "v_p__3", dict), (False, None))
+        # a guarded atom beside an unguarded one over the same formal: the bare term is the unguarded atom's
+        both = lambda: {"p_a__0": {"", "p_m__1>0"}}
+        self.assertEqual(lv.guarded_disjointness_problem("!(block_of(p_a__0)==block_of(v_p__3))", "v_p__3", both), (False, None))
+        self.assertEqual(lv.guarded_disjointness_problem("!((p_m__1>0)&&(block_of(p_a__0)==block_of(v_p__3)))", "v_p__3", both), (True, None))
+
+    def test_x_is_a_pointer_formal(self):
+        for x in ("t__1", "v_q__9", "p_m__1", "amt_0"):
+            with self.subTest(x):
+                self.refused(self.edited(f"{self.G} && {self.EQ}", f"{self.G} && (block_of({x}) == block_of(v_p__3))"), f"over `{x}`, which is not a `Ref` formal")
+
+    def test_the_right_side_is_the_places_own_variable(self):
+        for bad in ("(block_of(p_a__0) == block_of(v_q__9))", "(block_of(v_p__3) == block_of(p_a__0))", "(block_of(v_p__3) == block_of(v_p__3))"):
+            with self.subTest(bad):
+                self.refused(self.edited(f"{self.G} && {self.EQ}", f"{self.G} && {bad}"), "does not compare the block of another pointer X with `block_of(v_p__3)`")
+
+    def test_another_shape_is_refused(self):
+        for bad in (f"(!({self.G} || {self.EQ}))", f"({self.G} && {self.EQ})", f"(!({self.G} && {self.EQ} && {self.G}))", f"(!({self.G} && (block_of(p_a__0) != block_of(v_p__3))))",
+                    f"(!({self.EQ} && {self.G}))"):
+            with self.subTest(bad):
+                self.refused(self.edited(self.TERM, bad), "after the token ghost is neither")
+        self.refused(self.edited(self.TERM, f"(!((p_a__0 == null) || {self.G} && {self.EQ}))"), "mixes `&&` with")
+
+
+class CellPlaceChainOccurrenceTests(unittest.TestCase):
+    """Record 0065 item 19a (S11, Audit LA's B1): `lint_cell_place_chains` judges EACH chain occurrence against the framings of its own loop and read.  The lowering writes a clause's chain on its `invariant`
+    line and again in the prior of the next clause's line, so a comparison per method lets one copy vouch for the other (a lost arm then lints clean and the must-fail twin verifies).  `cell_chain` is one
+    pointer and one loop; `cell_chain_two` two cell pointers of one type in one loop (each chain has the arms of both places); `cell_chain_loops` one pointer and two loops with the same clause.  The
+    fixtures are the lowering's text (c23); each mutant edits ONE occurrence unless it says otherwise."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "s11"
+
+    def text(self, name):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    @staticmethod
+    def cond(tag, q, b, amt="kv"):
+        return f"((!tk_{tag}) && (({q} == {b}) && ({amt}_{tag} > none)))"
+
+    def arm(self, tag, b, amt="kv", q="v_r__1"):
+        return f"{self.cond(tag, q, b, amt)} ? {q}.{'v' if amt == 'kv' else 'd'}_int : "
+
+    def lines(self, text, what, count):
+        out = [i for i, l in enumerate(text.split("\n")) if what in l]
+        self.assertEqual(len(out), count, what)
+        return out
+
+    def edit(self, text, i, old, new):
+        lines = text.split("\n")
+        self.assertEqual(lines[i].count(old), 1, (i, old))
+        lines[i] = lines[i].replace(old, new)
+        return "\n".join(lines)
+
+    def twice(self, text, i, arm):
+        """`text` with the arm of line `i` standing twice in its chain: `(A (A rest))`, the duplicate nested as an arm of its own."""
+        line = text.split("\n")[i]
+        at = line.index(arm)
+        self.assertEqual(line[at - 1], "(")
+        close = lv._group_end(line, at - 1)
+        lines = text.split("\n")
+        lines[i] = line[:at] + arm + "(" + line[at:close] + ")" + line[close:]
+        return "\n".join(lines)
+
+    def rule(self, text):
+        src = lv.split_source(text)
+        out: list[str] = []
+        lv.lint_cell_place_chains(src, lv.declarations(src), lambda n, why: out.append(f"{n}: {why}"))
+        return out
+
+    def refused(self, name, text, fragment):
+        probs = self.rule(text)
+        self.assertTrue(any(fragment in p for p in probs), (fragment, probs[:4]))
+        full = lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map")
+        self.assertTrue(any(fragment in p for p in full), (fragment, full[:4]))
+
+    def test_the_emitted_text_is_clean_and_its_chains_are_found(self):
+        for name, chains in (("cell_chain", None), ("cell_chain_two", None), ("cell_chain_loops", None)):
+            with self.subTest(name):
+                self.assertEqual(self.rule(self.text(name)), [])
+                found = [c for l in lv.split_source(self.text(name)).code for c in lv._chain_occurrences(l.strip())]
+                self.assertTrue(found)
+                self.assertTrue(all(any("!tk_" in x for x in conds) for _q, _f, conds in found), name)
+
+    def test_a_value_arm_removed_from_one_occurrence_or_both_is_refused(self):
+        text = self.text("cell_chain")
+        arm = self.arm("h1__0", "v_r__1")
+        first, second = self.lines(text, arm, 2)
+        for name, at in (("first", [first]), ("second", [second]), ("both", [first, second])):
+            with self.subTest(name):
+                mutant = text
+                for i in at:
+                    mutant = self.edit(mutant, i, arm, "")
+                self.refused("cell_chain", mutant, "0 times, not once")
+
+    def test_a_flag_arm_removed_is_refused(self):
+        text = self.text("cell_chain")
+        arm = self.arm("h1__0", "v_r__1", "kd")
+        (at,) = self.lines(text, arm, 1)
+        self.refused("cell_chain", self.edit(text, at, arm, ""), "the flag chain over `v_r__1` holds the arm of the framing disjunct")
+
+    def test_two_places_an_arm_removed_swapped_or_twice_is_refused(self):
+        text = self.text("cell_chain_two")
+        for amt, field, chain in (("kv", "v", "value"), ("kd", "d", "flag")):
+            own, other = self.arm("h1__0", "v_r__1", amt), self.arm("h2__0", "v_t__2", amt)
+            at = [i for i, l in enumerate(text.split("\n")) if own in l]
+            self.assertTrue(at, amt)
+            for i in at:
+                with self.subTest(chain=chain, line=i + 1):
+                    self.refused("cell_chain_two", self.edit(text, i, own, ""), f"the {chain} chain over `v_r__1` holds the arm of the framing disjunct")
+                    self.refused("cell_chain_two", self.edit(text, i, other, ""), "0 times, not once")
+                    self.refused("cell_chain_two", self.twice(text, i, own), "2 times, not once")
+                    # the arm of `r`'s own place takes the condition of the neighbouring arm: each condition names exactly its own ghost and pointer, and the other arm's copy stands for the set
+                    for old, new in ((own, other), (other, own)):
+                        mutant = self.edit(text, i, old, new)
+                        self.refused("cell_chain_two", mutant, "2 times, not once")
+                        self.refused("cell_chain_two", mutant, "0 times, not once")
+
+    def test_two_loops_with_the_same_clause_each_chain_is_held_to_its_own_loop(self):
+        text = self.text("cell_chain_loops")
+        first, second = self.arm("h1__0", "v_r__1"), self.arm("h1__1", "v_r__1")
+        at = self.lines(text, first, 2)
+        self.lines(text, second, 2)
+        for i in at:
+            with self.subTest(line=i + 1):
+                self.refused("cell_chain_loops", self.edit(text, i, first, ""), "0 times, not once")
+                # the other loop's arm in its place: the condition is a framing disjunct of the METHOD, not of this loop
+                self.refused("cell_chain_loops", self.edit(text, i, first, second), "which no framing of its loop names")
+        both = text
+        for i in at:
+            both = self.edit(both, i, first, "")
+        self.refused("cell_chain_loops", both, "0 times, not once")
+
+    def test_a_chain_with_an_extra_condition_on_its_arm_is_refused(self):
+        text = self.text("cell_chain")
+        cond = self.cond("h1__0", "v_r__1", "v_r__1")
+        at = self.lines(text, cond + " ? ", 2)
+        self.refused("cell_chain", self.edit(text, at[0], cond + " ? ", f"({cond} && (v_n__0 > 0)) ? "), "is neither a value or flag arm")
+
+    def test_a_chain_that_no_loop_holds_is_refused(self):
+        lines = self.text("cell_chain").split("\n")
+        arm = self.arm("h1__0", "v_r__1")
+        src = lv.split_source(self.text("cell_chain"))
+        d = next(d for d in lv.declarations(src) if d.name.startswith("f_f__"))
+        lines.insert(d.end_line - 1, f"  assert ({arm}0) == 0")
+        self.assertTrue(any("stands in no loop" in p for p in self.rule("\n".join(lines))))
+
+    def test_a_chain_of_a_measure_is_held_to_its_own_loop(self):
+        """Audit LA-r S1: a chain on a `decreases` line of a loop's header belongs to that loop.  `cell_chain_measure` is one loop whose measure reads the cell pointer; `cell_chain_guard` two loops,
+        the first with such a measure, so that the measure's chain has a following loop to be taken for."""
+        for name, tags in (("cell_chain_measure", ("h1__0",)), ("cell_chain_guard", ("h1__0", "h1__1"))):
+            text = self.text(name)
+            with self.subTest(name):
+                self.assertEqual(self.rule(text), [])
+                self.assertEqual(lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map"), [])
+            at = [i for i, l in enumerate(text.split("\n")) if l.strip().startswith("decreases ") and self.arm(tags[0], "v_r__1") in l]
+            self.assertEqual(len(at), 1, name)
+            with self.subTest(name, edit="the arm removed"):
+                self.refused(name, self.edit(text, at[0], self.arm(tags[0], "v_r__1"), ""), "0 times, not once")
+            if len(tags) > 1:
+                with self.subTest(name, edit="the next loop's arm"):
+                    self.refused(name, self.edit(text, at[0], self.arm(tags[0], "v_r__1"), self.arm(tags[1], "v_r__1")), "which no framing of its loop names")
+
+    def test_a_measure_that_lost_its_arm_is_refused(self):
+        """Audit LA-r S1: `cell_chain_measure_bad` is a measure through the cell pointer that does not decrease (`(n - i) * (1 - *r)` with `*r` 1).  With the arm gone from its `decreases` line alone, the
+        measure reads the dummy 0, descends, and Silicon verifies the must-fail program."""
+        name = "cell_chain_measure_bad"
+        text = self.text(name)
+        self.assertEqual(self.rule(text), [])
+        self.assertEqual(lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map"), [])
+        arm = self.arm("h1__0", "v_r__1")
+        (at,) = [i for i, l in enumerate(text.split("\n")) if l.strip().startswith("decreases ") and arm in l]
+        self.refused(name, self.edit(text, at, arm, ""), "0 times, not once")
+
+    def test_a_chain_on_an_assert_line_is_judged(self):
+        """The entry and back-edge rows of a loop (`cell_chain_guard`, one chain each) are `assert` lines with chains of their own."""
+        text = self.text("cell_chain_guard")
+        arm = self.arm("h1__0", "v_r__1")
+        at = [i for i, l in enumerate(text.split("\n")) if l.strip().startswith("assert ") and arm in l]
+        self.assertEqual(len(at), 2)
+        for i in at:
+            with self.subTest(line=i + 1):
+                self.refused("cell_chain_guard", self.edit(text, i, arm, ""), "0 times, not once")
+
+    def test_nested_loops_each_bind_their_own_rows(self):
+        """An inner loop's entry rows stand in the outer loop's body and are the inner loop's: bound to the outer loop, its framing would name the inner ghost, and the emitted text would be refused."""
+        for name, inner in (("cell_chain_nested", "h1__1"), ("cell_chain_nested_skip", "h1__2")):
+            text = self.text(name)
+            with self.subTest(name):
+                self.assertEqual(self.rule(text), [])
+                self.assertEqual(lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map"), [])
+            arm = self.arm(inner, "v_r__1")
+            at = [i for i, l in enumerate(text.split("\n")) if arm in l]
+            self.assertTrue(at, name)
+            for i in at:
+                with self.subTest(name, line=i + 1):
+                    self.refused(name, self.edit(text, i, arm, ""), "0 times, not once")
+                    self.refused(name, self.edit(text, i, arm, self.arm("h1__0", "v_r__1")), "which no framing of its loop names")
+
+    def test_a_chain_without_a_cell_arm_that_no_loop_holds_is_not_judged(self):
+        """Audit LA-r2 B1: a chain that no loop holds and that has no cell-place arm is another place's chain.  Here it stands after the loop, and on the line of a `while`."""
+        after = "  assert (((v_i__2 < v_n__0) && (kv_h9__0 > none)) ? v_r__1.v_int : 0) == 0"
+        src = lv.split_source(self.text("cell_chain"))
+        d = next(d for d in lv.declarations(src) if d.name.startswith("f_f__"))
+        lines = self.text("cell_chain").split("\n")
+        lines.insert(d.end_line - 1, after)
+        self.assertEqual(self.rule("\n".join(lines)), [])
+        (head,) = [i for i, l in enumerate(self.text("cell_chain").split("\n")) if l.strip().startswith("while (")]
+        lines = self.text("cell_chain").split("\n")
+        lines[head] = lines[head].replace("while (", "while (((kv_h9__0 > none) ? v_r__1.v_int : 0) == 0 && ")
+        self.assertEqual(self.rule("\n".join(lines)), [])
+
+    def test_a_cell_arm_on_the_line_of_a_while_is_refused(self):
+        (head,) = [i for i, l in enumerate(self.text("cell_chain").split("\n")) if l.strip().startswith("while (")]
+        lines = self.text("cell_chain").split("\n")
+        lines[head] = lines[head].replace("while (", f"while (({self.arm('h1__0', 'v_r__1')}0) == 0 && ")
+        self.assertTrue(any("stands in no loop" in p for p in self.rule("\n".join(lines))))
+
+    def test_the_lowerings_chains_of_other_places_outside_any_loop_are_accepted(self):
+        """Audit LA-r2 B1, the lowering's text (c23) of two correct programs, each with a method that has a token ghost and chains that no loop holds: `cell_chain_after_site` (the rows after a loop
+        that carries a site place) and `cell_chain_after_call` (a call's read of an owning field after the last loop)."""
+        for name in ("cell_chain_after_site", "cell_chain_after_call"):
+            with self.subTest(name):
+                text = self.text(name)
+                self.assertEqual(self.rule(text), [])
+                self.assertEqual(lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map"), [])
+                src = lv.split_source(text)
+                unbound = 0
+                for d in lv.declarations(src):
+                    if d.kind != "method" or not d.has_body or not any(v[0] == "tk" for v in lv.loop_place_ghosts(src, d).values()):
+                        continue
+                    loops = lv.viper_loops(src, d, blank_ok=True)
+                    unbound += sum(1 for n in range(d.body_line, d.end_line + 1) for _c in lv._chain_occurrences(src.code[n - 1].strip()) if lv._loop_of_line(loops, n) is None)
+                self.assertTrue(unbound, name)
+
+    def test_a_chain_is_the_nest_over_the_places_amounts(self):
+        chain = "  assert (((kv_h1__0 > none) ? x.v_int : ((i < n) ? x.v_int : 0)) == 0) && (c ? x.v_int : 0)"
+        self.assertEqual(lv._chain_occurrences(chain), [("x", "v", ["(kv_h1__0 > none)", "(i < n)"])])
+        self.assertEqual(lv._chain_occurrences("  assert (i < n) ? x.v_int : 0"), [])
+        self.assertEqual(lv._chain_occurrences("  assert ((kv_h1__0 > none) ? y.v_int : 0) == ((kv_h2__0 > none) ? y.v_int : 0)"),
+                         [("y", "v", ["(kv_h1__0 > none)"]), ("y", "v", ["(kv_h2__0 > none)"])])
+
+
 if __name__ == "__main__":
     unittest.main()

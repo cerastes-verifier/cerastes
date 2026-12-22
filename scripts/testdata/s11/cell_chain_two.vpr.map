@@ -1,0 +1,148 @@
+31	not.wellformed	internal	two.c	7	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	two.c	7	14	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	two.c	7	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	two.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+63	call.precondition	internal	two.c	8	16	internal check: Silicon's own check of the precondition of `cell`
+64	assert.failed	lifetime	two.c	8	16	uses the pointer after the object it points to may have ended
+66	call.precondition	internal	two.c	9	16	internal check: Silicon's own check of the precondition of `cell`
+67	assert.failed	lifetime	two.c	9	16	uses the pointer after the object it points to may have ended
+69	assert.failed	lifetime	two.c	10	7	uses `t` after the object it points to may have ended
+70	assert.failed	lifetime	two.c	10	12	uses `r` after the object it points to may have ended
+71	assert.failed	pointer-comparison	two.c	10	9	compares `t` and `r`, which may point into different objects, one of them one past its end
+122	assert.failed[insufficient.permission]	permission	two.c	18	3	this loop begins without the permission to `*r`
+123	assert.failed[insufficient.permission]	permission	two.c	18	3	this loop begins without the permission to `*r`
+126	assert.failed[insufficient.permission]	permission	two.c	18	3	this loop begins without the permission to `*t`
+127	assert.failed[insufficient.permission]	permission	two.c	18	3	this loop begins without the permission to `*t`
+129	assert.failed	permission	two.c	15	22	this loop invariant reads `*t`, which this loop does not hold
+130	assert.failed	permission	two.c	16	22	this loop invariant reads `*r`, which this loop does not hold
+133	invariant.not.established	internal	two.c	18	3	internal check: automatic range invariant of `i`
+133	invariant.not.preserved	internal	two.c	18	3	internal check: automatic range invariant of `i`
+134	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	two.c	18	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	invariant-entry	two.c	14	3	this loop invariant may not hold on entry
+158	invariant.not.preserved	invariant-preserved	two.c	14	3	this loop invariant may not be preserved by an iteration
+159	invariant.not.established	uninitialized	two.c	15	22	this loop invariant reads `*t` before it is given a value
+159	invariant.not.preserved	uninitialized	two.c	15	22	this loop invariant reads `*t` before it is given a value
+160	invariant.not.established	invariant-entry	two.c	15	3	this loop invariant may not hold on entry
+160	invariant.not.preserved	invariant-preserved	two.c	15	3	this loop invariant may not be preserved by an iteration
+161	invariant.not.established	uninitialized	two.c	16	22	this loop invariant reads `*r` before it is given a value
+161	invariant.not.preserved	uninitialized	two.c	16	22	this loop invariant reads `*r` before it is given a value
+162	invariant.not.established	invariant-entry	two.c	16	3	this loop invariant may not hold on entry
+162	invariant.not.preserved	invariant-preserved	two.c	16	3	this loop invariant may not be preserved by an iteration
+163	invariant.not.established	overflow	two.c	17	24	signed `int` subtraction may overflow
+163	invariant.not.preserved	overflow	two.c	17	24	signed `int` subtraction may overflow
+164	termination.failed	termination	two.c	17	3	the measure of this loop may not decrease, or may not be bounded below by zero
+166	assert.failed	overflow	two.c	19	6	signed `int` addition may overflow
+169	assert.failed[insufficient.permission]	permission	two.c	20	3	an iteration of this loop ends without the permission to `*r` that it began with
+170	assert.failed[insufficient.permission]	permission	two.c	20	3	an iteration of this loop ends without the permission to `*r` that it began with
+173	assert.failed[insufficient.permission]	permission	two.c	20	3	an iteration of this loop ends without the permission to `*t` that it began with
+174	assert.failed[insufficient.permission]	permission	two.c	20	3	an iteration of this loop ends without the permission to `*t` that it began with
+177	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the permission to `*r` that it began with
+180	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the permission to `*r` that it began with
+183	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the allocation `*r` that it began with
+185	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*r` holding something other than what it began with
+186	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*r` holding something other than what it began with
+187	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*r` holding something other than what it began with
+189	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the permission to `*t` that it began with
+192	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the permission to `*t` that it began with
+195	assert.failed	permission	two.c	20	3	an iteration of this loop ends without the allocation `*t` that it began with
+197	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*t` holding something other than what it began with
+198	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*t` holding something other than what it began with
+199	assert.failed	permission	two.c	20	3	an iteration of this loop ends with `*t` holding something other than what it began with
+200	assert.failed	permission	two.c	15	22	this loop invariant reads `*t`, which this loop does not hold
+201	assert.failed	permission	two.c	16	22	this loop invariant reads `*r`, which this loop does not hold
+205	assert.failed	missing-return	two.c	22	1	control may reach the end of `f` without returning a value
+207	assert.failed	leak	two.c	22	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+212	not.wellformed	internal	two.c	23	5	internal check: well-formedness of the contract of `g`
+213	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `g`
+214	not.wellformed	internal	two.c	23	5	internal check: well-formedness of the contract of `g`
+214	postcondition.violated	internal	two.c	23	5	internal check: Silicon's own check of the postcondition of `g`
+215	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `g`
+215	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `g`
+225	assert.failed	conversion	two.c	27	26	the value may not fit in `unsigned long` (a conversion must be exact)
+226	assert.failed	overflow	two.c	27	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+227	assert.failed	conversion	two.c	27	26	the value may not fit in `unsigned long` (a conversion must be exact)
+228	assert.failed	precondition	two.c	27	25	the precondition of `malloc` may not hold	vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+229	call.precondition	internal	two.c	27	25	internal check: Silicon's own check of the precondition of `malloc`
+230	assert.failed	lifetime	two.c	27	25	uses the pointer after the object it points to may have ended
+232	assert.failed	internal	two.c	28	7	frees `p`, which may not point to an allocation
+233	assert.failed	invalid-free	two.c	28	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+234	assert.failed	invalid-free	two.c	28	7	frees `p`, which may not be the start of an allocation
+235	assert.failed	internal	two.c	28	7	the liveness cell of a block is at slot -2
+236	assert.failed	invalid-free	two.c	28	7	frees `p` while a pointer to it may still be in use elsewhere
+241	assert.failed[insufficient.permission]	invalid-free	two.c	28	7	frees `p` without owning all of it: `*p` is not owned here
+247	assert.failed[insufficient.permission]	invalid-free	two.c	28	7	frees `p` without owning all of it: `*p` is not owned here
+252	assert.failed	internal	two.c	28	7	the range of the value under its flag
+253	call.precondition	internal	two.c	28	7	internal check: Silicon's own check of the precondition of `free`
+255	assert.failed	postcondition	two.c	29	3	the postcondition of `g` may not hold	two.c:25:this is the postcondition
+257	assert.failed	missing-return	two.c	30	1	control may reach the end of `g` without returning a value
+259	assert.failed	leak	two.c	30	1	`g` may return while it still owns an allocation that its `ensures` does not hand back
+265	not.wellformed	internal	two.c	6	6	internal check: well-formedness of the contract of `cell`
+265	postcondition.violated	internal	two.c	6	6	internal check: Silicon's own check of the postcondition of `cell`
+266	not.wellformed	internal	two.c	6	6	internal check: well-formedness of the contract of `cell`
+266	postcondition.violated	internal	two.c	6	6	internal check: Silicon's own check of the postcondition of `cell`
+267	not.wellformed	internal	two.c	6	17	internal check: well-formedness of the contract of `cell`
+267	postcondition.violated	internal	two.c	6	17	internal check: Silicon's own check of the postcondition of `cell`
+273	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+274	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+275	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+275	postcondition.violated	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+276	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+276	postcondition.violated	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+282	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+283	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+288	not.wellformed	internal	two.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+289	not.wellformed	internal	two.c	7	5	internal check: well-formedness of the contract of `f (well-formedness)`
+297	not.wellformed	internal	two.c	23	5	internal check: well-formedness of the contract of `g (well-formedness)`
+298	not.wellformed	internal	two.c	23	5	internal check: well-formedness of the contract of `g (well-formedness)`
+306	not.wellformed	internal	two.c	6	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+307	not.wellformed	internal	two.c	6	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+315	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+316	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+324	not.wellformed	internal	vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
