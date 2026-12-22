@@ -417,6 +417,8 @@ Written block invariants and owners in memory use the same carriers.
      *r == 1)`) is routed through the covering leaf, `(cov ? (res == &s.x ? s.x : s.y) : res.v_int)`, since under a
      disjunctive cover `res.v_int` is unframed (the contract would not be well-formed). With one leaf of the type, the
      plain read is framed.
+     Amended by S16 (record 0055 item 3, "The read of a covered place"): `cov` here is the condition of the structure
+     atoms' leaf terms only; where another implicit atom covers by its own cell the read is the direct one.
 
 8. **The lint** (`lint_viper.py`):
    - token reads in block sites through loads;

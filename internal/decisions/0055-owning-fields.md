@@ -234,6 +234,16 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      726's; for a `static` whose field is not `owning` the body now proves the clause (`st2`: `permission` at its return) and
      the declaration sees the same empty C, so that pair of files is closed (`st2`, `st2d`). No `inhale`, no axiom, no new
      kind of row.
+     *The read of a covered place (0054 item 7), amended with this rule (Audit A of S16, finding 1; unsound before the fix).* A
+     read of `*r` in the `ensures`, after an output atom that a structure's leaves can cover, is routed through the covering
+     leaf. The first build of this rule kept the older routing, which stood under the **whole** cover but chose among the
+     structures' leaves only: where a cell (an `owning int **p`, a `static int *g`) covers beside a structure with two leaves
+     of the result's type, the clause named the structure's last leaf instead of `*r`, so a caller that freed that plain
+     member and dropped the block of `*r` verified (`z1_two_params_route.c`; no commit had it). *The rule:* the routing stands
+     under the condition of the terms it chooses among, the structure atoms' leaf terms (each with its atom's guards), and
+     under no other; where a cell covers, and where nothing covers, the read is the direct one. A cover of leaf terms only
+     keeps its text. The same holds for every read of `*r` in the `ensures` (a value fact as well as the clause's pointer and
+     its null test), and the contract's conjunct, the return rows and the leak row then name one pointer in every case.
      *Sites* (table T-A, `internal/pending/s16/s1/il-analyst-a-report-1.md` §2, §5): `closure_cover` gives C and whether a
      term does not carry; its three readers are the contract's conjunct, the leak row's exemption and `block_returns`' guard.
      C is stated in the method's postcondition and at the return; `block_atom` returns before the conjunct in the other
