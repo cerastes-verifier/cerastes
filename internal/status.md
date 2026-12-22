@@ -21,6 +21,59 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## S16, session 1 (2026-12-22): two unsound verdicts closed (questions 727 and 792) and a false alarm (763); lane C (671) ready but not landed; ended by the owner after Commit 1; 1 of 1 (2) planned sessions used
+
+**Outcome.** On the branch `s16`, nothing pushed: `ef31bb09`, `700f710c`, `f35f6454`, `ad19cb0e`, `708fc0eb`, `e50c07b8` (the rules in
+records 0054, 0055, 0065 and 0075, each before its code); `597cf2af` **Commit 2**; `d3665a8f` **Commit 1**. About 6 1/2 hours.
+- **Question 727, unsound (Commit 1):** a caller that dropped a block handed back by a function without a body, beside an
+  `owning` parameter of the same type, was reported as verified; so was a body that returned a pointer to a block it did not
+  hold. Both are reported now, and correct callers that got a false `invalid-free` verify.
+- **Question 792, unsound, found here (Commit 1):** since 2026-11-09 a fact about `*r` in the contract of a function without a
+  body (`*r == 5`) was stated about another variable where the result may be one of several `owning` arguments; a caller's false
+  check verified, in C and C++. **`main`, `m4.6` and `m4.7` have both unsound forms until they take this branch.**
+- **Question 763 (Commit 2):** a loop beside a structure pointer that may be null no longer reports a false `permission`.
+- **Question 671: not landed.** The owner ended the session after Commit 1 ("end this session after commit 1 and then pickup
+  later"). Its code, 26 tests and page passed Audit C, the sweep and the assembled proof: `492cf54d` on the branch `s16-next`.
+
+**The full check did not run on this code.** Session 2 runs it once, after its last code change. What ran: every changed program
+and every new test through Silicon in both modes; the self-test (6,285 cases, 0 problems); the whole regeneration; the whole lint.
+
+**Proofs.** Commit 1 changes the Viper of exactly the 5 programs and 3 self-test cases listed before the code, Commit 2 of 106
+programs and 51 cases, inside its list of 125 and 57 (19 programs and 6 cases were over-counted); every changed line by a script;
+every changed program keeps its `expect:` lines within the time rule; every rejection unchanged. 57 new test files and F1, 29
+self-test cases. Audit A blocked the first build and passed the second; B passed; the lint's audit blocked twice, then passed.
+Mutation: Commit 2's lane is done (342 mutants, none lets a must-fail test verify); **Commit 1's was stopped at 255 of 645.**
+
+**What the tables and audits changed.** (1) The plan's rule for 727 would itself have verified a wrong program: found by a
+question asked before code, narrowed (786). (2) Audit A found lane A's first build verifying a program that `main` refuses; the
+reader at fault had the older hole 792. (3) Lane C's rule broke correct programs twice and was narrowed twice (787, 790, 791).
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): say whether `main` takes the fixes before session 2 (question 794;
+default: wait); tell the M4.6 and M4.7 sessions about the two unsound forms; look at question 789; start session 2.
+
+**Settled without the owner** (`internal/questions.md`, "S16 session 1"): 786 to 788, 790, 791, 793 by the advisor; 792 inside the
+plan's tables; 789 by the 15-minute rule: no answer came.
+
+**Expectation corrections.** F1, pre-approved. No `expect:` line of an older test changed. `owning_cover_body_static_carried*.c`
+were corrected before their commit (the draft leaked on one path), with the reason in their headers.
+
+**Deviations.** (1) Commit R was cut in six parts, and lane B landed before lane A. (2) Lane A changed a reader the plan does not
+name (record 0054 item 7): an audit's finding, in the record before code. (3) A function with a body whose cover carries nothing now
+hands the block to its caller; the plan had that in "Not built". (4) No lint rule for a body's return rows (793), where the plan's
+table asked for a rule or a stop; the mutation run that ruling asks for is not finished. (5) Batches over 40 runs ran here, not on
+the box, which two other sessions' full checks held: T-C1 (122 runs), lane B's set (255 items), lane C's sweep (588). (6) Audits A
+and A2 took "pairs of files, each verified alone" from the halves' runs and an argument, not from a run of the pairs as such. (7)
+Slips: an agent re-ran a refused `rmdir` with literal paths, the form the refusal named; one ran `git reset -q` on its own scratch
+file; an auditor started one batch with a bare `&`; my first cut of `s16-next` missed 27 new files and was rebuilt.
+(8) Commit 1's new lint rule refuses some legal contracts that no test has (`internal/notes/m4.8.md`): the verifier is not affected.
+(9) The advisor's checkpoint before the close was not made: the owner ended the session.
+
+**The start-up reading** was the plan's list, about 85 KB. **Cleanup.** *This workstation:* no process, container or zombie of the
+session's left (one zombie of a speech service is not ours); 11 side worktrees, 2 branches, 10 refs and about 12 GB removed; 5.9 GB
+kept for session 2 (`internal/handoff.md` §1); disk 299 GB to 288 GB. *The box:* only looked at; nothing started or left there.
+
+**First step of the next session:** `S16, session 2, from the handoff's §3`, in `.claude/worktrees/s16`.
+
 ## The planning of S16 (2026-12-22): three older holes in one side session (questions 727, 763, 671), three lanes at once; one cold read, no spike; questions 780 to 785
 
 **Outcome.** The plan `.claude/plans/s16-leak-receiver-lend.md` (approved by the owner; one session, likely two), on

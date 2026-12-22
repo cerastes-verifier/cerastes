@@ -201,7 +201,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9; strings do not use wands: the owner, 2026-12-14) | 2 (3), sized at its planning |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
 | 9 | **M4.8 C parity close-out** | rows 1 to 8 and 10, M4.5e1f | 1 (2) |
-| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only (before row 9; no row waits for it) | 1 (2); planned 2026-12-22 (`.claude/plans/s16-leak-receiver-lend.md`) |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only (before row 9; no row waits for it) | 1 (2); session 1 done (2026-12-22, ended by the owner after Commit 1): 727 and the older unsound form 792 fixed (Commit 1), 763 (Commit 2); 671 ready on `s16-next`; session 2, short: Commit 3, the follow-ups, the full check (`internal/handoff.md` §3) |
 
 Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc `<stdlib.h>`
 shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on vlibc's `main` `c0b172f`, 2026-12-16), the EDG

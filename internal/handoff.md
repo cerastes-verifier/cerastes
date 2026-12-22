@@ -1,76 +1,81 @@
-# Handoff after the planning of S16 (2026-12-22): three older holes go to one side session (questions 727, 763 and 671); next: S16 session 1
+# Handoff after S16 session 1 (2026-12-22): two of three lanes are in, the third is ready to land; next: S16 session 2 (short)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This file is `main`'s.** Two rows are live on branches of their own, each with its own handoff, neither merged:
-**M4.6** (branch `m4.6`, worktree `.claude/worktrees/m4.6`: sessions 10 and 11; `git show m4.6:internal/handoff.md`)
-and **M4.7** (branch `m4.7`, worktree `.claude/worktrees/m4.7`; `git show m4.7:internal/handoff.md`). What this file
-held of M4.6 session 9 until the planning (its state, its steps, the questions 671 and 672 that session 10 then
-settled) is in `internal/status.md`, `internal/questions.md` and `git show 119d3d93:internal/handoff.md`.
+**This is the branch `s16`'s handoff** (worktree `.claude/worktrees/s16`). Two rows are live on branches of their own, each
+with its own handoff, neither merged: **M4.6** (`git show m4.6:internal/handoff.md`) and **M4.7** (`git show
+m4.7:internal/handoff.md`).
 
-**S16** (planned 2026-12-22; `.claude/plans/s16-leak-receiver-lend.md`; one session, likely two) builds three fixes
-older than the rows that found them, in three lanes that run at once:
-- **A, question 727 (unsound today):** a caller that drops a block handed back by a function without a body, beside
-  an `owning` parameter of the same type, is reported as verified. The dropped clause is kept on both sides (your
-  answer 781): in the contract of a function without a body, and in the return rows of a function with one.
-- **B, question 763 (fail closed):** a loop beside a structure pointer that may be null reports a false `permission`.
-  S11's null test goes to the receiver disjointness; the Viper of about 122 programs changes.
-- **C, question 671 (fail closed):** some wrong programs outside the suite end in the internal check instead of
-  `permission`. Your (b), both halves (answer 780): the predicate half is built; the provable-alias half is designed
-  with the advisor and built only if a static test is found, else parked.
+**S16 session 1 was ended by the owner after Commit 1** ("end this session after commit 1 and then pickup later"). Done:
+- **Commit 1 (`d3665a8f`), two unsound verdicts closed.** Question 727: a caller that dropped a block handed back by a function
+  without a body, beside an `owning` parameter of the same type, was reported as verified. Question 792, found here: since
+  2026-11-09 a fact about `*r` in the contract of a function without a body was stated about another variable where the
+  result may be one of several `owning` arguments, so a caller's false check verified.
+- **Commit 2 (`597cf2af`), question 763:** a loop beside a structure pointer that may be null no longer reports a false
+  `permission`.
 
-**A session that merges `main` expects exactly these older programs to change their Viper for S11:**
-`internal/pending/s11/s1/va-list.txt` (38), `vb-list.txt` (52), and the self-test cases of `va-selftest.txt` and
-`vb-selftest.txt`. S16's close adds its own lists.
+**Not done: Commit 3 (question 671), ready to land; two follow-up commits; the full check.** §3 has the steps.
+
+**`main`, `m4.6` and `m4.7` carry both unsound forms until they take this branch.**
 
 ## 1. State
 
-- **Git.** `main` = `119d3d93` (S11 and your answers; pushed) + the planning's commit (documents only; **not
-  pushed**). The branch `s16` and its worktree `.claude/worktrees/s16` are made from that commit: no submodules and
-  no build there yet. `m4.6` (`72ca8497` at the planning, its session 11 running, uncommitted files in its worktree)
-  and `m4.7` (`d38b89dc`, with the worktrees `m4.7-edg` and `m4.7-fork`) were not touched.
-- **The full check.** None by the planning (no code). The last on `main`'s code: S11's at `b9c66632`, red only on
-  seven Silicon timeouts under the box's load, which passed when run alone (`internal/status.md`, "S11, session 1").
-- **CI.** The run of your push of `119d3d93` was not read by the planning: S16's first step.
+- **Git.** `s16` = the close (documents) over `d3665a8f` over `597cf2af`; its base is `main`'s `47dbeef2`, which has not moved.
+  **Nothing pushed.** **`s16-next`** (S16's own branch, two commits over `d3665a8f`, never pushed): `492cf54d` **Commit 3** and
+  `5d1880c9` **Commit 2m**, both ready to land. `m4.6` and `m4.7` were not touched.
+- **The full check has NOT run on this code.** Session 2 runs it once, after its last code change. What ran instead: every
+  changed program and every new test through Silicon, the VIR self-test (6,285 cases, 0 problems), a whole regeneration, the whole lint.
+- **CI.** The push of `ddc76217` failed only because GitHub gave one macOS job no machine; the run of `119d3d93` was still
+  queued when last looked at (16:16Z).
 - **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
-- **Machines.** The planning built nothing, ran no verifier and no test, and used no other machine. It ran one
-  read-only agent (the cold read) and left no process. The main checkout's `build/` is of 2026-12-06: stale, not
-  used.
-- **What the planning left:** the plan; `internal/pending/s16/planning/cold-read.md`; `internal/questions.md`, "The
-  planning of S16" (780 to 785); the status entry; `plan.md`'s row 10.
+- **What the session left on this workstation for session 2** (5.9 GB, in the worktree, `S = build/s16/s1`): `S/lane-c` (branch
+  `s16-c`: `S/frozen/abc1` has its include path compiled in; the joined tree of Commits 1 to 3), `S/frozen/base` with `S/base-wt` and
+  `S/base/` (the base's binaries, lint, Viper, self-test and rejections), `S/edg-backend-4/abc1` (the joined regeneration),
+  `S/test-mutator-a2` (the mutation lane's state), `S/tools`, `S/lists`, the briefings, state files and reports, the ref
+  `refs/tmp/s16-s1-l3`. The close of session 2 removes them all, and `s16-next`, `s16-c`.
 
 ## 2. Owner steps
 
-1. **Start S16:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16 && claude --agent orchestrator
-   --model opus --effort xhigh`, first message `S16, session 1, from Step 0
-   (.claude/plans/s16-leak-receiver-lend.md)`.
-2. **Tell M4.7's session its question numbers:** S11 took 750 to 772 and S16 takes 780 to 799, so M4.7 goes on from
-   800 once it passes 749. It reads nothing of `main` before its Merge M.
-3. **Review** `internal/questions.md`, "The planning of S16": 782 to 785 were settled by the planner (lane B's null
-   test at all 122 programs, not narrowed to the 9; three lanes at once; the base is `main`; lane C's alias half has
-   one candidate, and a mapped row at the return waits for you).
-4. **Push `main`** when you like (the planning's commit holds documents only).
-5. **The merges of `m4.6` and `m4.7` into `main`** are their own handoffs' steps. If `main` moves while S16 runs, S16
-   merges it before its full check (the plan's §0, "Merge M").
-6. **When you like, a side session: the parallel lint** (your request of 2026-12-19; `git show
-   119d3d93:internal/handoff.md`, §3, last item, and M4.6's handoff).
+1. **Start S16 session 2 when you like** (short: about 2 hours and the full check): `cd
+   /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16 && claude --agent orchestrator --model opus --effort
+   xhigh`, first message `S16, session 2, from the handoff's §3`.
+2. **Do you want the two unsound fixes on `main` before session 2?** §8, question 794.
+3. **Tell the M4.6 and M4.7 sessions** that both carry two unsound forms until they merge `main`; M4.7's Merge M has a list of
+   its own (`internal/notes/m4.7.md`, "From S16, for Merge M").
+4. **Review** `internal/questions.md`, "S16 session 1" (786 to 793), above all **789**: a default was taken without you.
 
-## 3. The next session's first steps (S16 session 1)
+## 3. The next session's first steps (S16 session 2)
 
-- **Read** the plan (all of it), this file (§4 binds), and the record items the plan's §0 lists (about 85 KB in all).
-- **CI first:** the run of the push of `119d3d93`.
-- **Who else is live:** `pgrep -af 'agent orchestrator'` with each `/proc/<pid>/cwd`; the plan's §0 gives the shares
-  of the machine by it. **Never `cd` into another session's worktree.**
-- **Step 0** (the plan's §3): edg-backend's bootstrap, baseline and frozen binaries (the base, and `3ed5d389^` for
-  table T-C1) while the three il-analysts read for tables T-A, T-B, T-C1 and T-C2; then Commit R (records 0055 item
-  3 and 0065 item 19d, the advisor first), the three lane worktrees from it, and the lanes.
-- **Lane A first** on every shared resource: it is the unsound one. **Lane C's code only behind its gate** (its
-  tables settled by hour 4.5, no compaction); otherwise it is session 2.
-- **The tools** of `internal/pending/s11/s1/tools/` and `internal/pending/m4.6/s9/tools/` name other worktrees:
-  copies with this worktree's paths, never the originals.
+**Read** this file, the plan's §3 ("Landing a lane", "The full check and the close"), §4, §6, §7
+(`.claude/plans/s16-leak-receiver-lend.md`), record 0075 item 9 "Amended in S16" on the branch `s16-c`,
+`internal/pending/s16/s1/advisor-report-3.md` ("Commit 3"). Rules texts: the records win over the plan.
+
+1. **Who else is live, and did `main` move?** (`pgrep -af 'agent orchestrator'`, each `/proc/<pid>/cwd`; if `main` is no longer
+   `47dbeef2`: Merge M of the plan first.)
+2. **Land Commit 3, then Commit 2m**, from `s16-next`. The close-out commit is on `s16` after `d3665a8f`, so cherry-pick them (they
+   share no file with the close), then `run_tests.py --check-headers` and `scripts/format.sh --check`. Everything the advisor asked for before Commit 3 is in:
+   Audit C passed, the sweep is clean (294 pairs), the assembled proof passed on the joined tree (`edg-backend-report-11.md`), the
+   lint's two hunks were read (Audit L3) and landed with Commit 1. Check: `git diff s16-c 492cf54d -- src tests` is empty (it was at
+   the close). The advisor's report 3 ends with "Commit 3: not yet": those three items are the ones above.
+3. **Commit 1m** (the advisor's condition for question 793 is **not met yet**):
+   (a) **lane A's mutation lane**, stopped at 255 of 645 mutants of the changed rows: `. build/env.sh && python3 -I
+   build/s16/s1/test-mutator-a2/mutate_a.py run1 6000` in this worktree skips what is done (about 1.5 hours); 547 of older rows not
+   run. **Open:** no test expects a leak inside a body whose result can be covered (the leak row's exemption): three drafts,
+   `internal/pending/s16/s1/session-2/owning_cover_*_other_leak.c`, not run (`test-mutator-a-report-10.md`).
+   (b) **a lint patch**, `internal/pending/s16/s1/session-2/commit1m-final.patch` (over `refs/tmp/s16-s1-l3`, which equals Commit 1's
+   scripts): Audit L3's finding 1, a routed read whose then-arm reads a cell that is no leaf is not judged. 32 of its tests ran; the
+   two long scripts, `lint_mutate --base` and an auditor's read did not. The auditor read an earlier text that crashed (a variable
+   used after its removal); the saved text has it back.
+   (c) worth doing with (b): Commit 1's `lint_routed_reads` refuses some legal contracts (`internal/notes/m4.8.md`, "From S16's lint
+   rounds", (f)): the verifier is not affected; the first test of that form turns `check.sh` red.
+4. **The full check**, once, after the last code change: on the box, which was free of other sessions' checks at 22:31Z (the recipe:
+   `internal/pending/m4.6/s6/briefings/full-check.md`; `S/edg-backend-5-state.md` has the steps; our lane `~/cerastes-s16/base` does
+   not exist yet). Nothing of ours starts there while another session's check runs.
+5. **The close:** the notes' last words for lane C, `plan.md`'s row and `done.md`, `vc-list.txt` (empty) for M4.7's merge, the
+   cleanup of what §1 names.
 
 ## 4. Rules for every session
 
@@ -148,44 +153,52 @@ older than the rows that found them, in three lanes that run at once:
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (its last blocks, "From S11" the newest), `internal/notes/s14.md`, `s15.md`, `m4.8.md`,
-`s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's "Not built" list with its homes is record 0075's; what
-M4.6's sessions 10 and 11 and M4.7 carry is in their branches' handoffs. On `main`'s code:
-- **S16's three** (above): 727 unsound; 763 and 671 fail closed.
-- **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page
-  is M4.7 session 3's, the fix M6's contract manifest); a program's own text that reads a configuration macro
-  (question 667: built on the branch `m4.6`, not in `main` yet).
-- **Rule P's homes** (fail closed, M8): a `pure` application mapped to its callee's atoms; the stated forms `n >= 1`
-  and `owns(**pp)`; an ordering stated by atoms; a designation through a loaded pointer whose links are tied.
-- **Question 668's listed limits** (exit 3, fail closed; record 0075 item 9): a pointer-local copy that is assigned,
-  has its address taken or is copied again; a place through a loaded or global pointer; a structure with an array
-  member lent whole; an owned range lent to a `reads_range` callee beside another read of the field; a
-  `cerastes_live` site; a callee that keeps a read cell (S16's lane C narrows this one); two places lent in one call
-  with no group; a slow wrong `strcpy` pair.
-- **S11's false alarms left with M8** (`internal/notes/m8.md`, "From S11"; the first bullet is S16's lane B).
-- **The lint** (lint layer only; `internal/notes/m4.8.md`): Audit QL2's D1, D2, N1; two parked tests; the grouping
-  pass (your answer 659); the read chains' range arms and the `offset_of == 0` terms (S11).
+`internal/notes/m8.md` (its last block, "From S16", the newest), `internal/notes/s14.md`, `s15.md`, `m4.8.md`, `m4.7.md`, `s12.md`,
+`s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's "Not built" list with its homes is record 0075's; what M4.6's sessions 10 and 11 and
+M4.7 carry is in their branches' handoffs. On this branch's code:
+- **Question 671** (fail closed) until Commit 3 lands: some wrong programs outside the suite end in the internal check.
+- **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page is M4.7
+  session 3's, the fix M6's contract manifest); a program's own text that reads a configuration macro (question 667: built on the
+  branch `m4.6`, not in `main` yet).
+- **What S16's lanes leave** (fail closed; `m8.md`, "From S16"): two arguments that can each cover one result end in the internal
+  check; three calls of a function without a body on real cells take two minutes (789).
+- **Rule P's homes** (fail closed, M8): a `pure` application mapped to its callee's atoms; the stated forms `n >= 1` and
+  `owns(**pp)`; an ordering stated by atoms; a designation through a loaded pointer whose links are tied.
+- **Question 668's listed limits** (exit 3, fail closed; record 0075 item 9): a pointer-local copy that is assigned, has its address
+  taken or is copied again; a place through a loaded or global pointer; a structure with an array member lent whole; an owned range
+  lent to a `reads_range` callee beside another read of the field; a `cerastes_live` site; a callee that keeps a read cell; two
+  places lent in one call with no group; a slow wrong `strcpy` pair.
+- **S11's false alarms left with M8** (`m8.md`, "From S11").
+- **The lint** (lint layer only; `m4.8.md`): Audit QL2's D1, D2, N1; two parked tests; the grouping pass (your answer 659); the read
+  chains' range arms and the `offset_of == 0` terms (S11); S16's list.
 - **Part M:** `argv[i]` outside `main` fails `lifetime`; the argument strings are not modelled (581).
 - **The checker crashes** on an `ensures` nested about 205 levels deep in an ordinary function.
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From this planning: [`main`'s handoff can list questions that an unmerged branch has
-already settled (671 and 672 here): before planning on a handoff's §8, read `internal/questions.md` of every live
-branch]; [a `cd` into another worktree in one Bash call moves the whole session there: `git -C` and absolute paths
-only]; [the cold read found the one unsound point of the plan (a clause kept for a declaration that no body
-proves): ask every rule that hands a caller something "who proved it, in the other file?"].
+`internal/notes/process.md`. From this session: [a rule that drops something on the caller's side needs one question before code:
+who holds it where the drop's reason is TRUE? It found the plan's rule unsound]; [an audit of a changed rule must also attack the
+older readers the rule now leans on: that found a six-week-old unsound form]; [a new category rule needs the correct program whose
+callee is right to keep, and the one whose path does not return]; [never export `GIT_INDEX_FILE` around a `git diff` of another tree:
+new files vanish from it; compare the result with the proved tree]; [a mutation battery is run again when the audited build is
+replaced].
 
 ## 7. Acceptance
 
-S16's, by its plan's §7: Commit R; Commit 1 (lane A: the leak reported, the body's side proved, V-A exact, Audit A
-passed); Commit 2 (lane B: the pinned false alarm verifies, V-B exact, the Memory page without the limit, Audit B
-passed); Commit 3 in this session or the next (lane C); the full check green once after the last code change; the
-notes for M4.7's merge; the cleanup on every machine; the status entry (60 lines at most) and this file (250 lines
-at most).
+By the plan's §7: Commits R, 1 and 2 done with their audits passed. **Open for session 2:** Commit 3; 793's condition (lane A's
+mutation survivors at the changed rows closed); the full check green once after the last code change; the close.
 
 ## 8. Questions for the owner
 
-None is open. The planning's two were answered in its dialog (780: question 671 is (b), both halves; 781: lane A
-builds both sides); `internal/questions.md`, "The planning of S16", has them with your answers of 2026-12-22 to 671,
-672, 727 and 763.
+**794. Do you want the two unsound fixes on `main` before session 2?** *Soundness:* `main` today reports some wrong programs as
+verified (questions 727 and 792: only contracts of functions without a body, with an `owning` argument the result may be). `s16` has
+both fixes. *What is not done:* the full check has not run on `s16`. What ran: every changed program and new test, a whole
+regeneration that changes nothing outside the lists, the self-test and the lint. The options:
+- **(a) Wait for session 2 (recommended, and the default):** `main` takes `s16` after a green full check, a day or so later. Nothing
+  new is built on `main` meanwhile that depends on it; the two live rows branch from older commits anyway.
+- **(b) Take it now:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only s16`, then push; CI's tier and the nightly
+  full check run on it. The holes close at once; if the full check finds a red test, `main` is red until session 2 fixes it.
+
+**789 is taken by default, yours to change** (`internal/questions.md`): three calls, in one caller, of a function without a body on real
+cells take 121 s against the plan's 60 s limit. (a), taken: the fix stays, the program is parked and listed for M8. (b): refuse such
+declarations; sound, but it rejects every correct program of that shape.

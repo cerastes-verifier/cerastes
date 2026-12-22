@@ -1,0 +1,9 @@
+S16, Commit 3: a lend of a read cell keeps the text of before question 668 in two cases (record 0075 item 9, "Amended in S16", question 671)
+
+A wrong program whose callee keeps a lent `reads` cell ended in the internal check (exit 3) instead of `permission`.
+It now gets its verdict where the program declares a predicate, or where the call stands under `if (p == q)` with q
+rooted in a string literal or a read-only array; and only where the function gives the cell back itself, nothing runs
+between the lending call and the return, and the callee holds no such group. Both texts are sound; the choice changes
+the category of a verdict, never whether a wrong program verifies.
+
+No program of the suite changes its Viper. 26 new tests, 23 self-test cases (the lint's part landed with Commit 1).

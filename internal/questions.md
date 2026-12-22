@@ -3258,3 +3258,43 @@ session: it reads nothing of `main` before its Merge M).
   a scan, a question at S16's close.
 - **The planning ran no spike** (nothing was built or run): each unknown is a Step 0 table of the plan. One cold
   read (a read-only agent): `internal/pending/s16/planning/cold-read.md`.
+
+## S16 session 1 (2026-12-22): settled during the session, for the owner's review
+
+**Settled by the advisor** (reports in `internal/pending/s16/s1/`):
+- **786. Lane A's rule was narrowed before any code. Unsound as the plan and answer 781 worded it.** Keeping the dropped
+  clause "where the result is not the covered object" still let a wrong program verify: in question 727's own shape (an
+  `owning int **`) nobody holds the block where the result IS the argument, so a caller that frees it only on the other
+  path was reported as verified (probe `p2`, on hand-edited Viper). **Settled:** the clause is dropped only where the
+  covering argument or `static` carries the block itself; everywhere else it is an ordinary block clause on both sides.
+  Both sides of 781 are kept and no `expect:` line changes. What goes past 781's words: a function **with** a body whose
+  cover carries nothing now hands the block to its callers (the plan had listed that for M8); three false alarms outside
+  the suite went with it. The owner was told in the session's text at once.
+- **787, 790, 791. Lane C's rule was narrowed twice after it was filed, each time before its code was committed** (fail closed throughout: correct programs
+  that verify today would have been reported or ended in the internal check). As built, the text of before question 668
+  returns only where the function gives the cell back itself, nothing runs between the lending call and the return, the
+  callee holds no literal or constant array, and either the program declares a predicate (787: and the function holds the
+  cell by `reads`) or the alias was tested. The ruling allowed one more build after the second narrowing, else lane C was
+  not to be landed; that build passed Audit C.
+- **788. The provable-alias half of answer 780 is built** (with the rest of lane C on `s16-next`, landed by session 2), for the then-branch of `if (p == q)` only; the plan's
+  `CERASTES_CHECK` arm is left out (it would change only the category of a wrong program's verdict).
+- **793. A body's return rows of a covered block have no lint rule** (lint layer only; Silicon proves the rows). One condition of
+  the ruling is still open: lane A's mutation run stopped at 255 of 645 mutants when the session ended. The plan's
+  table asked for "a rule, or a stop". A must-fail test for each kind of carrier notices a wrong guard there; a rule is
+  weighed in `internal/notes/m4.8.md`.
+
+**Settled by the orchestrator** (inside the tables; the audits read it):
+- **792. An older unsound verdict was found and fixed.** Since 2026-11-09 (record 0054 item 7) `main` stated a value fact of
+  `*r` in the contract of a function **without a body** about the wrong variable, where the result may be one of several
+  `owning` arguments (`int *make(owning int *p, owning struct two *s)` with `*r == 5`): a caller's false check verified, in C
+  and C++. A function with a body failed closed. Found by Audit A and the il-analyst; fixed with lane A's rule in Commit 1,
+  with six tests. **The branches `m4.6` and `m4.7` have it until they merge `main`.**
+
+**Taken by the 15-minute rule, not answered by the owner; his to change:**
+- **789. A program over lane A's time rule** (no soundness content). Answer 781 said to stop and ask if the time rule fails;
+  the plan gives a caller with two or three calls 60 s. Three calls on the addresses of real cells take 121 s on the real
+  build (two calls 34 s; three with `NULL` 12 s; three where nothing can cover, accepted today, 40 s). Asked by a push and
+  in the text at 17:36Z; no answer within 15 minutes. **Taken: (a)** the fix stays; the tests use two calls on real cells and
+  three with `NULL`; the slow program is parked with its time and listed for M8. Not taken: (b) 781's fallback, refusing such
+  declarations: sound, but it rejects every correct program of the shape.
+
