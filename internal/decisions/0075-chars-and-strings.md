@@ -306,6 +306,40 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    `const int` array) is wrong and fails, but beside its own error it also prints an internal check (exit 3): the failed
    store row leaves the aliased model alive and the automatic value invariant fails in it too (it was exit 3 before the
    fix as well; correct programs are unaffected).
+   **Amended in S16 (2026-12-22, before code; question 671, the owner's answer (b), answer 780; questions 787, 788): two lends
+   that keep the text of before question 668.** Both texts are sound (the session-9 paragraph above), so the choice below
+   changes the category of a verdict (the user's `permission` instead of an internal check), never whether a wrong program
+   verifies.
+   *C1, by the exhale mode.* In a program whose Viper declares a predicate, which the driver gives to Silicon with
+   `--exhaleMode=2` (decision 0071 item 13), a lend of a `reads` cell of a held group's field **where the function's own
+   contract has a `reads` cell atom on that parameter's place, as written, and no `owns` or `owns_range` atom on it** keeps
+   `perm(..)` without the groups' terms: there the correct program verifies with both texts, and its twin whose callee keeps
+   the cell reports `permission` alone (one error at the return, the give-back row's; the row "returns without the
+   permission to read `*p`" is not printed, so the message names the group: listed, M8) where the own amount ends in the
+   internal check. Every other own-amount site keeps the own amount in such a program too: `owns`, `owns_range`, a `reads`
+   cell the function holds by `owns`, an unbounded `reads_range` (the twins report one error with it and two with the older
+   text), a `reads` cell held by `reads_range` (one error with either text) and a `reads` cell with no group of its field.
+   The same for a literal's group and a read-only global's. Measured with the parameter itself as the argument, a `char`
+   cell beside one and two literals and an `int` cell beside a read-only array, both modes, no loop; lane C's tests run the
+   other argument forms and a call in a loop before Commit 3, and a form whose correct program does not verify keeps the own
+   amount. The lowering's test is exact: the program's predicates are declared before any function is lowered, and a declared
+   one is always printed (`!out_.predicates.empty()` against the driver's line test; self-test cases
+   `s16c_pred_after_holder`, `s16c_nopred_own`). (Table T-C1 of S16's plan:
+   `internal/pending/s16/s1/test-mutator-c-report-1.md`, `il-analyst-c-report-1.md`.)
+   *C2, where the function has tested the alias.* A lend of parameter `k` in a call that stands in the then-branch, at any
+   depth, of an `if` whose condition is, or has as an `&&` conjunct, `a == b` keeps the older text where `a` is the
+   parameter itself or the pointer local of question 670, with no element, row or member step, and `b` is **rooted in a
+   group**: a string literal, a read-only array's address, or a pointer local that is never assigned, whose address is never
+   taken and whose one initializer is rooted in a group, recursively, with no element step but an array's decay. The branch
+   must hold no label. Neither side is ever assigned and neither has an index, so the equality still holds at the call. It
+   applies to a `reads` cell site whose argument is `a`'s place; a wider form is added only with its correct probe. There the
+   group's own chunk is the lent block's, so the callee's precondition is met and a callee that keeps the cell is reported
+   alone. **It must stay this narrow:** with the older text the correct programs of `if (p == q || c)` and of a call after the
+   `if` end in the internal check (probes `b_or`, `f_join`), and verify today; a test pins each. Not identified (they keep the
+   own amount): the `else` of `!=`, an early return, `while (p == q)`, `?:`, a `CERASTES_CHECK(p == q)` (left out: it would
+   change only the category of a wrong program's verdict), an alias learned from a callee's postcondition.
+   *What stays listed (fail closed, M8):* the keeping callee of a `reads` cell in a program without a predicate and without
+   such a test, and inside a loop with either text.
 10. **Where a literal may stand:** as an argument for a string parameter (item 6 (i)) or a read range (the literal's
     extent); as the initializer or assigned value of a pointer local to a character type; subscripted, with the
     bound row (the front end folds no subscript of a literal, `"abc"[1]` included: P93 (a)); compared with a null
