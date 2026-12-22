@@ -21,6 +21,42 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of S16 (2026-12-22): three older holes in one side session (questions 727, 763, 671), three lanes at once; one cold read, no spike; questions 780 to 785
+
+**Outcome.** The plan `.claude/plans/s16-leak-receiver-lend.md` (approved by the owner; one session, likely two), on
+`main` with this entry; the branch `s16` and the worktree `.claude/worktrees/s16` made from the planning's commit.
+Nothing in `src/`, `tests/` or `scripts/`; nothing built or run; nothing pushed.
+- **Lane A, question 727 (unsound today, found by M4.7 session 2):** a caller that drops the block a function
+  without a body hands back, beside an `owning` parameter of the same type, verifies. The dropped clause is kept
+  under the negation of the cover on both sides (record 0055 item 3; the owner's answer 781).
+- **Lane B, question 763 (fail closed, S11's pin):** the null test on the other root at the receiver disjointness of
+  a loop's value places (record 0065 item 19d); about 122 programs change their Viper.
+- **Lane C, question 671 (fail closed):** the owner's (b), both halves (answer 780): in a file with a predicate the
+  lend's text per kind of callee site; the provable-alias half designed with the advisor, built or parked.
+
+**What the planning found.** `main`'s handoff §8 listed 671 and 672 as open, though M4.6 session 10 had settled both
+on its unmerged branch (672 built as `0d353fb0`): S11 had branched before that session closed. Asked, the owner
+kept (b) for 671; 672 is dropped. The cold read (a read-only agent; `internal/pending/s16/planning/cold-read.md`)
+found that question 727's fix as worded, the clause kept only for a function without a body, would be unsound
+across two files (no body ever proves the clause): the owner chose both sides. It also corrected the plan's site
+lists, its landing step and one table. The three lanes touch disjoint functions of `src/vir/lower.cpp`.
+
+**The orchestrator's start-up reading** (81 KB measured): the plan (42 KB), `internal/handoff.md` (17 KB), record
+0065 item 19 from "Amended by S11" (lines 1035 to 1170; 13 KB), record 0055 item 3's "Covered atoms" (181 to 190),
+record 0075 item 9's "Amended in session 9" (261 to 308; 5 KB), Audit Q's S1
+(`internal/pending/m4.6/s9/audits/auditor-report-q-1.md` 63 to 70). Everything else goes to the briefings.
+
+**Deviations.** The plan is 42 KB against the budget of about 40 (three lanes). `plan.md`'s long "done" cells of
+rows 1 and 4 were left as they are: the branches `m4.6` and `m4.7` edit those rows, and a second edit here would
+only make their merges conflict. The planning's shell was moved into the M4.7 worktree by one `cd` (read-only
+commands; nothing of that worktree was changed): `git -C` and absolute paths from then on.
+
+**What the owner needs to do** (`internal/handoff.md` §2): start S16; tell M4.7's session to number its questions
+from 800 once it passes 749; review questions 782 to 785.
+
+**First step of the next session:** `S16, session 1, from Step 0 (.claude/plans/s16-leak-receiver-lend.md)` in
+`.claude/worktrees/s16`.
+
 ## S11, session 1 (2026-12-21/22): the row S11 is done: a pointer to one cell keeps its object in a loop in a unit that allocates arrays, and a null pointer no longer costs another pointer its place; 1 of 2 planned sessions used
 
 **Outcome.** The owner's "Fix this before M4.8" is built, and the three guard residuals of answer 751 with it. On the branch

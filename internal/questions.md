@@ -3192,3 +3192,69 @@ home M8 (`heap_array_loop_share_given_false_alarm.c`: after a callee keeps a sha
 write the other elements).
 
 **Open, for the owner:** question 763 (`internal/handoff.md` §8).
+
+## The planning of S16 (2026-12-22): questions 780 to 785, and the owner's answers to 671, 672, 727 and 763
+
+S16 numbers its questions from 780 (clear of M4.6's on the branch `m4.6`, M4.7's to 732 on the branch `m4.7`, and
+S11's 750 to 772); its sessions go on from 786. **M4.7 goes on from 800 once it passes 749** (the owner tells that
+session: it reads nothing of `main` before its Merge M).
+
+**The owner's answers of 2026-12-22, written in `main`'s handoff §8 after S11's close** (`git show
+119d3d93:internal/handoff.md`) **and in the M4.7 worktree's handoff:**
+- **763** (S11: a loop beside a structure pointer that may be null reports a false `permission`; fail closed).
+  **Answer (a):** a short session of its own before M4.8 (the rule, its proofs, an audit). It is S16's lane B. Not
+  taken: (b) M4.8; (c) M8, as pinned.
+- **727** (M4.7 session 2: a leak that is not reported beside an `owning` parameter of a function without a body;
+  unsound today). **Answer:** "Side session that can be combined with the side session that S11 asked for. I will
+  handle this." It is S16's lane A; its form is answer 781.
+- **671 and 672** were M4.6 session 9's questions. M4.6 session 10 had settled both on its branch on 2026-12-21
+  (the owner's first message: "M4.6 Session 10 using a as the answer to questions 671 and 672": 671 (a), nothing
+  built; 672 (a), question 667 built as `0d353fb0`); `main`'s handoff still listed them because S11 branched before
+  session 10 closed. On 2026-12-22 the owner wrote under them in `main`'s handoff: 671 "b"; 672 "b, can be done in
+  the same side session as the questions above and below". **672 is moot** (built on the branch `m4.6`; no work in
+  S16). **671:** question 780.
+
+**Answered by the owner in the planning's dialog (2026-12-22):**
+- **780. Which answer to question 671 stands.** Fail closed either way (no wrong program verifies): outside the
+  suite, some wrong programs whose callee keeps a lent read cell end in the internal check (exit 3) instead of
+  `permission` (Audit Q's S1). The question gave what (b) would be: (i) in a file that declares a predicate the lend
+  gets its text of before question 668 back (the lowering can know the file has a predicate; probe `p3` returns to
+  exit 1, probe `p4` returns from one error to two); (ii) for a call whose alias the caller can prove (`if (p == q)
+  keepr(p);`) no static test is known. **Answer: "(b) Build both halves"**: a third lane; the predicate half built,
+  the provable-alias half designed with the advisor and built only if a sound static test is found, else parked with
+  its probe. It replaces (a) of 2026-12-21. Not taken: (a) keep it listed (the planner's recommendation); (b) the
+  predicate half only.
+- **781. The form of lane A's fix (question 727).** **Unsound as first worded.** The plan's cold read found, by
+  reading (nothing was run), that keeping the dropped clause only for a function without a body would let a second
+  file free a block that the defining file never proved: today cerastes drops `owns_block(*r)` on both sides when the
+  result could be the `owning` parameter's object (`src/vir/lower.cpp` 9517, 24002 to 24007, 24385 to 24390), and a
+  body is reported only if it still holds a block at its return. M4.7 closed the same mechanism for `static` locals
+  with a refusal (record 0076 item 8 (B)). **Answer: "Both sides"**: the clause is kept for a function without a
+  body, and a function with a body proves it at each return where the result is not the covered object; the Viper
+  of the functions that hand out a `static` structure with an owning field changes too (counted in Step 0; no
+  verdict expected to change; the time rule applies); if the time rule fails or an `expect:` line would change, the
+  session stops and asks, with the refusal as the fallback. Not taken: the refusal at the declaration (sound, the
+  smallest change; a correct program of the shape rejected until M6 or M8); the clause for a declaration only, with
+  the two-file gap stated beside question 726's (not recommended: it opens a hole where the tool fails closed today).
+
+**Settled by the planner, for the owner's review:**
+- **782. Lane B's null test is uniform at the receiver sites** (fail closed either way; sound by the same argument:
+  where the other root is null every value place of it is off). It changes the Viper of the about 122 programs that
+  question 763 named to the owner, 9 of them in the form where an outcome could change; the 113 are text only by
+  the axioms `member_inv` and `loc_nonnull` (inferred by S11's edg-backend, not run). Not taken: the test only where
+  the other place is a member of its root (about 9 programs): a rule with a case split that leaves the forms the
+  count could not see to the axioms.
+- **783. Three lanes at once** (no soundness content): the three fixes touch disjoint functions of `lower.cpp`, so
+  each lane has a worktree, an il-analyst and a test-mutator of its own, with one edg-backend and one lint-owner
+  (the owner: "you may use additional agents beyond our normal 3-4 but using the existing agents definitions");
+  one build at a time on the machine; lane A lands first; lane C's code only behind a gate at hour 4.5.
+- **784. The base is `main`** (no soundness content): nothing waits for M4.6's or M4.7's merge; S16 merges `main`
+  before its full check if it moved, and its close writes what M4.7's Merge M must know (lane A's `closure_cover`
+  and M4.7's `may_cover` and `cov_of` are one mechanism; lane A's tests are the tripwire).
+- **785. Lane C's alias half has one candidate** (fail closed): a call dominated by a test that equates the lent
+  parameter with a pointer rooted in a held group keeps the text of before 668. A mapped row at the return for the
+  aliased model, which would also close the listed keeping-callee limit of record 0075 item 9, is not built without
+  the owner (it changes the Viper of every function that holds a group and returns a parameter's atom): counted by
+  a scan, a question at S16's close.
+- **The planning ran no spike** (nothing was built or run): each unknown is a Step 0 table of the plan. One cold
+  read (a read-only agent): `internal/pending/s16/planning/cold-read.md`.
