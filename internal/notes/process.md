@@ -300,3 +300,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   on its own (group H taken off a route): read its last report against the record before the fresh instance starts.
   (6) `format.sh --check` sees only tracked files: `git add -N` a new source file at once. (7) Three sessions on
   one workstation and one box: count the limits across sessions and read the others' lanes before starting a check.
+- **From M4.6 session 11:** (1) a model of the rule written from the record's text alone, run against a generated comparison before the code
+  exists, found four holes in the first draft in twenty minutes: do this for any rule about text. (2) Generators and readers of the lexers' sources
+  find different shapes: use both. (3) A list of bad shapes failed its audit; the same rule written as what is accepted closed all of it, and each later round found one
+  more dress of a cause until the inputs themselves were cut down (no strings in a condition, ASCII macro names): prefer refusing an ingredient
+  to reading it exactly. (4) An
+  existing `expect:` line changes on the owner's word only: a question's 15-minute default does not cover it; the test-mutator refused such an edit,
+  rightly, and both cases had a design that needed no change. (5) A frozen build is ready when its README is there, not when its
+  directory is: the orchestrator ordered a run on an unfinished one. (6) A new must-verify test in `tests/scalar` is read by
+  `scripts/mutate.py --validate` (the check's lint stage): run it before the commit; texts it cannot lex (raw strings, names outside ASCII) go to
+  `tests/annotations`. (7) During a long local check look at the box again every hour and time the run from its own `.vpr` count against the
+  "files expected" line: the box's load fell from 2,200 to 24 while a local run that needed ten hours went on, and the owner noticed first.

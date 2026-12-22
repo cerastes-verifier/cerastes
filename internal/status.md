@@ -21,6 +21,41 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 11 (2026-12-22), the last: text that the front end, GCC and Clang read or evaluate differently is refused (questions 679, 683); two CI fixes (681, 682); the full check green
+
+**Outcome.** Five commits on the branch `m4.6` (nothing pushed). cerastes verifies the program EDG reads; the user runs the one gcc or clang reads. Where the two differ, a wrong
+program could be reported as verified, some with no macro trick at all (`x /*` on one line, `*/ #else` on the next).
+- `3a69b4aa` (question 679): a verified file whose text is read in two ways is refused at the line, with the new diagnostic `cerastes-ambiguous_source_text` (decision 0074 item 18, "The
+  rule for them"): five readings of every line's end compared; the owner's list kept as a floor on `#include`, `#warning`, `#error` and `#pragma mark` lines; lone carriage returns and null characters;
+  characters outside ASCII that are no letters; raw string prefixes and ends; a `#` after a longer comment's end; `#elifdef` in C++20; gcc assertions; a `-D` value outside ASCII.
+- `2e0ad030` (question 683): constructs that all read alike and evaluate differently are refused with the same diagnostic, after every other check (decision 0011 item 4, last sub-item): the GNU comma
+  at a use whose variadic argument can be empty, `__LINE__`, `u'a'` and very large constants, pastes and `defined` inside a macro's argument in a condition, `push_macro` with anything but one string, computed includes other than a plain name.
+- `2647c807` (question 681): the `strcpy` twin that timed out moved to `tests/long`, its check made stable. `e11f7819` (question 682): the merge sort tests no longer clash with a name of macOS's `<stdlib.h>`; the insertion sort twin to `tests/long`.
+- `72ca8497`: four of the new tests moved to `tests/annotations` (the program mutator reads every must-verify test of `tests/scalar` and takes no raw string).
+- `internal/edg_bugs/0024` (a digit separator in a skipped group), confirmed on unmodified upstream main, for the owner to file.
+
+**Proofs.** No existing test changed its verdict or its errors. Every `.vpr` and `.map` of 12,709 runs is byte-identical to the tip's on the last build that could change one (c3c), and the 4,867 rejection runs have the same tags, lines and texts on the final one
+(c3e). 141 new tests; the driver self-test 961. A generated comparison (24,014 files, 283 read differently) got nothing past question 679's first build. **The full check:** green at `72ca8497` (the box, 64 jobs, 16:35Z to 19:01Z): 31,519 passed, 0 failed, 12 skipped; native runs clang 6,058, GCC 6,058; the VIR self-test's 4,802 cases passed; the long tier ran; "check.sh: all green". Three earlier starts
+on this workstation were stopped: in the lint stage (fixed in `72ca8497`), near an out-of-memory kill at 10 jobs (no FAIL), and at the owner's word when he moved the check to the box (14,438 passes, no FAIL).
+
+**What this does not show.** That no other difference between the three compilers exists: about forty shapes were found in one night, by a generated comparison, by reading the lexers and by four audit reads, each older than the session. The records say so;
+the lasting fix is a scan of the front end's own tokens (M8). Nothing of sessions 10 and 11 has run on macOS.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): merge `m4.6` into `main` (which already holds S11; six documents conflict, no code) and push; review what was settled without him. No question is open.
+
+**How it went.** The rule was tested as a model against a generated comparison before its code existed, which found four holes in the first draft. Audit A blocked 679 on three more (fixed, re-read: pass). Question 683's first builds listed bad shapes and
+failed Audit B; rewritten as what is accepted, Audits C and D closed those and found three more dresses, and Audit E passed the result with one over-refusal, pinned. Nine builds.
+
+**Settled by the owner:** 683, (a): keep all the refusals (answered at 16:34Z, after they were built). **Settled without the owner:** 682 (asked, no answer in 15 minutes, the recommended option built); 684 asked and withdrawn; with the advisor, the form of 679's rule and the shapes beyond the owner's list.
+**Deviations, cuts, corrections and what was not checked:** `internal/pending/m4.6/s11/status-details.md`.
+
+**CI read** (05:39Z; `main`'s later runs not): the run 50912549242 of `main` has every macOS job green and one failure, the timeout `2647c807` repairs; the nightly 50848546754 has three failures this session did not touch (handoff §1).
+
+**Cleanup.** The box: container `m4.6-s11-check` (made with `--init`), the bundle, the logs and `refs/tmp/m4.6-s11` removed; kept: the lane `~/cerastes-e1e2/base` at `72ca8497`; zombies 6 before (another project's), 0 after; free disk 455 GB before, 413 GB after (this session's output there is under 1 GB of
+it; the box is shared, and what used the rest was not looked at). The workstation: the stopped checks' processes killed (101 in the last one), two worktrees (an audit's, the baseline's), six `refs/tmp` refs, the frozen builds, differentials and `build/m4.6/s11/` removed; zombies: one before and after, the desktop's speech service; free disk 123 GB at 08:34Z, 139 GB at the close.
+
+**Next.** M4.6 is closed (eleven sessions). The merge into `main` and a regeneration of the merged tree (handoff §2, §3); M4.7 and S16 are running.
+
 ## M4.6, session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file, `config_macro_read`); one older hole of the source scan closed (question 676), five reader shapes stated open; the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); 10 of 10 sessions used
 
 **Outcome.** `0d353fb0` on the branch `m4.6` (nothing pushed) builds the owner's answer to question 672 (= 667): a

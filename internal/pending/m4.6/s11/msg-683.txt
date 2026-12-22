@@ -1,0 +1,29 @@
+M4.6 session 11: question 683, preprocessor constructs that the front end evaluates otherwise than GCC and Clang are refused
+
+Beside texts that are read in two ways (question 679), the comparison of the three compilers found constructs that all three
+read alike and evaluate differently in the modes cerastes verifies (C23, C++20); each let a wrong program through. They are
+refused with the same tag, ambiguous_source_text (decision 0011 item 4, new sub-item):
+
+- the GNU comma (, ##__VA_ARGS__) at a use whose variadic argument can be empty: COUNT() of an argument-counting macro is 1
+  here and 2 for the compilers. A call written in the program's text whose variadic argument is omitted or not empty is
+  accepted, so ordinary LOG("x", n) macros and the two existing tests stay as they are;
+- every __LINE__ written in a verified file or a -D value;
+- u, U and u8 character constants, and integer constants above 2^64 - 1 or decimal from 2^63 without a u suffix, in a
+  condition or in any macro of the program;
+- in a condition, every paste but UINT64_C(5) and object-like system macros (SIZE_MAX), and the names of gcc's predefined
+  assertions; a macro of the program that a system header's own condition reads must follow the same rules;
+- in a condition, a defined inside a macro's argument (#if CHECK(defined(API))) and a string literal;
+- a macro whose name holds a character outside ASCII (the front end's defined(HASé) is false where HASé is a macro);
+- #pragma push_macro and pop_macro with anything but one plain string;
+- a computed #include whose operand is not a macro for exactly one plain string.
+
+All are reported last and only when nothing else was, so no program refused before changes its errors.
+
+The owner was asked (question 683, in text after a push notification) and has not answered. The recommended option would
+have turned two existing expectations into rejections; it is built in a form that changes none, for his review.
+
+Proofs: Audit B (one full round) blocked on four shapes a list of bad forms had missed; the rule now names what it accepts.
+Audits C and D, scoped to the fixes, found those closed and three more (a defined in a macro's argument, behind a raw
+string, behind a macro name outside ASCII), each verified in a full run; fixed and read again (Audit E: pass, one over-refusal pinned). Build c3c:
+every .vpr and .map of 12,709 runs identical to the tip's; builds c3c, c3d and c3e: the 4,867 rejection runs identical in
+tag, line and text. 80 new tests, run on c3e: 235 runs passed, 0 failed; self-test 961.

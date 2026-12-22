@@ -1,0 +1,6 @@
+The generated comparison of the front end, gcc 16 and clang 21 (M4.6 session 11, question 679; decision 0074 item 18).
+oracle.py: the three readings of a file (EDG in its COMPILE mode, the stock cpfe's generated C; not `-E`, which differs for raw
+strings on directive lines); gen3.py: the generator (file k of language L is random.Random('L:k'); it imports the others);
+model.py: the rule as a model, from the record's text; dm*.py, probetail*.py, probedelim.py: the hand-made matrices.
+Paths inside point at build/m4.6/s11: set them first. The seeds and counts: reports/il-analyst-679-report-{1,2,3,4}.md and
+il-analyst-679b-report-1.md. Run it again when the pin of EDG, gcc or clang moves.

@@ -3212,3 +3212,39 @@ session's first message: "M4.6 Session 10 using a as the answer to questions 671
 - **An eleventh M4.6 session** (the owner, 2026-12-22, after the close: "Actually lets just do one more session since it
   seems it ... which will be the final"): M4.6 session 11 builds question 679 (a)'s refusals, the last of M4.6.
 
+
+## M4.6 session 11 (2026-12-22): questions from 682 (asked in text after a push notification, each with a 15-minute default)
+
+- **682. Two older failures of the nightly CI** (asked at 04:09Z). Fail closed (failing tests, no wrong proof). macOS's
+  `<stdlib.h>` appears to declare another `mergesort`, so the three merge sort tests of `tests/long` were refused there in
+  C23 (the static part red in the last three nightlies); `insertion_sort_array_wrong.c` ran past the 300 s limit on two Ubuntu
+  jobs and once before. **Answer (a), the default:** the function renamed `merge_sort`; the insertion sort twin to
+  `tests/long/` with `timeout: 900` (`e11f7819`). Not taken: (b) only the rename; (c) neither.
+- **683. Five texts that the front end's preprocessor evaluates otherwise than gcc and clang** (asked at 04:37Z; found by
+  session 11's comparison of the three preprocessors; built after 15 minutes; **answered by the owner at 16:34Z the same day: (a), keep all the refusals as built**). **Unsound**, older than the session: `, ##__VA_ARGS__`
+  with an empty argument (ordinary code), `__LINE__` in a call over several lines, a `u'a'` constant and a constant above
+  2^64 - 1 on an `#if` line, `push_macro` with another argument than one string. The recommended (a) was to refuse all five,
+  and it would have turned two existing expectations (`tests/annotations/pp_gnu_comma_paste.c`, `verified`, and its twin) into
+  rejections. **Built instead, without any changed expectation:** all five refused (decision 0011 item 4, "No text that the front
+  end's preprocessor evaluates otherwise than the compilers"), the comma only at a use whose variadic argument can be empty, so
+  that both tests stay as they are. An `expect:` line changes on the owner's word only (invariant 1); his 15-minute rule was not
+  taken to cover it. Not taken: (b) only the comma; (c) state all five for M8. The audits added to the same sub-item computed
+  includes, pastes, strings and a `defined` inside a macro's argument in conditions, and macro names outside ASCII (each verified a
+  wrong program); `2e0ad030`. The owner's choice, with the over-refusals of `2e0ad030` in front of him: **(a) keep them all**. Not taken then: (b) let `__LINE__` through in ordinary text on
+  one line (its own change, audit and full check; a missed case unsound); (c) remove some and state them open. M8's token-based scan can give most over-refusals back.
+- **684. One existing test refused for another reason** (asked at 05:05Z; not answered; **withdrawn**: no longer needed). Question
+  679's first builds refused a character outside ASCII in a `-D` value (the front end reads the value's bytes one by one:
+  `-DX=ê` verified a wrong program) before the configuration-macro rule ran, so
+  `tests/scalar/negative/config_read_command_line_paste_gate_utf8.c` changed its tag. The refusal is now reported last and the test
+  keeps its error.
+- **Settled by the advisor** (`internal/pending/m4.6/s11/audits/advisor-report-1.md`; each fail closed): the form of question 679's
+  rule: five readings of a line compared, with the owner's own wording kept as a floor on `#include`, `#warning`, `#error` and
+  `#pragma mark` lines that rests on no table (**for the owner's review:** the floor refuses `#include <stddef.h> /* a comment
+  over two lines */`; the comparison accepts a digit separator in a skipped group, or a comment closed on a `#warning` line,
+  which the answer's words refuse); the shapes outside his list refused in the same rule (a null character, a backslash in a
+  header name, characters outside ASCII that are no letters, raw-string prefixes, a `#` after a comment's end, `#elifdef` in
+  C++20, gcc assertions); the new tag `ambiguous_source_text`.
+- **Settled by the orchestrator** (each fail closed): the byte in `heldgroup_lend_strcpy_into_range_param_wrong.c` is read into a local
+  before the failing check (question 681's move alone did not stop the C++20 timeout; same `expect:` line); Audit C's N1, outside
+  question 683's list, taken as blocking; Audit E's over-refusal (`#if LEVEL > 0 && !defined(LOG_FILE)` with a string macro
+  `LOG_FILE`) pinned with home M8 after more than three rounds on the item.

@@ -1,0 +1,13 @@
+M4.6 session 11: two CI fixes in the tests (question 682)
+
+- tests/long/memory/merge_sort_array.c and its twins _flip and _wrong name their function merge_sort, not mergesort:
+  macOS's <stdlib.h> appears to declare another mergesort, and in C23 the front end refused the three files there (the
+  static part of the macOS nightly, red in the last three runs). No expect line changes. Not confirmed on macOS: the
+  next nightly shows it.
+- tests/memory/negative/insertion_sort_array_wrong.c moves to tests/long/memory/negative/ with timeout 900: it passed the
+  300 s limit on two Ubuntu jobs of nightly run 50848546754, and once before (question 665 had left it). Its expect line
+  still marks the same line of code.
+
+The owner was asked (question 682) and did not answer within 15 minutes: the recommended option (a) is built (his rule of
+2026-12-09), for his review. Run once each on the tip's binary with --long: 16 passed, 0 failed, both modes, native-ok with
+clang and GCC (insertion sort 183 s, the merge sorts 241, 182 and 153 s for both modes together, under load).
