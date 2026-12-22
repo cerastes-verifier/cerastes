@@ -1,37 +1,37 @@
-8	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_ext_1`
-9	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `fnptr_ext_1`
-10	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_ext_1`
-10	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `fnptr_ext_1`
-11	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fnptr_ext_1`
-11	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `fnptr_ext_1`
-16	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_call_1`
-17	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fnptr_call_1`
-18	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_call_1`
-19	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_call_1`
-19	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `fnptr_call_1`
-20	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `fnptr_call_1`
-20	postcondition.violated	internal	t.c	34	3	internal check: Silicon's own check of the postcondition of `fnptr_call_1`
+8	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+9	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the contract of `int (int)`
+10	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+10	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+11	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `int (int)`
+11	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `int (int)`
+16	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+17	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `int (int)`
+18	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+19	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int)`
+19	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the postcondition of `int (int)`
+20	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (int)`
+20	postcondition.violated	internal	t.c	34	3	internal check: Silicon's own check of the postcondition of `int (int)`
 30	assert.failed	function-type	t.c	77	3	`inc` does not satisfy `int (int)`: [precondition] the precondition of `inc` may not hold	t.c:62:this is the requirement of `inc`
 31	call.precondition	internal	t.c	77	3	internal check: Silicon's own check of the precondition of `inc`
-33	assert.failed	function-type	t.c	77	3	`inc` does not satisfy `int (int)`: [postcondition] the postcondition of `fnptr_call_1` may not hold	t.c:34:this is the postcondition
-36	assert.failed	internal	t.c	2	3	the precondition of `fnptr_ext_1` may not hold	t.c:10:this is the requirement of `fnptr_ext_1`
-37	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the precondition of `fnptr_ext_1`
-39	assert.failed	internal	t.c	2	3	the postcondition of `fnptr_call_1` may not hold	t.c:34:this is the postcondition
-41	assert.failed	internal	t.c	2	3	control may reach the end of `fnptr_call_1` without returning a value
-48	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_ext_2`
-49	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `fnptr_ext_2`
-50	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_ext_2`
-50	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `fnptr_ext_2`
-55	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_call_2`
-56	not.wellformed	internal	t.c	52	3	internal check: well-formedness of the contract of `fnptr_call_2`
-57	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_call_2`
-58	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_call_2`
-58	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `fnptr_call_2`
+33	assert.failed	function-type	t.c	77	3	`inc` does not satisfy `int (int)`: [postcondition] the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+36	assert.failed	internal	t.c	2	3	the precondition of `int (int)` may not hold	t.c:10:this is the requirement of `int (int)`
+37	call.precondition	internal	t.c	2	3	internal check: Silicon's own check of the precondition of `int (int)`
+39	assert.failed	internal	t.c	2	3	the postcondition of `int (int)` may not hold	t.c:34:this is the postcondition
+41	assert.failed	internal	t.c	2	3	control may reach the end of `int (int)` without returning a value
+48	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int)`
+49	not.wellformed	internal	t.c	44	3	internal check: well-formedness of the contract of `int (int)`
+50	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int)`
+50	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `int (int)`
+55	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int)`
+56	not.wellformed	internal	t.c	52	3	internal check: well-formedness of the contract of `int (int)`
+57	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int)`
+58	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int)`
+58	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `int (int)`
 68	assert.failed	function-type	t.c	83	3	`inc` does not satisfy `int (int)`: [precondition] the precondition of `inc` may not hold	t.c:62:this is the requirement of `inc`
 69	call.precondition	internal	t.c	83	3	internal check: Silicon's own check of the precondition of `inc`
-73	assert.failed	internal	t.c	36	3	the precondition of `fnptr_ext_2` may not hold	t.c:44:this is the requirement of `fnptr_ext_2`
-74	call.precondition	internal	t.c	36	3	internal check: Silicon's own check of the precondition of `fnptr_ext_2`
-77	assert.failed	internal	t.c	36	3	control may reach the end of `fnptr_call_2` without returning a value
+73	assert.failed	internal	t.c	36	3	the precondition of `int (int)` may not hold	t.c:44:this is the requirement of `int (int)`
+74	call.precondition	internal	t.c	36	3	internal check: Silicon's own check of the precondition of `int (int)`
+77	assert.failed	internal	t.c	36	3	control may reach the end of `int (int)` without returning a value
 83	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `inc`
 84	not.wellformed	internal	t.c	62	3	internal check: well-formedness of the contract of `inc`
 85	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `inc`
@@ -41,10 +41,10 @@
 91	assert.failed	overflow	t.c	71	3	signed `int` addition may overflow
 93	assert.failed	postcondition	t.c	72	3	the postcondition of `inc` may not hold	t.c:68:this is the postcondition
 95	assert.failed	missing-return	t.c	74	3	control may reach the end of `inc` without returning a value
-119	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_ext_1 (well-formedness)`
-120	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `fnptr_ext_1 (well-formedness)`
-128	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_ext_2 (well-formedness)`
-129	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `fnptr_ext_2 (well-formedness)`
+119	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+120	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+128	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
+129	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `int (int) (well-formedness)`
 137	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `inc (well-formedness)`
 138	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `inc (well-formedness)`
 141	assert.failed	overflow	t.c	66	3	signed `int` addition may overflow

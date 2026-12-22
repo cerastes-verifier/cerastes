@@ -390,19 +390,28 @@ new R rule): the row `assert sq_in(<argument>, lo, hi)` before a call and the ca
 Function pointers (record 0076 items 2 and 5 to 8, M4.7 Part A; `lint_fnptr`).  A function type K has the two methods `fnptr_call_<k>`, the dispatcher (a body, no trusted tag), and `fnptr_ext_<k>`, the
 trusted method (bodiless, `// cerastes:trusted-contract a function this unit did not convert to `<K>`: another unit's proof`, and `fnptr_ext_<k>__wf`); any other name that starts `fnptr_` is refused.  Their formals, results, `requires` and `ensures` are equal clause for clause but the
 dispatcher's one `requires <fp> != 0` (and the groups of string literals and read-only arrays, which a method with a body alone holds); `<fp>`, the last formal that is no `Perm`, is in no other clause.  The body is the
-locals that hold the formals, one `if (<fp> == N) { ... goto l_end }` per implementer (one call of a C function on the dispatcher's own arguments, checks and assignments of other variables), the call of the trusted
-method of the same type on all the arguments, and `label l_end` last; the leak rows (the token's and one per declared predicate) are the last statements before the jump of every path (they are read
+locals that hold the formals, one `if (<fp> == N) { ... goto l_end }` per implementer (one call of a C function on the dispatcher's own arguments, each as its local or, for a range parameter, a temporary that the path
+gives it once and names nowhere else (`passed_through`); checks and assignments of other variables; an inner `if` is an empty case split or holds `assert false` alone, with no `else`), the call of the trusted
+method of the same type on all the arguments, and `label l_end` last; a result is what its path's call gave (`path_results`: each result of the callee goes to a temporary `t__N` of its own; on that path, after the
+call and before the jump, each result of the dispatcher is assigned once, `res := t__N` with the temporary of the callee's result of that name and no conversion, an output amount `out_<n> := ...` any value, which the exhale of the dispatcher's
+`ensures` holds; the temporary of an amount stands in the call alone; no result is assigned elsewhere); a `var` line is `var <name>: <Type>` alone, the name declared once.  The rules of a dispatcher read one statement a line, which the token check holds (record 0067 item 17 (f)).  Not seen: the value of an output amount and
+what a check (`assert`) says, which only adds an obligation, and a clause of the type that both methods lack (`check.cpp` compares the two methods with each other alone); the leak rows (the token's and one per declared predicate) are the last statements before the jump of every path (they are read
 here, not by the two rules of a method's end); N is positive, one number is one function across the unit, and the trusted method is called nowhere else.  A variable that holds a function pointer
 (found from the dispatchers' `<fp>` through assignments, arguments, results and the two sides of `==` and `!=`) stands only beside `==`, `!=`, `:=`, a call's `,` or an arm of `?:`, and is given or compared with no literal but 0 and a number that the dispatcher of its
 type has a branch for.  A method without a body may return a function pointer: its head declares `res: Int`, and every other use of the result is such a variable's.
 Not seen, a stated limit: a dropped branch whose number is written only where no pointer that the unit calls, passes to a dispatcher or compares flows (`q = f;` with `q` unused, `f` as an ignored
 argument), since the text does not say that a variable holds a function pointer (`check.cpp`, which holds one branch per implementer, is the guard).  A map entry of a branch is `internal` or `function-type` with the message "`f` does not satisfy `K`: [<category>] <message>" (`f` the branch's function, `K` the trusted method's, one position per branch), and
 every other rule reads it with that category and message; a row of a dispatcher outside its branches is `internal`, and `function-type` stands nowhere else.  A field of a cell of a function pointer (`v_fn_...`) is refused until Part C.
-The two methods of a plain type (every type but one the lowering marks `C/C++ contract type`) say no more than the type: each clause is the range or well-formedness of a formal or of `res`, a block or
+A contract type (a typedef with a written contract) says `C/C++ contract type` above both methods and marks every clause the typedef writes, on each of its lines in both methods, with `// cerastes:type-clause`
+(the whole comment of the line, nowhere else in the file, never on `fp != NULL`); it has at least one, and a plain type has none.  A marked clause is the type's own contract: trusted as a declared-only
+function's is (every rule over a method without a body judges it on the trusted method), and it says nothing of a `static` local.  Not seen, a stated limit: a marked clause that the typedef did not
+write is caught by nothing after the reader that makes it (`read_type_contract`, src/backend/encode.cpp): the lint trusts the mark (the text holds no C source), and `check.cpp` only compares the two methods with each
+other, so a clause on both alike passes it; the tests of the reader are the guard.  Every OTHER clause of either kind of type says no more than the type: each is the range or well-formedness of a formal or of `res`, a block or
 amount fact, or an implicit atom of a `static` local, with no fact about a value but its type's; an `ensures` is the result's own or a `requires` clause again (`lint_fnptr_contract`).  The structure
 a `struct s *` formal or result points to has, under its guard, its members' lengths and their places beside it (the counts are not judged).
 A formal's and a result's range is the one the type's implementers state, or else the spelled builtin type's; a clause about a global block stands, amounts aside, in a C function's `requires`.  Not seen:
-for a type with NO implementer in the unit whose parameter or result is an enumeration, a typedef's name or a structure, another range of an integer type or bit-field stated by both methods.
+for a type with NO implementer in the unit whose parameter or result is an enumeration, a typedef's name or a structure, another range of an integer type or bit-field stated by both methods (a contract
+type is named by its typedef, so this is every integer position of one with no implementer).
 Plain `char` has one range, the signed one (record 0075).
 
 What a method without a body states of a `static` local (record 0076 item 8, M4.7 Part X; `lint_static_atoms`; a `static` local's block is `GB_<function>__<name>__<n>`, the function having a body).  The
@@ -22161,8 +22170,12 @@ FNPTR_PREFIX = "fnptr_"
 FNPTR_EXT_REASON_RE = re.compile(r"^a function this unit did not convert to `(?P<type>[^`]+)`: another unit's proof$")
 # no cell of a function pointer is built before M4.7 Part C: a field of the prefix `fn_` (or a pointer to one) is refused, `Int`, `Ref` and `Bool` alike
 FNPTR_FIELD_RE = re.compile(r"^\s*field\s+(?P<name>[vd]_(?:ptr_)*fn_[\w$']*)\s*:")
-# the lowering's comment above a method of a CONTRACT type (record 0076 item 1: its clauses are the type's own contract); a method of a plain type says `C/C++ function type`
-FNPTR_CONTRACT_TYPE_RE = re.compile(r"^// C/C\+\+ contract type `[^`]+`: (?:the dispatcher|a function this unit did not convert)\s*$")
+# the lowering's comment above each method of a type: `contract type` for a typedef with a written contract (record 0076 item 1), else `function type`; the trusted method's says the second role
+FNPTR_TYPE_COMMENT_RE = re.compile(r"^// C/C\+\+ (?P<kind>contract|function) type `(?P<type>[^`]+)`: (?P<role>the dispatcher|a function this unit did not convert)$")
+# the lowering's mark of a clause the typedef WRITES (M4.7 Part B), the whole comment of its `requires` or `ensures` line in both methods.  Every other clause of the two is the lowering's own
+# (ranges, well-formedness, amounts, the implicit atoms of `static` locals) and is judged as a plain type's is
+FNPTR_CLAUSE_MARK = "// cerastes:type-clause"
+FNPTR_CLAUSE_MARK_WORD = "cerastes:type-clause"
 # record 0076 item 5: the message of a row of a branch, anchored on the backquotes (a type may hold brackets)
 FUNCTION_TYPE_MSG_RE = re.compile(r"^`(?P<f>[^`]+)` does not satisfy `(?P<type>[^`]+)`: \[(?P<row>[a-z][a-z-]*)\] (?P<msg>\S.*)$")
 _FNPTR_HEAD_RE = re.compile(r"^\s*method\s+(?P<name>[\w$']+)\s*\((?P<params>.*?)\)(?:\s+returns\s+\((?P<returns>.*)\))?\s*$")
@@ -22280,6 +22293,15 @@ def fn_statements(items: list):
         else:
             yield from fn_statements(item[3])
             yield from fn_statements(item[4])
+
+
+# a `var` line of a dispatcher, whole: a declaration with no value
+_FNPTR_VAR_RE = re.compile(r"var (?P<name>[A-Za-z_$][\w$']*): (?:Int|Ref|Bool|Perm)")
+
+
+def _fn_results(head: FnHead) -> list[tuple[str, str]]:
+    """The results of a method's head, each with its type."""
+    return [(n.strip(), t.strip()) for n, _c, t in (r.partition(":") for r in _split_top(head.returns, ",") if r.strip())]
 
 
 _FNPTR_STATEMENT_WORD_RE = re.compile(r"(?<![\w$'])(assert|goto|label|if|while|var|fold|unfold|exhale|inhale|assume|apply|package)(?![\w$'])")
@@ -22568,22 +22590,24 @@ class _FnptrClause:
         return False
 
 
-def fnptr_contract_type(src: Source, line: int) -> bool:
-    """Whether the run of comment lines right above the method at `line` (1-based) holds the lowering's mark of a contract type."""
+def fnptr_type_comment(src: Source, line: int) -> re.Match | None:
+    """The line of the run of comment lines right above the method at `line` (1-based) that names its function type, or None."""
     i = line - 2
     while i >= 0 and not src.code[i].strip() and src.comments[i]:
-        if FNPTR_CONTRACT_TYPE_RE.match(src.comments[i].strip()):
-            return True
+        if m := FNPTR_TYPE_COMMENT_RE.match(src.comments[i].strip()):
+            return m
         i -= 1
-    return False
+    return None
 
 
 def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers: list[FnHead], atoms: frozenset[str], blanked: set[int], add: Callable[[int, str], None],
-                        own_clauses: frozenset[tuple[str, str]] = frozenset()) -> None:
-    """Record 0076 items 2 and 5: the two methods of a plain function type say no more than the type.  The header of each method holds `requires`, `ensures` and `decreases` lines alone.  Each
-    clause of the dispatcher (the trusted method's are held equal to them; the lines of the read-only and literal groups are `blanked` and judged by their own rules) is read by `_FnptrClause`;
-    an `ensures` is, further, one of the result's own range or well-formedness, or a clause that the `requires` hold too (the frame of an atom).  `own_clauses`: the `(keyword, canonical text)`
-    of the clauses of the type's OWN contract, admitted as they stand; empty for every type until M4.7 Part B gives a contract type its clauses."""
+                        marked: frozenset[int] = frozenset(), statics: frozenset[str] = frozenset()) -> None:
+    """Record 0076 items 2 and 5: what the lowering writes on the two methods of a function type says no more than the type.  The header of each method holds `requires`, `ensures` and
+    `decreases` lines alone.  Each clause of the dispatcher (the trusted method's are held equal to them, marks included; the lines of the read-only and literal groups are `blanked` and judged
+    by their own rules) is read by `_FnptrClause`; an `ensures` is, further, one of the result's own range or well-formedness, or a clause that the `requires` hold too (the frame of an atom).
+    `marked` (lines of the dispatcher): the clauses the typedef writes (`FNPTR_CLAUSE_MARK`), which this rule does not read: they are the type's own contract, trusted as a declared-only
+    function's are, and every rule over a method without a body judges them on the trusted method.  A contract type (`marked` not empty) may state the bounds of an output amount beside them.
+    A marked clause says nothing of a `static` local (`statics`; a written contract names none)."""
     for head in (info.head, ext):
         d = head.decl
         for n in range(d.line + 1, (d.body_line if d.has_body else d.end_line + 1)):
@@ -22591,7 +22615,7 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
             if code and code != "{" and code.split(" ", 1)[0] not in ("requires", "ensures", "decreases"):
                 add(n, f"the head of `{d.name}` holds `requires`, `ensures` and `decreases` lines alone, each clause on one line (record 0076 item 5)")
     head = info.head
-    returns = [(n.strip(), t.strip()) for n, _c, t in (r.partition(":") for r in _split_top(head.returns, ",") if r.strip())]
+    returns = _fn_results(head)
     values = [(n, t) for n, t in head.formals if t != "Perm" and n != info.fp]
     ints = {n: FNPTR_RANGES for n, t in values + returns if t == "Int"}
     ret, params = _fnptr_spelled(info.type_name)
@@ -22610,16 +22634,23 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
     reader = _FnptrClause(ints, refs, frozenset(n for n, t in head.formals if t == "Perm"))
     results = _FnptrClause({n: ints[n] for n, t in returns if t == "Int"}, frozenset(n for n, t in returns if t == "Ref"), frozenset())
     required: set[str] = set()
+    # record 0052 item 5: the amount a partnerless output atom of the type's contract gives back, a `Perm` result, and its one bound
+    out_bounds = frozenset(canon_viper(f"(none < {n}) && ({n} <= write)") for n, t in returns if t == "Perm") if marked else frozenset()
 
     def refuse(n: int, why) -> None:
-        add(n, f"a clause of `{head.decl.name}` states more than its function type, which has no contract of its own: what the two methods state is the type's ranges and well-formedness, the "
-               f"block and amount facts and the implicit atoms of `static` locals, and the trusted method's `ensures` are assumed ({why}; record 0076 items 2 and 5)")
+        add(n, f"a clause of `{head.decl.name}` states more than its function type: what the lowering states on the two methods is the type's ranges and well-formedness, the block and amount "
+               f"facts and the implicit atoms of `static` locals, a clause the typedef writes carries `{FNPTR_CLAUSE_MARK}`, and the trusted method's `ensures` are assumed "
+               f"({why}; record 0076 items 2 and 5)")
 
     for kw, n, clause in sorted(head.clauses, key=lambda x: x[0] != "requires"):
+        if n in marked:
+            if static_mentions(clause, statics):
+                add(n, f"a clause of the type of `{head.decl.name}` says something of a `static` local, which no written contract names: its implicit atom is the lowering's own (record 0076 item 8)")
+            continue
         if n in blanked or (kw == "requires" and norm_viper(clause) == norm_viper(f"{info.fp} != 0")):
             continue
         text = _canon_or_none(clause)
-        if text is not None and ((kw, text) in own_clauses or (kw == "ensures" and text in required)):
+        if text is not None and kw == "ensures" and (text in required or text in out_bounds):
             continue
         # what is said of a global block is said by the function that owns it, in the same words: a narrowed range or a value fact on both methods has no such witness
         if kw == "requires" and "GB_" in clause:
@@ -22658,6 +22689,7 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
                     add: Callable[[int, str], None]) -> None:
     """The dispatcher's body is exactly record 0076 item 5's chain: the locals' prologue, one `if (fp == N)` for each implementer, each with one call of it on the dispatcher's own
     arguments and a last `goto l_end`, then the call of `fnptr_ext_<k>` on all of them.  Nothing that could skip a branch, assume a result or change an argument stands in it.
+    A result is what its path's call gave (`path_results`).  A `var` line is a declaration alone, of a name that is declared once.
     The leak rows (record 0067 item 16) stand on every path, as the last statements before its jump (the tail of a `void` type: before the label), and nowhere else."""
     d = info.head.decl
     what = f"the dispatcher `{d.name}`"
@@ -22672,12 +22704,25 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
     names: dict[str, str] = {n: n for n in values}  # a variable that holds a formal's value -> the formal
     assigned: dict[str, int] = {}
     for _kind, n, code in fn_statements(items):
-        if (m := re.fullmatch(r"([A-Za-z_$][\w$']*)\s*:=\s*(.*)", code)) is not None:
-            assigned[m.group(1)] = assigned.get(m.group(1), 0) + 1
+        # every target of an assignment, a call's several among them
+        if (m := re.fullmatch(r"(?P<to>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(.*)", code)) is not None:
+            for target in m.group("to").split(","):
+                assigned[target.strip()] = assigned.get(target.strip(), 0) + 1
     for item in items:
         if item[0] == "stmt" and (m := re.fullmatch(r"(v_[\w$']+)\s*:=\s*([\w$']+)", item[2])) is not None and m.group(2) in values and assigned.get(m.group(1)) == 1:
             names[m.group(1)] = m.group(2)
     held = {v for v, f in names.items() if v != f}
+    results = _fn_results(info.head)
+    result_names = frozenset(n for n, _t in results)
+    declared = {n for n, _t in info.head.formals} | result_names
+    for n in range(d.body_line + 1, d.end_line + 1):
+        code = src.code[n - 1].strip()
+        if re.match(r"var(?![\w$'])", code) is None:
+            continue
+        if (m := _FNPTR_VAR_RE.fullmatch(code)) is None or m.group("name") in declared:
+            add(n, f"{what}: a `var` line is `var <name>: <Type>` and nothing more, and declares a name that nothing else declares (record 0076 item 5)")
+        else:
+            declared.add(m.group("name"))
     # a formal that is a structure by value: the dispatcher copies it into its own object (`v := alloc_struct_...()`, then each leaf from its formal) and passes the leaves' reads on, as every call does
     copies: set[str] = set()  # the copies' variables
     cells: dict[str, str] = {}  # a temporary -> the cell of a copy it names
@@ -22720,6 +22765,15 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
         m = re.fullmatch(r"([A-Za-z_$][\w$']*)\s*:=(.+)", code)
         if m is None or m.group(1) in held or m.group(1) in values or _FNPTR_STATEMENT_WORD_RE.search(m.group(2)) or ":=" in m.group(2):
             add(n, f"{what}: a statement that is no check, no assignment of a variable other than an argument's and no call (record 0076 item 5)")
+        elif m.group(1) in result_names:
+            add(n, f"{what}: the result `{m.group(1)}` is assigned after the call of its path, on that path, and nowhere else (record 0076 item 5)")
+
+    def splits_only(item) -> bool:
+        """An `if` that skips and assumes nothing: no statement in either arm (a case split), or `assert false` alone and no `else`, which is the assertion of the condition's negation (the lowering's
+        check of an output amount of a contract type's atom)."""
+        if item[4] == [] and len(item[3]) == 1 and item[3][0][0] == "stmt" and item[3][0][2] == "assert false":
+            return True
+        return not list(fn_statements(item[3] + item[4]))
 
     def leak_rows(path: list, before: int, at: int) -> None:
         """`path[:before]` ends with the path's leak rows (the snapshots of their exemptions among them), and no other line of `path` is one."""
@@ -22736,12 +22790,71 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
             if sum(1 for c in run if (pm := PRED_FORPERM_ROW_RE.match("  " + c)) is not None and pm.group("pred") == pred) != 1:
                 add(at, f"{what}: every path of a dispatcher has exactly one leak row `assert forperm x: Ref [{pred}(x)] :: ...` right before its jump (a missing row leaks silently, record 0067 item 16)")
 
-    def arguments(n: int, callee: str, args: list[str], want: list[str]) -> None:
+    def passed_through(block: list, end: int) -> dict[str, str]:
+        """The temporaries through which a path passes an argument on (the lowering writes `t__N := v` for a range parameter, whose rows and lent amount it then states over `t__N`): a statement of
+        the path `block` that gives a temporary the value of a formal, the temporary's one assignment, with every mention of it between that statement and the
+        path's last line `end` (the call's mention among them, so the statement stands before the call)."""
+        out: dict[str, str] = {}
+        for x in block:
+            if x[0] != "stmt":
+                continue
+            m = re.fullmatch(r"(?P<t>t__[0-9]+)\s*:=\s*(?P<v>[\w$']+)", x[2])
+            if m is None or assigned.get(m.group("t")) != 1 or m.group("v") not in names:
+                continue
+            word = re.compile(rf"(?<![\w$']){m.group('t')}(?![\w$'])")
+            if all(x[1] <= k <= end or src.code[k - 1].strip().startswith("var ") for k in range(d.body_line + 1, d.end_line + 1) if word.search(src.code[k - 1])):
+                out[m.group("t")] = names[m.group("v")]
+        return out
+
+    def result_assignment(code: str) -> re.Match | None:
+        """The assignment of a result of the dispatcher that the line is, alone, else None (a line that holds more is `statement`'s to refuse)."""
+        m = re.fullmatch(r"(?P<to>[A-Za-z_$][\w$']*)\s*:=\s*(?P<value>.+)", code)
+        if m is None or m.group("to") not in result_names or _FNPTR_STATEMENT_WORD_RE.search(m.group("value")) or ":=" in m.group("value"):
+            return None
+        return m
+
+    def path_results(path: list, stop: int, at: int, call: tuple[int, tuple[list[str], str, list[str]]]) -> None:
+        """The results of one path are its call's (record 0076 item 5): the call gives one temporary `t__N` of its own to each result of its callee; after it, and before the path's jump
+        (`path[stop]`), each result of the dispatcher is assigned once: a result that is no `Perm` the temporary of the callee's result of the same name, as it is (the lowering writes no
+        conversion); an output amount (`Perm`) a value that the dispatcher computes and the exhale of its `ensures` holds.  The temporary of an amount that the callee gives back stands in
+        the call alone."""
+        line, (targets, callee, _args) = call
+        head = heads.get(callee)
+        if head is None:
+            return  # `arguments` refuses it
+        given = _fn_results(head)
+        if len(targets) != len(given) or any(re.fullmatch(r"t__[0-9]+", x) is None or assigned.get(x) != 1 for x in targets):
+            add(line, f"{what}: the call of `{callee}` gives each of its results to a temporary `t__N` of its own, which nothing else assigns (record 0076 item 5)")
+            return
+        if [n for n, t in given if t != "Perm"] != [n for n, t in results if t != "Perm"]:
+            add(line, f"{what}: the results of `{callee}`, the amounts apart, are not the dispatcher's (record 0076 item 5)")
+            return
+        own = {name: target for target, (name, t) in zip(targets, given) if t != "Perm"}
+        for target, (_name, t) in zip(targets, given):
+            word = re.compile(rf"(?<![\w$']){target}(?![\w$'])")
+            if t == "Perm" and any(word.search(src.code[k - 1]) for k in range(d.body_line + 1, d.end_line + 1) if k != line and not src.code[k - 1].strip().startswith("var ")):
+                add(line, f"{what}: the amount that `{callee}` gives back in `{target}` stands nowhere but in the call (record 0076 item 5)")
+        after = next(i for i, x in enumerate(path) if x[0] == "stmt" and x[1] == line)
+        done: dict[str, int] = {}
+        for i, x in enumerate(path):
+            if x[0] != "stmt" or (m := result_assignment(x[2])) is None:
+                continue
+            name = m.group("to")
+            done[name] = done.get(name, 0) + 1
+            if not after < i < stop:
+                add(x[1], f"{what}: the result `{name}` is assigned after the call of its path and before the path's jump (record 0076 item 5)")
+            elif name in own and m.group("value") != own[name]:
+                add(x[1], f"{what}: the result `{name}` is what the call of its path gave, `{own[name]}`, and nothing else (record 0076 item 5)")
+        for name, _t in results:
+            if done.get(name, 0) != 1:
+                add(at, f"{what}: each path assigns the result `{name}` once, after its call (found {done.get(name, 0)})")
+
+    def arguments(n: int, callee: str, args: list[str], want: list[str], through: dict[str, str]) -> None:
         head = heads.get(callee)
         if head is None or len(args) != len(head.formals):
             add(n, f"{what}: the call of `{callee}` does not give one argument for each of its formals")
             return
-        got = [names.get(norm_viper(a)) for a, (_name, t) in zip(args, head.formals) if t != "Perm"]
+        got = [through.get(norm_viper(a), names.get(norm_viper(a))) for a, (_name, t) in zip(args, head.formals) if t != "Perm"]
         if got != want:
             add(n, f"{what}: `{callee}` is not called on the dispatcher's own arguments, each in its place (record 0076 item 5)")
 
@@ -22758,8 +22871,8 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
             calls = []
             for position, sub in enumerate(then):
                 if sub[0] == "if":
-                    if list(fn_statements(sub[3] + sub[4])):
-                        add(sub[1], f"{what}: an `if` inside a branch is an empty case split only")
+                    if not splits_only(sub):
+                        add(sub[1], f"{what}: an `if` inside a branch is an empty case split or an `assert false` alone")
                     continue
                 n, code = sub[1], sub[2]
                 if (call := fn_call(code, heads)) is not None:
@@ -22767,7 +22880,7 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
                 elif code == "goto l_end":
                     if position != len(then) - 1:
                         add(n, f"{what}: `goto l_end` is the last statement of its branch and stands nowhere else in it")
-                else:
+                elif result_assignment(code) is None:
                     statement(n, code)
             if not then or then[-1][0] != "stmt" or then[-1][2] != "goto l_end":
                 add(item[1], f"{what}: a branch ends with `goto l_end`: a branch that falls through reaches the trusted method, which assumes the type's `ensures` (record 0076 item 5)")
@@ -22778,7 +22891,9 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
                 n, (_targets, callee, args) = calls[0]
                 if not callee.startswith("f_") or callee.endswith("__wf"):
                     add(n, f"{what}: a branch calls a C function, not `{callee}`")
-                arguments(n, callee, args, [f for f in values if f != info.fp])
+                arguments(n, callee, args, [f for f in values if f != info.fp], passed_through(then, item[5]))
+                stop = next((i for i, x in enumerate(then) if x[0] == "stmt" and x[2] == "goto l_end"), len(then))
+                path_results(then, stop, item[1], calls[0])
                 info.branches.append(FnBranch(number, callee, range(item[1], item[5] + 1)))
             index += 1
             continue
@@ -22806,7 +22921,7 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
     labels = 0
     for position, item in enumerate(tail):
         if item[0] == "if":
-            if list(fn_statements(item[3] + item[4])):
+            if not splits_only(item):
                 add(item[1], f"{what}: after the first branch that is none stands no branch: {shape}")
             continue
         n, code = item[1], item[2]
@@ -22821,7 +22936,7 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
             labels += 1
             if position != len(tail) - 1:
                 add(n, f"{what}: `label l_end` is the last statement of the body: the leak rows of a path stand before its jump")
-        else:
+        elif result_assignment(code) is None:
             statement(n, code)
     if labels != 1 and (info.branches or jumps):
         add(d.line, f"{what}: its branches jump to the one `label l_end`, which stands after the trusted method's call")
@@ -22831,7 +22946,8 @@ def lint_fnptr_body(src: Source, info: FnDispatch, ext_name: str, heads: dict[st
         add(d.line, f"{what}: after its branches stands one call, of `{ext_name}`, the trusted method of the same type (record 0076 item 5)")
     else:
         n, (_targets, callee, args) = calls[0]
-        arguments(n, callee, args, values)
+        arguments(n, callee, args, values, passed_through(tail, d.end_line))
+        path_results(tail, end, d.line, calls[0])
 
 
 _FNPTR_OPERAND_END = frozenset({"&&", "||", "==>", "<==>", "==", "!=", ",", ":=", "?", ":", "::", "{", "}", "assert", "assume", "inhale", "exhale", "requires", "ensures", "invariant", "if", "while"})
@@ -23062,6 +23178,8 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
     dispatchers: dict[str, FnDispatch] = {}
     tail_calls: dict[int, str] = {}  # the one line where each trusted method may be called
     atoms: frozenset[str] | None = None  # what the C functions' `requires` say of global blocks
+    statics: frozenset[str] = frozenset()
+    markable: set[int] = set()  # the clause lines of the heads of the two methods of a type, where alone a mark stands
     for k in sorted(set(roles["call"]) | set(roles["ext"]), key=int):
         call, ext = roles["call"].get(k), roles["ext"].get(k)
         if call is None or ext is None:
@@ -23080,38 +23198,54 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
         reason = FNPTR_EXT_REASON_RE.match((tag.group("reason") or "").strip()) if tag else None
         info = FnDispatch(ch, k, fp, reason.group("type") if reason else None)
         dispatchers[call.name] = info
-        # the trusted method's contract is the dispatcher's without `fp != NULL`, clause for clause: its `ensures` are assumed and Silicon checks none of them
+        # the trusted method's contract is the dispatcher's without `fp != NULL`, clause for clause and mark for mark: its `ensures` are assumed and Silicon checks none of them.  The texts are
+        # compared with the grouping that is part of the formula (question 654); one that cannot be read is compared as it stands
         nonnull = norm_viper(f"{fp} != 0")
-        mine = [(kw, n, norm_viper(c)) for kw, n, c in ch.clauses if n not in blanked]
-        theirs = [(kw, n, norm_viper(c)) for kw, n, c in eh.clauses]
-        dropped = [i for i, (kw, _n, c) in enumerate(mine) if kw == "requires" and c == nonnull]
-        if len(dropped) != 1:
-            add(call.line, f"`{call.name}` has exactly one `requires {fp} != 0` (record 0076 item 5: found {len(dropped)})")
+        marked = frozenset(n for h in (ch, eh) for _kw, n, _c in h.clauses if src.comments[n - 1].strip() == FNPTR_CLAUSE_MARK)
+        markable.update(n for h in (ch, eh) for _kw, n, _c in h.clauses)
+        mine = [(kw, n, _canon_or_none(c) or c, n in marked) for kw, n, c in ch.clauses if n not in blanked]
+        theirs = [(kw, n, _canon_or_none(c) or c, n in marked) for kw, n, c in eh.clauses]
+        nonnull_lines = [n for kw, n, c in ch.clauses if kw == "requires" and n not in blanked and norm_viper(c) == nonnull]
+        if len(nonnull_lines) != 1:
+            add(call.line, f"`{call.name}` has exactly one `requires {fp} != 0` (record 0076 item 5: found {len(nonnull_lines)})")
         else:
-            del mine[dropped[0]]
+            mine = [x for x in mine if x[1] != nonnull_lines[0]]
+            if nonnull_lines[0] in marked:
+                add(nonnull_lines[0], f"`requires {fp} != 0` is the dispatcher's own and no clause of the type: it carries no mark (record 0076 item 6)")
         if (ch.formals, ch.returns) != (eh.formals, eh.returns):
             add(ext.line, f"`{ext.name}` has other formals or results than `{call.name}` (record 0076 item 5)")
         for kw in ("requires", "ensures"):
-            a = [c for w, _n, c in mine if w == kw]
-            b = [c for w, _n, c in theirs if w == kw]
+            a = [(c, m) for w, _n, c, m in mine if w == kw]
+            b = [(c, m) for w, _n, c, m in theirs if w == kw]
             if a != b:
-                at = next((n for (w, n, c), other in itertools.zip_longest([x for x in theirs if x[0] == kw], a, fillvalue=(kw, ext.line, None)) if c != other), ext.line)
+                at = next((n for (w, n, c, m), other in itertools.zip_longest([x for x in theirs if x[0] == kw], a, fillvalue=(kw, ext.line, None, False)) if (c, m) != other), ext.line)
                 add(at, f"the `{kw}` of `{ext.name}` are not those of `{call.name}`" + (" without `fp != NULL`" if kw == "requires" else "") +
-                        ", clause for clause: what the trusted method states is assumed, and Silicon checks it only through the dispatcher (record 0076 item 5)")
+                        ", clause for clause and mark for mark: what the trusted method states is assumed, and Silicon checks it only through the dispatcher (record 0076 item 5)")
         for head in (ch, eh):
             for kw, n, c in head.clauses:
                 if re.search(rf"(?<![\w$'.]){re.escape(fp)}(?![\w$'])", c) and not (head is ch and kw == "requires" and norm_viper(c) == nonnull):
                     add(n, f"a clause of `{head.decl.name}` mentions the pointer `{fp}`: only the dispatcher's `fp != NULL` does (record 0076 items 2 and 5)")
-        # a contract type states its own clauses, which M4.7 Part B's rules will read (the two methods are still equal clause for clause); every other type is plain
-        marks = {fnptr_contract_type(src, d.line) for d in (call, ext)}
-        if len(marks) != 1:
+        # a contract type is one whose typedef writes a clause: its methods say so, and at least one clause carries the mark.  The comment decides nothing else: every unmarked clause is read
+        comments = [fnptr_type_comment(src, d.line) for d in (call, ext)]
+        said = [c is not None and c.group("kind") == "contract" for c in comments]
+        if said[0] != said[1]:
             add(ext.line, f"`{call.name}` and `{ext.name}` do not agree on whether their function type has a contract (record 0076 item 5)")
+        elif marked and not said[0]:
+            add(min(marked), f"a clause carries `{FNPTR_CLAUSE_MARK}` and the methods of its type do not say `C/C++ contract type` (record 0076 item 1)")
+        elif said[0] and not marked:
+            add(ext.line, f"the methods of `{call.name}`'s type say `C/C++ contract type` and no clause carries `{FNPTR_CLAUSE_MARK}`: a contract type writes a `requires` or an `ensures` (record 0076 item 1)")
+        for d, c, role in ((call, comments[0], "the dispatcher"), (ext, comments[1], "a function this unit did not convert")):
+            if c is not None and c.group("kind") == "contract" and (c.group("role") != role or (info.type_name is not None and c.group("type") != info.type_name)):
+                add(d.line, f"the comment of `{d.name}` is not `// C/C++ contract type `{info.type_name}`: {role}` (record 0076 item 5)")
         lint_fnptr_body(src, info, ext.name, heads, has_tok, predicates, add)
-        if False in marks:
-            if atoms is None:
-                atoms = frozenset(key for name, h in heads.items() if h.decl.has_body and name.startswith("f_") for kw, n, c in h.clauses
-                                  if kw == "requires" and "GB_" in c and (key := fnptr_atom_key(c)) is not None)
-            lint_fnptr_contract(src, info, eh, [heads[b.callee] for b in info.branches if b.callee in heads], atoms, blanked, add)
+        if atoms is None:
+            atoms = frozenset(key for name, h in heads.items() if h.decl.has_body and name.startswith("f_") for kw, n, c in h.clauses
+                              if kw == "requires" and "GB_" in c and (key := fnptr_atom_key(c)) is not None)
+            statics = static_local_blocks(src, methods)
+        lint_fnptr_contract(src, info, eh, [heads[b.callee] for b in info.branches if b.callee in heads], atoms, blanked, add, marked, statics)
+    for n, comment in enumerate(src.comments, start=1):
+        if FNPTR_CLAUSE_MARK_WORD in comment and not (n in markable and comment.strip() == FNPTR_CLAUSE_MARK):
+            add(n, f"`{FNPTR_CLAUSE_MARK_WORD}` stands only as `{FNPTR_CLAUSE_MARK}`, the whole comment of a `requires` or `ensures` line of the two methods of a function type (record 0076 item 5)")
     for info in dispatchers.values():
         ext = roles["ext"][info.k]
         d = info.head.decl

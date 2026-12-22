@@ -13013,6 +13013,21 @@ std::vector<Diag> check_program(const Program& program)
     return Checker(program).run();
 }
 
+std::vector<const Clause*> type_clauses(const Function& f, const std::vector<Clause>& clauses)
+{
+    std::vector<const Clause*> implicit;
+    // `check_program` has reported whatever `split_implicit` would report here
+    std::vector<const Clause*> rest {
+        FnRules::split_implicit(f, clauses, implicit, true, [](const SrcLoc&, const std::string&) {})};
+    rest.erase(std::remove_if(rest.begin(), rest.end(),
+                              [](const Clause* c)
+                              {
+                                  return c->fn_nonnull;
+                              }),
+               rest.end());
+    return rest;
+}
+
 namespace {
 
 // One statement as the pre-order walk of goto_problems sees it.

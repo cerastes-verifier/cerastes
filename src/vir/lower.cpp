@@ -29,6 +29,7 @@
 #include <set>
 #include <tuple>
 
+#include "check.h"
 #include "dec.h"
 
 namespace cerastes::vir {
@@ -12529,12 +12530,13 @@ private:
         return r;
     }
 
-    // Record 0076 item 8 (record 0052 item 2a): on a function without a body, an implicit atom of a `static` local covers only when the local is handed out
-    // (`static_handed_out`, the encoder's and check_program's own test); the borrow of an `owning` parameter, and every function with a body, as before
+    // Record 0076 item 8 (record 0052 item 2a): on a function without a body, and on the dispatcher of a function type (whose outputs are what a call through the type returns; question 737),
+    // an implicit atom of a `static` local covers only when the local is handed out (`static_handed_out`, the encoder's and check_program's own test); the borrow of an `owning`
+    // parameter, and every other function with a body, as before
     bool may_cover(const FnAtoms& fa, const AtomSite& j)
     {
         const Global* s {static_of_implicit(*j.atom)};
-        if (s == nullptr || fa.fn->body != nullptr)
+        if (s == nullptr || (fa.fn->body != nullptr && fa.fn->fn_dispatch == nullptr))
         {
             return true;
         }
@@ -12556,7 +12558,7 @@ private:
     // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*leaf` says
     // that some term is such a leaf cover, or that two `static` locals or more cover: the atom's facts then stand under `!cov` (a disjunctive cover cannot frame them).
     // WHETHER `j` can cover `k` at all, and how, is `implicit_cover`'s answer (vir.h), which also decides which `static` locals are handed out (record 0076 item 8): on a
-    // function without a body only a handed-out local covers (`may_cover`), since no one else's permission on a local can come from such a function.
+    // function without a body and on a dispatcher only a handed-out local covers (`may_cover`), since no one else's permission on a local can come from such a function.
     E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, bool* leaf = nullptr)
     {
         if (!k.via.empty())
@@ -33805,6 +33807,30 @@ private:
             }
         }
         const Env cenv {contract_env()};
+        // record 0076 item 5: the lines of the clauses that a function type's typedef writes are marked, on the dispatcher and the trusted method alike
+        std::set<const Clause*> typed;
+        if (f.fn_dispatch != nullptr || f.fn_ext != nullptr)
+        {
+            for (const std::vector<Clause>* list : {&f.requires_, &f.ensures_})
+            {
+                for (const Clause* c : type_clauses(f, *list))
+                {
+                    typed.insert(c);
+                }
+            }
+        }
+        const auto push_contract = [&](std::vector<low::LClause>& out, const E& e, const Clause& c, bool ensures)
+        {
+            const size_t from {out.size()};
+            push_clauses(out, e, c.expr, c.loc.known() ? c.loc : f.loc, ensures, f.c_name);
+            if (typed.count(&c) != 0U)
+            {
+                for (size_t i {from}; i < out.size(); ++i)
+                {
+                    out[i].type_clause = true;
+                }
+            }
+        };
         for (size_t ci {0U}; ci < f.requires_.size() && !eargs; ++ci)
         {
             const Clause& c {f.requires_[ci]};
@@ -33816,7 +33842,7 @@ private:
                 v = lower(*c.expr, cenv, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a precondition");
-            push_clauses(m.requires_, v.e, c.expr, c.loc.known() ? c.loc : f.loc, false, f.c_name);
+            push_contract(m.requires_, v.e, c, false);
         }
         // the range of the result, or of each integer leaf of a struct result, and WF of each pointer (decision 0044
         // item 4)
@@ -33861,7 +33887,7 @@ private:
                 v = lower(*c.expr, cenv, nullptr, {}, scratch);
             }
             pure_full(scratch, *c.expr, "a postcondition");
-            push_clauses(m.ensures_, v.e, c.expr, c.loc.known() ? c.loc : f.loc, true, f.c_name);
+            push_contract(m.ensures_, v.e, c, true);
         }
         if (f.noreturn)
         {

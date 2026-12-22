@@ -42,8 +42,14 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   function-type-moved        the map alone: a `function-type` entry unwrapped, its wrapper given to a row of the tail, or another branch's message given to it
   fnptr-branch-dropped       a whole branch of a dispatcher dropped (refused where the implementer's number is written down in a value that reaches a dispatcher; else check_program alone)
   fn-range-added             a range on the pointer's formal stated by both methods of one type (equal clauses, and still a fact about a pointer)
-  fnptr-contract-stronger    BOTH methods of one plain type state more than the type, alike: `ensures res == 7` added, the result's `ensures` narrowed to [7, 7], or a value fact of a `static` local
-                             conjoined to its atom's `requires` and `ensures` (equal clauses that Silicon cannot refute where the type has no implementer; a contract type is left out)
+  fnptr-contract-stronger    BOTH methods of one type state more than the type, alike, with no mark: `ensures res == 7` added, the result's own `ensures` narrowed to [7, 7], or a value fact of a
+                             `static` local conjoined to its atom's `requires` and `ensures` (equal clauses that Silicon cannot refute where the type has no implementer)
+  fnptr-contract-differs     ONE method of a type alone changed: a `requires` or an `ensures` dropped or made `true`, `ensures false` added to the trusted method, `requires <fp> != 0` moved to it;
+                             and an implicit atom of a `static` local stated twice by both (record 0076 items 5 and 8)
+  fnptr-type-clause          the mark `// cerastes:type-clause` of a contract type's written clauses (M4.7 Part B): dropped from one method, every mark dropped from both, added to a clause of one method
+                             that has none, put on `requires <fp> != 0` or on a statement of the dispatcher, added to a plain type's clause, or kept under a comment that says `function type`
+  fnptr-result-replaced      a result's assignment in a dispatcher (a branch's or the tail's, record 0076 item 5) replaced by a constant, by the call's temporary plus 1 or by another path's temporary,
+                             dropped, or stated twice (an output amount's: dropped or twice; its value is held by the exhale of the dispatcher's `ensures`)
   static-atom-bodiless       a method without a body (a function used only through its contract, `fnptr_ext_<k>`) keeps less or states more of a `static` local (record 0076 item 8): the atom's
                              `requires` or its `ensures` dropped, or a value of the local conjoined to its `ensures` (a method that returns not: its `ensures` alone, a dropped `requires` there changes no verdict)
 
@@ -215,7 +221,6 @@ is --jobs, else CERASTES_JOBS, else 1.
 
 import argparse
 import collections
-import itertools
 import multiprocessing
 import random
 import re
@@ -236,7 +241,7 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
-           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "static-atom-bodiless",
+           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -2230,23 +2235,97 @@ def fnptr_branches(lines: list[str], meth: Method) -> list[range]:
 _STATIC_CELL = re.compile(r"acc\((?P<cell>loc\(GB_[\w$']+\(\), 0\)\.v_(?:schar|uchar|short|ushort|int|uint|long|ulong))\)")
 
 
+# the lowering's mark of a clause that a contract type writes (record 0076 items 1 and 5)
+TYPE_CLAUSE_MARK = "// cerastes:type-clause"
+_FNPTR_NONNULL_ROW = re.compile(r"^  requires [\w$']+ != 0$")
+
+
+def type_clause(text: str) -> bool:
+    return text.endswith(" " + TYPE_CLAUSE_MARK)
+
+
+def fnptr_differs(lines: list[str], call: Method, ext: Method) -> list[Mutant]:
+    """The mutants of class `fnptr-contract-differs` for one type: one method alone changed, or an implicit atom twice."""
+    out: list[Mutant] = []
+    cls = "fnptr-contract-differs"
+    for meth in (call, ext):
+        for n in meth.rows:
+            text = lines[n - 1]
+            cm = CLAUSE_RE.match(text)
+            if cm is None or _FNPTR_NONNULL_ROW.match(text):
+                continue
+            out.append(Mutant(cls, n, f"{meth.name}: a clause dropped from one method", drops={n}))
+            changed = f"{cm.group(1)}{cm.group(2)} true" + (" " + TYPE_CLAUSE_MARK if type_clause(text) else "")
+            if changed != text:
+                out.append(Mutant(cls, n, f"{meth.name}: a clause of one method made `true`", {n: changed}))
+    last = ext.rows[-1]
+    out.append(Mutant(cls, last, f"{ext.name}: `ensures false` added", inserts=[(last, "  ensures false", last)]))
+    for n in call.rows:
+        if _FNPTR_NONNULL_ROW.match(lines[n - 1]):
+            out.append(Mutant(cls, n, f"{call.name}: the non-null clause moved to the trusted method", drops={n}, inserts=[(last, lines[n - 1], last)]))
+    for n in call.rows:
+        if not _STATIC_ATOM.search(lines[n - 1]):
+            continue
+        twin = next((k for k in ext.rows if lines[k - 1] == lines[n - 1]), None)
+        if twin is not None:
+            out.append(Mutant(cls, n, f"{call.name}: an implicit atom twice in both methods", inserts=[(n, lines[n - 1], n), (twin, lines[twin - 1], twin)]))
+    return out
+
+
+def fnptr_type_clauses(lines: list[str], call: Method, ext: Method) -> list[Mutant]:
+    """The mutants of class `fnptr-type-clause` for one type."""
+    out: list[Mutant] = []
+    cls = "fnptr-type-clause"
+    mark = " " + TYPE_CLAUSE_MARK
+    marked = [n for meth in (call, ext) for n in meth.rows if type_clause(lines[n - 1])]
+    plain = {meth.name: [n for n in meth.rows if not type_clause(lines[n - 1]) and not _FNPTR_NONNULL_ROW.match(lines[n - 1])] for meth in (call, ext)}
+    if marked:
+        for n in marked:
+            out.append(Mutant(cls, n, f"a mark dropped from one method", {n: lines[n - 1].removesuffix(mark)}))
+        out.append(Mutant(cls, marked[0], f"{call.name}: every mark dropped from both methods", {n: lines[n - 1].removesuffix(mark) for n in marked}))
+        said = {}
+        for meth in (call, ext):
+            n = meth.line - 1
+            while n >= 1 and lines[n - 1].startswith("//"):
+                if lines[n - 1].startswith("// C/C++ contract type "):
+                    said[n] = lines[n - 1].replace("// C/C++ contract type ", "// C/C++ function type ", 1)
+                n -= 1
+        if said:
+            out.append(Mutant(cls, min(said), f"{call.name}: the marks under `function type`", said))
+        for meth in (call, ext):
+            if plain[meth.name]:
+                n = plain[meth.name][0]
+                out.append(Mutant(cls, n, f"{meth.name}: a mark on a clause the type does not write, one method", {n: lines[n - 1] + mark}))
+    elif plain[call.name] and plain[ext.name]:
+        first = (plain[call.name][0], plain[ext.name][0])
+        out.append(Mutant(cls, first[0], f"{call.name}: a mark on a plain type's clause, both methods", {n: lines[n - 1] + mark for n in first}))
+    for n in call.rows:
+        if _FNPTR_NONNULL_ROW.match(lines[n - 1]):
+            out.append(Mutant(cls, n, f"{call.name}: a mark on the non-null clause", {n: lines[n - 1] + mark}))
+    body = next((n for n in range(call.line, len(lines) + 1) if re.fullmatch(r"  v_[\w$']+ := p_[\w$']+", lines[n - 1])), None)
+    if body is not None:
+        out.append(Mutant(cls, body, f"{call.name}: a mark on a statement", {body: lines[body - 1] + mark}))
+    return out
+
+
 def fnptr_stronger(lines: list[str], call: Method, ext: Method) -> list[Mutant]:
-    """The mutants of class `fnptr-contract-stronger` for one plain type: the same change to both methods."""
+    """The mutants of class `fnptr-contract-stronger` for one type: the same change to both methods, on the lines no mark admits."""
     def clauses(meth: Method, keyword: str) -> list[int]:
-        return [n for n in meth.rows if lines[n - 1].strip().startswith(keyword + " ")]
+        return [n for n in meth.rows if lines[n - 1].strip().startswith(keyword + " ") and not type_clause(lines[n - 1])]
 
     out: list[Mutant] = []
     head = lines[call.line - 1]
     if re.search(r"returns \(res: Int[,)]", head):
         out.append(Mutant("fnptr-contract-stronger", call.line, f"{call.name}: `ensures res == 7` by both methods",
-                          inserts=[(m.rows[-1], "  ensures res == 7", 0) for m in (call, ext)]))
+                          inserts=[(m.rows[-1], "  ensures res == 7", m.rows[-1]) for m in (call, ext)]))
         narrowed = {n: "  ensures (7 <= res) && (res <= 7)" for m in (call, ext) for n in clauses(m, "ensures") if re.search(r"<= res\) && \(res <=", lines[n - 1])}
         if narrowed:
             out.append(Mutant("fnptr-contract-stronger", min(narrowed), f"{call.name}: the range of `res` narrowed in both methods", narrowed))
     cells = {c.group("cell") for n in clauses(call, "ensures") for c in _STATIC_CELL.finditer(lines[n - 1])}
     for cell in sorted(cells):
-        edits = {n: f"{lines[n - 1]} && ({cell} == 7)" for m in (call, ext) for n in m.rows if f"acc({cell})" in lines[n - 1]}
-        out.append(Mutant("fnptr-contract-stronger", min(edits), f"{call.name}: a value of `{cell}` stated by both methods", edits))
+        edits = {n: f"{lines[n - 1]} && ({cell} == 7)" for m in (call, ext) for n in m.rows if f"acc({cell})" in lines[n - 1] and not type_clause(lines[n - 1])}
+        if edits:
+            out.append(Mutant("fnptr-contract-stronger", min(edits), f"{call.name}: a value of `{cell}` stated by both methods", edits))
     return out
 
 
@@ -2264,6 +2343,34 @@ def static_bodiless(lines: list[str], meth: Method) -> list[Mutant]:
         out.append(Mutant("static-atom-bodiless", n, f"{meth.name}: the `{keyword}` of a `static` local's atom dropped", drops={n}))
         if keyword == "ensures" and (cell := _STATIC_CELL.search(lines[n - 1])) is not None:
             out.append(Mutant("static-atom-bodiless", n, f"{meth.name}: a value of `{cell.group('cell')}` in the `ensures`", {n: f"{lines[n - 1]} && ({cell.group('cell')} == 7)"}))
+    return out
+
+
+def fnptr_results(lines: list[str], meth: Method) -> list[Mutant]:
+    """The mutants of class `fnptr-result-replaced` for one dispatcher."""
+    cls = "fnptr-result-replaced"
+    m = re.search(r" returns \((?P<r>.*)\)", lines[meth.line - 1].partition("//")[0])
+    if m is None:
+        return []
+    types = {n.strip(): t.strip() for n, _c, t in (r.partition(":") for r in m.group("r").split(","))}
+    end = next((k + 1 for k in range(meth.line, len(lines)) if METHOD_RE.match(lines[k])), len(lines) + 1)
+    found = []
+    for n in range(meth.line, end):
+        am = re.fullmatch(r"(?P<indent>\s+)(?P<name>[\w$']+) := (?P<value>.+)", lines[n - 1])
+        if am is not None and am.group("name") in types:
+            found.append((n, am.group("indent"), am.group("name"), am.group("value")))
+    out: list[Mutant] = []
+    for n, indent, name, value in found:
+        out.append(Mutant(cls, n, f"{meth.name}: the assignment of `{name}` dropped", drops={n}))
+        out.append(Mutant(cls, n, f"{meth.name}: `{name}` assigned twice", double_after=n))
+        if types[name] == "Perm":
+            continue
+        constant = {"Ref": "null", "Bool": "true"}.get(types[name], "0")
+        out.append(Mutant(cls, n, f"{meth.name}: `{name}` a constant", {n: f"{indent}{name} := {constant}"}))
+        out.append(Mutant(cls, n, f"{meth.name}: `{name}` the call's temporary plus 1", {n: f"{indent}{name} := {value} + 1"}))
+        other = next((v for _n, _i, m_, v in found if m_ == name and v != value), None)
+        if other is not None:
+            out.append(Mutant(cls, n, f"{meth.name}: `{name}` another path's temporary", {n: f"{indent}{name} := {other}"}))
     return out
 
 
@@ -2287,11 +2394,15 @@ def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                 row = f"  requires ((-2147483648) <= {formals[-1]}) && ({formals[-1]} <= 2147483647)"
                 out.append(Mutant("fn-range-added", meth.line, f"{meth.name}: a range on the pointer, by both methods",
                                   inserts=[(meth.rows[0] - 1, row, meth.rows[0]), (ext.rows[0] - 1, row, ext.rows[0])]))
-        if "fnptr-contract-stronger" in classes and meth.name.startswith("fnptr_call_") and meth.rows:
+        if meth.name.startswith("fnptr_call_") and meth.rows:
             ext = next((m for m in meths if m.name == meth.name.replace("fnptr_call_", "fnptr_ext_") and m.rows), None)
-            above = list(itertools.takewhile(lambda text: text.startswith("//"), reversed(lines[:meth.line - 1])))
-            if ext is not None and not any(text.startswith("// C/C++ contract type ") for text in above):
-                out += fnptr_stronger(lines, meth, ext)
+            if ext is not None:
+                if "fnptr-contract-stronger" in classes:
+                    out += fnptr_stronger(lines, meth, ext)
+                if "fnptr-contract-differs" in classes:
+                    out += fnptr_differs(lines, meth, ext)
+                if "fnptr-type-clause" in classes:
+                    out += fnptr_type_clauses(lines, meth, ext)
         if meth.name.startswith("fnptr_ext_"):
             if "fnptr-ext-ensures-changed" in classes:
                 for n in meth.rows:
@@ -2307,6 +2418,8 @@ def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                         break
         if not meth.name.startswith("fnptr_call_"):
             continue
+        if "fnptr-result-replaced" in classes:
+            out += fnptr_results(lines, meth)
         branches = fnptr_branches(lines, meth)
         if "fnptr-branch-dropped" in classes:
             for b in branches:

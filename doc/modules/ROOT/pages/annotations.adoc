@@ -125,8 +125,8 @@ checked yet: the front end keeps nothing of it, so cerastes accepts it whatever 
 A contract is a list of `requires` and `ensures` annotations on a function,
 member function, constructor or destructor. They are written after the
 parameter list, and after any `const`, `&` or `noexcept` that follows it. They
-may not be written on a variable, a class, a typedef, a lambda or a function
-pointer.
+may not be written on a variable, a class, a lambda or a function pointer. A typedef
+of a function type may carry them (<<function-types>>).
 
 === requires
 
@@ -355,6 +355,67 @@ It is reported at the specialization. Write the specialization at namespace scop
 ----
 include::example$annotations/errors/in_class_specialization.cpp[tag=bad]
 ----
+
+[#function-types]
+=== Contracts on function types
+
+A typedef of a function type may carry a contract, written after its parameter list as a function's is. A pointer
+to that type then says what a call through it may assume and what it needs, whichever function it points to:
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=type]
+----
+
+A call through the pointer is checked like a call of a function with that contract. The caller must meet the type's
+`requires`, it knows the type's `ensures` afterwards, and it must know that the pointer is not null:
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=call]
+----
+
+Nothing is written about the pointer but `keep != NULL`. The place where a function becomes such a pointer is where
+cerastes proves that the function meets the type: it may ask for no more than the type's `requires` grants, and it must
+give what the type's `ensures` promises.
+
+[source,c]
+----
+include::example$annotations/function_type.c[tag=convert]
+----
+
+A function that does not is reported there, as xref:error-messages.adoc#_function_type[`function-type`]:
+
+[source,c]
+----
+include::example$annotations/function_type_error.c[tag=source]
+----
+
+[source,console]
+----
+function_type_error.c:20: error: function-type: `is_small` does not satisfy `keep_if`: [precondition] the precondition of `is_small` may not hold
+function_type_error.c:12: note: this is the requirement of `is_small`
+----
+
+A pointer that this file did not make (a parameter of a function other files call, what a function defined elsewhere returns)
+may point to a function that another file converted. That function is trusted to meet the type's contract, as a function
+defined elsewhere is trusted to meet its own (xref:verifying.adoc#one-unit[The single-unit assumption]).
+
+The rules:
+
+* The contract follows the rules of a contract on a function that is only declared: it may use `cerastes_owns`,
+  `cerastes_reads`, `cerastes_old` and the result's name, and it may not hold a predicate instance, a string
+  (`cerastes_string`), `decreases` or a marker on a parameter.
+* Each typedef with a contract is a type of its own. A pointer to one is not accepted where a pointer to another is expected, nor
+  where the type has the same parameters and result and no contract, although the compilers take it: a function's name can be
+  converted to each.
+* A second declaration of the typedef that writes the function type out again repeats the contract.
+* The typedef names the function type itself and stands at file or namespace scope: a typedef of a *pointer* to a function, an
+  alias-declaration (`using`), a typedef in a block or a class take no contract. A function cannot be declared through a typedef with a contract
+  (`keep_if f;`): write its declaration and its contract out.
+* In pass:[C++], a typedef with a contract is refused beside another function typedef or alias of the same name with the
+  same parameters and result, anywhere in the file (another namespace, a block): a using-declaration could make the two one
+  name, and the contract would be lost. Rename one.
 
 === Owning parameters
 

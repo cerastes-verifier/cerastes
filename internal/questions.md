@@ -3316,7 +3316,10 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   `obj_delete(p)` beside a `static` counter was a false error). Sound: the first by the argument of 728, the second because
   every row of an amount is asserted.
 
-**Settled with the advisor in session 3** (`internal/pending/m4.7/s3/advisor-report-1.md`), for the owner's review:
+**M4.7 session 3** (2026-12-22), for the owner's review. 733 and 734: settled with the advisor
+(`internal/pending/m4.7/s3/advisor-report-1.md`); 735, 737, 739: by the record or the orchestrator, confirmed by the advisor
+(`advisor-report-2.md`); 736: by the record and two audit rounds; 738: the owner's.
+
 - **733. Part B (contract types, the plan's session 4) may open in session 3** once Commit 3 (the pin) has landed, under gates:
   Merge M first if `main` holds M4.6's close; Commit 3 by about hour 5; no compaction; Audit F and P94 (d) without an open
   blocking item; nothing of Part B in Commit 3; the advisor before Commit 4; one full check, after the last code change; if Part
@@ -3338,9 +3341,16 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   too (a C++ file with `extern "C"` functions beside a C file verified the same wrong program); the
   `static` local is then refused at its declaration (`cerastes-unsupported_declaration`: declare it at file scope). *Alternative:* any
   two structures without a tag count as one: simpler, and it refuses more.
+- **737. Which `static` locals cover what a call through a contract type returns** (fail closed before and after; what can be proved
+  changes, not what is assumed). The dispatcher has a body, so 728's rule ("only a handed-out local covers") did not reach it: a
+  call through `typedef int *make_fn(void) CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r));` beside any `static int` counter left open whether the result
+  is the counter, and `p = make(); put(p);` was a false error, the shape that 728 took back for declared functions. **Settled:** the
+  dispatcher's outputs are covered by handed-out locals only; Silicon proves the dispatcher's body against the wider promise. Read by Audit B.
 - **738. The type a function defined elsewhere returns** (unsound where the trust is broken, as before this row; stated). Rule (C)
   goes by the types C calls compatible across files. A function of another file can also return this file's `static A` as another
-  structure through a `void *`, with no cast and no diagnostic; clang (not gcc) then lets the two alias. **Settled** (the auditor's
-  option 1): the page says that such a function is trusted to return an object of the type it declares; cerastes refuses the
-  function where it verifies that file. *Alternative:* refuse every handed-out `static` local beside any output of a function without a body that the
-  cover does not list exactly, whatever its type: closed, and it refuses most files that hand one out.
+  structure through a `void *`, with no cast and no diagnostic; clang (not gcc) then lets the two alias. **The owner's, open** (`internal/handoff.md` §8). Built meanwhile, as before the row: the page says that such a
+  function is trusted to return an object of the type it declares; cerastes refuses the function where it verifies that file.
+  *The other option:* refuse every handed-out `static` local beside any output of a function without a body that the
+  cover does not list exactly, whatever its type: closed; it refuses most files that hand one out and changes existing `expect:` lines.
+- **739. After Commit 4, session 3 runs only Part C's preparation** (settled with the advisor): the spike S62 (b), Part C's tests written outside
+  the tree, F4's list by rule, while the full check runs on Commit 4; no code; Part C opens session 4. No soundness content.

@@ -1729,7 +1729,7 @@ class FnptrClassTests(unittest.TestCase):
     each class changes what it says, and the real lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
-    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2, "static-atom-bodiless": 0}
+    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2, "fnptr-contract-differs": 10, "fnptr-type-clause": 3, "fnptr-result-replaced": 15, "static-atom-bodiless": 0}
 
     def read(self):
         return (self.DATA / "fnptr_int.vpr").read_text().split("\n"), (self.DATA / "fnptr_int.vpr.map").read_text()
@@ -1796,6 +1796,64 @@ class FnptrClassTests(unittest.TestCase):
         with mock.patch.object(lv, "lint_static_atoms", lambda *args: None):
             got = self.mutants("static_atoms_declared", {"static-atom-bodiless"})
         self.assertTrue([d for d, clean in got if clean and d.startswith("f_fire__1")], got)
+
+    CONTRACT_FILES = ("contract_int", "contract_old", "contract_no_implementer", "fnptr_two_types", "contract_range")
+    CLAUSE_CLASSES = ("fnptr-contract-differs", "fnptr-type-clause", "fnptr-contract-stronger")
+
+    def test_the_clauses_of_a_contract_type_are_not_lost_changed_or_invented(self):
+        # M4.7 Part B, on emitted text: one method alone, the marks, a stronger unmarked clause on both
+        for name in self.CONTRACT_FILES:
+            with self.subTest(name):
+                got = self.mutants(name, set(self.CLAUSE_CLASSES))
+                self.assertGreaterEqual(len(got), 26, got)
+                self.assertFalse([d for d, clean in got if clean])
+        # an implicit atom twice, in both methods
+        got = self.mutants("fnptr_static_local_atoms", {"fnptr-contract-differs"})
+        self.assertTrue([d for d, _clean in got if "an implicit atom twice" in d], got)
+        self.assertFalse([d for d, clean in got if clean])
+
+    def test_a_result_replaced_in_a_dispatcher_is_not_lost(self):
+        # Audit B, S1, on emitted text: `bool`, enumeration, pointer, structure and integer results, and an output amount
+        for name, at_least in (("fnptr_result_kinds", 45), ("contract_amount", 14), ("contract_int", 15)):
+            with self.subTest(name):
+                got = self.mutants(name, {"fnptr-result-replaced"})
+                self.assertGreaterEqual(len(got), at_least, got)
+                self.assertFalse([d for d, clean in got if clean])
+        import lint_viper as lv
+        from unittest import mock
+
+        def nothing(src, decls, map_text, *rest):
+            return map_text
+        lines, map_text = self.read()
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_fnptr", nothing):
+            clean = [m.desc for m in lm.generate(lines, frozenset({"fnptr-result-replaced"}), "contracts", map_text) if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")]
+        for what in ("a constant", "plus 1", "dropped", "assigned twice", "another path's"):
+            self.assertTrue([d for d in clean if what in d], (what, clean))
+
+    def test_a_mark_is_never_the_text_a_mutant_appends_to(self):
+        # a conjunct written after the mark would stand in the comment: the class edits unmarked lines alone, so no mutant of it is the unit unchanged
+        for name in self.CONTRACT_FILES:
+            lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+            for m in lm.generate(lines, frozenset({"fnptr-contract-stronger"}), "contracts", (self.DATA / f"{name}.vpr.map").read_text()):
+                for n, text in m.edits.items():
+                    self.assertNotIn(lm.TYPE_CLAUSE_MARK, lines[n - 1], (name, m.desc))
+
+    def test_without_the_rules_the_clause_mutants_of_a_contract_type_are_clean(self):
+        import lint_viper as lv
+        from unittest import mock
+
+        def nothing(src, decls, map_text, *rest):
+            return map_text
+        lines = (self.DATA / "contract_int.vpr").read_text().split("\n")
+        map_text = (self.DATA / "contract_int.vpr.map").read_text()
+        clean = []
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_fnptr", nothing):
+            for m in lm.generate(lines, frozenset(self.CLAUSE_CLASSES), "contracts", map_text):
+                mt, mm = lm.apply(lines, map_text, m)
+                if not lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"):
+                    clean.append(m.desc)
+        for what in ("a clause dropped from one method", "`ensures false` added", "a mark dropped from one method", "every mark dropped", "`ensures res == 7` by both methods"):
+            self.assertTrue([d for d in clean if what in d], (what, clean))
 
     def test_without_the_rules_the_mutants_are_clean(self):
         # the rules of record 0076 are what refuses them: with `lint_fnptr` doing nothing, a changed `ensures` of the trusted method and a branch's wrapper on the tail lint clean

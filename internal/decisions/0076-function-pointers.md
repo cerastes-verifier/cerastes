@@ -212,8 +212,10 @@ nothing is written about a value.
      a returned structure are no covered outputs. So **on a method without a body only handed-out locals cover an
      output atom** (amends 0052 item 2a): beside one, the caller has `owns(*r)` only where `r` is not that local;
      beside a `static` local nobody hands out (a counter, a buffer) it has the atom as before, and may conclude that
-     `r` is not that local. The dispatcher hands nothing out (an implementer's own body does) and keeps its cover as
-     Part A has it.
+     `r` is not that local. The dispatcher hands nothing out (an implementer's own body does), and **its output atoms, which
+     only a contract type gives it, are covered like those of a method without a body: by handed-out locals only** (question
+     737, Part B; Part A let every local of the type cover them). Its body proves the wider promise: an implementer that could return
+     the local under its own output atom is what makes the local handed out.
    - **A handed-out local is refused at its declaration** (`unsupported_declaration`; home M8; the message names the
      way out, a file-scope variable) where a method without a body carries its atom and one of these holds. (A) The
      local brings a block: its address is in other hands, which may write it while they hold the atom, and in another
@@ -347,6 +349,9 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   recursion through a pointer); a contract on a typedef of a pointer to a function, on an alias-declaration, at block
   scope or in a template (the fork's refusals; M5, M7); a function declared through a contract type (`int_predicate
   f;`); a variadic function type; `functions.c`'s predicate families and predicate constructors.
+- **A string in a contract type's contract** (`cerastes_string`, `cerastes_owns_string`, `cerastes_strlen`), and so a function whose contract holds
+  one as an implementer (below): sized at half a session (the two methods get the ghost string parameters; `internal/pending/m4.7/s3/edg-backend-b-report-1.md`);
+  the owner's question 740. **A C++ `auto` function-pointer local**, plain types included: the same question.
 - **Values:** a conversion between function types, to or from `void *` or an integer, a cast, `*f`; ordering and
   arithmetic; a designator of `main` (record 0041: `program_start` is reached once), of a `pure` function, a
   predicate, a lemma, a spec function, a library routine, a variadic or `noreturn` function, a function whose contract

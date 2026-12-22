@@ -36852,31 +36852,151 @@ class FnptrMethodTests(unittest.TestCase):
             lines[i + 1:i + 1] = ["    && (res == 7)"]
         self.refused("each clause on one line", follow, only=True)
 
-    def test_a_contract_type_is_the_one_the_lowering_marks(self):
-        def mark(*names):
-            def edit(lines):
-                for name in names:
-                    i = next(i for i, l in enumerate(lines) if isinstance(l, str) and l.startswith(f"method {name}("))
-                    while isinstance(lines[i - 1], str) and lines[i - 1].startswith("//"):
-                        i -= 1
-                    lines.insert(i, f"// C/C++ contract type `K`: {'the dispatcher' if 'call' in name else 'a function this unit did not convert'}")
-            return edit
-        strong = self.both("ensures", "  ensures res == 7", drop=False)
-        self.assertEqual(self.problems(strong, mark("fnptr_call_1", "fnptr_ext_1")), [])
-        self.refused("do not agree on whether", strong, mark("fnptr_call_1"))
-        self.refused("do not agree on whether", mark("fnptr_ext_1"))
+    # -- contract types (M4.7 Part B): the clauses the typedef writes carry a mark, every other clause is judged as a plain type's --
 
-    def test_the_own_clauses_of_a_contract_type_have_a_place(self):
-        """`lint_fnptr_contract`'s `own_clauses` (M4.7 Part B): a clause named there is admitted as it stands."""
-        import unittest.mock as mock
-        real = lv.lint_fnptr_contract
-        own = frozenset({("ensures", lv.canon_viper("res == 7"))})
+    MARK = " // cerastes:type-clause"
 
-        def with_own(src, info, ext, implementers, atoms, blanked, add):
-            real(src, info, ext, implementers, atoms, blanked, add, own_clauses=own)
-        with mock.patch.object(lv, "lint_fnptr_contract", with_own):
-            self.assertEqual(self.problems(self.both("ensures", "  ensures res == 7", drop=False)), [])
-            self.refused("states more than its function type", self.both("ensures", "  ensures res == 8", drop=False), only=True)
+    @staticmethod
+    def contract(*clauses, comment=("contract", "contract"), type_="int (int)", roles=("the dispatcher", "a function this unit did not convert"), on=("fnptr_call_1", "fnptr_ext_1")):
+        """The two methods say `contract type`, and each `(keyword, text)` of `clauses` (the mark written by the caller) is added to the methods of `on` before their `decreases`."""
+        def edit(lines):
+            i = find(lines, "// C/C++ function `fnptr_call_1`")
+            lines[i] = f"// C/C++ {comment[0]} type `{type_}`: {roles[0]}"
+            lines.insert(find(lines, _EXT_REASON), f"// C/C++ {comment[1]} type `{type_}`: {roles[1]}")
+            for name in on:
+                at = next(i for i, l in enumerate(lines) if isinstance(l, str) and l.startswith(f"method {name}("))
+                i = next(i for i in range(at, len(lines)) if isinstance(lines[i], str) and lines[i].startswith("  decreases"))
+                lines[i:i] = [_in(f"  {kw} {text}", error_id=P if kw == "ensures" else WF) for kw, text in clauses]
+        return edit
+
+    def test_a_contract_type_states_its_marked_clauses(self):
+        # record 0076 item 1: the clauses the typedef writes stand on both methods, marked, whatever they say
+        self.assertEqual(self.problems(self.contract(("requires", "(p_x__0 >= 0) && (p_x__0 <= 100)" + self.MARK), ("ensures", "(res == 7)" + self.MARK))), [])
+        # the comment admits nothing: the clauses are read, mark by mark
+        probs = self.refused("states more than its function type", self.contract(("ensures", "res == 8" + self.MARK), ("ensures", "res == 7")))
+        self.assertEqual(sum("states more than its function type" in p for p in probs), 1, probs)
+
+    def test_an_unmarked_clause_of_a_contract_type_says_no_more_than_the_type(self):
+        marked = self.contract(("ensures", "(res >= 0)" + self.MARK))
+        self.assertEqual(self.problems(marked), [])
+        for what, kw, text in (("a value", "ensures", "res == 7"), ("a range no type has", "ensures", "(7 <= res) && (res <= 7)"), ("false", "ensures", "false"),
+                               ("memory out of thin air", "ensures", "acc(p_q.v_int)"), ("a value in a requires", "requires", "p_x__0 == 0"),
+                               ("the bounds of an amount no result has", "ensures", "(none < out_0) && (out_0 <= write)")):
+            with self.subTest(what):
+                self.refused("states more than its function type", self.contract(("ensures", "(res >= 0)" + self.MARK), (kw, text)))
+        with self.subTest("the narrowed range of the result"):
+            line = f"  ensures {_int_range('res')}"
+            def narrow(lines):
+                for i in [i for i, l in enumerate(lines) if (l.text if isinstance(l, Check) else l) == line][-2:]:
+                    lines[i] = _in("  ensures (7 <= res) && (res <= 7)", error_id=P)
+            self.refused("states more than its function type", marked, narrow)
+
+    def test_a_marked_clause_stands_in_both_methods_alike(self):
+        clause = ("ensures", "(res >= 0)" + self.MARK)
+        ensures = "the `ensures` of `fnptr_ext_1` are not those"
+        self.refused(ensures, self.contract(clause, on=("fnptr_call_1",)))
+        self.refused(ensures, self.contract(clause, on=("fnptr_ext_1",)))
+        self.refused(ensures, self.contract(clause), self.retext("res >= 0", "res >= 1", 1))
+        self.refused(ensures, self.contract(clause), self.nth("(res >= 0)", 1, _in("  ensures (res >= 0)", error_id=P)))
+        self.refused("the `requires` of `fnptr_ext_1` are not those", self.contract(clause, ("requires", "(p_x__0 >= 0)" + self.MARK)), self.nth("(p_x__0 >= 0)", 1))
+        # the trusted method's `ensures false` beside the clause
+        self.refused(ensures, self.contract(clause), self.contract_extra("fnptr_ext_1", "  ensures false"))
+        # `fp != NULL` moved to the trusted method
+        self.refused("has exactly one `requires", self.contract(clause), self.nth(_NONNULL, 0), insert_before("  decreases _", _in(_NONNULL, error_id=WF)))
+        # the grouping is part of the formula (question 654): a text regrouped on one side is another clause
+        regroup = ("ensures", "((0 <= res) && (res < 9)) ==> (res == 7)" + self.MARK)
+        self.assertEqual(self.problems(self.contract(regroup)), [])
+        self.refused(ensures, self.contract(regroup), self.retext("((0 <= res) && (res < 9)) ==> (res == 7)", "(0 <= res) && ((res < 9) ==> (res == 7))", 1))
+
+    @staticmethod
+    def contract_extra(method, line):
+        def edit(lines):
+            at = next(i for i, l in enumerate(lines) if isinstance(l, str) and l.startswith(f"method {method}("))
+            i = next(i for i in range(at, len(lines)) if isinstance(lines[i], str) and lines[i].startswith("  decreases"))
+            lines.insert(i, _in(line, error_id=P))
+        return edit
+
+    def test_the_comment_and_the_marks_agree(self):
+        clause = ("ensures", "(res >= 0)" + self.MARK)
+        self.refused("do not say `C/C++ contract type`", self.contract(clause, comment=("function", "function")))
+        self.refused("do not agree on whether", self.contract(clause, comment=("contract", "function")))
+        self.refused("do not agree on whether", self.contract(clause, comment=("function", "contract")))
+        self.refused("no clause carries", self.contract())
+        self.refused("is not `// C/C++ contract type", self.contract(clause, type_="K"))
+        self.refused("is not `// C/C++ contract type", self.contract(clause, roles=("the dispatcher", "the dispatcher")))
+        # a plain type says `function type` and has no mark
+        self.assertEqual(self.problems(self.contract(comment=("function", "function"))), [])
+        # a file with no comment at all claims nothing: its marks stand under no contract type
+        self.refused("do not say `C/C++ contract type`", insert_before("  decreases _", _in(f"  ensures (res >= 0){self.MARK}", error_id=P)),
+                     insert_before(_NONNULL, _in(f"  ensures (res >= 0){self.MARK}", error_id=WF)))
+
+    def test_a_mark_stands_on_a_clause_of_the_two_methods_alone(self):
+        clause = ("ensures", "(res >= 0)" + self.MARK)
+        why = "stands only as `// cerastes:type-clause`"
+        base = self.contract(clause)
+        for what, edit in (("on its own line", insert_before("method fnptr_call_1", "// cerastes:type-clause")),
+                           ("in the head on its own line", insert_before("  decreases _", "  // cerastes:type-clause")),
+                           ("on a row of the dispatcher", self.retext("  v_fp__1 := p_fp__1", "  v_fp__1 := p_fp__1 // cerastes:type-clause")),
+                           ("on a clause of a C function", self.retext("  requires ((p_fp__0 != 0) ? 1 : 0) != 0", "  requires ((p_fp__0 != 0) ? 1 : 0) != 0 // cerastes:type-clause")),
+                           ("with more text", insert_before("  decreases _", _in("  ensures (res >= 1) // cerastes:type-clause of K", error_id=P)))):
+            with self.subTest(what):
+                self.refused(why, base, edit)
+        self.refused("carries no mark", base, self.retext(_NONNULL, _NONNULL + self.MARK))
+
+    def test_a_marked_clause_is_on_one_line_too(self):
+        def follow(lines):
+            i = [i for i, l in enumerate(lines) if isinstance(l, Check) and "(res >= 0)" in l.text][-1]
+            lines[i + 1:i + 1] = ["    && (res == 7)"]
+        self.refused("each clause on one line", self.contract(("ensures", "(res >= 0)" + self.MARK)), follow, only=True)
+
+    def test_the_bounds_of_an_output_amount_of_a_contract_type(self):
+        # record 0052 item 5: the amount a partnerless output atom gives back is a `Perm` result with one bound, the lowering's own line beside the marked atom
+        bounds = "  ensures (none < out_0) && (out_0 <= write)"
+
+        def why(*lines, marked=True):
+            text = "\n".join(["method fnptr_call_1(p_fp__1: Int) returns (res: Int, out_0: Perm)", "  requires p_fp__1 != 0",
+                               "  ensures (res >= 0)" + (self.MARK if marked else ""), *lines, "  decreases", "{", "}"])
+            src = lv.split_source(text)
+            head = lv.fn_method_head(src, lv.declarations(src)[0])
+            info = lv.FnDispatch(head, "1", "p_fp__1", None)
+            got: list[str] = []
+            lv.lint_fnptr_contract(src, info, head, [], frozenset(), set(), lambda n, w: got.append(w), frozenset({3} if marked else ()))
+            return got
+        self.assertEqual(why(bounds), [])
+        for what, line in (("another bound", "  ensures (none <= out_0) && (out_0 <= write)"), ("no amount of the head", "  ensures (none < out_1) && (out_1 <= write)"),
+                           ("more beside it", bounds + " && (res == 7)"), ("as a requires", "  requires (none < out_0) && (out_0 <= write)")):
+            with self.subTest(what):
+                self.assertEqual(len(why(line)), 1, why(line))
+        # a plain type has no atom, so no output amount
+        self.assertEqual(len(why(bounds, marked=False)), 2, why(bounds, marked=False))
+
+    def test_a_marked_clause_says_nothing_of_a_static_local(self):
+        statics = frozenset({"GB_f__s__0"})
+
+        def why(clause):
+            text = "\n".join(["method fnptr_call_1(p_a0__0: Ref, p_fp__1: Int)", "  requires p_fp__1 != 0", f"  ensures {clause}" + self.MARK, "  decreases", "{", "}"])
+            src = lv.split_source(text)
+            head = lv.fn_method_head(src, lv.declarations(src)[0])
+            got: list[str] = []
+            lv.lint_fnptr_contract(src, lv.FnDispatch(head, "1", "p_fp__1", None), head, [], frozenset(), set(), lambda n, w: got.append(w), frozenset({3}), statics)
+            return got
+        for clause in ("loc(GB_f__s__0(), 0).v_int == 5", "acc(loc(GB_f__s__0(), 0).v_int)", "p_a0__0 != loc(GB_f__s__0(), 0)"):
+            with self.subTest(clause):
+                self.assertTrue(any("says something of a `static` local" in w for w in why(clause)), why(clause))
+        # the address test of a cover guard says nothing of its value
+        self.assertEqual(why("(lvloc(block_of(p_a0__0)) != lvloc(GB_f__s__0())) ==> acc(p_a0__0.v_int)"), [])
+
+    def test_an_if_of_a_dispatcher_splits_or_refuses(self):
+        # the lowering's check of an output amount: `if (!(C)) { assert false }`, the assertion of `C`; any other statement in an arm could skip or assume
+        def block(*arm, after="    res := t__0"):
+            return self.nth("    res := t__0", 0, after, "    if (!(p_x__0 <= res)) {", *arm, "    }")
+        self.assertEqual(self.problems(block(_in("      assert false"))), [])
+        self.assertEqual(self.problems(self.nth("  res := t__2", 0, "  res := t__2", "  if (!(p_x__0 <= res)) {", _in("    assert false"), "  }")), [])
+        why = "an empty case split or an `assert false` alone"
+        self.refused(why, block(_in("      assert true")))
+        self.refused(why, block(_in("      assert false"), "      v_x__0 := 1"))
+        self.refused(why, block(_in("      assert false"), "    } else {", "      v_x__0 := 1"))
+        self.refused("stands no branch", self.nth("  res := t__2", 0, "  res := t__2", "  if (!(p_x__0 <= res)) {", "    goto l_end", "  }"))
 
     def test_the_operands_of_a_comparison(self):
         names = lambda line: [tuple([v for _k, v in side] for side in pair) for pair in lv.fnptr_comparisons(line)]
@@ -36949,6 +37069,86 @@ class FnptrMethodTests(unittest.TestCase):
         self.refused("not called on the dispatcher's own arguments", self.retext("f_inc__0(v_x__0)", "f_inc__0(0)"), only=True)
         self.refused("not called on the dispatcher's own arguments", self.retext("f_inc__0(v_x__0)", "f_inc__0(t__2)"), only=True)
         self.refused("not called on the dispatcher's own arguments", self.nth("    res := t__0", 0, "    v_x__0 := 1", "    res := t__0"))
+
+    def test_an_argument_may_go_through_a_temporary_of_its_path(self):
+        # what the lowering writes for a range parameter: `t := v`, the rows and the lent amount over `t`, the call on `t`
+        def through(*before, path="    t__0 := f_inc__0"):
+            call = "t__0 := f_inc__0(v_x__0)" if "inc" in path else "t__2 := fnptr_ext_1(v_x__0, v_fp__1)"
+            return [insert_before(path, *before), self.retext(call, call.replace("(v_x__0", "(t__3"))]
+        bind = "    t__3 := v_x__0"
+        why = "not called on the dispatcher's own arguments"
+        self.assertEqual(self.problems(*through(bind)), [])
+        self.assertEqual(self.problems(*through(bind, "    if (t__3 == v_x__0) { }")), [])
+        self.assertEqual(self.problems(*through("  t__3 := v_x__0", path="  t__2 := fnptr_ext_1")), [])
+        for what, edits in (("another argument", through("    t__3 := v_fp__1")),
+                            ("no argument", through("    t__3 := 0")),
+                            ("a result", through("    t__3 := res")),
+                            ("assigned twice", through(bind, bind)),
+                            ("assigned again between", through(bind, "    t__3 := 0")),
+                            ("assigned again as a call's target", through(bind) + [self.retext("t__0 := f_inc__0(t__3)", "t__3 := f_inc__0(t__3)")]),
+                            ("assigned in another branch too", through(bind) + [insert_before("    t__1 := f_dbl__1", "    t__3 := 0")]),
+                            ("assigned again as one of its call's targets", through(bind) + [self.retext("t__0 := f_inc__0(t__3)", "t__3, t__4 := f_inc__0(t__3)")]),
+                            ("assigned as one of several targets", through(bind) + [insert_before("    t__1 := f_dbl__1", "    t__3, t__4 := f_dbl__1(v_x__0)")]),
+                            ("bound after the call", [self.nth("    res := t__0", 0, "    res := t__0", bind), self.retext("f_inc__0(v_x__0)", "f_inc__0(t__3)")]),
+                            ("bound outside the branch", [insert_before("  if (v_fp__1 == 1)", "  t__3 := v_x__0"), self.retext("f_inc__0(v_x__0)", "f_inc__0(t__3)")]),
+                            ("named after its branch", through(bind) + [insert_before("    t__1 := f_dbl__1", "    if (t__3 == 0) { }")]),
+                            ("named before its binding", through(bind) + [insert_before(bind, "    if (t__3 == 0) { }")]),
+                            ("a tail that names a branch's", [insert_before("    t__0 := f_inc__0", bind), self.retext("fnptr_ext_1(v_x__0, v_fp__1)", "fnptr_ext_1(t__3, v_fp__1)")]),
+                            ("a name that is no temporary", [insert_before("    t__0 := f_inc__0", "    v_y__9 := v_x__0"), self.retext("f_inc__0(v_x__0)", "f_inc__0(v_y__9)")])):
+            with self.subTest(what):
+                self.refused(why, *edits)
+
+    def test_a_result_is_what_the_call_of_its_path_gave(self):
+        # Audit B, S1: a dispatcher that calls its implementer and returns something else verifies, and nothing but this rule reads its text
+        why = "is what the call of its path gave"
+        for branch, line, temp in ((True, "    res := t__0", "t__0"), (False, "  res := t__2", "t__2")):
+            indent = line[:-len(f"res := {temp}")]
+            for value in ("1", f"{temp} + 1", f"({temp} > 0) ? {temp} : 1", "v_x__0", "p_x__0", "t__1", f"-{temp}"):
+                with self.subTest((branch, value)):
+                    self.refused(why, self.nth(line, 0, f"{indent}res := {value}"), only=True)
+            with self.subTest((branch, "dropped")):
+                self.refused("each path assigns the result `res` once", self.nth(line, 0), only=True)
+            with self.subTest((branch, "doubled")):
+                self.refused("each path assigns the result `res` once", self.nth(line, 0, line, line), only=True)
+            with self.subTest((branch, "doubled, the second a constant")):
+                self.refused(why, self.nth(line, 0, line, f"{indent}res := 1"))
+        with self.subTest("before the call"):
+            self.refused("after the call of its path", self.nth("    res := t__0", 0), self.nth("    t__0 := f_inc__0", 0, "    res := t__0", _fn_type(("call", "precondition"), "inc")("    t__0 := f_inc__0(v_x__0)")))
+        with self.subTest("after the jump"):
+            self.refused("before the path's jump", self.nth("  res := t__2", 0), self.nth("  label l_end", 2, "  res := t__2", "  label l_end"))
+        with self.subTest("before the branches"):
+            self.refused("after the call of its path, on that path, and nowhere else", insert_before("  if (v_fp__1 == 1)", "  res := 0"), only=True)
+        with self.subTest("in the arm of an if"):
+            self.refused("an empty case split or an `assert false` alone", self.nth("    res := t__0", 0, "    res := t__0", "    if (v_x__0 == p_x__0) {", "      res := 1", "    }"))
+        with self.subTest("from the call itself"):
+            self.refused("to a temporary `t__N` of its own", self.retext("t__0 := f_inc__0", "res := f_inc__0"), self.nth("    res := t__0", 0))
+        with self.subTest("a target that is no temporary"):
+            self.refused("to a temporary `t__N` of its own", self.retext("t__0 := f_inc__0", "v_y__3 := f_inc__0"), self.retext("res := t__0", "res := v_y__3"), only=True)
+        with self.subTest("one temporary twice"):
+            self.refused("to a temporary `t__N` of its own", self.retext("t__0 := f_inc__0", "t__0, t__0 := f_inc__0"),
+                         self.retext("method f_inc__0(p_x__0: Int) returns (res: Int)", "method f_inc__0(p_x__0: Int) returns (res: Int, out_0: Perm)"))
+        with self.subTest("the temporary assigned again"):
+            self.refused("which nothing else assigns", self.nth("    res := t__0", 0, "    t__0 := 1", "    res := t__0"))
+        with self.subTest("a call that gives two"):
+            self.refused("to a temporary `t__N` of its own", self.retext("t__0 := f_inc__0", "t__0, t__3 := f_inc__0"))
+        with self.subTest("a callee of another result"):
+            self.refused("are not the dispatcher's", self.retext("method f_inc__0(p_x__0: Int) returns (res: Int)", "method f_inc__0(p_x__0: Int) returns (r: Int)"))
+        with self.subTest("a list of targets outside a call"):
+            self.refused("a statement that is no check", self.nth("    res := t__0", 0, "    res := t__0", "    res, t__0 := 1"))
+
+    def test_a_var_line_is_a_declaration_alone(self):
+        # Audit B, N3
+        why = "a `var` line is `var <name>: <Type>` and nothing more"
+        for what, edit in (("a value", self.nth("  var t__0: Int", 0, "  var t__0: Int := v_x__0")),
+                           ("a value in a branch", self.nth("    goto l_end", 0, "    var zz__9: Int := v_x__0", "    goto l_end")),
+                           ("two on a line", self.nth("  var t__0: Int", 0, "  var t__0: Int var t__3: Int")),
+                           ("two names", self.nth("  var t__0: Int", 0, "  var t__0: Int, t__3: Int")),
+                           ("a second declaration", self.nth("    goto l_end", 0, "    var t__0: Int", "    goto l_end")),
+                           ("a result", self.nth("  var t__0: Int", 0, "  var t__0: Int", "  var res: Int")),
+                           ("a formal", self.nth("  var t__0: Int", 0, "  var t__0: Int", "  var p_x__0: Int"))):
+            with self.subTest(what):
+                self.refused(why, edit)
+        self.assertEqual(self.problems(self.nth("    goto l_end", 0, "    var zz__9: Ref", "    goto l_end")), [])
 
     def test_the_tail_calls_the_trusted_method_of_its_type_on_all_of_it(self):
         self.refused("after its branches stands one call", self.nth("  t__2 := fnptr_ext_1", 0))
@@ -37473,6 +37673,70 @@ class StaticLendEmittedTests(unittest.TestCase):
                 self.assertEqual(lv._static_lend_line_ok(line), ok)
 
 
+class FnptrContractEmittedTests(unittest.TestCase):
+    """Contract types (record 0076 items 1 and 5, M4.7 Part B) on text cerastes emitted: the VIR self-test's `fnptr_int`, `fnptr_old`, `fnptr_no_implementer` (`testdata/q76_fnptr/contract_*`)
+    and `fnptr_two_types`, each clause the type writes marked `// cerastes:type-clause` by the lowering; `contract_range` from a C program with a range parameter, whose dispatcher passes its
+    arguments through temporaries."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
+    NAMES = ("contract_int", "contract_old", "contract_no_implementer", "fnptr_two_types", "contract_range")
+    MARK = " // cerastes:type-clause"
+
+    def problems(self, name, old=None, new=None, nth=0, every=False):
+        text = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8")
+        if old is not None:
+            self.assertIn(old, text)
+            if every:
+                text = text.replace(old, new)
+            else:
+                at = -1
+                for _ in range(nth + 1):
+                    at = text.index(old, at + 1)
+                text = text[:at] + new + text[at + len(old):]
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map")
+
+    def refused(self, why, *args, **kwargs):
+        probs = self.problems(*args, **kwargs)
+        self.assertTrue(any(why in p for p in probs), (why, probs))
+
+    def test_the_files_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+
+    def test_the_marks_are_what_admits_the_clauses(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.refused("no clause carries", name, self.MARK, "", every=True)
+
+    def test_a_mark_dropped_from_one_method_is_seen(self):
+        for name in self.NAMES:
+            for nth in (0, 1):
+                with self.subTest((name, nth)):
+                    self.refused("of `fnptr_ext_1` are not those", name, self.MARK, "", nth=nth)
+
+    def test_the_clause_of_an_old_value_is_compared(self):
+        # the trusted method alone says another step: its `ensures` are assumed
+        self.refused("the `ensures` of `fnptr_ext_1` are not those", "contract_old", "== (old(p_a0__0.v_int) + 1))", "== (old(p_a0__0.v_int) + 2))")
+
+    def test_the_rules_of_a_method_without_a_body_judge_a_marked_clause(self):
+        # record 0037 items 6 and 14, on the trusted method as on a declared-only function: a ghost amount has its bounds, and the bounds come first
+        self.refused("must have exactly one `requires none <", "contract_old", "  requires (none < amt_0) && (amt_0 < write)\n", "\n", every=True)
+
+    def test_a_temporary_passes_its_own_argument_on_and_no_other(self):
+        # the dispatcher's `t__0 := v_a__0`, `t__1 := v_n__1` before the call of the implementer, and `t__4`, `t__5` before the trusted method's
+        why = "not called on the dispatcher's own arguments"
+        for what, old, new in (("the other argument", "    t__1 := v_n__1\n", "    t__1 := v_fp__2\n"), ("no argument", "    t__1 := v_n__1\n", "    t__1 := 3\n"),
+                               ("assigned again before the call", "    t__3 := f_first__0(", "    t__1 := 3\n    t__3 := f_first__0("),
+                               ("another path's temporary", "f_first__0(t__0, t__1, t__2)", "f_first__0(t__4, t__1, t__2)"),
+                               ("the tail's other argument", "  t__5 := v_n__1\n", "  t__5 := v_fp__2\n")):
+            with self.subTest(what):
+                self.refused(why, "contract_range", old, new)
+
+    def test_a_range_of_no_implementer_type_stays_a_range(self):
+        self.refused("states more than its function type", "contract_no_implementer", "((-2147483648) <= res) && (res <= 2147483647)", "((7) <= res) && (res <= 7)", every=True)
+
+
 class FnptrEmittedTests(unittest.TestCase):
     """Record 0076's rules on text cerastes emitted (`testdata/q76_fnptr/`, M4.7 Part A): a structure passed by value, two types, and a unit with a heap."""
 
@@ -37497,9 +37761,42 @@ class FnptrEmittedTests(unittest.TestCase):
         for name in ("fnptr_struct_parameter", "fnptr_two_types", "fnptr_heap", "fnptr_static_local_atoms", "fnptr_compare", "fnptr_layouts",
                      "fnptr_enums", "fnptr_requires_literal", "fnptr_folded_literal", "fnptr_owning_static", "fnptr_result", "fnptr_char", "fnptr_dead_local",
                      "static_atoms_declared", "static_atoms_cover", "static_atoms_noreturn", "static_atoms_owning", "static_atoms_leaf",
-                     "static_sum_owns", "static_sum_reads", "fnptr_struct_pointer"):
+                     "static_sum_owns", "static_sum_reads", "fnptr_struct_pointer", "fnptr_result_kinds", "contract_amount"):
             with self.subTest(name):
                 self.assertEqual(self.problems(name), [])
+
+    def test_a_result_of_each_kind_is_what_its_call_gave(self):
+        # `bool`, enumeration, pointer and structure results (`fnptr_result_kinds`, from a C program of one implementer each; `void` has no result): the lowering writes `res<leaf> := t__N`,
+        # with no conversion; `lines` are the branch's and the tail's
+        why = "is what the call of its path gave"
+        for kind, lines in (("bool", (("res := t__0", "!t__0", "true", "t__1"), ("res := t__1", "!t__1", "false", "t__0"))),
+                            ("enum", (("res := t__0", "1", "t__0 + 1", "t__1"), ("res := t__1", "0", "t__1 + 1", "t__0"))),
+                            ("pointer", (("res := t__0", "null", "v_arg0__0", "t__1"), ("res := t__1", "null", "v_arg0__0", "t__0"))),
+                            ("struct", (("res_m0 := t__0", "0", "t__1", "t__2"), ("res_m1 := t__1", "0", "t__0", "t__3"),
+                                        ("res_m0 := t__2", "0", "t__3", "t__0"), ("res_m1 := t__3", "0", "t__2", "t__1")))):
+            method = {"bool": 1, "enum": 2, "pointer": 3, "struct": 4}[kind]
+            text = (self.DATA / "fnptr_result_kinds.vpr").read_text(encoding="utf-8")
+            start = text.index(f"method fnptr_call_{method}(")
+            end = text.index("\n}\n", start)
+            for line, *values in lines:
+                name = line.split()[0]
+                at = text.index(line + "\n", start)
+                self.assertLess(at, end, (kind, line))
+                nth = text[:at].count(line)
+                for value in values:
+                    with self.subTest((kind, line, value)):
+                        self.refused(why, "fnptr_result_kinds", line, f"{name} := {value}", nth=nth)
+                with self.subTest((kind, line, "dropped")):
+                    self.refused(f"each path assigns the result `{name}` once", "fnptr_result_kinds", line, "", nth=nth)
+
+    def test_an_output_amount_is_assigned_once_after_its_call(self):
+        # `contract_amount`: an `ensures(r, reads(*r))` of a contract type; the dispatcher computes `out_0` (the exhale of its `ensures` holds it) and the amount that a callee gives back goes nowhere
+        name = "contract_amount"
+        self.refused("each path assigns the result `out_0` once", name, "    out_0 := ", "    t__9 := ")
+        self.refused("each path assigns the result `out_0` once", name, "  out_0 := ", "  t__9 := ", nth=1)
+        self.refused("stands nowhere but in the call", name, "    res := t__0", "    res := t__0\n    if (t__1 == write) { }")
+        self.refused("is what the call of its path gave", name, "    res := t__0", "    res := t__2")
+        self.refused("after the call of its path, on that path, and nowhere else", name, "  v_fp__0 := p_fp__0", "  out_0 := write")
 
     def test_a_declared_result_that_holds_a_pointer_is_compared_and_nothing_else(self):
         # record 0076 item 8: a function without a body may return a function pointer; its head declares it, its contract compares it, and no other fact is stated of it

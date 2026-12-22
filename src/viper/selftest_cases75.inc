@@ -689,6 +689,29 @@ void sel_type_output(Kit& k, Type local, Type out, bool loaded = false)
     k.ens(far, k.land(k.land(k.land(k.ne(k.R(far), k.nul(ppt)), cell), some), below));
 }
 
+// `int *(void)`, a contract type with `ensures(r, r != NULL && owns(*r))`, its amount numbered after one `static` local's implicit atom (record 0076 item 8; question 737: which `static` locals cover what a
+// call through the type returns)
+FnType* sel_slot_type(Kit& k)
+{
+    const Type ip {k.ptr(k.i32)};
+    return FnSel::type(k, "int *(void)", ip, {},
+                       [ip](Kit& kk, Function* f)
+                       {
+                           kk.ens(f,
+                                  kk.land(kk.ne(kk.R(f), kk.nul(ip)), kk.b.atom(AtomKind::Owns, kk.R(f), 1, kk.at())));
+                       });
+}
+
+// The implicit atom of `n` on the two methods of the type, as the encoder adds it: at the end of the `requires` and in front of the `ensures`
+void sel_slot_static(Kit& k, FnType* t, const Global* n)
+{
+    for (Function* f : {t->ext, t->call})
+    {
+        sel_implicit(k, f, n, 0);
+        std::rotate(f->ensures_.begin(), f->ensures_.end() - 1, f->ensures_.end());
+    }
+}
+
 void define_fnptr_cases()
 {
     lc("fnptr_int",
@@ -2408,6 +2431,57 @@ void define_fnptr_cases()
            k.prog.add_member(a, "last", k.i32, k.at());
            k.prog.add_member(b, "tail", k.i32, k.at());
            sel_compat_apart(k, a, b);
+       });
+
+    lc("fnptr_ct_static_apart",
+       "a `static` local nobody hands out does not cover what a call through a contract type returns: the result is not the local, and it can be handed on",
+       [](Kit& k)
+       {
+           // `void put(int *p) requires(owns(*p))`, declared only; `int probe(make_fn *f) { static int s; int *p = f(); *p = 1; check(p != &s); put(p); return 0; }`
+           const Type ip {k.ptr(k.i32)};
+           FnType* t {sel_slot_type(k)};
+           Function* put {sel_declared(k, "put", k.vd, {{"p", ip}})};
+           Function* probe {k.fn("probe", k.i32, {{"f", FnSel::ptr(t)}})};
+           Global* n {sel_static(k, probe)};
+           sel_slot_static(k, t, n);
+           sel_implicit(k, put, n, 0);
+           put->requires_.push_back(Clause {k.b.atom(AtomKind::Owns, k.b.text(k.F(put, 0), "p"), 1, k.at()), put->loc});
+           k.req(probe, FnSel::nonnull(k, t, k.F(probe, 0)));
+           sel_implicit(k, probe, n, 0);
+           const Var* p {k.local(probe, "p", ip)};
+           const SrcLoc at {k.at()};
+           probe->body =
+               k.blk({k.decl(p, k.b.call(t->call, {k.b.text(k.pv(probe, 0), "f")}, k.at())),
+                      k.store(k.v(p), k.num(k.i32, "1")), k.b.check(k.ne(k.v(p), k.b.global_addr(n, k.at())), at),
+                      k.es(k.call(put, {k.v(p)})), k.ret(k.num(k.i32, "0"))});
+           k.done(probe);
+           FnSel::body(k, t);
+       });
+    lc("fnptr_ct_static_handed",
+       "a `static` local that an implementer hands out covers what a call through the type returns: the result may be the local",
+       [](Kit& k)
+       {
+           // `int *give(void) ensures(r, r != NULL && owns(*r)) { static int s; return &s; }` converted to the type; `int probe(make_fn *f) { int *x = give(); int *p = f(); check(x != p); return 0; }`
+           const Type ip {k.ptr(k.i32)};
+           Function* give {sel_hander(k, k.i32, SelHand::Owns)};
+           Global* n {sel_static(k, give)};
+           sel_hand(k, give, n, SelHand::Owns);
+           FnType* t {sel_slot_type(k)};
+           sel_slot_static(k, t, n);
+           std::vector<SrcLoc> sites;
+           sel_register(k, t, {give}, sites);
+           Function* probe {k.fn("probe", k.i32, {{"f", FnSel::ptr(t)}})};
+           k.req(probe, FnSel::nonnull(k, t, k.F(probe, 0)));
+           sel_implicit(k, probe, n, 0);
+           const Var* x {k.local(probe, "x", ip)};
+           const Var* p {k.local(probe, "p", ip)};
+           const SrcLoc at {k.at()};
+           probe->body = k.blk({k.decl(x, k.call(give, {})),
+                                k.decl(p, k.b.call(t->call, {k.b.text(k.pv(probe, 0), "f")}, k.at())),
+                                k.b.check(k.ne(k.v(x), k.v(p)), at), k.ret(k.num(k.i32, "0"))});
+           k.done(probe);
+           FnSel::body(k, t);
+           k.fail("check", at);
        });
 
     // ---- lowering's own refusal (record 0076 item 7: the encoder refuses a recursion through a pointer) ----

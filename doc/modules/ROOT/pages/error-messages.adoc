@@ -1450,10 +1450,12 @@ function_type_error.c:8: note: this is the requirement of `half`
 ----
 
 The category in the brackets is `precondition` when the function's `requires` asks for more than the
-type grants, `permission` when the function needs memory that the type does not hand over, and `leak`
+type grants, `postcondition` when it does not promise what the type's `ensures` says, `permission` when the
+function needs memory that the type does not hand over or does not give back what the type promises, and `leak`
 when it hands back an allocation that the type does not mention.
 
-*How to fix it.* Convert a function that needs no more than the type grants. Here `half` tests its
+*How to fix it.* Convert a function that needs no more than the type grants, or write what every such function
+may rely on into a contract on the type (xref:annotations.adoc#function-types[Contracts on function types]). Here `half` tests its
 argument itself instead of requiring it:
 
 [source,c]

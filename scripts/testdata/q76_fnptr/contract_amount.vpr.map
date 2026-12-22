@@ -1,0 +1,179 @@
+33	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+33	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+34	not.wellformed	internal	t.c	2	3	internal check: well-formedness of the trusted contract of program_start for `n`
+34	postcondition.violated	internal	t.c	2	3	internal check: Silicon's own check of the trusted contract of program_start for `n`
+39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+41	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+42	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+42	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `give`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+43	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `give`
+44	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give`
+44	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the postcondition of `give`
+45	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `give`
+45	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `give`
+51	assert.failed	permission	t.c	11	3	returns the object the pointer points to without holding it	t.c:9:this is the postcondition
+53	assert.failed	permission	t.c	11	3	returns `n` and the object the pointer points to as owned places, but they may be the same object	t.c:1:this is the postcondition
+54	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+55	assert.failed	internal	t.c	11	3	internal check: WF of a pointer parameter
+56	assert.failed	internal	t.c	11	3	internal check: a pointer parameter points into its block
+57	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+58	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+59	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+60	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+61	assert.failed	permission	t.c	11	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:1:this is the postcondition
+62	assert.failed	internal	t.c	11	3	internal check: WF of a pointer parameter
+63	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+64	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+65	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+66	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+67	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+68	assert.failed	permission	t.c	11	3	returns without owning the object the pointer points to, which its contract promises	t.c:9:this is the postcondition
+69	assert.failed	internal	t.c	11	3	internal check: the pointer a function returns is well-formed
+70	assert.failed	postcondition	t.c	11	3	the postcondition of `give` may not hold	t.c:9:this is the postcondition
+72	assert.failed	missing-return	t.c	14	3	control may reach the end of `give` without returning a value
+79	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+80	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+81	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+82	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+82	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+83	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+83	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+84	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+84	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+85	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the contract of `int *(void)`
+85	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+90	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+91	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+92	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+93	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+94	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+94	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+95	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+95	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+96	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void)`
+96	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+97	not.wellformed	internal	t.c	29	3	internal check: well-formedness of the contract of `int *(void)`
+97	postcondition.violated	internal	t.c	29	3	internal check: Silicon's own check of the postcondition of `int *(void)`
+107	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+108	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+109	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+110	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+111	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+112	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [uninitialized] calls `give`, which needs the `static` local `n` of `give` to have a value	t.c:1:`give` is declared here
+113	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+114	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+115	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+116	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+117	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] calls `give`, which needs to own the `static` local `n` of `give`, without owning it	t.c:1:`give` is declared here
+118	call.precondition	internal	t.c	32	3	internal check: Silicon's own check of the precondition of `give`
+125	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns the object the pointer points to without holding it	t.c:29:this is the postcondition
+127	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns `n` and the object the pointer points to as owned places, but they may be the same object	t.c:15:this is the postcondition
+128	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+129	assert.failed	internal	t.c	32	3	internal check: WF of a pointer parameter
+130	assert.failed	internal	t.c	32	3	internal check: a pointer parameter points into its block
+131	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+132	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+133	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+134	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+135	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+136	assert.failed	internal	t.c	32	3	internal check: WF of a pointer parameter
+137	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+138	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+139	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+140	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+141	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+142	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [permission] returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+143	assert.failed	internal	t.c	32	3	internal check: the pointer a function returns is well-formed
+144	assert.failed	function-type	t.c	32	3	`give` does not satisfy `int *(void)`: [postcondition] the postcondition of `int *(void)` may not hold	t.c:29:this is the postcondition
+147	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+148	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+149	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+150	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+151	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+152	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs the `static` local `n` of `give` to have a value
+153	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+154	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+155	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+156	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+157	assert.failed	internal	t.c	15	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+158	call.precondition	internal	t.c	15	3	internal check: Silicon's own check of the precondition of `int *(void)`
+165	assert.failed	internal	t.c	15	3	returns the object the pointer points to without holding it	t.c:29:this is the postcondition
+167	assert.failed	internal	t.c	15	3	returns `n` and the object the pointer points to as owned places, but they may be the same object	t.c:15:this is the postcondition
+168	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+169	assert.failed	internal	t.c	15	3	internal check: WF of a pointer parameter
+170	assert.failed	internal	t.c	15	3	internal check: a pointer parameter points into its block
+171	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+172	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+173	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+174	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+175	assert.failed	internal	t.c	15	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:15:this is the postcondition
+176	assert.failed	internal	t.c	15	3	internal check: WF of a pointer parameter
+177	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+178	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+179	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+180	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+181	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+182	assert.failed	internal	t.c	15	3	returns without owning the object the pointer points to, which its contract promises	t.c:29:this is the postcondition
+183	assert.failed	internal	t.c	15	3	internal check: the pointer a function returns is well-formed
+184	assert.failed	internal	t.c	15	3	the postcondition of `int *(void)` may not hold	t.c:29:this is the postcondition
+186	assert.failed	internal	t.c	15	3	control may reach the end of `int *(void)` without returning a value
+192	not.wellformed	internal	t.c	30	3	internal check: well-formedness of the contract of `reg`
+202	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe`
+203	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe`
+204	not.wellformed	internal	t.c	41	3	internal check: well-formedness of the contract of `probe`
+205	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe`
+206	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe`
+206	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `probe`
+207	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe`
+207	postcondition.violated	internal	t.c	36	3	internal check: Silicon's own check of the postcondition of `probe`
+218	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+219	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+220	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+221	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+222	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+223	assert.failed	uninitialized	t.c	45	3	calls `give`, which needs the `static` local `n` of `give` to have a value
+224	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+225	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+226	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+227	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+228	assert.failed	permission	t.c	45	3	calls `give`, which needs to own the `static` local `n` of `give`, without owning it
+229	call.precondition	internal	t.c	45	3	internal check: Silicon's own check of the precondition of `give`
+233	assert.failed	lifetime	t.c	45	3	uses the pointer after the object it points to may have ended
+235	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+236	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+237	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+238	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+239	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+240	assert.failed	uninitialized	t.c	48	3	calls `int *(void)`, which needs the `static` local `n` of `give` to have a value
+241	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+242	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+243	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+244	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+245	assert.failed	permission	t.c	48	3	calls `int *(void)`, which needs to own the `static` local `n` of `give`, without owning it
+246	assert.failed	null-dereference	t.c	48	3	calls `f`, which may be null	t.c:48:a call through a function pointer needs it to be non-null
+247	call.precondition	internal	t.c	48	3	internal check: Silicon's own check of the precondition of `int *(void)`
+251	assert.failed	lifetime	t.c	48	3	uses the pointer after the object it points to may have ended
+253	assert.failed	lifetime	t.c	50	3	uses the pointer after the object it points to may have ended
+254	assert.failed	lifetime	t.c	51	3	uses the pointer after the object it points to may have ended
+255	assert.failed	pointer-comparison	t.c	52	3	compares a pointer and a pointer, which may point into different objects, one of them one past its end
+256	assert.failed	check	t.c	44	3	this `check` may not hold
+258	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+259	assert.failed	internal	t.c	54	3	internal check: WF of a pointer parameter
+260	assert.failed	internal	t.c	54	3	internal check: a pointer parameter points into its block
+261	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+262	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+263	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+264	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+265	assert.failed	permission	t.c	54	3	returns without owning the `static` local `n` of `give`, which its contract promises	t.c:36:this is the postcondition
+267	assert.failed	missing-return	t.c	56	3	control may reach the end of `probe` without returning a value
+273	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give (well-formedness)`
+274	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give (well-formedness)`
+275	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `give (well-formedness)`
+283	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void) (well-formedness)`
+284	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void) (well-formedness)`
+285	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int *(void) (well-formedness)`
+293	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe (well-formedness)`
+294	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe (well-formedness)`
+295	not.wellformed	internal	t.c	36	3	internal check: well-formedness of the contract of `probe (well-formedness)`

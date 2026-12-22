@@ -254,6 +254,8 @@ private:
         int const_depth {0};                // inside the original expression of a folded constant
         // Record 0076 item 4: the function type expected of the node `expr` reads next (a designator or a null constant is converted to it).
         vir::FnType* fn_expected {nullptr};
+        // Record 0076 item 1: the routine type entry of the contract type whose contract `encode_contract` is reading (`routine` is null then), else null.
+        a_type_ptr fn_contract_type {nullptr};
         // Decision 0064 item 13 (Part E): the whole argument of a call for a pointer-to-row parameter (`g(m)`, `g(u.m)`, `g(gm)`, `g(c[i])`): the node, and in C the address constant the front
         // end folds a global's decay into.  The decay of an array of arrays has a pointer-to-row type, which no other position takes (vtype's rejection of a pointer to an array stands).
         an_expr_node_ptr row_arg {nullptr};
@@ -5976,7 +5978,12 @@ private:
         {
             return r;
         }
-        a_type_ptr f {skip_typerefs(t->variant.pointer.type)};
+        return seq_shape_of_routine(skip_typerefs(t->variant.pointer.type));
+    }
+    // ... and the shape of a routine type `f` a pointer to which is a sequence (also asked of a contract type's entry, record 0076 "Not built").
+    static SeqShape seq_shape_of_routine(a_type_ptr f)
+    {
+        SeqShape r;
         if (f == nullptr || f->kind != tk_routine)
         {
             return r;
@@ -6439,12 +6446,16 @@ private:
     // encoded too (decisions 0043 item 9, 0044 items 3-4), so its member atoms and members are checked like a called one's.
     static bool has_struct_pointer_param(a_routine_ptr r)
     {
-        a_routine_type_supplement_ptr x {routine_supplement(r)};
+        return struct_pointer_in_signature(routine_supplement(r), return_type(r));
+    }
+    // Whether a parameter reaches a structure through pointers, or the result is one.
+    static bool struct_pointer_in_signature(a_routine_type_supplement_ptr x, a_type_ptr rt)
+    {
         if (x == nullptr)
         {
             return false;
         }
-        if (a_type_ptr rt {return_type(r)}; rt != nullptr && is_struct_kind(skip_typerefs(rt)))
+        if (rt != nullptr && is_struct_kind(skip_typerefs(rt)))
         {
             return true;
         }
@@ -6491,7 +6502,11 @@ private:
     }
     static bool contract_names_block_atom(a_routine_ptr r)
     {
-        for (an_attribute_ptr a : contracts_of(r))
+        return names_block_atom(contracts_of(r));
+    }
+    static bool names_block_atom(const std::vector<an_attribute_ptr>& contracts)
+    {
+        for (an_attribute_ptr a : contracts)
         {
             for (const AnnotArg& g : arguments_of(a))
             {
@@ -9962,7 +9977,7 @@ private:
     {
         const std::vector<vir::AtomSite> perms {vir::contract_atoms(*f)};
         const std::vector<vir::AtomSite> blocks {vir::contract_block_atoms(*f)};
-        const bool bodiless {verified_body(r) == nullptr};
+        const bool bodiless {r == nullptr || verified_body(r) == nullptr};
         // the places of the clauses of the `requires` (added or written): an `ensures` clause on one of them has its `requires` partner
         std::vector<vir::PlaceKey> taken;
         for (const vir::AtomSite& b : blocks)
@@ -10573,7 +10588,7 @@ private:
         {
             return refuse("it is over the result outside an `ensures` (M8, record 0073 item 5)");
         }
-        if (verified_body(r) == nullptr || f->pure)
+        if (r == nullptr || verified_body(r) == nullptr || f->pure)
         {
             return refuse(
                 "the function has no body in a verified file of this unit, or is `pure` (a getter over a list, a tree or other nodes: M8)");
@@ -10715,6 +10730,8 @@ private:
             measure    ? "a function's `decreases`"
             : f->lemma ? "the contract of a lemma"
             : f->pure  ? "the contract of a `pure` function"
+            : cx_.fn_contract_type != nullptr
+                ? "the contract of a function type (a function another unit converted to it would read cells it holds nothing of)"
             : !has_body
                 ? "the contract of a function with no body (a trusted contract would read cells it holds nothing of)"
             : is_main(r)
@@ -10729,17 +10746,20 @@ private:
         return false;
     }
 
-    void encode_contract(a_routine_ptr r, vir::Function* f)
+    // The contract of routine `r`, or (`r` null) of the contract type whose routine type entry is `of_type` (record 0076 item 1), into `f`.  A contract type's is read
+    // under the rules of a function without a body.
+    void encode_contract(a_routine_ptr r, vir::Function* f, a_type_ptr of_type = nullptr)
     {
         const size_t rejected_start {rejected_.size()};
-        const bool has_body_here {contract_fn_has_body_};
+        const bool has_body_here {of_type == nullptr && contract_fn_has_body_};
         Ctx saved {std::move(cx_)};
         cx_ = Ctx();
         cx_.routine = r;
         cx_.fn = f;
+        cx_.fn_contract_type = of_type;
         written_sites_.erase(r);
         fn_measure_at_.erase(r);
-        for (an_attribute_ptr a : contracts_of(r))
+        for (an_attribute_ptr a : of_type != nullptr ? type_contracts_of(of_type) : contracts_of(r))
         {
             const Annot k {classify(a)};
             cx_.contract = true;
@@ -10806,8 +10826,8 @@ private:
             }
             // A lemma's contract attributes are read inside the argument of `CERASTES_LEMMA(...)`, where the front end gives an attribute the position
             // of the outermost macro; the clause's own line is its expression's (as an ordinary function's attribute stands at its own macro).
-            const a_source_position clause_at {routine_is_spec_only(r) && arg->position.seq != 0U ? arg->position
-                                                                                                  : a->position};
+            const a_source_position clause_at {
+                r != nullptr && routine_is_spec_only(r) && arg->position.seq != 0U ? arg->position : a->position};
             cx_.clause_at = clause_at;
             truth_context(arg); // decision 0023 item 5: `requires(x | 4)`, a clause of `ensures`
             mark_forall_positions(arg, 0);
@@ -10904,7 +10924,10 @@ private:
             (k == Annot::requires_ ? f->requires_ : f->ensures_).push_back(cl);
         }
         // record 0073 item 10: the instances of the `requires` list as the clauses made them (before the closure adds its own), for the implied measure
-        req_instance_count_[r] = cx_.instance_args[0].size();
+        if (r != nullptr)
+        {
+            req_instance_count_[r] = cx_.instance_args[0].size();
+        }
         // Record 0069 item 4: in a contract that holds an instance every atom is an instance (an atom beside an instance on the same block gives the liveness cell
         // twice: an infeasible state in which everything verifies, S56 (a))
         if (cx_.instance_seen && !f->pure)
@@ -10942,7 +10965,10 @@ private:
                     "instance: M8, decision 0069 item 8)");
             }
         }
-        apply_owning(r, f);
+        if (r != nullptr)
+        {
+            apply_owning(r, f); // no marker and no `owning` stands on a contract type (record 0076 "Not built")
+        }
         apply_owning_globals(f);
         apply_owning_closure(r, f); // decision 0055 item 3
         finish_atoms(f, rejected_.size() != rejected_start);
@@ -11328,6 +11354,12 @@ private:
     // ---- function pointers: the state of the call graph (record 0076 items 5 and 7) --------------------------------
     std::map<a_routine_ptr, std::set<int>> fn_callers_;         // the function types (by id) each body calls through
     std::map<const vir::Function*, a_routine_ptr> fn_routines_; // the routine of each implementer
+    // contract types (record 0076 item 1): the typedef that names each routine type entry holding a contract, those typedefs in source order, the type made for each
+    // entry, and every routine type entry the type reader has read
+    std::map<a_type_ptr, a_type_ptr> contract_typedefs_;
+    std::vector<a_type_ptr> contract_typedefs_in_order_;
+    std::map<a_type_ptr, vir::FnType*> contract_types_;
+    std::set<a_type_ptr> fn_types_read_;
     std::map<std::pair<int, a_routine_ptr>, a_source_position>
         fn_sites_; // the first conversion of a function to a type
     // the calls `add_static_local_atoms` alone follows, beside `edges_`, and the functions that are no routine (a dispatcher and its trusted method) with what they
@@ -12591,6 +12623,13 @@ private:
     const Expr* predicate_use(an_expr_node_ptr e, a_routine_ptr callee, const std::vector<an_expr_node_ptr>& ops)
     {
         const std::string name {rname(callee)};
+        if (cx_.fn_contract_type != nullptr)
+        {
+            reject(Diag::unsupported_annotation, e->position,
+                   "an instance of the predicate \"" + name + "\" in the contract of the function type `" +
+                       cx_.fn->c_name + "` (M8, record 0076: a function type's contract holds no predicate instance)");
+            return nullptr;
+        }
         const bool ordinary {cx_.contract && !cx_.annotation && cx_.forall == nullptr && !cx_.pure_body &&
                              cx_.pure_fn == nullptr && cx_.routine != nullptr && cx_.fn != nullptr &&
                              cx_.annot != Annot::decreases};
@@ -15889,13 +15928,16 @@ private:
             }
         } // the same in a contract (audit round 4, S2): the operand is a reference to the parameter, `enk_param_ref`, whose type is the adjusted pointer
         if (node->kind == enk_sizeof && !si.is_type && si.variant.expr != nullptr &&
-            si.variant.expr->kind == enk_param_ref && cx_.routine != nullptr && cx_.fn != nullptr)
+            si.variant.expr->kind == enk_param_ref && (cx_.routine != nullptr || cx_.fn_contract_type != nullptr) &&
+            cx_.fn != nullptr)
         {
             const ParamRef pr {interpret_param_ref(si.variant.expr, cx_.owning_count ? Annot::owning : cx_.annot,
                                                    cx_.binder_present, 0)};
             if (pr.kind == ParamRef::Kind::param && pr.num >= 1U && pr.num <= cx_.fn->params.size())
             {
-                a_routine_type_supplement_ptr rx {routine_supplement(cx_.routine)};
+                a_routine_type_supplement_ptr rx {cx_.routine != nullptr
+                                                      ? routine_supplement(cx_.routine)
+                                                      : cx_.fn_contract_type->variant.routine.extra_info};
                 unsigned i {1U};
                 for (a_param_type_ptr q {rx != nullptr ? rx->param_type_list : nullptr}; q != nullptr; q = q->next, ++i)
                 {
@@ -25716,7 +25758,8 @@ private:
     {
         for (vir::FnType& k : prog_.fn_types())
         {
-            if (k.ret != ret.t || k.params.size() != params.size())
+            // a contract type is its typedef's alone: a plain spelling of its signature is another type (record 0076 item 1)
+            if (k.contracted || k.ret != ret.t || k.params.size() != params.size())
             {
                 continue;
             }
@@ -25745,18 +25788,23 @@ private:
         return prog_.add_fn_type(name, ret.t, std::move(ps), loc);
     }
 
-    // The registered `cerastes` annotations of a list are refused on a function type (M4.7 Part B builds the contract on a typedef; the flag that lets the front end
-    // accept one is not set today), every other attribute is held to the allow-list.
-    bool fn_type_attributes(an_attribute_ptr list, std::string* why)
+    // The registered `cerastes` annotations of a list are refused on a function type, every other attribute is held to the allow-list.  `contract_node`: the list is the
+    // routine type entry's, where a contract type's `requires` and `ensures` stand (record 0076 item 1); they are read by `read_type_contract`.
+    bool fn_type_attributes(an_attribute_ptr list, std::string* why, bool contract_node = false)
     {
         for (an_attribute_ptr a {list}; a != nullptr; a = a->next)
         {
             if (is_registered_cerastes(a))
             {
                 const Annot k {classify(a)};
+                const bool contract {k == Annot::requires_ || k == Annot::ensures};
+                if (contract && contract_node && a->syntactic_location == al_post_func)
+                {
+                    continue;
+                }
                 *why =
-                    k == Annot::requires_ || k == Annot::ensures
-                        ? "a contract on a function type (M4.7, not built yet)"
+                    contract
+                        ? "a contract on a part of a function type this version does not read (M8, record 0076)"
                         : "a marker or `owning` on a function type, once a pointer to the type is used (M8, record 0076)";
                 return false;
             }
@@ -25765,10 +25813,12 @@ private:
         return true;
     }
 
-    // The function type K of the routine type `f` (record 0076 item 1: a plain one), as a pointer to it: a VType whose type is `Int` of K, or the refusal.
-    VType fn_type_of_routine(a_type_ptr f, const a_source_position& at)
+    // The signature of the function type `f` (record 0076 item 1: what a function's signature takes, without a function pointer): true with its result and parameters,
+    // else false with the refusal in `*refused`.
+    bool fn_routine_signature(a_type_ptr f, VType* result, std::vector<VType>* signature, VType* refused)
     {
-        VType r;
+        VType& r {*refused};
+        r = VType();
         r.diag = Diag::unsupported_type;
         r.name = render_type(f);
         a_routine_type_supplement_ptr x {f->variant.routine.extra_info};
@@ -25807,7 +25857,7 @@ private:
         }
         if (why.empty())
         {
-            fn_type_attributes(f->source_corresp.attributes, &why);
+            fn_type_attributes(f->source_corresp.attributes, &why, /*contract_node=*/true);
         }
         if (why.empty() &&
             (is_fn_pointer(f->variant.routine.return_type) || is_seq_typed(f->variant.routine.return_type)))
@@ -25817,12 +25867,13 @@ private:
         if (!why.empty())
         {
             r.name += " (" + why + ")";
-            return r;
+            return false;
         }
         VType ret {signature_vtype(f->variant.routine.return_type)};
         if (!ret.ok)
         {
-            return ret;
+            r = ret;
+            return false;
         }
         std::vector<VType> params;
         size_t k {0U};
@@ -25854,7 +25905,7 @@ private:
             if (!why.empty())
             {
                 r.name += " (" + why + ")";
-                return r;
+                return false;
             }
             VType pt {signature_vtype(p->type, false, p->qualifiers, true)};
             if (!pt.ok || pt.t.is_void())
@@ -25865,21 +25916,352 @@ private:
                     pt.name = "void";
                     pt.diag = Diag::unsupported_type;
                 }
-                return pt;
+                r = pt;
+                return false;
             }
             if (pt.t.is_ptr() && pt.t.pointee != nullptr && pt.t.pointee->is_array())
             {
                 r.name += " (a function type whose parameter is a pointer to a row of an array: M8, record 0076)";
-                return r;
+                return false;
             }
             params.push_back(pt);
         }
-        vir::FnType* fk {plain_fn_type(ret, params, loc_of(at))};
+        *result = ret;
+        *signature = std::move(params);
+        return true;
+    }
+
+    // The function type K of the routine type `f` (record 0076 item 1: a contract type where the entry holds a contract, else the plain type of its signature), as a
+    // pointer to it: a VType whose type is `Int` of K, or the refusal.
+    VType fn_type_of_routine(a_type_ptr f, const a_source_position& at)
+    {
+        fn_types_read_.insert(f);
+        VType ret;
+        std::vector<VType> params;
+        VType refused;
+        if (!fn_routine_signature(f, &ret, &params, &refused))
+        {
+            return refused;
+        }
+        vir::FnType* fk {nullptr};
+        if (!has_type_contract(f))
+        {
+            fk = plain_fn_type(ret, params, loc_of(at));
+        }
+        else if (contract_typedefs_.count(f) != 0U)
+        {
+            fk = contract_fn_type(f, ret, params);
+        }
+        else
+        {
+            refused.diag = Diag::unsupported_type;
+            refused.name =
+                render_type(f) +
+                " (a function type that carries a contract no typedef of this unit wrote for it: an attribute copies the type with its contract, M8, record 0076)";
+            return refused;
+        }
         VType out;
         out.ok = true;
         out.t = vir::Type::integer(fk->value_type);
         out.name = fk->c_name;
         return out;
+    }
+
+    // ---- contract types (record 0076 items 1, 5 and 12) --------------------------------------------------------------
+    static bool has_type_contract(a_type_ptr f)
+    {
+        return !type_contracts_of(f).empty();
+    }
+
+    // Record 0076 item 1: the contract type of the routine type entry `f`, one per typedef (the one that names the entry: `contract_typedefs_`), made and its contract
+    // read at its first use.  `ret` and `params` are its signature's.
+    vir::FnType* contract_fn_type(a_type_ptr f, const VType& ret, const std::vector<VType>& params)
+    {
+        if (auto it {contract_types_.find(f)}; it != contract_types_.end())
+        {
+            return it->second;
+        }
+        a_type_ptr alias {contract_typedefs_.at(f)};
+        const SrcLoc loc {loc_of(alias->source_corresp.decl_position)};
+        std::vector<vir::Param> ps;
+        a_param_type_ptr p {f->variant.routine.extra_info->param_type_list};
+        for (size_t i {0U}; p != nullptr && i < params.size(); p = p->next, ++i)
+        {
+            vir::Param q;
+            q.name = p->name != nullptr ? p->name : "";
+            q.type = params[i].t;
+            q.loc = loc;
+            q.c_type_name = params[i].name;
+            ps.push_back(std::move(q));
+        }
+        vir::FnType* k {prog_.add_fn_type(render_name(&alias->source_corresp, iek_type), ret.t, std::move(ps), loc)};
+        k->contracted = true;
+        contract_types_[f] = k;
+        fn_dispatcher(k, f);
+        return k;
+    }
+
+    // Record 0076 items 1 and 5: the contract of a contract type, read by the reader of a function's contract, under the rules of a function without a body (`check.cpp`
+    // compares the two lists node for node): into the trusted method and into the dispatcher.  A string atom in it is refused: no function type holds a string.
+    void read_type_contract(vir::FnType* k, a_type_ptr f)
+    {
+        for (an_attribute_ptr a : type_contracts_of(f))
+        {
+            for (const AnnotArg& g : arguments_of(a))
+            {
+                if (g.kind == AnnotArg::Kind::expression && g.expr != nullptr && mentions_string_spec(g.expr))
+                {
+                    reject(
+                        Diag::unsupported_annotation, a->position,
+                        "`cerastes_string`, `cerastes_owns_string` or `cerastes_strlen` in the contract of the function type `" +
+                            k->c_name + "` (M8, record 0076)");
+                    return;
+                }
+            }
+        }
+        const size_t before {rejected_.size()};
+        encode_contract(nullptr, k->ext, f);
+        if (rejected_.size() != before)
+        {
+            return; // the unit is refused; a second reading would only repeat the reports
+        }
+        encode_contract(nullptr, k->call, f);
+        if (rejected_.size() == before)
+        {
+            same_bound_ids(k->ext->requires_, k->call->requires_);
+            same_bound_ids(k->ext->ensures_, k->call->ensures_);
+        }
+        if (rejected_.size() == before && !vir::string_params(*k->ext).empty())
+        {
+            reject_loc(Diag::unsupported_annotation, k->loc,
+                       "a string in the contract of the function type `" + k->c_name + "` (M8, record 0076)");
+        }
+    }
+
+    // The two readings of a contract number the bound variables of their quantifiers apart: the second takes the first's numbers, node by node of the two trees.
+    static void same_bound_ids(const std::vector<vir::Clause>& from, std::vector<vir::Clause>& to)
+    {
+        std::function<void(const Expr*, const Expr*)> walk = [&](const Expr* a, const Expr* b)
+        {
+            if (a == nullptr || b == nullptr || a->kind != b->kind || a->args.size() != b->args.size())
+            {
+                return; // the trees differ: `check.cpp` compares them node for node and refuses the unit
+            }
+            const_cast<Expr*>(b)->bound_id = a->bound_id;
+            walk(a->a, b->a);
+            walk(a->b, b->b);
+            walk(a->c, b->c);
+            for (size_t i {0U}; i < a->args.size(); ++i)
+            {
+                walk(a->args[i], b->args[i]);
+            }
+        };
+        for (size_t i {0U}; i < from.size() && i < to.size(); ++i)
+        {
+            walk(from[i].expr, to[i].expr);
+        }
+    }
+
+    static bool mentions_string_spec(an_expr_node_ptr e)
+    {
+        if (e == nullptr || e->kind != enk_operation)
+        {
+            return false;
+        }
+        if (a_routine_ptr c {direct_callee(e)}; c != nullptr)
+        {
+            const SpecFn fn {spec_fn(c)};
+            if (fn == SpecFn::string_atom || fn == SpecFn::owns_string_atom || fn == SpecFn::strlen_term)
+            {
+                return true;
+            }
+        }
+        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
+        {
+            if (mentions_string_spec(o))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whether the typedef `t`, which names the routine type entry `f`, is the declaration that wrote `f`'s contract: each clause stands after the name (a contract stands after
+    // the parameter list of the declarator; one macro invocation gives all of its tokens one position).  An entry can carry a list it did not write (audit F S1: a GNU
+    // type attribute on a second typedef or on a declarator copies the function type with its list): the copy's clauses stand before its name.
+    static bool wrote_contract(a_type_ptr t, a_type_ptr f)
+    {
+        const std::vector<an_attribute_ptr> clauses {type_contracts_of(f)};
+        return std::none_of(clauses.begin(), clauses.end(),
+                            [t](an_attribute_ptr a)
+                            {
+                                return before_pos(a->position, t->source_corresp.decl_position);
+                            });
+    }
+
+    // Record 0076 item 1: the typedef whose declarator wrote the contract of each routine type entry that holds one (`wrote_contract`; of several, the first in source
+    // order), those typedefs in source order, and the refusals that are about the typedef: a contract on the shape of `cerastes_seq` (a sequence's type would drop it,
+    // "Not built").  Every other entry that holds a list is refused where the reader reaches it: read as plain, a written `requires` would be dropped.
+    void collect_contract_types(const IlEntities& ents)
+    {
+        for (a_type_ptr t : ents.types)
+        {
+            if (t->kind != tk_typeref || t->source_corresp.name == nullptr ||
+                !has_type_contract(t->variant.typeref.type) || !wrote_contract(t, t->variant.typeref.type))
+            {
+                continue;
+            }
+            auto [it, added] = contract_typedefs_.emplace(t->variant.typeref.type, t);
+            if (!added && before_pos(t->source_corresp.decl_position, it->second->source_corresp.decl_position))
+            {
+                it->second = t;
+            }
+        }
+        for (const auto& [f, t] : contract_typedefs_)
+        {
+            contract_typedefs_in_order_.push_back(t);
+        }
+        std::sort(contract_typedefs_in_order_.begin(), contract_typedefs_in_order_.end(),
+                  [](a_type_ptr a, a_type_ptr b)
+                  {
+                      return before_pos(a->source_corresp.decl_position, b->source_corresp.decl_position);
+                  });
+        for (a_type_ptr t : contract_typedefs_in_order_)
+        {
+            if (seq_shape_of_routine(t->variant.typeref.type).shaped)
+            {
+                fn_types_read_.insert(
+                    t->variant.typeref.type); // a use of it is read as a sequence: nothing more to check
+                cx_ = Ctx();
+                cx_.stmt_pos = t->source_corresp.decl_position;
+                reject(
+                    Diag::unsupported_declaration, t->source_corresp.decl_position,
+                    "a contract on the typedef `" + render_name(&t->source_corresp, iek_type) +
+                        "`, which has the shape of `cerastes_seq`'s own type (a pointer to it is a sequence, which holds no contract: M8, record 0076)");
+            }
+        }
+        cx_ = Ctx();
+    }
+
+    // Question 735 (record 0076 item 12): C++ name lookup makes one name of two typedefs or aliases of one name and one type (a using-declaration after a typedef, two
+    // using-directives), and a declaration then shows one of them only: a contract on the other would be lost without a word.  So in C++ a contract type beside another
+    // function typedef or alias of its unqualified name and function type is refused, wherever the two stand (the IL keeps every typedef), used or not.  C merges none.
+    void reject_merged_fn_typedefs(const IlEntities& ents)
+    {
+        if (il_header.source_language == sl_C || contract_typedefs_.empty())
+        {
+            return;
+        }
+        std::map<std::string, std::vector<a_type_ptr>> by_name;
+        for (a_type_ptr t : ents.types)
+        {
+            if (t->kind == tk_typeref && t->source_corresp.name != nullptr &&
+                t->variant.typeref.kind != trk_is_template_alias && skip_typerefs(t)->kind == tk_routine)
+            {
+                by_name[t->source_corresp.name].push_back(t);
+            }
+        }
+        for (auto& [name, types] : by_name)
+        {
+            std::stable_sort(types.begin(), types.end(),
+                             [](a_type_ptr a, a_type_ptr b)
+                             {
+                                 return before_pos(a->source_corresp.decl_position, b->source_corresp.decl_position);
+                             });
+            for (size_t j {1U}; j < types.size(); ++j)
+            {
+                a_type_ptr b {skip_typerefs(types[j])};
+                const bool merged {std::any_of(types.begin(), types.begin() + static_cast<std::ptrdiff_t>(j),
+                                               [b](a_type_ptr t)
+                                               {
+                                                   a_type_ptr a {skip_typerefs(t)};
+                                                   return a != b && (has_type_contract(a) || has_type_contract(b)) &&
+                                                          f_identical_types(a, b, ITF_NO_FLAGS) != 0;
+                                               })};
+                if (merged)
+                {
+                    cx_ = Ctx();
+                    cx_.stmt_pos = types[j]->source_corresp.decl_position;
+                    reject(
+                        Diag::unsupported_declaration, types[j]->source_corresp.decl_position,
+                        "two function types named `" + name +
+                            "`, one with a contract: a using-declaration or using-directive can make them one name, which would lose the contract (give them different names: M8, record 0076)");
+                }
+            }
+        }
+        cx_ = Ctx();
+    }
+
+    // Record 0076 "Not built": a function declared through a contract type (`int_predicate f;`, `main` too) holds no contract of its own, and the type's is nowhere on
+    // the routine once a definition follows: every declaration's own type is read.  True after a report.
+    bool declared_through_contract_type(a_routine_ptr r)
+    {
+        a_source_position at {};
+        a_type_ptr found {nullptr};
+        auto note = [&](a_type_ptr t, const a_source_position& p)
+        {
+            a_type_ptr ft {t != nullptr ? skip_typerefs(t) : nullptr};
+            if (has_type_contract(ft) && (found == nullptr || before_pos(p, at)))
+            {
+                found = ft;
+                at = p;
+            }
+        };
+        note(r->type, r->source_corresp.decl_position);
+        note(r->declared_type, r->source_corresp.decl_position);
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->secondary_decls.find(r)}; sd != ents_->secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    note(q.declared_type, q.position.seq != 0U ? q.position : r->source_corresp.decl_position);
+                }
+            }
+        }
+        if (found == nullptr)
+        {
+            return false;
+        }
+        auto td {contract_typedefs_.find(found)};
+        const std::string type {td != contract_typedefs_.end() ? render_name(&td->second->source_corresp, iek_type)
+                                                               : render_type(found)};
+        reject(Diag::unsupported_declaration, at,
+               "`" + rname(r) + "` declared through the contract type `" + type +
+                   "`, which gives it no contract of its own (write its parameters and contract: M8, record 0076)");
+        return true;
+    }
+
+    // Record 0076 item 1: a contract type that nothing read is treated as a declared-only function that nothing calls: its signature is checked, and its contract is
+    // read (into its two methods, for their well-formedness) only where such a function's would be: a signature that reaches a structure, or a block atom.
+    void check_unused_contract_types()
+    {
+        for (a_type_ptr t : contract_typedefs_in_order_)
+        {
+            a_type_ptr f {t->variant.typeref.type};
+            const a_source_position p {t->source_corresp.decl_position};
+            if (!in_verified_file(p) || fn_types_read_.count(f) != 0U)
+            {
+                continue;
+            }
+            cx_ = Ctx();
+            cx_.stmt_pos = p;
+            VType ret;
+            std::vector<VType> params;
+            VType refused;
+            if (!fn_routine_signature(f, &ret, &params, &refused))
+            {
+                reject_type(refused, p);
+                continue;
+            }
+            a_routine_type_supplement_ptr x {f->variant.routine.extra_info};
+            if (struct_pointer_in_signature(x, f->variant.routine.return_type) ||
+                names_block_atom(type_contracts_of(f)))
+            {
+                contract_fn_type(f, ret, params);
+            }
+        }
+        cx_ = Ctx();
     }
 
     // Record 0076 item 1: the type of a parameter or a local as its declaration spells it (`declared`), read node by node: typedefs, the pointer (absent for a parameter
@@ -26206,9 +26588,12 @@ private:
         cx_.fn_expected = saved;
         if (x != nullptr && (!is_fn_type(x->type) || x->type.int_type->fn != k))
         {
+            const std::string what {is_fn_type(x->type)
+                                        ? "a pointer to `" + x->type.int_type->fn->c_name + "` where a pointer to `" +
+                                              k->c_name + "` is expected"
+                                        : "a value that is no pointer to `" + k->c_name + "` where one is expected"};
             reject(Diag::unsupported_expression, n->position,
-                   "a value that is no pointer to `" + k->c_name +
-                       "` where one is expected (function types are not converted into one another: M8, record 0076)");
+                   what + " (a conversion between function types is not supported: M8, record 0076)");
             return nullptr;
         }
         return x;
@@ -26438,7 +26823,7 @@ private:
 
     // ---- the dispatcher and the trusted method of a type (record 0076 item 5) --------------------------------------
     // Both are made at the first conversion or call; the dispatcher's body is written at the completion point (complete_fn_types).
-    vir::Function* fn_dispatcher(vir::FnType* k)
+    vir::Function* fn_dispatcher(vir::FnType* k, a_type_ptr contract_type = nullptr)
     {
         if (k->call != nullptr)
         {
@@ -26471,6 +26856,10 @@ private:
         k->ext->trusted_reason = "a function this unit did not convert to `" + k->c_name + "`: another unit's proof";
         k->call = make();
         k->call->fn_dispatch = k;
+        if (contract_type != nullptr)
+        {
+            read_type_contract(k, contract_type);
+        }
         const int fp {static_cast<int>(k->params.size())};
         const Expr* formal {b_.text(b_.formal(*k->call, fp, l), "fp")};
         vir::Clause c {b_.binary(vir::BinaryOp::Ne, formal, b_.fn_null(k, l), l), l};
@@ -45937,6 +46326,8 @@ void Encoder::run(const IlEntities& ents)
 {
     prog_.set_c_int_bits(static_cast<int>(targ_sizeof_int) * static_cast<int>(targ_char_bit));
     ents_ = &ents;
+    collect_contract_types(ents);    // record 0076 item 1: before any signature is read
+    reject_merged_fn_typedefs(ents); // item 12, question 735
     declaration_level_checks(ents);
     encode_named_constants(ents);
 
@@ -45972,6 +46363,15 @@ void Encoder::run(const IlEntities& ents)
                 ghost_routines_read_.insert(r);
             }
             continue; // rejected for its reserved name: nothing else about it
+        }
+        if (declared_through_contract_type(r))
+        {
+            fns_[r] = nullptr; // refused with a report: calls of it are silent
+            if (routine_is_spec_only(r))
+            {
+                ghost_routines_read_.insert(r);
+            }
+            continue;
         }
         check_routine_attributes(r);
         reject_unread_function_markers(r);  // decision 0047 item 5 (audit S5)
@@ -46196,6 +46596,7 @@ void Encoder::run(const IlEntities& ents)
     {
         encode_body(r);
     }
+    check_unused_contract_types(); // record 0076 item 1: after every reader of a type
     complete_fn_types(); // record 0076 item 7: the dispatchers, their edges and the recursion refusal, before any reader of the call graph
     add_static_local_atoms(); // decision 0041 item 12: before any contract is read to classify calls or loops
     // record 0070 item 1: steps 2 and 3 of every predicate step 1 met, and the graph; before the cycle checks of `pure` functions

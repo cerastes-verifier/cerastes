@@ -1564,7 +1564,8 @@ The constructs that are rejected in this version are:
 * *Function pointers* other than parameters and locals whose address is not taken:
   structure members, globals, `static` locals, array elements, the result of a function
   with a body, and pointers to them; a function type with a function pointer
-  among its parameters or as its result, or a variadic one; a contract on a function type;
+  among its parameters or as its result, or a variadic one; a function declared through a typedef that has a
+  contract, and what such a contract may not hold (xref:annotations.adoc#function-types[Contracts on function types]);
   a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against
   null are accepted); a function's name anywhere but where a function pointer is
   expected; and a call that could come back to its caller through a function pointer

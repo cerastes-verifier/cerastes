@@ -65,6 +65,8 @@ struct Collected
     std::vector<a_constant_ptr> address_constants; // the address of a routine, or a pointer to a member function
     std::vector<a_variable_ptr> all_variables;     // every variable, local ones included
     std::vector<an_attribute_ptr> cerastes_attributes;
+    // record 0076 item 1: the `requires` and `ensures` of contract types, on the routine type entry a typedef names (no routine carries them)
+    std::vector<an_attribute_ptr> type_contracts;
     // Decision 0074 item 18 (M4.5f3 Part E): the spec-only variables (a ghost local's declaration statement is unmarked: the variable is
     // what is marked) and the marked expression statements, each once, by every route that reaches one (the IL entry walk and the bodies'
     // statement walk); the routines are `routines` above.
@@ -156,6 +158,10 @@ void collect(char* entry, an_il_entry_kind kind)
     else if (kind == iek_type)
     {
         auto t {reinterpret_cast<a_type_ptr>(entry)};
+        for (an_attribute_ptr a : type_contracts_of(t))
+        {
+            g_c.type_contracts.push_back(a);
+        }
         if ((t->kind == tk_struct || t->kind == tk_class || t->kind == tk_union) &&
             t->variant.class_struct_union.extra_info != nullptr &&
             t->variant.class_struct_union.extra_info->template_arg_list != nullptr)
@@ -5033,6 +5039,22 @@ void check_annotations()
             {
                 check_attribute(a, r, nullptr);
             }
+        }
+    }
+    // A contract type's contract is checked as a routine's, with no routine to own it (record 0076 item 1); an attribute a routine also carries was checked there.
+    std::set<an_attribute_ptr> routine_attributes;
+    for (a_routine_ptr r : g_c.routines)
+    {
+        for (an_attribute_ptr a {r->source_corresp.attributes}; a; a = a->next)
+        {
+            routine_attributes.insert(a);
+        }
+    }
+    for (an_attribute_ptr a : g_c.type_contracts)
+    {
+        if (routine_attributes.insert(a).second)
+        {
+            check_attribute(a, nullptr, nullptr);
         }
     }
     for (const SpecCall& c : g_spec_calls)
