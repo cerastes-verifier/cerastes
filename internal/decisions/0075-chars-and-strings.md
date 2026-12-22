@@ -310,26 +310,44 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    that keep the text of before question 668.** Both texts are sound (the session-9 paragraph above), so the choice below
    changes the category of a verdict (the user's `permission` instead of an internal check), never whether a wrong program
    verifies.
-   *Both apply only where the function gives the lent place back itself:* for each `reads` cell atom of its `requires` on the
-   lent parameter's place, as written, its `ensures` has an unguarded `reads` cell atom on the same place. Then a callee that
-   keeps the cell is wrong. Without that promise a keeping callee can be right, and with the older text such a correct program
-   fails (`permission`: "does not give back the share of the string literal"; measured before the code was frozen: beside a
-   literal and a read-only array in a program with a predicate, and under `if (p == q)`, all verified on the base), so it
-   keeps the own amount.
+   *Both apply only under three conditions of their own; every other lend keeps the own amount* (question 790; the first
+   was filed in Commit R-C, the other two after the first build and before the second):
+   - **The promise.** The function's `requires` has at least one `reads` cell atom on the lent parameter's place, as written,
+     and each such atom is unguarded and has an unguarded partner of its own on the same place in the `ensures`. Then a
+     callee that keeps the cell is wrong on every path that returns. Without the promise a keeping callee can be right, and
+     with the older text such a correct program fails (`permission`: "does not give back the share of the string literal";
+     measured beside a literal and a read-only array in a program with a predicate, and under `if (p == q)`, all verified on
+     the base).
+   - **(T) Nothing runs after it.** No call (written, ghost, lemma or implicit) and no loop (its entry or its back edge) can
+     run between the lending call and the function's return, on any path; the lending call is not inside another call's
+     argument. Decided before the body is lowered, by a walk of the function's statements from the end: a `return` ends a
+     path, so a call followed by `return` inside a loop qualifies and the end of a loop body does not; a function with a
+     label, a `goto` or a `switch` qualifies nowhere; any doubt is the own amount.
+   - **(H) The callee holds no group.**
+   *Why (T) and (H) are exact enough.* The two texts differ only in the model where the place is the group's block, where the
+   older one lends up to half of the group's share. After a callee that gives the cell back the state is as it was. After one
+   that keeps it, only a holder's call, a loop's snapshot, a later own-amount lend and the return read the missing share: a
+   correct program that goes on to such a call and then ends in `abort()` verifies today and failed with the older text
+   (probes `n1`, `n6`, `n7`, `n8`). Under (T) the return comes next on every path, where the promise makes both texts fail. A
+   callee that holds a group takes that group's share in the same call, on top of the lent half: a correct program again
+   (`f` returns `get(p)`, and `get` reads a literal). *Why the test is not "no `noreturn` callee":* `abort` and `exit` are
+   `ensures(false)` in vlibc's contracts and the encoder clears the flag for them (decision 0046 item 5), and a path can also
+   end in a callee whose `ensures` contradicts what the caller knows.
+   Both apply to the bare parameter, or its bare local copy (question 670), as the argument, with a pointee that is not a
+   structure (the other argument forms gain nothing or cannot take the older text: `il-analyst-c2-report-1.md` §3).
    *C1, by the exhale mode.* In a program whose Viper declares a predicate, which the driver gives to Silicon with
    `--exhaleMode=2` (decision 0071 item 13), a lend of a `reads` cell of a held group's field **where the function's own
-   contract has a `reads` cell atom on that parameter's place, as written, and no `owns` or `owns_range` atom on it** keeps
-   `perm(..)` without the groups' terms: there the program whose callee gives the share back verifies with both texts, and its
-   twin whose callee keeps the cell reports `permission` alone (one error at the return, the give-back row's; the row "returns without the
-   permission to read `*p`" is not printed, so the message names the group: listed, M8) where the own amount ends in the
-   internal check. Every other own-amount site keeps the own amount in such a program too: `owns`, `owns_range`, a `reads`
-   cell the function holds by `owns`, an unbounded `reads_range` (the twins report one error with it and two with the older
-   text), a `reads` cell held by `reads_range` (one error with either text) and a `reads` cell with no group of its field.
-   The same for a literal's group and a read-only global's. Measured with the parameter itself as the argument, a `char`
-   cell beside one and two literals and an `int` cell beside a read-only array, both modes, no loop; lane C's tests run the
-   other argument forms and a call in a loop before Commit 3, and a form whose correct program does not verify keeps the own
-   amount. The lowering's test is exact: the program's predicates are declared before any function is lowered, and a declared
-   one is always printed (`!out_.predicates.empty()` against the driver's line test; self-test cases
+   contract has a `reads` cell atom on that parameter's place, as written, and no `owns` or `owns_range` atom on it**
+   keeps `perm(..)` without the groups' terms: there the program whose callee gives the share back verifies with both
+   texts, and its twin whose callee keeps the cell reports `permission` alone (one error at the return, the give-back
+   row's; the row "returns without the permission to read `*p`" is not printed, so the message names the group: listed,
+   M8) where the own amount ends in the internal check. Every other own-amount site keeps the own amount in such a program
+   too: `owns`, `owns_range`, a `reads` cell the function holds by `owns`, an unbounded `reads_range` (the twins report
+   one error with it and two with the older text), a `reads` cell held by `reads_range` (one error with either text) and a
+   `reads` cell with no group of its field. The same for a literal's group and a read-only global's. Measured with the
+   parameter itself as the argument, a `char` cell beside one and two literals and an `int` cell beside a read-only array,
+   both modes. The lowering's test is exact: the program's predicates are declared before any function is lowered, and a
+   declared one is always printed (`!out_.predicates.empty()` against the driver's line test; self-test cases
    `s16c_pred_after_holder`, `s16c_nopred_own`). (Table T-C1 of S16's plan:
    `internal/pending/s16/s1/test-mutator-c-report-1.md`, `il-analyst-c-report-1.md`.)
    *C2, where the function has tested the alias.* A lend of parameter `k` in a call that stands in the then-branch, at any
@@ -345,7 +363,8 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    own amount): the `else` of `!=`, an early return, `while (p == q)`, `?:`, a `CERASTES_CHECK(p == q)` (left out: it would
    change only the category of a wrong program's verdict), an alias learned from a callee's postcondition.
    *What stays listed (fail closed, M8):* the keeping callee of a `reads` cell in a program without a predicate and without
-   such a test, and inside a loop with either text.
+   such a test; one whose lend is followed by a call or a loop, or that holds a group itself; one lent through an element, a
+   row, a member or a structure pointer.
 10. **Where a literal may stand:** as an argument for a string parameter (item 6 (i)) or a read range (the literal's
     extent); as the initializer or assigned value of a pointer local to a character type; subscripted, with the
     bound row (the front end folds no subscript of a literal, `"abc"[1]` included: P93 (a)); compared with a null
