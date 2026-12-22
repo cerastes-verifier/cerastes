@@ -1,0 +1,503 @@
+diff --git a/src/backend/annotation_checks.cpp b/src/backend/annotation_checks.cpp
+index 0bab1520..6e08bfad 100644
+--- a/src/backend/annotation_checks.cpp
++++ b/src/backend/annotation_checks.cpp
+@@ -2049,7 +2049,9 @@ struct PpMacro
+         empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
+     std::string unterminated;  // the first unterminated character or string literal of the list (round 7), or empty
+     bool command_line {false}; // defined on the command line (`-D`)
+-    bool paste {false};        // the replacement list holds the paste operator (`##`, `%:%:`)
++    bool paste {false};        // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
++    std::vector<std::string>
++        raw_body; // every raw run of identifier characters of the replacement-list text (parameters included)
+ };
+ 
+ // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
+@@ -2147,7 +2149,12 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
+             {
+                 d.unterminated = hazards.unterminated.front().name;
+             }
+-            d.paste = !hazards.pastes.empty();
++            // the raw bytes of the replacement-list text, not the reader's tokens (Audit A2's B1)
++            d.paste = pp_raw_scan(text).paste;
++            for (const PpIdentifier& r : pp_raw_scan(text.substr(from)).runs)
++            {
++                d.raw_body.push_back(r.name);
++            }
+             for (const PpIdentifier& id : ids)
+             {
+                 if (params.count(id.name) == 0U)
+@@ -2800,6 +2807,8 @@ std::vector<ConfigRead> scan_config_macro_text()
+     // Whether a paste can happen at all (decision 0011 item 4 (b)): some replacement list that feeds the pool holds the paste operator.  A new
+     // identifier arises only from a paste, so with none no name is formed, whatever the program's own identifiers concatenate to
+     bool paste_possible {false};
++    std::set<std::string>
++        raw_names; // every raw run of identifier characters of a verified file and of a command-line body (the gate only)
+     for (a_source_file_ptr f : files)
+     {
+         if (!done.insert(f->full_name).second)
+@@ -2821,8 +2830,15 @@ std::vector<ConfigRead> scan_config_macro_text()
+         {
+             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+         }
+-        // every `#define` of a verified file, whether or not the program names the macro (the reader's tokenization: `##`, `%:%:`, splices joined)
+-        paste_possible = paste_possible || !hazards.pastes.empty();
++        // The paste gate rests on the raw bytes of the file, line splices joined, not on the reader's tokens (Audit A2's B1: a quote the reader
++        // pairs differently from the front end hid a `##`): `##` or `%:%:` anywhere (comments, literals and skipped groups included), and every raw
++        // run of identifier characters, which opens the gate below when it names a macro that reaches a paste.  The pieces stay the reader's.
++        const PpRawScan raw {pp_raw_scan(text)};
++        paste_possible = paste_possible || raw.paste;
++        for (const PpIdentifier& r : raw.runs)
++        {
++            raw_names.insert(r.name);
++        }
+         std::set<std::tuple<unsigned long, unsigned long, std::string>> operands;
+         for (const PpIdentifier& o : hazards.macro_operands)
+         {
+@@ -2891,6 +2907,7 @@ std::vector<ConfigRead> scan_config_macro_text()
+             continue;
+         }
+         paste_possible = paste_possible || d.paste;
++        raw_names.insert(d.raw_body.begin(), d.raw_body.end());
+         for (const std::string& b : d.body)
+         {
+             pool.add(b, kNoPlace);
+@@ -2900,6 +2917,39 @@ std::vector<ConfigRead> scan_config_macro_text()
+             pool.add(b, kNoPlace);
+         }
+     }
++    // The gate (the record's precondition, Audit A2's B1; it decides only whether the route may report, the pieces stay the reader's): it also opens
++    // when a raw run of identifier characters of a verified file or of a command-line body names a macro whose replacement text reaches a paste, a
++    // closure taken over the macros' bodies by their raw runs (a macro of any origin whose text holds `##` or `%:%:`, or whose raw runs name one)
++    if (!paste_possible)
++    {
++        std::set<std::string> reaches_paste;
++        for (bool changed {true}; changed;)
++        {
++            changed = false;
++            for (const PpMacro& d : defs)
++            {
++                if (reaches_paste.count(d.name) != 0U)
++                {
++                    continue;
++                }
++                const bool hit {d.paste || std::any_of(d.raw_body.begin(), d.raw_body.end(),
++                                                       [&](const std::string& r)
++                                                       {
++                                                           return reaches_paste.count(r) != 0U;
++                                                       })};
++                if (hit)
++                {
++                    reaches_paste.insert(d.name);
++                    changed = true;
++                }
++            }
++        }
++        paste_possible = std::any_of(raw_names.begin(), raw_names.end(),
++                                     [&](const std::string& r)
++                                     {
++                                         return reaches_paste.count(r) != 0U;
++                                     });
++    }
+     // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin
+     for (bool changed {true}; changed;)
+     {
+@@ -2914,7 +2964,6 @@ std::vector<ConfigRead> scan_config_macro_text()
+             changed = pool.add(name, how.origin) || changed;
+             for (const PpMacro* d : list)
+             {
+-                paste_possible = paste_possible || d->paste; // a reached macro feeds the pool, whatever its origin
+                 for (const std::string& b : d->body)
+                 {
+                     changed = pool.add(b, how.origin) || changed;
+diff --git a/src/backend/pp_scan.cpp b/src/backend/pp_scan.cpp
+index 3a5bcfb8..68ddb5cb 100644
+--- a/src/backend/pp_scan.cpp
++++ b/src/backend/pp_scan.cpp
+@@ -202,10 +202,10 @@ namespace {
+ 
+ // One reading of the text.  `to_line_end`: an unterminated string or character literal runs to the end of the line (the front end's
+ // reading); else its opening quote stands alone and the text after it is read as tokens again (gcc's and clang's reading).
+-bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, std::vector<PpIdentifier>& out,
+-                      std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
+-                      const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params,
+-                      std::string& why)
++bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end, bool wide_separator,
++                      std::vector<PpIdentifier>& out, std::vector<PpIdentifier>* numbers,
++                      std::vector<PpIdentifier>* unchecked_pastes, const std::string& variadic_param,
++                      PpHazards* hazards, const std::set<std::string>* macro_params, std::string& why)
+ {
+     const Spliced sp {splice_lines(text)};
+     const std::string& s {sp.s};
+@@ -508,10 +508,6 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
+                               (c == '%' && i + 3U < n && s[i + 2U] == '%' && s[i + 3U] == ':')};
+             if (paste)
+             {
+-                if (hazards != nullptr && define_stage != 0)
+-                {
+-                    hazards->pastes.push_back({"##", sp.line[i], sp.col[i]});
+-                }
+                 unexpected_in_params();
+                 note_paste();
+                 after_paste = true;
+@@ -531,21 +527,61 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
+             (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(s[i + 1U])) != 0))
+         {
+             size_t j {i + 1U};
++            // Whether the run so far holds `$`, a byte from 0x80 or a universal character name: the front end's lexer takes them for
++            // identifier characters of a pp-number (lexical.c, is_identifier_char), gcc takes `$` and clang does not.
++            bool exotic {false};
++            bool wide_taken {
++                false}; // the old reading continued over a quote before `$` and the like: what follows is that reading's, read apart
++            std::uint32_t number_ucn {0U};
+             while (j < n)
+             {
+                 const char d {s[j]};
+                 if (is_id_char(d) || d == '.')
+                 {
++                    exotic = exotic || (!wide_taken && (d == '$' || static_cast<unsigned char>(d) >= 0x80U));
+                     ++j;
+                 }
++                else if (const size_t ulen {ucn_at(s, j, number_ucn)}; ulen != 0U)
++                {
++                    exotic = exotic || !wide_taken;
++                    j += ulen;
++                }
+                 else if ((d == '+' || d == '-') &&
+                          (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P'))
+                 {
+                     ++j;
+                 }
+-                else if (d == '\'' && j + 1U < n && is_id_char(s[j + 1U]))
++                else if (d == '\'' && j + 1U < n)
+                 {
+-                    ++j; // a digit separator
++                    // A digit separator.  The front end's lexer (lexical.c, `skip_digit_separator`, with `fetch_pp_tokens`, which a
++                    // directive and a macro's argument and replacement list are read with) continues a pp-number over a `'` only when
++                    // the next byte is an ASCII letter, a digit or `_` (`dig_or_nondig`); gcc and clang the same.  Before `$`, a byte from
++                    // 0x80 or a universal character name the number ends and the quote opens a character literal; the old reading
++                    // (the `wide_separator` one) continued over it, and both are read (the union), so that a quote paired one off cannot
++                    // hide a token.  After a number that holds `$`, a high byte or a UCN the compilers disagree (gcc: `0$'x'` is the number
++                    // `0$` and a literal, clang and the front end read it otherwise): refused, the text cannot be read exactly.
++                    if (exotic)
++                    {
++                        why =
++                            "a quote after the number at line " + std::to_string(sp.line[i]) +
++                            ", which holds `$`, a byte from 0x80 or a universal character name, is read differently by gcc and clang";
++                        return false;
++                    }
++                    const unsigned char e {static_cast<unsigned char>(s[j + 1U])};
++                    const bool ascii_id {(std::isalnum(e) != 0 && e < 0x80U) || e == '_'};
++                    if (ascii_id)
++                    {
++                        ++j;
++                    }
++                    else if (wide_separator && (is_id_char(s[j + 1U]) || ucn_at(s, j + 1U, number_ucn) != 0U))
++                    {
++                        wide_taken = true;
++                        ++j;
++                    }
++                    else
++                    {
++                        break;
++                    }
+                 }
+                 else
+                 {
+@@ -889,66 +925,109 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
+                     std::vector<PpIdentifier>* numbers, std::vector<PpIdentifier>* unchecked_pastes,
+                     const std::string& variadic_param, PpHazards* hazards, const std::set<std::string>* macro_params)
+ {
+-    // Both readings of an unterminated literal, and the identifiers either finds (a union: never a miss)
+-    std::vector<PpIdentifier> a;
+-    std::vector<PpIdentifier> b;
+-    std::vector<PpIdentifier> na;
+-    std::vector<PpIdentifier> nb;
+-    std::vector<PpIdentifier> va;
+-    std::vector<PpIdentifier> vb;
+-    PpHazards ha;
+-    PpHazards hb;
+-    const bool ok_a {read_identifiers(text, cplusplus, true, a, numbers != nullptr ? &na : nullptr,
+-                                      unchecked_pastes != nullptr ? &va : nullptr, variadic_param,
+-                                      hazards != nullptr ? &ha : nullptr, macro_params, why)};
+-    const bool ok_b {read_identifiers(text, cplusplus, false, b, numbers != nullptr ? &nb : nullptr,
+-                                      unchecked_pastes != nullptr ? &vb : nullptr, variadic_param,
+-                                      hazards != nullptr ? &hb : nullptr, macro_params, why)};
+-    a.insert(a.end(), b.begin(), b.end());
+-    sort_unique(a);
+-    out.insert(out.end(), a.begin(), a.end());
++    // The readings of the text (a union of what each finds: never a miss): an unterminated literal runs to the end of the line (the front end's
++    // reading) or its quote stands alone (gcc's and clang's), and a `'` before `$`, a byte from 0x80 or a universal character name continues a
++    // pp-number (the reader's old reading) or does not (the front end's, gcc's and clang's); 2 x 2 readings
++    struct Reading
++    {
++        std::vector<PpIdentifier> ids;
++        std::vector<PpIdentifier> nums;
++        std::vector<PpIdentifier> unchecked;
++        PpHazards hz;
++    };
++    std::vector<Reading> readings(4U);
++    bool ok {true};
++    for (size_t k {0U}; k < readings.size(); ++k)
++    {
++        Reading& r {readings[k]};
++        ok = read_identifiers(text, cplusplus, (k & 1U) == 0U, (k & 2U) != 0U, r.ids,
++                              numbers != nullptr ? &r.nums : nullptr,
++                              unchecked_pastes != nullptr ? &r.unchecked : nullptr, variadic_param,
++                              hazards != nullptr ? &r.hz : nullptr, macro_params, why) &&
++             ok;
++    }
++    auto merge = [&](auto field, auto& dest)
++    {
++        std::vector<PpIdentifier> all;
++        for (const Reading& r : readings)
++        {
++            all.insert(all.end(), (r.*field).begin(), (r.*field).end());
++        }
++        sort_unique(all);
++        dest.insert(dest.end(), all.begin(), all.end());
++    };
++    auto merge_hz = [&](auto field, auto& dest)
++    {
++        std::vector<PpIdentifier> all;
++        for (const Reading& r : readings)
++        {
++            all.insert(all.end(), (r.hz.*field).begin(), (r.hz.*field).end());
++        }
++        sort_unique(all);
++        dest.insert(dest.end(), all.begin(), all.end());
++    };
++    merge(&Reading::ids, out);
+     if (numbers != nullptr)
+     {
+-        na.insert(na.end(), nb.begin(), nb.end());
+-        sort_unique(na);
+-        numbers->insert(numbers->end(), na.begin(), na.end());
++        merge(&Reading::nums, *numbers);
+     }
+     if (unchecked_pastes != nullptr)
+     {
+-        va.insert(va.end(), vb.begin(), vb.end());
+-        sort_unique(va);
+-        unchecked_pastes->insert(unchecked_pastes->end(), va.begin(), va.end());
++        merge(&Reading::unchecked, *unchecked_pastes);
+     }
+     if (hazards != nullptr)
+     {
+-        ha.empty_middle.insert(ha.empty_middle.end(), hb.empty_middle.begin(), hb.empty_middle.end());
+-        sort_unique(ha.empty_middle);
+-        hazards->empty_middle.insert(hazards->empty_middle.end(), ha.empty_middle.begin(), ha.empty_middle.end());
+-        ha.unterminated.insert(ha.unterminated.end(), hb.unterminated.begin(), hb.unterminated.end());
+-        sort_unique(ha.unterminated);
+-        hazards->unterminated.insert(hazards->unterminated.end(), ha.unterminated.begin(), ha.unterminated.end());
+-        ha.embeds.insert(ha.embeds.end(), hb.embeds.begin(), hb.embeds.end());
+-        sort_unique(ha.embeds);
+-        hazards->embeds.insert(hazards->embeds.end(), ha.embeds.begin(), ha.embeds.end());
+-        ha.pastes.insert(ha.pastes.end(), hb.pastes.begin(), hb.pastes.end());
+-        sort_unique(ha.pastes);
+-        hazards->pastes.insert(hazards->pastes.end(), ha.pastes.begin(), ha.pastes.end());
+-        // an operand only where both readings say so (an exemption, so the intersection, not the union)
+-        sort_unique(ha.macro_operands);
+-        sort_unique(hb.macro_operands);
+-        for (const PpIdentifier& x : ha.macro_operands)
+-        {
+-            if (std::binary_search(hb.macro_operands.begin(), hb.macro_operands.end(), x,
+-                                   [](const PpIdentifier& l, const PpIdentifier& r)
+-                                   {
+-                                       return std::tie(l.line, l.col, l.name) < std::tie(r.line, r.col, r.name);
+-                                   }))
+-            {
+-                hazards->macro_operands.push_back(x);
++        merge_hz(&PpHazards::empty_middle, hazards->empty_middle);
++        merge_hz(&PpHazards::unterminated, hazards->unterminated);
++        merge_hz(&PpHazards::embeds, hazards->embeds);
++        // an operand only where every reading says so (an exemption, so the intersection, not the union)
++        std::vector<PpIdentifier> common {readings[0].hz.macro_operands};
++        sort_unique(common);
++        for (size_t k {1U}; k < readings.size(); ++k)
++        {
++            std::vector<PpIdentifier> other {readings[k].hz.macro_operands};
++            sort_unique(other);
++            std::vector<PpIdentifier> keep;
++            for (const PpIdentifier& x : common)
++            {
++                if (std::binary_search(other.begin(), other.end(), x,
++                                       [](const PpIdentifier& l, const PpIdentifier& r)
++                                       {
++                                           return std::tie(l.line, l.col, l.name) < std::tie(r.line, r.col, r.name);
++                                       }))
++                {
++                    keep.push_back(x);
++                }
+             }
++            common = std::move(keep);
++        }
++        hazards->macro_operands.insert(hazards->macro_operands.end(), common.begin(), common.end());
++    }
++    return ok;
++}
++
++PpRawScan pp_raw_scan(const std::string& text)
++{
++    PpRawScan r;
++    const Spliced sp {splice_lines(text)};
++    const std::string& s {sp.s};
++    r.paste = s.find("##") != std::string::npos || s.find("%:%:") != std::string::npos;
++    for (size_t i {0U}; i < s.size();)
++    {
++        if (!is_id_char(s[i]))
++        {
++            ++i;
++            continue;
+         }
++        size_t e {i};
++        while (e < s.size() && is_id_char(s[e]))
++        {
++            ++e;
++        }
++        r.runs.push_back({s.substr(i, e - i), sp.line[i], sp.col[i]});
++        i = e;
+     }
+-    return ok_a && ok_b;
++    return r;
+ }
+ 
+ } // namespace cerastes
+diff --git a/src/backend/pp_scan.h b/src/backend/pp_scan.h
+index ab6aed12..be19da74 100644
+--- a/src/backend/pp_scan.h
++++ b/src/backend/pp_scan.h
+@@ -37,11 +37,6 @@ struct PpHazards
+     // "No configuration macro read in a verified file": writing a macro is not reading it).  Such an identifier is also in `out`.  The two
+     // readings of an unterminated literal (below) are intersected here: a position is an operand only when both readings say so.
+     std::vector<PpIdentifier> macro_operands;
+-    // Every paste operator, `##` or the digraph `%:%:`, in a `#define` line (its parameter list or replacement list: name "##", at the
+-    // operator) or in the text of a macro, given as its replacement list (`macro_params` given).  The union of the two readings of an
+-    // unterminated literal (where they disagree a paste is counted), and a `#define` that a skipped group holds counts too (decision 0011
+-    // item 4 (b), "when a paste can happen at all": a new identifier arises only from a paste).  A `##` outside a `#define` is no operator.
+-    std::vector<PpIdentifier> pastes;
+ };
+ 
+ // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
+@@ -65,10 +60,21 @@ struct PpHazards
+ //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
+ //  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
+ //  * `macro_operands`: the macro name that a `#define` or `#undef` writes (M4.6 session 10, question 667).
+-//  * `pastes`: the paste operators of the `#define` lines and of a macro's replacement list (M4.6 session 10, question 667).
+ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
+                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
+                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,
+                     const std::set<std::string>* macro_params = nullptr);
+ 
++// The raw bytes of a text, line splices joined, read by no tokenizer (decision 0011 item 4 (b), Audit A2's B1): `paste` when the two characters
++// `##` or the four `%:%:` occur anywhere (comments, string and character literals and skipped groups included), and every maximal run of
++// identifier characters (letters, digits, `_`, `$`, bytes from 0x80) with its place.  The paste gate and the reach of the formed-name route
++// rest on these, not on the reader, so that a quote the reader pairs differently from the front end cannot hide a `##` or a name.
++struct PpRawScan
++{
++    bool paste {false};
++    std::vector<PpIdentifier> runs;
++};
++
++PpRawScan pp_raw_scan(const std::string& text);
++
+ } // namespace cerastes
+diff --git a/src/driver/selftest.cpp b/src/driver/selftest.cpp
+index fa45c4c2..a38f09f0 100644
+--- a/src/driver/selftest.cpp
++++ b/src/driver/selftest.cpp
+@@ -1522,40 +1522,69 @@ void test_config_macros(Checks& c)
+     // the two readings of an unterminated literal agree on an operand that precedes it
+     c.eq(operands("#define __EDG__ \"abc\n#undef __OPTIMIZE__ '\n"), std::string {"__EDG__@1:9 __OPTIMIZE__@2:8 "},
+          "an operand before an unterminated literal is one in both readings");
+-    // The paste operators of the `#define` lines (decision 0011 item 4 (b): a name is formable only when a paste can happen)
+-    auto pastes = [](const std::string& text, bool macro_list)
++    // The raw scan (decision 0011 item 4 (b), Audit A2's B1): `##` and `%:%:` anywhere in the spliced bytes, and every run of identifier characters
++    auto paste_raw = [](const std::string& text)
++    {
++        return pp_raw_scan(text).paste;
++    };
++    c.expect(paste_raw("#define CAT(a, b) a ## b\n"), "a paste in a function-like macro");
++    c.expect(paste_raw("#define CAT(a, b) a##b\n"), "a paste with no blanks");
++    c.expect(paste_raw("%:define CAT(a, b) a %:%: b\n"), "a digraph paste");
++    c.expect(!paste_raw("#define N 1\nint x = 2;\n"), "no paste");
++    c.expect(!paste_raw("# #\n% : % :\n%:\\\n#\n"), "`# #`, a spaced digraph and a single `%:` and `#` are no paste");
++    c.expect(paste_raw("int a; a ## b;\n"), "a `##` outside a `#define` counts (the bytes, not the reader's tokens)");
++    c.expect(paste_raw("// a ## b\n"), "a `##` in a line comment counts");
++    c.expect(paste_raw("/* %:%: */\n"), "a `%:%:` in a block comment counts");
++    c.expect(paste_raw("const char* s = \"##\";\n"), "a `##` in a string literal counts");
++    c.expect(paste_raw("#if 0\n#define A a ## b\n#endif\n"), "a paste in a skipped group counts");
++    c.expect(paste_raw("#define A a #\\\n# b\n"), "a paste split by a line splice counts");
++    c.expect(paste_raw("#define A a %:\\\n%: b\n"), "a digraph paste split by a line splice counts");
++    c.expect(paste_raw("#define D(a, b) (DROP(0'$') a ## b DROP('9'9))\n"),
++             "a paste after a quote that the reader pairs one off counts (Audit A2's d03)");
++    {
++        const PpRawScan r {pp_raw_scan("int ab_1 = 0x1F$;\n// \xC3\xA9t\xC3\xA9 u\n  q")};
++        std::string got;
++        for (const PpIdentifier& i : r.runs)
++        {
++            got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
++        }
++        c.eq(got, std::string {"int@1:1 ab_1@1:5 0x1F$@1:12 \xC3\xA9t\xC3\xA9@2:4 u@2:10 q@3:3 "},
++             "every raw run of identifier characters, `$` and high bytes included, with its place");
++    }
++    // The digit separator (decision 0074 item 18, Audit A2's B2; the front end's lexer: lexical.c `skip_digit_separator`): a `'` continues a pp-number
++    // only before an ASCII letter, a digit or `_`; before `$`, a byte from 0x80 or a UCN the old reading continued, and both are read
++    auto idents = [](const std::string& text, bool& ok)
+     {
+         std::vector<PpIdentifier> ids;
+         std::vector<PpIdentifier> numbers;
+-        PpHazards hazards;
+         std::string why;
+-        const std::set<std::string> params {"a", "b"};
+-        pp_identifiers(text, false, ids, why, &numbers, nullptr, std::string(), &hazards,
+-                       macro_list ? &params : nullptr);
++        ok = pp_identifiers(text, false, ids, why, &numbers);
+         std::string out;
+-        for (const PpIdentifier& o : hazards.pastes)
++        for (const PpIdentifier& i : ids)
+         {
+-            out += o.name + "@" + std::to_string(o.line) + ":" + std::to_string(o.col) + " ";
++            out += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+         }
+         return out;
+     };
+-    c.eq(pastes("#define CAT(a, b) a ## b\n", false), std::string {"##@1:21 "}, "a paste in a function-like macro");
+-    c.eq(pastes("#define CAT(a, b) a##b\n", false), std::string {"##@1:20 "}, "a paste with no blanks");
+-    c.eq(pastes("#define CAT(a, b) a %:%: b\n", false), std::string {"##@1:21 "}, "a digraph paste");
+-    c.eq(pastes("#define N 1\nint x = 2;\n", false), std::string {}, "no paste");
+-    c.eq(pastes("int a; a ## b;\n#if X ## Y\n#endif\n", false), std::string {},
+-         "a `##` outside a `#define` is no operator");
+-    c.eq(pastes("#define A a \\\n ## b\n", false), std::string {"##@2:2 "},
+-         "a paste after a line splice, at its own line");
+-    c.eq(pastes("#define A a # # b\n#define B \"##\" /* ## */\n", false), std::string {},
+-         "a `#` and a `#` with a blank, a string literal and a comment are no paste");
+-    c.eq(pastes("#if 0\n#define A a ## b\n#endif\n", false), std::string {"##@2:13 "},
+-         "a paste in a skipped group counts");
+-    c.eq(pastes("#define A \"abc ## x\n#define B 1\n", false), std::string {"##@1:16 "},
+-         "an unterminated literal: the reading that lexes on counts the paste");
+-    c.eq(pastes("a ## b", true), std::string {"##@1:3 "}, "a paste in a macro's replacement list (the IL's text)");
+-    c.eq(pastes("a %:%: b", true).empty(), false, "a digraph paste in a macro's replacement list");
+-    c.eq(pastes("a # b", true), std::string {}, "a stringizing operator is no paste");
++    bool read_ok {false};
++    c.eq(idents("int x = 1'000 + 0x1'F; q\n", read_ok), std::string {"int@1:1 x@1:5 F@1:21 q@1:24 "},
++         "a digit separator before an ASCII digit or letter continues the number");
++    c.expect(read_ok, "the separators read exactly");
++    // `0'$' '"' __OPTIMIZE__ '"' '9'9`: the front end reads `0`, the literal `'$'`, the literal `'"'`, the identifier, the literal `'"'`
++    // and `'9'`, `9`; the old reading paired the quotes one off and hid the identifier
++    c.eq(idents("DROP(0'$' '\"') __OPTIMIZE__ DROP('\"' '9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
++         true, "an identifier after `0'$'` and a `'\"'` literal is read (Audit A2's e01)");
++    c.eq(idents("DROP(0'\xC3\xA9') x __OPTIMIZE__ y DROP('9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
++         true, "an identifier after `0'<UTF-8 letter>'` is read (Audit A2's d02)");
++    c.eq(idents("DROP(0'\\u00e9') x __OPTIMIZE__ y DROP('9'9)\n", read_ok).find("__OPTIMIZE__") != std::string::npos,
++         true, "an identifier after `0'<UCN>'` is read");
++    c.expect(!(idents("DROP(0$'x' '\"') __OPTIMIZE__ DROP('\"' '9'9)\n", read_ok), read_ok),
++             "a quote after a number that holds `$` is refused: gcc and clang disagree (Audit A2's e03)");
++    c.expect(!(idents("x = 0\xC3\xA9'x' + 1;\n", read_ok), read_ok),
++             "a quote after a number that holds a high byte is refused");
++    c.expect(!(idents("x = 0\\u00e9'x' + 1;\n", read_ok), read_ok),
++             "a quote after a number that holds a UCN is refused");
++    c.expect((idents("x = 0$ + 1; y = '$';\n", read_ok), read_ok), "`$` in a number with no quote after it is read");
+ }
+ 
+ int run_selftest(const SiliconTools& tools)

@@ -1,0 +1,7 @@
+Parked (out of tests/) by test-mutator-667, report 3: string_reject_fortify_define_macos.c, string_reject_fortify_undef_macos.c (platform macos).
+Read: verify_main.cpp does not suppress warning #47 (its --diag_suppress list is 61,62,63,39,179,68,69,188,546,940,1305,2803 + 257 in C) and has no #undef handling.
+Measured on Linux with the base cerastes-fe and a NON-reserved name (the driver refuses -D_FORTIFY_SOURCE): `-DMYFORT=0` then source `#define MYFORT 2` prints
+"warning #47-D: incompatible redefinition of macro" at the define line (rc 0); `#undef MYFORT` prints nothing. So the warning half (frontend-warning bad_macro_redef @ the define line)
+is read, not guessed; the `call_without_contract @ the memcpy call` half (Apple's <secure/_string.h> expansion of memcpy under _FORTIFY_SOURCE 2, the count of errors, no further error from
+`__builtin_object_size`) rests on record 0075 item 14's text and Audit A1 S4 alone and has never been seen on macOS: still a guess, so parked.
+Restore: cp both files to tests/vlibc/negative/ (their headers are complete; no change needed) when a macOS run exists or the owner accepts CI as the first run.

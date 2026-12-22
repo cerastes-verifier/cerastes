@@ -21,6 +21,60 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.6, session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file, `config_macro_read`); one older hole of the source scan closed (question 676), five reader shapes stated open; the full check red on one Silicon timeout (the test passes alone), its rerun started at 03:41Z; 10 of 10 sessions used
+
+**Outcome.** `0d353fb0` on the branch `m4.6` (nothing pushed) builds the owner's answer to question 672 (= 667): a
+verified file's own text may not read a **configuration macro**, a macro that cerastes's front end defines, or leaves
+undefined, differently from an ordinary native build (decision 0011 item 4, new sub-item). The list is closed and
+exact, **213 names**: the front end's own (`__EDG__`, `linux`, `unix`), what build flags and compiler defaults set
+(`__OPTIMIZE__`, `_FORTIFY_SOURCE`, `__STDC_HOSTED__`, `__FLT_EVAL_METHOD__`, ...), the C++ library's identity, the
+compiler's identity and capability tests (`__GNUC__`, `__clang__`, `__has_builtin`), and public names the build's own
+headers define differently (`DBL_SNAN`, `DEC32_*`, the C23 `<tgmath.h>` macros, C++ `isascii`). Routes: a direct read
+(`#define`/`#undef` operands exempt), a reached name (a system or command-line macro that reaches a listed one:
+`__GNUC_PREREQ`, `FLT_EVAL_METHOD`), a formed name (the paste pool, gated on raw paste bytes), an expansion record
+rooted in a verified file, a command-line body. Record 0075 item 14's residual S2 is closed for the listed names. The
+same session fixed an older hole in the source scan of decision 0074 item 18 (question 676): a quote trick (`0'$'`)
+hid a `__COUNTER__` read at the pushed tip. **The full check** (box, 24 jobs, `0d353fb0`): the tests 31,137 passed,
+**1 failed** (a Silicon timeout at 300 s under a shared box's load: `heldgroup_lend_strcpy_into_range_param_wrong.c`
+[c++20], a session 9 test; alone it passed both modes in 35 s here, and its rerun in the box's container passed), 12
+skipped; `check.sh` stopped there, and its later stages then ran on their own (its tail, verbatim): the VIR self-test
+(4,802 lowering and 1,418 rejection cases, 0 problems; its run 4,802 passed; its lint clean), the token table, the
+walker oracle and the docs green; the corpus lint read only the rerun's two files (the rerun had replaced
+`build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean files,
+the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR cases,
+passed. Not "all green": question 681. CI not read: run 50879192364 (the owner's push of `6e27aaf7`) stayed queued
+from 19:20Z to the close; the push's Docs run passed.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): drop the main checkout's uncommitted answers, merge and
+push; answer questions 678 to 681 (§8).
+
+**How it went.** One design (session 9's) and four audit rounds. Audit A (full round, c3) blocked on a command-line
+body that forms a name by pasting, on the orchestrator's narrowing for `linux`/`unix` (refuted by two programs) and on
+107 public names missing from the list; Audit A2 (c5) found that the paste gate rested on the reader, whose digit-
+separator rule hid a paste and, older, a direct read and a `__COUNTER__`; Audit A3 (c6) found two items the session's
+fixes caused (a macro text the reader could not read was read up to the failure; the gate's raw runs did not split at
+a non-identifier UTF-8 character) and older or exotic reader disagreements, now stated as open (question 677); Audit
+A4 (c7, scoped) passed with should-fix (its pins and wording taken). Seven builds (c1 to c7). Every differential held
+its pre-registration but c3's (five tests with one-letter names formed `unix`: the paste gate's origin).
+
+**The owner's answers this session:** 671 (a), 672 (a), 673 (a), 674 (a), 675 (a), 676 (a), 677 (a). **Settled with
+the advisor** (`internal/questions.md` "M4.6 session 10"): route (a) (reached names); the 20 names the evidence added;
+the paste gate and its split from the pieces; Audit A2's B1 and B3 remainder; `CHAR_MIN`/`CHAR_MAX` left to §8.
+
+**Deviations, expectation corrections, cuts and surprises:** `internal/pending/m4.6/s10/status-details.md`.
+
+**Cleanup.** This workstation: no container created or removed (`cir-lib-ad`, `happy_goldstine` are not ours);
+processes: the watchdog (it killed nothing) and every agent's runs stopped, none left; zombies 1 before and 1 after
+(the desktop's speech dispatcher's, not ours); disk used/free 261/173 GB at the start, 301/133 GB before the cleanup,
+291/143 GB after (`build/m4.6/s10`, 10 GB, and the scratchpad deleted once the reports were in
+`internal/pending/m4.6/s10/`; five worktrees and five refs removed; M4.7 and S11 wrote to the same disk). The box:
+container `m4.6-s10-check` (`--init`) removed, none kept; no process of ours; zombies 0 before and 0 after; 391 GB
+free before and after; the lane `~/cerastes-e1e2/base` left at `0d353fb0`, its session-10 logs, ref and bundles
+deleted.
+
+**Next.** The owner's answers to §8 and the merge of the three sessions' branches (§2); then M4.7's next session (its
+sessions 1 and 2 ran beside this one) or S11's; M4.6's ten sessions are used.
+
 ## M4.6, session 9 (2026-12-20/21): questions 663 (rule P) and 668 (a lend beside a held group) committed; the full check green; 9 of 10 sessions used
 
 **Outcome.** Two of the owner's answers to session 8's questions are built, audited and committed on the branch `m4.6`

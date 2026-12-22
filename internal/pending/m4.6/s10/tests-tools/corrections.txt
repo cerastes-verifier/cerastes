@@ -1,0 +1,10 @@
+# proposed expectation corrections after the c6 run (not applied; tests/ frozen until the differential ends). Each with its reason; the reason goes into the test's header (question 160).
+1. tests/scalar/negative/config_read_command_line_paste_undefined.c: `// expect: rejected cerastes-config_macro_read @ none` -> `@ L8`.
+   c6 reports one error at the program's `#if X` line (L8), none without a position: the command-line body `__OPTIM ## IZE__` holds no listed name as text, so the
+   positionless refusal does not apply, and the formed-name route reports at the line of the use. (Report 5's item 3 was UNSURE on exactly this.)
+2. tests/scalar/negative/config_read_hidden_direct_dollar_number.c: `... config_macro_read @ L9` -> `rejected cerastes-preprocessor_scan_incomplete @ L1`.
+   c6 refuses the shape the scan cannot fix: "a quote after the number at line 9, which holds `$`, ... is read differently by gcc and clang", positioned at L1 (the file). The implementer said so in advance.
+3. tests/scalar/negative/config_read_hidden_paste_{control,dollar_digsep,utf8_digsep}.c and tests/annotations/negative/config_read_hidden_paste_dollar_digsep.cpp: drop `native-ok`
+   (GCC -Wall -Wextra -Werror: `this use of 'defined' may not be portable [-Werror=expansion-to-defined]` at the `#if D(__OPTI, MIZE__)` line, which is the very shape the test pins).
+   Replace the `// expect: native-ok` line by a plain comment line (not starting with a header key) so no line number moves, the reason in the Pins line.
+   clang accepts all four; the value form (config_read_hidden_paste_value_dollar.c) has no `defined` and keeps native-ok (passed).

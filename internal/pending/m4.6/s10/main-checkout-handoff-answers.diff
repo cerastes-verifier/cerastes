@@ -1,0 +1,20 @@
+diff --git a/internal/handoff.md b/internal/handoff.md
+index 92a2a86e..808aa28d 100644
+--- a/internal/handoff.md
++++ b/internal/handoff.md
+@@ -212,6 +212,9 @@ file (250 lines at most). M4.7's planning session sets its own.
+    - *Options.* (a) Accept it as the listed limit it is now. (b) A later session restores the old text in those shapes
+      (by Silicon's exhale mode and a provable alias): a design and an audit round.
+    - *Recommendation:* (a); (b) belongs with the lint side session's next round of 668 work if you want it.
++
++a
++
+ 2. **Question 672: question 667's build** (the design `internal/pending/m4.6/s9/667/design-667.md`). **Unsound in
+    principle** today (your answer (a) to 667 stands): a program's own `#if _FORTIFY_SOURCE` or `#ifdef __EDG__` verifies
+    a branch the native build does not compile.
+@@ -224,3 +227,5 @@ file (250 lines at most). M4.7's planning session sets its own.
+      residuals: **yes**; (iii) a listed name in a skipped group or an unused macro body refused too, as `__COUNTER__`
+      already is: **yes**.
+    - *Recommendation:* (a) with the three defaults.
++
++a

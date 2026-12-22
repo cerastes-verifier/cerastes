@@ -290,3 +290,13 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   build: it saved about two hours. (4) A cut that must carry only one item's part of a shared file (`selftest.cpp`,
   `memory.adoc`) is made with `cut2.sh`'s `path=file`. (5) After an API-limit stop, resume each agent with a message;
   it continues from its state file.
+- **From M4.6 session 10:** (1) a hand-written re-reader of the source meets a new disagreement with the compilers each
+  audit round (four rounds, a new shape each): prefer the front end's own tokens. (2) A mechanism written for one rare
+  name (the `__COUNTER__` pool) over-approximates harmlessly there and refuses ordinary programs when given common names
+  (`unix`, `fadd`): re-measure an inherited mechanism before giving it new targets. (3) A soundness argument the
+  orchestrator wrote and the advisor endorsed was refuted by the next audit with two programs: put such an argument
+  in front of the auditor before building on it. (4) A differential on a moving tree is a preview only: cut the
+  snapshot and hold every agent off `tests/` until it reports. (5) A replaced agent's last edit may change a rule
+  on its own (group H taken off a route): read its last report against the record before the fresh instance starts.
+  (6) `format.sh --check` sees only tracked files: `git add -N` a new source file at once. (7) Three sessions on
+  one workstation and one box: count the limits across sessions and read the others' lanes before starting a check.
