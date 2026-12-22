@@ -587,6 +587,74 @@ Type sel_color(Kit& k)
     return Type::integer(k.prog.enum_type("enum color", 32, true, false, "-2147483648", "2147483647"));
 }
 
+// The zero initial value of a member: an integer, a null pointer, or an array of integers (a structure member takes the leaf of an `int`, which nothing here reads)
+GlobalLeaf sel_zero_leaf(Kit& k, const Type& t)
+{
+    GlobalLeaf l;
+    l.loc = k.at();
+    if (t.is_ptr())
+    {
+        l.kind = Global::Init::Null;
+        return l;
+    }
+    if (t.is_array())
+    {
+        for (unsigned long long i {0U}; i < t.count; ++i)
+        {
+            l.elems.push_back(sel_zero_leaf(k, *t.element));
+        }
+        l.rest = ArrayRest::Zero;
+        return l;
+    }
+    const Type it {t.is_int() ? t : k.i32};
+    l.kind = Global::Init::Value;
+    l.init = k.num(it, "0");
+    l.value = "0";
+    return l;
+}
+
+// Record 0076 item 8 (C), question 736: a structure named `name`, with a tag or without, and its members
+struct SelMember
+{
+    const char* name;
+    Type type;
+};
+StructType* sel_compat(Kit& k, const std::string& name, bool tagged, const std::vector<SelMember>& members)
+{
+    StructType* st {k.prog.add_struct(name, "struct " + name, k.at())};
+    for (const SelMember& m : members)
+    {
+        k.prog.add_member(st, m.name, m.type, k.at());
+    }
+    st->untagged = !tagged;
+    return st;
+}
+
+// `static A s`, handed out by `give`, which writes 0 to the first member of `s`, then 1 through the result of a declared-only `B* far()`, and checks that `s` still holds 0: verifies where the two
+// types are apart to rule (C).  Both first members are integers.
+void sel_compat_apart(Kit& k, const StructType* a, const StructType* b)
+{
+    const Type lt {k.st(a)};
+    const Type bt {k.st(b)};
+    Function* f {sel_hander(k, lt, SelHand::Owns)};
+    Global* n {k.prog.add_global("s", lt, k.at(), f)};
+    for (const StructMember& m : a->members)
+    {
+        n->leaves.push_back(sel_zero_leaf(k, m.type));
+    }
+    Function* far {sel_far(k, n, bt)};
+    const Var* r {k.local(f, "r", k.ptr(bt))};
+    const SrcLoc loc {k.at()};
+    const auto first = [&](const Expr* obj)
+    {
+        return k.b.member_addr(obj, 0, k.at());
+    };
+    sel_hand(k, f, n, SelHand::Owns,
+             {k.decl(r, k.call(far, {})), k.store(first(k.b.global_addr(n, k.at())), k.num(a->members[0U].type, "0")),
+              k.store(first(k.v(r)), k.num(b->members[0U].type, "1")),
+              k.b.check(k.eq(k.deref(first(k.b.global_addr(n, k.at()))), k.num(a->members[0U].type, "0")), loc)});
+}
+
 // A `static` local of the type `local` that `give` hands out whole, and a declared-only `far` whose result is a `T*` (`loaded`: a `T**`, `owns(**r)` too) with `owns`, `T` being `out`
 void sel_type_output(Kit& k, Type local, Type out, bool loaded = false)
 {
@@ -596,6 +664,14 @@ void sel_type_output(Kit& k, Type local, Type out, bool loaded = false)
     if (!local.is_ptr())
     {
         n->value = "0";
+    }
+    if (local.is_struct())
+    {
+        n->value.clear();
+        for (const StructMember& m : local.struct_type->members)
+        {
+            n->leaves.push_back(sel_zero_leaf(k, m.type));
+        }
     }
     sel_hand(k, f, n, SelHand::Owns);
     if (!loaded)
@@ -2204,6 +2280,134 @@ void define_fnptr_cases()
        [=](Kit& k)
        {
            result(k, false, true);
+       });
+
+    // record 0076 item 8 (C), question 736: C calls two structures of different files compatible by tag and members, so the test of an output reads such a pair as one type and the cover, which goes by
+    // identity, never lists it
+    rc("fnptr_rej_decl_unclear_struct_untagged", "no cover lists",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           sel_type_output(k, k.st(a), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_same_tag", "no cover lists",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "P", true, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "P", true, {{"v", k.i32}})};
+           sel_type_output(k, k.st(a), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_sign", "no cover lists",
+       [](Kit& k)
+       {
+           // members that the test itself reads as one: `int` against `unsigned`, alone and as elements
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 2U)}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.u32}, {"w", k.prog.array_of(k.u32, 2U)}})};
+           sel_type_output(k, k.st(a), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_depth", "no cover lists",
+       [](Kit& k)
+       {
+           // a `static A* n` and a `B**` result
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           sel_type_output(k, k.ptr(k.st(a)), k.ptr(k.st(b)));
+       });
+    rc("fnptr_rej_decl_unclear_struct_load", "no cover lists",
+       [](Kit& k)
+       {
+           // `owns(**r)`: a pointer the other unit stored
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           sel_type_output(k, k.st(a), k.st(b), true);
+       });
+    rc("fnptr_rej_decl_unclear_struct_pointer_member", "no cover lists",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           StructType* oa {sel_compat(k, "OA", true, {{"p", k.ptr(k.st(a))}})};
+           StructType* ob {sel_compat(k, "OA", true, {{"p", k.ptr(k.st(b))}})};
+           sel_type_output(k, k.st(oa), k.st(ob));
+       });
+    rc("fnptr_rej_decl_unclear_struct_cycle", "no cover lists",
+       [](Kit& k)
+       {
+           // `struct { int v; A* next; }` against the same over `B`: the cycle through the pointer counts as equal
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           k.prog.add_member(a, "next", k.ptr(k.st(a)), k.at());
+           k.prog.add_member(b, "next", k.ptr(k.st(b)), k.at());
+           sel_type_output(k, k.st(a), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_sub_object", "no cover lists",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           StructType* o {sel_compat(k, "O", true, {{"x", k.i32}, {"in", k.st(a)}})};
+           sel_type_output(k, k.st(o), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_element", "no cover lists",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           StructType* o {sel_compat(k, "O", true, {{"e", k.prog.array_of(k.st(a), 2U)}})};
+           sel_type_output(k, k.st(o), k.st(b));
+       });
+    rc("fnptr_rej_decl_unclear_struct_array_count", "no cover lists",
+       [](Kit& k)
+       {
+           // a flexible array member of the other file is compatible with both counts
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 2U)}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 1U)}})};
+           sel_type_output(k, k.st(a), k.st(b));
+       });
+    lc("fnptr_decl_struct_one_tagged", "a structure with a tag and one without stay two types",
+       [](Kit& k)
+       {
+           sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "A", true, {{"v", k.i32}}));
+       });
+    lc("fnptr_decl_struct_two_tags", "two different tags stay two types",
+       [](Kit& k)
+       {
+           sel_compat_apart(k, sel_compat(k, "P", true, {{"v", k.i32}}), sel_compat(k, "Q", true, {{"v", k.i32}}));
+       });
+    lc("fnptr_decl_struct_member_name", "another member name is another type",
+       [](Kit& k)
+       {
+           sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "B", false, {{"w", k.i32}}));
+       });
+    lc("fnptr_decl_struct_member_count", "another number of members is another type",
+       [](Kit& k)
+       {
+           sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}),
+                            sel_compat(k, "B", false, {{"v", k.i32}, {"w", k.i32}}));
+       });
+    lc("fnptr_decl_struct_member_width", "a member of another width is another type",
+       [](Kit& k)
+       {
+           const Type i16 {Type::integer(k.prog.int_type("short", 16, true))};
+           sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}}), sel_compat(k, "B", false, {{"v", i16}}));
+       });
+    lc("fnptr_decl_struct_array_count_name", "array members of other counts beside another member name stay two types",
+       [](Kit& k)
+       {
+           sel_compat_apart(k, sel_compat(k, "A", false, {{"v", k.i32}, {"w", k.prog.array_of(k.i32, 2U)}}),
+                            sel_compat(k, "B", false, {{"v", k.i32}, {"x", k.prog.array_of(k.i32, 3U)}}));
+       });
+    lc("fnptr_decl_struct_cycle_apart", "a cycle whose other member differs is another type",
+       [](Kit& k)
+       {
+           StructType* a {sel_compat(k, "A", false, {{"v", k.i32}})};
+           StructType* b {sel_compat(k, "B", false, {{"v", k.i32}})};
+           k.prog.add_member(a, "next", k.ptr(k.st(a)), k.at());
+           k.prog.add_member(b, "next", k.ptr(k.st(b)), k.at());
+           k.prog.add_member(a, "last", k.i32, k.at());
+           k.prog.add_member(b, "tail", k.i32, k.at());
+           sel_compat_apart(k, a, b);
        });
 
     // ---- lowering's own refusal (record 0076 item 7: the encoder refuses a recursion through a pointer) ----

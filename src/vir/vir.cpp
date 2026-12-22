@@ -3964,10 +3964,38 @@ std::vector<AtomSite> implicit_sites(const Function& f, const Global& s)
     return out;
 }
 
-// (C)'s type test alone (record 0076 item 8): `==`, or two integer types of one width, enumerations included, at any pointer depth and as elements.  A function of another unit can hand a
-// pointer to one out as a pointer to the other without a cast (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type).  `bool` stays apart.
-// Nowhere else: `==`, `cov_of`, "handed out", (A) and (B) keep exact types.
-bool same_for_output(const Type& a, const Type& b)
+// (C)'s type test alone (record 0076 item 8): the types a function of another unit can hand a pointer to one out as a pointer to the other without a cast.  That is `==`, two integer types of one
+// width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type; `bool` stays apart), and two structures that C calls
+// compatible across files (C 6.2.7p1, question 736), each at any pointer depth and as elements; and two arrays of such elements whatever their counts, since a flexible array member of the other file is
+// compatible with an array of any count (C 6.7.6.2p6), so one structure there matches two here that differ only in that count.  A C++ unit is read the same way, whatever the linkage: the other side of an `extern "C"`
+// declaration may be a C file, which sees one type.  Nowhere else: `==`, `cov_of`, "handed out", (A) and (B) keep exact types.
+// The pairs of structures whose members are being compared, or were: every step below is a conjunction, so a pair met again (a cycle through a pointer) counts as one.
+using StructPairs = std::vector<std::pair<const StructType*, const StructType*>>;
+
+bool same_for_output(const Type& a, const Type& b, StructPairs& met);
+
+// Both without a tag or both with the same unqualified one (two namespaces' `struct P` are one here), and members that correspond: the same number, in order, each pair with one name and types
+// that the test reads as one (VIR has no bit-field, so no width to compare)
+bool same_struct_for_output(const StructType& a, const StructType& b, StructPairs& met)
+{
+    if (a.untagged != b.untagged || (!a.untagged && a.tag != b.tag) || a.members.size() != b.members.size())
+    {
+        return false;
+    }
+    const std::pair<const StructType*, const StructType*> pair {&a, &b};
+    if (std::find(met.begin(), met.end(), pair) != met.end())
+    {
+        return true;
+    }
+    met.push_back(pair);
+    return std::equal(a.members.begin(), a.members.end(), b.members.begin(),
+                      [&](const StructMember& m, const StructMember& n)
+                      {
+                          return m.name == n.name && same_for_output(m.type, n.type, met);
+                      });
+}
+
+bool same_for_output(const Type& a, const Type& b, StructPairs& met)
 {
     if (a == b)
     {
@@ -3979,14 +4007,24 @@ bool same_for_output(const Type& a, const Type& b)
     }
     if (a.is_ptr())
     {
-        return a.pointee != nullptr && b.pointee != nullptr && same_for_output(*a.pointee, *b.pointee);
+        return a.pointee != nullptr && b.pointee != nullptr && same_for_output(*a.pointee, *b.pointee, met);
     }
     if (a.is_array())
     {
-        return a.element != nullptr && b.element != nullptr && a.count == b.count &&
-               same_for_output(*a.element, *b.element);
+        return a.element != nullptr && b.element != nullptr && same_for_output(*a.element, *b.element, met);
+    }
+    if (a.is_struct())
+    {
+        return a.struct_type != nullptr && b.struct_type != nullptr &&
+               same_struct_for_output(*a.struct_type, *b.struct_type, met);
     }
     return a.is_int() && !a.int_type->is_fn && !b.int_type->is_fn && a.int_type->bits == b.int_type->bits;
+}
+
+bool same_for_output(const Type& a, const Type& b)
+{
+    StructPairs met;
+    return same_for_output(a, b, met);
 }
 
 // Whether `test` holds of `type` or of a sub-object of it, at any depth

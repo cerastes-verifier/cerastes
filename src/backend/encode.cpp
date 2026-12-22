@@ -44975,6 +44975,8 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         refuse(p, "a struct with " + cf->second);
     }
     vir::StructType* st {prog_.add_struct(tag, spelled, loc_of(p))};
+    // record 0076 item 8 (C), question 736: `originally_unnamed` is "declared without a tag" (il_def.h), also where C++ names the structure by its typedef
+    st->untagged = cs.originally_unnamed;
     si.ok = true; // provisional: a member may point back at the struct
     si.type = vir::Type::structure(st);
     size_t members {0U};

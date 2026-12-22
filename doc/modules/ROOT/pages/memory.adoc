@@ -1774,7 +1774,8 @@ Where a function of the file hands out the address of its `static` local (`retur
 `cerastes_owns(*r)`), other files may hold it. In a file that calls a function defined elsewhere, or that calls
 through a function pointer, such a local is not supported yet if it owns heap memory, or if one of
 those functions returns a pointer that could point into it in a way cerastes cannot tell apart from the local (a
-structure inside it, an element of an array inside it, an `unsigned` or an enumeration where the local is an `int`): it is rejected at its declaration
+structure inside it, an element of an array inside it, an `unsigned` or an enumeration where the local is an `int`, another
+structure without a tag that has the same members): it is rejected at its declaration
 (`cerastes-unsupported_declaration`). Declare it at file scope. Another file that calls such a function twice does
 not know that it gets the same object twice, and can prove something false: a known gap
 (xref:verifying.adoc#one-static-two-files[The single-unit assumption]).

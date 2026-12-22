@@ -1439,6 +1439,11 @@ in a function that owns what its parameter points to, it takes the parameter to 
 files, call such a function from its own file only (declare it `static`), or make the variable a file-scope one that the
 contracts name.
 
+A function defined elsewhere that returns a pointer is trusted to return the address of an object of the type
+it declares. One that converts another object's address on the way, by a cast or through a `+void *+`
+(`+void *p = where(); return p;+`), breaks that trust without a word from the compilers. cerastes refuses such a
+function where it verifies its file.
+
 A function defined elsewhere with a `cerastes::ref_to_uninit` parameter is also
 trusted to leave an object that had a value with one
 (xref:memory.adoc#initialization[Initialization through pointers]); in pass:[C++]

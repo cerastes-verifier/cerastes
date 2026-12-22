@@ -233,10 +233,11 @@ nothing is written about a value.
      defined elsewhere can return the address of the local under the other type. Such a match is never listed by the
      cover, which goes by exact types, so the local is refused. **It reads two structures as one type too when neither has a
      tag, or both have the same tag, and their members correspond** (the same number, in order, the same names and
-     bit-field widths, member types that the test itself reads as one; question 736, session 3's Audit F, point 5): C calls
+     bit-field widths, member types that the test itself reads as one, and two arrays of such elements whatever their counts,
+     since a flexible array member in the other file matches each; question 736, session 3's Audit F, point 5): C calls
      both compatible with one type of another file (C 6.2.7), which then returns the `static A` as a `B *` without a cast
-     or a diagnostic, and a wrong comparison verified, before this row too. In C++ such a structure takes its typedef's
-     name and has no such compatibility. Two structures of different tags stay two types: the other file cannot return one
+     or a diagnostic, and a wrong comparison verified, before this row too. The rule holds in C++ as in C, whatever the
+     linkage: a C file behind an `extern "C"` declaration sees one type there too. Two structures of different tags stay two types: the other file cannot return one
      as the other without a cast or a diagnostic, and compilers treat the two as not aliasing. A
      range atom and a predicate instance in such an `ensures` are refused today; the row that accepts them extends (C).
    - One helper, used by the lowering's `cov_of` itself, decides "handed out" and the allow-list for the encoder, which
@@ -415,8 +416,9 @@ not guarantees):
 - What item 8 catches of a handed-out local is the result of a function without a body. The local can also come back as
   an argument (`poke(where())` from another unit), and another unit reads two results of `where()` as two objects: both
   are older than this row and unsound in principle (question 726: stated on the page, fixed by M6's contract manifest). A function of another file that returns the pointer
-  under a type of another width or kind, by a cast, is not caught either: cerastes refuses that file, and trusts it
-  when it is not verified.
+  under a type that is not compatible with its own, by a cast or through a `void *` (`void *p = where(); return p;`, with
+  no diagnostic), is not caught either: (C) follows what C calls one type, not what a compiler lets through. cerastes refuses
+  that file, and trusts it when it is not verified (question 738; the page "Verifying a program" says so).
 - Limits: two `owning` `static` locals over calls of two declared-only functions that each hand back an owned object
   give no answer in minutes, as the same ownership written by hand does. Two `static` locals that both cover one
   output, an internal error before, are read right since Part X.

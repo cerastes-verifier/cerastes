@@ -239,6 +239,9 @@ struct StructType
     std::string c_name; // the C type name for messages ("struct S"; the encoder sets what the program spells)
     SrcLoc loc;         // the definition
     std::vector<StructMember> members; // in declaration order; add with Program::add_member
+    // Record 0076 item 8 (C), question 736: C's compatibility across translation units (C 6.2.7p1) goes by tag and members.  The encoder sets this after add_struct where the source
+    // gives no tag (`tag` may hold the typedef's name all the same).  Only rule (C)'s type test reads it; VIR identity does not.
+    bool untagged {false};
 };
 
 // One step from an object to a cell of its value (a member or an element); see ValueCell and decision 0064 item 12

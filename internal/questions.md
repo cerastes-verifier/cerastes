@@ -3334,6 +3334,13 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   int v; } A;` and `typedef struct { int v; } B;` are two types in one file, and C calls both compatible with one structure without
   a tag in another file, so a function defined there may return this file's `static A` as a `B *` with no cast and no diagnostic from
   gcc or clang; a `check` that the two objects are apart verified and is false when the program runs. **Settled:** the type test of
-  rule (C) reads two structures as one when neither has a tag, or both have the same tag, and their members correspond; the
+  rule (C) reads two structures as one when neither has a tag, or both have the same tag, and their members correspond, in C++
+  too (a C++ file with `extern "C"` functions beside a C file verified the same wrong program); the
   `static` local is then refused at its declaration (`cerastes-unsupported_declaration`: declare it at file scope). *Alternative:* any
   two structures without a tag count as one: simpler, and it refuses more.
+- **738. The type a function defined elsewhere returns** (unsound where the trust is broken, as before this row; stated). Rule (C)
+  goes by the types C calls compatible across files. A function of another file can also return this file's `static A` as another
+  structure through a `void *`, with no cast and no diagnostic; clang (not gcc) then lets the two alias. **Settled** (the auditor's
+  option 1): the page says that such a function is trusted to return an object of the type it declares; cerastes refuses the
+  function where it verifies that file. *Alternative:* refuse every handed-out `static` local beside any output of a function without a body that the
+  cover does not list exactly, whatever its type: closed, and it refuses most files that hand one out.
