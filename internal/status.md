@@ -21,6 +21,62 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.7, session 2 (2026-12-22): Parts A and X committed (function pointers as parameters, arguments and locals; what a function defined elsewhere can change); question 717's wrong verification closed; the full check green; 2 of 9 (likely 11) sessions used
+
+**Outcome.** On the branch `m4.7` (nothing pushed): `fa759b07` the owner's answers to 717, 718, 722 in record 0076; **`bd865404`
+Commit 1 (Part A)**: a function pointer is a parameter, an argument or a local; a call through it is checked against its type; a function
+that does not satisfy the type is reported where it becomes a pointer (new category `function-type`); **`c17d04a6` Commit 2
+(Part X)**, planned for session 3: after a call of a function that is only declared, the `static` locals it could reach by calling back
+are unknown (717), and such functions may take and return function pointers. **The full check:** **green** at `c17d04a6` (on the box, 24 jobs, 10:34Z to 14:12Z, one run): 32,407
+passed, 0 failed, 12 skipped, native-ok clang and GCC 6,261 each; the corpus lint 13,376 files clean; the VIR self-test 4,860 + 1,483, 0
+problems, its run 4,860 passed; token table, walker oracle, docs clean; the long tier ran. The close commit is documents only.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): answer 726 and 727 (two wrong verifications older than this row); review
+723, 724, 728 to 732; start session 3.
+
+**Audits.** Part A: one round (507 programs): no wrong program verifies; one blocking finding (a `static` array beside a function type was
+refused with an internal text), two for the lint; fixed, a re-read passed. Part X: five short rounds (about 450 programs). Round 1:
+**a wrong program verified** (a function of another file returns a pointer to a part of a `static` structure; the base verifies it too), and
+the first form of the rule rejected ordinary programs; the rule was rewritten with the advisor (728). Rounds 2 to 4 found its last
+gaps (`reads`, `enum` against `int`, `int` against `unsigned`: all verified before the row too); round 5: clean.
+
+**Questions.** The owner: 717 (a), 718 (a), 722 (a) and (b) (before the session); 725 (a), one `expect:` line, during it; he was told of
+two prices of 717's fix his question had not named. With the advisor (five calls and one follow-up, `internal/pending/m4.7/s2/advisor-report-*.md`): 723
+(record 0076 item 8's first half in Commit 1, else Commit 1 verified a wrong program), 724 (Part X in this session), 728 to 731; 732 by the
+orchestrator, read by an audit round. Open: 726, 727. 722 (b) is sized for Part C: about half a session (`internal/notes/m4.7.md`).
+
+**Proofs.** Each commit against the baseline at `fa759b07` (4,802 self-test files, 12,696 regenerated files, 6,873 rejection lines): Commit
+1, 12,696 identical; Commit 2, 12,694, the other two being 725's test. Part A's tests: 685 passed; Part X's: 722 passed, 8 failed in
+two pairs of new test programs, corrected; every file added or changed after that run (about 50) was run singly, not through
+`run_tests.py`: the full check is their run. Mutation lanes: 415 and 999 mutants; the unkilled new groups (1 and 18) each have a reason.
+
+**Expectation corrections** (question 160; all in tests of this session, none committed before): Part A: `fnptr_reject_pure_parameter.c`
+(the line), five test programs; Part X: the lists in `test-mutator-d-report-1.md` to `-5.md` (five pins moved with the rule 728 and its fixes,
+the others faulty programs). **Existing lines changed:** `range_reject_function_pointer.c` (F5), `owning_field_cover_fresh_leak.c` (725),
+five pins of Commit 1 that Part X opens.
+
+**Deviations.** (1) Part X, session 3's, was done here (724). (2) The orchestrator ran the baseline and the proof scripts (the plan:
+edg-backend). (3) 228 test files for Part X against the plan's 30, 214 for Part A (and 35 Viper fixtures) against 70: each rule needs its must-verify and
+must-fail in both places. (4) Two refusals the plan does not list: a function whose contract holds `cerastes_string` converted to a
+pointer; a handed-out `static` local (725). (5) For about 25 minutes twice, 7 slots instead of 5, two of them without a prover.
+(6) `encoding.md`'s paragraph on Part X's lowering is the orchestrator's. **Cuts:** nine of session 1's 139 pre-registered tests,
+near-duplicates named in their index (a tenth was restored). **Not built, with a home:** record 0076 "Not built".
+
+**Surprises.** (1) Three agents met the same hole within ten minutes: the plan had put the rule that closes it into the next part. (2) The
+first sound form of Part X made `obj_delete(p)` an error beside any `static` counter; the audit was asked for correct programs too and
+found it. (3) The test writer, working from the record, found the refusal wider than the question the owner had answered.
+
+**Documents.** Records 0076 (items 2, 4, 5, 8, Consequences, "Not built"), 0011, 0041, 0045, 0052, 0054; `internal/encoding.md`,
+`internal/il-inventory.md`; `internal/questions.md` (723 to 732); `internal/notes/m4.7.md` "Session 2", `m4.8.md`, `process.md`; `plan.md`;
+the handoff. Pages: "Error messages" (`function-type`), "Memory and ownership" (calls that may come back), "Verifying a program".
+`internal/pending/m4.7/s2/`: reports, briefings, probes, tools, the state log.
+
+**Machines.** Workstation: no container; nine side worktrees, eleven snapshot refs, 6 GB of outputs and four `/tmp` directories removed, no
+process left; zombies 1 before, 1 after (the desktop's speech service); disk used 300 GB before, 275 GB after. Box: the
+container `m4.7-s2-check` removed, none kept; bundle, logs, generated Viper deleted, the lane kept; no zombie of ours before
+or after (one at 08:33Z and one at 09:15Z were others'), none at the end; 483 GB free before, 495 GB after. **Time:** 00:58Z to 14:20Z, the work until 08:33Z, then the wait for S11's
+check and ours; one compaction, after Commit 2: nothing was started after it but the check and the close.
+
 ## M4.7, session 1 (2026-12-21): record 0076 (Function pointers) filed, the spikes passed, the fork series and Commit R committed; nothing of the feature built (as planned); 1 of 9 (likely 11) sessions used
 
 **Outcome.** The session prepares the row, as its plan says. On the branch `m4.7` (nothing pushed): `a66e596e` **record

@@ -290,3 +290,22 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   build: it saved about two hours. (4) A cut that must carry only one item's part of a shared file (`selftest.cpp`,
   `memory.adoc`) is made with `cut2.sh`'s `path=file`. (5) After an API-limit stop, resume each agent with a message;
   it continues from its state file.
+
+## From M4.7 session 2 (2026-12-22)
+
+- When several agents meet the same missing rule at once, stop and settle the rule first: the encoder's, the VIR's and the lint's owner each
+  reported within ten minutes that the trusted method lacked the `static` locals' atoms; the plan had put that rule into the next part.
+- Ask an auditor of a new refusal or a weaker assumption for **correct programs too**: Part X's first form was sound and rejected
+  `p = get(); put(p);` and `obj_delete(p)` beside any `static` counter; only a round that ran ordinary code showed it.
+- A premise like "that needs a cast" is checked with the compilers' **default** flags before it goes into a record.
+- Lint every new test's regenerated Viper **before** the commit is cut (`check.sh` lints them all): four tests had a shape the lint refuses.
+- `test_run_tests.py` runs `bootstrap.sh`: in a side worktree whose `third_party/*` and `build/tools` are symlinks two of its tests fail, and it
+  rebuilds `viper-tokens.jar` in the main worktree through the link. Leave it to the full check, or run it in the main worktree.
+- A snapshot per audit round (`tools/snap.sh`, `mkwt.sh`, `proofs.sh`) let the next part's code go on in the tree while the last one was
+  audited, tested and proved: a round cost about 45 minutes.
+- A job that waits for the box runs **on the box** (`tools/box-wait-on-box.sh`: detached, one instance by `flock`, its pid and log beside
+  it), read from the session by an hourly timer. The first waiter ran here and Claude Code stopped it when another session's provers
+  used up this machine's memory; no check had started. Remove its files at the close.
+- **A red full check under load is not a finding yet.** S11's check ended with seven "Silicon timed out after 600s" while other users'
+  jobs held the box's load near 1,900; ours, started four minutes later at the same job count, met a falling load (113 within
+  two hours), ran the same seven cases and was green.

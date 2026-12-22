@@ -7,9 +7,9 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is M4.7's planning and its session 1
-(2026-12-21: its row at nine sessions, likely eleven; questions 700 to 722; the "Questions" line of "Running a
-session"); before it, M4.6 session 9 (2026-12-21: its rows name questions 663 and 668; M4.6's close, 2026-12-20,
+planning sessions and the orchestrator read it and agents do not. The last change is M4.7's session 2 (2026-12-22:
+its row, two sessions used); before it, M4.7's planning and its session 1 (2026-12-21: its row at nine sessions, likely
+eleven; questions 700 to 722; the "Questions" line of "Running a session"); before it, M4.6 session 9 (2026-12-21: its rows name questions 663 and 668; M4.6's close, 2026-12-20,
 marked them done); before it, the planning of M4.6
 (2026-12-15: its row at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions'
 scope rows moved to `internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows
@@ -194,7 +194,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
 | 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); question 667 designed, its build the owner's call (question 672) |
-| 2 | **M4.7 Function pointers** | done sessions only | **9 (11)**, planned 2026-12-21 (`.claude/plans/m4-7-function-pointers.md`): the row's 1 became 5 (6) for the core, 2 for the owner's answer 700 (every position), 1 (2) for 701 (the by-reference form), 1 for 715 and 716; **1 used** (session 1, 2026-12-21: record 0076, Step 0, the fork series; nothing of the feature built yet) |
+| 2 | **M4.7 Function pointers** | done sessions only | **9 (11)**, planned 2026-12-21 (`.claude/plans/m4-7-function-pointers.md`): the row's 1 became 5 (6) for the core, 2 for the owner's answer 700 (every position), 1 (2) for 701 (the by-reference form), 1 for 715 and 716; **2 used** (session 1, 2026-12-21: record 0076, Step 0, the fork series; session 2, 2026-12-22: Commit 1, Part A `bd865404`, and Commit 2, Part X `c17d04a6`, which closes question 717) |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
 | 5 | **S12 A `return` inside a loop** | done sessions only (any time before row 9) | 1 (2), sized at its planning |

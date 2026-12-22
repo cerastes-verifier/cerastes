@@ -1,4 +1,4 @@
-# Handoff after M4.7 session 1 (2026-12-21): record 0076 filed, Step 0 done, the fork series committed; nothing of function pointers built yet; next: M4.7 session 2, Part A
+# Handoff after M4.7 session 2 (2026-12-22): function pointers as parameters, arguments and locals verify (Commit 1), and a function defined elsewhere can no longer change a `static` local unseen (Commit 2); next: M4.7 session 3, the fork lane's end and the pin
 
 **Who reads this:** every session of this row, all of it, after `CLAUDE.md`. It is kept short on purpose (owner,
 2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
@@ -6,93 +6,84 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and
 open questions.
 
-**This file is the branch `m4.7`'s.** Two other sessions were live beside this one, each on its own branch and
-worktree: **M4.6's session 10** (question 667; branch `m4.6`), which writes `main`'s handoff, and **S11** (loop places;
-branch `s11`, plan `.claude/plans/s11-loop-places.md` on `main`). Their state, owner steps and questions (from 671; 750
-to 757) are there, not here. **Merge M** (§3) brings them in.
+**This file is the branch `m4.7`'s.** **M4.6** is live beside it (branch `m4.6`: its session 10 closed on that branch, its session 11
+was running at this close); its state, owner steps and questions are in its own handoff. **S11** is done and in `main` (`119d3d93`,
+pushed on 2026-12-22, with your answers to its questions). **Merge M** (§3) waits until `main` holds M4.6's close too.
 
 **M4.7 makes C function pointers verifiable**: a function type carries a contract, written on its typedef; a call
 through a pointer is checked against it; the place where a function becomes a pointer is where cerastes proves that the
 function meets it. The plan: `.claude/plans/m4-7-function-pointers.md` (nine sessions, likely eleven); the rule:
-**`internal/decisions/0076-function-pointers.md`, which wins over the plan**. **1 session of 9 (likely 11) used.** This
-session only prepared, as planned:
-- **Record 0076 is filed** (`a66e596e`), after the spikes and one advisor checkpoint. The checkpoint changed the plan's
-  item 8: two programs verified wrongly under the rule the plan had for `static` locals (question 719).
-- **The Silicon spikes passed** (S62): the dispatcher, and the predicate instance over `*n` that `byref.c` needs; every
-  must-fail twin fails at a row that has a category. The IL probes (P94) took the plan's first branch in every row.
-- **The fork series is committed** on the fork's branch `cerastes-fntype` (four commits, tip `59c521cb6e`), local:
-  `requires` and `ensures` can stand on a typedef of a function type. Its suites, its audit and its merge are session
-  3's.
-- **Commit R** (60c53de0): seven messages and 16 test comments name the right home of forms this row does not build.
-- **Part A's tests are written, not run** (139 files): every outcome in them is a prediction.
+**`internal/decisions/0076-function-pointers.md`, which wins over the plan**. **2 sessions of 9 (likely 11) used**; this one did
+session 2's Part A and Part X of session 3.
+- **Commit 1, Part A** (`bd865404`): plain function types; function pointers as parameters, arguments and locals whose address
+  is not taken (`const` ones too); a function's name where a pointer is expected; the dispatcher; calls through a pointer;
+  the new error category `function-type`; a recursion through a pointer is refused.
+- **Commit 2, Part X** (`c17d04a6`): what a function defined elsewhere can change. It closes question 717 (a wrong program that
+  verified before this row): after a call of a function that is only declared, the `static` locals it could reach by calling
+  back are unknown. Declared-only functions may take and return function pointers.
+- **Audits:** Part A one round and a re-read, Part X five short rounds: about 1,000 programs. They found wrong programs of one
+  family that verified (a function of another file returns the address of a `static` local of this file, or of a part of it, also
+  under another integer type), all older than this row, and closed them.
 
 ## 1. State
 
-- **Git.** Branch `m4.7` (worktree `.claude/worktrees/m4.7`) = `6e27aaf7` (`main` when the row was planned) +
-  `b22e7529` (the planning) + `a66e596e` (the record, Step 0) + `60c53de0` (Commit R) + the close. **Not pushed.**
-  `main` has moved since: `ae534ff6`, S11's planning (documents only), so it cannot be fast-forwarded to this branch
-  before Merge M. The branches `m4.6` and `s11`, their worktrees and the main checkout were not touched.
-- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 64 jobs, at `60c53de0`): **green**, first run
-  (22:16Z to 23:42Z): 30,915 passed, 0 failed, 12 skipped (11 for macOS only, and the VeriFast originals); native-ok
-  clang and GCC 5,962 each; the corpus lint 12,696 files clean; the VIR self-test 4,802 lowering and 1,418 rejection
-  cases, 0 problems, its run 4,802 passed and its lint clean; headers, docs, the token table, the walker oracle and
-  `check_parts.py` clean; the long tier ran. Log: `internal/pending/m4.7/s1/box-full-check.log.gz`.
-- **The baseline** at `b22e7529`: the VIR self-test 4,802 lowering and 1,418 rejection cases, 0 problems; 4,802
-  self-test files and 12,696 regenerated files linted with no file refused; the rejection corpus 4,731 runs, 6,873
-  lines, 0 mismatches. It is deleted with the session's scratch: session 2 cuts its own.
+- **Git.** Branch `m4.7` (worktree `.claude/worktrees/m4.7`) = session 1's close `96c3514b` + `fa759b07` (your answers to 717, 718,
+  722) + `bd865404` (Commit 1) + `c17d04a6` (Commit 2) + the close. **Not pushed.** `main` is `119d3d93` (S11), so it cannot be
+  fast-forwarded to this branch before Merge M. The branch `m4.6`, its worktree and the main checkout were not touched.
+- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 24 jobs, at `c17d04a6`, 10:34Z to 14:12Z): **green**, once, no rerun: 32,407 passed,
+  0 failed, 12 skipped (native-ok clang and GCC 6,261 each); the corpus lint 13,376 files clean; the VIR self-test 4,860
+  lowering and 1,483 rejection cases, 0 problems, its run 4,860 passed and its lint clean; the harness's own tests, the token
+  table, the walker oracle (136 goldens) and the docs clean; "check.sh: all green", the long tier ran. Log:
+  `internal/pending/m4.7/s2/box-full-check.log.gz`. The close commit after it holds documents only.
+- **The proofs** of Commit 2 against the session's baseline (`fa759b07`): 12,694 existing regenerated files byte-identical; the only two
+  that differ are both modes of the test of question 725; the rejection corpus differs only by the listed flips; the VIR
+  self-test 4,860 lowering and 1,483 rejection cases, 0 problems.
 - **CI:** nothing of this branch has run there.
 - **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
 - **The fork.** `~/Documents/compiler` is on `cerastes` (`f60b5cabed`), untouched. The series' worktree is
-  `.claude/worktrees/m4.7-fork` (4.8 GB with its `build/`, kept for session 3). `.claude/worktrees/m4.7-edg` does not
-  exist yet.
-- **Machines.** *This workstation:* the session started no container and leaves no process; removed: the worktree
-  `base-wt`, two refs under `refs/tmp/`, the bundles, the baseline's outputs and the frozen binaries. Kept: this
-  worktree's `build/` (session 2 builds there) and the fork's worktree. Zombies 1 before and 1 after: the desktop's
-  speech service (`sd_espeak-ng-mb`), not ours. Disk used 267 GB before, 296 GB after (the other two sessions wrote
-  here too). *The box:* the container `m4.7-s1-check` (`--init`) removed, none kept; bundles, logs and the check's
-  generated Viper deleted. Kept: the lane `~/cerastes-m4.7/base` (6.4 GB) for the row's later full checks. Zombies 0
-  before, 0 after. Disk used 398 GB before, 413 GB after (others use it too).
+  `.claude/worktrees/m4.7-fork` (branch `cerastes-fntype`, tip `59c521cb6e`, 4.8 GB with its `build/`, kept for session 3).
+  `.claude/worktrees/m4.7-edg` does not exist yet.
+- **Machines.** *This workstation:* no container started, no process left. Removed: nine side worktrees, eleven refs under
+  `refs/tmp/`, the baseline's and snapshots' outputs, the frozen binaries, the agents' scratch, four `/tmp` directories. Kept: this
+  worktree's `build/` (session 3 builds there) and the fork's worktree. Other small `cerastes-*` and `tmp*` directories in `/tmp` are
+  M4.6's, S11's or not attributable: left. *The box:* the container `m4.7-s2-check` (`--init`) removed, none kept; the bundle, logs and
+  generated Viper deleted. Kept: the lane `~/cerastes-m4.7/base` (6.4 GB, at `c17d04a6`).
 
 ## 2. Owner steps
 
-1. **Answer §8.** 722 (its first form) is wanted before session 2 builds Part A; 717, the one with a soundness side,
-   before Part X (session 3); **718 must be answered before Part C's commit (session 5)**: it edits an `expect:` line,
-   so no default stands for you.
-2. **Review** `internal/questions.md`, "M4.7 session 1" (719 to 721, settled with the advisor) and the planning's 704
-   to 713.
-3. **Start the next session:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7 && claude --agent
-   orchestrator --model opus --effort xhigh`, first message `M4.7, session 2, from Part A
+1. **Answer §8** (726, 727: two holes older than this row; neither blocks session 3, and no default is taken for either).
+2. **Know two prices of 717's fix** (both told in the session): `static struct state st; init_state(&st);` with `init_state` only
+   declared is an error now (declare `st` at file scope); and in a file that calls a function defined elsewhere, a `static` local
+   whose address the file hands out is refused where it owns heap memory, or where one of those functions returns a pointer that could
+   point into it: the test is by type, and reads integer types of one width as one (`size_t` beside a `long *` result, `unsigned char`
+   beside `char *`). No other test of the suite (686 files looked at) is refused by it.
+3. **Review** `internal/questions.md`, "M4.7 session 2" (723, 724, 728 to 732: settled with the advisor or by the audits).
+4. **Start the next session:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7 && claude --agent
+   orchestrator --model opus --effort xhigh`, first message `M4.7, session 3, from the fork lane's end
    (.claude/plans/m4-7-function-pointers.md)`.
-4. **Nothing to push yet.** Pushing the branch `m4.7` is your choice; the fork's push is asked for in session 3, when
-   the series is merged into its `cerastes`.
+5. **Nothing to push yet.** The fork's push is asked for in session 3, when the series is merged into its `cerastes`.
 
-## 3. The next session's first steps (session 2: Part A, Commit 1)
+## 3. The next session's first steps (session 3: the fork lane's end, Part E; Part X is done)
 
-- **Merge M first, if `main` holds session 10's close commit** (`git log main`): `git merge main` here, never a rebase;
-  the plan's §0 says which files conflict and who resolves each; then the build, the baseline at the merged tip, this
-  row's tests. **S11 is newer than the plan:** if `main` holds its close too, the same merge brings it in; if S11
-  closes later, a second merge does, at a split point, by the same rules (the plan has one merge: a deviation to list).
-  S11 changes emitted Viper: its lists `internal/pending/s11/s<n>/va-list.txt` and `vb-list.txt` say which files may
-  differ afterwards.
-- **While another orchestrator is live** (`pgrep -af 'agent orchestrator'`, its directory in `/proc/<pid>/cwd`), the
-  plan's §0 "Beside M4.6's session 10" binds: at most 5 verifier runs (S11 holds itself to 3) and never more than 12
-  minus `pgrep -c java`, no watchdog, no local `check.sh`, nothing of ours on the box beside another session's full
-  check.
-- **Read** record 0076 in the place of the plan's §2, `internal/notes/m4.7.md` "Session 1" (what Part A must know, with
-  file and line), the plan's §4 "Part A" and §7 to §9.
-- **The baseline** at the branch's tip: `internal/pending/m4.7/s1/tools/baseline.sh` (paths to change; pass the
-  self-test lint `st/*.vpr`, not the directory: a directory without a MANIFEST is reported as one problem).
-- **The test-mutator, before Part A's build is ready:** drop the ten near-duplicates `INDEX.md` names, bring the 61
-  `error` headers to the grammar of question 720 (`expect: error function-type:<row category> @ L<n>`, with the
-  harness's change and its self-test), add the tests record 0076 gained at its filing (an escaped `static` local is
-  Part X's), a block-scope `extern` declaration of a function pointer, S62 (a)'s fixtures into
-  `tests/viper-smoke/memory/` with their twins (the two `_unframed` ones verify a wrong emission on purpose: labelled
-  as controls, or left out; they are no rule's must-verify test).
-- **Audit A's list** grew by: the implicit atoms of the two synthesized functions are a set; the front end takes two
-  contract types, the plain type and C's compatible enumeration types as one type without a word; `?:` is typed by its
-  first arm; the lint refuses any range on a pointer's formal.
-- **Flips in Part A:** `reject_function_pointer.c` (F2) and `range_reject_function_pointer.c` (F5: the plan lists it
-  for Part R; its new line is a `rejected` at the range atom).
+- **Merge M first, if `main` holds M4.6's sessions 10 and 11** (`git log main`; session 10's close on the branch `m4.6`: `89b9a6e1`,
+  `96442af1`, `c220ed2e`): `git merge main` here, never a rebase; the plan's §0 says who resolves each file; then the build, the
+  baseline at the merged tip, this row's tests. If `main` does not hold them yet, go on without the merge: the plan wants one.
+  *Known already* (a trial merge with `main` = `119d3d93`): S11 alone conflicts in this file, `internal/questions.md`,
+  `internal/status.md`, `plan.md`, `scripts/test_lint_viper.py`, `src/viper/selftest.cpp` and `src/viper/selftest_cases75.inc`, a name both
+  branches took: ours becomes the next free number (`main` has 75 and 76). S11 and this row both changed `src/vir/lower.cpp`: git merges
+  it without a conflict, so the auditor reads the functions both changed. S11 changes emitted Viper: `internal/pending/s11/s1/`
+  `va-list.txt`, `vb-list.txt`, `va-selftest.txt` and `vb-selftest.txt` (in `main`) say which files may differ.
+- **While another orchestrator is live** (`pgrep -af 'agent orchestrator'`, its directory in `/proc/<pid>/cwd`), the plan's §0 "Beside
+  M4.6's session 10" binds: at most 5 verifier runs and never more than 12 minus `pgrep -c java`, no watchdog, no local
+  `check.sh`, nothing of ours on the box beside another session's full check (this session waited for S11's).
+- **Read** record 0076, `internal/notes/m4.7.md` "Session 2" and "Session 1", the plan's §3 "The fork lane", §4 "Part E", §7 to §9.
+- **The fork lane** (edg-fork): the two 64-bit suites on the box; cerastes's regeneration, rejections and walker goldens against the series
+  in a new worktree `m4.7-edg`; Audit F (60 minutes; it also takes record 0076 item 8 (C)'s open point: two structures without a
+  tag); the merge of `cerastes-fntype` into the fork's `cerastes`; the suites once more.
+- **Part E** (edg-backend; Commit 3): the pin, the feature-macro guard; byte-identical regeneration. Then the owner pushes the fork.
+- **The baseline and the snapshots:** `internal/pending/m4.7/s2/tools/` (`mkwt.sh` builds a frozen worktree of a revision,
+  `baseline.sh`, `snap.sh`, `proofs.sh` with `analyze.py`, `land.sh`): change the session's directory in them first.
+- **If time is left**, Part B is session 4's (contract types): it opens with P94 (d) on the series.
 
 ## 4. Rules for every session
 
@@ -142,7 +133,8 @@ session only prepared, as planned:
   of 172 cores (251 GB) and three `strcmp` long-tier runs passed 900 s, though they finish within 459 s on a quiet
   machine and session 5's check at 48 jobs was green: the cause is not confirmed; their limit is now 1800 s); the
   recipe: `internal/pending/m4.7/s1/briefings/box.md` (session 1's briefing, in phases: phase 1 made the lane, a later
-  session starts at phase 2 with its own hashes and names; a bundle into **this row's lane `~/cerastes-m4.7/base`**,
+  session starts at phase 2 with its own hashes and names; `internal/pending/m4.7/s2/briefings/box.md` is session 2's; a
+  bundle into **this row's lane `~/cerastes-m4.7/base`**,
   `docker run -d --init`, `scripts/bootstrap.sh --build-only`, then `CERASTES_LONG=1 scripts/check.sh`); clean up
   wherever it ran.
 - **The EDG fork:** edited only in a worktree of `~/Documents/compiler` (the clone's own checkout is the owner's); a
@@ -171,84 +163,71 @@ session only prepared, as planned:
 
 ## 5. Known gaps carried
 
-M4.6's are in `main`'s handoff §5 and `internal/notes/m8.md`, `m4.8.md`, `s15.md` (Merge M folds them in). This row's:
-- **Unsound in principle, older than this row (question 717):** an exported function sets its `static` local, calls a
-  function that is only declared and reads the local again: cerastes keeps the old value although that function may
-  have called it back. Stated in record 0076 item 8 and record 0041 (corrected); not yet on a page. Probe:
-  `internal/pending/m4.7/s1/orch/o1_exported_static_callback.c`.
-- **What S62 (c) does not carry** (Part N1 spikes it or refuses it): two instances in one contract with a loaded
-  pointer among them, two places with `*n == *m`, a predicate loop beside `owns(*n)`, the call through a pointer inside
-  the by-reference filter.
-- **The fork series** compares a typedef's declarations, but not two typedefs of one name that C++ lookup merges (a
-  using-declaration after a typedef, two using-directives): P94 (d), session 4.
-- **Every form of record 0076's "Not built"** is refused today and gets its pin with its part.
+M4.6's are in `main`'s handoff §5 and `internal/notes/m8.md`, `m4.8.md`, `s15.md` (Merge M folds them in). This row's
+(details and probes: `internal/notes/m4.7.md` "Session 2"):
+- **Unsound in principle, older than this row:** a handed-out `static` local seen from two files (question 726); a leak not
+  reported beside an `owning` parameter of a function without a body (question 727).
+- **Stated limits of record 0076 item 8:** a recursion that closes only through another file is not detected; a function of another file
+  that casts the pointer it returns to a type of another width is trusted; two `owning` `static` locals over two declared-only
+  calls that each return an owned object get no answer in minutes.
+- **Older, fail closed, home M4.8:** two objects made and destroyed by declared-only functions end in an internal error (exit 3);
+  a function that gives an object away beside a file-scope variable it holds is refused; four kinds of owned outputs in one
+  function get no answer in 300 s.
+- **What S62 (c) does not carry** (Part N1 spikes it or refuses it): two instances in one contract with a loaded pointer among
+  them, two places with `*n == *m`, a predicate loop beside `owns(*n)`, the call through a pointer inside the by-reference filter.
+- **The fork series** compares a typedef's declarations, but not two typedefs of one name that C++ lookup merges: P94 (d), session 4.
+- **The lint** refuses valid units that no test may have (else `check.sh` is red), first of all a `static` array of scalars beside a
+  `static` structure (`internal/pending/m4.7/s2/probes/`, `internal/notes/m4.8.md`); it has two stated limits for function types; Part B
+  must replace its `contract type` comment switch by reading the type's clauses.
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From this session: [a tool copied from an earlier session may still name that session's
-branch: `land.sh` would have moved `m4.6`, live beside us; grep the copies for branch names before the first use]; [a
-session that only prepares takes about 4 hours, not 9: the agents run at once and nothing waits on Silicon]; [the
-advisor's checkpoint before a record is filed found the row's most serious error; it had the evidence on disk and the
-draft whole].
+`internal/notes/process.md`, "From M4.7 session 2". The ones session 3 needs: [the snapshot tools let the next part's code go on
+while the last one is audited, tested and proved]; [ask an audit of a new refusal for correct programs too]; [lint every new test's
+regenerated Viper before the commit is cut]; [`test_run_tests.py` fails in a side worktree and touches the main one's `build/tools`].
 
 ## 7. Acceptance
 
-Session 2's (the plan's §10): Commit 1 (Part A) with its proofs and Audit A passed; the full check once after the last
-code change; Merge M if it can be; the cleanup on every machine; the status entry (60 lines at most) and this file (250
-lines at most).
+Session 3's: the series merged into the fork's `cerastes` and its push asked for; Commit 3 (the pin); Merge M if it can be; the full
+check once after the last code change; the cleanup on every machine; the status entry (60 lines at most) and this file (250 lines at
+most).
 
 ## 8. Questions for the owner
 
-1. **Question 717: a `static` local that a function called back by name can change.** **Unsound in principle today,
-   older than this row** (a wrong program can be reported as verified).
-   - *The facts.* This program is verified today, and the `check` can fail:
+1. **Question 726: two files can hold one `static` structure.** **Unsound in principle today, older than this row** (a wrong
+   program can be reported as verified). Found by the advisor by reading on 2026-12-22, confirmed by Audit X's
+   second round: both programs below verify, in both files, on the base and today
+   (`internal/pending/m4.7/s2/probes/q726_*.c`).
+   - *The facts.* A function may hand out the address of its `static` local, with the right to it:
      ```c
-     void fire(void);                 // defined in another file, may call g(0)
-     int g(int x) { static int n; n = x; if (x > 0) fire(); CERASTES_CHECK(n == x); return 0; }
+     struct s *where(void) CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r)) { static struct s v; return &v; }
      ```
-     `g(1)` sets `n` to 1, `fire` calls `g(0)`, which sets `n` to 0, and the `check` compares 0 with 1. cerastes checks each
-     file on its own and trusts `fire`'s contract; for a global, that contract has to say that it changes (record 0041 item
-     3), but a contract cannot name a `static` local, so nobody is told. It needs an exported function that owns or reaches
-     a `static` local and calls a function that is only declared, which calls back into this file by name. Record 0076
-     closes the same hole for call-backs through a function pointer (question 719), not for this one, with or without
-     function pointers in the file.
-   - *Options.* (a) Close it in Part X (session 3), which builds the same mechanism: after a call of a function that is
-     only declared (vlibc's apart), the `static` locals of this file's exported functions are unknown. Price for users:
-     a program that relied on such a value gets a new error, and two such calls in one expression can be reported as
-     `unsequenced`; the way out is a file-scope variable, which a contract can name. Price for the row: an audit of its
-     own and the proof that only the listed tests change, not sized. In the suite's 12,696 regenerated files **one
-     test** has the shape (`owning_field_cover_fresh_leak.c`, both modes), so its Viper would change; whether its
-     `expect:` line would is not run. (b) A side session after M4.7, the limit stated on the "Verifying a program" page
-     meanwhile. (c) Only state the limit.
-   - *Recommendation:* (a). Unanswered when Part X starts, (a) is built; if that test's `expect:` line would change, it
-     waits for you.
-
-a
-
-2. **Question 718: one `expect:` line outside the plan's list of tests that may change.** **Fail closed. It needs your
-   answer: no default is taken for an `expect:` line** (before Part C's commit, session 5).
-   - *The facts.* `tests/memory/negative/forall_reject_form_pointer_global.c` pins two errors: a function pointer named
-     in a quantifier (`forall_function @ L20`, which stays) and, because no global function pointer is accepted today,
-     `unsupported_type @ L17` at the global's declaration. Your answer 700 has Part C accept such globals, so the
-     second line goes. The planning's list (F4) missed this file.
-   - *Options.* (a) F4 gains the file: L17's line is dropped when Part C lands, L20's stays. (b) Rewrite the test so
-     that it does not declare a global. *Recommendation:* (a).
-
-a
-
-3. **Question 722: two forms nobody asked you about.** **Fail closed** (both are refused with a message; that is what
-   stands until you answer). Your answer 700 was "every position", so each is a hole a user may meet.
-   - *A `const` local or parameter that is a function pointer* (`int (*const p)(int) = inc;`). The plan sends every
-     `const` function-pointer object that is not an array to S15 (question 711), whose reason is read-only storage; a
-     local or a parameter whose address is not taken needs none (a `const int` local and an `int *const` local verify
-     today). *Options:* (a) accept it in Part A (session 2): the record's S15 line amended first, a small change and
-     about four tests (an estimate); (b) leave it to S15. *Recommendation:* (a).
-
-a
-
-   - *A predicate of your own over a structure with a function-pointer member* (a list node that holds a callback,
-     owned by a recursive predicate). *Options:* (a) refuse it, home M8, as record 0076 has it; (b) build it in Part C
-     (session 5): the lint's share is about 15 lines, the encoder's and the lowering's are not sized; session 2 would
-     size it and tell you before Part C. *Recommendation:* (a), and (b) if you expect to write such predicates.
-
-b
+     Inside this file cerastes knows that two calls may return the same object. In another file `where` has no body, and there
+     its contract reads as "a fresh object each time": `a = where(); b = where(); CERASTES_CHECK(a != b);` verifies there and
+     is false. The other direction is open too: `void poke(struct s *p) requires(owns(*p)) { p->k = 1; where()->k = 2;
+     CERASTES_CHECK(p->k == 1); }` verifies in this file, and the other file may call `poke(where())`. Part X closed the third
+     way (a function of another file returns the address or a part of it). What
+     is left of that way: the other file casts the pointer to a type of another width or kind before it returns it; cerastes
+     refuses such a file, and trusts it when it is a file cerastes never sees.
+   - *Options.* (a) Refuse it at the source: a function whose name other files can use may not hand out its `static` local
+     under `owns`, `reads` or `live` (`static` functions may). Fail closed; by a text search about 18 existing files hand one
+     out so, three examples of the pages among them: their `expect:` lines would change, each listed for you first. (b) State the limit on the
+     "Verifying a program" page (the single-unit assumption). (c) M6's contract manifest: the contract says "the same
+     object each time", and other files read it so.
+   - *Recommendation:* (b) now, with (c) as the fix's home; (a) if you want no known hole meanwhile. No default is taken: (a)
+     changes `expect:` lines, and (b) and (c) are not fail closed. No session waits for it.
+2. **Question 727: a leak that is not reported.** **Unsound today, older than this row** (a program that leaks is reported as
+   verified). Found while building Part X, run on the base:
+   ```c
+   int **make(CERASTES_OWNING int **p)                       // defined in another file
+       CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))
+       CERASTES_ENSURES(r, *r == NULL || cerastes_owns_block(*r));
+   void use(void) { int **q = NULL; int **p = make(q); }     // *p's block is dropped: "verified"
+   ```
+   - *The facts.* With `char **` in the place of the parameter's `int **` the leak is reported. When a function without a body has
+     an `owning` parameter of the same type as what its result points to, cerastes drops the clause that hands over `*r`'s block:
+     record 0055 calls that right because the function "still holds the block at its return and is reported", but a function
+     without a body has no return. Program: `internal/pending/m4.7/s2/probes/q727_p2.c` with its control.
+   - *Options.* (a) Keep the clause for a function without a body when its output is not covered: a small change in the
+     lowering with an audit of its own; it changes the Viper of existing programs of the shape (not counted yet). (b) State it.
+   - *Recommendation:* (a), in M4.8 or as a side session; it is not function pointers' work. Unanswered, it stays open in §5.
