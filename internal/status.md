@@ -43,11 +43,12 @@ walker oracle and the docs green; the corpus lint read only the rerun's two file
 `build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean files,
 the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR cases,
 passed. Not "all green": a second full run (the plan's one more run), started at 03:42Z, was stopped by the owner at
-03:47Z to move to the next session; question 681. CI not read: run 50879192364 (the owner's push of `6e27aaf7`) stayed
-queued from 19:20Z to the close; the push's Docs run passed.
+03:47Z to move to the next session; the timed-out test moves to `tests/long` in session 11 (question 681 (a)). CI not
+read: run 50879192364 (the owner's push of `6e27aaf7`) stayed queued from 19:20Z to the close; the push's Docs run
+passed.
 
 **What the owner needs to do** (`internal/handoff.md` §2, §8): drop the main checkout's uncommitted answers, merge and
-push; answer questions 678 to 681 (§8).
+push (the owner answered 678 to 681 with their recommendations at the close).
 
 **How it went.** One design (session 9's) and four audit rounds. Audit A (full round, c3) blocked on a command-line
 body that forms a name by pasting, on the orchestrator's narrowing for `linux`/`unix` (refuted by two programs) and on
@@ -73,8 +74,8 @@ container `m4.6-s10-check` (`--init`) removed, none kept; no process of ours; zo
 free before and after (the second run's container `m4.6-s10-check2` (`--init`) removed too: zombies 0, 367 GB free);
 the lane `~/cerastes-e1e2/base` left at `0d353fb0`, its session-10 logs, ref and bundles deleted.
 
-**Next.** The owner's answers to §8 and the merge of the three sessions' branches (§2); then M4.7's next session (its
-sessions 1 and 2 ran beside this one) or S11's; M4.6's ten sessions are used.
+**Next.** M4.6 session 11, the final (the owner, 2026-12-22): question 679 (a), the source scan's refusals
+(`internal/handoff.md` §3); the merge of the three sessions' branches (§2) before or after it.
 
 ## M4.6, session 9 (2026-12-20/21): questions 663 (rule P) and 668 (a lend beside a held group) committed; the full check green; 9 of 10 sessions used
 

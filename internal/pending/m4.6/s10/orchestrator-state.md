@@ -435,3 +435,9 @@ eleventh session is the owner's question at once; no c7 on my own.
   process of ours. Locally: the heartbeat stopped, the scratchpad emptied (its bundle and box report 3, the report kept
   in reports/); zombies 1 (the desktop's speech dispatcher's, not ours); disk 293/141 GB used/free.
 - 03:47Z the last commit: status, handoff (250 lines), questions.md (the owner's instruction), this log.
+- ~03:55Z the owner: "Follow recommendation for all 4" (678 to 681 (a)): logged in questions.md; handoff §8 none open.
+  test-mutator-681 started for 681's move. The owner then: "Actually lets just do one more session ... the final":
+  M4.6 session 11 for question 679 (a) (handoff §3, §7; plan.md's row; status Next; questions.md). The owner: "Just add it
+  to the next session": test-mutator-681 stopped (TaskStop); its uncommitted move reverted (the old file restored from
+  HEAD, the new copy removed); no process of it left (the running provers are M4.7's); 681's move is session 11's item 4.
+- 03:58Z the last commit (handoff, status, questions, plan.md, this log).

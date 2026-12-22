@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file); the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); M4.6's ten sessions used; next: M4.7 (its sessions 1 and 2 ran beside this one)
+# Handoff after M4.6 session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file); the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); next: M4.6 session 11, the final one (question 679)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -32,8 +32,8 @@ closes an older hole of the source scan (decision 0074 item 18); five reader sha
   `build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean
   files, the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR
   cases, passed. Not "all green": a second full run (the plan's one more run), started at 03:42Z, was stopped by the
-  owner at 03:47Z to move to the next session; question 681. Logs: `internal/pending/m4.6/s10/box-full-check.log.gz`,
-  `box-remainder.log.gz`.
+  owner at 03:47Z to move to the next session; the timed-out test moves to `tests/long` in session 11 (question 681
+  (a)). Logs: `internal/pending/m4.6/s10/box-full-check.log.gz`, `box-remainder.log.gz`.
 - **CI.** Run 50879192364 (the owner's push of `6e27aaf7`) **not read**: it stayed queued from 19:20Z to the close;
   the push's Docs run passed. **macOS is not run** for this session's
   changes: the paste gate and the reached names depend on each platform's headers, so every existing must-verify test
@@ -58,23 +58,57 @@ closes an older hole of the source scan (decision 0074 item 18); five reader sha
    after the merge:** at this close, `m4.7` (`fa759b07`) added or changed 16 test files and `s11` (`cd75cad7`) none,
    and none of them names a listed or reached macro, holds `##` or names a pasting macro (a read-only scan); both
    sessions were still running, so the next session regenerates the merged tree first (§3).
-2. **Answer §8** (questions 678 to 681).
+2. **§8:** none open (678 to 681 answered at the close).
 3. **Review** `internal/questions.md` "M4.6 session 10" (settled without you: with the advisor, route (a) (reached
    names), the 20 names the evidence added, the paste gate and its split from the pieces, Audit A2's B1 and B3
    remainder; by the orchestrator alone, Audit A4's N1 as the stated residual).
 4. **CI after the push** is the first macOS run of this rule (§1).
+5. **Start M4.6 session 11** (the final): `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6 &&
+   claude --agent orchestrator --model opus --effort xhigh`, first message `M4.6, session 11, question 679
+   (internal/handoff.md §3)`. It works on the branch `m4.6`; merging first (step 1) is fine, as is merging after.
 
 ## 3. The next session's first steps
 
-- **M4.6 is done** (ten sessions of the ten accepted). The next row is M4.7's, whose sessions 1 and 2 ran beside this
-  one: its handoff says where it stands.
+- **M4.6 session 11, the final session** (the owner, 2026-12-22: "lets just do one more session ... which will be
+  the final"; M4.6's eleventh). Its work is question 679 (a), the source scan's refusals, from this list; nothing else
+  is owed but the carried should-fix items below, which it takes only if time allows:
+  1. **CI first:** the push's run, macOS included (the paste gate and the reached names meet macOS's headers there
+     first); a macOS-only refusal of an existing must-verify test is the owner's (fail closed).
+  2. **The baseline** at the tip into `build/m4.6/s11/base` (`internal/pending/m4.6/s10/briefings/edg-backend-base.md`,
+     with `s11` and the tip's hash), then the watchdog (`internal/pending/m4.6/s3/watchdog.sh`).
+  3. **Record first** (invariant 6): decision 0074 item 18's amendment of session 10 lists the open shapes; the session
+     turns them into refusals, each positive identification, each with a must-fail pin and a must-verify neighbour,
+     in the shared reader `src/backend/pp_scan.cpp` (both channels: `__COUNTER__`/`_Pragma` and `config_macro_read`):
+     (a) a lone carriage return in a verified file (X2; gcc and clang end a line there, EDG does not); (b) a comment
+     opener after a header name on an `#include`/`#include_next`/`#embed` line, in a live or a skipped group, and a
+     backslash inside a quoted header name (B3); (c) a comment opener on a `#warning` or `#error` line (B4: clang alone
+     opens none); (d) a digit separator (`'` inside a pp-number) in a skipped group (X1: EDG reads a character
+     literal); (e) if cheap, a byte from 0x80 glued to identifier characters outside comments and literals (B2), else
+     it stays stated. Probes: Audit A3's in `internal/pending/m4.6/s10/audits/probes-a3.tar.gz` (`p/q07v_value.c`,
+     `p/cr2_nomacro.c`, `p/q02_skipped_include.c`, `w/w2_qheader.c`, `w/w1b_warning.c`, `inc/i1_times_direct.c`, the
+     `__COUNTER__` twins `k1_hdr.c`, `k2_digsep.c`, `k4_qheader.c`, `i2_times_counter.c`); `readergen.py`
+     (`internal/pending/m4.6/s10/tests-tools/`) extended to these shapes, run against gcc-16 and clang-21.
+  4. **Question 681 (a):** move `tests/memory/negative/heldgroup_lend_strcpy_into_range_param_wrong.c` to
+     `tests/long/memory/negative/` with `// timeout: 900`, as question 665 moved
+     `heap_loop_param_atoms_write_under_reads.c` (`8099ef4c`; its expect line kept valid, a header sentence), run once
+     with `--long`.
+  5. **The upstream EDG check** of X1 and X2: build unmodified upstream main (a worktree of `~/Documents/compiler`,
+     never its checkout) and run `q07v_value.c` and `cr2s_assert.c` without `<cerastes.h>`; if upstream shares X1, an
+     `internal/edg_bugs/NNNN-*.md` in edgcpp/compiler#252's format (the owner files it; no EDG edit in this session).
+  6. **Proofs:** the differential against the base pre-registered (every existing `.vpr` identical; rejections change
+     only for tests the scan list names, each a flip for the owner), the audit (one full round, a fresh auditor; a
+     re-read scoped to fixes), the pages (`verifying.adoc`'s "Preprocessor operations that change its state" and the
+     limits sentence), then **the full check once, green** (it also settles session 10's red run).
+- **Sessions running beside it:** M4.7 and S11 may still be live: count the machine limits across sessions, use your
+  own box lane (`~/cerastes-e1e2/base`) and container, never another's; S11 and M4.7 do not touch `pp_scan.cpp` as far
+  as their plans show (check before starting).
 - **After the merge, regenerate first** (`scripts/regen_vpr.py` and `scripts/rejections.py` against each branch's
   tip): a test of M4.7 or S11 refused by `config_macro_read` (group H's ordinary names such as `fadd`, `exp10`,
   `pown`; a paste beside one-letter names) is a finding for the owner, fail closed.
 - **CI first** (whichever session runs next): the push's run, macOS included; a macOS-only failure of an existing
   must-verify test through `config_macro_read` (a header that reaches a listed name, or a paste) is a finding for the
   owner (fail closed: a refusal, never a wrong proof).
-- **The reader's open shapes** (§5 and §8 question 679): a later session (or M8's preprocessor work) replaces the
+- **The reader's open shapes, longer term** (§5): a later session (or M8's preprocessor work) replaces the
   scan's re-reading by the front end's own token stream and adds refusals for the shapes no token scan sees.
 - **Carried should-fix items:** the parked macOS pins of Audit A1's S4 (`internal/pending/m4.6/s10/parked/`: their
   verdict on macOS is a guess; run them in CI once and pin what it gives); a false code comment
@@ -174,16 +208,16 @@ closes an older hole of the source scan (decision 0074 item 18); five reader sha
   a comment opener in two spellings, a non-identifier UTF-8 character glued to a name or a piece of one inside a
   computed `#include`, `#warning ... /*` (clang alone differs): there a hidden `__COUNTER__` or configuration macro
   reaches Viper; and two shapes the front end itself reads otherwise than gcc and clang, through which a wrong program
-  verifies with no macro at all: a digit separator in a skipped group (X1), a lone carriage return (X2). §8 question
-  679.
+  verifies with no macro at all: a digit separator in a skipped group (X1), a lone carriage return (X2). Question
+  679 (a): a short side session (§3).
 - **Configuration macros off the list** (decision 0011 item 4; unsound in principle, stated): the feature-test and
   instruction-set macros (the owner's answer 672 (ii), M8); indirect macros a language-changing flag redefines through
-  a system header (`CHAR_MIN`, `CHAR_MAX`, `math_errhandling`: §8 question 678); the C++ library's own configuration
+  a system header (`CHAR_MIN`, `CHAR_MAX`, `math_errhandling`: question 678 (a)); the C++ library's own configuration
   macros (`_LIBCPP_STD_VER` ...); a system macro's paste fed by a program macro in a system `#if` (none found).
 - **A byte from 0x80 in a `-D` body** is read by the front end otherwise than by the compilers (Audit A4's N4, warning
   #870): not followed; an unfollowed lead for the reader's work.
 - **The paste limit** (fail closed): a program that reaches a paste and whose identifiers spell a listed name when
-  joined is refused (`u`, `n`, `i`, `x` and a `CAT` macro: `unix`). §8 question 680.
+  joined is refused (`u`, `n`, `i`, `x` and a `CAT` macro: `unix`); accepted (question 680 (a)).
 - **Rule P's homes**, **question 668's listed limits**, **the lint's open items**, **Part M's `argv[i]`**, **the
   checker's crash on deep `ensures`**: as session 9 left them (`internal/notes/m8.md`, `m4.8.md`).
 
@@ -195,56 +229,12 @@ argument in front of the auditor before building on it; a differential on a movi
 
 ## 7. Acceptance
 
-M4.6 is done. The next session's acceptance is its own plan's (M4.7's, or S11's).
+M4.6 session 11 (the final): question 679 (a)'s refusals with their record amendment (decision 0074 item 18), pins,
+audit and commit; question 681 (a)'s move of one test to `tests/long`; the upstream check of X1 and X2; CI read; the
+full check once after the last code change, green; the cleanup on every machine; the status entry (60 lines at most)
+and this file (250 lines at most); `plan.md`'s M4.6 row closed (eleven sessions).
 
 ## 8. Questions for the owner
 
-1. **Question 678: standard macros that a language-changing flag redefines through a system header** (`CHAR_MIN`,
-   `CHAR_MAX` under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`, `__WCHAR_MAX__` under
-   `-fshort-wchar`, `FP_FAST_FMA` under `-march`). **Unsound in principle**, older than M4.6.
-   - *The facts.* cerastes's definitions of these names read no configuration macro, so question 667's rule cannot see
-     that a native build with such a flag defines them differently: `#if CHAR_MIN < 0` verifies the signed branch of a
-     program built with `-funsigned-char`. Such a flag changes the program itself, not only these macros (plain `char`
-     is signed in cerastes's model), so refusing the macros would not make such a build verified. Evidence:
-     `internal/pending/m4.6/s10/667/il-analyst-667ev-report-2.md` §2.3; stated in decision 0011 item 4.
-   - *Options.* (a) Keep the stated residual; the page already says a build with a flag that changes the language is
-     another program. (b) List `CHAR_MIN`, `CHAR_MAX`, `math_errhandling` (group B): every program that reads
-     `CHAR_MAX` is refused.
-   - *Recommendation:* (a).
-2. **Question 679: the source scan's open shapes** (decision 0074 item 18; Audit A3). **Unsound**, most older than
-   this session (the tip's `__COUNTER__` check has them too).
-   - *The facts.* Three shapes the scan's reader reads otherwise than the front end: a header name followed by `/*`
-     (`#include <a//b> /*` in a skipped group; `#include "a\"b" /*` with a file named `a\`), a non-identifier UTF-8
-     character glued to a name or a piece of one inside a computed `#include`, and `#warning ... /*` (clang alone opens
-     no comment): a hidden `__COUNTER__` or configuration macro reaches Viper there. Two shapes the front end itself
-     reads otherwise than gcc and clang, through which **a wrong program verifies with no macro at all**: a digit
-     separator inside a skipped group (`1'0 /*`: EDG reads a character literal, gcc and clang a comment; X1) and a lone
-     carriage return (a line end for gcc and clang, not for EDG; X2). The stock build of the fork's source reproduces
-     both; unmodified upstream main is not checked. **A correction to what question 677 told you:** scanning the front
-     end's own tokens would close only the UTF-8 shape and the quoted header; the skipped header, `#warning` and the
-     lone
-     carriage return need refusals, and X1 an EDG fix or a refusal.
-   - *Options.* (a) A short session soon (a side session, or the first part of the next row): refusals for a lone
-     carriage return in a verified file, for `/*` after a header name or on a `#warning`/`#error` line, for a digit
-     separator in a skipped group; the upstream check of X1 and X2 (an EDG bug report if upstream shares X1). (b) The
-     token-stream scan as well (a design and an audit). (c) M8.
-   - *Recommendation:* (a) soon, (b) with M8's preprocessor work.
-3. **Question 680: the paste limit's cost** (decision 0011 item 4, the formed-name route). **Fail closed.**
-   - *The facts.* Once a program's files hold `##` anywhere, or name a macro that pastes (`INT64_C`), every listed
-     name its identifiers spell when joined counts as formed: a program with `u`, `n`, `i`, `x` as names and a `CAT`
-     macro is refused (`unix`), and so is one with `f` and `add` (`fadd`, group H). Group H's ordinary words (`fadd`,
-     `exp10`, `rsqrt`, `pown`) are formed by such joins too. No test of the suite is refused this way but the pins of
-     the limit.
-   - *Options.* (a) Accept the listed limit. (b) A later session tracks which tokens a paste can join (the operands of
-     `##` and the arguments that reach them): a design and an audit. (c) Also, the driver undefines `linux` and `unix`
-     in the strict modes (`-Ulinux -Uunix`; gcc and clang define neither there; no EDG edit): the two leave the list.
-   - *Recommendation:* (a) now; (b) with M8's preprocessor work.
-4. **Question 681: a Silicon timeout in the full check** (`tests/memory/negative/heldgroup_lend_strcpy_into_range_param_
-   wrong.c`, a session 9 test of question 668). **Fail closed** (a timeout fails the test, exit 3).
-   - *The facts.* In session 10's full check on the box (24 jobs, load 90 to 300 from other sessions' work) its C++20
-     run did not finish within 300 s (the owner stopped the full check's second run at 03:47Z); alone it passed both
-     modes in 35 s here, and its rerun in the box's container passed. Its Viper is byte-identical to the base's, and
-     session 9's full check passed it. Question 665 moved two such tests.
-   - *Options.* (a) Move it to `tests/long/` with `timeout: 900` (CI runs no long tier; the box's full check does).
-     (b) Leave it.
-   - *Recommendation:* (a).
+None open. Questions 678 to 681 were answered with their recommendations at the close (the owner, 2026-12-22:
+"Follow recommendation for all 4"; `internal/questions.md`, "M4.6 session 10's close").

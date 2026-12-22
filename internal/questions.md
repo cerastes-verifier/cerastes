@@ -3193,3 +3193,22 @@ session's first message: "M4.6 Session 10 using a as the answer to questions 671
   box's load (the test passes alone; question 681); the plan's one more run was started at 03:42Z and stopped at 03:47Z
   by the owner's word; the session closed on the first run, its later stages run on their own, and the solo rerun.
 
+## M4.6 session 10's close (2026-12-22): questions 678 to 681 (the owner: "Follow recommendation for all 4", about 03:52Z)
+
+- **678. Standard macros that a language-changing flag redefines through a system header** (`CHAR_MIN`, `CHAR_MAX`
+  under `-funsigned-char`, `math_errhandling`, `__WCHAR_MAX__`, `FP_FAST_FMA`). Unsound in principle, older than M4.6.
+  **Answer (a):** keep the stated residual (decision 0011 item 4); such a flag makes another program, which the page
+  says. Not taken: (b) list three of them.
+- **679. The source scan's open shapes** (decision 0074 item 18; Audit A3). Unsound. **Answer (a):** a short session
+  soon (a side session, or the first part of the next row): refusals for a lone carriage return in a verified file, for
+  `/*` after a header name or on a `#warning`/`#error` line, for a digit separator in a skipped group; the upstream EDG
+  check of X1 and X2. The token-stream scan goes with M8's preprocessor work. Not taken: (b) the token scan now; (c) M8.
+- **680. The paste limit's cost** (decision 0011 item 4, the formed-name route). Fail closed. **Answer (a):** accept the
+  listed limit; the precision (which tokens a paste can join) with M8's preprocessor work. Not taken: (c) the driver's
+  `-Ulinux -Uunix`.
+- **681. A Silicon timeout in the full check** (`heldgroup_lend_strcpy_into_range_param_wrong.c`, C++20, 300 s on a
+  loaded box; 35 s alone). Fail closed. **Answer (a):** move it to `tests/long/memory/negative/` with `timeout: 900`; the
+  owner added the move to M4.6 session 11 ("Just add it to the next session"). Not taken: (b) leave it.
+- **An eleventh M4.6 session** (the owner, 2026-12-22, after the close: "Actually lets just do one more session since it
+  seems it ... which will be the final"): M4.6 session 11 builds question 679 (a)'s refusals, the last of M4.6.
+
