@@ -2703,6 +2703,10 @@ private:
         std::map<int, size_t> label_depth;
         // Decision 0038 item 3: the pointer parameters (by index) the function assigns; their formal's place is not automatic.
         std::set<int> assigned_params;
+        // Record 0075 item 9, "Amended in S16" (question 671, C2): the variables that the `if`s whose then-branches are being lowered equate with a pointer rooted in a held group (one entry per `if`)
+        std::multiset<const Var*> equated;
+        // Record 0075 item 9, "Amended in S16" (question 671, (T)): the calls of the body after which no call and no loop can run before the function returns (`calls_run_last`)
+        std::set<const Expr*> runs_last;
         // Record 0075 item 9, "Amended in session 9" (question 668, the owner's answer to 670): the ids of the Vars the body writes (`assigned_vars`), and, for each pointer local the body declares with an
         // initializer exactly once, that initializer (null for a variable declared more than once).  A call's lent place that is a pointer local reads its initializer from here
         std::set<int> assigned_vars;
@@ -13859,6 +13863,274 @@ private:
         const Expr* init {place_chain_root(it->second)};
         return init == nullptr ? -1 : param_root(init);
     }
+    // Record 0075 item 9, "Amended in S16" (question 671, (T)), from here to `calls_run_last`.  The number of the calls in `e` and below (`Call`, and `Apply`, a `pure` function's application: any doubt is
+    // a call); where it is one, `last` is that call
+    static int calls_in(const Expr* e, const Expr*& last)
+    {
+        if (e == nullptr)
+        {
+            return 0;
+        }
+        int n {calls_in(e->a, last) + calls_in(e->b, last) + calls_in(e->c, last)};
+        for (const Expr* x : e->args)
+        {
+            n += calls_in(x, last);
+        }
+        if (e->kind == Expr::Kind::Call || e->kind == Expr::Kind::Apply)
+        {
+            ++n;
+            last = e;
+        }
+        return n;
+    }
+    // Walks the statement `s` from its end.  `after`: no call and no loop can run from what follows `s` to the return; the result says the same for what precedes it.  `found` gets each call that is the only
+    // one among its statement's expressions (so it stands in no other call's argument) and has nothing after it.  `refused` is set by a label, a `goto` or a `switch`
+    static bool nothing_runs(const Stmt* s, bool after, std::set<const Expr*>& found, bool& refused)
+    {
+        if (s == nullptr)
+        {
+            return after;
+        }
+        auto exprs = [&](const Expr* x, const Expr* y, bool rest) -> bool
+        {
+            const Expr* call {nullptr};
+            const int n {calls_in(x, call) + calls_in(y, call)};
+            if (n == 1 && rest)
+            {
+                found.insert(call);
+            }
+            return rest && n == 0;
+        };
+        switch (s->kind)
+        {
+            case Stmt::Kind::Decl:
+            case Stmt::Kind::Assign:
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Store:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+                return exprs(s->expr, s->addr, after);
+            case Stmt::Kind::Return:
+                // a path ends here, whatever follows the statement in the tree
+                return exprs(s->expr, nullptr, true);
+            case Stmt::Kind::If:
+            {
+                const bool then_clean {nothing_runs(s->then_body, after, found, refused)};
+                const bool else_clean {nothing_runs(s->else_body, after, found, refused)};
+                return exprs(s->expr, nullptr, then_clean && else_clean);
+            }
+            case Stmt::Kind::Block:
+                for (auto it {s->stmts.rbegin()}; it != s->stmts.rend(); ++it)
+                {
+                    after = nothing_runs(*it, after, found, refused);
+                }
+                return after;
+            case Stmt::Kind::While:
+                if (s->form == LoopForm::DoOnce)
+                {
+                    // `do { } while (0)` is no loop (`do_once`): its invariants, its body, its condition, in that order
+                    bool rest {nothing_runs(s->body, exprs(s->expr, nullptr, after), found, refused)};
+                    for (const std::vector<Clause>* clauses : {&s->measure, &s->invariants})
+                    {
+                        for (const Clause& c : *clauses)
+                        {
+                            rest = exprs(c.expr, nullptr, rest);
+                        }
+                    }
+                    return rest;
+                }
+                // a loop: the end of its body and of its step runs into the back edge, and what precedes it runs into the entry
+                nothing_runs(s->body, false, found, refused);
+                nothing_runs(s->step, false, found, refused);
+                return false;
+            case Stmt::Kind::Switch:
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+                refused = true;
+                return false;
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            // the array fill and copy are method calls, a lemma call is a call
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            case Stmt::Kind::GhostCall:
+                return false;
+        }
+        return false;
+    }
+    static std::set<const Expr*> calls_run_last(const Stmt& body)
+    {
+        std::set<const Expr*> found;
+        bool refused {false};
+        nothing_runs(&body, true, found, refused);
+        if (refused)
+        {
+            found.clear();
+        }
+        return found;
+    }
+    // Record 0075 item 9, "Amended in S16" (question 671): whether the function's own contract gives back what it holds by `reads` of the place of its parameter `k`: it has at least one `reads` cell atom
+    // of that place in its `requires`, and each of them is unguarded and has an unguarded `reads` cell atom of the same place as its partner in the `ensures`
+    bool gives_back_reads(int k)
+    {
+        const FnAtoms& own {atoms_of(*fn_.f)};
+        auto on_place = [&](const AtomSite& s)
+        {
+            return s.atom->atom == AtomKind::Reads && s.via.empty() && s.path.empty() && site_key(s) == k;
+        };
+        bool found {false};
+        for (int j {0}; j < own.nreq; ++j)
+        {
+            const AtomSite& held {own.sites[static_cast<size_t>(j)]};
+            if (!on_place(held))
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {static_cast<size_t>(own.nreq)}; z < own.sites.size(); ++z)
+            {
+                const AtomSite& back {own.sites[z]};
+                returned = returned || (on_place(back) && back.atom->amount == j && back.guards.empty());
+            }
+            if (!returned || !held.guards.empty())
+            {
+                return false;
+            }
+            found = true;
+        }
+        return found;
+    }
+    // Record 0075 item 9, "Amended in S16" (question 671, C2), from here to `Equated`.  `a` without its `ReportAt` wrappers
+    static const Expr* past_reports(const Expr* a)
+    {
+        while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+        {
+            a = a->a;
+        }
+        return a;
+    }
+    // The variable `a` names where `a` is a parameter itself or the pointer local of question 670, with no element, row or member step (both as `formal_param_of_place` names them), else null
+    const Var* bare_param_var(const Expr* a) const
+    {
+        const Expr* r {past_reports(a)};
+        if (r == nullptr || r->kind != Expr::Kind::Local || formal_param_of_place(r) < 0)
+        {
+            return nullptr;
+        }
+        if (r->var->is_param_copy)
+        {
+            return r->var;
+        }
+        const Expr* init {past_reports(fn_.local_init.at(r->var))};
+        return init->kind == Expr::Kind::Local && init->var->is_param_copy ? r->var : nullptr;
+    }
+    // Whether the pointer `b` is rooted in a group: a string literal, the decay of a read-only array, or a pointer local that is never assigned, whose address is never taken and whose one initializer is
+    // rooted in a group (`depth` caps the chain of locals).  No other element step
+    bool group_rooted(const Expr* b, int depth) const
+    {
+        const Expr* r {past_reports(b)};
+        if (r == nullptr)
+        {
+            return false;
+        }
+        if (r->kind == Expr::Kind::LiteralAddr)
+        {
+            return r->literal != nullptr;
+        }
+        if (r->kind == Expr::Kind::ElemAddr)
+        {
+            // the decay of a read-only array: `ElemAddr(GlobalAddr(K), 0)`
+            const Global* g {array_global_of(past_reports(r->a))};
+            const Expr* ix {past_reports(r->b)};
+            return r->elem_form == ElemForm::Subscript && g != nullptr && g->read_only && ix != nullptr &&
+                   ix->kind == Expr::Kind::Const && ix->value == "0";
+        }
+        if (r->kind != Expr::Kind::Local || r->var == nullptr)
+        {
+            return false;
+        }
+        const Var* v {r->var};
+        if (depth <= 0 || v->is_param_copy || !v->type.is_ptr() || v->address_taken || v->owning || v->ref_to_uninit ||
+            v->compound_literal || v->ghost || fn_.assigned_vars.count(v->id) != 0U)
+        {
+            return false;
+        }
+        const auto it {fn_.local_init.find(v)};
+        return it != fn_.local_init.end() && it->second != nullptr && group_rooted(it->second, depth - 1);
+    }
+    // The variables (`bare_param_var`) that the condition `c` equates with a group-rooted pointer: `c` is `a == b`, or has it as a conjunct of `&&`
+    void equated_by(const Expr* c, std::vector<const Var*>& out) const
+    {
+        c = past_reports(c);
+        // C's wrapper of a condition, `ToBool(BoolToInt(x))`
+        while (c != nullptr && c->kind == Expr::Kind::ToBool && past_reports(c->a)->kind == Expr::Kind::BoolToInt)
+        {
+            c = past_reports(past_reports(c->a)->a);
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary)
+        {
+            return;
+        }
+        if (c->bop == BinaryOp::LAnd)
+        {
+            equated_by(c->a, out);
+            equated_by(c->b, out);
+            return;
+        }
+        if (c->bop != BinaryOp::Eq)
+        {
+            return;
+        }
+        constexpr int depth {8};
+        if (const Var* v {bare_param_var(c->a)}; v != nullptr && group_rooted(c->b, depth))
+        {
+            out.push_back(v);
+        }
+        if (const Var* v {bare_param_var(c->b)}; v != nullptr && group_rooted(c->a, depth))
+        {
+            out.push_back(v);
+        }
+    }
+    // What the then-branch of the `if` `s` may assume equated: nothing where the branch holds a label (a `goto` into it is not under the condition)
+    std::vector<const Var*> equated_in_then(const Stmt& s) const
+    {
+        std::vector<const Var*> out;
+        bool has_return {false};
+        std::set<int> gotos;
+        std::set<int> labels;
+        exits_of(s.then_body, has_return, gotos, labels);
+        if (labels.empty())
+        {
+            equated_by(s.expr, out);
+        }
+        return out;
+    }
+    // `vars` stand in `fn_.equated` while one of these lives: the destructor takes them out again, on an early return of the lowering too
+    class Equated
+    {
+    public:
+        Equated(std::multiset<const Var*>& set, std::vector<const Var*> vars) : set_ {set}, vars_ {std::move(vars)}
+        {
+            set_.insert(vars_.begin(), vars_.end());
+        }
+        ~Equated()
+        {
+            for (const Var* v : vars_)
+            {
+                set_.erase(set_.find(v));
+            }
+        }
+        Equated(const Equated&) = delete;
+        Equated& operator=(const Equated&) = delete;
+
+    private:
+        std::multiset<const Var*>& set_;
+        std::vector<const Var*> vars_;
+    };
     // A unit with literals says that the object a store's pointer reaches may be one (`p = "abc"; p[0] = 'x'`: the lowering does not know the pointer); a unit without them keeps its text
     std::string literal_unit_suffix() const
     {
@@ -19021,6 +19293,50 @@ private:
         // cannot draw.  `own_param` is the positive identification (the argument is, as written, an unassigned parameter's place, or a pointer local whose one initializer is such a place:
         // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no member path, no array part, no string argument).  Where it does not hold the text is as it was.
         const std::vector<HeldGroup> held_now {held_groups(*fn_.f)};
+        // Record 0075 item 9, "Amended in S16" (question 671): two lends of a `reads` cell keep the text from before question 668, and both only where the argument is a bare parameter or its pointer local
+        // (`bare_param_var`), of a pointee that is no structure, whose place the function's own `ensures` gives back (there a callee that keeps the cell is wrong on every path that returns), where
+        // nothing runs after the call but the return ((T): `fn_.runs_last`) and the callee holds no group ((H): its own precondition would take the group's share on top of the lent one).  C2: the argument is a variable that an enclosing `if` equated with a
+        // group-rooted pointer (`fn_.equated`).  C1: in a program that declares a predicate (which Silicon gets in exhale mode 2), the cell is of a held group's field and the function holds the
+        // place by no `owns` or `owns_range` atom
+        auto older_text = [&](const S& x, const Expr* arg, int k) -> bool
+        {
+            if (x.site->atom->atom != AtomKind::Reads || fn_.runs_last.count(&e) == 0U || holds_blocks(callee))
+            {
+                return false;
+            }
+            const Var* bare {bare_param_var(arg)};
+            if (bare == nullptr || bare->type.pointee->is_struct() || !gives_back_reads(k))
+            {
+                return false;
+            }
+            if (fn_.equated.count(bare) != 0U)
+            {
+                return true;
+            }
+            if (out_.predicates.empty())
+            {
+                return false;
+            }
+            bool group_field {false};
+            for (const Cell& c : x.cells)
+            {
+                for (const HeldGroup& h : held_now)
+                {
+                    group_field = group_field || h.sfx == cell_suffix(c.type);
+                }
+            }
+            const FnAtoms& caller {atoms_of(*fn_.f)};
+            for (int j {0}; j < caller.nreq; ++j)
+            {
+                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                if ((cs.atom->atom == AtomKind::Owns || cs.atom->atom == AtomKind::OwnsRange) && cs.via.empty() &&
+                    cs.path.empty() && site_key(cs) == k)
+                {
+                    return false;
+                }
+            }
+            return group_field;
+        };
         auto own_param = [&](const S& x) -> int
         {
             if (held_now.empty() || x.synth || !x.site->via.empty() || !x.site->path.empty() ||
@@ -19040,7 +19356,9 @@ private:
                     return -1;
                 }
             }
-            return formal_param_of_place(e.args[static_cast<size_t>(param)]);
+            const Expr* arg {e.args[static_cast<size_t>(param)]};
+            const int k {formal_param_of_place(arg)};
+            return k >= 0 && older_text(x, arg, k) ? -1 : k;
         };
         for (size_t xi {0U}; xi < n; ++xi)
         {
@@ -21921,6 +22239,8 @@ private:
                 i.expr = c.e;
                 if (s.then_body != nullptr)
                 {
+                    // question 671, C2: what the condition equates holds in the then-branch alone
+                    const Equated equated {fn_.equated, equated_in_then(s)};
                     stmt(*s.then_body, i.then_body);
                 }
                 if (s.else_body != nullptr)
@@ -34121,6 +34441,7 @@ private:
         fn_.assigned_params = assigned_params(f);
         fn_.assigned_vars = assigned_vars(f);
         collect_local_inits(*f.body);
+        fn_.runs_last = calls_run_last(*f.body);
         {
             // record 0074 item 16: every expression of a lemma's body is an annotation expression, lowered as a `check`'s (rows at its nodes' positions, a getter's held row says "this ghost statement")
             const bool saved_annot {annot_};

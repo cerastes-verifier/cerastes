@@ -1795,7 +1795,13 @@ place reached through a loaded or global pointer, a structure with an array memb
 pointer local that copies the parameter but is assigned, has its address taken or is copied again;
 lending an owned range to a callee that only reads it while the function also reads another cell of
 the same type; lending to a callee that only needs `cerastes_live`; a wrong program whose callee keeps
-a read cell; and a loop over a place reached through a loaded or global pointer.
+a read cell; and a loop over a place reached through a loaded or global pointer. The wrong program
+whose callee keeps a read cell gets its verdict (`permission`: the function "does not give back the
+share of" the literal or the array) where the function's own `ensures` gives the cell back
+(`cerastes_reads(*p)` in both lists), the call is the last call or loop the function runs before it
+returns, the callee itself reads no literal and no `const` array, and either the program uses a
+predicate or the call stands under a test `if (p == q)` of the parameter against a pointer into that
+literal or array.
 
 [[const-arrays]]
 == `const` arrays

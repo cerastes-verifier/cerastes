@@ -365,6 +365,17 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    *What stays listed (fail closed, M8):* the keeping callee of a `reads` cell in a program without a predicate and without
    such a test; one whose lend is followed by a call or a loop, or that holds a group itself; one lent through an element, a
    row, a member or a structure pointer.
+   **As built (S16, session 1).** (T) is a walk of the statement tree (`calls_run_last`, computed before the body is lowered)
+   that is narrower than its words in these points, each toward the own amount: the lending call is the **only** call of its
+   statement; an application of a `pure` function counts as a call; an array fill or copy, a ghost call, `break` and
+   `continue` count as "something may run"; `do { } while (0)` is straight-line code (it has no snapshot and no back edge);
+   the allocation of a cell is not a barrier (it touches the fresh block only). `p == K` with a read-only array `K` is
+   rejected as written (item 11), so C2 reaches an array through a local (`const int *k = K;`). **V-C held empty:** every
+   program of the suite and every self-test case keeps its Viper and its map (12,882 files regenerated); 26 new tests and 23
+   self-test cases. Two builds were replaced before any commit, each because it sent correct programs that verify today to
+   an error (`internal/pending/s16/s1/test-mutator-c-report-2.md`, `il-analyst-c2-report-1.md` §4). Audit C passed: 48
+   correct shapes under the older text verify, 28 shapes that C2 must not reach keep their Viper, no wrong program verified,
+   and the chosen text is byte for byte the one of before question 668 (`auditor-report-C.md`).
 10. **Where a literal may stand:** as an argument for a string parameter (item 6 (i)) or a read range (the literal's
     extent); as the initializer or assigned value of a pointer local to a character type; subscripted, with the
     bound row (the front end folds no subscript of a literal, `"abc"[1]` included: P93 (a)); compared with a null
