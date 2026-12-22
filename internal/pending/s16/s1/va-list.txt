@@ -1,0 +1,5 @@
+tests/memory/negative/owning_field_cover_caller_free.c
+tests/memory/negative/owning_field_cover_fresh_leak.c
+tests/memory/negative/owning_field_static_return_free.c
+tests/memory/owning_field_cover.c
+tests/memory/owning_field_static_return.c

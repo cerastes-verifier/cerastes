@@ -1,0 +1,97 @@
+33	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	22	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+33	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	22	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+34	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	22	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+34	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	22	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int*` whose address is taken
+39	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+39	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+40	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+40	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+41	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+41	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+42	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct cell`
+42	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct cell`
+48	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+49	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+50	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+51	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+52	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	12	internal check: well-formedness of the contract of `make`
+53	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	15	5	internal check: well-formedness of the contract of `make`
+54	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+54	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+55	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make`
+55	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+56	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	12	internal check: well-formedness of the contract of `make`
+56	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	12	internal check: Silicon's own check of the postcondition of `make`
+57	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	16	5	internal check: well-formedness of the contract of `make`
+57	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	16	5	internal check: Silicon's own check of the postcondition of `make`
+58	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	17	5	internal check: well-formedness of the contract of `make`
+58	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	17	5	internal check: Silicon's own check of the postcondition of `make`
+59	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	18	5	internal check: well-formedness of the contract of `make`
+59	postcondition.violated	internal	tests/memory/negative/owning_param_nobody_route_leak.c	18	5	internal check: Silicon's own check of the postcondition of `make`
+74	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_leak.c	22	8	internal check: Silicon's own check of the allocation of `c`
+75	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_leak.c	23	15	internal check: Silicon's own check of the allocation of `v`
+76	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	22	10	writes `c` without owning it: a callee may have kept its object
+80	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	23	20	writes `v.m` without owning it: the object it points to may have ended
+84	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	23	26	writes `v.k` without owning it: the object it points to may have ended
+87	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `&v`, which may point outside the structures this function holds
+88	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+89	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+90	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+91	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+92	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+93	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `&c` to `make`, whose parameter `p` needs `*p` to have a value; it may not have one here
+94	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+95	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+96	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+97	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+98	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+99	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+100	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+101	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `&v` to `make`, whose parameter `s` needs `v.m` to have a value; it may not have one here
+102	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+103	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+104	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+105	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `&v` to `make`, whose parameter `s` needs `v.k` to have a value; it may not have one here
+106	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+107	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+108	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+109	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+111	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+112	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+113	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+114	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+115	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `c`, without owning it
+116	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	calls `make`, which needs to own `v`, without owning it
+117	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	internal check: Silicon's own check of the precondition of `make`
+129	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	24	17	uses the pointer after the object it points to may have ended
+131	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	25	7	uses `q` after the object it points to may have ended
+132	assert.failed	pointer-comparison	tests/memory/negative/owning_param_nobody_route_leak.c	25	9	compares `q` and `&c`, which may point into different objects, one of them one past its end
+134	assert.failed	null-dereference	tests/memory/negative/owning_param_nobody_route_leak.c	26	10	dereferences `q`, which may be null
+135	assert.failed	permission	tests/memory/negative/owning_param_nobody_route_leak.c	26	10	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+136	assert.failed	uninitialized	tests/memory/negative/owning_param_nobody_route_leak.c	26	10	`*q` may be read here before it is given a value
+138	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	frees `*q`, which may not point to an allocation
+139	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	frees `*q`, which may already be freed or may not be an allocation (a local, a global or a member)
+140	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	frees `*q`, which may not be the start of an allocation
+141	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	the liveness cell of a block is at slot -2
+142	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	frees `*q` while a pointer to it may still be in use elsewhere
+143	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	the lengths of a block
+144	assert.failed	invalid-free	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	frees `*q` without owning all of it: `**q` is not owned here
+145	assert.failed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	the range of the value under its flag
+146	call.precondition	internal	tests/memory/negative/owning_param_nobody_route_leak.c	26	9	internal check: Silicon's own check of the precondition of `free`
+148	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	28	1	the address of `v.m` may still be in use when its lifetime ends
+149	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	28	1	the address of `v.k` may still be in use when its lifetime ends
+150	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	28	1	the address of `v` may still be in use when its lifetime ends
+152	assert.failed	lifetime	tests/memory/negative/owning_param_nobody_route_leak.c	28	1	the address of `c` may still be in use when its lifetime ends
+155	assert.failed	leak	tests/memory/negative/owning_param_nobody_route_leak.c	28	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+161	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+162	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+167	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+168	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+169	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+170	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+171	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+172	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+173	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+174	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+175	not.wellformed	internal	tests/memory/negative/owning_param_nobody_route_leak.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+183	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

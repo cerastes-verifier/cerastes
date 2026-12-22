@@ -864,7 +864,8 @@ shapes are pinned by `tests/viper-smoke/memory/s39_*` (spike S39) and the VIR se
 *The leaf cover (item 7).* `cov_of` covers an atom on a scalar leaf of a `static` struct through its implicit `owns(s)`,
 over the leaves of the atom's pointee type: `cov := res == leaf_0 || …`. Value facts and permissions stand under `!cov`
 only for leaf covers. A contract read of `*res` after a leaf-covered atom is routed through the covering leaf when two
-or more leaves of the type exist.
+or more leaves of the type exist, under the leaf terms' condition only (record 0055 item 3): where a cell covers beside
+the leaves, the read is `*res` itself.
 
 **Owning fields (M4.5d2b2b, decision 0055).** `vir::StructMember::owning` (and `StructLeaf::owning`) marks a pointer
 member; the encoder reads it in `struct_info` from the field's own attribute list and rejects the shapes of item 2
@@ -912,9 +913,24 @@ type has an owning member.
   refuses `perm` inside `forperm`: `exm_0 := (held_GB_g__0_0 && <leaf> != null) && (perm(<next cell>) > none)`,
   `exm_1 := (exm_0 && <next> != null) && (perm(<cell>) > none)`, and the disjuncts `exm_n && t ==
   loc(block_of(<chain>), -1)`.
-- **The cover** (audit S6, then round 2's S3 and the re-audit's B1): `closure_cover()` marks the closure site of an
-  output `owns` atom that `cov_of` can cover; such a site is never given (`block_atom` gives `true`), never returned
-  (`block_returns`' guard `false`) and never exempt (`leak_exemption` skips it, `closure_cover_ret`).
+- **The cover** (audit S6, then round 2's S3 and the re-audit's B1; amended by record 0055 item 3, "Amended by S16",
+  question 727): `closure_cover()` looks at the block site b under an output `owns` atom o that `cov_of` can cover and
+  asks which covering term (an implicit atom j; for a leaf cover, j and one leaf l) **carries** b: j's `ensures` holds a
+  block site b' of the same place (j's root, j's path, then l's path, then b's steps after o's path) whose guards are j's
+  own guards followed by the null test of each pointer loaded on the way, its own last (the shape `close_source` writes).
+  b' is identified from the `ensures` sites, never from the type. C is the disjunction of the carrying terms.
+  C empty: b is an ordinary block site (the clause as written, return rows under its guard `g`, exempt in the leak row).
+  C not empty, a verified body: where every term carries b the conjunct stays `true` and the leak row exempts nothing,
+  else the conjunct is `!C ==> <clause>` and the leak row exempts the site under `g && !C`; the site's return rows (it
+  holds the block; it is apart from every other `ensures` site and atom) stand under `g && !C`, where they stood under
+  `false`. C not empty, no verified body: the conjunct is `!C ==> <clause>`. Its three readers are the contract's
+  conjunct (`block_atom`, which returns before it in the other modes), the leak row's exemption (`leak_exemption`,
+  `closure_cover_ret`) and `block_returns`' guard. So a caller of a function without a body receives the block where the
+  result is not the covered object and is reported with `leak` if it drops it; a body under a cover that does not carry
+  hands the block to its caller. The pairwise row of a contract without a body does not stand under `!C` (owning fields
+  on both the parameter's and the result's structure fail their own check, as before). Evidence: the VIR self-test cases
+  `s16a_*` (`src/viper/selftest_cases77.inc`), tests `tests/memory/owning_param_nobody_*.c`,
+  `tests/memory/owning_cover_*.c`.
 
 *Loops (item 7).* `owner_loop_sites` builds a synthetic site `L == NULL || owns_block(L)` for each leaf owner the loop
 reaches (it names the structure, stores through a pointer of its type, or calls a function whose contract names cells

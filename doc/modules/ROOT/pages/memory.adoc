@@ -1887,6 +1887,16 @@ An `owning` parameter's object is covered the same way:
 include::example$memory/result_owning_parameter.c[tag=source]
 ----
 
+A block promised through such a result (`+*r == NULL || cerastes_owns_block(*r)+` for a
+result of type `int **`) is a promise of its own. The covered right holds the pointer, not
+the block it points to, so the caller receives the block whether or not the result is the
+covered object: it frees the block, or the loss is reported
+(xref:error-messages.adoc#_leak[`leak`]), and a function with a body has to hold the block
+at its `return` in both cases. The exception is a structure whose member is marked
+`cerastes::owning`: its block travels with the structure, so where the result is the covered
+structure the block comes back with it (or stays with the `static` local), and is not given
+a second time.
+
 *Given.* The function holds the object beyond what it gives back for its other
 atoms, and hands the right over. `take_cell` takes a global's cell and gives it to
 its caller through the result; its own `ensures` does not give `g` back, since

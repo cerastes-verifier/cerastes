@@ -9514,10 +9514,12 @@ private:
         }
         E conj {block_conj(p, block_ptr_type(site), e.a->c_text, block_mode(*cf_, site), kept,
                            cf_->allocator == Allocator::Vlibc || e.vlibc_block, count.e, whole, true, e.zero_line)};
-        if (closure_cover(atoms_of(*cf_), site, env))
+        if (const ClosureCarry carry {closure_cover(atoms_of(*cf_), site, env)}; carry.carried)
         {
-            // decision 0055 item 3 (audit S6, S3): the closure of an output atom that an implicit atom can cover is the implicit atom's own closure, and is not given again
-            conj = low::bool_lit(true);
+            // decision 0055 item 3 (audit S6, S3; "Amended by S16"): the closure of an output atom that an implicit atom can cover is given again only where no carrier holds.  A verified body
+            // every term of whose cover carries the block states `true` (the `!C ==>` clause made two calls in one caller time out); every other contract states `!C ==> <the clause>`
+            conj = cf_->body != nullptr && !carry.uncarried ? low::bool_lit(true)
+                                                            : low::implies(low::not_(carry.carried), conj);
         }
         return {conj, count.dep};
     }
@@ -12511,9 +12513,19 @@ private:
     // cell of `k`), a `live` by the liveness cell.  A written atom never covers; a place reached through a step is
     // never covered (it is given); null: never covered.
     // Decision 0054 item 7: an implicit `owns(s)` of a `static` struct also covers an atom on a leaf place of `s` (`ensures(r, owns(*r))` returning `&s.x`): `res == leaf_0 ||
-    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*leaf` says
-    // that some term is such a leaf cover: the atom's facts then stand under `!cov` (a disjunctive cover cannot frame them).
-    E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, bool* leaf = nullptr)
+    // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*by_leaf`
+    // (null where no term is such a leaf cover) receives the disjunction of those structure atoms' terms alone, each with its atom's guard: where it is set, the atom's facts
+    // stand under `!cov` (a disjunctive cover cannot frame them), and it is the condition of `leaf_cover_read`'s routing.
+    // Record 0055 item 3, "Amended by S16": one term of `cov_of` (the implicit atom `j`, its leaf's member path, empty where `j`'s own cell covers, and the condition under which the term
+    // covers), for `closure_cover`, which asks each term whether it hands over a block; `terms` (null: not asked) receives them in the order of the disjunction.
+    struct CovTerm
+    {
+        const AtomSite* j {nullptr};
+        std::vector<int> leaf;
+        E cond;
+    };
+    E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, E* by_leaf = nullptr,
+             std::vector<CovTerm>* terms = nullptr)
     {
         if (!k.via.empty())
         {
@@ -12529,6 +12541,8 @@ private:
             }
             const AtomKind jk {j.atom->atom};
             E same;
+            // a leaf cover's leaves and the equality of each, for `terms`
+            std::vector<std::pair<std::vector<int>, E>> leaf_eqs;
             if (kk == AtomKind::Live)
             {
                 same = low::bin(
@@ -12568,15 +12582,12 @@ private:
                                          env),
                                 l.path))};
                         same = same ? low::bin(low::BinOp::Or, same, t) : t;
+                        leaf_eqs.emplace_back(l.path, t);
                     }
                 }
                 if (!same)
                 {
                     continue;
-                }
-                if (leaf != nullptr)
-                {
-                    *leaf = true;
                 }
             }
             else
@@ -12586,12 +12597,29 @@ private:
             const E g {site_guard(j, env)};
             const E term {g ? low::and_(g, same) : same};
             r = r ? low::bin(low::BinOp::Or, r, term) : term;
+            if (by_leaf != nullptr && !leaf_eqs.empty())
+            {
+                *by_leaf = *by_leaf ? low::bin(low::BinOp::Or, *by_leaf, term) : term;
+            }
+            if (terms != nullptr)
+            {
+                if (leaf_eqs.empty())
+                {
+                    terms->push_back(CovTerm {&j, {}, term});
+                }
+                for (const auto& [path, eq] : leaf_eqs)
+                {
+                    terms->push_back(CovTerm {&j, path, low::and_(g, eq)});
+                }
+            }
         }
         return r;
     }
     // Decision 0054 item 7 (reads of a covered place): the value `*res` read in an `ensures` after an output atom `k` that a leaf cover covers, routed through the covering
     // leaf, `res == leaf_0 ? leaf_0.v : res == leaf_1 ? leaf_1.v : ... : leaf_n.v`, since the plain read is unframed under a disjunctive cover (the contract would not be well
-    // formed).  Null when no implicit atom covers it by two or more leaves (one leaf: the plain read is framed).
+    // formed).  Null when no implicit atom covers it by two or more leaves (one leaf: the plain read is framed).  The routed value is `*res` only where one of these leaf terms
+    // holds, so the caller of this function stands it under `cov_of`'s `by_leaf` and never under the whole cover, which a cell may also make (record 0055 item 3, "The read
+    // of a covered place").
     E leaf_cover_read(const FnAtoms& fa, const AtomSite& k, const Env& env, const Type& t)
     {
         if (!k.via.empty() || site_pointee(k).is_struct() || !(site_pointee(k) == t))
@@ -13224,10 +13252,10 @@ private:
         if (outp)
         {
             const E bound {low::bin(low::BinOp::Lt, low::no_perm(), low::var(out_name(site.atom->amount - fa.nreq)))};
-            bool leaf_cover {false};
-            const E cov {cov_of(fa, site, env, &leaf_cover)};
+            E by_leaf;
+            const E cov {cov_of(fa, site, env, &by_leaf)};
             const E given {low::and_(bound, perms)};
-            if (leaf_cover && facts)
+            if (by_leaf && facts)
             {
                 // decision 0054 item 7: a disjunctive cover cannot frame the facts, so they stand under `!cov` with the permissions
                 r = low::and_(r, low::implies(low::not_(cov), low::and_(given, facts)));
@@ -15492,13 +15520,14 @@ private:
             for (size_t i {0U}; i < fa.sites.size() && i < cseen_; ++i)
             {
                 const AtomSite& s {fa.sites[i]};
-                bool leaf {false};
+                E by_leaf;
                 if (s.in_ensures && is_output(fa, s) && site_key(s) == -1 && s.path.empty() &&
-                    cov_of(fa, s, env, &leaf) != nullptr && leaf)
+                    cov_of(fa, s, env, &by_leaf) != nullptr && by_leaf)
                 {
                     if (const E routed = leaf_cover_read(fa, s, env, t))
                     {
-                        read = low::ite(cov_of(fa, s, env), routed, read);
+                        // where only a cell covers, and where nothing covers, the read is the direct one
+                        read = low::ite(by_leaf, routed, read);
                     }
                     break;
                 }
@@ -23999,9 +24028,11 @@ private:
             {
                 continue;
             }
-            // decision 0055 item 3 (final audit B1): the closure site of an output atom that an implicit `owns(s)` can cover is never given back by `block_returns` (its
-            // guard is `false` there), so it exempts nothing here either: a path that returns another structure loses the field's block, which the row reports
-            if (closure_cover_ret(f, s, env))
+            // decision 0055 item 3 (final audit B1; "Amended by S16"): where every term of the cover carries the block, the closure site of an output atom exempts nothing here (a verified
+            // body has C or a null pointer there: a path that returns another structure loses the field's block, which the row reports); where a term does not, it exempts under `!C`,
+            // as `block_returns` holds it
+            const ClosureCarry carry {closure_cover_ret(f, s, env)};
+            if (carry.carried && !carry.uncarried)
             {
                 continue;
             }
@@ -24009,7 +24040,12 @@ private:
             const E bp {block_ptr_ret(s, env)};
             E term {low::and_(low::bin(low::BinOp::Eq, low::dom("offset_of", {bp}), low::int_lit("0")),
                               low::bin(low::BinOp::Eq, low::var("t"), tok_slot(bp)))};
-            if (const E g = site_guard(s, env))
+            E g {site_guard(s, env)};
+            if (carry.carried)
+            {
+                g = low::and_(g, low::not_(carry.carried));
+            }
+            if (g)
             {
                 term = low::and_(g, term);
             }
@@ -24318,39 +24354,204 @@ private:
         }
     }
 
-    // The condition under which the `ensures` block site `b` is the closure of an output `owns` atom that an implicit `owns(s)` covers (decision 0055 item 3, audit S6), or
-    // null.  The closure's site names a pointer read from a cell of the atom's object: its steps are the atom's member path, then members and loads, ending in a load.
-    E closure_cover(const FnAtoms& fa, const AtomSite& b, const Env& env)
+    // Record 0055 item 3, "Amended by S16": what `closure_cover` tells its three readers about the `ensures` block site `b`.
+    struct ClosureCarry
+    {
+        // C, the disjunction of the terms of the output atom's cover that carry `b`; null: no term carries it, so `b` is an ordinary block site
+        E carried;
+        // some term of the cover does not carry `b`
+        bool uncarried {false};
+    };
+    // The structural equality of two expressions of contract sites (`same_pure_expr` refuses a null constant and a load): the kinds `close_source` writes; anything else is unequal.
+    static bool same_site_tree(const Expr* a, const Expr* b)
+    {
+        if (a == b)
+        {
+            return true;
+        }
+        if (a == nullptr || b == nullptr || a->kind != b->kind || a->type != b->type)
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Const:
+                if (a->value != b->value)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::GlobalAddr:
+                if (a->global != b->global)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Formal:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::Field:
+                if (a->index != b->index)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Unary:
+                if (a->uop != b->uop)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Binary:
+                if (a->bop != b->bop)
+                {
+                    return false;
+                }
+                break;
+            case Expr::Kind::Result:
+            case Expr::Kind::Old:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::Null:
+            case Expr::Kind::Deref:
+                break;
+            default:
+                return false;
+        }
+        return same_site_tree(a->a, b->a) && same_site_tree(a->b, b->b) && same_site_tree(a->c, b->c);
+    }
+    // Whether `g` says that `ptr == NULL` is false (either order; C's `to_bool`/`bool_to_int` wrapping).
+    static bool is_null_test_of(const AtomGuard& g, const Expr& ptr)
+    {
+        if (g.holds)
+        {
+            return false;
+        }
+        const Expr* c {g.cond};
+        while (c != nullptr && (c->kind == Expr::Kind::ToBool || c->kind == Expr::Kind::BoolToInt))
+        {
+            c = c->a;
+        }
+        if (c == nullptr || c->kind != Expr::Kind::Binary || c->bop != BinaryOp::Eq)
+        {
+            return false;
+        }
+        const Expr* l {c->a};
+        const Expr* r {c->b};
+        if (l != nullptr && l->kind == Expr::Kind::Null)
+        {
+            std::swap(l, r);
+        }
+        return r != nullptr && r->kind == Expr::Kind::Null && same_site_tree(l, &ptr);
+    }
+    // The closure's shape (`close_source`): the guards of the block site `c` are exactly `j`'s own, then the null test of each pointer loaded on the way to `c`'s pointer, its own last.
+    static bool closure_shape(const AtomSite& c, const AtomSite& j)
+    {
+        // the loaded pointers of `c`'s pointer, its own first
+        std::vector<const Expr*> loaded;
+        for (const Expr* e {c.atom->a}; e != nullptr; e = e->a)
+        {
+            if (e->kind == Expr::Kind::Deref)
+            {
+                loaded.push_back(e);
+            }
+            else if (e->kind != Expr::Kind::MemberAddr && e->kind != Expr::Kind::Field)
+            {
+                break;
+            }
+        }
+        if (c.guards.size() != j.guards.size() + loaded.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < j.guards.size(); ++i)
+        {
+            if (c.guards[i].holds != j.guards[i].holds || !same_site_tree(c.guards[i].cond, j.guards[i].cond))
+            {
+                return false;
+            }
+        }
+        for (size_t i {0U}; i < loaded.size(); ++i)
+        {
+            if (!is_null_test_of(c.guards[j.guards.size() + i], *loaded[loaded.size() - 1U - i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether the cover's term `t` hands over the block of `b`, a site under an output atom whose path has `olen` members: the `ensures` holds a block site of the same place under
+    // `t.j` (`j`'s root; `j`'s path, the leaf's, then `b`'s steps after the output atom's path) in the closure's shape.  Identified from the sites, never from the type.
+    bool carries_block(const AtomSite& b, const CovTerm& t, size_t olen)
+    {
+        PlaceKey want {atom_place(*t.j->atom)};
+        std::vector<int> via {want.path};
+        via.insert(via.end(), t.leaf.begin(), t.leaf.end());
+        via.insert(via.end(), b.via.begin() + static_cast<std::ptrdiff_t>(olen), b.via.end());
+        want.via = std::move(via);
+        want.path.clear();
+        for (const AtomSite& c : blocks_of(*cf_).sites)
+        {
+            if (c.in_ensures && &c != &b && atom_place(*c.atom) == want && closure_shape(c, *t.j))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The `ensures` block site `b` under an output `owns` atom that an implicit `owns(s)` covers (decision 0055 item 3, audit S6): the condition under which an implicit atom hands the block
+    // over instead (C).  The closure's site names a pointer read from a cell of the atom's object: its steps are the atom's member path, then members and loads, ending in a load.
+    ClosureCarry closure_cover(const FnAtoms& fa, const AtomSite& b, const Env& env)
     {
         if (!b.in_ensures || b.via.empty() || b.via.back() != kLoadStep)
         {
-            return nullptr;
+            return {};
         }
         const PlaceKey pb {atom_place(*b.atom)};
-        for (const AtomSite& j : fa.sites)
+        for (const AtomSite& o : fa.sites)
         {
-            if (!j.in_ensures || j.atom->atom != AtomKind::Owns || !j.via.empty() || !is_output(fa, j) ||
-                j.atom->implicit_atom)
+            if (!o.in_ensures || o.atom->atom != AtomKind::Owns || !o.via.empty() || !is_output(fa, o) ||
+                o.atom->implicit_atom)
             {
                 continue;
             }
-            const PlaceKey pj {atom_place(*j.atom)};
-            if (pj.root != pb.root || pj.root == kNoPlaceKey || pb.via.size() <= pj.path.size() ||
-                !std::equal(pj.path.begin(), pj.path.end(), pb.via.begin()))
+            const PlaceKey po {atom_place(*o.atom)};
+            if (po.root != pb.root || po.root == kNoPlaceKey || pb.via.size() <= po.path.size() ||
+                !std::equal(po.path.begin(), po.path.end(), pb.via.begin()))
             {
                 continue;
             }
-            if (cov_of(fa, j, env))
+            std::vector<CovTerm> terms;
+            const E cov {cov_of(fa, o, env, nullptr, &terms)};
+            if (!cov)
             {
-                // an implicit atom can cover the output atom (r == &s): the clause is never given (decision 0055 item 3, audit S3: the cover's own `!cov ==>` clause made two
-                // calls of such a function time out, and a covered result's block is the implicit atom's closure's)
-                return low::bool_lit(true);
+                continue;
             }
+            // an implicit atom can cover the output atom (r == &s): the block is given by the clause only where no carrying term holds (record 0055 item 3, "Amended by S16")
+            ClosureCarry r;
+            for (const CovTerm& t : terms)
+            {
+                if (carries_block(b, t, po.path.size()))
+                {
+                    r.carried = r.carried ? low::bin(low::BinOp::Or, r.carried, t.cond) : t.cond;
+                }
+                else
+                {
+                    r.uncarried = true;
+                }
+            }
+            if (!r.uncarried)
+            {
+                // every term carries: C is the cover itself, as `cov_of` states it
+                r.carried = cov;
+            }
+            return r;
         }
-        return nullptr;
+        return {};
     }
     // closure_cover in the return context (what `block_returns` evaluates it in), for callers outside it (the leak row).
-    E closure_cover_ret(const Function& f, const AtomSite& b, const Env& env)
+    ClosureCarry closure_cover_ret(const Function& f, const AtomSite& b, const Env& env)
     {
         CtxSave save(*this);
         cmode_ = CMode::Ret;
@@ -24382,11 +24583,11 @@ private:
         {
             const AtomSite& s {fb.sites[i]};
             E g {site_guard(s, env)};
-            // decision 0055 item 3 (audit S6, S3): the block of an owning field that an output `owns` atom closes over is returned by the implicit `owns(s)` of the `static`
-            // struct that can cover the atom, so the clause has no row of its own
-            if (closure_cover(fa, s, env))
+            // decision 0055 item 3 (audit S6, S3; "Amended by S16"): the block of an owning field that an output `owns` atom closes over is returned by the implicit atom that carries it, so
+            // the clause's rows stand only where no carrier holds (`<guard> && !C`)
+            if (const ClosureCarry carry {closure_cover(fa, s, env)}; carry.carried)
             {
-                g = low::bool_lit(false);
+                g = low::and_(g, low::not_(carry.carried));
             }
             rs.push_back(R {&s, block_ptr(s, env), g});
         }

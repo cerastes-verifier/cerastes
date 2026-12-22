@@ -1,0 +1,64 @@
+34	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make`
+35	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make`
+36	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	18	internal check: well-formedness of the contract of `make`
+37	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	14	5	internal check: well-formedness of the contract of `make`
+38	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make`
+38	postcondition.violated	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: Silicon's own check of the postcondition of `make`
+39	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make`
+39	postcondition.violated	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: Silicon's own check of the postcondition of `make`
+40	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	18	internal check: well-formedness of the contract of `make`
+40	postcondition.violated	internal	tests/memory/owning_param_nobody_carried.c	13	18	internal check: Silicon's own check of the postcondition of `make`
+41	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	15	5	internal check: well-formedness of the contract of `make`
+41	postcondition.violated	internal	tests/memory/owning_param_nobody_carried.c	15	5	internal check: Silicon's own check of the postcondition of `make`
+53	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	passes a pointer, which may point outside the structures this function holds
+54	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+55	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+56	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+57	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+58	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+59	assert.failed	uninitialized	tests/memory/owning_param_nobody_carried.c	19	23	passes the null pointer to `make`, whose parameter `p` needs the object it points to to have a value; it may not have one here
+60	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+61	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+62	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+63	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+64	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the object the pointer points to, without owning it
+65	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	passes `p->q` and another object to `make`, which needs to own the whole allocation of the first, but they may be the same object
+66	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+67	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+68	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+69	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+70	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	19	23	the liveness cell of a block is at slot -2
+71	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+72	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	19	23	the lengths of a block
+73	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs to own the whole allocation `p->q` points to, without owning it
+74	assert.failed	uninitialized	tests/memory/owning_param_nobody_carried.c	19	23	calls `make`, which needs `*p->q` to have a value; it may not have one here
+75	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	19	23	the range of the value under its flag
+76	assert.failed	precondition	tests/memory/owning_param_nobody_carried.c	19	23	the precondition of `make` may not hold	tests/memory/owning_param_nobody_carried.c:14:this is the requirement of `make`
+78	call.precondition	internal	tests/memory/owning_param_nobody_carried.c	19	23	internal check: Silicon's own check of the precondition of `make`
+81	assert.failed	lifetime	tests/memory/owning_param_nobody_carried.c	19	23	uses the pointer after the object it points to may have ended
+83	assert.failed	null-dereference	tests/memory/owning_param_nobody_carried.c	20	9	dereferences `r`, which may be null
+84	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	20	9	reads `r->q` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+85	assert.failed	uninitialized	tests/memory/owning_param_nobody_carried.c	20	9	`r->q` may be read here before it is given a value
+87	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	20	7	frees `r->q`, which may not point to an allocation
+88	assert.failed	invalid-free	tests/memory/owning_param_nobody_carried.c	20	7	frees `r->q`, which may already be freed or may not be an allocation (a local, a global or a member)
+89	assert.failed	invalid-free	tests/memory/owning_param_nobody_carried.c	20	7	frees `r->q`, which may not be the start of an allocation
+90	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	20	7	the liveness cell of a block is at slot -2
+91	assert.failed	invalid-free	tests/memory/owning_param_nobody_carried.c	20	7	frees `r->q` while a pointer to it may still be in use elsewhere
+92	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	20	7	the lengths of a block
+93	assert.failed	invalid-free	tests/memory/owning_param_nobody_carried.c	20	7	frees `r->q` without owning all of it: `*r->q` is not owned here
+94	assert.failed	internal	tests/memory/owning_param_nobody_carried.c	20	7	the range of the value under its flag
+95	call.precondition	internal	tests/memory/owning_param_nobody_carried.c	20	7	internal check: Silicon's own check of the precondition of `free`
+97	assert.failed	leak	tests/memory/owning_param_nobody_carried.c	21	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+103	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+104	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+109	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+110	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+111	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+112	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+113	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+114	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+115	not.wellformed	internal	tests/memory/owning_param_nobody_carried.c	13	13	internal check: well-formedness of the contract of `make (well-formedness)`
+118	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	13	18	the contract of `make` returns the block of `p->q` without saying it is the one its `requires` took (write `p->q == old(p->q)`)
+119	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	13	18	the contract of `make` returns the block of `p->q` on a path where its `requires` did not take it
+120	assert.failed	permission	tests/memory/owning_param_nobody_carried.c	15	5	the contract of `make` returns `p->q` and `r->q` as owned blocks, but they may be the same block
+125	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

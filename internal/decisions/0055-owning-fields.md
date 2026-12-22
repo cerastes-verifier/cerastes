@@ -245,6 +245,9 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      keeps its text. The same holds for every read of `*r` in the `ensures` (a value fact as well as the clause's pointer and
      its null test: for value facts the older routing was unsound before S16 too, see 0054 item 7), and the contract's
      conjunct, the return rows and the leak row then name one pointer in every case.
+     *Where **two** cells cover beside such a structure* a contract that reads `*r` now ends in its own internal check (exit 3,
+     fail closed): the direct read is unframed under two cells, as it is for two cells alone; before S16 that contract was
+     well formed and stated the wrong place (probe `w4_two_cells_struct.c`; M8).
      *Sites* (table T-A, `internal/pending/s16/s1/il-analyst-a-report-1.md` §2, §5): `closure_cover` gives C and whether a
      term does not carry; its three readers are the contract's conjunct, the leak row's exemption and `block_returns`' guard.
      C is stated in the method's postcondition and at the return; `block_atom` returns before the conjunct in the other
@@ -258,6 +261,23 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      structure with an owning field (every term carries), so only the site's return rows change, `false` becoming
      `<guard> && !C`. A changed program outside the list is classified by the same kinds and listed; one whose `expect:` line
      would change is a stop (answer 781).
+     **As built (S16, session 1).** `closure_cover` gives C and whether a term does not carry, from the terms `cov_of`
+     lists; the carrier is found by `carries_block` and `closure_shape` among the `ensures` block sites. **V-A held
+     exactly:** the five tests (both modes, 182 lines, 13 for each return: the separation from the covering atom's own
+     cell too) and the three self-test cases, no map changed, every `expect:` line kept, within 1.5 times and 10 s; every
+     other program's Viper and every rejection byte for byte. 42 new tests, 19 self-test cases. *Two builds:* Audit A
+     found the first one's clause naming a structure's last leaf where a cell covered (unsound; "The read of a covered
+     place" above), and the same routing unsound for value facts on the code before S16 (0054 item 7, question 792); the
+     second build closes both and leaves the first one's text of every other program unchanged; Audit A's second round
+     passed (68 runs, no wrong program verified). *Cost* (one machine under other load, minima of three): two calls of a
+     function without a body on real cells 34 s, of a mixed cover 32 to 39 s; **three calls on real cells 121 s**, against
+     40 s for the same three calls where nothing can cover (question 789: the test is parked, `m8.md`). *The lint* holds
+     the assumed text of a method without a body: the clause of a carried block stands under exactly `!C`
+     (`lint_cover_guards`) and a routed read under exactly its own leaf terms (`lint_routed_reads`, which the text of 0054
+     item 7 before S16 fails). A body's return rows have no rule (question 793): with `C` or `false` in the place of `!C`
+     they would let a wrong body verify, and a must-fail test for each kind of carrier notices it
+     (`owning_cover_body_carried_freed.c`, `owning_cover_body_static_carried_freed.c`,
+     `owning_cover_mixed_body_interior.c`).
 
 4. **Stores to an owning field through a pointer** (`p->q = x`, `p->t.q = x`, `(*pp)->q = x`, inside an expression
    too; amends 0043 item 9).

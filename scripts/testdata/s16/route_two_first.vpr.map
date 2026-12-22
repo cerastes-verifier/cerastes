@@ -1,0 +1,97 @@
+30	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+30	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+36	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+36	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+37	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+37	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+38	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct one`
+38	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct one`
+44	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+45	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+46	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+47	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+48	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+49	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+50	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	11	internal check: well-formedness of the contract of `make`
+51	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	35	internal check: well-formedness of the contract of `make`
+52	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	66	internal check: well-formedness of the contract of `make`
+53	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	14	5	internal check: well-formedness of the contract of `make`
+54	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+54	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: Silicon's own check of the postcondition of `make`
+55	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make`
+55	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: Silicon's own check of the postcondition of `make`
+56	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	11	internal check: well-formedness of the contract of `make`
+56	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	11	internal check: Silicon's own check of the postcondition of `make`
+57	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	35	internal check: well-formedness of the contract of `make`
+57	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	35	internal check: Silicon's own check of the postcondition of `make`
+58	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	66	internal check: well-formedness of the contract of `make`
+58	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	66	internal check: Silicon's own check of the postcondition of `make`
+59	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	15	5	internal check: well-formedness of the contract of `make`
+59	postcondition.violated	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	15	5	internal check: Silicon's own check of the postcondition of `make`
+74	call.precondition	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	7	internal check: Silicon's own check of the allocation of `c`
+75	call.precondition	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	14	internal check: Silicon's own check of the allocation of `v`
+76	call.precondition	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	21	14	internal check: Silicon's own check of the allocation of `w`
+77	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	19	9	writes `c` without owning it: a callee may have kept its object
+81	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	20	19	writes `v.x` without owning it: the object it points to may have ended
+85	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	21	19	writes `w.x` without owning it: the object it points to may have ended
+88	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `&v`, which may point outside the structures this function holds
+89	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `&w`, which may point outside the structures this function holds
+90	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+91	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+92	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+93	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+94	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+95	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `&c` to `make`, whose parameter `p` needs `*p` to have a value; it may not have one here
+96	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+97	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+98	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+99	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+100	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+101	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+102	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+103	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `&v` to `make`, whose parameter `s` needs `v.x` to have a value; it may not have one here
+104	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+105	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+106	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+107	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+108	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+109	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+110	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+111	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `&w` to `make`, whose parameter `t` needs `w.x` to have a value; it may not have one here
+112	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+113	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+114	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+115	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `c` to `make` twice, but one of the two places is to be owned and they may be the same object
+116	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	passes `v` to `make` twice, but one of the two places is to be owned and they may be the same object
+120	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+121	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+122	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+123	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+124	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+125	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+126	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `c`, without owning it
+127	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `v`, without owning it
+128	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	calls `make`, which needs to own `w`, without owning it
+129	assert.failed	precondition	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	the precondition of `make` may not hold	tests/memory/negative/cover_read_nobody_two_structs_wrong.c:14:this is the requirement of `make`
+130	call.precondition	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	internal check: Silicon's own check of the precondition of `make`
+140	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	22	16	uses the pointer after the object it points to may have ended
+142	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	23	7	uses `q` after the object it points to may have ended
+143	assert.failed	pointer-comparison	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	23	9	compares `q` and `&c`, which may point into different objects, one of them one past its end
+145	assert.failed	permission	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	24	21	reads `w.x` without owning it: the object it points to may have ended
+146	assert.failed	uninitialized	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	24	21	`w.x` may be read here before it is given a value
+147	assert.failed	check	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	24	29	this `check` may not hold
+149	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	26	1	the address of `w.x` may still be in use when its lifetime ends
+150	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	26	1	the address of `w` may still be in use when its lifetime ends
+152	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	26	1	the address of `v.x` may still be in use when its lifetime ends
+153	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	26	1	the address of `v` may still be in use when its lifetime ends
+155	assert.failed	lifetime	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	26	1	the address of `c` may still be in use when its lifetime ends
+162	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+163	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+164	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+165	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+166	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+167	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+168	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`
+169	not.wellformed	internal	tests/memory/negative/cover_read_nobody_two_structs_wrong.c	13	6	internal check: well-formedness of the contract of `make (well-formedness)`

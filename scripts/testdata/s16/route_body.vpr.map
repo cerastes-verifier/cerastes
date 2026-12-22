@@ -1,0 +1,99 @@
+32	not.wellformed	internal	tests/memory/cover_read_body_cell.c	17	21	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	17	21	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/cover_read_body_cell.c	17	21	internal check: well-formedness of the trusted contract of program_start for `s`
+33	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	17	21	internal check: Silicon's own check of the trusted contract of program_start for `s`
+34	not.wellformed	internal	tests/memory/cover_read_body_cell.c	18	14	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	18	14	internal check: Silicon's own check of the trusted contract of program_start for `g`
+39	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+40	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+41	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+42	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+43	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+44	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+45	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+45	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: Silicon's own check of the postcondition of `make`
+46	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+46	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: Silicon's own check of the postcondition of `make`
+47	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+47	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: Silicon's own check of the postcondition of `make`
+48	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make`
+48	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: Silicon's own check of the postcondition of `make`
+49	not.wellformed	internal	tests/memory/cover_read_body_cell.c	15	5	internal check: well-formedness of the contract of `make`
+49	postcondition.violated	internal	tests/memory/cover_read_body_cell.c	15	5	internal check: Silicon's own check of the postcondition of `make`
+59	assert.failed	permission	tests/memory/cover_read_body_cell.c	20	9	writes `s.a` without owning it: `make` needs `owns(s.a)` in its contract
+65	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns `*r` without holding it	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+67	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns `s` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+68	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns `s` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+69	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns `g` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+70	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+71	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: WF of a pointer parameter
+72	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: a pointer parameter points into its block
+73	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+74	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+75	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+76	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+77	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+78	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+79	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+80	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+81	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+82	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+83	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: WF of a pointer parameter
+84	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: a pointer parameter points into its block
+85	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+86	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+87	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+88	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+89	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+90	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: WF of a pointer parameter
+91	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+92	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+93	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+94	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+95	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+96	assert.failed	permission	tests/memory/cover_read_body_cell.c	21	5	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+97	assert.failed	internal	tests/memory/cover_read_body_cell.c	21	5	internal check: the pointer a function returns is well-formed
+98	assert.failed	postcondition	tests/memory/cover_read_body_cell.c	21	5	the postcondition of `make` may not hold	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+102	assert.failed	null-dereference	tests/memory/cover_read_body_cell.c	23	5	dereferences `&g`, which may be null
+103	assert.failed	permission	tests/memory/cover_read_body_cell.c	23	5	writes `g` without owning it: `make` needs `owns(g)` in its contract
+107	assert.failed	permission	tests/memory/cover_read_body_cell.c	24	7	writes `s.b` without owning it: `make` needs `owns(s.b)` in its contract
+113	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns `*r` without holding it	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+115	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns `s` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+116	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns `s` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+117	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns `g` and `*r` as owned places, but they may be the same object	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+118	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+119	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: WF of a pointer parameter
+120	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: a pointer parameter points into its block
+121	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+122	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+123	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+124	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+125	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+126	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+127	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+128	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+129	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `s` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+130	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+131	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: WF of a pointer parameter
+132	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: a pointer parameter points into its block
+133	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+134	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+135	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+136	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+137	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning the `static` local `g` of `make`, which its contract promises	tests/memory/cover_read_body_cell.c:14:this is the postcondition
+138	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: WF of a pointer parameter
+139	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+140	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+141	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+142	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+143	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+144	assert.failed	permission	tests/memory/cover_read_body_cell.c	25	3	returns without owning `*r`, which its contract promises	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+145	assert.failed	internal	tests/memory/cover_read_body_cell.c	25	3	internal check: the pointer a function returns is well-formed
+146	assert.failed	postcondition	tests/memory/cover_read_body_cell.c	25	3	the postcondition of `make` may not hold	tests/memory/cover_read_body_cell.c:15:this is the postcondition
+148	assert.failed	missing-return	tests/memory/cover_read_body_cell.c	26	1	control may reach the end of `make` without returning a value
+154	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+155	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+156	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+157	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+158	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`
+159	not.wellformed	internal	tests/memory/cover_read_body_cell.c	14	6	internal check: well-formedness of the contract of `make (well-formedness)`

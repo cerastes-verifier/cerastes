@@ -1,0 +1,137 @@
+33	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+33	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+34	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+34	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+35	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+35	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+36	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+36	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+42	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make`
+43	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make`
+44	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	15	5	internal check: well-formedness of the contract of `make`
+45	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make`
+45	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+46	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make`
+46	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: Silicon's own check of the postcondition of `make`
+47	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	16	5	internal check: well-formedness of the contract of `make`
+47	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	16	5	internal check: Silicon's own check of the postcondition of `make`
+48	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	17	5	internal check: well-formedness of the contract of `make`
+48	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	17	5	internal check: Silicon's own check of the postcondition of `make`
+49	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	18	5	internal check: well-formedness of the contract of `make`
+49	postcondition.violated	internal	tests/memory/owning_cover_mixed_nobody.c	18	5	internal check: Silicon's own check of the postcondition of `make`
+78	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	22	15	internal check: Silicon's own check of the allocation of `v`
+79	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	23	15	internal check: Silicon's own check of the allocation of `w`
+83	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	22	20	writes `v.a` without owning it: the object it points to may have ended
+86	assert.failed	leak	tests/memory/owning_cover_mixed_nobody.c	22	20	assigning to owning field `v.a` still holds its block
+89	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	22	20	owning field `v.a` receives a pointer that is not the start of a block the function holds
+95	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	22	26	writes `v.b` without owning it: the object it points to may have ended
+99	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	23	20	writes `w.a` without owning it: the object it points to may have ended
+102	assert.failed	leak	tests/memory/owning_cover_mixed_nobody.c	23	20	assigning to owning field `w.a` still holds its block
+105	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	23	20	owning field `w.a` receives a pointer that is not the start of a block the function holds
+111	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	23	26	writes `w.b` without owning it: the object it points to may have ended
+114	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	passes `&v`, which may point outside the structures this function holds
+115	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+116	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+117	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+118	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+119	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+120	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	24	17	passes `&v` to `make`, whose parameter `s` needs `v.a` to have a value; it may not have one here
+121	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+122	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+123	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+124	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	24	17	passes `&v` to `make`, whose parameter `s` needs `v.b` to have a value; it may not have one here
+125	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+126	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+127	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+128	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+129	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own `v`, without owning it
+130	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	passes `s->a` and `v` to `make`, which needs to own the whole allocation of the first, but they may be the same object
+131	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+132	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+133	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+134	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+135	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	24	17	the liveness cell of a block is at slot -2
+136	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+137	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	24	17	the lengths of a block
+138	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+139	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	24	17	calls `make`, which needs `*s->a` to have a value; it may not have one here
+140	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	24	17	the range of the value under its flag
+141	assert.failed	precondition	tests/memory/owning_cover_mixed_nobody.c	24	17	the precondition of `make` may not hold	tests/memory/owning_cover_mixed_nobody.c:15:this is the requirement of `make`
+143	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	24	17	internal check: Silicon's own check of the precondition of `make`
+159	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	24	17	uses the pointer after the object it points to may have ended
+161	assert.failed	null-dereference	tests/memory/owning_cover_mixed_nobody.c	25	8	dereferences `p`, which may be null
+162	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	25	8	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+163	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	25	8	`*p` may be read here before it is given a value
+165	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	25	7	frees `*p`, which may not point to an allocation
+166	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	25	7	frees `*p`, which may already be freed or may not be an allocation (a local, a global or a member)
+167	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	25	7	frees `*p`, which may not be the start of an allocation
+168	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	25	7	the liveness cell of a block is at slot -2
+169	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	25	7	frees `*p` while a pointer to it may still be in use elsewhere
+170	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	25	7	the lengths of a block
+171	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	25	7	frees `*p` without owning all of it: `**p` is not owned here
+172	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	25	7	the range of the value under its flag
+173	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	25	7	internal check: Silicon's own check of the precondition of `free`
+176	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	passes `&w`, which may point outside the structures this function holds
+177	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+178	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+179	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+180	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+181	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+182	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	26	17	passes `&w` to `make`, whose parameter `s` needs `w.a` to have a value; it may not have one here
+183	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+184	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+185	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+186	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	26	17	passes `&w` to `make`, whose parameter `s` needs `w.b` to have a value; it may not have one here
+187	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+188	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+189	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+190	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+191	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own `w`, without owning it
+192	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	passes `s->a` and `w` to `make`, which needs to own the whole allocation of the first, but they may be the same object
+193	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+194	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+195	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+196	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+197	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	26	17	the liveness cell of a block is at slot -2
+198	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+199	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	26	17	the lengths of a block
+200	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs to own the whole allocation `s->a` points to, without owning it
+201	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	26	17	calls `make`, which needs `*s->a` to have a value; it may not have one here
+202	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	26	17	the range of the value under its flag
+203	assert.failed	precondition	tests/memory/owning_cover_mixed_nobody.c	26	17	the precondition of `make` may not hold	tests/memory/owning_cover_mixed_nobody.c:15:this is the requirement of `make`
+205	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	26	17	internal check: Silicon's own check of the precondition of `make`
+221	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	26	17	uses the pointer after the object it points to may have ended
+223	assert.failed	null-dereference	tests/memory/owning_cover_mixed_nobody.c	27	8	dereferences `q`, which may be null
+224	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	27	8	reads `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+225	assert.failed	uninitialized	tests/memory/owning_cover_mixed_nobody.c	27	8	`*q` may be read here before it is given a value
+227	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	27	7	frees `*q`, which may not point to an allocation
+228	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	27	7	frees `*q`, which may already be freed or may not be an allocation (a local, a global or a member)
+229	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	27	7	frees `*q`, which may not be the start of an allocation
+230	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	27	7	the liveness cell of a block is at slot -2
+231	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	27	7	frees `*q` while a pointer to it may still be in use elsewhere
+232	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	27	7	the lengths of a block
+233	assert.failed	invalid-free	tests/memory/owning_cover_mixed_nobody.c	27	7	frees `*q` without owning all of it: `**q` is not owned here
+234	assert.failed	internal	tests/memory/owning_cover_mixed_nobody.c	27	7	the range of the value under its flag
+235	call.precondition	internal	tests/memory/owning_cover_mixed_nobody.c	27	7	internal check: Silicon's own check of the precondition of `free`
+239	assert.failed	leak	tests/memory/owning_cover_mixed_nobody.c	28	1	owning field `w.a` still holds its block
+242	assert.failed	leak	tests/memory/owning_cover_mixed_nobody.c	28	1	owning field `v.a` still holds its block
+244	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `w.a` may still be in use when its lifetime ends
+245	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `w.b` may still be in use when its lifetime ends
+246	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `w` may still be in use when its lifetime ends
+248	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `v.a` may still be in use when its lifetime ends
+249	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `v.b` may still be in use when its lifetime ends
+250	assert.failed	lifetime	tests/memory/owning_cover_mixed_nobody.c	28	1	the address of `v` may still be in use when its lifetime ends
+253	assert.failed	leak	tests/memory/owning_cover_mixed_nobody.c	28	1	`use` may return while it still owns an allocation that its `ensures` does not hand back
+259	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+260	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+265	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+266	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+267	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+268	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+269	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+270	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+271	not.wellformed	internal	tests/memory/owning_cover_mixed_nobody.c	14	7	internal check: well-formedness of the contract of `make (well-formedness)`
+274	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	16	5	the contract of `make` returns the block of `s->a` without saying it is the one its `requires` took (write `s->a == old(s->a)`)
+275	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	16	5	the contract of `make` returns the block of `s->a` on a path where its `requires` did not take it
+276	assert.failed	permission	tests/memory/owning_cover_mixed_nobody.c	18	58	the contract of `make` returns `s->a` and `*r` as owned blocks, but they may be the same block
+281	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
