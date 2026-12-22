@@ -1,0 +1,7 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 9.60s:
+  [0] Assert might fail. Assertion v_h__2 != null ==> loc(member(v_h__2, 0), 0).d_fn_0_step might not hold. (guard_fold_uninit_fail.vpr@175.10--175.68)
+
+  [1] Assert might fail. Assertion v_h__2 != null ==> loc(member(v_h__2, 0), 0).v_fn_0_step != 0 might not hold. (guard_fold_uninit_fail.vpr@177.10--177.75)
+
+rc=1 wall=10.184531095

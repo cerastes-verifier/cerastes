@@ -239,8 +239,12 @@ nothing is written about a value.
      since a flexible array member in the other file matches each; question 736, session 3's Audit F, point 5): C calls
      both compatible with one type of another file (C 6.2.7), which then returns the `static A` as a `B *` without a cast
      or a diagnostic, and a wrong comparison verified, before this row too. The rule holds in C++ as in C, whatever the
-     linkage: a C file behind an `extern "C"` declaration sees one type there too. Two structures of different tags stay two types: the other file cannot return one
-     as the other without a cast or a diagnostic, and compilers treat the two as not aliasing. A
+     linkage: a C file behind an `extern "C"` declaration sees one type there too. Two structures of different tags stay two types: C does
+     not call them compatible, and compilers treat the two as not aliasing (through a `void *` one can still be returned as
+     the other with no diagnostic: question 738). **From Part C on, when a cell can
+     hold a function pointer, the test reads two function types as one when their result types are one by the test, whatever
+     their parameter lists**, in C++ too (question 743): two prototyped types are each compatible with a C17 file's `int (*)()`,
+     and gcc returns one as the other without a word (probed: `internal/pending/m4.7/s3/il-analyst-c-report-2.md`, part 3). A
      range atom and a predicate instance in such an `ensures` are refused today; the row that accepts them extends (C).
    - One helper, used by the lowering's `cov_of` itself, decides "handed out" and the allow-list for the encoder, which
      reports, and for `check.cpp`, which recomputes both behind it. A function with a body that calls a declared-only
@@ -261,8 +265,10 @@ nothing is written about a value.
    pointers too). A static initializer `= f` is a conversion site at the declaration and a known value leaf;
    `program_start` states it as it states an integer's. An unknown global (record 0041 item 3) holds an unknown value,
    which item 3 covers. **A user predicate over a structure with such a member** is accepted (question 722, the owner's
-   (b), 2026-12-21; Part C): the block atom states no range for it, as for a `bool`, and a value clause may compare it
-   with null (`p->cb != NULL`), without which a callback the predicate holds could not be called after an `unfold`.
+   (b), 2026-12-21; Part C): the block atom states no range for it, as for a `bool`, and a value clause may be
+   `p->cb != NULL`, without which a callback the predicate holds could not be called after an `unfold`; another comparison
+   (`== NULL`, a function's name) and a getter that returns the callback are refused (question 743; the owner's 740 may widen
+   it).
 10. **Arrays.** An array of function pointers is accepted where an array of object pointers is (automatic, global,
     `static`, member), with initializer lists (each element a conversion site), range atoms over `K **`, and
     quantifiers whose `pure` function takes the array as a pointer to its elements and reads an element only to compare
@@ -394,7 +400,7 @@ not guarantees):
 | Spike | Found | Branch taken |
 |---|---|---|
 | (a) the dispatcher | the positives verify in 4 to 7 s: a type over integers, types that own, read and consume through a pointer parameter, one over `cerastes_old`, a reading implementer of an owning type; each of 31 must-fail twins fails at its own row and only there: an implementer that promises less (`postcondition`), requires more (`precondition`), needs or keeps a permission (`permission`, `leak`), a caller without `p != NULL`, `assert false` at every entry, in every branch and after every call; an exported function with a `static` local that calls through the pointer and then checks the local **verifies without item 8's atoms and fails at the `check` with them**, through a declared-only function too; one row of the dispatcher per clause needs `fp != NULL` as a `requires` entry of its own | items 2 and 5 to 8 as written |
-| (b) cells, `const` tables | session 5 (before Part C) | |
+| (b) cells, `const` tables (session 3; `internal/pending/m4.7/s3/il-analyst-c-report-1.md`; C23, the cells and the predicate clause edited into cerastes's own emission by hand) | 25 positives verify and 41 must-fail twins fail at their row: a member (automatic, global, heap by `malloc` and `calloc`), a global with and without an initializer, a `static` local, `K **`, structure copies, a predicate with the clause `h->cb != NULL`, `const` tables of 2, 8 and 16 functions at a literal, at a symbolic index and in a loop, a mutable table with a quantifier. On a loaded machine 6 to 17 s; a local `const` table of 16 takes 37 s, as the same table of integers does. The clause also verifies under a guard and in a recursive predicate, beside a count getter's clause (`il-analyst-c-report-2.md`: 11 twins fail at their rows). Not exercised: C++20, the real encoder | items 9 and 10 (question 742); the times are read again on a quiet machine at Part C's start |
 | (c) an instance over a place | `nodes_filter` by reference verifies in 9 to 16 s with a count getter and with a sequence getter, and so does a caller that passes `&s->head`; the `requires` is feasible; each of 21 must-fail twins fails at a row with a category: `assert false` after the `requires`, under `*n == NULL` and after each call; the old value's instance returned and `free(node)` without `*n = next` (`permission`); a recursion that does not shorten the list (`termination`); a read of `*n` kept across the call (`check`); the cell inside its own node, from honest C and from an impossible state (the separation row); without the separation row that impossible state fails only at Viper's own precondition; `nodes(*n) && owns(*n)` in that order is not well formed; no entry hint is needed. Not exercised: two instances in one contract, `*n == *m`, a predicate loop, the call through the pointer inside the filter (S62 (d)) | items 13 to 15 as written, item 16 with the order of its rows and its snapshot; its strict pair row with a loaded pointer and two places in one contract are not carried by this evidence: spiked at Part N1's start, or refused |
 | (d) the ports whole | before Part P | |
 | (e) the address of a local | before Part N2 | |

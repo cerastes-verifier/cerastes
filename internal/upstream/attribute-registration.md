@@ -620,7 +620,7 @@ instantiation scope that was pushed after the code was entered is on the scope s
 first), which also ends the false refusal of a ghost statement that instantiated a constexpr or deduced-return template (its body's
 statements were counted as the code's). B5 (S25): a set of overloads that are all spec-only hides a function of an enclosing scope from real code; when resolution finds no viable function in the set no function is selected and nothing was refused; the name of such a set is now refused as a single one is. **Not built:** the mixed set (a function of the program and a spec-only overload of one name in one scope, an ambiguity between them): the general rule would be in overload resolution; the embedding program closes it by giving a spec-only function a name that nothing else declares.
 
-### 5.16 T1 to T5: a contract on a typedef of a function type (branch `cerastes-fntype`, from `f6ef17b29e`; local, not pushed)
+### 5.16 T1 to T5: a contract on a typedef of a function type (branch `cerastes-fntype`, from `f6ef17b29e`; merged into the fork's `cerastes` as `c7c4769bca`, pushed 2026-12-22)
 
 What it does. A registered, entity-attached attribute with the new flag `RAF_TYPEDEF_FUNCTION_TYPE` (the feature macro is
 `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`, the test attributes `edg::r_tpre`, `edg::r_tpost`, `edg::r_tany`) can also stand

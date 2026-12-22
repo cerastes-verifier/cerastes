@@ -3318,7 +3318,8 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
 
 **M4.7 session 3** (2026-12-22), for the owner's review. 733 and 734: settled with the advisor
 (`internal/pending/m4.7/s3/advisor-report-1.md`); 735, 737, 739: by the record or the orchestrator, confirmed by the advisor
-(`advisor-report-2.md`); 736: by the record and two audit rounds; 738: the owner's.
+(`advisor-report-2.md`); 736: by the record and two audit rounds; 742 and 743: settled with the advisor (`advisor-report-3.md`); 738 and 740:
+the owner's, open. 741 is not used. The next numbers are 744 to 749, then 800 (750 to 785 are S11's and S16's).
 
 - **733. Part B (contract types, the plan's session 4) may open in session 3** once Commit 3 (the pin) has landed, under gates:
   Merge M first if `main` holds M4.6's close; Commit 3 by about hour 5; no compaction; Audit F and P94 (d) without an open
@@ -3354,3 +3355,14 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   cover does not list exactly, whatever its type: closed; it refuses most files that hand one out and changes existing `expect:` lines.
 - **739. After Commit 4, session 3 runs only Part C's preparation** (settled with the advisor): the spike S62 (b), Part C's tests written outside
   the tree, F4's list by rule, while the full check runs on Commit 4; no code; Part C opens session 4. No soundness content.
+- **740. Small forms of function pointers that are refused today** (fail closed). **The owner's, open** (`internal/handoff.md` §8): strings in a contract type's
+  contract (half a session), a C++ `auto` function-pointer local (about 20 lines), and more than `p->cb != NULL` in a user predicate. Default: refused.
+- **742. The spike S62 (b) is inside the plan's table** (fail closed: time, no verdict). The index of a `const` table splits, and neither the new cell kind nor the dispatcher
+  adds time over the same program with integers; items 9 and 10 are built. The table's 10 s bound was read on a loaded machine only: session 4 first runs six of the spike's
+  programs on a quiet one, and a function-pointer shape over 10 s that its integer twin does not match goes to the owner. A local `const` table of 16 takes 37 s with
+  integers too (record 0075's cost, found here).
+- **743. Defaults for Part C** (fail closed, each): (a) the row's own pins `fnptr_fence_global.c` and `fnptr_fence_pointer_to_pointer.c` become `error` tests with their
+  pre-registered lines; (b) a `const` function-pointer object whose address is taken stays refused, by a refusal of its own, at every `const` cell Part C opens (S15's); (c) rule
+  (C) of record 0076 item 8 reads **two function types as one when their result types are one by the test, whatever their parameter lists**, in C++ too: `int (*)(void)` and
+  `int (*)(int)` are each compatible with a C17 file's `int (*)()`, which returns one as the other without a cast. *Alternative:* C17's exact rule: closed too, more code; (d) a
+  predicate's value clause over a function-pointer member is `p->cb != NULL` only (the rest is 740's third line).

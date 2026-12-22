@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 10.76s:
+  [0] Assert might fail. Assertion (loc(member(v_h__0, 0), 0).v_fn_0_step != 0 ? 1 : 0) != 0 might not hold. (guard_noclause_fail.vpr@109.10--109.69)
+
+rc=1 wall=11.617672315

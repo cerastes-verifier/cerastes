@@ -1,0 +1,6 @@
+round 1 list: load before 7.16, others' java 2 | Silicon finished verification successfully in 9.40s | rc=0 wall=9.829950452
+round 1 ctl_list: load before 7.62, others' java 2 | Silicon finished verification successfully in 8.73s | rc=0 wall=9.164750558
+round 2 list: load before 8.78, others' java 1 | Silicon finished verification successfully in 10.23s | rc=0 wall=10.611242353
+round 2 ctl_list: load before 10.01, others' java 2 | Silicon finished verification successfully in 10.72s | rc=0 wall=11.170175406
+round 3 list: load before 10.26, others' java 2 | Silicon finished verification successfully in 11.16s | rc=0 wall=11.628786654
+round 3 ctl_list: load before 12.77, others' java 2 | Silicon finished verification successfully in 9.27s | rc=0 wall=9.696121636

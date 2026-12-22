@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 17.76s:
+  [0] Method might not terminate. Termination measure might not decrease or might not be bounded. (list_measure_fail.vpr@270.3--270.43)
+
+rc=1 wall=18.545761732

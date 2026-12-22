@@ -1,0 +1,23 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 10 errors in 13.99s:
+  [ 0] Assert might fail. Assertion false might not hold. (vac_list.vpr@61.10--61.15)
+
+  [ 1] Assert might fail. Assertion false might not hold. (vac_list.vpr@91.10--91.15)
+
+  [ 2] Assert might fail. Assertion false might not hold. (vac_list.vpr@154.10--154.15)
+
+  [ 3] Assert might fail. Assertion false might not hold. (vac_list.vpr@215.10--215.15)
+
+  [ 4] Assert might fail. Assertion false might not hold. (vac_list.vpr@292.10--292.15)
+
+  [ 5] Assert might fail. Assertion false might not hold. (vac_list.vpr@343.10--343.15)
+
+  [ 6] Assert might fail. Assertion false might not hold. (vac_list.vpr@422.10--422.15)
+
+  [ 7] Assert might fail. Assertion false might not hold. (vac_list.vpr@530.10--530.15)
+
+  [ 8] Assert might fail. Assertion false might not hold. (vac_list.vpr@591.10--591.15)
+
+  [ 9] Assert might fail. Assertion false might not hold. (vac_list.vpr@698.10--698.15)
+
+rc=1 wall=14.477171911

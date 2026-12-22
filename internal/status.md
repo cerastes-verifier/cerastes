@@ -21,6 +21,51 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## M4.7, session 3 (2026-12-22): the EDG fork series merged, pushed and pinned (Part E); a wrong verification of two structures without a tag closed; contract types built (Part B, the plan's session 4); the full check red on one known timeout of M4.6's (question 681), everything else green; 3 of 9 (likely 11) sessions used
+
+**Outcome.** On the branch `m4.7` (cerastes not pushed): **`8d1a8f55` Commit 3 (Part E)**: EDG pinned at `0fb5ec0fc8`, the series that lets a contract
+stand on a typedef of a function type; you pushed the fork (`c7c4769bca`) during the session. **`b939e061` Commit 3b** (question
+736): a wrong program that verified, on `main` too, is refused. **`3bf88bf8` Commit 4 (Part B)**, planned for session 4: `typedef
+bool keep_if(int x) CERASTES_REQUIRES(…) CERASTES_ENSURES(r, …);` is a function type with a contract; a call through a pointer to it is checked
+against the contract, and a function is proved to meet it where it becomes the pointer. **The full check:** on the box at `3bf88bf8`, 24 jobs: 32,723 passed, **1 failed**, 12 skipped: a Silicon timeout of a test of M4.6 (question 681; its fix is on
+the branch `m4.6`), whose Viper this session did not change; the test passes alone on the same build (both modes in 36 s together). `check.sh` stops at a red tests stage: its later stages ran on their own: all green (Viper lint 13,512 files,
+VIR self-test 4,869 passed, its lint, token table, walker oracle, docs); the long tier ran. The close commit is documents only.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): answer 738 and 740; review 733 to 743; merge `m4.6` into `main` first if you can; start session 4 (Part C).
+
+**Audits.** Audit F (the fork series, 30 minutes, several hundred cases): nothing blocking; its question about cerastes found 736. 736's re-read: one
+blocking gap (member arrays of different lengths), fixed; the second read closed it and found 738, open. Audit B (contract types, 190 programs, 239 runs): no wrong program verifies, nothing blocking; it found that the lint did not tie
+a dispatcher's result to its call: fixed before the commit. It did not reach the lint's clause rule for contract types and its stated limit for a type without an implementer: Audit C's list.
+
+**Questions.** Your answers written in the handoff: 726 (b) now, (c) later: the page "Verifying a program" states the gap, M6's contract
+manifest fixes it; 727 is S16's. With the advisor: 733 (Part B in this session), 734 (the probe P94 (d) before the merge). By the
+record or the audits, confirmed by the advisor: 735 to 737; with the advisor: 739, 742, 743. Open, yours: 738 (unsound where another file breaks a trust, older than this row) and 740.
+(`internal/questions.md`, "M4.7 session 3"; three advisor calls, `internal/pending/m4.7/s3/advisor-report-*.md`.)
+
+**Proofs.** Against the baseline at `c17d04a6` (on the box): Commit 3, 13,376 regenerated Viper files and their maps, 7,050 rejection lines and their texts and 10,118
+walker listings identical, 1,448 golden and front-end tests passed; Commit 3b, 13,376 identical, only its 19 new refusals added, 67 results of its 23 tests passed; Commit 4,
+13,376 identical, 84 of its 91 new files 236 passed and 0 failed there, the 7 added after it passed here, the self-test 4,869 + 1,493 with 0 problems, two reworded refusals; mutation lane 425 mutants, 4 new groups, each with a reason. The fork's suites: at the series' tip only the pin's own differences (10 and 2), at the merge only that branch's own (9 and 6).
+
+**Expectation corrections** (question 160; all in tests of this session, none committed before): `static_local_ext_tagless_one_tag_checked.c` (L31 to
+L32: a header line added after the number); Part B: `illframed`, `reject_seq_shape`, `reject_declared_through`, `requires_on_typedef_positions`.
+**Existing lines changed:** `requires_on_typedef.cpp` (F3) alone.
+
+**Deviations.** (1) Part B, session 4's, was done here (733). (2) P94 (d) ran before the merge (734). (3) A commit the plan does not have: 736's. (4) 89 test files for Part B
+against the plan's 35 (and two page examples), 23 for 736. (5) A lint-owner in Part B, and the lint's tests before Commit 4: the plan names neither (the notes of session 1 do). (6) The proofs ran on the box
+instead of here: M4.6's final check needed this machine. (7) The clone `~/Documents/compiler`, your checkout, was fast-forwarded to the merge.
+(8) Part C's preparation (739): S62 (b), 135 pre-written test files against "about 60". (9) Our box runs overlapped M4.6's full check for about an hour (its session was told). (10) The worktree
+`m4.7-edg` went before the row's close: the pin made it needless. (11) The red full check was not run a second time, as the plan allows: its later stages and the one test ran on their own, as in M4.6's session 10. **Cuts:** none. **Not built, with a home:** record 0076 "Not built"; `cerastes_string` in a contract type is sized (about half a session).
+
+**Surprises.** (1) The open point that session 2 left to this audit was a wrong verification. (2) C's compatibility across files has more pairs than the first list: arrays of different lengths, and for Part C
+any two function types. (3) A local `const` table of 16 integers takes 37 s today (record 0075; found by Part C's spike). (4) Part B's reader was finished 75 minutes after its briefing: the probe had run first.
+
+**Documents.** Records 0001, 0007, 0076; `internal/il-inventory.md` (P94 (d)), `internal/encoding.md`; `internal/questions.md` (726, 727, 733 to 743);
+`internal/upstream/attribute-registration.md` §5.16; `internal/notes/m4.7.md` "Session 3", `m6-m7.md`; `plan.md`; the handoff. Pages: "Annotations" (contracts on
+function types), "Verifying a program", "Memory and ownership", "Error messages". `internal/pending/m4.7/s3/`: reports, briefings, probes, tools, the state log.
+
+**Machines.** Workstation: no container; three side worktrees, seven refs, 4 GB of scratch removed, no process left; zombies: 1 at the close, the desktop's speech service (not counted at the start); disk used 293 GB at the close (275 GB at the last close; two other sessions work here). Box: containers `m4.7-s3-edg` and `m4.7-s3-check` removed, none kept; 17 GB of suites, clones and outputs deleted; the lane kept (6.4 GB, as before); zombies 0 and 0.
+**Time:** 15:07Z to 22:10Z, the last three hours the check and Part C's preparation; no compaction.
+
 ## M4.7, session 2 (2026-12-22): Parts A and X committed (function pointers as parameters, arguments and locals; what a function defined elsewhere can change); question 717's wrong verification closed; the full check green; 2 of 9 (likely 11) sessions used
 
 **Outcome.** On the branch `m4.7` (nothing pushed): `fa759b07` the owner's answers to 717, 718, 722 in record 0076; **`bd865404`

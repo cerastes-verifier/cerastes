@@ -309,3 +309,18 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **A red full check under load is not a finding yet.** S11's check ended with seven "Silicon timed out after 600s" while other users'
   jobs held the box's load near 1,900; ours, started four minutes later at the same job count, met a falling load (113 within
   two hours), ran the same seven cases and was green.
+
+## From M4.7 session 3 (2026-12-22)
+
+- **Give each audit the open points that the last session's record left, by name.** Audit F was the fork's, and its fifth point was one sentence of record 0076
+  ("not examined yet"): it was a wrong program that verified, on `main` too. The fix then needed two rounds: C's compatibility has more pairs than the first list
+  (arrays of different lengths beside a flexible one).
+- **The next part can be prepared while the last one is proved**, if nothing of it can enter the commit: its reader in a worktree of its own (`m4.7-edg`), its tests
+  in a directory outside `tests/`, its lint in files the commit does not take. Part B's code was finished an hour after Commit 3 landed.
+- **A probe that could change a fork series runs before the series is merged** (P94 (d)), and the merge commit is tested detached before the branch moves: a branch
+  that the owner's checkout has checked out moves once, by `git merge --ff-only`.
+- **The proof of a commit object on the box takes 12 minutes at 24 jobs** (13,376 files regenerated and compared, 4,900 rejection runs with their texts, the new tests, the self-test, two
+  lints): `internal/pending/m4.7/s3/box/README.md`. Send the object's hash, never "the tree".
+- **Look at `docker ps` before every run on the box, not only at the session's start.** M4.6's full check began while our proofs ran; they overlapped for an hour.
+- An agent that rebuilds `build/cerastes` breaks another's running comparison (exit 126 on 15 runs): every comparison runs on a copy of the binary.
+- `test_lint_viper.py` takes about an hour in one process under `nice`; three shards of the discovered order (`internal/pending/m4.7/s3/tools/shard.py`) take twenty minutes.
