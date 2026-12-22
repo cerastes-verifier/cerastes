@@ -25955,6 +25955,22 @@ private:
                             low::bin(low::BinOp::Ne, block_of(mine), block_of(theirs)));
     }
 
+    // (S16, 19d) "the receiver of `pl` is not the receiver of `o`", a value place of ANOTHER root O: `O != null ==> pl.recv != o.recv`.  The conjunct says only that O's
+    // place is not on this cell, so it has nothing to say where O is null, since every value place of a root is off there: a parameter's or a derived key's value guard
+    // begins with `O != null` (`add_place`), a pointer local's with `gnull` (its entry ghost where the loop assigns it), and every later pass only narrows a guard.  So
+    // no cell is held twice.  Nothing proves a member of a null structure apart from another cell: without the test a null O turns off the place that asks.
+    // Bare where O is never null (a global's own address; a local's cell, not asked here) and where the two places have one root.
+    E apart_receivers(const Place& pl, const Place& o)
+    {
+        E apart {low::bin(low::BinOp::Ne, pl.recv, o.recv)};
+        const bool nullable_root {o.heap || (!o.cell && !key_is_global(o.param))};
+        if (!nullable_root || same_expr(pl.lroot, o.lroot))
+        {
+            return apart;
+        }
+        return low::implies(low::bin(low::BinOp::Ne, o.lroot, low::null_()), std::move(apart));
+    }
+
     // The places a loop frames (decision 0038 item 3), in order: the parameters' places (the formal's value and flag cells of an `owns`/`reads` atom of
     // the `requires`, and one liveness cell per parameter with an atom) of the parameters the function never assigns, then every cell of every open
     // block.  `with_atoms` lists every parameter with an atom (assigned or not), for the case splits.
@@ -26206,7 +26222,7 @@ private:
                     }
                     if (pl.value && o.value && o.suffix == pl.suffix && o.param != k)
                     {
-                        pl.gv = low::and_(pl.gv, low::bin(low::BinOp::Ne, pl.recv, o.recv));
+                        pl.gv = low::and_(pl.gv, apart_receivers(pl, o));
                     }
                     if (live && o.live && o.param != k)
                     {
@@ -26556,7 +26572,7 @@ private:
                         }
                         if (o.value && o.suffix == pl.suffix)
                         {
-                            pl.gv = low::and_(pl.gv, low::bin(low::BinOp::Ne, pl.recv, o.recv));
+                            pl.gv = low::and_(pl.gv, apart_receivers(pl, o));
                         }
                         if (pl.live && o.live)
                         {

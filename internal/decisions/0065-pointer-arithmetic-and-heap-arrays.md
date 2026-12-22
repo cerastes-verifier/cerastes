@@ -1208,6 +1208,19 @@ row). The list is cut by rule from the base before the code (on this base 125 pr
 tests; and 57 self-test cases; 9 programs and 2 cases in the form where an outcome could change; the other 116 text only by
 the axioms `member_inv` and `loc_nonnull`, which is inferred, not run).
 
+**As built (S16, session 1, 2026-12-22).** One helper, `apart_receivers`, at the two sites. **V-B held:** 106 programs (204
+files with both modes, 2,380 lines, 3,714 conjuncts) and 51 self-test cases, none outside the list cut before the code, no
+map changed, every line its base line with the test set in front of a conjunct (`recvtest_pairs.py`); every other program's
+Viper and every rejection byte for byte. The list was too wide by 19 programs and 6 cases: conjuncts against a local's cell,
+which stay bare (and one comparison a user wrote). Of the 106, 9 are in the form where an outcome could change; the other 97
+are text only. Every one keeps its `expect:` lines on both binaries, back to back, within 1.5 times and 10 s (S16's plan,
+§4). F1 (`heap_loop_null_root_receiver.c`) and six more programs of the shape verify, each a `permission` before: a cell, a
+`char`, a global and a loaded root beside a structure parameter that may be null, two such parameters, a pointer local under
+a user invariant (exit 3 before). Audit B passed (44 programs on the build, 33 of them wrong, none verified; for all 534 tested
+conjuncts of the 204 files the other place's guard begins with the tested root's null test). *Cost:* a maybe-null root beside
+an `int` array's range place in one loop can be slow (a program of the audit: 261 s, 27 s without the array; a false alarm
+before): `internal/notes/m8.md`.
+
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with
 the member-length facts per slot (the shape of `alloc_arr_<struct>`, with the token, `0 <= n` and the flags

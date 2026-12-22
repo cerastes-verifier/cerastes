@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0065 item 19b, the workaround of the false alarm negative/heap_loop_null_root_receiver_false_alarm.c: the structure pointer declared after the `int` pointer (its early `free(p)` goes, `p` not being declared there yet)
+// Pins: 0065 item 19b, the workaround of the receiver false alarm that item 19d lifted (the program is now heap_loop_null_root_receiver.c): the structure pointer declared after the `int` pointer (its early `free(p)` goes, `p` not being declared there yet)
 // Pre-registered from S11 session 1's orchestrator message after Audit B, before any run of this file
 #include <cerastes.h>
 #include <stddef.h>
