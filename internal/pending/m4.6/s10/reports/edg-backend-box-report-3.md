@@ -1,0 +1,7 @@
+# edg-backend-box report 3: the second full check STARTED (not finished)
+
+Container `m4.6-s10-check2`, lane `~/cerastes-e1e2/base` at 89b9a6e17cf3381b5d29baf4682436f95868abf2 (the close commit), started 2026-12-22 03:42:12Z, CERASTES_JOBS=24.
+- Bundle `0d353fb0..m4.6` created at /tmp/claude-1000/s/010937932428/scratchpad/m4.6-s10b.bundle, scp'd to ~/cerastes-e1e2/m4.6-s10b.bundle; fetched to refs/tmp/m4.6-s10b, detached checkout; HEAD = 89b9a6e17cf3381b5d29baf4682436f95868abf2 (matches), `git status --short` empty, submodules f6ef17b29e / 6b540aa45e / 3e4d20f8, no `+` [R].
+- Before start (03:42:05Z): load 104.26/95.47/69.18 (just over 100, hence 24 jobs, not 48); memory 251 total, 122 used, 35 free, 128 available; zombies 1 (gone at the start check, none of ours); `df -h ~`: 874G, 464G used, 367G free (56%); cerastes-e1d:26.04 present. Many drone-* containers, s11-check, s11-unit, cir-config-... run (not ours, untouched) [R].
+- `docker inspect -f '{{.HostConfig.Init}}' m4.6-s10-check2` printed `true`. Command: `docker exec -d m4.6-s10-check2 bash -c "cd /work/cerastes && scripts/bootstrap.sh --build-only > build/m46s10b-boot.log 2>&1 && CERASTES_LONG=1 scripts/check.sh > build/m46s10b-check.log 2>&1; echo \$? > build/m46s10b-check.exit"`. After 15 s bootstrap was in its toolchain checks (node v22.22.1) [R].
+- Logs in lane build/: m46s10b-boot.log, m46s10b-check.log, m46s10b-check.exit (when done). No waiter left. Cleanup (container, refs/tmp/m4.6-s10b, both bundles, logs) when told.

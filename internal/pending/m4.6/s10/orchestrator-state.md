@@ -418,3 +418,20 @@ eleventh session is the owner's question at once; no c7 on my own.
 - 03:15Z close documents written: internal/status.md (entry, 54 lines), internal/handoff.md (226 lines;
   §8 questions 678 to 681), plan.md (42.9 KB), internal/notes/{m4.6,m8,process}.md, internal/questions.md (671-677 and
   the settled items), internal/pending/m4.6/s10/ (2.9 MB). Next: the advisor's close checkpoint, then the close commit.
+- ~03:40Z advisor (tool) at the close checkpoint: the red full check needs the plan's one more run (the owner's call
+  otherwise); handoff §4 had dropped standing rules (restored verbatim, new rules added); the merge hazard (M4.7/S11
+  tests vs the rule: scanned read-only: m4.7 fa759b07 16 files, s11 cd75cad7 0, no trigger; regenerate after the
+  merge); small corrections (plan.md row + 0074; expectation corrections; the timeout sentence; CI cause dropped;
+  M4.7 sessions 1 and 2; A4's N4 carried; group H's cost in 680).
+- 03:42Z CLOSE COMMIT 89b9a6e1 (headline: the full check red on one timeout, its rerun started); box agent
+  resumed: a second full check at 89b9a6e1 in a fresh --init container m4.6-s10-check2 (deviation: past the 10-hour
+  mark, 19:23Z + 10 h = 05:23Z; it starts no new part).
+- 03:42:12Z second full check started (edg-backend-box report 3): container m4.6-s10-check2 (Init true), lane at 89b9a6e1, 24 jobs (load 104; S11's s11-check and s11-unit on the box), bundle 0d353fb0..m4.6 (local scratchpad + ~/cerastes-e1e2/m4.6-s10b.bundle), lane ref refs/tmp/m4.6-s10b.
+- ~03:46Z the owner asked why the second full check runs; answered (plan §3: one more run after a red check; CLAUDE.md:
+  check.sh green before a session ends; the advisor: skipping it is the owner's call). The owner: "Stop, cleanup and make
+  your last commit so we can move to the next session".
+- 03:47Z second run stopped: box container m4.6-s10-check2 removed, lane ref refs/tmp/m4.6-s10b, the bundle and the
+  m46s10b logs deleted; the lane left at 89b9a6e1; box zombies 0 before and 0 after; 367 GB free before and after; no
+  process of ours. Locally: the heartbeat stopped, the scratchpad emptied (its bundle and box report 3, the report kept
+  in reports/); zombies 1 (the desktop's speech dispatcher's, not ours); disk 293/141 GB used/free.
+- 03:47Z the last commit: status, handoff (250 lines), questions.md (the owner's instruction), this log.

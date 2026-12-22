@@ -1,4 +1,4 @@
-# Handoff after M4.6 session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file); the full check red on one Silicon timeout (the test passes alone), its rerun started at 03:41Z; M4.6's ten sessions used; next: M4.7 (its sessions 1 and 2 ran beside this one)
+# Handoff after M4.6 session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file); the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); M4.6's ten sessions used; next: M4.7 (its sessions 1 and 2 ran beside this one)
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -31,7 +31,8 @@ closes an older hole of the source scan (decision 0074 item 18); five reader sha
   table, the walker oracle and the docs green; the corpus lint read only the rerun's two files (the rerun had replaced
   `build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean
   files, the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR
-  cases, passed. Not "all green": question 681. Logs: `internal/pending/m4.6/s10/box-full-check.log.gz`,
+  cases, passed. Not "all green": a second full run (the plan's one more run), started at 03:42Z, was stopped by the
+  owner at 03:47Z to move to the next session; question 681. Logs: `internal/pending/m4.6/s10/box-full-check.log.gz`,
   `box-remainder.log.gz`.
 - **CI.** Run 50879192364 (the owner's push of `6e27aaf7`) **not read**: it stayed queued from 19:20Z to the close;
   the push's Docs run passed. **macOS is not run** for this session's
@@ -241,9 +242,9 @@ M4.6 is done. The next session's acceptance is its own plan's (M4.7's, or S11's)
 4. **Question 681: a Silicon timeout in the full check** (`tests/memory/negative/heldgroup_lend_strcpy_into_range_param_
    wrong.c`, a session 9 test of question 668). **Fail closed** (a timeout fails the test, exit 3).
    - *The facts.* In session 10's full check on the box (24 jobs, load 90 to 300 from other sessions' work) its C++20
-     run did not finish within 300 s; alone it passed both modes in 35 s here, and its rerun in the box's container
-     passed. Its Viper is byte-identical to the base's, and session 9's full check passed it. Question 665 moved two
-     such tests.
+     run did not finish within 300 s (the owner stopped the full check's second run at 03:47Z); alone it passed both
+     modes in 35 s here, and its rerun in the box's container passed. Its Viper is byte-identical to the base's, and
+     session 9's full check passed it. Question 665 moved two such tests.
    - *Options.* (a) Move it to `tests/long/` with `timeout: 900` (CI runs no long tier; the box's full check does).
      (b) Leave it.
    - *Recommendation:* (a).

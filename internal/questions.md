@@ -3188,4 +3188,8 @@ session's first message: "M4.6 Session 10 using a as the answer to questions 671
 - **Settled by the orchestrator alone under answer 677, for review:** Audit A4's N1 (a non-identifier UTF-8 character
   glued to a piece of a formed name, `i5_piece_glued.c`, verified on c7; its `__COUNTER__` twin reaches Viper at the
   base) is the stated B2 residual, its wording widened in records 0011 and 0074, not a new item the session caused.
+- **The full check's second run** (the owner, about 03:46Z on 2026-12-22, asked why it ran: "Stop, cleanup and make
+  your last commit so we can move to the next session"). The first full check was red on one Silicon timeout under the
+  box's load (the test passes alone; question 681); the plan's one more run was started at 03:42Z and stopped at 03:47Z
+  by the owner's word; the session closed on the first run, its later stages run on their own, and the solo rerun.
 

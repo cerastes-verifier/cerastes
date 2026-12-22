@@ -21,7 +21,7 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
-## M4.6, session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file, `config_macro_read`); one older hole of the source scan closed (question 676), five reader shapes stated open; the full check red on one Silicon timeout (the test passes alone), its rerun started at 03:41Z; 10 of 10 sessions used
+## M4.6, session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file, `config_macro_read`); one older hole of the source scan closed (question 676), five reader shapes stated open; the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); 10 of 10 sessions used
 
 **Outcome.** `0d353fb0` on the branch `m4.6` (nothing pushed) builds the owner's answer to question 672 (= 667): a
 verified file's own text may not read a **configuration macro**, a macro that cerastes's front end defines, or leaves
@@ -42,8 +42,9 @@ skipped; `check.sh` stopped there, and its later stages then ran on their own (i
 walker oracle and the docs green; the corpus lint read only the rerun's two files (the rerun had replaced
 `build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean files,
 the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR cases,
-passed. Not "all green": question 681. CI not read: run 50879192364 (the owner's push of `6e27aaf7`) stayed queued
-from 19:20Z to the close; the push's Docs run passed.
+passed. Not "all green": a second full run (the plan's one more run), started at 03:42Z, was stopped by the owner at
+03:47Z to move to the next session; question 681. CI not read: run 50879192364 (the owner's push of `6e27aaf7`) stayed
+queued from 19:20Z to the close; the push's Docs run passed.
 
 **What the owner needs to do** (`internal/handoff.md` §2, §8): drop the main checkout's uncommitted answers, merge and
 push; answer questions 678 to 681 (§8).
@@ -69,8 +70,8 @@ processes: the watchdog (it killed nothing) and every agent's runs stopped, none
 291/143 GB after (`build/m4.6/s10`, 10 GB, and the scratchpad deleted once the reports were in
 `internal/pending/m4.6/s10/`; five worktrees and five refs removed; M4.7 and S11 wrote to the same disk). The box:
 container `m4.6-s10-check` (`--init`) removed, none kept; no process of ours; zombies 0 before and 0 after; 391 GB
-free before and after; the lane `~/cerastes-e1e2/base` left at `0d353fb0`, its session-10 logs, ref and bundles
-deleted.
+free before and after (the second run's container `m4.6-s10-check2` (`--init`) removed too: zombies 0, 367 GB free);
+the lane `~/cerastes-e1e2/base` left at `0d353fb0`, its session-10 logs, ref and bundles deleted.
 
 **Next.** The owner's answers to §8 and the merge of the three sessions' branches (§2); then M4.7's next session (its
 sessions 1 and 2 ran beside this one) or S11's; M4.6's ten sessions are used.
