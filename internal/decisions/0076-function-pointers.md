@@ -22,11 +22,11 @@
     new category, `function-type` (items 5, 6, 18); a contract type follows the rules of a contract without a body
     (item 1).
   - Settled at the filing, for the owner's review (the advisor's call 1,
-    `internal/pending/m4.7/s1/advisor-report-1.md`; questions 719 to 722): item 8's rule of the escaped functions,
+    `internal/pending/m4.7/s1/advisor-report-1.md`; questions 719 to 721): item 8's rule of the escaped functions,
     which replaces the plan's "possible targets of the type's signature" (two programs verified wrongly under it); the
     message grammar of item 5; a designator as an operand of `==` in contracts (item 4); two forms refused without a
     consumer (a predicate over a structure with a function-pointer member, a `const` local or parameter). **Open:
-    question 717** (item 8).
+    question 717** (item 8) **and question 722** (whether those two forms are accepted after all).
 - **Amends** 0006 items 2 and 3 (`requires` and `ensures` on a typedef of a function type; still not on a function
   pointer, an alias or a lambda); 0007 item 4 (the typedef's declarator, by a flag: item 12); 0011 items 5, 6 and 10 (a
   call through a pointer; the trusted method of a function type; the category `function-type`); 0013 item 5 (there are

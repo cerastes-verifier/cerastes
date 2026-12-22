@@ -1,95 +1,98 @@
-# Handoff after M4.6 session 9 (2026-12-20/21): questions 663 (rule P) and 668 (a lend beside a held group) committed; the full check green; next: M4.6 session 10 for question 667 (the owner's call, §8) or M4.7's planning
+# Handoff after M4.7 session 1 (2026-12-21): record 0076 filed, Step 0 done, the fork series committed; nothing of function pointers built yet; next: M4.7 session 2, Part A
 
-**Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
-most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
-Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
-settled question) and in git. A session adds nothing here but its own state, steps and open questions.
+**Who reads this:** every session of this row, all of it, after `CLAUDE.md`. It is kept short on purpose (owner,
+2026-12-04: at most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner
+questions). Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files),
+`internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and
+open questions.
 
-**M4.6 Chars and strings** closed in session 8 (record 0075 accepted). **Session 9** built two of your answers, on the
-branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted ten):
-- `d73ea998`, **question 663 (rule P)**: in the contract of a function without a body, a pointer `==`, `!=` or ordering
-  is accepted only if it is weak, stated by atoms, same-root, a designation of an output whose place holds no loaded
-  pointer, or a frame tie `P == old(P)` of a cell the `requires` owns; the trusted `requires` is the mirror; everything
-  else is refused at the comparison (decision 0037 item 12, amended). The two `old_loop_entry` tests are rewritten on
-  your answer to question 669. Three audit rounds (P, P2 blocking; P3 passed).
-- `3ed5d389`, **question 668**: a function that holds a string literal or a `const` global may lend a place of its own
-  parameter (or of a never-assigned pointer-local copy of it: your answer to question 670) to a callee; this ended in
-  an internal check (exit 3). Record 0075 item 9 amended; the lint's `lint_held_lends`. Audits Q and QL passed with
-  should-fix; QL2's re-read found nothing unsound.
-- **Question 667:** a design only (`internal/pending/m4.6/s9/667/design-667.md`); its decisions are §8's.
-- The session paused about 22 hours on the weekly API limit (2026-12-20 14:55Z to 12-21 12:44Z).
+**This file is the branch `m4.7`'s.** Two other sessions were live beside this one, each on its own branch and
+worktree: **M4.6's session 10** (question 667; branch `m4.6`), which writes `main`'s handoff, and **S11** (loop places;
+branch `s11`, plan `.claude/plans/s11-loop-places.md` on `main`). Their state, owner steps and questions (from 671; 750
+to 757) are there, not here. **Merge M** (§3) brings them in.
+
+**M4.7 makes C function pointers verifiable**: a function type carries a contract, written on its typedef; a call
+through a pointer is checked against it; the place where a function becomes a pointer is where cerastes proves that the
+function meets it. The plan: `.claude/plans/m4-7-function-pointers.md` (nine sessions, likely eleven); the rule:
+**`internal/decisions/0076-function-pointers.md`, which wins over the plan**. **1 session of 9 (likely 11) used.** This
+session only prepared, as planned:
+- **Record 0076 is filed** (`a66e596e`), after the spikes and one advisor checkpoint. The checkpoint changed the plan's
+  item 8: two programs verified wrongly under the rule the plan had for `static` locals (question 719).
+- **The Silicon spikes passed** (S62): the dispatcher, and the predicate instance over `*n` that `byref.c` needs; every
+  must-fail twin fails at a row that has a category. The IL probes (P94) took the plan's first branch in every row.
+- **The fork series is committed** on the fork's branch `cerastes-fntype` (four commits, tip `59c521cb6e`), local:
+  `requires` and `ensures` can stand on a typedef of a function type. Its suites, its audit and its merge are session
+  3's.
+- **Commit R** (60c53de0): seven messages and 16 test comments name the right home of forms this row does not build.
+- **Part A's tests are written, not run** (139 files): every outcome in them is a prediction.
 
 ## 1. State
 
-- **Git.** Branch `m4.6` (worktree `.claude/worktrees/m4.6`) = `main` (`e27bfed6`, pushed) + `d73ea998`, `3ed5d389`,
-  `47cc9a23` (a page fix), `e39833a8` (two test twins) and the close. **Not pushed.** The main checkout still holds your
-  answers to session 8's questions as an uncommitted edit of `internal/handoff.md` (recorded in `internal/questions.md`;
-  the diff saved in `internal/pending/m4.6/s9/main-checkout-handoff-answers.diff`): §2 step 1 removes it before the
-  fast-forward.
-- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 24 jobs, at `47cc9a23`): **green** (15:49Z to
-  18:57Z): 30,911 passed, 0 failed, 12 skipped (native-ok clang and GCC 5,962 each); the corpus lint 12,692 files clean;
-  the VIR self-test 4,802 lowering and 1,418 rejection cases, 0 problems, its run 4,802 passed and its lint clean;
-  headers, docs, the token table, the walker oracle and `check_parts.py` clean; "check.sh: all green", the long tier
-  ran. A first run at `3ed5d389` stopped at the doc check (a bare C++ on `memory.adoc`; fixed in `47cc9a23`). `e39833a8`
-  (two test twins, after it) ran on its own: 4 passed. Log: `internal/pending/m4.6/s9/box-full-check.log.gz`.
-- **CI.** Run 50629777328 (your push of `e27bfed6`): **green on every job**, macOS included: session 8's macOS fix
-  (`-D_FORTIFY_SOURCE=0`) and the Linux VIR stage are confirmed. Nightly 50628658871 (`07708f61`, before those fixes):
-  red on the old causes.
+- **Git.** Branch `m4.7` (worktree `.claude/worktrees/m4.7`) = `6e27aaf7` (`main` when the row was planned) +
+  `b22e7529` (the planning) + `a66e596e` (the record, Step 0) + `60c53de0` (Commit R) + the close. **Not pushed.**
+  `main` has moved since: `ae534ff6`, S11's planning (documents only), so it cannot be fast-forwarded to this branch
+  before Merge M. The branches `m4.6` and `s11`, their worktrees and the main checkout were not touched.
+- **The full check** (`CERASTES_LONG=1 scripts/check.sh`, on the box, 64 jobs, at `60c53de0`): **green**, first run
+  (22:16Z to 23:42Z): 30,915 passed, 0 failed, 12 skipped (11 for macOS only, and the VeriFast originals); native-ok
+  clang and GCC 5,962 each; the corpus lint 12,696 files clean; the VIR self-test 4,802 lowering and 1,418 rejection
+  cases, 0 problems, its run 4,802 passed and its lint clean; headers, docs, the token table, the walker oracle and
+  `check_parts.py` clean; the long tier ran. Log: `internal/pending/m4.7/s1/box-full-check.log.gz`.
+- **The baseline** at `b22e7529`: the VIR self-test 4,802 lowering and 1,418 rejection cases, 0 problems; 4,802
+  self-test files and 12,696 regenerated files linted with no file refused; the rejection corpus 4,731 runs, 6,873
+  lines, 0 mismatches. It is deleted with the session's scratch: session 2 cuts its own.
+- **CI:** nothing of this branch has run there.
 - **Pins:** EDG `f6ef17b29e`, Silicon `6b540aa45e`, vlibc `3e4d20f`: unchanged.
-- **Machines.** This workstation: no process of the session's (the watchdog stopped: it killed nothing;
-  its first 16-hour run ended at 05:20Z on 12-21 and it ran again from 15:36Z), the worktrees `base-wt`, `audit-p`,
-  `wt-668`, `q-wt` and the refs `refs/tmp/m4.6-s9-*` removed, `build/m4.6/s9` (9.7 GB) and the scratchpad (134 MB)
-  deleted after the reports went to `internal/pending/m4.6/s9/`; zombies 0 before and after; disk used/free 261/173
-  GB at the start, 261/173 GB after. The containers `cir-lib-ad` and `happy_goldstine` are not this session's. The box:
-  container `m4.6-s9-check` (`--init`) removed, no process of ours, both bundles, the lane's refs and logs deleted,
-  the lane `~/cerastes-e1e2/base` at `47cc9a23`; zombies 0 before and after; 465 GB free after.
-- **What session 9 left:** decision 0037 item 12's amendment (rule P), record 0075 item 9's (668, 670) and its As built
-  line, decision 0038 item 9's lint line; `internal/questions.md` 663 to 670 and the settled items; `internal/notes/
-  m4.6.md` "Session 9", `m8.md` "From M4.6 session 9", `m4.8.md` (the lint's open items), `process.md`;
-  `internal/pending/m4.6/s9/` (`status-details.md`, the audit reports and probes, both designs, 667's design, the
-  briefings, `tools/`, the state log).
+- **The fork.** `~/Documents/compiler` is on `cerastes` (`f60b5cabed`), untouched. The series' worktree is
+  `.claude/worktrees/m4.7-fork` (4.8 GB with its `build/`, kept for session 3). `.claude/worktrees/m4.7-edg` does not
+  exist yet.
+- **Machines.** *This workstation:* the session started no container and leaves no process; removed: the worktree
+  `base-wt`, two refs under `refs/tmp/`, the bundles, the baseline's outputs and the frozen binaries. Kept: this
+  worktree's `build/` (session 2 builds there) and the fork's worktree. Zombies 1 before and 1 after: the desktop's
+  speech service (`sd_espeak-ng-mb`), not ours. Disk used 267 GB before, 296 GB after (the other two sessions wrote
+  here too). *The box:* the container `m4.7-s1-check` (`--init`) removed, none kept; bundles, logs and the check's
+  generated Viper deleted. Kept: the lane `~/cerastes-m4.7/base` (6.4 GB) for the row's later full checks. Zombies 0
+  before, 0 after. Disk used 398 GB before, 413 GB after (others use it too).
 
 ## 2. Owner steps
 
-1. **In the main checkout**, drop your answers' edit (they are recorded): `git -C
-   /home/mborland/Documents/cerastes/cerastes checkout -- internal/handoff.md`; then **merge and push** when you agree:
-   `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push `main`.
-2. **Answer §8** (questions 671 and 672).
-3. **Review** `internal/questions.md` "M4.6 session 9" (settled without you: with the advisor, the widening of rule P
-   by ties, same-root comparisons and orderings and Audit P's and Audit P2's narrowings; by the orchestrator alone, the
-   global tie root and `e3_not.c` (read by later audits), the harness's reason override, two parked tests, the lint's
-   carried items, Audit Q's S1 to S3 as listed limits).
-4. **Start the next session:** if you answer 672 (a), `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6
-   && claude --agent orchestrator --model opus --effort xhigh`, first message `M4.6, session 10, question 667
-   (internal/handoff.md §3)`; otherwise M4.7 Function pointers needs its planning session first.
-5. **When you like, a side session: the parallel lint** (§3, last item), which now also takes the lint's open items.
+1. **Answer §8.** 722 (its first form) is wanted before session 2 builds Part A; 717, the one with a soundness side,
+   before Part X (session 3); **718 must be answered before Part C's commit (session 5)**: it edits an `expect:` line,
+   so no default stands for you.
+2. **Review** `internal/questions.md`, "M4.7 session 1" (719 to 721, settled with the advisor) and the planning's 704
+   to 713.
+3. **Start the next session:** `cd /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7 && claude --agent
+   orchestrator --model opus --effort xhigh`, first message `M4.7, session 2, from Part A
+   (.claude/plans/m4-7-function-pointers.md)`.
+4. **Nothing to push yet.** Pushing the branch `m4.7` is your choice; the fork's push is asked for in session 3, when
+   the series is merged into its `cerastes`.
 
-## 3. The next session's first steps
+## 3. The next session's first steps (session 2: Part A, Commit 1)
 
-- **CI first:** the run of your push (the 663 and 668 tests on every profile; macOS sees them first there).
-- **Question 668's mutation lane** ended in the session (1,005 mutants; two twins committed in `e39833a8`; two
-  groups redundant by construction: `internal/pending/m4.6/s9/reports/test-mutator-668-report-4.md`): nothing owed.
-- **Question 667, if you answer 672 (a):** build it from `internal/pending/m4.6/s9/667/design-667.md`: record first
-  (record 0011 item 4, or 0075 item 14's S2 residual replaced: the design's §4 text), the two detectors (the pp_scan
-  token reader and the macro invocation records), tag `config_macro_read`, the closed list of 88 names (as your
-  answers to 672 set its groups), the design's 11 must-fail and 3 must-verify tests; about 400 lines of C++ and one
-  audit round. The design found no own-text read in the suite (no flip). Audit A1's macOS S4 pins (`#define
-  _FORTIFY_SOURCE 2`, `#undef _FORTIFY_SOURCE` before `<string.h>`; `platform: macos`) belong with it.
-- **Should-fix items carried:** Audit B's guard test (or a fixed line-1 prefix of every self-test `.vpr`); the pages'
-  finer limits (session 8's Audits D, D2); `object_identity.py`'s stale constants (34 TUs, 33 files); Audit QL2's D1,
-  D2, N1 and the parked `ni_guard` tests' lint gap (`internal/notes/m4.8.md`, "From M4.6 session 9"); question 668's
-  paragraph in `internal/encoding.md` beside question 657's (line 458; the edg-backend's file); a read of 663's page
-  text against the final rule (narrowed twice after Audit P read the pages).
-- **The baseline** at the tip into `build/m4.6/s10/base` (`internal/pending/m4.6/s9/briefings/edg-backend-base.md`);
-  a binary built in a worktree reads that tree's `tests/vlibc/negative`: run its proofs from that tree.
-- **Side session: the parallel lint** (your request, 2026-12-19). The corpus lint takes about 30 minutes and the lint's
-  unit tests about 30, one job each. (1) Measure how the time splits between the token stage and the rules stage. (2)
-  The token stage already shards Java processes by `CERASTES_JOBS` (`scripts/viper_tokens/token_check.py`); sessions cap
-  it at 1 only by the workstation's memory rule: allow 4 to 8 when no verifier runs are going. (3) The rules stage is a
-  sequential loop in `scripts/lint_viper.py`'s `main()`: a process pool over files, problems in input order, cross-file
-  state per process; proof: serial and 8-worker output byte-identical over the corpora and `scripts/testdata`, then a
-  short read. (4) `scripts/test_lint_viper.py` sharded by class (35 minutes whole today). Your answer 659 (the grouping
-  pass by parsed tree) belongs there, and so do Audit QL2's D1, D2 and N1. About 3 hours.
+- **Merge M first, if `main` holds session 10's close commit** (`git log main`): `git merge main` here, never a rebase;
+  the plan's §0 says which files conflict and who resolves each; then the build, the baseline at the merged tip, this
+  row's tests. **S11 is newer than the plan:** if `main` holds its close too, the same merge brings it in; if S11
+  closes later, a second merge does, at a split point, by the same rules (the plan has one merge: a deviation to list).
+  S11 changes emitted Viper: its lists `internal/pending/s11/s<n>/va-list.txt` and `vb-list.txt` say which files may
+  differ afterwards.
+- **While another orchestrator is live** (`pgrep -af 'agent orchestrator'`, its directory in `/proc/<pid>/cwd`), the
+  plan's §0 "Beside M4.6's session 10" binds: at most 5 verifier runs (S11 holds itself to 3) and never more than 12
+  minus `pgrep -c java`, no watchdog, no local `check.sh`, nothing of ours on the box beside another session's full
+  check.
+- **Read** record 0076 in the place of the plan's §2, `internal/notes/m4.7.md` "Session 1" (what Part A must know, with
+  file and line), the plan's §4 "Part A" and §7 to §9.
+- **The baseline** at the branch's tip: `internal/pending/m4.7/s1/tools/baseline.sh` (paths to change; pass the
+  self-test lint `st/*.vpr`, not the directory: a directory without a MANIFEST is reported as one problem).
+- **The test-mutator, before Part A's build is ready:** drop the ten near-duplicates `INDEX.md` names, bring the 61
+  `error` headers to the grammar of question 720 (`expect: error function-type:<row category> @ L<n>`, with the
+  harness's change and its self-test), add the tests record 0076 gained at its filing (an escaped `static` local is
+  Part X's), a block-scope `extern` declaration of a function pointer, S62 (a)'s fixtures into
+  `tests/viper-smoke/memory/` with their twins (the two `_unframed` ones verify a wrong emission on purpose: labelled
+  as controls, or left out; they are no rule's must-verify test).
+- **Audit A's list** grew by: the implicit atoms of the two synthesized functions are a set; the front end takes two
+  contract types, the plain type and C's compatible enumeration types as one type without a word; `?:` is typed by its
+  first arm; the lint refuses any range on a pointer's formal.
+- **Flips in Part A:** `reject_function_pointer.c` (F2) and `range_reject_function_pointer.c` (F5: the plan lists it
+  for Part R; its new line is a `rejected` at the range atom).
 
 ## 4. Rules for every session
 
@@ -98,8 +101,8 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   session's standing rules: reading, questions, audits, commits, stopping, cleanup, document budgets).
 - **The owner's 15-minute rule (2026-12-09):** "In the future if it's more than 15 minutes waiting on me for an answer
   just proceed with the recommended one and log it": a question that waits on the owner more than 15 minutes gets its
-  recommended (fail-closed) answer, built and logged in `internal/questions.md` and the status entry for review; a
-  stop with no fail-closed option still waits.
+  recommended (fail-closed) answer, built and logged in `internal/questions.md` and the status entry for review; a stop
+  with no fail-closed option still waits.
 - **Machine limits (owner, 2026-12-06, after the workstation was OOM-killed):** at most **12 concurrent verifier runs
   across all agents together** (a `cerastes verify`, a Silicon JVM, a `run_tests.py` or `viper_mutate.py` worker each
   count); batches only through `xargs -P <n>` or a tool's `--jobs`/`-j`, never a bare `&` loop; the orchestrator gives
@@ -109,9 +112,9 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   If the desktop dies, resume with `--resume`. **The owner's rule (2026-12-16): "if you kill a run make sure that you
   cleanup everything"**: after any stopped or timed-out run, check `ps` for its z3/java and kill the process group; run
   direct Silicon under `setsid` or GNU `timeout`; budget by memory too (about five `strcmp`-heavy runs at once on 29
-  GB). The watchdog in `internal/pending/m4.6/s3/` (`watchdog.sh`) kills orphaned provers: start one per session
-  (its argument is its life in seconds: a session that spans days restarts it; session 9's ended unnoticed),
-  stop it at the close.
+  GB). The watchdog in `internal/pending/m4.6/s3/` (`watchdog.sh`) kills orphaned provers: start one per session when
+  no other execution session runs, none otherwise (the plan's §0: **one per machine**, its emergency rule kills the
+  largest Silicon of any session); its argument is its life in seconds; stop it at the close.
 - **Pre-approved** (owner): a session may retire or re-expect exactly the rejection pins its plan lists (its "Flips"),
   and no others; a pin whose construct stays rejected keeps its `expect:` line. A new test's `expect:` line may be
   corrected after its first run, each listed in the status entry (question 160).
@@ -122,37 +125,38 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   lint). Only the orchestrator calls the advisor. Agents write reports to `build/<session>/<role>-report-<n>.md` too.
   Replace an agent at about 350k tokens of context, from its state file; brief a fresh instance per phase of a large
   part. Auditors cannot write files: they write their report to a scratch file and hand back its path, the verdict and
-  the blocking list. **Give each pin set to one agent** (session 5 asked two test-mutators for the same re-read pins and
-  got an exact duplicate).
+  the blocking list. **Give each pin set to one agent** (session 5 asked two test-mutators for the same re-read pins
+  and got an exact duplicate).
 - **Questions:** the advisor first; a question that blocks a commit or a part goes to the owner the moment it blocks;
   the rest at the close, each in full: whether it is fail closed or unsound first, the facts, every option with its
   consequence, a recommended default. **Never the question dialog (`AskUserQuestion`): it blocks the whole session
   until answered** (session 7 lost seven hours to one at 05:43Z while the owner slept). Always, present or away: a push
   notification, the question in text in the session, a 15-minute background timer (`sleep 900` with
-  `run_in_background`), work on meanwhile; at the timer, build the recommended fail-closed answer and log it (the owner,
-  2026-12-19: "I still like the push notifications ... I just want them to expire after 15 minutes").
+  `run_in_background`), work on meanwhile; at the timer, build the recommended fail-closed answer and log it (the
+  owner, 2026-12-19: "I still like the push notifications ... I just want them to expire after 15 minutes").
 - **Tests:** on this workstation or the box, whichever is faster; the plan lists every run; `check.sh` once, after the
-  last code change; the box has no job cap from 21:00 to 05:00 UTC (24 jobs outside it) and is shared with others'
-  CI (its load reached 1,300 on 2026-12-17/18 and 1,500 to 2,600 on 2026-12-19 from 29 drone containers: choose the
+  last code change; the box has no job cap from 21:00 to 05:00 UTC (24 jobs outside it) and is shared with others' CI
+  (its load reached 1,300 on 2026-12-17/18 and 1,500 to 2,600 on 2026-12-19 from 29 drone containers: choose the
   machine by load, not cores; check `uptime` and `free -g` first; the owner, 2026-12-18: in the uncapped window use as
-  many jobs as memory allows, not just 24; 2026-12-19: more than 24 at the weekend if the load is low; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
-  long-tier runs passed 900 s, though they finish within 459 s on a quiet machine and session 5's check at 48 jobs was
-  green: the cause is not confirmed; their limit is now 1800 s); the recipe:
-  `internal/pending/m4.6/s6/briefings/full-check.md` (a bundle into the lane `~/cerastes-e1e2/base`, `docker run -d
-  --init`, `scripts/bootstrap.sh --build-only`, then `CERASTES_LONG=1 scripts/check.sh`);
-  clean up wherever it ran.
+  many jobs as memory allows, not just 24; 2026-12-19: more than 24 at the weekend if the load is low; session 6 ran 80
+  of 172 cores (251 GB) and three `strcmp` long-tier runs passed 900 s, though they finish within 459 s on a quiet
+  machine and session 5's check at 48 jobs was green: the cause is not confirmed; their limit is now 1800 s); the
+  recipe: `internal/pending/m4.7/s1/briefings/box.md` (session 1's briefing, in phases: phase 1 made the lane, a later
+  session starts at phase 2 with its own hashes and names; a bundle into **this row's lane `~/cerastes-m4.7/base`**,
+  `docker run -d --init`, `scripts/bootstrap.sh --build-only`, then `CERASTES_LONG=1 scripts/check.sh`); clean up
+  wherever it ran.
 - **The EDG fork:** edited only in a worktree of `~/Documents/compiler` (the clone's own checkout is the owner's); a
   build against it with `CERASTES_EDG_SRC` only in a cerastes worktree of its own; the EDG suites on the box by
   `internal/notes/side-sessions.md` lines 59 to 125, never beside a box full check; never rebase or force-push; the
-  upstream merge is M5b's (question 579); the owner pushes. An EDG change in an M4.6 part is a stop (the plan's §9).
+  upstream merge is M5b's (question 579); the owner pushes. A fork change beyond record 0076 item 12 is a stop.
 - **vlibc:** edited only in its working clone `/home/mborland/Documents/cerastes/vlibc`, by one owner at a time; a
   build against an unpinned vlibc with `CERASTES_VLIBC_SRC` only in a cerastes worktree of its own; commits local and
   without attribution; the owner pushes vlibc before a cerastes commit that pins it (`scripts/vlibc_tree.py check`).
-- **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary
-  index, its audit on an audit worktree (`git worktree add --detach`, `third_party/*` and `build/edg`, `build/tools`
-  symlinked to the main worktree's, the frozen binaries and a `build/env.sh` pointing at them). A lint audit's oracle
-  is the base lint. Audits first, the mutation lane after. A cut script builds the commit object, the assembled tree is
-  checked in a detached checkout (`scripts/format.sh --check`, `run_tests.py --check-headers`), then it lands.
+- **Audits and commits by snapshot** (`internal/notes/process.md`): each item's snapshot cut through a temporary index,
+  its audit on an audit worktree (`git worktree add --detach`, `third_party/*` and `build/edg`, `build/tools` symlinked
+  to the main worktree's, the frozen binaries and a `build/env.sh` pointing at them). A lint audit's oracle is the base
+  lint. Audits first, the mutation lane after. A cut script builds the commit object, the assembled tree is checked in
+  a detached checkout (`scripts/format.sh --check`, `run_tests.py --check-headers`), then it lands.
 - **Proofs of a reworded refusal:** `rejections.py --base` sees tag and line only; compare the raw outputs of every
   rejection run (`internal/pending/m4.5f5/s4/tools/rejtexts.py`; `internal/notes/process.md`).
 - **Worktrees and builds:** each execution session works in its row's worktree, serializes builds with `flock
@@ -167,60 +171,73 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
 
 ## 5. Known gaps carried
 
-`internal/notes/m8.md` (its last blocks, "From M4.6 session 9" the newest), `internal/notes/s14.md`, `s15.md`, `m4.8.md`,
-`s12.md`, `s13.md`, `s9.md`, `m5.md`, `m4.5f3.md`. M4.6's own "Not built" list with its homes is record 0075's.
-`internal/notes/m4.6.md` "Session 2" to "Session 9" hold what later work must know. Open after session 9:
-- **A program's own text that reads `_FORTIFY_SOURCE`** (and other configuration macros the two builds define
-  differently) verifies what is not compiled (record 0075 item 14, residual S2): question 667, designed (§3, §8).
-- **Rule P's homes** (fail closed, M8): a `pure` application mapped to its callee's atoms; the stated forms `n >= 1`
-  and `owns(**pp)`; an ordering stated by atoms; a designation through a loaded pointer whose links are tied.
-- **Question 668's listed limits** (exit 3, fail closed): a pointer-local copy that is assigned, has its address taken
-  or is copied again; a place through a loaded or global pointer; a structure with an array member lent whole; an owned
-  range lent to a `reads_range` callee beside another read of the field; a `cerastes_live` site; a wrong program whose
-  callee keeps a read cell (some outside the suite moved from `permission` to exit 3: question 671); two places lent in
-  one call with no group; a slow wrong `strcpy` pair (300 s).
-- **The lint** (lint layer only): QL2's D1, D2, N1; the `not_invalidating` marker under a guarded atom on a bodiless
-  declaration (two tests parked); the grouping pass (your answer 659); Audit L1L's snapshot-rule items.
-- **Part M:** `argv[i]` outside `main` fails `lifetime`; the argument strings are not modelled (581).
-- **The checker crashes** on an `ensures` nested about 205 levels deep in an ordinary function.
+M4.6's are in `main`'s handoff §5 and `internal/notes/m8.md`, `m4.8.md`, `s15.md` (Merge M folds them in). This row's:
+- **Unsound in principle, older than this row (question 717):** an exported function sets its `static` local, calls a
+  function that is only declared and reads the local again: cerastes keeps the old value although that function may
+  have called it back. Stated in record 0076 item 8 and record 0041 (corrected); not yet on a page. Probe:
+  `internal/pending/m4.7/s1/orch/o1_exported_static_callback.c`.
+- **What S62 (c) does not carry** (Part N1 spikes it or refuses it): two instances in one contract with a loaded
+  pointer among them, two places with `*n == *m`, a predicate loop beside `owns(*n)`, the call through a pointer inside
+  the by-reference filter.
+- **The fork series** compares a typedef's declarations, but not two typedefs of one name that C++ lookup merges (a
+  using-declaration after a typedef, two using-directives): P94 (d), session 4.
+- **Every form of record 0076's "Not built"** is refused today and gets its pin with its part.
 
 ## 6. Process notes
 
-`internal/notes/process.md`. From M4.6 session 9: [a rule over contract syntax converges only when stated as an
-invariant on what the model can name; two audit rounds closed spellings one at a time first]; [a scan is not a build:
-pre-register the regeneration and treat an extra flip as a stop]; [build an independent item in its own worktree while
-another item's audit may still send fixes into the shared build]; [`cut2.sh`'s `path=file` cuts one item's part of a
-shared file]; [after an API-limit stop, resume each agent with a message: it continues from its state file]; [a
-watchdog's life is its argument: restart it on a session that spans days].
+`internal/notes/process.md`. From this session: [a tool copied from an earlier session may still name that session's
+branch: `land.sh` would have moved `m4.6`, live beside us; grep the copies for branch names before the first use]; [a
+session that only prepares takes about 4 hours, not 9: the agents run at once and nothing waits on Silicon]; [the
+advisor's checkpoint before a record is filed found the row's most serious error; it had the evidence on disk and the
+draft whole].
 
 ## 7. Acceptance
 
-Session 10's, if you start it: question 667 as you answer 672, with its record, tests, audit and commit; CI read; the
-full check once after the last code change; the cleanup on every machine; the status entry (60 lines at most) and this
-file (250 lines at most). M4.7's planning session sets its own.
+Session 2's (the plan's §10): Commit 1 (Part A) with its proofs and Audit A passed; the full check once after the last
+code change; Merge M if it can be; the cleanup on every machine; the status entry (60 lines at most) and this file (250
+lines at most).
 
 ## 8. Questions for the owner
 
-1. **Question 671: some wrong programs outside the suite now end in the internal check instead of `permission`.**
-   **Fail closed** either way (exit 3 says "cerastes bug" instead of naming the user's error; never a wrong proof).
-   - *The facts.* Question 668's fix lends a parameter's own place with a smaller amount. Every program of the suite keeps
-     its Viper. Audit Q found that outside the suite, in a program that declares a predicate (Silicon checks it in its
-     other exhale mode) or whose call aliases a place the caller can prove, a lend that verified before now gets the new
-     text and still verifies, and a wrong program of those shapes whose callee keeps the cell moves from its
-     `permission` error (exit 1) to the internal check (exit 3) (probes `w8k_provable_alias_keep.c`,
-     `p3_pred_reads_keep.c` in `internal/pending/m4.6/s9/audits/q/q/`). Stated in record 0075 item 9.
-   - *Options.* (a) Accept it as the listed limit it is now. (b) A later session restores the old text in those shapes
-     (by Silicon's exhale mode and a provable alias): a design and an audit round.
-   - *Recommendation:* (a); (b) belongs with the lint side session's next round of 668 work if you want it.
-2. **Question 672: question 667's build** (the design `internal/pending/m4.6/s9/667/design-667.md`). **Unsound in
-   principle** today (your answer (a) to 667 stands): a program's own `#if _FORTIFY_SOURCE` or `#ifdef __EDG__` verifies
-   a branch the native build does not compile.
-   - *When.* (a) M4.6 session 10, the tenth you accepted (about 400 lines of C++, record first, one audit round; no
-     test flips). (b) A side session. (c) After M4.7.
-   - *The design's three decisions* (each its recommended default): (i) groups D (compiler identity: `__GNUC__` is 4
-     under cerastes and 16 under gcc-16, `__clang__`, `__VERSION__`) and E (`__has_builtin`, `__has_attribute`, ...)
-     in the first build: **yes** (the commonest tests in portable code; the same reasoning as question 647's
-     `__has_include`); (ii) groups F (`__cpp_*`, `__cpp_lib_*`) and G (instruction-set macros) later, as stated
-     residuals: **yes**; (iii) a listed name in a skipped group or an unused macro body refused too, as `__COUNTER__`
-     already is: **yes**.
-   - *Recommendation:* (a) with the three defaults.
+1. **Question 717: a `static` local that a function called back by name can change.** **Unsound in principle today,
+   older than this row** (a wrong program can be reported as verified).
+   - *The facts.* This program is verified today, and the `check` can fail:
+     ```c
+     void fire(void);                 // defined in another file, may call g(0)
+     int g(int x) { static int n; n = x; if (x > 0) fire(); CERASTES_CHECK(n == x); return 0; }
+     ```
+     `g(1)` sets `n` to 1, `fire` calls `g(0)`, which sets `n` to 0, and the `check` compares 0 with 1. cerastes checks each
+     file on its own and trusts `fire`'s contract; for a global, that contract has to say that it changes (record 0041 item
+     3), but a contract cannot name a `static` local, so nobody is told. It needs an exported function that owns or reaches
+     a `static` local and calls a function that is only declared, which calls back into this file by name. Record 0076
+     closes the same hole for call-backs through a function pointer (question 719), not for this one, with or without
+     function pointers in the file.
+   - *Options.* (a) Close it in Part X (session 3), which builds the same mechanism: after a call of a function that is
+     only declared (vlibc's apart), the `static` locals of this file's exported functions are unknown. Price for users:
+     a program that relied on such a value gets a new error, and two such calls in one expression can be reported as
+     `unsequenced`; the way out is a file-scope variable, which a contract can name. Price for the row: an audit of its
+     own and the proof that only the listed tests change, not sized. In the suite's 12,696 regenerated files **one
+     test** has the shape (`owning_field_cover_fresh_leak.c`, both modes), so its Viper would change; whether its
+     `expect:` line would is not run. (b) A side session after M4.7, the limit stated on the "Verifying a program" page
+     meanwhile. (c) Only state the limit.
+   - *Recommendation:* (a). Unanswered when Part X starts, (a) is built; if that test's `expect:` line would change, it
+     waits for you.
+2. **Question 718: one `expect:` line outside the plan's list of tests that may change.** **Fail closed. It needs your
+   answer: no default is taken for an `expect:` line** (before Part C's commit, session 5).
+   - *The facts.* `tests/memory/negative/forall_reject_form_pointer_global.c` pins two errors: a function pointer named
+     in a quantifier (`forall_function @ L20`, which stays) and, because no global function pointer is accepted today,
+     `unsupported_type @ L17` at the global's declaration. Your answer 700 has Part C accept such globals, so the
+     second line goes. The planning's list (F4) missed this file.
+   - *Options.* (a) F4 gains the file: L17's line is dropped when Part C lands, L20's stays. (b) Rewrite the test so
+     that it does not declare a global. *Recommendation:* (a).
+3. **Question 722: two forms nobody asked you about.** **Fail closed** (both are refused with a message; that is what
+   stands until you answer). Your answer 700 was "every position", so each is a hole a user may meet.
+   - *A `const` local or parameter that is a function pointer* (`int (*const p)(int) = inc;`). The plan sends every
+     `const` function-pointer object that is not an array to S15 (question 711), whose reason is read-only storage; a
+     local or a parameter whose address is not taken needs none (a `const int` local and an `int *const` local verify
+     today). *Options:* (a) accept it in Part A (session 2): the record's S15 line amended first, a small change and
+     about four tests (an estimate); (b) leave it to S15. *Recommendation:* (a).
+   - *A predicate of your own over a structure with a function-pointer member* (a list node that holds a callback,
+     owned by a recursive predicate). *Options:* (a) refuse it, home M8, as record 0076 has it; (b) build it in Part C
+     (session 5): the lint's share is about 15 lines, the encoder's and the lowering's are not sized; session 2 would
+     size it and tell you before Part C. *Recommendation:* (a), and (b) if you expect to write such predicates.

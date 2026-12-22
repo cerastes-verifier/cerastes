@@ -7,8 +7,10 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is M4.6 session 9 (2026-12-21:
-its rows name questions 663 and 668; M4.6's close, 2026-12-20, marked them done); before it, the planning of M4.6
+planning sessions and the orchestrator read it and agents do not. The last change is M4.7's planning and its session 1
+(2026-12-21: its row at nine sessions, likely eleven; questions 700 to 722; the "Questions" line of "Running a
+session"); before it, M4.6 session 9 (2026-12-21: its rows name questions 663 and 668; M4.6's close, 2026-12-20,
+marked them done); before it, the planning of M4.6
 (2026-12-15: its row at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions'
 scope rows moved to `internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows
 and lists that left this file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the
@@ -192,7 +194,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
 | 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); question 667 designed, its build the owner's call (question 672) |
-| 2 | **M4.7 Function pointers** | done sessions only | 1 |
+| 2 | **M4.7 Function pointers** | done sessions only | **9 (11)**, planned 2026-12-21 (`.claude/plans/m4-7-function-pointers.md`): the row's 1 became 5 (6) for the core, 2 for the owner's answer 700 (every position), 1 (2) for 701 (the by-reference form), 1 for 715 and 716; **1 used** (session 1, 2026-12-21: record 0076, Step 0, the fork series; nothing of the feature built yet) |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
 | 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
 | 5 | **S12 A `return` inside a loop** | done sessions only (any time before row 9) | 1 (2), sized at its planning |
@@ -213,7 +215,7 @@ parked (`internal/notes/s9.md`).
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
 | **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | **done (2026-12-20, eight sessions of the planned eight, likely nine; record 0075 accepted)**: character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
-| **M4.7 Function pointers** | contracts on function types, calls through pointers; ports `byref.c`, `functions.c` (without its predicate families) |
+| **M4.7 Function pointers** (record 0076, filed by its first session; plan `.claude/plans/m4-7-function-pointers.md`) | a contract on a function type, written on its typedef (a fork series, a pin move); function pointers in every position (parameters, locals, results, structure members, globals, arrays, `const` tables); calls through pointers checked against the type's contract; the conversion of a function as the proof that it satisfies the type (a verified dispatcher; one trusted method per function type for what the unit did not convert); declared-only functions that take or return function pointers; a predicate instance over a place (`nodes(*n)`, with `&v->m` and `&x` as its argument); the ports `byref.c` (whole) and `functions.c` (without its predicate families); the tutorial chapter "Function pointers". Not built, with homes (M8, M6, S15): its record's list |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
 | **S11 The loop place of a pointer into a heap structure's member** | the owner's answer to Q1 of M4.5e2 session 5 ("Fix this before M4.8"): in a unit that allocates `int` arrays, a pointer local into a heap structure's `int` member whose block's token the function does not hold loses its loop place (a false alarm, fail closed; `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); a second place kind for such pointers (today's one-cell place under the negated token guard): new semantics, one audit round (`internal/notes/m8.md`, "Added by M4.5e2 session 5") |
 | **S12 A `return` inside a loop** | the owner's answer to the handoff's Q-4 of M4.5f4 session 3 (2026-12-08: "A new flat row before M4.8"): a `return` inside a loop reports `permission` when the loop does not carry what the function's `ensures` hands back (a `requires` block site kept in the frame, a list; a false alarm, fail closed, not particular to lists: a site over `int *q` behaves alike); carrying the `ensures` sites through ordinary loops changes the Viper of every program with a loop, so its planning sizes the regeneration and its audit (`internal/notes/s12.md`) |
@@ -476,8 +478,9 @@ test-mutator; a lint-owner only until record 0067's spike). Only the orchestrato
   regressions against the base are found by the differential (byte-identical regeneration, the rejection corpus).
   A wrong program that verifies always blocks. **A finding that fails closed and is still open after three rounds
   is pinned with a home and committed** (decision 4).
-- **Questions** go to the advisor first; one that blocks a commit or a part goes to the owner the moment it blocks
-  (the question dialog, and a push notification when the owner may be away).
+- **Questions** go to the advisor first; one that blocks a commit or a part goes to the owner the moment it blocks,
+  by the handoff's §4 (a push notification, the question in text in the session, a 15-minute timer, then the
+  recommended fail-closed answer, built and logged; never the question dialog, which blocks the whole session).
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build
   directory.
 - **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once, after the
