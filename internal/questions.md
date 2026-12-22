@@ -3235,3 +3235,16 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
 - The fork's redeclaration rule is stricter than a function's (record 0076 item 12): a later declaration of the typedef without the list is an error too. Accepted by the orchestrator alone; fail closed.
 - `range_reject_function_pointer.c` (F5) changes in Part A, not Part R (its parameter's type is what refuses it today):
   inside the Flips' pre-approval; the orchestrator, with the advisor.
+
+## M4.7 session 2 (2026-12-21): session 1's open questions (answered by the owner in the handoff's §8)
+
+- **717: (a).** The hole of a `static` local that a function called back by name can change is closed in Part X
+  (session 3): a function that is only declared (vlibc's apart) carries the `static` locals of every escaped function,
+  exported ones included (record 0076 item 8, amended). The programs whose Viper changes are listed by rule before the
+  code; an `expect:` line among them is the owner's.
+- **718: (a).** F4 gains `tests/memory/negative/forall_reject_form_pointer_global.c`: its `unsupported_type @ L17` goes
+  when Part C lands, `forall_function @ L20` stays.
+- **722, a `const` local or parameter that is a function pointer: (a).** Accepted in Part A (record 0076 item 2,
+  amended; every other `const` object that is not an array stays S15's).
+- **722, a user predicate over a structure with a function-pointer member: (b).** Built in Part C (session 5; record
+  0076 item 9, amended); session 2 sizes it and tells the owner.

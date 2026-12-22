@@ -222,6 +222,9 @@ lines at most).
      meanwhile. (c) Only state the limit.
    - *Recommendation:* (a). Unanswered when Part X starts, (a) is built; if that test's `expect:` line would change, it
      waits for you.
+
+a
+
 2. **Question 718: one `expect:` line outside the plan's list of tests that may change.** **Fail closed. It needs your
    answer: no default is taken for an `expect:` line** (before Part C's commit, session 5).
    - *The facts.* `tests/memory/negative/forall_reject_form_pointer_global.c` pins two errors: a function pointer named
@@ -230,6 +233,9 @@ lines at most).
      second line goes. The planning's list (F4) missed this file.
    - *Options.* (a) F4 gains the file: L17's line is dropped when Part C lands, L20's stays. (b) Rewrite the test so
      that it does not declare a global. *Recommendation:* (a).
+
+a
+
 3. **Question 722: two forms nobody asked you about.** **Fail closed** (both are refused with a message; that is what
    stands until you answer). Your answer 700 was "every position", so each is a hole a user may meet.
    - *A `const` local or parameter that is a function pointer* (`int (*const p)(int) = inc;`). The plan sends every
@@ -237,7 +243,12 @@ lines at most).
      local or a parameter whose address is not taken needs none (a `const int` local and an `int *const` local verify
      today). *Options:* (a) accept it in Part A (session 2): the record's S15 line amended first, a small change and
      about four tests (an estimate); (b) leave it to S15. *Recommendation:* (a).
+
+a
+
    - *A predicate of your own over a structure with a function-pointer member* (a list node that holds a callback,
      owned by a recursive predicate). *Options:* (a) refuse it, home M8, as record 0076 has it; (b) build it in Part C
      (session 5): the lint's share is about 15 lines, the encoder's and the lowering's are not sized; session 2 would
      size it and tell you before Part C. *Recommendation:* (a), and (b) if you expect to write such predicates.
+
+b

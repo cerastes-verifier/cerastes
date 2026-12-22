@@ -24,9 +24,11 @@
   - Settled at the filing, for the owner's review (the advisor's call 1,
     `internal/pending/m4.7/s1/advisor-report-1.md`; questions 719 to 721): item 8's rule of the escaped functions,
     which replaces the plan's "possible targets of the type's signature" (two programs verified wrongly under it); the
-    message grammar of item 5; a designator as an operand of `==` in contracts (item 4); two forms refused without a
-    consumer (a predicate over a structure with a function-pointer member, a `const` local or parameter). **Open:
-    question 717** (item 8) **and question 722** (whether those two forms are accepted after all).
+    message grammar of item 5; a designator as an operand of `==` in contracts (item 4).
+  - **717 and 722** (answered by the owner on 2026-12-21, after session 1; the record amended before Part A's code):
+    717 (a), a function that is only declared carries the `static` locals of every escaped function, exported ones
+    included (item 8; Part X); 722, a `const` local or parameter is accepted (item 2; Part A), and a user predicate
+    over a structure with a function-pointer member is built (item 9; Part C).
 - **Amends** 0006 items 2 and 3 (`requires` and `ensures` on a typedef of a function type; still not on a function
   pointer, an alias or a lambda); 0007 item 4 (the typedef's declarator, by a flag: item 12); 0011 items 5, 6 and 10 (a
   call through a pointer; the trusted method of a function type; the category `function-type`); 0013 item 5 (there are
@@ -80,9 +82,11 @@ nothing is written about a value.
    condition, `?:` with arms of one K, assignment, passing, returning, and the call (item 6). No fact is stated about a
    value (no `requires`, `ensures`, invariant or atom conjunct) and none is needed. Two functions have two numbers: C
    gives distinct functions distinct addresses (a linker's folding of identical code, which breaks that, is outside the
-   platforms cerastes describes). No Viper domain, function, axiom or `inhale` is added; the lint learns the field
-   prefix `fn_` and the two method stems of item 5, and refuses any range or other fact about an `fn_` cell or a
-   pointer's formal.
+   platforms cerastes describes). **A `const` local or parameter** (`int (*const p)(int) = inc;`) whose address is not
+   taken is read as a `const int` one is: the qualifier is the front end's to enforce, and no storage model is needed
+   (question 722; 711's reason is read-only storage). No Viper domain, function, axiom or `inhale` is added; the lint
+   learns the field prefix `fn_` and the two method stems of item 5, and refuses any range or other fact about an `fn_`
+   cell or a pointer's formal.
 3. **By type** (answer 702). The typing rule the encoder enforces, with `check.cpp` behind it: a value of type pointer
    to K comes only from a null constant, a conversion to K (item 4), another value of that same type, or from outside
    the unit (a parameter of a function another unit may call, an unknown global, what a declared-only function returns
@@ -161,12 +165,13 @@ nothing is written about a value.
      every caller through K carry their implicit atoms (each function's whole set: its own `static` locals and those of
      all it reaches). So a call through a pointer never leaves such a local's value known.
    - **A function used only through its contract** (without a body here, and neither `pure`, a predicate nor a lemma;
-     vlibc's apart) counts, for atoms, as calling every function of (a): it may call a pointer it was given earlier
-     (`set_hook(cb); … fire();`). **Open, the owner's (question 717): (b) for these functions too.** An exported
-     function with a `static` local that calls a declared-only function, which calls it back by name, verifies a wrong
-     `check` of that local today, function pointers or not (`internal/pending/m4.7/s1/orch/`): record 0041 item 12's
-     sentence that a caller without a body "only loses the two-call report" is wrong when the owner of the local is
-     what called it. Until the answer it is a stated limit, unsound in principle.
+     vlibc's apart) counts, for atoms, as calling every escaped function: (a), because it may call a pointer it was
+     given earlier (`set_hook(cb); … fire();`), and (b), because it may call this unit back by name (**question 717,
+     the owner's (a)**, 2026-12-21). The second holds in every unit, function pointers or not: until Part X builds it,
+     an exported function with a `static` local that calls a declared-only function, which calls it back, verifies a
+     wrong `check` of that local (`internal/pending/m4.7/s1/orch/`; record 0041 item 12's sentence that a caller
+     without a body "only loses the two-call report" is wrong when the owner of the local is what called it). The
+     programs it changes are listed by rule before the code; an `expect:` line among them is the owner's.
    - **A function without a body whose signature mentions a pointer to K** (as a parameter, a result, or through a
      pointee or a member of one) is called as any declared function is, by its trusted contract, which may compare the
      pointer. It counts as calling through K: its callers get item 7's marked edges, so a cycle through it and an
@@ -188,7 +193,9 @@ nothing is written about a value.
    zero is null in every zero fill (`calloc`'s view: record 0047 item 2's platform assumption, stated for function
    pointers too). A static initializer `= f` is a conversion site at the declaration and a known value leaf;
    `program_start` states it as it states an integer's. An unknown global (record 0041 item 3) holds an unknown value,
-   which item 3 covers.
+   which item 3 covers. **A user predicate over a structure with such a member** is accepted (question 722, the owner's
+   (b), 2026-12-21; Part C): the block atom states no range for it, as for a `bool`, and a value clause may compare it
+   with null (`p->cb != NULL`), without which a callback the predicate holds could not be called after an `unfold`.
 10. **Arrays.** An array of function pointers is accepted where an array of object pointers is (automatic, global,
     `static`, member), with initializer lists (each element a conversion site), range atoms over `K **`, and
     quantifiers whose `pure` function takes the array as a pointer to its elements and reads an element only to compare
@@ -283,7 +290,8 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   loop invariant or a `check`, or beside `reads(*n)`; the list predicates of `owning` fields over a place; a predicate
   loop in a function that holds `owns(*n)` (0070 item 11); `fold` and `unfold` of `*n` directly; any use of `&x` but
   item 17's.
-- **S15:** a `const` function-pointer object that is not an array (a `const` structure of them included).
+- **S15:** a `const` function-pointer object that is neither an array nor a local or a parameter whose address is not
+  taken (a `const` structure of them included).
 - **Inside the row:** a form a later part builds is refused until its part lands, with a message naming it.
 
 ## Facts and the branches taken
@@ -325,7 +333,8 @@ not guarantees):
 - An implementer is proved once per type, for every call: a function whose contract is stronger than the type's is
   refused at its conversion even where one caller would meet it. The contract belongs on the type.
 - A `static` local of an escaped function (converted, or not of internal linkage) is unknown after every call through a
-  pointer, and that of a converted function after every call of a declared-only function: a program that relied on such
-  a value needs a parameter or a global. No program without a function pointer changes.
+  pointer and after every call of a declared-only function (vlibc's apart): a program that relied on such a value needs
+  a parameter or a file-scope variable. Among programs without a function pointer only those of question 717's shape
+  change: an exported function that owns or reaches a `static` local and calls a declared-only function.
 - A predicate instance over a place (`nodes(*n)`) makes the by-reference list functions of C verifiable; every other
   loaded place stays M8.
