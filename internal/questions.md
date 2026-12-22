@@ -3288,7 +3288,7 @@ session: it reads nothing of `main` before its Merge M).
   `*r` in the contract of a function **without a body** about the wrong variable, where the result may be one of several
   `owning` arguments (`int *make(owning int *p, owning struct two *s)` with `*r == 5`): a caller's false check verified, in C
   and C++. A function with a body failed closed. Found by Audit A and the il-analyst; fixed with lane A's rule in Commit 1,
-  with six tests. **The branches `m4.6` and `m4.7` have it until they merge `main`.**
+  with six tests. **`main` (with M4.6) and `m4.7` have it until they take S16.**
 
 **Taken by the 15-minute rule, not answered by the owner; his to change:**
 - **789. A program over lane A's time rule** (no soundness content). Answer 781 said to stop and ask if the time rule fails;

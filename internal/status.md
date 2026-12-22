@@ -30,7 +30,8 @@ records 0054, 0055, 0065 and 0075, each before its code); `597cf2af` **Commit 2*
   hold. Both are reported now, and correct callers that got a false `invalid-free` verify.
 - **Question 792, unsound, found here (Commit 1):** since 2026-11-09 a fact about `*r` in the contract of a function without a
   body (`*r == 5`) was stated about another variable where the result may be one of several `owning` arguments; a caller's false
-  check verified, in C and C++. **`main`, `m4.6` and `m4.7` have both unsound forms until they take this branch.**
+  check verified, in C and C++. **`main` and `m4.7` have both unsound forms until they take this branch.**
+  (`main` moved to `ff30f999` after the work, with M4.6 merged: session 2 merges it first.)
 - **Question 763 (Commit 2):** a loop beside a structure pointer that may be null no longer reports a false `permission`.
 - **Question 671: not landed.** The owner ended the session after Commit 1 ("end this session after commit 1 and then pickup
   later"). Its code, 26 tests and page passed Audit C, the sweep and the assembled proof: `492cf54d` on the branch `s16-next`.
@@ -49,7 +50,7 @@ question asked before code, narrowed (786). (2) Audit A found lane A's first bui
 reader at fault had the older hole 792. (3) Lane C's rule broke correct programs twice and was narrowed twice (787, 790, 791).
 
 **What the owner needs to do** (`internal/handoff.md` §2, §8): say whether `main` takes the fixes before session 2 (question 794;
-default: wait); tell the M4.6 and M4.7 sessions about the two unsound forms; look at question 789; start session 2.
+default: wait); tell the M4.7 session about the two unsound forms; look at question 789; start session 2.
 
 **Settled without the owner** (`internal/questions.md`, "S16 session 1"): 786 to 788, 790, 791, 793 by the advisor; 792 inside the
 plan's tables; 789 by the 15-minute rule: no answer came.

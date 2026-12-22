@@ -5,9 +5,9 @@ most 250 lines; it holds the state, the next session's first steps, the owner's 
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
-**This is the branch `s16`'s handoff** (worktree `.claude/worktrees/s16`). Two rows are live on branches of their own, each
-with its own handoff, neither merged: **M4.6** (`git show m4.6:internal/handoff.md`) and **M4.7** (`git show
-m4.7:internal/handoff.md`).
+**This is the branch `s16`'s handoff** (worktree `.claude/worktrees/s16`). **`main` moved after this session's work:** `ff30f999`
+(pushed) holds M4.6 sessions 10 and 11 (`git show main:internal/handoff.md`), so S16 merges `main` first (§3, step 1). **M4.7**
+is live on its own branch (`git show m4.7:internal/handoff.md`).
 
 **S16 session 1 was ended by the owner after Commit 1** ("end this session after commit 1 and then pickup later"). Done:
 - **Commit 1 (`d3665a8f`), two unsound verdicts closed.** Question 727: a caller that dropped a block handed back by a function
@@ -19,11 +19,12 @@ m4.7:internal/handoff.md`).
 
 **Not done: Commit 3 (question 671), ready to land; two follow-up commits; the full check.** §3 has the steps.
 
-**`main`, `m4.6` and `m4.7` carry both unsound forms until they take this branch.**
+**`main` (M4.6 now in it) and `m4.7` carry both unsound forms until they take this branch.**
 
 ## 1. State
 
-- **Git.** `s16` = the close (documents) over `d3665a8f` over `597cf2af`; its base is `main`'s `47dbeef2`, which has not moved.
+- **Git.** `s16` = the close (documents) over `d3665a8f` over `597cf2af`; its base is `47dbeef2`; `main` is now `ff30f999`,
+  so `main` cannot be fast-forwarded to `s16`.
   **Nothing pushed.** **`s16-next`** (S16's own branch, two commits over `d3665a8f`, never pushed): `492cf54d` **Commit 3** and
   `5d1880c9` **Commit 2m**, both ready to land. `m4.6` and `m4.7` were not touched.
 - **The full check has NOT run on this code.** Session 2 runs it once, after its last code change. What ran instead: every
@@ -43,8 +44,8 @@ m4.7:internal/handoff.md`).
    /home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s16 && claude --agent orchestrator --model opus --effort
    xhigh`, first message `S16, session 2, from the handoff's §3`.
 2. **Do you want the two unsound fixes on `main` before session 2?** §8, question 794.
-3. **Tell the M4.6 and M4.7 sessions** that both carry two unsound forms until they merge `main`; M4.7's Merge M has a list of
-   its own (`internal/notes/m4.7.md`, "From S16, for Merge M").
+3. **Tell the M4.7 session** that its branch carries two unsound forms until it takes S16's fixes; its Merge M has a list of its
+   own (`internal/notes/m4.7.md`, "From S16, for Merge M"). M4.6 is in `main`, which has them too.
 4. **Review** `internal/questions.md`, "S16 session 1" (786 to 793), above all **789**: a default was taken without you.
 
 ## 3. The next session's first steps (S16 session 2)
@@ -53,8 +54,14 @@ m4.7:internal/handoff.md`).
 (`.claude/plans/s16-leak-receiver-lend.md`), record 0075 item 9 "Amended in S16" on the branch `s16-c`,
 `internal/pending/s16/s1/advisor-report-3.md` ("Commit 3"). Rules texts: the records win over the plan.
 
-1. **Who else is live, and did `main` move?** (`pgrep -af 'agent orchestrator'`, each `/proc/<pid>/cwd`; if `main` is no longer
-   `47dbeef2`: Merge M of the plan first.)
+1. **Who else is live** (`pgrep -af 'agent orchestrator'`, each `/proc/<pid>/cwd`), then **Merge M** (the plan's §0: a merge, a
+   commit of its own): `main` = `ff30f999` or later. Tried without committing at 22:37Z: only `internal/handoff.md` and
+   `internal/status.md` conflict (`internal/questions.md`, `plan.md`, `internal/notes/m8.md`, record 0075 and `internal/encoding.md`
+   join by themselves: read them); no code conflicts; `s16-next` conflicts nowhere. By M4.6's session: it changes no Viper but refuses
+   more (`config_macro_read`, `ambiguous_source_text`), a text search of S16's new tests found nothing of the kind, and no full check
+   has run on the merged `main`. After the merge: the build; a regeneration that differs from S16's (`S/edg-backend-4/abc1` once
+   Commit 3 is in) by nothing; the rejections; S16's new tests. **A test of S16's that is newly refused is a question for the owner**
+   (fail closed), not an edit of its `expect:` line. Best after step 2, so that one regeneration serves both.
 2. **Land Commit 3, then Commit 2m**, from `s16-next`. The close-out commit is on `s16` after `d3665a8f`, so cherry-pick them (they
    share no file with the close), then `run_tests.py --check-headers` and `scripts/format.sh --check`. Everything the advisor asked for before Commit 3 is in:
    Audit C passed, the sweep is clean (294 pairs), the assembled proof passed on the joined tree (`edg-backend-report-11.md`), the
@@ -158,8 +165,8 @@ m4.7:internal/handoff.md`).
 M4.7 carry is in their branches' handoffs. On this branch's code:
 - **Question 671** (fail closed) until Commit 3 lands: some wrong programs outside the suite end in the internal check.
 - **Unsound in principle, stated:** two files can hold one `static` structure (question 726, found by M4.7: the page is M4.7
-  session 3's, the fix M6's contract manifest); a program's own text that reads a configuration macro (question 667: built on the
-  branch `m4.6`, not in `main` yet).
+  session 3's, the fix M6's contract manifest); a program's own text that reads a configuration macro (question 667: built in
+  M4.6, in `main` since `ff30f999`, here after Merge M).
 - **What S16's lanes leave** (fail closed; `m8.md`, "From S16"): two arguments that can each cover one result end in the internal
   check; three calls of a function without a body on real cells take two minutes (789).
 - **Rule P's homes** (fail closed, M8): a `pure` application mapped to its callee's atoms; the stated forms `n >= 1` and
@@ -194,10 +201,11 @@ mutation survivors at the changed rows closed); the full check green once after 
 verified (questions 727 and 792: only contracts of functions without a body, with an `owning` argument the result may be). `s16` has
 both fixes. *What is not done:* the full check has not run on `s16`. What ran: every changed program and new test, a whole
 regeneration that changes nothing outside the lists, the self-test and the lint. The options:
-- **(a) Wait for session 2 (recommended, and the default):** `main` takes `s16` after a green full check, a day or so later. Nothing
-  new is built on `main` meanwhile that depends on it; the two live rows branch from older commits anyway.
-- **(b) Take it now:** `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only s16`, then push; CI's tier and the nightly
-  full check run on it. The holes close at once; if the full check finds a red test, `main` is red until session 2 fixes it.
+- **(a) Wait for session 2 (recommended, and the default):** `main` takes `s16` after a green full check, a day or so later (session 2
+  merges `main` into `s16` first).
+- **(b) Take it now:** `main` moved to `ff30f999`, so this is a merge, not a fast-forward: two documents conflict, no code. Say so
+  and session 2 does the merge first; you then fast-forward `main` to `s16` and push. The holes close sooner; no full check has run on
+  either side of that merge, so if it finds a red test, `main` is red until session 2 fixes it.
 
 **789 is taken by default, yours to change** (`internal/questions.md`): three calls, in one caller, of a function without a body on real
 cells take 121 s against the plan's 60 s limit. (a), taken: the fix stays, the program is parked and listed for M8. (b): refuse such
