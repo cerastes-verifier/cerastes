@@ -1611,12 +1611,234 @@ void test_config_macros(Checks& c)
     c.expect((idents("x = 0$ + 1; y = '$';\n", read_ok), read_ok), "`$` in a number with no quote after it is read");
 }
 
+// Decision 0074 item 18, "The rule for them" (M4.6 session 11, question 679): the places of a text that the front end, GCC and Clang
+// do not all read alike.  Each case: a text and `line:key ` for each place found, the key from the cause's words.
+std::string ambiguity_keys(const std::vector<PpAmbiguity>& found)
+{
+    const std::vector<std::pair<const char*, const char*>> keys {
+        {"in a number on this line", "separator"},
+        {"header names and quotes", "header"},
+        {"`#warning`, `#error` or `#pragma mark` line (which", "diagnostic-line"},
+        {"does not close on its line", "floor"},
+        {"a backslash on an", "backslash"},
+        {"carriage return", "return"},
+        {"null character", "null"},
+        {"in a macro of the command line", "command-line"},
+        {"universal character name", "ucn"},
+        {"no UTF-8 character", "utf8"},
+        {"the character U+", "character"},
+        {"right after the closing quote", "suffix"},
+        {"right after a number", "number"},
+        {"whose quote no delimiter", "delimiter"},
+        {"a line splice divides", "raw-close"},
+        {"not the first token after the directive's name", "late-angle"},
+        {"comes right after a digit separator", "sign"},
+        {"began on an earlier line", "hash"},
+        {"reads as an assertion (`#cpu", "assertion"},
+        {"a paste that forms a `#`", "paste"},
+        {"no operand follows", "percent"},
+        {"`#elifdef` or `#elifndef`", "elifdef"}};
+    std::string out;
+    for (const PpAmbiguity& a : found)
+    {
+        std::string key {"?"};
+        for (const auto& [words, name] : keys)
+        {
+            if (a.cause.find(words) != std::string::npos)
+            {
+                key = name;
+                break;
+            }
+        }
+        out += std::to_string(a.line) + ":" + key + " ";
+    }
+    return out;
+}
+
+void test_ambiguous_source_text(Checks& c)
+{
+    const auto in_c = [&](const std::string& text, const std::string& want, const std::string& what)
+    {
+        c.eq(ambiguity_keys(pp_ambiguities(text, false)), want, "C: " + what);
+    };
+    const auto in_cpp = [&](const std::string& text, const std::string& want, const std::string& what)
+    {
+        c.eq(ambiguity_keys(pp_ambiguities(text, true)), want, "C++: " + what);
+    };
+    const auto both = [&](const std::string& text, const std::string& want, const std::string& what)
+    {
+        in_c(text, want, what);
+        in_cpp(text, want, what);
+    };
+    // (1) a line's end: the digit separator (the front end's skipped groups)
+    both("#if 0\n1'0 /* '\n#endif\n#define SEEN 1\n#if 0\n*/\n#endif\n", "2:separator ",
+         "a `'` in a number before a comment opener, in a skipped group");
+    both("int x = 1'000 /* long\ncomment */;\n", "1:separator ", "the same in live text");
+    both("int x = 1'000; /* a comment on its line */\nint y = 0x1'F; // and /* one\n", "",
+         "a separator before a comment that ends on its line");
+    both("int x = 1000; /* long\ncomment */\n", "", "a comment over several lines after a number without a separator");
+    both("int a;\n/* x */ int b = 1'0; /*\n\n*/\n", "2:separator ", "the first line that differs is reported");
+    both("int x = 1'0 \\\n/* a\n*/;\n", "2:separator ", "a spliced line: the newline's line as written");
+    both("int x = 1'0; /* never closed", "1:separator ", "the states are compared at the end of the text too");
+    both("int x = 10; /* closed by the end */", "", "a text that ends without a newline, read alike");
+    both("#define M <a//b> /*\n*/\n", "", "a `<...>` outside an include line, the line comment read alike");
+    in_cpp("#warning R\"(\n)\"\n", "1:diagnostic-line ", "a raw string opened on a `#warning` line");
+    in_c("#warning R\"(\n)\"\n", "", "C has no raw string literal");
+    in_cpp("const char* s = R\"x(/* \" '\n)x\"; int y = 1;\n", "", "a raw string literal is read alike");
+    both("#if 0\n' /*\n\" /*\n#endif\n", "", "a literal that is not closed takes the rest of its line");
+    // (2) the floor: an unclosed `/*` on an include, `#warning`, `#error` or `#pragma mark` line
+    both("#include <a//b> /*\nint x;\n*/\n", "1:floor ", "after a header name");
+    both("#if 0\n#include <a/*b>\n#endif\n#if 0\n*/\n#endif\n", "2:floor ", "a `/*` in a header name, skipped");
+    both("#include <stddef.h> /* over\nseveral lines */\n", "1:floor ", "after an ordinary header name");
+    both("#include \"a//b.h\" /* and\nthis */\n", "1:floor ", "after a quoted one");
+    both("%:include_next <a> /*\n*/\n", "1:floor ", "`include_next`, with a digraph");
+    both("#import <a> /*\n*/\n#embed \"f\" /*\n*/\n", "1:floor 3:floor ", "`import` and `embed`");
+    both("# /* c */ include MACRO /*\n*/\n", "1:floor ", "a comment between `#` and the name");
+    both("/* x\n*/ #include <a> /* y\n*/\n", "2:floor ", "after a comment that began a line");
+    both("#include <x.h> // see /* docs\n", "1:floor ", "a `/*` in a line comment");
+    both("#warning x /*\n*/\n#error y /*\n*/\n", "1:floor 3:floor ", "`#warning` and `#error`");
+    both("#if 0\n#pragma /* c */ mark /*\n#endif\n#if 0\n*/\n#endif\n", "2:floor ", "`#pragma mark`");
+    both("#include <stddef.h> /* one line */ /* two */ // three\n#warning don't stop /* c */\n", "",
+         "comments that close on the line");
+    both("#pragma markx /*\n*/\n#pragma once /*\n*/\n#define M 1 /*\n*/\n#if 1 /*\n*/\n#endif\n", "",
+         "other lines: a comment over several lines");
+    // (2) a backslash on an include line
+    both("#include \"a\\\"b\"\n", "1:backslash ", "in a quoted header name");
+    both("#include <a\\>b>\n", "1:backslash ", "in an angled one");
+    both("#if 0\n#embed \"a\\b\"\n#endif\n", "2:backslash ", "on `#embed`, in a skipped group");
+    both("#include <stddef.h> '\\'' /* c */\n", "1:backslash ",
+         "a character literal on the line, which GCC reads alone");
+    both("#include <a/b.h>\nconst char* s = \"a\\\"b\";\n#line 7 \"a\\\\b\"\n#warning \"a\\n\"\n", "",
+         "a backslash on another line, a `/` in a header name");
+    // (3) a carriage return and a null character
+    both("int x;\r\nint y;\r\n#define A \\\r\nB\r\n", "", "CR LF line ends");
+    both("int x;\nint y;\rint z;\n", "2:return ", "a lone carriage return");
+    both("int x;\r", "1:return ", "a carriage return at the end of the file");
+    both(std::string("\n\n") + std::string(1U, '\0') + "#embed \"f\"\n", "3:null ", "a null character");
+    // (4) (a) characters and universal character names
+    both("\xEF\xBB\xBFint gr\xC3\xB6\xC3\x9F"
+         "e = 1; int \xCE\xB1 = gr\xC3\xB6\xC3\x9F"
+         "e; int \xE4\xB8\xAD;\n",
+         "", "a byte order mark and names of letters");
+    both("// \xC3\x97 \\u00e9 \xff\n/* \xC3\x97 */ const char* s = \"\xC3\x97 \\u00e9 \\N{X}\"; int c = '\xC3\x97';\n",
+         "", "any text in a comment and a literal");
+    both("#include <a\xC3\x97"
+         "b.h>\n",
+         "", "any character in a header name");
+    both("#if 0\n\xC3\x97"
+         "1'0 /* '\n#endif\n",
+         "2:character ", "a multiplication sign before a number");
+    both("#include\xC3\x97<a//b> /*\n", "1:character ", "glued to a directive name");
+    both("#pragma mark\xC2\xA0x\n", "1:character ", "a no-break space after a pragma's name");
+    both("int a\xCC\x81;\n", "1:character ", "a combining mark");
+    both("int x = \\u00e9;\n", "1:ucn ", "a universal character name");
+    both("#include XSTR(\\u00d7qqqq.h)\n", "1:backslash ", "one on an include line");
+    both("int x = XSTR(\\u00d7qqqq);\n", "1:ucn ", "one that Clang splits from the name after it");
+    both("\\u{e9}R\"(\"\n", "1:ucn ", "a delimited one");
+    both("#define A \\N{LOW LINE}\n", "1:ucn ", "a named one");
+    both("#if 0\n\\U000000e9\n#endif\n", "2:ucn ", "in a skipped group");
+    both("int \xff;\n", "1:utf8 ", "a byte that is no UTF-8 character");
+    both("int \xC3;\n", "1:utf8 ", "a truncated character");
+    both("int \xED\xA0\x80;\n", "1:utf8 ", "a surrogate, one place for the line");
+    // (4) (b), (c) and (d)
+    in_cpp("#if 0\n'a'R\"(\n#endif\n", "2:suffix ", "a raw string's prefix after a character literal");
+    in_cpp("const char* s = \"a\"u8R\"(x)\";\n", "1:suffix ", "after a string literal");
+    in_cpp("const char* s = R\"(a)\"LR\"(x)\";\n", "1:suffix ", "after a raw string literal");
+    in_cpp("const char* s = \"a\" R\"(x)\";\n", "", "with a blank between");
+    in_c("#define A 'a'R\"(\n", "", "C has no raw string literal");
+    in_cpp("int x = 1p+R\"(\" /* )\";\n", "1:number ", "after `p+` in a number");
+    in_cpp("int x = 1$e+u8R\"(\" /* )\";\n", "1:number ", "after a number that holds `$`");
+    in_cpp("const char* s = 1 + R\"(a)\"; int y = 2e+5;\n", "", "after a number and an operator");
+    in_cpp("#warning R\"\"(\n", "1:delimiter ", "a quote no delimiter and `(` follow");
+    in_cpp("const char* s = R\"0123456789abcdefg(x)0123456789abcdefg\";\n", "1:delimiter ",
+           "a delimiter of 17 characters");
+    in_cpp("const char* s = R\"0123456789abcdef(x)0123456789abcdef\";\n", "", "a delimiter of 16 characters");
+    in_c("#define R \"\"\nconst char* s = R\"abc\";\n", "", "C: `R\"` is a name and a string");
+    // (4) (c) a delimiter of other characters, or divided by a splice; (7) a closing sequence divided by a splice
+    in_cpp("#if 0\nR\"\\\n(\" /* )\"\n#endif\n", "2:delimiter ", "a splice between the quote and the `(`");
+    in_cpp("#if 0\nR\"\xC3\xA9(x)\xC3\xA9\"\n#endif\n", "2:delimiter ", "a delimiter with a letter outside ASCII");
+    in_cpp("#if 0\nR\"$(x)$\"\n#endif\n", "2:delimiter ", "a delimiter with `$`");
+    in_cpp("#if 0\nR\"\x01(x)\x01\"\n#endif\n", "2:delimiter ", "a delimiter with a control character");
+    in_cpp("const char* s = R\"{}[]#<>%:;.?*+(x){}[]#<>%:;.?*+\";\nconst char* t = R\"-/^&|~!=,'_9(y)-/^&|~!=,'_9\";\n",
+           "", "delimiters of the basic characters");
+    in_cpp("#if 0\nR\"x(a)x\\\n\" /* )x\"\n#endif\n#if 0\n*/\n#endif\n", "2:raw-close ",
+           "a splice before the closing quote, in a skipped group");
+    in_cpp("#define DROP(x)\nDROP(u8R\"(a)\\\n\")\nDROP(\"b)\")\n", "2:raw-close ", "the same without a delimiter");
+    in_cpp("const char* s = R\"(echo \\\ndone)\";\nconst char* t = R\"x(a \\\n)x\";\n", "",
+           "a raw string that holds a backslash and a newline elsewhere");
+    in_c("#define R \"\"\nconst char* s = R\"(a)\\\n\";\n", "", "C has no raw string literal");
+    // (8) a `<` that is not the first token of an include line
+    both("#define EMPTY\n#include EMPTY <q.h>\n", "2:late-angle ", "after a macro that expands to nothing");
+    both("#include ID(<q.h>)\n#if 0\n#include_next EMPTY EMPTY <q.h>\n#endif\n", "1:late-angle 3:late-angle ",
+         "in a macro's arguments, and after two macros in a skipped group");
+    both("#include <q.h> <r.h>\n", "1:late-angle ", "a second header name");
+    both("#include /* < */ <a<b.h> // <\n#include \"a<b.h\"\n#include HDR\n#define M x < y\n", "",
+         "the first token, a `<` in a name, a comment or another line");
+    both("#if 0\n1'e+'x' /* '\n#endif\n", "2:sign ", "a sign after an exponent letter that follows a separator");
+    both("double d = 1'000e+5 + 0x1'0p-3 + 1e+'0';\n", "", "a separator further from the sign");
+    // (5) a `#` that only the front end takes for a directive
+    both("#if 0\nx /*\n*/ #else\n#define SEEN 1\n#endif\n", "3:hash ", "after a comment that began after a token");
+    both("DROP(x /*\n*/ %:define SEEN 1\n)\n", "2:hash ", "in live text, with a digraph");
+    both("x /*\n*/ /* c */ #define A\n", "2:hash ", "with a second comment before it");
+    in_cpp("const char* s = R\"(\n)\" #define X\n", "2:hash ", "after a raw string literal");
+    both("/* a\n*/ #define A 1\nint x; /* b\n*/\n#define B 2\n", "",
+         "a comment that begins its line, and a `#` on the next line");
+    // (6) a directive that one compiler does not have
+    in_cpp("#if 0\n#elifndef X\n#define SEEN 1\n#endif\n", "2:elifdef ", "`#elifndef`");
+    in_cpp("#ifdef A\n#elifdef B\n#endif\n", "2:elifdef ", "`#elifdef` in live text");
+    in_c("#ifdef A\n#elifdef B\n#elifndef C\n#endif\n", "", "C23 has both");
+    in_cpp("#ifdef A\n#elif defined(B)\n#endif\n", "", "`#elif defined`");
+    both("#if #cpu(x86_64)\n#endif\n", "1:assertion ", "a GCC assertion in `#if`");
+    both("#if 0\n#elif %:machine(x)\n#endif\n", "2:assertion ", "in `#elif`, with a digraph");
+    both("#define X #cpu(x86_64)\n", "1:assertion ", "in an object-like macro");
+    both("#define F(a) #a\n#define G(a, b) a ## b\n#define H a ## b\n#if 0\n#endif\n# if 1\n# endif\n", "",
+         "a stringize, a paste, and a `#` that opens a directive");
+    both("#define H % ## :\n", "1:percent ", "a `%` before a paste");
+    both("#define H a ## :\n", "1:paste ", "a paste with a `:` on its right");
+    both("#define F(a) a ## :\n", "", "the same in a function-like macro");
+    both("#if CAT(%, :)cpu(x86_64)\n#endif\n", "1:percent ", "a `%` as a macro's argument, on an `#if` line");
+    both("int x = CAT(:, /* c */ % );\n", "1:percent ", "a `%` before `)` in code");
+    both("#define P %\n", "1:percent ", "a `%` that ends a macro's list");
+    both("#if 1\n#elif 1 % /* c */\n#endif\n", "2:percent ", "a `%` that ends an `#elif` line");
+    both("int r = a % b; int s = a %\n b; int t = a % (b); s %= 2; int u[] = <%1, 2%>;\n#define M(x) ((x) % 2)\n", "",
+         "a `%` with an operand, `%=` and the brace digraphs");
+    // the text of a macro of the front end (a system file's) and of the command line
+    const auto macro = [&](const std::string& text, bool object, const std::string& want, const std::string& what)
+    {
+        c.eq(ambiguity_keys(pp_macro_ambiguities(text, true, false, object)), want, "system macro: " + what);
+    };
+    const auto of_command_line =
+        [&](const std::string& text, bool object, const std::string& want, const std::string& what)
+    {
+        c.eq(ambiguity_keys(pp_macro_ambiguities(text, true, true, object)), want, "command-line macro: " + what);
+    };
+    of_command_line("X #cpu(x86_64)", true, "1:assertion ", "an assertion in an object-like macro");
+    macro("X #cpu(x86_64)", true, "", "the same in a system header's macro");
+    of_command_line("F(a) #a a##a", false, "", "a function-like macro");
+    of_command_line("H a ## :", true, "1:paste ", "a paste that forms a `#`");
+    macro("H a ## :", true, "", "the same in a system header's macro");
+    of_command_line("H CAT(%, :)", true, "1:percent ", "a `%` as a macro's argument");
+    macro("P %", true, "1:percent ", "a `%` that ends the list");
+    of_command_line("X 1\r+1", true, "1:return ", "a carriage return");
+    macro("X 1\r+1", true, "1:return ", "a carriage return");
+    macro("X \xC3\x97__OPTIMIZE__", true, "1:character ", "a character no name holds");
+    macro("\\u00f6X \\u4e2d gr\\u00f6\\u00dfe", true, "", "the front end's spelling of a letter");
+    macro("X \\u00d7q", true, "1:ucn ", "a universal character name of a character no name holds");
+    macro("X \\N{LOW LINE}", true, "1:ucn ", "a named one");
+    macro("X 'a'R\"(x)\"", true, "1:suffix ", "a raw string's prefix after a literal");
+    of_command_line("X \\u00c3\xAA", true, "1:command-line ", "a letter outside ASCII, as the front end stores it");
+    of_command_line("X \xC3\x97__CONCAT(a)", true, "1:command-line ", "bytes outside ASCII");
+    of_command_line("X \\u0041", true, "1:command-line ", "a universal character name");
+    of_command_line("X(a) \"\xC3\x97 \\u00d7 #\" '#' a % 3", false, "", "literals");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
     test_directive_classifier(c);
     test_config_macros(c);
+    test_ambiguous_source_text(c);
     test_silicon_output(c);
     test_report(c);
     test_marked_rows(c);

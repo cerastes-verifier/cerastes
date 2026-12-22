@@ -50,4 +50,8 @@ struct ConfigRead
 // The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
 std::vector<ConfigRead> config_macro_text_reads();
 
+// Decision 0074 item 18 (question 679): reports `ambiguous_source_text`, with no position, for each macro of the command line that the
+// front end, GCC and Clang may not all read alike.  Verify mode, at the last gate, after the configuration macros.
+bool report_command_line_ambiguities();
+
 } // namespace cerastes

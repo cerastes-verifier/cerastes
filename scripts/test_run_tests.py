@@ -19725,6 +19725,111 @@ class PreprocessorScanIncompleteTests(unittest.TestCase):
 @e2e_gate(_real_front_end_available() and _real_tables_available(),
           "CERASTES_FE, scripts/cerastes-fe.sh or the generated headers missing; "
           "run scripts/bootstrap.sh")
+class AmbiguousSourceTextTests(unittest.TestCase):
+    """`ambiguous_source_text` (record 0074 item 18, question 679) for the inputs that a test file cannot be: two headers
+    whose names hold a backslash (a checkout on Windows cannot hold them) and a byte that is not UTF-8 (the harness reads
+    a test's header as UTF-8).  Each has a neighbour that is clean, so the refusal is not blanket."""
+
+    def run_fe(self, mode, files, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            for file_name, data in files.items():
+                (Path(tmp) / file_name).write_bytes(data)
+            return subprocess.run([*rt.FE_COMMAND, mode, *rt.DIAG_OPTIONS, name], capture_output=True, text=True,
+                                  errors="replace", env=rt.load_env(), cwd=tmp, timeout=rt.FRONTEND_TIMEOUT_S)
+
+    def errors(self, run):
+        registry = rt.load_registry(rt.load_env())
+        parsed = rt.parse_fe_diagnostics(run.stderr)
+        self.assertEqual(parsed.problems, [], run.stderr)
+        return [(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"]
+
+    def two_headers(self, include):
+        # the front end and gcc end the name of `"a\"b"` at the second quote and read the file `a\`; clang reads an escape
+        # and reads the file `a\"b`
+        return {"a\\": b"int from_the_shorter_name;\n", 'a\\"b': b"int from_the_longer_name;\n",
+                "ab": b"int from_an_ordinary_name;\n",
+                "main.c": b"#include <cerastes.h>\n" + include + b"\n"}
+
+    def test_a_backslash_in_a_live_quoted_header_name_is_an_error_at_the_include_line(self):
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, self.two_headers(b'#include "a\\"b"'), "main.c")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                self.assertEqual(self.errors(run), [("cerastes-ambiguous_source_text", 2)], run.stderr)
+
+    def test_an_ordinary_quoted_header_name_beside_them_is_clean(self):
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, self.two_headers(b'#include "ab"'), "main.c")
+                self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+    def test_a_byte_that_is_not_utf_8_in_a_skipped_group_is_an_error_at_its_line(self):
+        source = b"#include <cerastes.h>\n#if 0\n\xd7\n#endif\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                self.assertEqual(self.errors(run), [("cerastes-ambiguous_source_text", 3)], run.stderr)
+
+    def test_a_letter_outside_ascii_in_the_same_place_is_clean(self):
+        source = b"#include <cerastes.h>\n#if 0\n\xc3\xa9\n#endif\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+    def test_a_comment_that_closes_on_a_live_warning_line_is_no_error(self):
+        # a live `#warning` cannot stand in a verified test (its warning may not be expected there), so it is here
+        source = b"#include <cerastes.h>\n#warning hello /* closed */\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual(run.returncode, 0, run)
+                self.assertEqual(self.errors(run), [], run.stderr)
+                self.assertIn("#warning directive: hello", run.stderr)
+
+
+def lone_carriage_returns(data):
+    """The number of carriage returns in `data` that no newline follows."""
+    return data.count(b"\r") - data.count(b"\r\n")
+
+
+class SourceBytesOfTestFilesTests(unittest.TestCase):
+    """The tests of record 0074 item 18's part (3) pin bytes that an editor or a checkout can change without a visible
+    difference (`.gitattributes` says `eol=lf`): a test that lost its bytes would still pass or fail for another reason,
+    so the bytes are checked here."""
+
+    SCALAR = REAL_ROOT / "tests" / "scalar"
+
+    def test_the_cr_lf_neighbour_ends_every_code_line_in_cr_lf(self):
+        data = (self.SCALAR / "source_crlf_line_ends.c").read_bytes()
+        code = data[data.index(b"#include"):]
+        self.assertGreater(code.count(b"\r\n"), 10)
+        self.assertEqual(code.count(b"\r\n"), code.count(b"\n"))
+        self.assertEqual(lone_carriage_returns(data), 0)
+        self.assertIn(b"\\\r\n", code)    # the line splice
+
+    def test_the_lone_carriage_return_is_there(self):
+        data = (self.SCALAR / "negative" / "source_lone_carriage_return.c").read_bytes()
+        self.assertEqual(lone_carriage_returns(data), 1)
+        self.assertEqual(data.count(b"\r\n"), 0)
+
+    def test_the_null_characters_are_there(self):
+        for name, before in (("source_null_before_embed.c", b"\n\x00#embed "),
+                             ("source_null_in_comment.c", b"// a null character: \x00 in a comment\n")):
+            with self.subTest(name):
+                data = (self.SCALAR / "negative" / name).read_bytes()
+                self.assertEqual(data.count(b"\x00"), 1)
+                self.assertIn(before, data)
+
+    def test_the_count_of_lone_carriage_returns_is_not_fooled_by_cr_lf(self):
+        self.assertEqual(lone_carriage_returns(b"a\r\nb\rc\r"), 2)
+        self.assertEqual(lone_carriage_returns(b"a\r\n"), 0)
+
+
+@e2e_gate(_real_front_end_available() and _real_tables_available(),
+          "CERASTES_FE, scripts/cerastes-fe.sh or the generated headers missing; "
+          "run scripts/bootstrap.sh")
 class SpecMarkerInSystemFileTests(unittest.TestCase):
     """`spec_marker_in_system_file`: a predicate or pure marker written in a system header (here made one with
     `#pragma GCC system_header`) is an error at the header; the same header without the pragma is clean."""

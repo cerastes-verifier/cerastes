@@ -45118,6 +45118,11 @@ void verify_encode()
     {
         return;
     }
+    // Decision 0074 item 18 (question 679): a macro of the command line that the compilers may read otherwise
+    if (report_command_line_ambiguities())
+    {
+        return;
+    }
 
     vir::Program& program {enc.program()};
     std::vector<vir::Diag> problems {vir::check_program(program)};

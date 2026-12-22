@@ -169,10 +169,10 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      replacement list whether or not the macro is used, and in a group the preprocessor skips (the strict reading, as
      `__COUNTER__`'s rule of 0074 item 18, the owner's answer to question 672 (iii)). The text is read as the
      preprocessor reads it (line splices joined: a name split by a backslash and a newline is the name), by the reader
-     of 0074 item 18, with the shapes its amendment of session 10 states as open (header names followed by a comment
-     opener, a non-identifier UTF-8 character glued to a name or to a piece of one, `#warning ... /*`; and two where the
-     front end itself reads otherwise than gcc and clang: a digit separator in a skipped group, a lone carriage
-     return): there a hidden read is not refused. Three more
+     of 0074 item 18, which refuses the program where a text is read in two ways (`ambiguous_source_text`, its amendment
+     of session 11: a header name, a digit separator, a `#warning` line or a raw string after which a comment opens for
+     one compiler only, a lone carriage return, a null character, a character outside ASCII that is part of no name), so that
+     no hidden read is known to pass at that amendment (session 10 had stated five such shapes as open). Three more
      routes are refused, each by positive identification: (a) **a reached name**: a macro defined outside the
      verified files (in a system header, by the front end's predefinitions, or on the command line) is **tainted**
      when one of its definitions' replacement lists holds a listed name or a tainted macro's name (a fixpoint over the
@@ -464,3 +464,4 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 *2026-12-16, amended in M4.6 session 3 (question 624): item 4 — no program macro inside a trusted file (`program_macro_in_system_file`); item 5's trust of a function in a system file rests on it.*
 
 *2026-12-21, amended in M4.6 session 10 (questions 667 and 672): item 4 — no configuration macro read in a verified file (`config_macro_read`); closes 0075 item 14's residual S2 for the listed names.*
+*2026-12-22, amended in M4.6 session 11 (question 679): item 4 — the shapes in which a hidden read passed the configuration-macro rule are refused by 0074 item 18's `ambiguous_source_text`.*

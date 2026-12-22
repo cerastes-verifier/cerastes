@@ -2055,7 +2055,30 @@ struct PpMacro
     bool paste {false}; // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
     std::vector<std::string>
         raw_body; // every raw run of identifier characters of the replacement-list text (parameters included)
+    bool object_like {false};
+    std::string definition; // the IL's text after `define`: the name, the parameter list and the replacement list
+    a_macro_ptr il {nullptr};
 };
+
+// The place of a macro's `#define`, unknown for one of the command line or the compiler (no file holds it).
+DiagPos macro_definition_position(a_macro_ptr m)
+{
+    DiagPos where;
+    a_const_char* file_name {nullptr};
+    a_const_char* full_name {nullptr};
+    a_line_number line {0U};
+    a_boolean at_end {FALSE};
+    if (conv_seq_to_file_and_line(m->source_corresp.decl_position.seq, &file_name, &full_name, &line, &at_end) !=
+        nullptr)
+    {
+        where.known = true;
+        where.file = file_name != nullptr ? file_name : (full_name != nullptr ? full_name : "");
+        where.full_name = full_name != nullptr ? full_name : "";
+        where.line = line;
+        where.col = 0U;
+    }
+    return where;
+}
 
 // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
 // parameter is `...` or `name...`): the index in `t` after the parameter list, and the parameter names.
@@ -2126,9 +2149,16 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
         {
             continue;
         }
+        d.il = m;
+        d.object_like = m->object_like != 0;
         if (m->text != nullptr && m->text[0] != '\0')
         {
             const std::string text {m->text};
+            const size_t keyword {text.find("define")};
+            // the whole text where it has no `define` and name after it (no text of the IL's)
+            const size_t from_name {keyword == std::string::npos ? std::string::npos
+                                                                 : text.find_first_not_of(" \t", keyword + 6U)};
+            d.definition = from_name == std::string::npos ? text : text.substr(from_name);
             std::set<std::string> params;
             std::string variadic;
             const size_t from {pp_macro_parameters(text, m->object_like != 0, params, variadic)};
@@ -2179,19 +2209,7 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
         d.command_line = m->is_command_line_definition != 0;
         if (f != nullptr && !d.unreadable.empty())
         {
-            a_const_char* file_name {nullptr};
-            a_const_char* full_name {nullptr};
-            a_line_number line {0U};
-            a_boolean at_end {FALSE};
-            if (conv_seq_to_file_and_line(m->source_corresp.decl_position.seq, &file_name, &full_name, &line,
-                                          &at_end) != nullptr)
-            {
-                d.where.known = true;
-                d.where.file = file_name != nullptr ? file_name : (full_name != nullptr ? full_name : "");
-                d.where.full_name = full_name != nullptr ? full_name : "";
-                d.where.line = line;
-                d.where.col = 0U;
-            }
+            d.where = macro_definition_position(m);
         }
         out.push_back(std::move(d));
     }
@@ -2213,6 +2231,41 @@ void report_unreadable_macros(const std::vector<PpMacro>& defs)
                                 (d.command_line ? ", defined on the command line," : "") +
                                 " cannot be read exactly: " + d.unreadable};
         report_at(Diag::preprocessor_scan_incomplete, d.where, {what});
+    }
+}
+
+// The findings for macro texts of the command line, filled by `report_ambiguous_macros` and reported at the last gate
+// (`report_command_line_ambiguities`): no file holds them
+std::vector<std::string> g_command_line_ambiguities;
+
+// Decision 0074 item 18, "The rule for them" (question 679): a macro text of the command line, a system file or the front end that the
+// front end, GCC and Clang may not all read alike (pp_scan.h, `pp_macro_ambiguities`), refused once, at its `#define` or with no position.
+// A macro of a verified file is read by the file's scan, in the file's own spelling.  A macro the reader cannot read is refused by
+// `report_unreadable_macros`.  A macro of the command line is refused at the last gate, after the configuration macros, so that a program
+// refused for another reason keeps exactly its errors (question 684).
+void report_ambiguous_macros(const std::vector<PpMacro>& defs, bool cplusplus)
+{
+    for (const PpMacro& d : defs)
+    {
+        if (d.own || d.definition.empty() || !d.unreadable.empty())
+        {
+            continue;
+        }
+        const std::vector<PpAmbiguity> found {
+            pp_macro_ambiguities(d.definition, cplusplus, d.command_line, d.object_like)};
+        if (found.empty())
+        {
+            continue;
+        }
+        const std::string what {"the replacement list of the macro \"" + d.name + "\"" +
+                                (d.command_line ? ", defined on the command line," : "") + " holds " +
+                                found.front().cause};
+        if (d.command_line)
+        {
+            g_command_line_ambiguities.push_back(what);
+            continue;
+        }
+        report_at(Diag::ambiguous_source_text, macro_definition_position(d.il), {what});
     }
 }
 
@@ -2490,9 +2543,25 @@ void check_preprocessor_operators()
         std::vector<PpIdentifier> unchecked;
         PpHazards hazards;
         std::string why;
-        if (!pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked, std::string(), &hazards))
+        const bool read {pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked, std::string(), &hazards)};
+        if (!read)
         {
             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // Decision 0074 item 18, "The rule for them" (question 679): a text that the front end, GCC and Clang do not all read alike
+        for (const PpAmbiguity& a : pp_ambiguities(text, cplusplus))
+        {
+            if (a.only_if_read && (!read || !hazards.unterminated.empty()))
+            {
+                continue; // the file is refused already, for a reason of its own
+            }
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = a.line;
+            p.col = 0U;
+            report_at(Diag::ambiguous_source_text, p, {a.cause});
         }
         // Round 7: a parameter between two pastes (`## p ##`) whose outer operands are not both identifiers written in the list, and
         // an unterminated character or string literal, each refused where it is written (a use or not)
@@ -2611,6 +2680,7 @@ void check_preprocessor_operators()
             pool.add(id.name, it->second);
         }
     }
+    report_ambiguous_macros(defs, cplusplus);
     // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin.
     for (bool changed {true}; changed;)
     {
@@ -2743,7 +2813,9 @@ void check_preprocessor_operators()
 // The text routes: a listed name read in a verified file (the files `check_preprocessor_operators` scans: `own_source_file`), a tainted name read
 // there (a macro defined outside the verified files whose replacement lists reach a listed name), a listed or tainted name that the preprocessor
 // can form by pasting (a second pool, the same fixpoint with these names as the triggers), and a macro of the command line whose replacement list
-// holds a listed name.  Run at the last gate (macro_channel.cpp, `report_config_macro_reads`), never from `check_annotations`; nothing is reported here.
+// holds a listed name.  Run at the last gate (macro_channel.cpp, `report_config_macro_reads`), never from `check_annotations`; the reads are
+// returned and reported there.  Only a file or a macro that the reader cannot read is reported here (`preprocessor_scan_incomplete`), as
+// `check_preprocessor_operators` reports it too.
 std::string config_what_clause(const std::string& listed)
 {
     const ConfigMacro* m {find_config_macro(listed)};
@@ -5244,6 +5316,15 @@ void refuse_ghost_code()
 std::vector<ConfigRead> config_macro_text_reads()
 {
     return scan_config_macro_text();
+}
+
+bool report_command_line_ambiguities()
+{
+    for (const std::string& what : g_command_line_ambiguities)
+    {
+        report_at(Diag::ambiguous_source_text, DiagPos(), {what});
+    }
+    return !g_command_line_ambiguities.empty();
 }
 
 // Step 2 of the sweep (called from the encoder at its end): the spec-only variables and marked statements that stand where the reader reads them and that it did not read.

@@ -1364,13 +1364,61 @@ front end alone, `cerastes-fe`, reads from standard input; `cerastes verify` rea
 rule is a scan of the source text, not the preprocessor's own report: that only the token kinds it lists
 can be split again by a paste is probed, not proved (header names and a paste whose left operand is
 `+__VA_OPT__(...)+` are not probed, and a file changed on disk between the front end's read and the scan's
-is not detected). In a few rare shapes the scan reads a line differently from the front end or the compilers,
-and there a hidden `+__COUNTER__+` (or a hidden macro of <<config-macros,Macros your build defines differently>>)
-is not detected: a digit separator inside a skipped group, a lone carriage return, a header name followed by `/*`
-in two unusual spellings, a character outside ASCII that is not part of a name glued to one, and `+#warning ... /*+`
-(which Clang alone reads without a comment). The precise rule, reported by the front end itself, is planned with
-the front-end work of a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
+is not detected). Text that the front end and the compilers are known to read in different ways, where something could
+hide from the scan, is rejected on its own (<<ambiguous-text>>). The precise rule, reported by the front end
+itself, is planned with the front-end work of a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
 by design: a program can make the two builds differ on purpose that way, as the header itself does.
+
+[#ambiguous-text]
+== Text that compilers read differently
+
+cerastes verifies the program that its front end reads, and you run the program that GCC or Clang reads.
+For almost every source text the two are the same. In a few rare shapes they are not: one of them opens a
+comment where another does not, and the lines that follow are code for one and a comment for the other. A
+proof would then be about a program you do not build. cerastes rejects such a text in your own files, at
+the line, with `cerastes-ambiguous_source_text`:
+
+[source,c]
+----
+include::example$verifying/ambiguous_text_rejected.c[tag=source]
+----
+
+GCC and Clang read `+1'0+` as a number and then the start of a comment that ends five lines further down, so
+`SEEN` is 0. cerastes's front end reads the quote in a skipped group as the start of a character, finds no
+comment, and `SEEN` is 1.
+
+What is rejected:
+
+* on an `#include`, `#include_next`, `#import`, `#embed`, `#warning`, `#error` or `#pragma mark` line, a `/*` comment
+  that does not close on the line; on the first four, also a backslash (`+#include "a\"b"+` names one file for GCC
+  and another for Clang). The rule reads the characters of the line, also those in a `//` comment, and a line of this form
+  inside a longer comment. Close the comment on its line, or write it on lines of its own;
+* on those four lines, a `<` that is not the first thing after the directive's name (`#include EMPTY <a.h>`, where `EMPTY`
+  is a macro);
+* any other `/*` comment (in pass:[C++], a raw string literal too) that runs on past the end of its line and that only
+  some of the compilers open there, as in the example. In practice that is a comment after a digit separator (`+1'000+`)
+  on the same line;
+* a line that starts with `#` right after the end of a comment (or a raw string literal) that began further up, behind
+  other code (`+x /*+` on one line, `+*/ #else+` on the next). A comment that starts its line may be followed by `#define` as usual;
+* a carriage return that no newline follows, and a null character. Line ends of the form CR LF are accepted;
+* outside comments and literals, a character outside ASCII that is not a letter of the scripts cerastes lists (Latin,
+  Greek, Cyrillic, Armenian, Hebrew, Arabic, Devanagari, Georgian, kana, CJK ideographs, Hangul), such as `+×+`, a
+  no-break space or a combining accent, and every name written with `+\u+`, `+\U+` or `+\N+`. A name such as `+größe+` is
+  accepted;
+* in a macro given with `-D`, any character outside ASCII that is not in a string or character literal;
+* `+1'e+2+`: a sign after an `e` or `p` that comes right after a digit separator;
+* in pass:[C++], a raw string's prefix right after another literal or a number (`+'a'R"(x)"+`), one that no valid
+  delimiter and parenthesis follow, and a raw string whose closing sequence (`)`, the delimiter and the quote) a backslash at
+  a line's end divides. A raw string may hold a backslash at a line's end elsewhere;
+* in pass:[C++], `#elifdef` and `#elifndef`: GCC does not know them in pass:[C++]20 and passes over them without a word. Write
+  `+#elif defined(NAME)+`;
+* a GCC assertion (`+#if #cpu(x86_64)+`): a `#` in a condition or in a macro without parameters, and a `%` that no
+  operand follows.
+
+The rule looks at the text, also in a group the preprocessor skips, and at the macros given with `-D`. It rests on the
+differences between the front end, GCC 16 and Clang 21 that are known for C23 and pass:[C++]20, found by reading their
+sources and by comparing them on generated files. Another compiler, a GNU C mode (`-std=gnu23`) or `-trigraphs` can
+read a text in further ways.
 
 [#machine-files]
 == Conditions on the files of the verifying machine

@@ -83,7 +83,8 @@ line of code is an error, so an expectation can never be silently ignored.
   See [Verify tests](#verify-tests-verified-error-rejected).
   **`rejected <diag> @ none`** names one error that is printed with no position, no file and no line (the error of
   a macro defined on the command line whose body reads a configuration macro, decision 0011 item 4: `-DX=__EDG__` through
-  `// verify-options:`, which no line of any file wrote). It matches exactly one such error with that tag; it never
+  `// verify-options:`, which no line of any file wrote; the same for a body that the preprocessor scan refuses, record
+  0074 item 18: `-DX=×1`, `ambiguous_source_text`). It matches exactly one such error with that tag; it never
   matches a positioned one, and a position-less error that no `@ none` line names fails the test as an unexpected
   error (in no file). The form exists for `rejected` tests only (not `error`, `frontend-error`, `frontend-warning`);
   the other lines of the test name the positioned errors as always. Pinned by `CompareDiagsTests`, the header
