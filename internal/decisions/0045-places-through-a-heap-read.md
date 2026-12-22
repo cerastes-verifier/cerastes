@@ -273,3 +273,5 @@ same leaf); as for a top-level place, the not-lost row and the alias splits are 
 inside a loop's body: a nested loop's place through a heap read (over `cerastes_owns(*b)`, emitted since M4.5c2b and
 refused by the lint since) stays refused, with a twin. (The value snapshots `vs_` of a nested loop were already assigned
 inside the enclosing body and are not this item's.)*
+
+*2026-12-22, amended by 0076 (M4.7, Part X): item 5 — in a contract without a body the pairwise assert between two permission atoms is not drawn, and nothing is stated in its place, where one of the two sites is rooted at a `static` local (`Global::owner` set): no contract can name the local, a foreign function cannot return one that nobody hands out, and one that is handed out is refused where a loaded output could be it (0076 item 8). Between two written atoms, and with a file-scope global, every row stays.*

@@ -8257,6 +8257,7 @@ private:
         // `Perm` result of the method, numbered
         // from `nreq` in evaluation order (its `amount` is `nreq + j`).
         int nout {0};
+        const Function* fn {nullptr}; // the function whose contract this is
     };
 
     // Decision 0045 item 2 (places reached through loads or pointer leaves): every distinct (root, via) of a contract place gets a per-function DERIVED key
@@ -8718,6 +8719,7 @@ private:
             return it->second;
         }
         FnAtoms fa;
+        fa.fn = &f;
         fa.sites = contract_atoms(f);
         for (size_t i {0U}; i < fa.sites.size(); ++i)
         {
@@ -11533,13 +11535,7 @@ private:
     // element
     static const Type& site_pointee(const AtomSite& s)
     {
-        const Type& t {*s.atom->a->type.pointee};
-        // decision 0064 item 13 (Part E, slice 2c): a row parameter's atom (`owns_range(a, n)` over rows) has the ROW as its element, whatever the row's own element is
-        if (t.is_array() && s.atom->a->kind == Expr::Kind::Formal)
-        {
-            return t;
-        }
-        return t.is_array() && t.element != nullptr ? *t.element : t;
+        return atom_pointee(*s.atom);
     }
     // The atom names a global or `static` array as a whole (`owns(g)`, `reads(g)`: Builder::global_atom builds them as range atoms over the array's address, count N)
     static bool site_array(const AtomSite& s)
@@ -12533,6 +12529,23 @@ private:
         return r;
     }
 
+    // Record 0076 item 8 (record 0052 item 2a): on a function without a body, an implicit atom of a `static` local covers only when the local is handed out
+    // (`static_handed_out`, the encoder's and check_program's own test); the borrow of an `owning` parameter, and every function with a body, as before
+    bool may_cover(const FnAtoms& fa, const AtomSite& j)
+    {
+        const Global* s {static_of_implicit(*j.atom)};
+        if (s == nullptr || fa.fn->body != nullptr)
+        {
+            return true;
+        }
+        const auto it {handed_out_.find(s)};
+        if (it != handed_out_.end())
+        {
+            return it->second;
+        }
+        return handed_out_.emplace(s, static_handed_out(prog_, *s) != nullptr).first->second;
+    }
+
     // Decision 0052 item 2: the condition under which the output atom `k` is COVERED at a return: some IMPLICIT
     // `ensures` atom `j` (a `static` local's `owns(s)`) holds, and
     // names the place `k` names in the post-state.  An `owns` or `reads` is compared by its own cell (`&s`, the value
@@ -12541,24 +12554,26 @@ private:
     // never covered (it is given); null: never covered.
     // Decision 0054 item 7: an implicit `owns(s)` of a `static` struct also covers an atom on a leaf place of `s` (`ensures(r, owns(*r))` returning `&s.x`): `res == leaf_0 ||
     // res == leaf_1 || ...` over the leaves whose type is the atom's pointee type only (a leaf of another type would give the caller a case it cannot frame).  `*leaf` says
-    // that some term is such a leaf cover: the atom's facts then stand under `!cov` (a disjunctive cover cannot frame them).
+    // that some term is such a leaf cover, or that two `static` locals or more cover: the atom's facts then stand under `!cov` (a disjunctive cover cannot frame them).
+    // WHETHER `j` can cover `k` at all, and how, is `implicit_cover`'s answer (vir.h), which also decides which `static` locals are handed out (record 0076 item 8): on a
+    // function without a body only a handed-out local covers (`may_cover`), since no one else's permission on a local can come from such a function.
     E cov_of(const FnAtoms& fa, const AtomSite& k, const Env& env, bool* leaf = nullptr)
     {
         if (!k.via.empty())
         {
             return nullptr;
         }
-        const AtomKind kk {k.atom->atom};
         E r;
+        int statics {0}; // the `static` locals whose atom covers
         for (const AtomSite& j : fa.sites)
         {
-            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom)
+            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom || !may_cover(fa, j))
             {
                 continue;
             }
-            const AtomKind jk {j.atom->atom};
+            const Cover how {implicit_cover(k, j)};
             E same;
-            if (kk == AtomKind::Live)
+            if (how == Cover::Live)
             {
                 same = low::bin(
                     low::BinOp::Eq,
@@ -12573,20 +12588,18 @@ private:
                         ,
                         env)));
             }
-            else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
-                     site_pointee(j) == site_pointee(k))
+            else if (how == Cover::Same)
             {
                 same = low::bin(
                     low::BinOp::Eq,
                     site_ref(j, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env),
                     site_ref(k, false /* GUARD: same as the site_root above (output atom, implicit atom) */, env));
             }
-            else if ((jk == AtomKind::Owns || (jk == AtomKind::Reads && kk == AtomKind::Reads)) &&
-                     site_pointee(j).is_struct() && !site_pointee(k).is_struct() && j.path.empty())
+            else if (how == Cover::Leaf)
             {
                 for (const StructLeaf& l : object_leaves(*site_pointee(j).struct_type))
                 {
-                    if (!l.array && l.type == site_pointee(k))
+                    if (cover_leaf(l, site_pointee(k)))
                     {
                         const E t {low::bin(
                             low::BinOp::Eq,
@@ -12598,10 +12611,6 @@ private:
                                 l.path))};
                         same = same ? low::bin(low::BinOp::Or, same, t) : t;
                     }
-                }
-                if (!same)
-                {
-                    continue;
                 }
                 if (leaf != nullptr)
                 {
@@ -12615,6 +12624,10 @@ private:
             const E g {site_guard(j, env)};
             const E term {g ? low::and_(g, same) : same};
             r = r ? low::bin(low::BinOp::Or, r, term) : term;
+            if (static_of_implicit(*j.atom) != nullptr && ++statics > 1 && leaf != nullptr)
+            {
+                *leaf = true;
+            }
         }
         return r;
     }
@@ -12631,7 +12644,7 @@ private:
         std::vector<E> leaves;
         for (const AtomSite& j : fa.sites)
         {
-            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom ||
+            if (!j.in_ensures || is_output(fa, j) || !j.via.empty() || !j.atom->implicit_atom || !may_cover(fa, j) ||
                 !site_pointee(j).is_struct() || !j.path.empty())
             {
                 continue;
@@ -12643,7 +12656,7 @@ private:
             }
             for (const StructLeaf& l : object_leaves(*site_pointee(j).struct_type))
             {
-                if (!l.array && l.type == t)
+                if (cover_leaf(l, t))
                 {
                     leaves.push_back(chain_ref(
                         site_ref(
@@ -12693,6 +12706,14 @@ private:
     bool site_loads(const AtomSite& s) const
     {
         return !s.via.empty() && is_derived_key(site_key(s)) && derived_of(site_key(s)).has_load;
+    }
+
+    // Whether the place of the site is reached from a `static` local (record 0076 item 8: the root's `Global::owner`, never the atom's implicit mark, which a written contract
+    // carries too, nor the fact that the root is a global)
+    bool rooted_at_static(const AtomSite& s) const
+    {
+        const int root {atom_place(*s.atom).root};
+        return key_is_global(root) && prog_.globals()[static_cast<size_t>(root - kGlobalKeyBase)].owner != nullptr;
     }
 
     // The offset of a range atom lowered like its count (record 0065 item 8): a null `e` for an absent offset or a constant zero (a hand-built atom that the Builder did not drop).
@@ -13071,6 +13092,13 @@ private:
                         const AtomSite& o {fa.sites[i]};
                         if (!o.in_ensures || o.atom->atom != AtomKind::Owns || site_key(o) == site_key(site) ||
                             !(site_loads(o) || site_loads(site)) || !shares_field(o, site))
+                        {
+                            continue;
+                        }
+                        // Record 0076 item 8 (and 0045's amendment): no row for a pair with a site rooted at a `static` local, and nothing is stated in its place, as for 0054's block
+                        // rows.  A local nobody hands out cannot be what a function without a body returns, a handed-out one with a loaded output of its type or of a part's is refused
+                        // ((C)), and a place of another type cannot alias it; between two written atoms every row stays
+                        if (rooted_at_static(o) || rooted_at_static(site))
                         {
                             continue;
                         }
@@ -13699,6 +13727,48 @@ private:
                               low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), h.lv), h.share, low::no_perm()));
         }
         return amount;
+    }
+    // Record 0076 item 8: a callee that carries `static` locals' atoms (a function without a body, or one with a body that reaches such a function) KEEPS an atom that has no
+    // `ensures` partner (`obj_delete(p)`, a wrapper of it): for such an atom the liveness amount a call lends is the place's amount `m` less the caller's own amount of each carried
+    // local's atom, where the place's block may be that local's (`(m - (lv(p) == lv(GB_s) ? amt_s : none))`, left-nested, one term per local, the caller's order).  The callee gives
+    // back the locals' shares only, and Silicon cannot tell the two blocks apart, so without this the caller could not show that it still holds its local.  The amounts are ghost
+    // arguments and every row stays checked.  `ptr` is the pointer the call lends
+    E less_kept_statics(E m, const E& ptr, const Function& callee, const AtomSite& site)
+    {
+        if (callee.pure || callee.predicate || callee.lemma || static_of_implicit(*site.atom) != nullptr ||
+            site.atom->atom == AtomKind::Live)
+        {
+            return m;
+        }
+        const FnAtoms& cfa {atoms_of(callee)};
+        std::set<const Global*> carried;
+        for (const AtomSite& s : cfa.sites)
+        {
+            if (s.in_ensures && s.atom->amount == site.atom->amount)
+            {
+                return m; // the callee gives it back
+            }
+            if (!s.in_ensures)
+            {
+                if (const Global* g {static_of_implicit(*s.atom)})
+                {
+                    carried.insert(g);
+                }
+            }
+        }
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const Global* g {static_of_implicit(*caller.sites[static_cast<size_t>(j)].atom)};
+            if (g != nullptr && carried.count(g) != 0U)
+            {
+                m = low::bin(
+                    low::BinOp::Sub, m,
+                    low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), low::dom("lvloc", {global_block(g->id)})),
+                             low::var(amount_name(j)), low::no_perm()));
+            }
+        }
+        return m;
     }
     E place_live_snapshot(const Place& pl, const std::vector<HeldGroup>& held)
     {
@@ -18767,6 +18837,27 @@ private:
             }
             add(x.g, low::bin(BinOp::Gt, live_perm(x.root), none), m);
         }
+        // Record 0076 item 8: when one of two atoms that must not share a cell is the implicit atom of a `static` local, the program passed the local's address (or a part of it, or an
+        // array of it) to a function that also takes the local itself; say so, and the way out.  Empty when neither is one
+        auto static_passed = [&](const S& x, const S& y) -> std::string
+        {
+            const Global* own {static_of_implicit(*x.site->atom)};
+            if (own == nullptr)
+            {
+                own = static_of_implicit(*y.site->atom);
+            }
+            if (own == nullptr)
+            {
+                return std::string();
+            }
+            const bool elsewhere {callee.body == nullptr || callee.fn_dispatch != nullptr};
+            return "passes the address of the `static` local `" + own->c_name + "`, or of a part of it, to `" +
+                   callee.c_name + "`, which " +
+                   (elsewhere ? std::string("may call back into this file and change it")
+                              : "reaches `" + own->c_name + "` itself and may change it") +
+                   ": it cannot be given to it under `owns` or `reads` (declare `" + own->c_name +
+                   "` at file scope, where a contract names it)";
+        };
         // 2. the separation of atoms that must not name one cell: `swap(&x, &x)` fails here; per pair of cells of one field (decision 0043 item 9)
         for (size_t i {0U}; i < ss.size(); ++i)
         {
@@ -18796,11 +18887,15 @@ private:
                 }
                 else
                 {
+                    std::string text {static_passed(ss[i], ss[j])};
+                    if (text.empty())
+                    {
+                        text = "passes " + pl + " to `" + callee.c_name +
+                               "` twice, but one of the two places is to be owned and they may be the same object";
+                    }
                     for (const auto& [x, y] : overlap_pairs(*ss[i].site, ss[i].p, *ss[j].site, ss[j].p))
                     {
-                        add(low::and_(ss[i].g, ss[j].g), low::bin(BinOp::Ne, x, y),
-                            "passes " + pl + " to `" + callee.c_name +
-                                "` twice, but one of the two places is to be owned and they may be the same object");
+                        add(low::and_(ss[i].g, ss[j].g), low::bin(BinOp::Ne, x, y), text);
                     }
                 }
             }
@@ -18841,6 +18936,11 @@ private:
                 const std::string msg_tail {" to `" + callee.c_name + "`, which may be one object, once to own it"};
                 const std::string na {quoted(a.place, a.range ? "a range" : "an object")};
                 const std::string nb {quoted(b.place, b.range ? "a range" : "an object")};
+                std::string why {static_passed(a, b)};
+                if (why.empty())
+                {
+                    why = "passes " + na + " and " + nb + msg_tail;
+                }
                 if ((a.range && agg_t(*a.t)) || (b.range && agg_t(*b.t)))
                 {
                     // Decision 0064 item 7, Form P: a pure row per pair of leaf paths of one field, over slot terms with the receivers in view (never a bare block comparison): two ranges by
@@ -18859,7 +18959,7 @@ private:
                                                                        b.count, b.off, lb.path, *b.t, la.count,
                                                                        lb.count, la.count2, lb.count2))
                                 {
-                                    add(both, row, "passes " + na + " and " + nb + msg_tail);
+                                    add(both, row, why);
                                 }
                             }
                         }
@@ -18877,7 +18977,7 @@ private:
                                     add(both,
                                         low::not_(
                                             leaf_meets(cl.recv, r.root, r.count, r.off, l.path, l.count, l.count2)),
-                                        "passes " + na + " and " + nb + msg_tail);
+                                        why);
                                 }
                             }
                         }
@@ -18888,13 +18988,12 @@ private:
                 {
                     // two array leaves of structure members: their blocks are two member blocks, which differ exactly when their first slots do (the slot term, audit round 1, S3: never a
                     // bare block comparison, which Silicon does not decide from quantified permissions)
-                    add(both, low::bin(BinOp::Ne, a.root, b.root), "passes " + na + " and " + nb + msg_tail);
+                    add(both, low::bin(BinOp::Ne, a.root, b.root), why);
                     continue;
                 }
                 if (a.range && b.range)
                 {
-                    add(both, range_disjoint(a.root, a.count, a.off, b.root, b.count, b.off),
-                        "passes " + na + " and " + nb + msg_tail);
+                    add(both, range_disjoint(a.root, a.count, a.off, b.root, b.count, b.off), why);
                     continue;
                 }
                 const S& r {a.range ? a : b};
@@ -18905,8 +19004,7 @@ private:
                     {
                         continue;
                     }
-                    add(both, low::not_(in_range(cl.recv, r.root, r.count, r.off)),
-                        "passes " + na + " and " + nb + msg_tail);
+                    add(both, low::not_(in_range(cl.recv, r.root, r.count, r.off)), why);
                 }
             }
         }
@@ -19073,6 +19171,7 @@ private:
                     }
                 }
                 E m {own_formal >= 0 && !bounded ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+                m = less_kept_statics(m, x.root, callee, *x.site);
                 if (x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
                 {
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
@@ -19142,6 +19241,7 @@ private:
                 }
             }
             E m {own_live_cell ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+            m = less_kept_statics(m, x.root, callee, *x.site);
             if (x.site->atom->atom == AtomKind::Reads)
             {
                 E least;
@@ -33727,7 +33827,8 @@ private:
                 internal_error(f.loc, "a method with a sequence result reached lowering (record 0074 item 1)");
                 continue;
             }
-            if (lv.type.is_int())
+            // record 0076 items 2 and 8: no fact about a function pointer, the trusted `ensures` of a function without a body above all
+            if (lv.type.is_int() && !lv.type.int_type->is_fn)
             {
                 m.ensures_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, true, f.c_name));
             }
@@ -36148,7 +36249,9 @@ private:
                 for (size_t bi {static_cast<size_t>(fb.nreq)}; bi < fb.sites.size(); ++bi)
                 {
                     const AtomSite& site {fb.sites[bi]};
-                    if (site.clause != idx)
+                    // record 0076 item 8 (amending 0054 item 2): none of these rows, and no fact in their place, for a block site rooted at a `static` local: every store to such a
+                    // local and every hand-over of its block happens in a verified body of this unit, which holds its atom and proves the clause at its return
+                    if (site.clause != idx || rooted_at_static(site))
                     {
                         continue;
                     }
@@ -36190,7 +36293,7 @@ private:
                     for (size_t oi {static_cast<size_t>(fb.nreq)}; oi < bi; ++oi)
                     {
                         const AtomSite& o {fb.sites[oi]};
-                        if (!(site_loads(o) || site_loads(site)))
+                        if (rooted_at_static(o) || !(site_loads(o) || site_loads(site)))
                         {
                             continue;
                         }
@@ -36864,7 +36967,7 @@ private:
                 }
                 continue;
             }
-            if (lv.type.is_int())
+            if (lv.type.is_int() && !lv.type.int_type->is_fn)
             {
                 m.requires_.push_back(clause_checks(range_check(lv.var, *lv.type.int_type), f.loc, false, what));
             }
@@ -36982,6 +37085,7 @@ private:
         0}; // the index of the clause being lowered in the `requires` (`cens_` false) or `ensures` list of `cf_` (record 0069 item 8: the instances in view of an application)
     size_t cbseen_ {0U}; // the same for the `owns_block` sites of `cf_` (decision 0047 item 4)
     std::map<const Function*, FnAtoms> atoms_;
+    std::map<const Global*, bool> handed_out_; // record 0076 item 8: `static_handed_out`, once per local
     std::map<const Function*, FnBlocks> blocks_;
     // a permission atom -> the number of block sites before it (index_block_order)
     std::map<const Expr*, size_t> blocks_before_;

@@ -24,6 +24,7 @@
 #include <functional>
 #include <initializer_list>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -194,6 +195,9 @@ std::string describe_operation(an_expr_operator_kind k)
         case eok_dot_member_call:
         case eok_points_to_member_call:
             return "a member function call";
+        case eok_dot_static:
+        case eok_points_to_static:
+            return "a static member named through an object, `x.f` or `p->f`, where a value is taken (M7)";
         case eok_spaceship:
             return "the operator <=>";
         default:
@@ -7129,7 +7133,7 @@ private:
             ok = false;
         }
         // decision 0037 item 3: a pointer result; decision 0044 item 4: a struct result; record 0074 item 3: a `pure` function's sequence
-        VType ret {routine_vtype(r, return_type(r))};
+        VType ret {result_vtype(r, at)};
         if (!ret.ok)
         {
             reject_type(ret, at);
@@ -7190,15 +7194,14 @@ private:
         {
             // decision 0037 item 2: a pointer parameter; 0044 item 3: a struct; record 0076: a function pointer
             VType pt {reads_fn_parameters(r) && is_fn_pointer(p->type)
-                          ? fn_param_type(r, pk, p->type, at)
+                          ? fn_signature_type(r, pk, p->type, at)
                           : routine_vtype(r, p->type, true,
                                           p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
             if (!pt.ok && is_fn_pointer(p->type) && verified_body(r) == nullptr && !is_spec_routine(r) &&
-                !routine_is_spec_only(r))
+                !routine_is_spec_only(r) && lib_trust(r).has)
             {
-                pt.name =
-                    render_type(skip_typerefs(p->type)) +
-                    " (a function pointer in the signature of a function without a body, whose use of it is not trusted: M4.7, not built yet)";
+                pt.name = render_type(skip_typerefs(p->type)) +
+                          " (a function pointer in the signature of a library routine: M8, record 0076)";
             }
             // record 0076, "Not built": a specification function or ghost code takes none, whatever part of the row is built
             if (!pt.ok && routine_is_spec_only(r) && reaches_fn_pointer(p->type))
@@ -10120,7 +10123,7 @@ private:
             fns_[r] = nullptr; // refused with a report: the lemma and its calls are never built
             return nullptr;
         }
-        VType ret {routine_vtype(r, return_type(r))};
+        VType ret {result_vtype(r, at)};
         a_routine_type_supplement_ptr x {routine_supplement(r)};
         const a_source_position decl {lib != nullptr ? lib->decl : r->source_corresp.decl_position};
         SrcLoc end {loc_of(decl)};
@@ -10172,7 +10175,7 @@ private:
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
             VType pt {reads_fn_parameters(r) && is_fn_pointer(p->type)
-                          ? fn_param_type(r, pk, p->type, at)
+                          ? fn_signature_type(r, pk, p->type, at)
                           : routine_vtype(r, p->type, true,
                                           p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
             const int k {f->add_param(p->name ? p->name : "", pt.t, loc_of(decl))};
@@ -11331,12 +11334,33 @@ private:
     // count, for atoms, as calling (record 0076 items 7 and 8: the escaped functions)
     std::map<a_routine_ptr, std::set<a_routine_ptr>> atom_edges_;
     std::map<vir::Function*, std::set<a_routine_ptr>> fn_rows_;
-    // A function without a body keeps today's refusal of a function pointer in its signature: what it does with one is what this unit did not convert (record 0076
-    // item 8: M4.7, not built yet).
+    // Which signatures take a function pointer (record 0076 items 3 and 8): those of an ordinary function, with a body or used through its contract.  Specification
+    // functions, lemmas and `pure` functions take none, and vlibc's routines none (record 0076 "Not built": the library's callback routines).
     bool reads_fn_parameters(a_routine_ptr r)
     {
-        return verified_body(r) != nullptr && !is_spec_routine(r) && !routine_is_spec_only(r) &&
-               pure_sig_.count(r) == 0U;
+        if (is_spec_routine(r) || routine_is_spec_only(r) || pure_sig_.count(r) != 0U)
+        {
+            return false;
+        }
+        return verified_body(r) != nullptr || !lib_trust(r).has;
+    }
+
+    // A function used only through its contract (record 0076 item 8): no body here, and neither `pure`, a predicate nor a lemma; vlibc's routines apart (the heap's
+    // typed views are no routine of `fns_`).
+    bool contract_only(a_routine_ptr r)
+    {
+        return verified_body(r) == nullptr && reads_fn_parameters(r);
+    }
+
+    // The type of the result of `r`.  A function without a body may return a function pointer (record 0076 item 8: a value from outside the unit); the result of a
+    // function with a body stays refused (Part R).
+    VType result_vtype(a_routine_ptr r, const a_source_position& at)
+    {
+        if (is_fn_pointer(return_type(r)) && contract_only(r))
+        {
+            return fn_signature_type(r, std::nullopt, return_type(r), at);
+        }
+        return routine_vtype(r, return_type(r));
     }
 
     // ---- pure functions as Viper functions (record 0062) -------------------------------------------------------------
@@ -19080,8 +19104,8 @@ private:
             }
         }
         std::map<vir::Function*, std::set<int>> need; // by function, the ids of the statics (ordered by id)
-        // the statics that own a block and reach a trusted method, with the owner's routine
-        std::map<int, a_routine_ptr> owned_on_ext;
+        // the statics that reach a method without a body, with the owner's routine and those methods
+        std::map<int, OnWithoutBody> without_body;
         for (const auto& [owner, gs] : by_owner)
         {
             auto ro {routine_of.find(owner)};
@@ -19113,6 +19137,10 @@ private:
                 for (vir::Global* g : gs)
                 {
                     need[fi->second].insert(g->id);
+                    if (contract_only(r))
+                    {
+                        note_without_body(without_body, g->id, ro->second, fi->second);
+                    }
                 }
             }
             // record 0076 items 7 and 8: a synthesized function (a dispatcher, its trusted method) is no routine: it holds the atoms of what it counts as calling, a set
@@ -19127,17 +19155,14 @@ private:
                     for (vir::Global* g : gs)
                     {
                         need[synth].insert(g->id);
-                        // the atom of such a local brings its block with it: the two clauses below the implicit `owns(s)`
-                        if (synth->fn_ext != nullptr &&
-                            (g->owning || (g->type.is_struct() && !owning_leaves(*g->type.struct_type).empty())))
+                        if (synth->fn_ext != nullptr)
                         {
-                            owned_on_ext.emplace(g->id, ro->second);
+                            note_without_body(without_body, g->id, ro->second, synth);
                         }
                     }
                 }
             }
         }
-        refuse_owned_on_trusted_method(owned_on_ext);
         for (auto& [f, ids] : need)
         {
             int n {vir::requires_atom_count(*f)};
@@ -19195,16 +19220,56 @@ private:
                 f->ensures_.insert(f->ensures_.begin(), implicit_ensures.begin(), implicit_ensures.end());
             }
         }
+        // after the atoms are added: whether a local is handed out is read from the contracts that hold its atom
+        refuse_handed_out_static(without_body);
     }
 
-    // Record 0076 item 8: the trusted method of a function type has no body, so its contract cannot say that the block a `static` local owns afterwards is the
-    // one it owned before (decision 0054 item 2), and nobody can write that: no contract names a `static` local.  Refused at the local's declaration, for
-    // exactly the locals whose implicit atom brings a block: an `owning` pointer, or a structure with owning members (M8).
-    void refuse_owned_on_trusted_method(const std::map<int, a_routine_ptr>& owned)
+    // The methods without a body that carry the atom of one `static` local, and the local's routine.
+    struct OnWithoutBody
     {
-        for (const auto& [id, owner] : owned)
+        a_routine_ptr owner {nullptr};
+        std::set<const vir::Function*> methods;
+    };
+    static void note_without_body(std::map<int, OnWithoutBody>& on, int id, a_routine_ptr owner, const vir::Function* f)
+    {
+        on[id].owner = owner;
+        on[id].methods.insert(f);
+    }
+
+    // Record 0076 item 8 (questions 717 and 725): a method without a body carries the atom of a `static` local, and nothing proves what it does with the local but
+    // that every store to it is in a verified body of this unit.  That holds of a local whose address no function gives away.  A HANDED-OUT one (a function with a
+    // body covers one of its output atoms with the local's atom: `return &s;` under `ensures(r, owns(*r))`) is refused at its declaration (M8) where such a method
+    // carries it and (A) it brings a block, (B) its atom can hide a block of the method's contract, or (C) an output of the method could be the local or a part of
+    // it and the cover cannot say so.  The tests are `check_program`'s own and the lowering's (vir.h).  One report per local; the method named is the first in the
+    // order they were made.
+    void refuse_handed_out_static(const std::map<int, OnWithoutBody>& on)
+    {
+        for (const auto& [id, at] : on)
         {
             const vir::Global* g {&prog_.globals()[static_cast<size_t>(id)]};
+            const vir::Function* hand {vir::static_handed_out(prog_, *g)};
+            if (hand == nullptr)
+            {
+                continue;
+            }
+            const vir::Function* method {nullptr};
+            vir::StaticRefusal refusal {vir::StaticRefusal::None};
+            for (const vir::Function& f : prog_.functions())
+            {
+                if (at.methods.count(&f) != 0U)
+                {
+                    refusal = vir::static_refused_on(f, *g);
+                    if (refusal != vir::StaticRefusal::None)
+                    {
+                        method = &f;
+                        break;
+                    }
+                }
+            }
+            if (method == nullptr)
+            {
+                continue;
+            }
             a_variable_ptr v {nullptr};
             for (const auto& [var, gl] : gmap_)
             {
@@ -19218,14 +19283,39 @@ private:
                 internal_error("a `static` local without its variable (record 0076 item 8)");
                 continue;
             }
+            std::string why {std::string {"the `static` local `"} + v->source_corresp.name + "`, whose address `" +
+                             hand->c_name + "` hands out and which a function without a body may change, "};
+            if (refusal == vir::StaticRefusal::Block)
+            {
+                why += std::string {"owns heap memory ("} + (g->owning ? "`owning`" : "an `owning` member") +
+                       "): whoever has the address may change what it owns, and no contract can say what it owns "
+                       "afterwards";
+            }
+            else if (refusal == vir::StaticRefusal::HidesBlock)
+            {
+                why += "and the contract of `" + method->c_name +
+                       "` hands over a heap block under an output that may be the local: that block would be lost "
+                       "without a leak report";
+            }
+            else
+            {
+                const Expr* out {vir::static_unclear_output(*method, *g)};
+                if (out == nullptr || out->a == nullptr || out->a->type.pointee == nullptr)
+                {
+                    internal_error("an unclear output atom without its place (record 0076 item 8)");
+                    continue;
+                }
+                const char* kind {out->atom == vir::AtomKind::Reads  ? "reads"
+                                  : out->atom == vir::AtomKind::Live ? "live"
+                                                                     : "owns"};
+                why += "and the `ensures` of `" + method->c_name + "` gives `" + kind + "` of type `" +
+                       vir::atom_pointee(*out).view_name() +
+                       "` that may be the local or a part of it, which no condition of this version says";
+            }
             cx_ = Ctx();
-            cx_.routine = owner;
-            reject(
-                Diag::unsupported_declaration, v->source_corresp.decl_position,
-                std::string {"the `static` local `"} + v->source_corresp.name + "`, which owns heap memory (" +
-                    (g->owning ? "`owning`" : "an `owning` member") +
-                    ") and which a function reached through a function pointer may change: no contract can say what "
-                    "it owns afterwards (declare it at file scope, where a contract names it: M4.7, not built yet, record 0076 item 8)");
+            cx_.routine = at.owner;
+            reject(Diag::unsupported_declaration, v->source_corresp.decl_position,
+                   why + " (declare it at file scope, where a contract names it: M8, record 0076 item 8)");
         }
         cx_ = Ctx();
     }
@@ -25857,9 +25947,9 @@ private:
         return fn_type_of_routine(f, at);
     }
 
-    // The function type of parameter `k` of `r`, which every declaration of `r` must give alike (record 0076 item 1, `annotation_mismatch`): each declaration's own
-    // type is read (the composite type the front end forms can lose the spelling).
-    VType fn_param_type(a_routine_ptr r, size_t k, a_type_ptr composite, const a_source_position& at)
+    // The function type of parameter `k` of `r`, or of its result (no `k`), which every declaration of `r` must give alike (record 0076 item 1,
+    // `annotation_mismatch`): each declaration's own type is read (the composite type the front end forms can lose the spelling).
+    VType fn_signature_type(a_routine_ptr r, std::optional<size_t> k, a_type_ptr composite, const a_source_position& at)
     {
         struct Decl
         {
@@ -25898,16 +25988,21 @@ private:
             {
                 continue;
             }
-            a_param_type_ptr p {ft->variant.routine.extra_info->param_type_list};
-            for (size_t i {0U}; p != nullptr && i < k; ++i)
+            a_type_ptr spelled {ft->variant.routine.return_type};
+            if (k)
             {
-                p = p->next;
+                a_param_type_ptr p {ft->variant.routine.extra_info->param_type_list};
+                for (size_t i {0U}; p != nullptr && i < *k; ++i)
+                {
+                    p = p->next;
+                }
+                if (p == nullptr)
+                {
+                    continue;
+                }
+                spelled = p->declared_type != nullptr ? p->declared_type : p->type;
             }
-            if (p == nullptr)
-            {
-                continue;
-            }
-            VType v {fn_type_of(p->declared_type != nullptr ? p->declared_type : p->type, true, d.pos)};
+            VType v {fn_type_of(spelled, k.has_value(), d.pos)};
             if (!v.ok)
             {
                 return v;
@@ -25923,7 +26018,8 @@ private:
                 const DiagPos fp {diag_position(first_pos)};
                 reject_args(
                     Diag::annotation_mismatch, d.pos,
-                    {rname(r), "the function type", "parameter " + std::to_string(k + 1U),
+                    {rname(r), "the function type",
+                     k ? "parameter " + std::to_string(*k + 1U) : std::string("the result"),
                      "`" + v.name + "` here, `" + first.name + "` at " +
                          (fp.known ? fp.file + ":" + std::to_string(fp.line) : std::string("an earlier declaration"))});
                 VType bad;
@@ -25935,7 +26031,7 @@ private:
         }
         if (!read)
         {
-            return fn_type_of(composite, true, at);
+            return fn_type_of(composite, k.has_value(), at);
         }
         return first;
     }
@@ -26471,10 +26567,61 @@ private:
 
     // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The dispatchers' bodies are written, each caller
     // through `k` gets a marked edge to every implementer of `k` that has a body, and a cycle that holds a marked edge is refused.  For the implicit atoms of
-    // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher and every caller through a pointer count as calling every escaped function.
+    // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher, every caller through a pointer and every function used only through its contract
+    // count as calling every escaped function.
     void complete_fn_types()
     {
         const std::set<a_routine_ptr> escaped {escaped_functions()};
+        // item 8: a call of a function without a body whose signature mentions a pointer to `k` counts as a call through `k` by the caller: that function may call
+        // the pointer it is given, or hands one back.  Here `atom_edges_` holds those direct calls alone.  (A pointee or a member that holds a function pointer is
+        // refused until Part C.)  An implementer of a type takes and returns no function pointer, so no function without a body in a branch of a dispatcher does.
+        std::map<std::pair<a_routine_ptr, int>, a_routine_ptr> through; // the first such callee, for the message
+        for (const auto& [caller, callees] : atom_edges_)
+        {
+            for (a_routine_ptr d : callees)
+            {
+                const vir::Function* f {fns_.at(d)};
+                if (f == nullptr)
+                {
+                    continue;
+                }
+                auto mentions = [&](const vir::Type& t)
+                {
+                    if (!is_fn_type(t))
+                    {
+                        return;
+                    }
+                    const int id {t.int_type->fn->id};
+                    fn_callers_[caller].insert(id);
+                    auto [at, added] = through.emplace(std::make_pair(caller, id), d);
+                    if (!added && before_pos(d->source_corresp.decl_position, at->second->source_corresp.decl_position))
+                    {
+                        at->second = d;
+                    }
+                };
+                for (const vir::Param& p : f->params)
+                {
+                    mentions(p.type);
+                }
+                mentions(f->ret);
+            }
+        }
+        // item 8: a function used only through its contract may call whatever this unit gave away, by a pointer or by name, in a unit with a function type or
+        // without one
+        for (const auto& [r, f] : fns_)
+        {
+            if (f == nullptr || !contract_only(r))
+            {
+                continue;
+            }
+            for (a_routine_ptr e : escaped)
+            {
+                if (verified_body(e) != nullptr)
+                {
+                    atom_edges_[r].insert(e);
+                }
+            }
+        }
         for (vir::FnType& k : prog_.fn_types())
         {
             if (k.call == nullptr)
@@ -26503,6 +26650,8 @@ private:
             a_routine_ptr from {nullptr};
             a_routine_ptr to {nullptr};
             std::string type;
+            a_routine_ptr through {
+                nullptr}; // the function without a body the call is of, null for a call through a pointer
         };
         std::vector<Marked> marked;
         for (const auto& [caller, types] : fn_callers_)
@@ -26516,7 +26665,9 @@ private:
                     if (verified_body(to) != nullptr)
                     {
                         edges_[caller].insert(to);
-                        marked.push_back(Marked {fn_sites_.at({id, to}), caller, to, k.c_name});
+                        auto via {through.find({caller, id})};
+                        marked.push_back(Marked {fn_sites_.at({id, to}), caller, to, k.c_name,
+                                                 via == through.end() ? nullptr : via->second});
                     }
                 }
             }
@@ -26554,9 +26705,14 @@ private:
             }
             cx_ = Ctx();
             cx_.routine = m.from;
+            const std::string how {m.through != nullptr
+                                       ? "` calls `" + rname(m.through) +
+                                             "`, which has no body here and takes or returns a pointer to `" + m.type +
+                                             "`, and `"
+                                       : "` calls through a pointer to `" + m.type + "`, and `"};
             reject(Diag::function_pointer_recursion, m.pos,
-                   "`" + rname(m.from) + "` calls through a pointer to `" + m.type + "`, and `" + rname(m.to) +
-                       "`, converted to that type here, reaches `" + rname(m.from) +
+                   "`" + rname(m.from) + how + rname(m.to) + "`, converted to that type here, reaches `" +
+                       rname(m.from) +
                        "` again (a function type takes no measure, so no such recursion is proved to terminate: M8)");
         }
         cx_ = Ctx();
@@ -26872,6 +27028,12 @@ private:
         {
             edges_[cx_.routine].insert(callee); // the call graph (0013)
         }
+        else if (cx_.routine != nullptr && contract_only(callee))
+        {
+            // record 0076 item 8: the caller holds what a function without a body holds (`add_static_local_atoms`), and counts as calling through the types of its
+            // signature (`complete_fn_types`)
+            atom_edges_[cx_.routine].insert(callee);
+        }
         return call_arguments(e, callee, f, ops, name, nullptr);
     }
 
@@ -27088,7 +27250,9 @@ private:
         const Expr* c {str_args.empty() ? b_.call(f, std::move(args), loc_of(e->position))
                                         : b_.call(f, std::move(args), loc_of(e->position), std::move(str_args))};
         VType nt {bshape != nullptr && bshape->void_result ? byte_vtype(e->type, 0U) : signature_vtype(e->type)};
-        if (!nt.ok || nt.t != f->ret)
+        // record 0076 item 3: a function pointer's type is the one the callee's declarations spell, never the IL expression's (which can lose a typedef)
+        const bool fn_result {is_fn_type(f->ret) && is_fn_pointer(e->type)};
+        if (!fn_result && (!nt.ok || nt.t != f->ret))
         {
             reject(Diag::unsupported_expression, e->position, "a call whose type is not the declared result type");
             return nullptr;

@@ -1729,7 +1729,7 @@ class FnptrClassTests(unittest.TestCase):
     each class changes what it says, and the real lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
-    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2}
+    COUNTS = {"fnptr-ext-ensures-changed": 2, "fnptr-ext-tag-dropped": 1, "function-type-moved": 18, "fnptr-branch-dropped": 2, "fn-range-added": 1, "fnptr-contract-stronger": 2, "static-atom-bodiless": 0}
 
     def read(self):
         return (self.DATA / "fnptr_int.vpr").read_text().split("\n"), (self.DATA / "fnptr_int.vpr.map").read_text()
@@ -1740,7 +1740,8 @@ class FnptrClassTests(unittest.TestCase):
         got: dict[str, int] = {}
         for m in lm.generate(lines, lm.FNPTR_CLASSES, "trusted", map_text):
             got[m.cls] = got.get(m.cls, 0) + 1
-        self.assertEqual(got, self.COUNTS)
+        # the fixture has no `static` local (`test_a_static_locals_atom_on_a_method_without_a_body_is_not_lost` reads emitted ones)
+        self.assertEqual(got, {cls: n for cls, n in self.COUNTS.items() if n})
 
     def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
         import lint_viper as lv
@@ -1779,6 +1780,22 @@ class FnptrClassTests(unittest.TestCase):
                 got = self.mutants(name, {"fnptr-contract-stronger"})
                 self.assertGreaterEqual(len(got), at_least, got)
                 self.assertFalse([d for d, clean in got if clean])
+
+    def test_a_static_locals_atom_on_a_method_without_a_body_is_not_lost(self):
+        # record 0076 item 8, on emitted text: two functions used only through their contracts and the trusted method; a method that returns not; an owning local
+        import lint_viper as lv
+        from unittest import mock
+        # a method that returns not has its atom's `requires` alone, and nothing the class can change there without an equivalent mutant
+        self.assertEqual(self.mutants("static_atoms_noreturn", {"static-atom-bodiless"}), [])
+        for name, at_least in (("static_atoms_declared", 9), ("static_atoms_owning", 2)):
+            with self.subTest(name):
+                got = self.mutants(name, {"static-atom-bodiless"})
+                self.assertGreaterEqual(len(got), at_least, got)
+                self.assertFalse([d for d, clean in got if clean])
+        # the rule of the methods without a body is what refuses a declared function's (the dispatcher's equality holds the trusted method's apart)
+        with mock.patch.object(lv, "lint_static_atoms", lambda *args: None):
+            got = self.mutants("static_atoms_declared", {"static-atom-bodiless"})
+        self.assertTrue([d for d, clean in got if clean and d.startswith("f_fire__1")], got)
 
     def test_without_the_rules_the_mutants_are_clean(self):
         # the rules of record 0076 are what refuses them: with `lint_fnptr` doing nothing, a changed `ensures` of the trusted method and a branch's wrapper on the tail lint clean

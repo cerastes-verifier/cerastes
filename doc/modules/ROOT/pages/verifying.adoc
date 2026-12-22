@@ -1423,7 +1423,9 @@ another file (in pass:[C++], the initialization of its globals; in C, a GNU
 `constructor` function) calls none of this file's functions and changes none of
 its globals; and no other file calls `main`. Where another file could set a
 global's initial value through its own definition or initialization, `main`
-does not know it.
+does not know it. A `static` local has no name a contract could use: a function defined
+elsewhere may change it by calling back into this file, so its value is unknown after
+such a call (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
 
 A function defined elsewhere with a `cerastes::ref_to_uninit` parameter is also
 trusted to leave an object that had a value with one
@@ -1539,11 +1541,12 @@ The constructs that are rejected in this version are:
   enumeration declared without its enumerators and without an underlying type,
   lambdas, templates, `constexpr` and `consteval` functions,
   variadic functions, `CERASTES_REQUIRES` on `main`, a
-  `main` declared not to return, and `CERASTES_ENSURES` on a function declared
-  not to return.
+  `main` declared not to return, `CERASTES_ENSURES` on a function declared
+  not to return, and some `static` locals whose address the file hands out
+  (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
 * *Function pointers* other than parameters and locals whose address is not taken:
-  structure members, globals, `static` locals, array elements, results and pointers to
-  them; a parameter of a function without a body; a function type with a function pointer
+  structure members, globals, `static` locals, array elements, the result of a function
+  with a body, and pointers to them; a function type with a function pointer
   among its parameters or as its result, or a variadic one; a contract on a function type;
   a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against
   null are accepted); a function's name anywhere but where a function pointer is

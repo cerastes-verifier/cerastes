@@ -1,0 +1,25 @@
+5	not.wellformed	internal	fnptr_dead_local.c	5	5	internal check: well-formedness of the contract of `needs`
+6	not.wellformed	internal	fnptr_dead_local.c	5	18	internal check: well-formedness of the contract of `needs`
+7	not.wellformed	internal	fnptr_dead_local.c	5	5	internal check: well-formedness of the contract of `needs`
+7	postcondition.violated	internal	fnptr_dead_local.c	5	5	internal check: Silicon's own check of the postcondition of `needs`
+14	assert.failed	missing-return	fnptr_dead_local.c	5	55	control may reach the end of `needs` without returning a value
+20	not.wellformed	internal	fnptr_dead_local.c	6	25	internal check: well-formedness of the contract of `call`
+21	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `call`
+21	postcondition.violated	internal	fnptr_dead_local.c	6	5	internal check: Silicon's own check of the postcondition of `call`
+29	assert.failed	null-dereference	fnptr_dead_local.c	6	87	calls `p`, which may be null	fnptr_dead_local.c:6:a call through a function pointer needs it to be non-null
+30	call.precondition	internal	fnptr_dead_local.c	6	87	internal check: Silicon's own check of the precondition of `int (int)`
+33	assert.failed	missing-return	fnptr_dead_local.c	6	92	control may reach the end of `call` without returning a value
+40	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `int (int)`
+41	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `int (int)`
+41	postcondition.violated	internal	fnptr_dead_local.c	6	5	internal check: Silicon's own check of the postcondition of `int (int)`
+46	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `int (int)`
+47	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `int (int)`
+48	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `int (int)`
+48	postcondition.violated	internal	fnptr_dead_local.c	6	5	internal check: Silicon's own check of the postcondition of `int (int)`
+58	assert.failed	function-type	fnptr_dead_local.c	6	70	`needs` does not satisfy `int (int)`: [precondition] the precondition of `needs` may not hold	fnptr_dead_local.c:5:this is the requirement of `needs`
+59	call.precondition	internal	fnptr_dead_local.c	6	70	internal check: Silicon's own check of the precondition of `needs`
+63	call.precondition	internal	fnptr_dead_local.c	6	5	internal check: Silicon's own check of the precondition of `int (int)`
+66	assert.failed	internal	fnptr_dead_local.c	6	5	control may reach the end of `int (int)` without returning a value
+72	not.wellformed	internal	fnptr_dead_local.c	5	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+73	not.wellformed	internal	fnptr_dead_local.c	5	5	internal check: well-formedness of the contract of `needs (well-formedness)`
+81	not.wellformed	internal	fnptr_dead_local.c	6	5	internal check: well-formedness of the contract of `call (well-formedness)`

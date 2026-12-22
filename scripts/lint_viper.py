@@ -394,12 +394,33 @@ locals that hold the formals, one `if (<fp> == N) { ... goto l_end }` per implem
 method of the same type on all the arguments, and `label l_end` last; the leak rows (the token's and one per declared predicate) are the last statements before the jump of every path (they are read
 here, not by the two rules of a method's end); N is positive, one number is one function across the unit, and the trusted method is called nowhere else.  A variable that holds a function pointer
 (found from the dispatchers' `<fp>` through assignments, arguments, results and the two sides of `==` and `!=`) stands only beside `==`, `!=`, `:=`, a call's `,` or an arm of `?:`, and is given or compared with no literal but 0 and a number that the dispatcher of its
-type has a branch for.  A map entry of a branch is `internal` or `function-type` with the message "`f` does not satisfy `K`: [<category>] <message>" (`f` the branch's function, `K` the trusted method's, one position per branch), and
+type has a branch for.  A method without a body may return a function pointer: its head declares `res: Int`, and every other use of the result is such a variable's.
+Not seen, a stated limit: a dropped branch whose number is written only where no pointer that the unit calls, passes to a dispatcher or compares flows (`q = f;` with `q` unused, `f` as an ignored
+argument), since the text does not say that a variable holds a function pointer (`check.cpp`, which holds one branch per implementer, is the guard).  A map entry of a branch is `internal` or `function-type` with the message "`f` does not satisfy `K`: [<category>] <message>" (`f` the branch's function, `K` the trusted method's, one position per branch), and
 every other rule reads it with that category and message; a row of a dispatcher outside its branches is `internal`, and `function-type` stands nowhere else.  A field of a cell of a function pointer (`v_fn_...`) is refused until Part C.
 The two methods of a plain type (every type but one the lowering marks `C/C++ contract type`) say no more than the type: each clause is the range or well-formedness of a formal or of `res`, a block or
-amount fact, or an implicit atom of a `static` local, with no fact about a value but its type's; an `ensures` is the result's own or a `requires` clause again (`lint_fnptr_contract`).
+amount fact, or an implicit atom of a `static` local, with no fact about a value but its type's; an `ensures` is the result's own or a `requires` clause again (`lint_fnptr_contract`).  The structure
+a `struct s *` formal or result points to has, under its guard, its members' lengths and their places beside it (the counts are not judged).
 A formal's and a result's range is the one the type's implementers state, or else the spelled builtin type's; a clause about a global block stands, amounts aside, in a C function's `requires`.  Not seen:
 for a type with NO implementer in the unit whose parameter or result is an enumeration, a typedef's name or a structure, another range of an integer type or bit-field stated by both methods.
+Plain `char` has one range, the signed one (record 0075).
+
+What a method without a body states of a `static` local (record 0076 item 8, M4.7 Part X; `lint_static_atoms`; a `static` local's block is `GB_<function>__<name>__<n>`, the function having a body).  The
+functions used only through their contract (their trusted tag's reason is one of `STATIC_ATOM_REASONS`) and the trusted methods of the function types: a `requires` that is more than a layout fact, and
+every `ensures`, that says something of one is, ghost amounts' numbers aside, a `requires` clause of an `f_` method with a body (a layout fact in an `ensures`: one the method `requires` too); every
+such clause of that local is there, none twice; the `ensures` are exactly the `requires` (with `ensures false`: none); and all these methods carry the same ones.  A clause of a written contract
+names no `static` local, except to test its address where an output atom states its permissions (the antecedent of an implication over an `acc`, the condition of a `?:` in an `acc`'s amount) and to
+read a covered result at the leaf it is (`(TEST) ? <the leaves> : <the result's own cell>`, record 0054 item 7).  Not judged: which locals such a cover test names - a method without a body covers with
+handed-out locals alone (record 0076 item 8), and the lint does not judge that a guard is there or whom it names (the lowering's `cov_of` writes it; the tests are the guard).  In a method with a body, the output amount beside two `static` locals or more that cover one
+output, `perm(x) - ((none + T1) + T2)` on an `out_<n> :=` line, is no lend of a held group (`_held_static_sum`): each term is the address test of a local whose atom the method `requires`, once each.
+The lend of an atom that a callee KEEPS (`lint_kept_static_lends`; the lowering's `less_kept_statics`): the callee carries `static` locals' atoms, with or without a body, and a cell or range atom of it has no
+`ensures` partner; the caller lends `perm(lv(p)).. - T1 - ..`, then `/ k`, `T` being `((lvloc(block_of(p)) == lvloc(GB_s())) ? amt_s : none)`: one term for each local whose atom the caller and the callee both
+`requires`, in the caller's order, with the caller's amount, after the held groups' terms.  Accepted in the lines since the last call up to the call: a temporary, a row (under its atom's guard or not) and the
+argument at a kept atom's amount; an accepted chain is read without these terms.  Not judged: that a kept atom is not a `live` one where another atom of the callee takes a cell of the same place (the
+lowering lends a `live` atom whole), and a chain left out altogether (the plain lend: Silicon checks it).
+Not seen,
+a stated limit: a `static` local's atom left out of EVERY such method alike (in a unit with one such method, its only one), since the text does not say which functions are escaped.  A global whose
+name is `<function>__<name>` for a function of the unit would be read as a `static` local of it.
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error.
@@ -408,6 +429,7 @@ line that does not start with `//` after spaces and tabs: the lint and Silicon t
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
 import itertools
 import re
@@ -21351,7 +21373,62 @@ def _held_lend_rows(src: Source, d: Decl) -> tuple[list[tuple[str, str]], list[t
     return live, cells
 
 
-def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]]) -> tuple[str | None, list[str]]:
+# What an output amount gives back for the `static` locals that cover it (record 0076 item 8): `perm(x) - ((none + T1) + T2)`, a sum of two terms or more, one per atom; no lend of a held group
+_STATIC_SUM_LIVE_RE = re.compile(r"^acc\(lvloc\(block_of\((?P<c>loc\(GB_[\w$']+\(\), 0\))\)\)\.lv, (?P<a>amt_[0-9]+)\)$")
+_STATIC_SUM_CELL_RE = re.compile(r"(?<![\w$'])acc\((?P<c>loc\((?:member\(loc\()*GB_[\w$']+\(\), [0-9]+\)(?:, [0-9]+\), [0-9]+\))*)\.(?P<k>[vd])_(?P<f>[\w$']+)\)")
+_STATIC_SUM_LIVE_IN_RE = re.compile(r"(?<![\w$'])acc\(lvloc\(block_of\((?P<c>loc\(GB_[\w$']+\(\), 0\))\)\)\.lv, (?P<a>amt_[0-9]+)\)")
+
+
+def _held_static_atoms(src: Source, d: Decl, statics: frozenset[str]) -> dict:
+    """What the `requires` of `d` carry of `static` locals: `("l", C)` -> the liveness amount of the local at `C`; `("v", f, C)` and `("d", f, C)` -> "write" for each cell."""
+    out: dict = {}
+    for kw, _ln, text in clause_texts(src, d):
+        if kw != "requires":
+            continue
+        t = " ".join(text.split())
+        for regex in (_STATIC_SUM_LIVE_IN_RE, _STATIC_SUM_CELL_RE):
+            for m in regex.finditer(t):
+                if (g := GB_CALL_RE.search(m.group("c"))) is None or g.group("name") not in statics:
+                    continue
+                if regex is _STATIC_SUM_LIVE_IN_RE:
+                    out["l", m.group("c")] = m.group("a")
+                else:
+                    out[m.group("k"), m.group("f"), m.group("c")] = "write"
+    return out
+
+
+def _held_static_sum(group: str, kind: str, place: str, field: str, carried: dict) -> bool:
+    """Whether `group` is `((none + T1) + T2) ..`, two terms or more, each the address test of a `static` local whose atom the method carries, against the amount's own place, each local's cell once:
+    `((lvloc(block_of(x)) == lvloc(block_of(C))) ? amt_j : none)` for the liveness amount of `x`, `((x == C) ? write : none)` for a value or flag cell of `x`."""
+    seen: set[str] = set()
+    rest = group
+    x = re.escape(place)
+    while rest != "none":
+        if not (rest.startswith("(") and _lend_group_end(rest, 0) == len(rest)):
+            return False
+        inner, depth, at = rest[1:-1], 0, -1
+        for i, c in enumerate(inner):
+            depth += (c == "(") - (c == ")")
+            if depth == 0 and inner.startswith(" + ", i):
+                at = i
+        if at < 0:
+            return False
+        rest, term = inner[:at], inner[at + 3:]
+        if kind == "l":
+            m = re.fullmatch(rf"\(\(lvloc\(block_of\({x}\)\) == lvloc\(block_of\((?P<c>.+)\)\)\) \? (?P<a>amt_[0-9]+) : none\)", term)
+            if m is None or carried.get(("l", m.group("c"))) != m.group("a"):
+                return False
+        else:
+            m = re.fullmatch(rf"\(\({x} == (?P<c>.+)\) \? write : none\)", term)
+            if m is None or (kind, field, m.group("c")) not in carried:
+                return False
+        if m.group("c") in seen:
+            return False
+        seen.add(m.group("c"))
+    return len(seen) >= 2
+
+
+def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]], carried: dict | None = None) -> tuple[str | None, list[str]]:
     """One body line: (its text with every accepted chain rewritten, or None when there is none), and the reasons it is refused."""
     spans: list[tuple[int, int, str, bool]] = []
     why: list[str] = []
@@ -21372,6 +21449,9 @@ def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[st
             expected_terms = held_snapshot_terms_cell(x, groups)
             ids = [b for b, _lo, _hi, _s in groups]
         found = code[first:last]
+        # the output amount beside two `static` locals or more that cover it: no lend, and left as it stands for the rules that follow
+        if terms == 1 and carried and re.match(r"^\s*out_[0-9]+ := ", code) is not None and code[end:end + 3] == " - " and _held_static_sum(code[end + 3:last], kind, x, field, carried):
+            continue
         if _held_lend_unheld(expected_terms):
             why.append(f"`{found[:80]}`: the method holds no group " + ("(no `acc(lvloc(G).lv, S)` row in its `requires`)" if kind == "l" else f"with the field `{field}` (no cell row of that field in its `requires`)")
                        + f", so a lend of `{head}` has no term to subtract ({LEND_FRAGMENT}; record 0075 item 9, \"Amended in session 9\")")
@@ -21409,18 +21489,216 @@ def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[st
     return (new if spans and new != code else None), why
 
 
+# ---------------------------------------------------------------------------
+# The lend of an atom that a callee KEEPS beside `static` locals both carry (record 0076 item 8, M4.7 Part X; the lowering's `less_kept_statics`)
+# ---------------------------------------------------------------------------
+_STATIC_LEND_ROW_RE = re.compile(r"(?<![\w$'])acc\(lvloc\((?:block_of\(loc\((?P<s>GB_[\w$']+)\(\), 0\)\)|(?P<a>GB_[\w$']+)\(\))\)\.lv, (?P<amt>amt_[0-9]+)\)")
+_STATIC_TERM_ANY_RE = re.compile(r"== lvloc\((?P<g>GB_[\w$']+)\(\)\)\) \? amt_[0-9]+ : none\)")
+_LEND_ACC_RE = re.compile(r"(?<![\w$'])acc\(")
+_LEND_CALL_RE = re.compile(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?(?P<f>(?:f_|fnptr_(?:call|ext)_)[\w$']+)\((?P<a>.*)\)$")
+_LEND_TEMP_RE = re.compile(r"^\s*(?P<t>t__[0-9]+) := (?P<a>.*)$")
+
+
+def _static_lend_rows(head: FnHead, statics: frozenset[str]) -> list[tuple[str, str]]:
+    """The `static` locals whose implicit atoms the method `requires`, `(GB_s, amt_j)`, in the order of the rows, each local once."""
+    out: dict[str, str] = {}
+    for kw, _n, c in head.clauses:
+        if kw == "requires":
+            for m in _STATIC_LEND_ROW_RE.finditer(c):
+                if (block := m.group("s") or m.group("a")) in statics:
+                    out.setdefault(block, m.group("amt"))
+    return list(out.items())
+
+
+def _lend_accs(clause: str) -> list[str]:
+    """What stands inside each `acc(..)` of the clause."""
+    out = []
+    for m in _LEND_ACC_RE.finditer(clause):
+        if (end := _lend_group_end(clause, m.end() - 1)) > 0:
+            out.append(clause[m.end():end - 1])
+    return out
+
+
+def _kept_amounts(head: FnHead, statics: frozenset[str]) -> set[str]:
+    """The ghost amounts of the atoms the method KEEPS, those a caller lends less its `static` locals' amounts: the liveness row `acc(lvloc(..).lv, amt_k)` of a `requires`, not a `static` local's, no `ensures`
+    that names `amt_k`, and a value or flag cell of the atom's place in some `requires` (a cell or range atom: a `live` atom takes no cell, and the lowering lends it whole)."""
+    rows: dict[str, str] = {}  # amt -> the atom's place
+    cells: list[str] = []
+    for kw, _n, c in head.clauses:
+        if kw != "requires":
+            continue
+        for inner in _lend_accs(c):
+            if (m := re.fullmatch(r"lvloc\((?P<y>.+)\)\.lv, (?P<amt>amt_[0-9]+)", inner)) is None:
+                # the field of a cell's `acc(C.v_F)`, without the amount of a `reads`
+                cells.append(_lend_split_args(inner)[0])
+                continue
+            y = m.group("y")
+            if not any(row.group("amt") == m.group("amt") and (row.group("s") or row.group("a")) in statics for row in _STATIC_LEND_ROW_RE.finditer(c)):
+                rows[m.group("amt")] = y[len("block_of("):-1] if y.startswith("block_of(") else y
+    given = " ".join(c for kw, _n, c in head.clauses if kw == "ensures")
+    out = set()
+    for amt, place in rows.items():
+        word = re.compile(rf"(?<![\w$']){re.escape(place)}(?![\w$'])")
+        # `acc(PLACE)` itself is the field that holds the pointer, a cell of something else; a cell OF the place names more than the place
+        if re.search(rf"(?<![\w$']){amt}(?![\w$'])", given) is None and any(a != place and word.search(a) and re.search(r"\.[vd]_[\w$']+$", a) for a in cells):
+            out.add(amt)
+    return out
+
+
+def _static_lend_chains(code: str, statics: frozenset[str]) -> list[tuple[int, int, str, str]]:
+    """Each liveness lend chain of the line that has a `static` local's term: (first index, end index, its head `perm(..)`, the head's place)."""
+    out = []
+    for start, end, kind, x, _field in _lend_heads(code):
+        if kind != "l":
+            continue
+        first, last, terms = _lend_chain_parse(code, start, end)
+        if terms and any(m.group("g") in statics for m in _STATIC_TERM_ANY_RE.finditer(code[first:last])):
+            out.append((first, last, code[start:end], x))
+    return out
+
+
+def _static_lend_rest(chain: str, head: str, place: str, expected: list[tuple[str, str]], statics: frozenset[str]) -> str | None:
+    """What is left of `chain` without the terms of the `static` locals of `expected`, or None when the chain is not `REST - T1`, `(REST - T1) - T2`, ... with exactly these terms in this order and no `static`
+    local's term in REST: `T` is `((lvloc(block_of(place)) == lvloc(GB_s())) ? amt_j : none)`."""
+    terms = [f"((lvloc(block_of({place})) == lvloc({block}())) ? {amt} : none)" for block, amt in expected]
+    rest = chain
+    for t in reversed(terms):
+        if not rest.endswith(f" - {t}"):
+            return None
+        rest = rest[:-len(t) - 3]
+        if rest != head and rest.startswith("(") and _lend_group_end(rest, 0) == len(rest):
+            rest = rest[1:-1]
+    text = rest
+    for t in terms:
+        text = f"{text} - {t}" if text == head else f"({text}) - {t}"
+    if text != chain or any(m.group("g") in statics for m in _STATIC_TERM_ANY_RE.finditer(rest)):
+        return None
+    return rest
+
+
+def _static_lend_line_ok(marked: str) -> bool:
+    """Whether the line (each chain replaced by the word `CHAIN`) is one where the lowering writes a lend amount: a temporary, a row of the call or the call.  Nothing is subtracted from or multiplies the
+    chain itself, nothing is added to it except where the sum row `assert perm(..) >= ..` adds two amounts, and a chain next to `/` is its own parenthesized dividend.  What stands further out is read by the
+    rules that judge the plain text the line is rewritten to."""
+    t = _lend_perms_to_p(marked)
+    # the rows of a guarded atom stand under its guard, `assert (G) ==> (ROW)`
+    if t.lstrip().startswith("assert (") and (end := _lend_group_end(at := t.lstrip()[len("assert "):], 0)) > 0 and at[end:].startswith(" ==> (") and at.endswith(")") and "CHAIN" not in at[:end] \
+            and _lend_group_end(at, end + len(" ==> ")) == len(at):
+        t = "assert " + at[end + len(" ==> ("):-1]
+    if re.match(r"^\s*assert P >= ", t) is not None:
+        applied = "-*"
+    elif any(re.match(f, t) for f in (r"^\s*t__[0-9]+ := ", r"^\s*assert none < ", r"^\s*assert .* < write$")) or _LEND_CALL_RE.match(t) is not None:
+        applied = "-+*"
+    else:
+        return False
+    return _held_lend_chain_operand_ok(marked) and re.search(rf"[{applied}]\s*\(*\s*CHAIN", marked) is None and re.search(rf"CHAIN\s*\)*\s*[{applied}]", marked) is None
+
+
+def lint_kept_static_lends(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> HeldLends:
+    """Record 0076 item 8: a callee that carries `static` locals' atoms keeps an atom that has no `ensures` partner, and the caller lends the liveness amount of its place less the caller's own amount of each
+    `static` local both carry, `(perm(lv(p)) - [lv(p) == lv(GB_s) ? amt_s : none] - ..) / (n+1)`.  Accepted, positively: the lines since the last call up to and including a call, where a chain stands in an
+    argument (or the temporary that is the argument) at the amount of an atom the callee keeps (`_kept_amounts`), has one term for each `static` local whose atom the caller and the callee both `requires`, in
+    the caller's order, with the caller's amount (`_static_lend_rest`), and every chain of the rows before the call is one of the call's.  An accepted chain is rewritten without those terms; the rules that
+    follow read the plain lend (or the held groups' chain).  Any other chain with a `static` local's term is reported and left for them to refuse too."""
+    out = HeldLends()
+    methods = [d for d in decls if d.kind == "method"]
+    statics = static_local_blocks(src, methods)
+    if not statics:
+        return out
+    heads = {d.name: h for d in methods if (h := fn_method_head(src, d)) is not None}
+    for d in methods:
+        if not d.has_body or (head := heads.get(d.name)) is None:
+            continue
+        held = _static_lend_rows(head, statics)
+        rows: list[tuple[int, list]] = []  # the lines with a chain since the last call
+        temps: dict[str, int] = {}
+
+        def refuse(n: int, why: str) -> None:
+            add(n, f"{why} (record 0076 item 8: beside `static` locals that the callee carries, the lend of an atom the callee keeps is `perm(..)` less `((lvloc(block_of(x)) == lvloc(GB_s())) ? amt_s : none)` "
+                   "for each of them, in the caller's order)")
+
+        for n in range(d.body_line + 1, d.end_line + 1):
+            code = src.code[n - 1].rstrip()
+            # an output amount's terms are another rule's (`_held_static_sum`, record 0054 item 7)
+            if re.match(r"^\s*out_[0-9]+ := ", code) is not None:
+                continue
+            chains = _static_lend_chains(code, statics) if "amt_" in code else []
+            call = _LEND_CALL_RE.match(code)
+            if call is None:
+                if (t := _LEND_TEMP_RE.match(code)) is not None:
+                    temps[t.group("t")] = n
+                if chains:
+                    rows.append((n, chains))
+                continue
+            callee = heads.get(call.group("f"))
+            carried = {block for block, _amt in _static_lend_rows(callee, statics)} if callee else set()
+            expected = [(block, amt) for block, amt in held if block in carried]
+            kept = _kept_amounts(callee, statics) if callee else set()
+            of_call: dict[str, str] = {}  # an accepted chain -> what is left of it
+            bad: set[int] = set()
+            for i, arg in enumerate(_lend_split_args(call.group("a"))):
+                # the argument, and the temporaries it names (a literal's cap binds the amount first, `((t__0 < share) ? t__0 : share) / k`), with theirs
+                texts, seen = [(n, arg)], set()
+                for _at, text in texts:
+                    for t in re.findall(r"(?<![\w$'])t__[0-9]+(?![\w$'])", text):
+                        if t in temps and t not in seen:
+                            seen.add(t)
+                            texts.append((temps[t], src.code[temps[t] - 1].rstrip()))
+                for at, text in texts:
+                    for first, last, lend_head, place in _static_lend_chains(text, statics) if "amt_" in text else []:
+                        chain = text[first:last]
+                        rest = _static_lend_rest(chain, lend_head, place, expected, statics)
+                        if callee is None or i >= len(callee.formals) or callee.formals[i][0] not in kept:
+                            refuse(at, f"`{chain[:100]}` lends `{call.group('f')}` less a `static` local's amount at an argument that is not the amount of a cell or range atom it keeps")
+                            bad.add(at)
+                        elif rest is None:
+                            refuse(at, f"`{chain[:160]}` does not have one term for each `static` local that `{d.name}` and `{call.group('f')}` both carry "
+                                       f"({', '.join(f'`{block}` with `{amt}`' for block, amt in expected) or 'none'})")
+                            bad.add(at)
+                        else:
+                            of_call[chain] = rest
+            for line, found in rows + ([(n, chains)] if chains else []):
+                new = marked = src.code[line - 1].rstrip()
+                for first, last, lend_head, _place in reversed(found):
+                    chain = src.code[line - 1][first:last]
+                    if chain not in of_call:
+                        if line not in bad:
+                            refuse(line, f"`{chain[:100]}` is a lend amount that the call of line {n} does not pass at an atom `{call.group('f')}` keeps")
+                        bad.add(line)
+                        continue
+                    wrapped = first > 0 and new[first - 1] == "(" and new[last:last + 1] == ")" and not (first > 1 and re.match(r"[\w$']", new[first - 2]))
+                    marked = marked[:first] + "CHAIN" + marked[last:]
+                    rest = of_call[chain]
+                    if rest == lend_head and wrapped:
+                        new = new[:first - 1] + rest + new[last + 1:]
+                    else:
+                        new = new[:first] + rest + new[last:]
+                if line in bad:
+                    continue
+                if not _static_lend_line_ok(marked):
+                    refuse(line, "a lend amount less a `static` local's stands in a temporary, a row of the call or the call, with no arithmetic applied to it, `(..) / k` in its own parentheses")
+                    continue
+                out.rewritten[line] = new
+            rows, temps = [], {}
+        for line, found in rows:
+            refuse(line, "a lend amount less a `static` local's stands before no call")
+    return out
+
+
 def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> HeldLends:
     """The rule above.  Returns the lines to rewrite; a chain that is not exactly the expected amount is reported at its line (a line with a refused chain is not rewritten, so the rules that follow refuse it too)."""
     out = HeldLends()
+    statics = static_local_blocks(src, [d for d in decls if d.kind == "method"])
     for d in decls:
         if d.kind != "method" or not d.has_body:
             continue
         live, cells = _held_lend_rows(src, d)
+        carried = _held_static_atoms(src, d, statics) if statics else {}
         for n in range(d.body_line + 1, d.end_line + 1):
             code = src.code[n - 1]
             if ("perm(" not in code and "? (write" not in code) or SNAPSHOT_ASSIGN_RE.match(code) is not None:
                 continue
-            new, why = _held_lend_line(code, live, cells)
+            new, why = _held_lend_line(code, live, cells, carried)
             for w in why:
                 add(n, w)
             if new is not None and not why:
@@ -21562,6 +21840,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
         add(lineno, why)
     held_snaps = lint_held_snapshots(src, decls, add)  # question 657: the snapshots of a place beside a held group; an accepted line is read below in its group-free form
     src = held_snaps.view(src)
+    src = lint_kept_static_lends(src, decls, add).view(src)  # record 0076 item 8: the lend of an atom a callee keeps beside `static` locals; an accepted amount loses their terms
     held_lends = lint_held_lends(src, decls, add)  # question 668: the lend of a formal's place beside a held group; an accepted amount is read below in its plain `perm(..)` form
     src = held_lends.view(src)
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
@@ -21574,6 +21853,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     full = src
     holder_rows = lits.marked_returns | lits.plain_returns | ro.marked_rows | ro.plain_rows | ro.lend_rows
     map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, lits.masked | ro.masked, holder_rows, add, problems)
+    lint_static_atoms(full, decls, lits.masked | ro.masked, add)
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
@@ -22061,9 +22341,9 @@ _FNPTR_NON_NEG_RANGES = frozenset((0, 2**m - 1) for m in range(1, 129))
 _FNPTR_SIGNED_RANGES = frozenset((-(2**(m - 1)), 2**(m - 1) - 1) for m in range(1, 129))
 # every range `range_check` writes (src/vir/dec.h `range_of`): an integer type's, or an enumeration's, which is a type's or the smallest bit-field's that holds its enumerators (record 0018)
 FNPTR_RANGES = _FNPTR_NON_NEG_RANGES | _FNPTR_SIGNED_RANGES
-# the spellings of the type's name (the trusted method's reason) that give one range alone: no typedef or user type can have such a name (`char` is signed or unsigned by the platform)
+# the spellings of the type's name (the trusted method's reason) that give one range alone: no typedef or user type can have such a name (plain `char` is signed in the model, record 0075)
 FNPTR_SPELLED_RANGES = {spelling: frozenset(VIEW_INT_RANGES[t] for t in suffixes) for spelling, suffixes in (
-    ("char", ("schar", "uchar")), ("signed char", ("schar",)), ("unsigned char", ("uchar",)), ("short", ("short",)), ("unsigned short", ("ushort",)), ("int", ("int",)),
+    ("char", ("schar",)), ("signed char", ("schar",)), ("unsigned char", ("uchar",)), ("short", ("short",)), ("unsigned short", ("ushort",)), ("int", ("int",)),
     ("unsigned int", ("uint",)), ("long", ("long",)), ("unsigned long", ("ulong",)), ("long long", ("long",)), ("unsigned long long", ("ulong",)))}
 
 
@@ -22141,12 +22421,16 @@ class _FnptrClause:
 
     # -- terms: places inside a global or `static` block; in a FACT about a layout (a length, a guard, two places apart) also an object a pointer cell of such a block points to --
 
+    def object_of(self, node, facts: bool) -> bool:
+        """With `facts`, the structure a `Ref` formal or result points to, as the holder of a member alone (its layout, and its place beside a member's)."""
+        return facts and node[0] == "atom" and node[1] in self.refs
+
     def block(self, node, binders: frozenset[str], whole: bool = True, facts: bool = False) -> bool:
         """`GB_x()`, `member(PLACE, k)`, or (`whole`: the facts about a block) `block_of(PLACE)`."""
         if node[0] == "call" and node[1].startswith("GB_") and len(node) == 2:
             return True
         if self.is_call(node, "member", 2):
-            return self.place(node[2], binders, facts) and self.number(node[3]) is not None
+            return (self.place(node[2], binders, facts) or self.object_of(node[2], facts)) and self.number(node[3]) is not None
         return whole and self.is_call(node, "block_of", 1) and self.place(node[2], binders, facts)
 
     def place(self, node, binders: frozenset[str], facts: bool = False) -> bool:
@@ -22181,15 +22465,16 @@ class _FnptrClause:
 
     # -- conjuncts --
 
-    def guard_part(self, node, binders: frozenset[str], values: bool) -> bool:
-        """`P != null` or `offset_of(P) < len(block_of(P))`; `values`: `P` may also be the value of a pointer cell (in a guard, and under one)."""
+    def guard_part(self, node, binders: frozenset[str], values: bool, antecedent: bool = False) -> bool:
+        """`P != null` or `offset_of(P) < len(block_of(P))`; `values`: `P` may also be the value of a pointer cell (in a guard, and under one); `antecedent`: or a `Ref` formal or result, whose
+        layout facts stand under this guard."""
         if node[0] != "rel":
             return False
         _kind, op, a, b = node
         if op == "!=":
-            return b == ("atom", "null") and self.place(a, binders, facts=values)
+            return b == ("atom", "null") and (self.place(a, binders, facts=values) or self.object_of(a, antecedent))
         if op == "<" and self.is_call(a, "offset_of", 1):
-            return self.place(a[2], binders, facts=values) and b == ("call", "len", ("call", "block_of", a[2]))
+            return (self.place(a[2], binders, facts=values) or self.object_of(a[2], antecedent)) and b == ("call", "len", ("call", "block_of", a[2]))
         return False
 
     def quantifier(self, node, binders: frozenset[str], context: tuple, values: bool) -> None:
@@ -22244,7 +22529,7 @@ class _FnptrClause:
             return True
         if kind == "implies":
             guard = list(part[1][1:]) if part[1][0] == "and" else [part[1]]
-            if not all(self.guard_part(g, binders, True) for g in guard):
+            if not all(self.guard_part(g, binders, True, antecedent=True) for g in guard):
                 return False
             self.conjuncts(part[2], binders, context + (_canon_print(part[1]),), True)
             return True
@@ -22274,7 +22559,7 @@ class _FnptrClause:
             return True
         if op == "!=":
             # an object and a place in one of its members are two places (the structure's facts)
-            return self.place(a, binders, facts=values) and self.place(b, binders, facts=values) and (self.inside(a, b) or self.inside(b, a))
+            return (all(self.place(x, binders, facts=values) or self.object_of(x, values) for x in (a, b))) and (self.inside(a, b) or self.inside(b, a))
         if op == "==" and self.is_call(a, "len", 1):
             count = self.number(b)
             return self.block(a[2], binders, facts=values) and count is not None and count >= 0
@@ -22612,7 +22897,8 @@ def fnptr_comparisons(line: str) -> list[tuple[list, list]]:
 def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None]) -> None:
     """Record 0076 item 2: no range or other fact about a function pointer.  The variables that hold one are found from the dispatchers' pointer formals, through assignments, arguments
     and results; each of them stands only beside `==`, `!=`, `:=`, a `,` of a call or an arm of `?:`, and is compared with, or given, no literal but 0 and a number that the
-    dispatcher of its type has a branch for (an implementer without a branch is refused here when its value is written down).  The two sides of `==` and `!=` are values of one type, so
+    dispatcher of its type has a branch for (an implementer without a branch is refused here when its value is written down where a pointer that the unit calls, passes on to a dispatcher or compares
+    flows; written elsewhere, `q = f;` with `q` unused or `f` as an ignored argument, it is not seen: nothing in the text says that the variable holds a function pointer).  The two sides of `==` and `!=` are values of one type, so
     where one side is such a variable the variables of the other are too, and its literals are numbers of that type.  Not seen: a pointer routed through the dispatcher of ANOTHER function type
     when no literal is in its flow (the text does not carry a formal's type; `check.cpp`, a call's argument type is its parameter's, is the guard)."""
     parent: dict[tuple[str, str], tuple[str, str]] = {}
@@ -22716,6 +23002,9 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
                 before = tokens[j] if j >= 0 else None
                 if j < i - 1 and (before in heads or before == "old"):
                     before = None
+                if before == "returns" and n == head.decl.line and tokens[i + 1:i + 3] == [":", "Int"]:
+                    # the declaration of a result that holds a function pointer (record 0076 item 8: a method without a body may return one)
+                    continue
                 k = i + 1
                 while k < len(tokens) and tokens[k] == ")":
                     k += 1
@@ -22820,7 +23109,8 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
         lint_fnptr_body(src, info, ext.name, heads, has_tok, predicates, add)
         if False in marks:
             if atoms is None:
-                atoms = frozenset(key for name, h in heads.items() if name.startswith("f_") for kw, n, c in h.clauses if kw == "requires" and "GB_" in c and (key := fnptr_atom_key(c)) is not None)
+                atoms = frozenset(key for name, h in heads.items() if h.decl.has_body and name.startswith("f_") for kw, n, c in h.clauses
+                                  if kw == "requires" and "GB_" in c and (key := fnptr_atom_key(c)) is not None)
             lint_fnptr_contract(src, info, eh, [heads[b.callee] for b in info.branches if b.callee in heads], atoms, blanked, add)
     for info in dispatchers.values():
         ext = roles["ext"][info.k]
@@ -22891,6 +23181,175 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
         fields[2], fields[6] = m.group("row"), m.group("msg")
         rows[index] = "\t".join(fields)
     return "\n".join(rows)
+
+
+# Record 0076 item 8 (M4.7 Part X): a function used only through its contract counts, for atoms, as calling every escaped function, so its `requires` and `ensures` carry the implicit atoms of the
+# `static` locals those reach, and its `ensures` are assumed.  The trusted method of a function type carries the same ones.
+STATIC_ATOM_REASONS = frozenset(("declared here, defined in another unit", "declared noreturn here, defined in another unit", "trusted, never verified: declared in a system file"))
+_STATIC_METHOD_RE = re.compile(r"^f_(?P<stem>.+)__[0-9]+$")
+_STATIC_OWNER_BYTE_RE = re.compile(r"_x[0-9a-f]{2}|_D_")
+
+
+def static_local_blocks(src: Source, methods: list[Decl]) -> frozenset[str]:
+    """The declared blocks of `static` locals: `GB_<function>__<name>__<n>` with `<function>` a method with a body (a global's is `GB_<name>__<n>`; no contract can name a `static` local, so what a method
+    states of one is the lowering's own).  A method's stem writes a byte that is no letter, digit or `_` as `_xHH` (`$` as `_D_`), a block's name as `_`."""
+    owners: set[str] = set()
+    for d in methods:
+        if d.has_body and (m := _STATIC_METHOD_RE.match(d.name)) is not None:
+            owners.update((m.group("stem") + "__", _STATIC_OWNER_BYTE_RE.sub("_", m.group("stem")) + "__"))
+    out = set()
+    for code in src.code:
+        if (m := GB_DECL_RE.match(code)) is not None and (n := re.fullmatch(r"GB_(?P<rest>.+)__[0-9]+", m.group("name"))) is not None \
+                and any(n.group("rest").startswith(o) for o in owners):
+            out.add(m.group("name"))
+    return frozenset(out)
+
+
+def _static_address_test(node, statics: frozenset[str]) -> bool:
+    """A combination (`!`, `||`, `&&`) of `==` and `!=` between pointer values, the side that names a `static` local reading no field: a test of its address, which says nothing of its value."""
+    def names(x) -> bool:
+        return isinstance(x, tuple) and ((x[0] == "call" and x[1] in statics) or any(names(y) for y in x[1:]))
+
+    def reads(x) -> bool:
+        return isinstance(x, tuple) and (x[0] == "field" or any(reads(y) for y in x[1:]))
+
+    if node[0] == "unary" and node[1] == "!":
+        return _static_address_test(node[2], statics)
+    if node[0] in ("or", "and"):
+        return all(_static_address_test(x, statics) for x in node[1:])
+    return node[0] == "rel" and node[1] in ("==", "!=") and not any(names(x) and reads(x) for x in node[2:])
+
+
+def _static_leaf_read(node, statics: frozenset[str]) -> bool:
+    """`S.v_t` with `S` a place in a `static` local, or `(TEST) ? S.v_t : ..` ending in one: the leaves a covered result may be (`leaf_cover_read`, record 0054 item 7)."""
+    def names(x) -> bool:
+        return isinstance(x, tuple) and ((x[0] == "call" and x[1] in statics) or any(names(y) for y in x[1:]))
+
+    def reads(x) -> bool:
+        return isinstance(x, tuple) and (x[0] == "field" or any(reads(y) for y in x[1:]))
+
+    if node[0] == "field":
+        return node[2].startswith("v_") and names(node[1]) and not reads(node[1])
+    return node[0] == "ite" and _static_address_test(node[1], statics) and _static_leaf_read(node[2], statics) and _static_leaf_read(node[3], statics)
+
+
+def static_mentions(clause: str, statics: frozenset[str]) -> list[str]:
+    """The `static` locals' blocks a clause says something of: every `GB_<g>()` of one, except where a written output atom is stated (record 0052 item 2, record 0076 item 8): in the address tests
+    of the antecedent of an implication over an `acc` and of the condition of a `?:` in an `acc`'s amount, and in the read of a result that may be a leaf of the local
+    (`(TEST) ? <the leaves> : <the result's own cell>`).  A clause that cannot be read counts every one."""
+    found = sorted({m.group("name") for m in GB_CALL_RE.finditer(clause)} & statics)
+    if not found:
+        return []
+    try:
+        parser = _CanonParser(_canon_tokens(clause))
+        tree = parser.expr()
+        if parser.peek():
+            return found
+    except ValueError:
+        return found
+    out: set[str] = set()
+
+    def has_acc(node) -> bool:
+        return isinstance(node, tuple) and ((node[0] == "call" and node[1] == "acc") or any(has_acc(x) for x in node[1:]))
+
+    def walk(node, amount: bool) -> None:
+        if not isinstance(node, tuple):
+            return
+        if node[0] == "call" and node[1] in statics:
+            out.add(node[1])
+        if node[0] == "implies" and has_acc(node[2]) and _static_address_test(node[1], statics):
+            walk(node[2], amount)
+        elif node[0] == "ite" and amount and _static_address_test(node[1], statics):
+            walk(node[2], amount)
+            walk(node[3], amount)
+        elif node[0] == "ite" and _static_address_test(node[1], statics) and _static_leaf_read(node[2], statics):
+            # the leaves are read in the result's place; the other branch is read as any text
+            walk(node[3], amount)
+        elif node[0] == "call" and node[1] == "acc" and len(node) == 4:
+            walk(node[2], amount)
+            walk(node[3], True)
+        else:
+            for x in node[1:]:
+                walk(x, amount)
+
+    walk(tree, False)
+    return sorted(out)
+
+
+def _static_is_fact(clause: str) -> bool:
+    """A clause about blocks' layouts alone (the global facts, a structure's lengths): no permission and no field of a cell."""
+    return "acc(" not in clause and re.search(r"\.[vd]_", clause) is None
+
+
+def lint_static_atoms(src: Source, decls: list[Decl], blanked: set[int], add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 8: what a method without a body states of a `static` local is that local's implicit atom as the functions with a body hold it, whole and no more.  The methods read are the
+    functions used only through their contract (`STATIC_ATOM_REASONS`) and the trusted methods of the function types.  In each, a `requires` that names a `static` local's block and is more than a
+    fact about a layout, and EVERY `ensures` that names one, is a clause that some `f_` method with a body `requires` (ghost amounts' numbers aside); all of those clauses of that local stand (a set,
+    none twice); the `ensures` are exactly the `requires` (a method with `ensures false` has none); and all the methods read carry the same ones.  A read-only object's or literal's group (`blanked`)
+    is no such clause.  A written contract names no `static` local; its clauses may test one's address only where a written output atom states its permissions (`static_mentions`)."""
+    methods = [d for d in decls if d.kind == "method"]
+    statics = static_local_blocks(src, methods)
+    if not statics:
+        return
+    heads = {d.name: h for d in methods if (h := fn_method_head(src, d)) is not None}
+    found: dict[str, list[str]] = {}
+
+    def named(clause: str) -> list[str]:
+        if clause not in found:
+            found[clause] = static_mentions(clause, statics)
+        return found[clause]
+
+    held: dict[str, set[str]] = {}  # per `static` local, what the functions with a body require of it
+    facts: dict[str, set[str]] = {}  # the same, its layout facts
+    for name, h in heads.items():
+        if h.decl.has_body and name.startswith("f_"):
+            for kw, n, c in h.clauses:
+                if kw == "requires" and n not in blanked and named(c) and (key := fnptr_atom_key(c)) is not None:
+                    for block in named(c):
+                        (facts if _static_is_fact(c) else held).setdefault(block, set()).add(key)
+    carried: list[tuple[Decl, collections.Counter]] = []
+    for name, h in heads.items():
+        if h.decl.has_body:
+            continue
+        if (m := FNPTR_NAME_RE.match(name)) is not None:
+            if m.group("role") != "ext":
+                continue
+        else:
+            tag = trusted_tag(src, h.decl.line)
+            if not name.startswith("f_") or tag is None or (tag.group("reason") or "").strip() not in STATIC_ATOM_REASONS:
+                continue
+        stated = [(kw, n, c) for kw, n, c in h.clauses if kw in ("requires", "ensures") and named(c)]
+        requires = [(n, c) for kw, n, c in stated if kw == "requires" and not _static_is_fact(c)]
+        ensures = [(n, c) for kw, n, c in stated if kw == "ensures" and not _static_is_fact(c)]
+        # a layout fact holds in every state, so an `ensures` may repeat one that a `requires` of the method states
+        given = {_canon_or_none(c) for kw, _n, c in h.clauses if kw == "requires"} - {None}
+        for kw, n, c in stated:
+            if kw == "requires" and _static_is_fact(c):
+                continue
+            key = None if n in blanked else fnptr_atom_key(c)
+            table = facts if _static_is_fact(c) else held
+            if key is None or not any(key in table.get(block, ()) for block in named(c)) or (_static_is_fact(c) and _canon_or_none(c) not in given):
+                add(n, f"`{name}` has no body and states something of a `static` local that is not the implicit atom as a function with a body `requires` it (record 0076 item 8)")
+        keys: collections.Counter = collections.Counter()
+        for n, c in requires:
+            if (key := fnptr_atom_key(c)) is not None:
+                keys[key] += 1
+                if keys[key] == 2:
+                    add(n, f"`{name}` requires one clause of a `static` local twice: its implicit atoms are a set (record 0076 item 8)")
+        for block in sorted({b for _n, c in requires + ensures for b in named(c)}):
+            if held.get(block, set()) - set(keys):
+                add(h.decl.line, f"`{name}` lacks a clause of the `static` local `{block}` that the functions with a body require (record 0076 item 8)")
+        returns_not = any(kw == "ensures" and norm_viper(c) == "false" for kw, _n, c in h.clauses)
+        mine = collections.Counter(_canon_or_none(c) for _n, c in requires)
+        theirs = collections.Counter(_canon_or_none(c) for _n, c in ensures)
+        if (theirs if returns_not else theirs != mine):
+            add(ensures[0][0] if ensures else h.decl.line,
+                f"the `ensures` of `{name}`, which has no body, are not the implicit atoms of its `requires` (one that returns not has none): what they state is assumed (record 0076 item 8)")
+        carried.append((h.decl, keys))
+    most = max((keys for _d, keys in carried), key=lambda k: sum(k.values()), default=collections.Counter())
+    for d, keys in carried:
+        if set(keys) != set(most):
+            add(d.line, f"`{d.name}` carries other `static` locals' implicit atoms than the other methods without a body: each of them counts as calling every escaped function (record 0076 item 8)")
 
 
 def lint_termination_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None],

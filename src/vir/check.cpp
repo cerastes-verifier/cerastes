@@ -1316,6 +1316,13 @@ public:
         return false;
     }
 
+    // A function declared here and defined in another unit: no body, its contract trusted, neither a specification function nor a method of a function type
+    static bool declared_only(const Function& f)
+    {
+        return f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma &&
+               f.fn_dispatch == nullptr && f.fn_ext == nullptr;
+    }
+
     void run()
     {
         types();
@@ -1504,7 +1511,8 @@ private:
 
     void result_rule(const Function& f)
     {
-        if (holds_fn(f.ret))
+        // record 0076 item 8: a function without a body may return a pointer to a function: a value from outside the unit (item 3)
+        if (holds_fn(f.ret) && !(declared_only(f) && fn_int(f.ret)))
         {
             err(f.loc, "the result of '" + f.c_name + "' is a pointer to a function (M4.7, not built yet)");
         }
@@ -1515,25 +1523,6 @@ private:
         if (fn_int(v.type) && v.address_taken)
         {
             err(v.loc, "the address of '" + v.name + "', a pointer to a function, is taken (M4.7, not built yet)");
-        }
-    }
-
-    // A function without a body that takes a pointer to a function: record 0076 item 8 (M4.7, not built yet)
-    void declared_only_rule(const Function& f)
-    {
-        if (f.body != nullptr || f.pure || f.predicate || f.fn_ext != nullptr)
-        {
-            return;
-        }
-        for (const Param& p : f.params)
-        {
-            if (holds_fn(p.type))
-            {
-                err(f.loc,
-                    "'" + f.c_name +
-                        "' has no body here and takes a pointer to a function (record 0076 item 8: M4.7, not built yet)");
-                return;
-            }
         }
     }
 
@@ -1554,7 +1543,6 @@ private:
                                "' is a pointer to a function (record 0076: M8)");
             }
         }
-        declared_only_rule(f);
         for (const auto& v : f.locals())
         {
             pointee_rule(v->loc, v->type, "the variable '" + v->name + "'");
@@ -1798,10 +1786,25 @@ private:
             case Expr::Kind::Comma:
             case Expr::Kind::ReportAt:
                 break;
+            // record 0076 item 8: the result of a function without a body, at a call of it and in its `ensures`
+            case Expr::Kind::Call:
+                if (e.callee == nullptr || !declared_only(*e.callee))
+                {
+                    err(e.loc,
+                        "a pointer to `" + k->c_name + "` returned by a function with a body (M4.7, not built yet)");
+                }
+                break;
+            case Expr::Kind::Result:
+                if (cur_ == nullptr || !declared_only(*cur_))
+                {
+                    err(e.loc, "`cerastes_result` of a pointer to `" + k->c_name +
+                                   "` outside the contract of a function without a body (M4.7, not built yet)");
+                }
+                break;
             default:
                 err(e.loc,
                     "an expression of a pointer to `" + k->c_name +
-                        "` that is no constant, variable, parameter, `?:`, comma or assignment (M4.7, not built yet)");
+                        "` that is no constant, variable, parameter, `?:`, comma, assignment or result of a function without a body (M4.7, not built yet)");
                 break;
         }
     }
@@ -1883,6 +1886,7 @@ private:
         return true;
     }
 
+public:
     // The atom record 0041 item 12 adds for a `static` local, or the clause that goes with one (its block site, its owning fields): no formal, result or local, and no global
     // but that one
     static const Global* implicit_atom_of(const Clause& c)
@@ -1970,24 +1974,29 @@ private:
         return true;
     }
 
-    // Splits a clause list of a synthesized function into the implicit atoms of `static` locals with their companions, in their order (`implicit`; they are a SET, record 0076
-    // item 7: one `owns(s)` or one block twice makes the `requires` infeasible and every implementer's proof vacuous), and the other clauses.  A literal's or a read-only
-    // object's group never stands as an atom on either method (record 0076 item 8: they never change, so the caller's own hold is right).
-    std::vector<const Clause*> split_implicit(const Function& f, const std::vector<Clause>& clauses,
-                                              std::vector<const Clause*>& implicit)
+    // Splits a clause list of a function without a body, or of a synthesized function, into the implicit atoms of `static` locals with their companions, in their order
+    // (`implicit`; they are a SET, record 0076 item 7: one `owns(s)` or one block twice makes the `requires` infeasible and every implementer's proof vacuous), and the
+    // other clauses.  A literal's or a read-only object's group never stands as an atom on a method of a function type (`synthesized`), and as an implicit atom on no
+    // function without a body (record 0076 item 8: they never change, so the caller's own hold is right).
+    static std::vector<const Clause*> split_implicit(const Function& f, const std::vector<Clause>& clauses,
+                                                     std::vector<const Clause*>& implicit, bool synthesized,
+                                                     const std::function<void(const SrcLoc&, const std::string&)>& err)
     {
         std::set<const Global*> held;
         std::vector<const Expr*> sites;
         std::vector<const Clause*> rest;
         for (const Clause& c : clauses)
         {
-            const Expr* a {c.expr != nullptr && c.expr->kind == Expr::Kind::Atom ? c.expr->a : nullptr};
+            const Expr* a {c.expr != nullptr && c.expr->kind == Expr::Kind::Atom &&
+                                   (synthesized || c.expr->implicit_atom)
+                               ? c.expr->a
+                               : nullptr};
             if (a != nullptr && (a->kind == Expr::Kind::LiteralAddr ||
                                  (a->kind == Expr::Kind::GlobalAddr && a->global != nullptr && a->global->read_only)))
             {
                 err(c.loc,
                     "an atom of a string literal or a read-only object on '" + f.c_name +
-                        "', a method of a function type, which carries `static` locals' atoms only (record 0076 item 8)");
+                        "', a function without a body, which carries `static` locals' atoms only (record 0076 item 8)");
                 continue;
             }
             std::vector<const Expr*> more;
@@ -2096,6 +2105,7 @@ private:
         return true;
     }
 
+private:
     // The trusted method: bodiless, the record's reason, the type's contract (nothing for a plain type), and the dispatcher's implicit atoms of `static` locals (record 0076
     // item 8: those of every escaped function, which the encoder alone knows).  Its `ensures` are assumed, so both lists are compared node for node.
     void synthesized_contracts(const FnType& k)
@@ -2116,10 +2126,14 @@ private:
         std::vector<const Clause*> ext_ens_implicit;
         std::vector<const Clause*> req_implicit;
         std::vector<const Clause*> ens_implicit;
-        const std::vector<const Clause*> ext_req {split_implicit(ext, ext.requires_, ext_req_implicit)};
-        const std::vector<const Clause*> ext_ens {split_implicit(ext, ext.ensures_, ext_ens_implicit)};
-        std::vector<const Clause*> req {split_implicit(call, call.requires_, req_implicit)};
-        const std::vector<const Clause*> ens {split_implicit(call, call.ensures_, ens_implicit)};
+        const auto say = [this](const SrcLoc& at, const std::string& why)
+        {
+            err(at, why);
+        };
+        const std::vector<const Clause*> ext_req {split_implicit(ext, ext.requires_, ext_req_implicit, true, say)};
+        const std::vector<const Clause*> ext_ens {split_implicit(ext, ext.ensures_, ext_ens_implicit, true, say)};
+        std::vector<const Clause*> req {split_implicit(call, call.requires_, req_implicit, true, say)};
+        const std::vector<const Clause*> ens {split_implicit(call, call.ensures_, ens_implicit, true, say)};
         if (!same_clauses(req_implicit, ext_req_implicit) || !same_clauses(ens_implicit, ext_ens_implicit))
         {
             err(call.loc, "the implicit atoms of the trusted method of `" + k.c_name +
@@ -5043,6 +5057,7 @@ private:
             }
         }
         atoms(f);
+        bodiless_statics(f);
         if (f.body == nullptr && !f.trusted_reason.empty() && !f.pure && !f.predicate && !f.lemma)
         {
             // decision 0037 item 12, amended in M4.6 session 9 (question 663): the pointer comparisons of a trusted contract
@@ -5405,6 +5420,113 @@ private:
                 }
             }
         }
+    }
+
+    // Record 0076 item 8: the `static` locals a function without a body counts as reaching (a declared-only function, `fnptr_ext_<k>`, a heap view or a library routine
+    // never).  Its implicit atoms of storage are those of whole `static` locals (the shapes `Builder::global_atom` writes), one set, the same in `requires` and `ensures`
+    // (a `noreturn` function has the `requires` alone, `atoms`), and a block site of such a local stands in the clause the encoder writes after an implicit atom and in no
+    // other.  A HANDED-OUT local (`static_handed_out`: a function with a body can cover one of its output atoms with the local's implicit atom) is refused here in three
+    // cases (`static_refused_on`): it brings a block (its address is then in other hands, and in another unit nothing proves the clause), its atom can hide a block of this
+    // contract (the lowering never gives a covered output's block, record 0055 item 3), or an output atom could be the local or a part of it that no cover lists.
+    void bodiless_statics(const Function& f)
+    {
+        if (f.body != nullptr || f.pure || f.predicate || f.lemma)
+        {
+            return;
+        }
+        const auto say = [this](const SrcLoc& at, const std::string& why)
+        {
+            err(at, why);
+        };
+        std::vector<const Clause*> req;
+        std::vector<const Clause*> ens;
+        FnRules::split_implicit(f, f.requires_, req, false, say);
+        FnRules::split_implicit(f, f.ensures_, ens, false, say);
+        const auto static_local = [this](const Expr& a) -> const Global*
+        {
+            const int root {atom_place(a).root};
+            if (!is_global_site_key(root) || root - kGlobalSiteBase >= static_cast<int>(prog_.globals().size()))
+            {
+                return nullptr;
+            }
+            const Global& g {prog_.globals()[static_cast<size_t>(root - kGlobalSiteBase)]};
+            return g.owner != nullptr ? &g : nullptr;
+        };
+        const auto split = [&](const std::vector<const Clause*>& list, const Clause* c)
+        {
+            return std::find(list.begin(), list.end(), c) != list.end();
+        };
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            const Expr& a {*s.atom};
+            const Clause* c {&(s.in_ensures ? f.ensures_ : f.requires_)[static_cast<size_t>(s.clause)]};
+            if (a.implicit_atom && a.a != nullptr &&
+                (a.a->kind == Expr::Kind::GlobalAddr || a.a->kind == Expr::Kind::LiteralAddr) &&
+                (FnRules::implicit_atom_of(*c) == nullptr || !split(s.in_ensures ? ens : req, c)))
+            {
+                err(a.loc,
+                    "an implicit atom on '" + f.c_name +
+                        "', a function without a body, that is not the whole `static` local's (record 0076 item 8)");
+            }
+        }
+        for (const AtomSite& s : contract_block_atoms(f))
+        {
+            const Clause* c {&(s.in_ensures ? f.ensures_ : f.requires_)[static_cast<size_t>(s.clause)]};
+            const Global* g {static_local(*s.atom)};
+            if (g != nullptr && !split(s.in_ensures ? ens : req, c))
+            {
+                err(s.atom->loc,
+                    "a block of the `static` local '" + g->c_name + "' on '" + f.c_name +
+                        "', a function without a body, outside the clause that follows its implicit atom (record 0076 item 8)");
+            }
+        }
+        if (!f.noreturn && !FnRules::same_clauses(req, ens))
+        {
+            err(f.loc,
+                "the implicit atoms of '" + f.c_name +
+                    "', a function without a body, differ between its `requires` and its `ensures` (record 0076 item 8)");
+        }
+        // the refusals of a handed-out local (record 0076 item 8), recomputed behind the encoder by the tests it reports with (vir.h); a local nobody hands out has none
+        for (const Clause* c : req)
+        {
+            const Global* g {FnRules::implicit_atom_of(*c)};
+            if (g == nullptr || !handed_out(*g))
+            {
+                continue;
+            }
+            const char* why {nullptr};
+            switch (static_refused_on(f, *g))
+            {
+                case StaticRefusal::Block:
+                    why = "brings a block and is handed out";
+                    break;
+                case StaticRefusal::HidesBlock:
+                    why = "can cover an output atom under which its contract holds a block";
+                    break;
+                case StaticRefusal::Unclear:
+                    why =
+                        "is handed out, and an output atom of its contract could be the local or a part of it that no cover lists";
+                    break;
+                case StaticRefusal::None:
+                    break;
+            }
+            if (why != nullptr)
+            {
+                err(c->loc, "the implicit atom of the `static` local '" + g->c_name + "' on '" + f.c_name +
+                                "', a function without a body, " + why + " (record 0076 item 8)");
+            }
+        }
+    }
+
+    // Whether the `static` local `g` is handed out (`static_handed_out`, computed once per local)
+    bool handed_out(const Global& g)
+    {
+        const auto it {handed_out_.find(&g)};
+        if (it != handed_out_.end())
+        {
+            return it->second;
+        }
+        return handed_out_.emplace(&g, static_handed_out(prog_, g) != nullptr).first->second;
     }
 
     void atoms(const Function& f)
@@ -12784,6 +12906,8 @@ private:
     const Program& prog_;
     std::unordered_set<const Function*> functions_;
     const Function* fn_ {nullptr};
+    // record 0076 item 8: whether a `static` local is handed out (`handed_out`)
+    std::map<const Global*, bool> handed_out_;
     std::set<int> declared_;
     // the AssignE, StoreE, Comma and Call nodes met in the current function (each may be reachable once)
     std::set<const Expr*> seen_effects_;

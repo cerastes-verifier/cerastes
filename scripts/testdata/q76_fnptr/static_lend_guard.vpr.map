@@ -1,0 +1,199 @@
+31	not.wellformed	internal	static_lend_guard.c	7	29	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	static_lend_guard.c	7	29	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	static_lend_guard.c	7	29	internal check: well-formedness of the trusted contract of program_start for `n`
+32	postcondition.violated	internal	static_lend_guard.c	7	29	internal check: Silicon's own check of the trusted contract of program_start for `n`
+38	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+39	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+40	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+41	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+42	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+43	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+44	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+45	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+46	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+47	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+48	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+49	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+50	not.wellformed	internal	static_lend_guard.c	5	5	internal check: well-formedness of the contract of `sink`
+51	not.wellformed	internal	static_lend_guard.c	5	55	internal check: well-formedness of the contract of `sink`
+52	not.wellformed	internal	static_lend_guard.c	6	5	internal check: well-formedness of the contract of `sink`
+53	not.wellformed	internal	static_lend_guard.c	6	42	internal check: well-formedness of the contract of `sink`
+54	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+55	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+56	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+57	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+58	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+59	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+60	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+61	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+62	not.wellformed	internal	static_lend_guard.c	6	67	internal check: well-formedness of the contract of `sink`
+63	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+64	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink`
+64	postcondition.violated	internal	static_lend_guard.c	4	6	internal check: Silicon's own check of the postcondition of `sink`
+69	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal`
+70	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal`
+71	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal`
+72	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal`
+72	postcondition.violated	internal	static_lend_guard.c	7	5	internal check: Silicon's own check of the postcondition of `scal`
+73	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal`
+73	postcondition.violated	internal	static_lend_guard.c	7	5	internal check: Silicon's own check of the postcondition of `scal`
+76	assert.failed	null-dereference	static_lend_guard.c	7	43	dereferences `&n`, which may be null
+77	assert.failed	permission	static_lend_guard.c	7	43	reads `n` without owning it: `scal` needs `reads(n)` or `owns(n)` in its contract
+78	assert.failed	uninitialized	static_lend_guard.c	7	43	`n` may be read here before it is given a value
+80	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+81	assert.failed	internal	static_lend_guard.c	7	36	internal check: WF of a pointer parameter
+82	assert.failed	internal	static_lend_guard.c	7	36	internal check: a pointer parameter points into its block
+83	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+84	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+85	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+86	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+87	assert.failed	permission	static_lend_guard.c	7	36	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:7:this is the postcondition
+89	assert.failed	missing-return	static_lend_guard.c	7	46	control may reach the end of `scal` without returning a value
+95	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+96	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+97	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+98	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+99	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+100	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+101	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+102	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+103	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+104	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+105	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+106	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+107	not.wellformed	internal	static_lend_guard.c	9	5	internal check: well-formedness of the contract of `use`
+108	not.wellformed	internal	static_lend_guard.c	9	55	internal check: well-formedness of the contract of `use`
+109	not.wellformed	internal	static_lend_guard.c	10	5	internal check: well-formedness of the contract of `use`
+110	not.wellformed	internal	static_lend_guard.c	10	42	internal check: well-formedness of the contract of `use`
+111	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+112	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+113	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+114	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+115	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+116	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+117	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+118	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+119	not.wellformed	internal	static_lend_guard.c	10	67	internal check: well-formedness of the contract of `use`
+120	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+121	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use`
+121	postcondition.violated	internal	static_lend_guard.c	8	6	internal check: Silicon's own check of the postcondition of `use`
+149	assert.failed	internal	static_lend_guard.c	8	6	internal check: two places the contract of `use` owns are different
+150	assert.failed	internal	static_lend_guard.c	8	6	internal check: two places the contract of `use` owns are different
+151	assert.failed	internal	static_lend_guard.c	8	6	internal check: two places the contract of `use` owns are different
+152	assert.failed	internal	static_lend_guard.c	8	6	internal check: two places the contract of `use` owns are different
+153	assert.failed	internal	static_lend_guard.c	8	6	internal check: two places the contract of `use` owns are different
+154	assert.failed	permission	static_lend_guard.c	11	7	passes `s`, which may point outside the structures this function holds
+157	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+158	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+159	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+160	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+161	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+162	assert.failed	uninitialized	static_lend_guard.c	11	7	passes `p` to `sink`, whose parameter `p` needs `*p` to have a value; it may not have one here
+163	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+164	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+165	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+166	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+167	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+168	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+169	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+170	assert.failed	uninitialized	static_lend_guard.c	11	7	passes `q` to `sink`, whose parameter `q` needs `*q` to have a value; it may not have one here
+171	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+172	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+173	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+174	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+175	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+176	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+177	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+178	assert.failed	uninitialized	static_lend_guard.c	11	7	passes `s` to `sink`, whose parameter `s` needs `s->a` to have a value; it may not have one here
+179	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+180	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+181	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+182	assert.failed	uninitialized	static_lend_guard.c	11	7	passes `s` to `sink`, whose parameter `s` needs `s->b` to have a value; it may not have one here
+183	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+184	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+185	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+186	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+187	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+188	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+189	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+190	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+191	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+192	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+193	assert.failed	uninitialized	static_lend_guard.c	11	7	calls `sink`, which needs the `static` local `n` of `scal` to have a value
+194	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+195	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+196	assert.failed	permission	static_lend_guard.c	11	7	passes `*p` to `sink` twice, but one of the two places is to be owned and they may be the same object
+197	assert.failed	permission	static_lend_guard.c	11	7	passes `*p` to `sink` twice, but one of the two places is to be owned and they may be the same object
+198	assert.failed	permission	static_lend_guard.c	11	7	passes `*p` to `sink` twice, but one of the two places is to be owned and they may be the same object
+199	assert.failed	permission	static_lend_guard.c	11	7	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+200	assert.failed	permission	static_lend_guard.c	11	7	passes `*q` to `sink` twice, but one of the two places is to be owned and they may be the same object
+201	assert.failed	permission	static_lend_guard.c	11	7	passes `*q` to `sink` twice, but one of the two places is to be owned and they may be the same object
+202	assert.failed	permission	static_lend_guard.c	11	7	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+203	assert.failed	permission	static_lend_guard.c	11	7	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+204	assert.failed	permission	static_lend_guard.c	11	7	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+205	assert.failed	permission	static_lend_guard.c	11	7	passes `*p` and `r[0..n)` to `sink`, which may be one object, once to own it
+206	assert.failed	permission	static_lend_guard.c	11	7	passes `*s` and `r[0..n)` to `sink`, which may be one object, once to own it
+207	assert.failed	permission	static_lend_guard.c	11	7	passes `*s` and `r[0..n)` to `sink`, which may be one object, once to own it
+208	assert.failed	permission	static_lend_guard.c	11	7	passes the address of the `static` local `n`, or of a part of it, to `sink`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+221	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+222	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+223	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+224	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+225	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+226	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+227	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+228	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+229	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+230	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+231	assert.failed[insufficient.permission]	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+232	assert.failed[insufficient.permission]	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+233	assert.failed	uninitialized	static_lend_guard.c	11	7	passes `r` to `sink`, whose parameter `r` needs every element of `r[0..n)` to have a value; it may not have one here
+234	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+235	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*p`, without owning it
+236	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+237	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+238	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `*q`, without the permission to read it
+239	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own `*s`, without owning it
+240	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to read `r[0..n)`, without the permission to read it
+241	assert.failed	permission	static_lend_guard.c	11	7	calls `sink`, which needs to own the `static` local `n` of `scal`, without owning it
+242	assert.failed	lifetime	static_lend_guard.c	11	11	uses `p` after the object it points to may have ended
+243	assert.failed	lifetime	static_lend_guard.c	11	14	uses `q` after the object it points to may have ended
+244	assert.failed	lifetime	static_lend_guard.c	11	17	uses `s` after the object it points to may have ended
+245	assert.failed	lifetime	static_lend_guard.c	11	23	uses `r` after the object it points to may have ended
+246	assert.failed	precondition	static_lend_guard.c	11	7	the precondition of `sink` may not hold	static_lend_guard.c:6:this is the requirement of `sink`
+247	call.precondition	internal	static_lend_guard.c	11	7	internal check: Silicon's own check of the precondition of `sink`
+248	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+249	assert.failed	internal	static_lend_guard.c	11	27	internal check: WF of a pointer parameter
+250	assert.failed	internal	static_lend_guard.c	11	27	internal check: a pointer parameter points into its block
+251	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+252	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+253	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+254	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+255	assert.failed	permission	static_lend_guard.c	11	27	returns without owning the `static` local `n` of `scal`, which its contract promises	static_lend_guard.c:8:this is the postcondition
+261	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+262	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+263	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+264	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+265	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+266	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+267	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+268	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+269	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+270	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+271	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+272	not.wellformed	internal	static_lend_guard.c	4	6	internal check: well-formedness of the contract of `sink (well-formedness)`
+280	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal (well-formedness)`
+281	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal (well-formedness)`
+282	not.wellformed	internal	static_lend_guard.c	7	5	internal check: well-formedness of the contract of `scal (well-formedness)`
+290	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+291	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+292	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+293	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+294	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+295	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+296	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+297	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+298	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+299	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+300	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`
+301	not.wellformed	internal	static_lend_guard.c	8	6	internal check: well-formedness of the contract of `use (well-formedness)`

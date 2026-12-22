@@ -184,6 +184,60 @@ nothing is written about a value.
    - A method without a body carries `static` locals' atoms only, in its `requires` and its `ensures` alike (a
      `noreturn` one in its `requires` only), never a string literal's or a read-only object's group: those never
      change, so the caller's own hold is right.
+   - **The blocks they bring** (settled with the advisor, session 2). The atom of an `owning` `static` local, or of one
+     with an owning member, brings its block. On a method without a body, `f__wf` draws none of record 0054 item 2's
+     rows for contracts without a body (the tie, the partner's guard, the pairwise assert) for a block site **rooted at
+     a `static` local** (`Global::owner` set; never keyed on the atom's implicit mark, which a written contract can
+     carry too, nor on "rests on a global"), and states nothing in their place. 0054's reason is that nothing checks
+     such a contract; here every store to the local and every hand-over of its block happens in a verified body of this
+     unit, which holds the atom and proves the clause at its return, and no contract can name the local, so the clause
+     ties its value to nothing. The same holds of record 0045 item 5's pairwise assert between permission atoms, where
+     one of the two sites is rooted at a `static` local: a local nobody hands out (below) is not what a foreign
+     function returns, and a handed-out one that a loaded output could be is refused.
+   - **The amount lent for an object the callee keeps.** The prover cannot tell the block of an object from that of a
+     `static` local the caller holds, so at a call that takes an object for good (`obj_delete(p)`), of a function that
+     carries `static` locals' atoms, with a body or without, the ghost amount lent for the object leaves out the
+     caller's own share of each such local. Without it every such call beside an escaped `static` counter was a false
+     `permission` error (Audit X, round 2). The amount is a ghost argument and each of its rows is asserted: it changes
+     what can be proved, never what is assumed.
+   - **Handed-out `static` locals** (Audit X, settled with the advisor, session 2). A foreign function can hold a
+     permission on a `static` local of this unit only if a function of this unit gave it: the local is **handed out**
+     when a function with a verified body can cover one of its own output atoms with the local's implicit atom, decided
+     by the lowering's own test (`cov_of`, record 0052 item 2, "Covered": an `owns`, `reads` or `live` output on the
+     result or on a formal, the whole object or a scalar leaf: `return &s;` under `ensures(r, owns(*r))`). (No body
+     that verifies hands one out through a formal was found; the test counts such a function by type all the same.)
+     There is no other way out: an argument `&s` (or the address of a part of it) under `owns` or `reads` of a function
+     without a body, or through a pointer, is an error at the call, because the callee carries the local's atom too;
+     vlibc's routines, `pure` functions, predicates and lemmas keep nothing; a global, an out-parameter and a member of
+     a returned structure are no covered outputs. So **on a method without a body only handed-out locals cover an
+     output atom** (amends 0052 item 2a): beside one, the caller has `owns(*r)` only where `r` is not that local;
+     beside a `static` local nobody hands out (a counter, a buffer) it has the atom as before, and may conclude that
+     `r` is not that local. The dispatcher hands nothing out (an implementer's own body does) and keeps its cover as
+     Part A has it.
+   - **A handed-out local is refused at its declaration** (`unsupported_declaration`; home M8; the message names the
+     way out, a file-scope variable) where a method without a body carries its atom and one of these holds. (A) The
+     local brings a block: its address is in other hands, which may write it while they hold the atom, and in another
+     unit nothing proves the clause (question 725, the owner's (a)). (B) Whether or not it brings one, its atom can
+     cover an output atom of the method without a body itself, whose contract hands over a block under that output
+     (`owns(*r) && owns_block(*r)`, or an owning field of `*r`): the lowering drops the block of a covered output, and
+     a method without a body has no return at which it would be reported. (C) **An output atom of the method could be
+     the local or a part of it, and the cover cannot say so**, stated as an allow-list: for each output atom of the
+     method whose pointee type is the type of the local or of any sub-object of it (at any depth, elements of arrays
+     included), the atom is reached through no load, and `cov_of` lists every sub-object of that type (the whole
+     object, or scalar leaves with no array element of the type); else the local is refused. Without (C) a function of
+     another unit returns `&where()->in`, an element of an array member, or `&s` itself through a pointer it stored
+     (`owns(**r)`), and a wrong comparison verifies here (Audit X, W1: older than this row). **The type test of (C)
+     reads any two integer types of the same width as one type, enumerations included, at any pointer depth** (Audit X,
+     rounds 3 and 4): C converts `enum color *` to `int *` without a cast, and gcc's default flags let a function
+     return an `int *` as an `unsigned *` (a `char *` as an `unsigned char *`) without a diagnostic, so a function
+     defined elsewhere can return the address of the local under the other type. Such a match is never listed by the
+     cover, which goes by exact types, so the local is refused. (Two structures without a tag and with the same members
+     are distinct types here and both compatible with one type of another file: not examined yet, session 3's audit.) A
+     range atom and a predicate instance in such an `ensures` are refused today; the row that accepts them extends (C).
+   - One helper, used by the lowering's `cov_of` itself, decides "handed out" and the allow-list for the encoder, which
+     reports, and for `check.cpp`, which recomputes both behind it. A function with a body that calls a declared-only
+     function carries every escaped local, so by type its own outputs hand them out: one wrapper with an `int *` output
+     makes every escaped `static int` count as handed out (conservative).
    - **Not detected: a recursion that closes only through a foreign function** that calls back a function of this unit,
      by name or through a pointer. Record 0013 item 5's limit is widened to it ("or when another unit hands this unit a
      pointer to one of its own functions, or calls one it was given"), and the Verifying page says so.
@@ -292,10 +346,8 @@ Each form is refused at its C line and pinned; its home is M8 unless said.
   counted heap block of function pointers; the library's own callback routines (`qsort`, `bsearch`, `atexit`,
   `signal`: no contract, `void *`); C++'s own forms (references to functions, member pointers, lambdas, overload sets:
   M7).
-- **Until Part X: an `owning` `static` local** (or one with an owning member) that an escaped function reaches (its own or
-  a callee's), in a unit that converts or calls through a pointer: item 8's atom would hand its block through the trusted method, whose contract
-  would have to say that the block returned is the one taken (record 0054 item 2). Refused at its declaration; the
-  message names the way out, a file-scope variable, which a contract can name.
+- **An `owning` `static` local** (or one with an owning member) in the two shapes of item 8, where a method without a
+  body carries its atom.
 - **By reference:** an instance over any other loaded place (`nodes(s->head)` in a contract, `**pp`, an element), in a
   loop invariant or a `check`, or beside `reads(*n)`; the list predicates of `owning` fields over a place; a predicate
   loop in a function that holds `owns(*n)` (0070 item 11); `fold` and `unfold` of `*n` directly; any use of `&x` but
@@ -346,5 +398,17 @@ not guarantees):
   pointer and after every call of a declared-only function (vlibc's apart): a program that relied on such a value needs
   a parameter or a file-scope variable. Among programs without a function pointer only those of question 717's shape
   change: an exported function that owns or reaches a `static` local and calls a declared-only function.
+- The address of a `static` local of an escaped function, or of a part of it, cannot be passed under `owns` or `reads`
+  to a declared-only function (vlibc's apart) or through a function pointer: `static struct state st; init_state(&st);`
+  is a `permission` error at the call. It is needed: the other unit may call this unit back while it holds `*p`, and no
+  contract can tell it that the call writes `*p`. The way out is a file-scope variable.
+- What item 8 catches of a handed-out local is the result of a function without a body. The local can also come back as
+  an argument (`poke(where())` from another unit), and another unit reads two results of `where()` as two objects: both
+  are older than this row and unsound in principle (question 726). A function of another file that returns the pointer
+  under a type of another width or kind, by a cast, is not caught either: cerastes refuses that file, and trusts it
+  when it is not verified.
+- Limits: two `owning` `static` locals over calls of two declared-only functions that each hand back an owned object
+  give no answer in minutes, as the same ownership written by hand does. Two `static` locals that both cover one
+  output, an internal error before, are read right since Part X.
 - A predicate instance over a place (`nodes(*n)`) makes the by-reference list functions of C verifiable; every other
   loaded place stays M8.

@@ -35,10 +35,10 @@
 94	call.precondition	internal	p3.c	24	8	internal check: Silicon's own check of the precondition of `use`
 97	assert.failed	missing-return	p3.c	26	1	control may reach the end of `main` without returning a value
 99	assert.failed	leak	p3.c	26	1	`main` may return while it still owns an allocation that its `ensures` does not hand back
-105	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
-105	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
-106	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
-106	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+105	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+105	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+106	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+106	postcondition.violated	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
 112	not.wellformed	internal	p3.c	15	6	internal check: well-formedness of the contract of `fnptr_ext_1`
 112	postcondition.violated	internal	p3.c	15	6	internal check: Silicon's own check of the postcondition of `fnptr_ext_1`
 117	not.wellformed	internal	p3.c	15	6	internal check: well-formedness of the contract of `fnptr_call_1`
@@ -55,4 +55,4 @@
 143	assert.failed	internal	p3.c	15	6	`fnptr_call_1` may return while it still owns an allocation that its `ensures` does not hand back
 145	assert.failed	internal	p3.c	15	6	control may reach the end of `fnptr_call_1` without returning a value
 151	not.wellformed	internal	p3.c	4	6	internal check: well-formedness of the contract of `alloc (well-formedness)`
-166	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.7/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+166	not.wellformed	internal	third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`

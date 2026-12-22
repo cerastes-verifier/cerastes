@@ -1737,6 +1737,46 @@ reported as xref:error-messages.adoc#_lifetime[`lifetime`]. A `static const`
 array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is
 not supported yet.
 
+[#static-locals-callbacks]
+*Calls that may come back.* A function defined in another file, and any function called through a
+function pointer, may call the functions of this file again. No contract can say so for a `static`
+local, since no contract can name one, so after such a call nothing is known about the `static`
+locals it could reach: those of every function of this file that another file can call by name
+(every function that is not `static`, nor in an unnamed namespace in pass:[C++]), of every function
+that became a function pointer, and of all the functions these call. The library functions
+that cerastes covers (xref:verifying.adoc#vlibc[the C library]) call nothing back.
+
+[source,c]
+----
+include::example$memory/static_local_callback_error.c[tag=source]
+----
+
+[source,console]
+----
+static_local_callback_error.c:17: error: check: this `check` may not hold
+----
+
+Two ways out: declare the function `static` when no other file calls it, or declare the variable at file
+scope. Contracts can name it there: the contract of `notify` would say so if `notify` changed it, and
+since it does not name it, cerastes takes the value as unchanged:
+
+[source,c]
+----
+include::example$memory/static_local_callback_fixed.c[tag=source]
+----
+
+For the same reason the address of such a `static` local cannot be passed to a function defined in another
+file that owns or reads what its parameter points to (`static struct state st; init_state(&st);`): the
+function could reach `st` a second time by calling back, and the call is reported as
+xref:error-messages.adoc#_permission[`permission`]. Declare `st` at file scope.
+
+Where a function of the file hands out the address of its `static` local (`return &s;` under
+`cerastes_owns(*r)`), other files may hold it. In a file that calls a function defined elsewhere, or that calls
+through a function pointer, such a local is not supported yet if it owns heap memory, or if one of
+those functions returns a pointer that could point into it in a way cerastes cannot tell apart from the local (a
+structure inside it, an element of an array inside it, an `unsigned` or an enumeration where the local is an `int`): it is rejected at its declaration
+(`cerastes-unsupported_declaration`). Declare it at file scope.
+
 [[string-literals]]
 == String literals
 

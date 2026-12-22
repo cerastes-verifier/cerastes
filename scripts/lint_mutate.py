@@ -44,6 +44,8 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-range-added             a range on the pointer's formal stated by both methods of one type (equal clauses, and still a fact about a pointer)
   fnptr-contract-stronger    BOTH methods of one plain type state more than the type, alike: `ensures res == 7` added, the result's `ensures` narrowed to [7, 7], or a value fact of a `static` local
                              conjoined to its atom's `requires` and `ensures` (equal clauses that Silicon cannot refute where the type has no implementer; a contract type is left out)
+  static-atom-bodiless       a method without a body (a function used only through its contract, `fnptr_ext_<k>`) keeps less or states more of a `static` local (record 0076 item 8): the atom's
+                             `requires` or its `ensures` dropped, or a value of the local conjoined to its `ensures` (a method that returns not: its `ensures` alone, a dropped `requires` there changes no verdict)
 
   Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
   --scope contracts, and --scope trusted for the rows a bodyless method assumes):
@@ -234,7 +236,7 @@ CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
-           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger",
+           "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "static-atom-bodiless",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -2248,6 +2250,23 @@ def fnptr_stronger(lines: list[str], call: Method, ext: Method) -> list[Mutant]:
     return out
 
 
+_STATIC_ATOM = re.compile(r"acc\(.*\bGB_[\w$']+__[\w$']+__[0-9]+\(\)")
+
+
+def static_bodiless(lines: list[str], meth: Method) -> list[Mutant]:
+    """The mutants of class `static-atom-bodiless` for one method without a body: the first clause of a `static` local's atom under each keyword."""
+    out: list[Mutant] = []
+    returns_not = any(lines[n - 1].strip() == "ensures false" for n in meth.rows)
+    for keyword in ("ensures",) if returns_not else ("requires", "ensures"):
+        n = next((n for n in meth.rows if lines[n - 1].strip().startswith(keyword + " ") and _STATIC_ATOM.search(lines[n - 1])), None)
+        if n is None:
+            continue
+        out.append(Mutant("static-atom-bodiless", n, f"{meth.name}: the `{keyword}` of a `static` local's atom dropped", drops={n}))
+        if keyword == "ensures" and (cell := _STATIC_CELL.search(lines[n - 1])) is not None:
+            out.append(Mutant("static-atom-bodiless", n, f"{meth.name}: a value of `{cell.group('cell')}` in the `ensures`", {n: f"{lines[n - 1]} && ({cell.group('cell')} == 7)"}))
+    return out
+
+
 def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
     out: list[Mutant] = []
     entries: dict[int, list[str]] = {}
@@ -2258,6 +2277,8 @@ def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     for meth in meths:
         if meth.name.endswith("__wf"):
             continue
+        if "static-atom-bodiless" in classes and not meth.has_body and meth.name.startswith(("f_", "fnptr_ext_")):
+            out += static_bodiless(lines, meth)
         if "fn-range-added" in classes and meth.name.startswith("fnptr_call_") and meth.rows:
             stem = meth.name.replace("fnptr_call_", "fnptr_ext_")
             ext = next((m for m in meths if m.name == stem and m.rows), None)

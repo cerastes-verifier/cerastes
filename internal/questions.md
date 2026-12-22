@@ -3274,3 +3274,34 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   block twice); (c) leave the shape as it is today (717's hole stays for it). The rest of the question was settled with
   the advisor (`internal/pending/m4.7/s2/advisor-report-2.md`): for every other `static` local record 0054's rows for
   contracts without a body are not drawn (record 0076 item 8).
+- **726 and 727** are the owner's, open: `internal/handoff.md` §8 (two holes older than this row).
+- **728. Which `static` locals cover the output of a function without a body** (settled with the advisor after Audit X;
+  `internal/pending/m4.7/s2/advisor-report-4.md`, `auditor-report-3.md`). Audit X found a wrong program that verifies, on
+  Commit 1 too: a declared-only function returns a pointer to a part of a `static` structure whose address an exported
+  function hands out. **Settled:** only a local that a function with a body **hands out** (by the lowering's own test) covers
+  an output of a method without a body, and such a local is refused at its declaration unless every output that could be it
+  or a part of it is covered in full (record 0076 item 8, (A) to (C)). It closes the found program, a second form reached
+  through a load and a read-only form, and takes back most of what the first form of Part X rejected (`p = get(); put(p);`
+  beside any `static int` counter). Sound by argument (a permission on a carried `static` local leaves the unit only through
+  a covered output of a verified body), with a second audit round as its gate. *Alternative:* the first form with one more
+  refusal: as sound, and it rejects many ordinary programs.
+- **729. `static struct state st; init_state(&st);`** with `init_state` only declared: an error at the call after 717's
+  fix, needed for soundness (the other unit may call back while it holds `*p`; no contract can tell it that the call writes
+  `*p`). The way out is a file-scope variable. The owner was told on 2026-12-21, after his answer to 717, since the price he
+  was given then did not name it.
+- **730. Audit X's two other findings** (fail closed). Two `static` locals of one type that both cover one output ended in an
+  internal error, for a function with a body before this row too: fixed (`lower.cpp`; no existing test's Viper has the
+  shape). No answer in minutes for two `owning` `static` locals over two declared-only calls that each hand back an owned
+  object: stated (the same with the ownership written by hand).
+- **731. Integer types of one width in rule (C)** (settled with the advisor for enumerations before Commit 2; widened by the
+  orchestrator on Audit X's fourth round). C converts `enum color *` to `int *` without a cast, and gcc's default flags take
+  `return where();` from `int *` to `unsigned *` without a diagnostic, so a function of another file may return a handed-out
+  local under the other type; a wrong `check` verified, before this row too. **Settled:** the rule's type test reads any two
+  integer types of the same width as one type, and refuses the local. Fail closed; refusal only.
+- **732. Two changes made after Audit X's second round by the orchestrator, read by its third** (nothing blocking): record 0045
+  item 5's pairwise assert is not drawn for a contract without a body where one site is rooted at a `static` local (else a
+  declared contract that was accepted before became an error beside any `static` local of the type); and the amount lent at a
+  call that takes an object for good leaves out the caller's own share of the `static` locals it holds (else every
+  `obj_delete(p)` beside a `static` counter was a false error). Sound: the first by the argument of 728, the second because
+  every row of an amount is asserted.
+

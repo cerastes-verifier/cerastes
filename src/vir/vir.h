@@ -1755,6 +1755,46 @@ enum class GuardShape
 GuardShape atom_guard_shape(const AtomSite& s, int param);
 // The number of ghost amounts of `f` (the atoms of its `requires`).
 int requires_atom_count(const Function& f);
+// ---- the implicit atom of a `static` local on a method without a body (record 0076 item 8): the one definition the encoder's refusal and `check_program` read ----
+// Whether `s` brings a block with its implicit atom: an `owning` pointer, or a structure with an `owning` member.
+bool static_brings_block(const Global& s);
+// ---- handed-out `static` locals (record 0076 item 8, "Handed-out `static` locals"; record 0052 item 2a, "Covered") ----
+// The type of the cells an atom names: its pointer's pointee; for an array's atom that is not on a parameter, the element
+const Type& atom_pointee(const Expr& atom);
+// `cov_of`'s structural test of one output atom against one implicit `ensures` atom (a `static` local's `owns(s)`, or the borrow of an `owning` parameter): how `imp` can
+// cover `out`, `None` when it cannot.  `Live`: by the liveness cell, whatever the types; `Same`: by the place's own cell; `Leaf`: by a scalar leaf of the structure `imp` names.
+// The lowering's `cov_of` decides by this function and by `cover_leaf`; neither has a second copy.
+enum class Cover
+{
+    None,
+    Live,
+    Same,
+    Leaf
+};
+Cover implicit_cover(const AtomSite& out, const AtomSite& imp);
+bool cover_leaf(const StructLeaf& l, const Type& pointee);
+// The `static` local whose implicit atom `atom` is, or null
+const Global* static_of_implicit(const Expr& atom);
+// THE test of "handed out": the first function with a body (a dispatcher apart) that can cover one of its output atoms with the implicit atom of `s` in its own contract, or
+// null.  It reads the implicit atoms in the contracts: ask it after they are added.  On a function without a body only a handed-out local covers an output atom.
+const Function* static_handed_out(const Program& p, const Global& s);
+// Why a handed-out `static` local `s` is refused on a function `f` without a body that carries its atom (record 0076 item 8, (A), (B), (C)).  The caller has asked
+// `static_handed_out` first and passes only a carrier.
+enum class StaticRefusal
+{
+    None,
+    Block,      // (A): the local brings a block with its atom
+    HidesBlock, // (B): its atom can cover an output atom of `f` under which `f` holds a block
+    Unclear     // (C): an output atom of `f` could be the local or a part of it and the cover cannot say so
+};
+StaticRefusal static_refused_on(const Function& f, const Global& s);
+// (B) alone: the closure of an owning field, or a written `owns_block`, below an output `owns` atom of `f` that the implicit atom of `s` can cover: the lowering never gives
+// such a block (record 0055 item 3), which is sound only for a function whose body still holds it.
+bool static_can_hide_block(const Function& f, const Global& s);
+// (C) alone, the allow-list: the first output atom of `f` whose pointee type is the type of `s` or of a sub-object of it and which is reached through a load, is a range
+// atom, or does not have every sub-object of that type covered by the implicit atom of `s`; null when none.  "The type" here reads any two integer types of one width as
+// one type (enumerations included, `bool` not), at any pointer depth; a sub-object matched only so is never covered
+const Expr* static_unclear_output(const Function& f, const Global& s);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);

@@ -1,0 +1,89 @@
+34	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+34	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+35	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+35	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+36	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+36	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+37	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+37	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+38	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+38	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+39	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+39	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+40	not.wellformed	internal	fnptr_struct_pointer.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct in`
+40	postcondition.violated	internal	fnptr_struct_pointer.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct in`
+45	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+45	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+46	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+46	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+47	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+47	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+48	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+48	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+49	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+49	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+50	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+50	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+51	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+51	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+52	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+52	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+53	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+53	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+54	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+54	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+55	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+55	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+56	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+56	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+57	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+57	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+58	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+58	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+59	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+59	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+60	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+60	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+61	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+61	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+62	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+62	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+63	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+63	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+64	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+64	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+65	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+65	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+66	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+66	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+67	not.wellformed	internal	fnptr_struct_pointer.c	10	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct out`
+67	postcondition.violated	internal	fnptr_struct_pointer.c	10	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct out`
+72	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `use`
+73	not.wellformed	internal	fnptr_struct_pointer.c	21	5	internal check: well-formedness of the contract of `use`
+74	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `use`
+74	postcondition.violated	internal	fnptr_struct_pointer.c	20	5	internal check: Silicon's own check of the postcondition of `use`
+85	assert.failed	permission	fnptr_struct_pointer.c	23	22	passes a pointer, which may point outside the structures this function holds
+86	assert.failed	permission	fnptr_struct_pointer.c	23	22	passes `p`, which may point outside the structures this function holds
+87	assert.failed	lifetime	fnptr_struct_pointer.c	23	29	uses `p` after the object it points to may have ended
+88	assert.failed	null-dereference	fnptr_struct_pointer.c	23	22	calls `f`, which may be null	fnptr_struct_pointer.c:23:a call through a function pointer needs it to be non-null
+89	call.precondition	internal	fnptr_struct_pointer.c	23	22	internal check: Silicon's own check of the precondition of `struct out * (struct out *, struct in *)`
+90	assert.failed	lifetime	fnptr_struct_pointer.c	23	22	uses the pointer after the object it points to may have ended
+92	assert.failed	lifetime	fnptr_struct_pointer.c	24	12	uses `o` after the object it points to may have ended
+95	assert.failed	missing-return	fnptr_struct_pointer.c	25	1	control may reach the end of `use` without returning a value
+102	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+103	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+104	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+104	postcondition.violated	internal	fnptr_struct_pointer.c	20	5	internal check: Silicon's own check of the postcondition of `struct out * (struct out *, struct in *)`
+109	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+110	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+111	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+112	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `struct out * (struct out *, struct in *)`
+112	postcondition.violated	internal	fnptr_struct_pointer.c	20	5	internal check: Silicon's own check of the postcondition of `struct out * (struct out *, struct in *)`
+122	assert.failed	internal	fnptr_struct_pointer.c	20	5	passes a pointer, which may point outside the structures this function holds
+123	assert.failed	internal	fnptr_struct_pointer.c	20	5	passes a pointer, which may point outside the structures this function holds
+124	call.precondition	internal	fnptr_struct_pointer.c	20	5	internal check: Silicon's own check of the precondition of `struct out * (struct out *, struct in *)`
+126	assert.failed	internal	fnptr_struct_pointer.c	20	5	returns a pointer, which may point outside the structures this function holds
+127	assert.failed	internal	fnptr_struct_pointer.c	20	5	internal check: the pointer a function returns is well-formed
+129	assert.failed	internal	fnptr_struct_pointer.c	20	5	control may reach the end of `struct out * (struct out *, struct in *)` without returning a value
+135	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `use (well-formedness)`
+136	not.wellformed	internal	fnptr_struct_pointer.c	20	5	internal check: well-formedness of the contract of `use (well-formedness)`
