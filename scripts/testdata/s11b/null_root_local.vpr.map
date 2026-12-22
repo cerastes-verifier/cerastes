@@ -1,0 +1,171 @@
+32	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	11	6	internal check: well-formedness of the contract of `bump`
+33	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	12	5	internal check: well-formedness of the contract of `bump`
+34	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	13	5	internal check: well-formedness of the contract of `bump`
+34	postcondition.violated	internal	tests/memory/heap_loop_null_root_local.c	13	5	internal check: Silicon's own check of the postcondition of `bump`
+39	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	16	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f`
+42	postcondition.violated	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: Silicon's own check of the postcondition of `f`
+74	call.precondition	internal	tests/memory/heap_loop_null_root_local.c	18	39	internal check: Silicon's own check of the precondition of `calloc`
+75	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	18	39	uses the pointer after the object it points to may have ended
+77	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	19	7	uses `q` after the object it points to may have ended
+79	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	20	9	passes `o`, which may point outside the structures this function holds
+80	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	20	9	frees `o`, which may not point to an allocation
+81	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	20	9	frees `o`, which may already be freed or may not be an allocation (a local, a global or a member)
+82	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	20	9	frees `o`, which may not be the start of an allocation
+83	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	20	9	the liveness cell of a block is at slot -2
+84	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	20	9	frees `o` while a pointer to it may still be in use elsewhere
+85	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	20	9	the lengths of a block
+86	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	20	9	frees `o` without owning all of it: `o->bal` is not owned here
+87	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	20	9	the range of the value under its flag
+88	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	20	9	frees `o` without owning all of it: `o->n` is not owned here
+89	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	20	9	the range of the value under its flag
+90	call.precondition	internal	tests/memory/heap_loop_null_root_local.c	20	9	internal check: Silicon's own check of the precondition of `free`
+91	assert.failed	overflow	tests/memory/heap_loop_null_root_local.c	21	12	negating the smallest value of `int` overflows
+95	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	23	7	uses `o` after the object it points to may have ended
+97	assert.failed	null-dereference	tests/memory/heap_loop_null_root_local.c	24	10	dereferences `o`, which may be null
+99	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	24	10	writes `o->n` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+160	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	28	36	this loop invariant reads `o->n`, which this loop does not hold
+162	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: automatic range invariant of `i`
+162	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: automatic range invariant of `i`
+163	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.established	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.preserved	internal	tests/memory/heap_loop_null_root_local.c	30	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+185	invariant.not.established	invariant-entry	tests/memory/heap_loop_null_root_local.c	27	3	this loop invariant may not hold on entry
+185	invariant.not.preserved	invariant-preserved	tests/memory/heap_loop_null_root_local.c	27	3	this loop invariant may not be preserved by an iteration
+186	invariant.not.established	uninitialized	tests/memory/heap_loop_null_root_local.c	28	36	this loop invariant reads `o->n` before it is given a value
+186	invariant.not.preserved	uninitialized	tests/memory/heap_loop_null_root_local.c	28	36	this loop invariant reads `o->n` before it is given a value
+187	invariant.not.established	invariant-entry	tests/memory/heap_loop_null_root_local.c	28	3	this loop invariant may not hold on entry
+187	invariant.not.preserved	invariant-preserved	tests/memory/heap_loop_null_root_local.c	28	3	this loop invariant may not be preserved by an iteration
+188	invariant.not.established	overflow	tests/memory/heap_loop_null_root_local.c	29	24	signed `int` subtraction may overflow
+188	invariant.not.preserved	overflow	tests/memory/heap_loop_null_root_local.c	29	24	signed `int` subtraction may overflow
+189	termination.failed	termination	tests/memory/heap_loop_null_root_local.c	29	3	the measure of this loop may not decrease, or may not be bounded below by zero
+191	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	passes `q`, which may point outside the structures this function holds
+192	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+193	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+194	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+195	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+196	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	31	9	the liveness cell of a block is at slot -2
+197	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+198	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	31	9	the lengths of a block
+199	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+200	assert.failed	uninitialized	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs `q->bal` to have a value; it may not have one here
+201	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	31	9	the range of the value under its flag
+202	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+203	assert.failed	uninitialized	tests/memory/heap_loop_null_root_local.c	31	9	calls `bump`, which needs `q->n` to have a value; it may not have one here
+204	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	31	9	the range of the value under its flag
+205	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	31	10	uses `q` after the object it points to may have ended
+206	call.precondition	internal	tests/memory/heap_loop_null_root_local.c	31	9	internal check: Silicon's own check of the precondition of `bump`
+207	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	32	9	uses `o` after the object it points to may have ended
+209	assert.failed	null-dereference	tests/memory/heap_loop_null_root_local.c	33	14	dereferences `o`, which may be null
+211	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	33	14	writes `o->bal` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+215	assert.failed	overflow	tests/memory/heap_loop_null_root_local.c	35	6	signed `int` addition may overflow
+218	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `o->bal` that it began with
+221	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `o->bal` that it began with
+224	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the allocation `o->bal` that it began with
+226	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+227	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+228	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+230	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `o->n` that it began with
+232	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+233	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+234	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+236	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `q->bal` that it began with
+239	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `q->bal` that it began with
+242	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the allocation `q->bal` that it began with
+244	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+245	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+246	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+248	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends without the permission to `q->n` that it began with
+250	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+251	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+252	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+253	assert.failed	leak	tests/memory/heap_loop_null_root_local.c	36	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+254	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	28	36	this loop invariant reads `o->n`, which this loop does not hold
+256	assert.failed	lifetime	tests/memory/heap_loop_null_root_local.c	37	18	uses `o` after the object it points to may have ended
+257	assert.failed	null-dereference	tests/memory/heap_loop_null_root_local.c	37	32	dereferences `o`, which may be null
+258	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	37	32	reads `o->n` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+259	assert.failed	uninitialized	tests/memory/heap_loop_null_root_local.c	37	32	`o->n` may be read here before it is given a value
+260	assert.failed	check	tests/memory/heap_loop_null_root_local.c	37	41	this `check` may not hold
+261	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	38	7	passes `q`, which may point outside the structures this function holds
+262	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	38	7	frees `q`, which may not point to an allocation
+263	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	38	7	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+264	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	38	7	frees `q`, which may not be the start of an allocation
+265	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	38	7	the liveness cell of a block is at slot -2
+266	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	38	7	frees `q` while a pointer to it may still be in use elsewhere
+267	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	38	7	the lengths of a block
+268	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	38	7	frees `q` without owning all of it: `q->bal` is not owned here
+269	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	38	7	the range of the value under its flag
+270	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	38	7	frees `q` without owning all of it: `q->n` is not owned here
+271	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	38	7	the range of the value under its flag
+272	call.precondition	internal	tests/memory/heap_loop_null_root_local.c	38	7	internal check: Silicon's own check of the precondition of `free`
+273	assert.failed	permission	tests/memory/heap_loop_null_root_local.c	39	7	passes `o`, which may point outside the structures this function holds
+274	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	39	7	frees `o`, which may not point to an allocation
+275	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	39	7	frees `o`, which may already be freed or may not be an allocation (a local, a global or a member)
+276	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	39	7	frees `o`, which may not be the start of an allocation
+277	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	39	7	the liveness cell of a block is at slot -2
+278	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	39	7	frees `o` while a pointer to it may still be in use elsewhere
+279	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	39	7	the lengths of a block
+280	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	39	7	frees `o` without owning all of it: `o->bal` is not owned here
+281	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	39	7	the range of the value under its flag
+282	assert.failed	invalid-free	tests/memory/heap_loop_null_root_local.c	39	7	frees `o` without owning all of it: `o->n` is not owned here
+283	assert.failed	internal	tests/memory/heap_loop_null_root_local.c	39	7	the range of the value under its flag
+284	call.precondition	internal	tests/memory/heap_loop_null_root_local.c	39	7	internal check: Silicon's own check of the precondition of `free`
+287	assert.failed	missing-return	tests/memory/heap_loop_null_root_local.c	41	1	control may reach the end of `f` without returning a value
+289	assert.failed	leak	tests/memory/heap_loop_null_root_local.c	41	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+295	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+295	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+296	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+296	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+302	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+303	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+308	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	11	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+316	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f (well-formedness)`
+317	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f (well-formedness)`
+318	not.wellformed	internal	tests/memory/heap_loop_null_root_local.c	15	5	internal check: well-formedness of the contract of `f (well-formedness)`
+326	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+327	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+328	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+336	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

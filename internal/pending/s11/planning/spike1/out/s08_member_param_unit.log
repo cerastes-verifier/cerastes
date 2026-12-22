@@ -1,0 +1,1 @@
+/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param_unit.c:13: error: permission: writes `*x` without owning it: the object it points to may have ended, or `x` may be one past the end of its object

@@ -311,3 +311,22 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   `scripts/mutate.py --validate` (the check's lint stage): run it before the commit; texts it cannot lex (raw strings, names outside ASCII) go to
   `tests/annotations`. (7) During a long local check look at the box again every hour and time the run from its own `.vpr` count against the
   "files expected" line: the box's load fell from 2,200 to 24 while a local run that needed ten hours went on, and the owner noticed first.
+
+## From S11 session 1 (2026-12-21/22)
+
+- `scripts/format.sh --check` reads tracked files only: `git add -N` a new `.inc` BEFORE the format proof, or the proof
+  passes without reading it (S11's Part A; found by the next agent).
+- A freeze directory is written once: a second freeze into `frozen/a1` overwrote binaries a proof was running (three files
+  of the regeneration were lost to it and to a test moved mid-run, and rerun); a fix gets a new directory.
+- A classifier over two trees must fail on a file that only one of them has, or the renamed test is never read (Audit A).
+- A twin written to detect a defect is run once against the defect: the first twin of the read chain's arms did not detect
+  it (the member's block is not known to differ from the structure's, so Silicon also walks the other branch).
+- A battery that lints every mutant of a whole regeneration has no useful end: bound it by (class, line kind, text shape)
+  first, and print progress.
+- **A batch on the box runs in a container with a hard memory limit** (`docker run --init --memory <n>g`): S11's sweep at 48
+  jobs without one took 249 of the machine's 251 GB while other people's CI containers ran. The full check's container too.
+- **At a box load of 1,450 to 4,300 the slowest VIR cases pass Silicon's 600 s and turn the full check red** (S11: six
+  `bit_xor_chain_eight_range_*` and `e1e2e_rrcall_t_distinct`; the seven take six and a half minutes together on this
+  workstation, three at a time). `check.sh` stops at the first red stage: compare the files with the base's, run the
+  cases alone, then the stages after it (`internal/pending/s11/s1/full-check/`), and say that no single run was green.
+- An appended function with several unchecked `malloc`s doubles Silicon's paths at each one: return early after each.

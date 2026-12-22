@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 10.51s:
+  [0] Assert might fail. Assertion false might not hold. (s01_member_local_unit.vac.vpr@149.10--149.15)
+

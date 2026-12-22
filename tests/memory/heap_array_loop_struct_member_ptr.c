@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0065 items 16, 17 and 19 (H1 audit issue 2, the workaround of the pin heap_array_loop_struct_member_ptr_unit.c): a loop that writes through a pointer `r` into a heap structure's `int` member (`r = &s->b`) AND names the structure pointer `s` (`s->a = i`), beside an n-slot `int` block filled by `p[i]`: verifies (audit probe d16: the structure pointer named in the loop keeps the structure's places)
+// Pins: 0065 items 16, 17 and 19 (H1 audit issue 2; once the workaround of the limit that heap_array_loop_struct_member_ptr_unit.c pinned and S11 Part A lifted: that file now verifies too): a loop that writes through a pointer `r` into a heap structure's `int` member (`r = &s->b`) AND names the structure pointer `s` (`s->a = i`), beside an n-slot `int` block filled by `p[i]`: verifies (audit probe d16: the structure pointer named in the loop keeps the structure's places)
 // Pre-registered from audit H1 (build/m4.5e2/s5/auditor-report-H1.md), before any run; probe d16_struct_member_vacuity.c without its false check (the audit: only that check was reported); UNSURE: none beyond the probe
 #include <cerastes.h>
 #include <stddef.h>

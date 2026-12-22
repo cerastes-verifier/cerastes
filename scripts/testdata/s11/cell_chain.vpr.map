@@ -1,0 +1,103 @@
+31	not.wellformed	internal	cell_chain.c	9	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	cell_chain.c	9	14	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	cell_chain.c	9	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	cell_chain.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	cell_chain.c	10	16	internal check: Silicon's own check of the precondition of `cell`
+52	assert.failed	lifetime	cell_chain.c	10	16	uses the pointer after the object it points to may have ended
+76	assert.failed[insufficient.permission]	permission	cell_chain.c	15	3	this loop begins without the permission to `*r`
+77	assert.failed[insufficient.permission]	permission	cell_chain.c	15	3	this loop begins without the permission to `*r`
+79	assert.failed	permission	cell_chain.c	13	22	this loop invariant reads `*r`, which this loop does not hold
+82	invariant.not.established	internal	cell_chain.c	15	3	internal check: automatic range invariant of `i`
+82	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: automatic range invariant of `i`
+83	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	cell_chain.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	invariant-entry	cell_chain.c	12	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	cell_chain.c	12	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	uninitialized	cell_chain.c	13	22	this loop invariant reads `*r` before it is given a value
+96	invariant.not.preserved	uninitialized	cell_chain.c	13	22	this loop invariant reads `*r` before it is given a value
+97	invariant.not.established	invariant-entry	cell_chain.c	13	3	this loop invariant may not hold on entry
+97	invariant.not.preserved	invariant-preserved	cell_chain.c	13	3	this loop invariant may not be preserved by an iteration
+98	invariant.not.established	overflow	cell_chain.c	14	24	signed `int` subtraction may overflow
+98	invariant.not.preserved	overflow	cell_chain.c	14	24	signed `int` subtraction may overflow
+99	termination.failed	termination	cell_chain.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+101	assert.failed	overflow	cell_chain.c	16	6	signed `int` addition may overflow
+104	assert.failed[insufficient.permission]	permission	cell_chain.c	17	3	an iteration of this loop ends without the permission to `*r` that it began with
+105	assert.failed[insufficient.permission]	permission	cell_chain.c	17	3	an iteration of this loop ends without the permission to `*r` that it began with
+108	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends without the permission to `*r` that it began with
+111	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends without the permission to `*r` that it began with
+114	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends without the allocation `*r` that it began with
+116	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends with `*r` holding something other than what it began with
+117	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends with `*r` holding something other than what it began with
+118	assert.failed	permission	cell_chain.c	17	3	an iteration of this loop ends with `*r` holding something other than what it began with
+119	assert.failed	permission	cell_chain.c	13	22	this loop invariant reads `*r`, which this loop does not hold
+123	assert.failed	missing-return	cell_chain.c	19	1	control may reach the end of `f` without returning a value
+125	assert.failed	leak	cell_chain.c	19	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+130	not.wellformed	internal	cell_chain.c	20	5	internal check: well-formedness of the contract of `g`
+131	not.wellformed	internal	cell_chain.c	21	5	internal check: well-formedness of the contract of `g`
+132	not.wellformed	internal	cell_chain.c	20	5	internal check: well-formedness of the contract of `g`
+132	postcondition.violated	internal	cell_chain.c	20	5	internal check: Silicon's own check of the postcondition of `g`
+133	not.wellformed	internal	cell_chain.c	22	5	internal check: well-formedness of the contract of `g`
+133	postcondition.violated	internal	cell_chain.c	22	5	internal check: Silicon's own check of the postcondition of `g`
+143	assert.failed	conversion	cell_chain.c	24	26	the value may not fit in `unsigned long` (a conversion must be exact)
+144	assert.failed	overflow	cell_chain.c	24	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+145	assert.failed	conversion	cell_chain.c	24	26	the value may not fit in `unsigned long` (a conversion must be exact)
+146	assert.failed	precondition	cell_chain.c	24	25	the precondition of `malloc` may not hold	vlibc/stdlib.h:45:this is the requirement of `malloc`
+147	call.precondition	internal	cell_chain.c	24	25	internal check: Silicon's own check of the precondition of `malloc`
+148	assert.failed	lifetime	cell_chain.c	24	25	uses the pointer after the object it points to may have ended
+150	assert.failed	internal	cell_chain.c	25	7	frees `p`, which may not point to an allocation
+151	assert.failed	invalid-free	cell_chain.c	25	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+152	assert.failed	invalid-free	cell_chain.c	25	7	frees `p`, which may not be the start of an allocation
+153	assert.failed	internal	cell_chain.c	25	7	the liveness cell of a block is at slot -2
+154	assert.failed	invalid-free	cell_chain.c	25	7	frees `p` while a pointer to it may still be in use elsewhere
+159	assert.failed[insufficient.permission]	invalid-free	cell_chain.c	25	7	frees `p` without owning all of it: `*p` is not owned here
+165	assert.failed[insufficient.permission]	invalid-free	cell_chain.c	25	7	frees `p` without owning all of it: `*p` is not owned here
+170	assert.failed	internal	cell_chain.c	25	7	the range of the value under its flag
+171	call.precondition	internal	cell_chain.c	25	7	internal check: Silicon's own check of the precondition of `free`
+173	assert.failed	postcondition	cell_chain.c	26	3	the postcondition of `g` may not hold	cell_chain.c:22:this is the postcondition
+175	assert.failed	missing-return	cell_chain.c	27	1	control may reach the end of `g` without returning a value
+177	assert.failed	leak	cell_chain.c	27	1	`g` may return while it still owns an allocation that its `ensures` does not hand back
+183	not.wellformed	internal	cell_chain.c	8	6	internal check: well-formedness of the contract of `cell`
+183	postcondition.violated	internal	cell_chain.c	8	6	internal check: Silicon's own check of the postcondition of `cell`
+184	not.wellformed	internal	cell_chain.c	8	6	internal check: well-formedness of the contract of `cell`
+184	postcondition.violated	internal	cell_chain.c	8	6	internal check: Silicon's own check of the postcondition of `cell`
+185	not.wellformed	internal	cell_chain.c	8	17	internal check: well-formedness of the contract of `cell`
+185	postcondition.violated	internal	cell_chain.c	8	17	internal check: Silicon's own check of the postcondition of `cell`
+191	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+192	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+193	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+193	postcondition.violated	internal	vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+194	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+194	postcondition.violated	internal	vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+200	not.wellformed	internal	vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+201	not.wellformed	internal	vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+206	not.wellformed	internal	cell_chain.c	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+207	not.wellformed	internal	cell_chain.c	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+215	not.wellformed	internal	cell_chain.c	20	5	internal check: well-formedness of the contract of `g (well-formedness)`
+216	not.wellformed	internal	cell_chain.c	20	5	internal check: well-formedness of the contract of `g (well-formedness)`
+224	not.wellformed	internal	cell_chain.c	8	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+225	not.wellformed	internal	cell_chain.c	8	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+233	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+234	not.wellformed	internal	vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+242	not.wellformed	internal	vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

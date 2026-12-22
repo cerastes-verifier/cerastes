@@ -1,0 +1,53 @@
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	5	6	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	5	6	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	6	5	internal check: well-formedness of the contract of `f`
+48	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	8	14	forms `&s->b`, but `s` may be null or point past the end of its object
+49	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	8	14	uses `s` after the object it points to may have ended
+72	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: automatic range invariant of `i`
+72	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: automatic range invariant of `i`
+73	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	10	3	this loop invariant may not hold on entry
+80	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	10	3	this loop invariant may not be preserved by an iteration
+81	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	11	24	signed `int` subtraction may overflow
+81	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	11	24	signed `int` subtraction may overflow
+82	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+84	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	13	8	dereferences `x`, which may be null
+85	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	13	8	writes `*x` without owning it: the object it points to may have ended, or `x` may be one past the end of its object
+88	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	14	7	signed `int` addition may overflow
+91	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends without the permission to `*x` that it began with
+94	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends without the permission to `*x` that it began with
+97	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends without the allocation `*x` that it began with
+99	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends with `*x` holding something other than what it began with
+100	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends with `*x` holding something other than what it began with
+101	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	15	3	an iteration of this loop ends with `*x` holding something other than what it began with
+103	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	passes `s`, which may point outside the structures this function holds
+104	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s`, which may not point to an allocation
+105	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+106	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s`, which may not be the start of an allocation
+107	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	the liveness cell of a block is at slot -2
+108	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s` while a pointer to it may still be in use elsewhere
+109	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	the lengths of a block
+110	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s` without owning all of it: `s->a` is not owned here
+111	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	the range of the value under its flag
+112	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	frees `s` without owning all of it: `s->b` is not owned here
+113	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	the range of the value under its flag
+114	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	16	7	internal check: Silicon's own check of the precondition of `free`
+116	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	17	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+122	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+123	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+128	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+129	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s08_member_param.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+137	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

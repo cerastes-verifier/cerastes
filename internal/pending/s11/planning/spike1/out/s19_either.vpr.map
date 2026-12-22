@@ -1,0 +1,120 @@
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	6	5	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f`
+34	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+35	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	7	5	internal check: well-formedness of the contract of `f`
+35	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+62	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	26	the value may not fit in `unsigned long` (a conversion must be exact)
+63	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+64	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	26	the value may not fit in `unsigned long` (a conversion must be exact)
+65	assert.failed	precondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+66	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	25	internal check: Silicon's own check of the precondition of `malloc`
+67	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	9	25	uses the pointer after the object it points to may have ended
+69	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	10	7	uses `p` after the object it points to may have ended
+71	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	11	12	negating the smallest value of `int` overflows
+73	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	11	5	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c:7:this is the postcondition
+76	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	13	41	internal check: Silicon's own check of the precondition of `malloc`
+77	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	13	41	uses the pointer after the object it points to may have ended
+79	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	14	7	uses `s` after the object it points to may have ended
+81	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p`, which may not point to an allocation
+82	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+83	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p`, which may not be the start of an allocation
+84	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	the liveness cell of a block is at slot -2
+85	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p` while a pointer to it may still be in use elsewhere
+90	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p` without owning all of it: `*p` is not owned here
+96	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	frees `p` without owning all of it: `*p` is not owned here
+101	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	the range of the value under its flag
+102	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	15	9	internal check: Silicon's own check of the precondition of `free`
+103	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	16	12	negating the smallest value of `int` overflows
+105	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	16	5	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c:7:this is the postcondition
+108	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	18	8	dereferences `s`, which may be null
+110	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	18	8	writes `s->a` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+113	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	19	8	dereferences `s`, which may be null
+115	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	19	8	writes `s->b` without owning it: the object it points to may have ended, or `s` may be one past the end of its object
+118	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	20	8	dereferences `p`, which may be null
+119	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	20	8	uses `p` after the object it points to may have ended
+120	assert.failed	out-of-bounds	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	20	8	writes `p[0]` outside the object `p` points into
+122	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	20	8	writes `p[0]` without owning it: the object it points to may have ended
+125	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	21	12	uses `p` after the object it points to may have ended
+128	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	23	11	forms `&s->b`, but `s` may be null or point past the end of its object
+129	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	23	11	uses `s` after the object it points to may have ended
+150	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	this loop begins without the permission to `*r`
+151	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	this loop begins without the permission to `*r`
+155	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: automatic range invariant of `i`
+155	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: automatic range invariant of `i`
+156	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	28	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	26	3	this loop invariant may not hold on entry
+164	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	26	3	this loop invariant may not be preserved by an iteration
+165	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	27	24	signed `int` subtraction may overflow
+165	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	27	24	signed `int` subtraction may overflow
+166	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	27	3	the measure of this loop may not decrease, or may not be bounded below by zero
+168	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	29	8	dereferences `r`, which may be null
+169	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	29	8	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+172	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	30	6	signed `int` addition may overflow
+175	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	31	3	an iteration of this loop ends without the permission to `*r` that it began with
+176	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	31	3	an iteration of this loop ends without the permission to `*r` that it began with
+179	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	31	3	an iteration of this loop ends without the permission to `*r` that it began with
+182	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	31	3	an iteration of this loop ends without the allocation `*r` that it began with
+185	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	passes `s`, which may point outside the structures this function holds
+186	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s`, which may not point to an allocation
+187	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s`, which may already be freed or may not be an allocation (a local, a global or a member)
+188	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s`, which may not be the start of an allocation
+189	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	the liveness cell of a block is at slot -2
+190	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s` while a pointer to it may still be in use elsewhere
+191	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	the lengths of a block
+192	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s` without owning all of it: `s->a` is not owned here
+193	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	the range of the value under its flag
+194	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	frees `s` without owning all of it: `s->b` is not owned here
+195	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	the range of the value under its flag
+196	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	32	7	internal check: Silicon's own check of the precondition of `free`
+197	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p`, which may not point to an allocation
+198	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+199	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p`, which may not be the start of an allocation
+200	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	the liveness cell of a block is at slot -2
+201	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p` while a pointer to it may still be in use elsewhere
+206	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p` without owning all of it: `*p` is not owned here
+212	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	frees `p` without owning all of it: `*p` is not owned here
+217	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	the range of the value under its flag
+218	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	33	7	internal check: Silicon's own check of the precondition of `free`
+220	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	34	3	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c:7:this is the postcondition
+222	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	35	1	control may reach the end of `f` without returning a value
+224	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	35	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+230	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+231	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+232	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+232	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+233	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+233	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+239	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+239	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+240	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+240	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+246	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+247	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+253	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+254	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+259	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+260	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+261	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+264	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s19_either.c	7	40	negating the smallest value of `int` overflows
+269	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+270	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+278	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+286	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`
+294	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

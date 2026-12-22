@@ -365,6 +365,9 @@ Three facts shape this record (the planning surveys; P72 confirms them):
     iteration and kept in a variable declared outside the loop (`heap_loop_replace_false_alarm.c`, M4.5d2b; with the
     platform's allocator the reallocated `q` may also alias `p` after the loop head, so `*p`'s rows are reported too). Facts:
     S37 (c), (d), (e).)*
+    *(S11, 2026-12-21: a pointer local of an array-allocated type, which record 0065 item 19 gave a range place over its
+    block in place of this item's cell, takes this item's cell place too, where the function does not hold the block's
+    token: record 0065 item 19, "Amended by S11".)*
 11. **Still rejected** (fail closed; one pin each, the message naming the session): an allocation size other than
     `sizeof(T)` (M4.5e2); an (A) call not converted directly to `T*` (`void *m = malloc(4)`, a discarded or tested
     result, `free(malloc(4))`; M4.7, M8); `void*` objects, parameters and results in user code and every other `void*`

@@ -1,0 +1,131 @@
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	5	6	internal check: well-formedness of the contract of `bump`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	6	5	internal check: well-formedness of the contract of `bump`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	7	5	internal check: well-formedness of the contract of `bump`
+34	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	7	5	internal check: Silicon's own check of the postcondition of `bump`
+39	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	8	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	9	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	8	5	internal check: well-formedness of the contract of `f`
+41	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	8	5	internal check: Silicon's own check of the postcondition of `f`
+72	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	12	39	internal check: Silicon's own check of the precondition of `calloc`
+73	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	12	39	uses the pointer after the object it points to may have ended
+75	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	13	7	uses `q` after the object it points to may have ended
+77	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	14	12	negating the smallest value of `int` overflows
+139	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: automatic range invariant of `i`
+139	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: automatic range invariant of `i`
+140	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	19	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	17	3	this loop invariant may not hold on entry
+162	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	17	3	this loop invariant may not be preserved by an iteration
+163	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	18	24	signed `int` subtraction may overflow
+163	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	18	24	signed `int` subtraction may overflow
+164	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	18	3	the measure of this loop may not decrease, or may not be bounded below by zero
+166	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	passes `q`, which may point outside the structures this function holds
+167	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+168	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+169	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+170	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+171	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	the liveness cell of a block is at slot -2
+172	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+173	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	the lengths of a block
+174	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+175	assert.failed	uninitialized	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs `q->bal` to have a value; it may not have one here
+176	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	the range of the value under its flag
+177	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs to own the whole allocation `q` points to, without owning it
+178	assert.failed	uninitialized	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	calls `bump`, which needs `q->n` to have a value; it may not have one here
+179	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	the range of the value under its flag
+180	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	10	uses `q` after the object it points to may have ended
+181	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	20	9	internal check: Silicon's own check of the precondition of `bump`
+182	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	21	9	uses `o` after the object it points to may have ended
+184	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	22	14	dereferences `o`, which may be null
+186	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	22	14	writes `o->bal` without owning it: the object it points to may have ended, or `o` may be one past the end of its object
+190	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	24	6	signed `int` addition may overflow
+193	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `o->bal` that it began with
+196	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `o->bal` that it began with
+199	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the allocation `o->bal` that it began with
+201	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+202	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+203	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->bal` holding something other than what it began with
+205	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `o->n` that it began with
+207	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+208	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+209	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `o->n` holding something other than what it began with
+211	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `q->bal` that it began with
+214	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `q->bal` that it began with
+217	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the allocation `q->bal` that it began with
+219	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+220	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+221	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->bal` holding something other than what it began with
+223	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends without the permission to `q->n` that it began with
+225	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+226	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+227	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop ends with `q->n` holding something other than what it began with
+228	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	25	3	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration
+230	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	passes `q`, which may point outside the structures this function holds
+231	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q`, which may not point to an allocation
+232	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q`, which may already be freed or may not be an allocation (a local, a global or a member)
+233	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q`, which may not be the start of an allocation
+234	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	the liveness cell of a block is at slot -2
+235	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q` while a pointer to it may still be in use elsewhere
+236	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	the lengths of a block
+237	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q` without owning all of it: `q->bal` is not owned here
+238	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	the range of the value under its flag
+239	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	frees `q` without owning all of it: `q->n` is not owned here
+240	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	the range of the value under its flag
+241	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	26	7	internal check: Silicon's own check of the precondition of `free`
+244	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	28	1	control may reach the end of `f` without returning a value
+246	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	28	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+252	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+252	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+253	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc`
+253	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: Silicon's own check of the postcondition of `calloc`
+259	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+260	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+265	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	5	6	internal check: well-formedness of the contract of `bump (well-formedness)`
+273	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	8	5	internal check: well-formedness of the contract of `f (well-formedness)`
+274	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c	8	5	internal check: well-formedness of the contract of `f (well-formedness)`
+282	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+283	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+284	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	48	7	internal check: well-formedness of the contract of `calloc (well-formedness)`
+292	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

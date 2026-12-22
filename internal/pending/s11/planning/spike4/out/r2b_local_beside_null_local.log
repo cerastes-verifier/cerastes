@@ -1,0 +1,1 @@
+/tmp/claude-1000/s/822702078268/scratchpad/spike4/r2b_local_beside_null_local.c:20: error: permission: calls `bump`, which needs to own the whole allocation `q` points to, without owning it

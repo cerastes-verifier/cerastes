@@ -1,0 +1,1 @@
+/tmp/claude-1000/s/822702078268/scratchpad/spike4/r1_param_beside_null_param.c:15: error: permission: calls `bump`, which needs to own the whole allocation `b` points to, without owning it

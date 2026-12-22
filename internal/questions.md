@@ -3248,3 +3248,157 @@ session's first message: "M4.6 Session 10 using a as the answer to questions 671
   before the failing check (question 681's move alone did not stop the C++20 timeout; same `expect:` line); Audit C's N1, outside
   question 683's list, taken as blocking; Audit E's over-refusal (`#if LEVEL > 0 && !defined(LOG_FILE)` with a string macro
   `LOG_FILE`) pinned with home M8 after more than three rounds on the item.
+
+## The planning of S11 (2026-12-21): questions 750 to 757
+
+**Answered by the owner in the planning's dialog (2026-12-21):**
+
+- **750. Spikes at planning.** Plan mode forbids writing files; the planning wanted three small spikes (the frozen
+  base binary on scratch programs; emitted Viper edited by hand; the same edit timed on the merge sort), scratch
+  files only in the session scratchpad, one verifier run at a time. **Answer: "Run them now"** (as at M4.5f3's
+  planning). Run: four spikes (the fourth, on the residuals, after answer 751);
+  `internal/pending/s11/planning/spikes.md`. Not taken: no spikes, each unknown a Step 0 table.
+- **751. The three guard residuals of the same loop place** (`internal/notes/m8.md`, "Added by M4.5e2 session 5";
+  all fail closed). **Answer: "Take all three"** (the widest of three options): S11 is two sessions against its row's
+  "1 (short)". Not taken: leave them in M8 (the planner's recommendation); take residual 3 only if shown. *A
+  correction of the question's text:* it said residuals 1 and 2 change "hundreds of programs"; the base
+  regeneration gives at most 134. Spike 4 then showed residuals 1 and 2 with three correct programs that fail
+  today, and no program for residual 3.
+
+**Settled by the planner, for the owner's review (each fail closed):**
+
+- **752. Where the cell place is emitted.** Every pointer local of an array-allocated type gets it, under `B != null
+  && !tk`; not only those whose assignments show they may need it. Spike 3 saw no cost; the plan's §5 fixes the
+  time rule before the session's numbers, with the narrowing by assignments as its pre-approved fallback.
+- **753. The types.** Every array-allocated element type: the eight integer types and the three character types
+  (M4.6 made character buffers array allocations, and spike 1 shows the limit for a `char` member). Tests pin
+  `int` and `char`.
+- **754. An explicit apart conjunct** between the cell place and another root's range place, although the token
+  ghost implies it: a reader of the Viper (and the lint) sees a conjunct, and the audit checks the implication
+  instead of resting on it.
+- **755. Part U, the unit-switch sweep.** A proof of the row's claim on the corpus: to each of the 681 heap programs
+  with a loop an unrelated function that allocates arrays of every element type is appended in a scratch checkout,
+  and every program must keep its `expect:` lines. What it finds in a loop's places is fixed in the row; what it
+  finds through record 0065 item 17's rows outside a loop (the per-type `free` rows, the `len == 1` user rows) is
+  listed in `internal/notes/m4.8.md` and told to the owner at the close; a must-fail program that verifies stops
+  the session unless its pin says it is a false alarm on a correct program.
+- **756. Residual 3 and a fourth sibling.** Residual 3 is closed by an argument and a pair of tests if the session
+  finds no program for it (table T-C); its fix is built only if a program shows it and the audit agrees with the
+  premise. The cold read found one more guard of the family that `m8.md` does not name (a cell place against an
+  array part whose root may be null, `lower.cpp` 28268): it is given the null test only if a program shows it in 30
+  minutes (table T-B), else it is a line in `m8.md`.
+- **757. Nothing of the planning on `main`.** M4.6 session 10 is live on `main`'s handoff and M4.7 on its own
+  branch; the planning's one commit is on the branch `s11`, and `plan.md`'s rows and the status entry are folded in
+  at S11's close (`plan-md-rows.md`, `status-entry.md`).
+
+## S11 session 1 (2026-12-21/22): settled without the owner, for review (questions 758 to 772)
+
+None lets a wrong program verify; an item has no soundness content unless it says it is fail closed. Reports:
+`internal/pending/s11/s1/` (`advisor-report-1.md`, `advisor-report-2.md`, the audits).
+
+**With the advisor:**
+- **758. The owner's flag clause in a unit with an array** (`flag_follows`, fail closed): its early return for an
+  array-allocated pointee is removed. Not taken: keep it (the sweep would then report `owning_loop_handoff_read.c`).
+- **759. A fifth kind of changed Viper line** (the separation rows of a written `owns_block` site against the new cell place)
+  is one the plan's table T-A may list, not a stop. No program of the suite shows it.
+- **760. The new place's conjunct `!tk` also guards the arms of a user invariant's read chains** (fail closed).
+- **761. The split of two pointers of different types stays** where it stood, by a condition that keeps the old case.
+- **762. Two defects of the base found by the probes are not fixed in S11** (both fail closed: a crash, an exit 3 on a correct
+  program): `internal/notes/m4.8.md`, "From S11", with reproducers.
+- **764. The self-test's pin of `h1c_free_in_the_loop`** (the number of mapped rows at one position, 3 to 4: the cell place's
+  own back-edge row) follows from the pre-approved V-A and is no `expect:` line: corrected.
+- **765. The null test's fourth site** (a value place against a heap array part) was taken by table T-B's third row, since two
+  correct programs fail for it; three of its programs lie outside the planning's count of 134.
+- **766. A place beside an array part of its own root** keeps the conjunct without the null test (equivalent there).
+- **767. Part B's 52 programs ran through Silicon on this workstation**, one run at a time, not on the box as the plan says for
+  batches over 40 runs: the box held M4.6 session 10's full check.
+- **768. The Memory page names the receiver limit** (question 763) with a workaround that a committed test shows.
+- **769. A gap of the lint older than S11** (a user clause whose read chain lost a range arm, or is gone, on one line lints
+  clean; not a gap of the verifier) is not closed in S11: `internal/notes/m4.8.md`, "From S11", with the mutants and two
+  rules to weigh. The auditor had marked it blocking by the letter of its briefing.
+- **770. The plan's gate "Part B in session 1 only if Commit 1 has landed by hour 5.5"**: the advisor allowed 04:30Z for
+  Commit 1 (and 06:00Z for Commit 2) in case the lint's re-reads passed it; Commit 1 landed at 03:46Z, two minutes inside the
+  plan's own gate, so the allowance was not used.
+
+**At the close, with the advisor** (`advisor-report-3.md`):
+- **771. The sweep's 15 differences are not fixed** (fail closed; no verdict changes): "As built" corrects the record's claim
+  to verdicts; `internal/notes/m4.8.md` and `m8.md` have the lines.
+- **772. The row closes with session 1**, with one shape of residual 3 not run (the base crashes on it).
+
+**By the orchestrator:** the sweep's tool keeps each copy's `native-ok` line (the harness refuses a positive without it), and its
+appended function returns early after each failed `malloc` (without that it did not verify in 200 s); a mutation battery of the
+lint bounded by class and line kind; the new lint rule for the read chains' arms (table T-L's third row left no choice: a mutant
+verified a must-fail program); the lint's exact admission of a guarded range atom's test (a correct new test was refused); four
+new tests reshaped around older limits of the lint, the originals kept (`lint-limits/`); a gap of the lint found by Audit LB
+(the `offset_of == 0` terms) sent to `internal/notes/m4.8.md` by analogy with 769; "the row cannot fail" accepted as the reason
+for five surviving mutant groups (the same condition is the loop's proved invariant); a false alarm of another cause pinned with
+home M8 (`heap_array_loop_share_given_false_alarm.c`: after a callee keeps a share of an array's first element, a loop may not
+write the other elements).
+
+**Open, for the owner:** question 763 (`internal/handoff.md` §8).
+
+## The planning of S16 (2026-12-22): questions 780 to 785, and the owner's answers to 671, 672, 727 and 763
+
+S16 numbers its questions from 780 (clear of M4.6's on the branch `m4.6`, M4.7's to 732 on the branch `m4.7`, and
+S11's 750 to 772); its sessions go on from 786. **M4.7 goes on from 800 once it passes 749** (the owner tells that
+session: it reads nothing of `main` before its Merge M).
+
+**The owner's answers of 2026-12-22, written in `main`'s handoff §8 after S11's close** (`git show
+119d3d93:internal/handoff.md`) **and in the M4.7 worktree's handoff:**
+- **763** (S11: a loop beside a structure pointer that may be null reports a false `permission`; fail closed).
+  **Answer (a):** a short session of its own before M4.8 (the rule, its proofs, an audit). It is S16's lane B. Not
+  taken: (b) M4.8; (c) M8, as pinned.
+- **727** (M4.7 session 2: a leak that is not reported beside an `owning` parameter of a function without a body;
+  unsound today). **Answer:** "Side session that can be combined with the side session that S11 asked for. I will
+  handle this." It is S16's lane A; its form is answer 781.
+- **671 and 672** were M4.6 session 9's questions. M4.6 session 10 had settled both on its branch on 2026-12-21
+  (the owner's first message: "M4.6 Session 10 using a as the answer to questions 671 and 672": 671 (a), nothing
+  built; 672 (a), question 667 built as `0d353fb0`); `main`'s handoff still listed them because S11 branched before
+  session 10 closed. On 2026-12-22 the owner wrote under them in `main`'s handoff: 671 "b"; 672 "b, can be done in
+  the same side session as the questions above and below". **672 is moot** (built on the branch `m4.6`; no work in
+  S16). **671:** question 780.
+
+**Answered by the owner in the planning's dialog (2026-12-22):**
+- **780. Which answer to question 671 stands.** Fail closed either way (no wrong program verifies): outside the
+  suite, some wrong programs whose callee keeps a lent read cell end in the internal check (exit 3) instead of
+  `permission` (Audit Q's S1). The question gave what (b) would be: (i) in a file that declares a predicate the lend
+  gets its text of before question 668 back (the lowering can know the file has a predicate; probe `p3` returns to
+  exit 1, probe `p4` returns from one error to two); (ii) for a call whose alias the caller can prove (`if (p == q)
+  keepr(p);`) no static test is known. **Answer: "(b) Build both halves"**: a third lane; the predicate half built,
+  the provable-alias half designed with the advisor and built only if a sound static test is found, else parked with
+  its probe. It replaces (a) of 2026-12-21. Not taken: (a) keep it listed (the planner's recommendation); (b) the
+  predicate half only.
+- **781. The form of lane A's fix (question 727).** **Unsound as first worded.** The plan's cold read found, by
+  reading (nothing was run), that keeping the dropped clause only for a function without a body would let a second
+  file free a block that the defining file never proved: today cerastes drops `owns_block(*r)` on both sides when the
+  result could be the `owning` parameter's object (`src/vir/lower.cpp` 9517, 24002 to 24007, 24385 to 24390), and a
+  body is reported only if it still holds a block at its return. M4.7 closed the same mechanism for `static` locals
+  with a refusal (record 0076 item 8 (B)). **Answer: "Both sides"**: the clause is kept for a function without a
+  body, and a function with a body proves it at each return where the result is not the covered object; the Viper
+  of the functions that hand out a `static` structure with an owning field changes too (counted in Step 0; no
+  verdict expected to change; the time rule applies); if the time rule fails or an `expect:` line would change, the
+  session stops and asks, with the refusal as the fallback. Not taken: the refusal at the declaration (sound, the
+  smallest change; a correct program of the shape rejected until M6 or M8); the clause for a declaration only, with
+  the two-file gap stated beside question 726's (not recommended: it opens a hole where the tool fails closed today).
+
+**Settled by the planner, for the owner's review:**
+- **782. Lane B's null test is uniform at the receiver sites** (fail closed either way; sound by the same argument:
+  where the other root is null every value place of it is off). It changes the Viper of the about 122 programs that
+  question 763 named to the owner, 9 of them in the form where an outcome could change; the 113 are text only by
+  the axioms `member_inv` and `loc_nonnull` (inferred by S11's edg-backend, not run). Not taken: the test only where
+  the other place is a member of its root (about 9 programs): a rule with a case split that leaves the forms the
+  count could not see to the axioms.
+- **783. Three lanes at once** (no soundness content): the three fixes touch disjoint functions of `lower.cpp`, so
+  each lane has a worktree, an il-analyst and a test-mutator of its own, with one edg-backend and one lint-owner
+  (the owner: "you may use additional agents beyond our normal 3-4 but using the existing agents definitions");
+  one build at a time on the machine; lane A lands first; lane C's code only behind a gate at hour 4.5.
+- **784. The base is `main`** (no soundness content): nothing waits for M4.6's or M4.7's merge; S16 merges `main`
+  before its full check if it moved, and its close writes what M4.7's Merge M must know (lane A's `closure_cover`
+  and M4.7's `may_cover` and `cov_of` are one mechanism; lane A's tests are the tripwire).
+- **785. Lane C's alias half has one candidate** (fail closed): a call dominated by a test that equates the lent
+  parameter with a pointer rooted in a held group keeps the text of before 668. A mapped row at the return for the
+  aliased model, which would also close the listed keeping-callee limit of record 0075 item 9, is not built without
+  the owner (it changes the Viper of every function that holds a group and returns a parameter's atom): counted by
+  a scan, a question at S16's close.
+- **The planning ran no spike** (nothing was built or run): each unknown is a Step 0 table of the plan. One cold
+  read (a read-only agent): `internal/pending/s16/planning/cold-read.md`.

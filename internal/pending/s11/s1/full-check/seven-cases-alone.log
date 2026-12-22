@@ -1,0 +1,12 @@
+Tue Dec 22 10:33:35 AM UTC 2026
+PASS  build/vir-selftest/bit_xor_chain_eight_range_s128.vpr
+PASS  build/vir-selftest/bit_xor_chain_eight_range_s32.vpr
+PASS  build/vir-selftest/bit_xor_chain_eight_range_s64.vpr
+PASS  build/vir-selftest/bit_xor_chain_eight_range_u128_wrong.vpr
+PASS  build/vir-selftest/bit_xor_chain_eight_range_u32_wrong.vpr
+PASS  build/vir-selftest/bit_xor_chain_eight_range_u64_wrong.vpr
+PASS  build/vir-selftest/e1e2e_rrcall_t_distinct.vpr
+
+7 passed, 0 failed, 0 skipped
+exit 0
+Tue Dec 22 10:40:03 AM UTC 2026

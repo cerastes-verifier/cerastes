@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 7.14s:
+  [0] Assert might fail. Assertion false might not hold. (r2b_local_beside_null_local.vac.vpr@230.10--230.15)
+
