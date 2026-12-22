@@ -3274,7 +3274,18 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   block twice); (c) leave the shape as it is today (717's hole stays for it). The rest of the question was settled with
   the advisor (`internal/pending/m4.7/s2/advisor-report-2.md`): for every other `static` local record 0054's rows for
   contracts without a body are not drawn (record 0076 item 8).
-- **726 and 727** are the owner's, open: `internal/handoff.md` §8 (two holes older than this row).
+- **726. Two files can hold one `static` structure: (b) now, with (c) as the fix's home** (the owner, 2026-12-22, written in the
+  handoff: "b now with c as the fix home"). Unsound today, older than this row: a function hands out the address of its `static` local (`return &v;` under
+  `ensures(r, owns(*r))`), and a file that only declares it proves that two calls return two objects; in the defining file a
+  parameter under `owns` is taken to be another object than the one the function returns. The page "Verifying a program"
+  (the single-unit assumption) states the gap and the ways around it (M4.7 session 3); the fix is M6's contract manifest, in which
+  the contract says "the same object each time". *Not taken:* (a) refuse such a function when its name has external linkage
+  (about 18 `expect:` lines).
+- **727. A leak that is not reported beside an `owning` parameter of a function without a body: a side session** (the owner,
+  2026-12-22, written in the handoff: "Side session that can be combined with the side session that S11 asked for. I will handle
+  this"). Unsound today, older than this row; the proposed fix is (a) of the question: the lowering keeps the clause that
+  hands over `*r`'s block when a function without a body does not cover it (program and control:
+  `internal/pending/m4.7/s2/probes/q727_p2.c`, `q727_p2_control.c`; `git show d38b89dc:internal/handoff.md` §8 has the full text).
 - **728. Which `static` locals cover the output of a function without a body** (settled with the advisor after Audit X;
   `internal/pending/m4.7/s2/advisor-report-4.md`, `auditor-report-3.md`). Audit X found a wrong program that verifies, on
   Commit 1 too: a declared-only function returns a pointer to a part of a `static` structure whose address an exported
@@ -3305,3 +3316,24 @@ points as the orchestrator raised them: `record-open-points.md` beside it.)*
   `obj_delete(p)` beside a `static` counter was a false error). Sound: the first by the argument of 728, the second because
   every row of an amount is asserted.
 
+**Settled with the advisor in session 3** (`internal/pending/m4.7/s3/advisor-report-1.md`), for the owner's review:
+- **733. Part B (contract types, the plan's session 4) may open in session 3** once Commit 3 (the pin) has landed, under gates:
+  Merge M first if `main` holds M4.6's close; Commit 3 by about hour 5; no compaction; Audit F and P94 (d) without an open
+  blocking item; nothing of Part B in Commit 3; the advisor before Commit 4; one full check, after the last code change; if Part
+  B cannot land by about hour 10, the session closes on Commit 3. No soundness content.
+- **734. P94 (d) runs before the fork series is merged**, not as Part B's first step: a finding after the merge would cost the
+  suites, a second merge and a second pin. No soundness content.
+- **735. Two function typedefs of one name, one of them with a contract, in C++** (fail closed; the branch record 0076 item 12
+  already named, so not put to anybody). A using-declaration or a using-directive can make two typedefs of one name and one
+  function type a single name, and the declaration then shows one of them: a written `requires` would be dropped without a word.
+  cerastes refuses such a pair at the second declaration, used or not. *Price:* two unrelated namespaces that give one name to one
+  signature, one with a contract, are refused though nothing merges them; rename one. *Alternative:* the front end compares the
+  lists where lookup merges: exact, one more fork commit with its suites and audit.
+- **736. Two structures without a tag in rule (C)** (a wrong program verified, before this row too; found by Audit F's point 5,
+  which record 0076 item 8 had left open for it; settled by the record and the audit's proposal, refusal only). `typedef struct {
+  int v; } A;` and `typedef struct { int v; } B;` are two types in one file, and C calls both compatible with one structure without
+  a tag in another file, so a function defined there may return this file's `static A` as a `B *` with no cast and no diagnostic from
+  gcc or clang; a `check` that the two objects are apart verified and is false when the program runs. **Settled:** the type test of
+  rule (C) reads two structures as one when neither has a tag, or both have the same tag, and their members correspond; the
+  `static` local is then refused at its declaration (`cerastes-unsupported_declaration`: declare it at file scope). *Alternative:* any
+  two structures without a tag count as one: simpler, and it refuses more.

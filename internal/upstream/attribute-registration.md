@@ -620,7 +620,7 @@ instantiation scope that was pushed after the code was entered is on the scope s
 first), which also ends the false refusal of a ghost statement that instantiated a constexpr or deduced-return template (its body's
 statements were counted as the code's). B5 (S25): a set of overloads that are all spec-only hides a function of an enclosing scope from real code; when resolution finds no viable function in the set no function is selected and nothing was refused; the name of such a set is now refused as a single one is. **Not built:** the mixed set (a function of the program and a spec-only overload of one name in one scope, an ambiguity between them): the general rule would be in overload resolution; the embedding program closes it by giving a spec-only function a name that nothing else declares.
 
-### 5.16 T1 to T4: a contract on a typedef of a function type (branch `cerastes-fntype`, from `f6ef17b29e`; local, not pushed)
+### 5.16 T1 to T5: a contract on a typedef of a function type (branch `cerastes-fntype`, from `f6ef17b29e`; local, not pushed)
 
 What it does. A registered, entity-attached attribute with the new flag `RAF_TYPEDEF_FUNCTION_TYPE` (the feature macro is
 `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES`, the test attributes `edg::r_tpre`, `edg::r_tpost`, `edg::r_tany`) can also stand
@@ -656,18 +656,34 @@ attribute's target cannot have a property switch for `r` (there is no routine to
 | T2 | `b79f89bc56` | A signature that starts with `R` names the result |
 | T3 | `3e793816f6` | A later declaration of the typedef must have the same attributes; the feature macro |
 | T4 | `59c521cb6e` | The pending-change notes: shorter titles and `allowed_words` (notes only) |
+| T5 | `0fb5ec0fc8` | Tests only, of refusals that hold: the flagged attribute on a declarator that is not a typedef's, and later declarations whose attributes read the same and bind differently |
 
 Tests (C++20 and C23; recorded with `edgy -W`, both 64-bit configurations): `GH-typedef-fn`, `-c`, `-err`, `-err-c`,
-`-result`, `-result-c`, `-result-err`, `-redecl`, `-redecl-c`, `-redecl-err`, `-redecl-err-c`.
+`-result`, `-result-c`, `-result-err`, `-redecl`, `-redecl-c`, `-redecl-err`, `-redecl-err-c`, and (T5) `-decl-err`,
+`-decl-err-c`, `-redecl-bind-err`.
 
 Not built, and where the attributes can be lost afterwards (a reader must rest on the typedef, not on a type that the
 front end composed): the composite type of a redeclared variable or function, or of the arms of `?:`, can name another
 typedef of the same function type (each arm or declaration wins in some order) or be a plain function type without
 attributes, with no diagnostic (`extern F *p; extern int (*p)(int);`); two function types with different contracts are
-the same type to the language, so a conversion between them is silent; a using-declaration that follows a typedef of
-the same name, or a using-directive that brings a second one, is not compared; a template substitution that rebuilds a
-function type copies no attribute of it (a namespace-scope typedef's type is never dependent); a function declared with
-the typedef does not get them. Modules (IFC) and the correspondence of several translation units were not examined.
+the same type to the language, so a conversion between them is silent; a template substitution that rebuilds a
+function type copies no attribute of it (a namespace-scope typedef's type is never dependent); a non-member function
+declared with the typedef and then defined does not keep them. Modules (IFC) and the correspondence of several
+translation units were not examined.
+
+Copies of the routine entry that KEEP the attributes, so a reader can reach them without the typedef that wrote them
+(it has to look at the attributes of every routine entry it reaches, and to take a contract only from the typedef
+whose own declarator wrote them): a GNU attribute of the function type (`noreturn`, `const`, `warn_unused_result`,
+`nonnull`, `alloc_size`, `[[gnu::const]]`) on a declarator copies the function type with them, so the variable's type
+is over a new `tk_routine` entry with no typedef on the way; the same on a second typedef
+(`typedef F NF __attribute__((noreturn));`) gives a second typedef whose own entry carries them; a member function
+declared with the typedef has them on its type; and the composite type of a redeclared variable, parameter or result
+can be the typedef's own entry without the typedef (`extern int (*v)(int); extern F *v;`).
+
+Lookups that merge two typedefs of one name with different attributes, with no diagnostic (the variable's type names
+one typedef, so a program that reads it cannot tell that there was another): a using-declaration that follows a typedef
+(the typedef wins); two using-directives (the last one's is taken); two using-declarations in one scope (the first
+wins); an inline namespace and its parent (the inline namespace's wins).
 
 ## 6. What an embedding program writes and what it gets
 

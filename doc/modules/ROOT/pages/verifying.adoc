@@ -1427,6 +1427,18 @@ does not know it. A `static` local has no name a contract could use: a function 
 elsewhere may change it by calling back into this file, so its value is unknown after
 such a call (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
 
+[#one-static-two-files]
+*A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*
+A function may return the address of its `static` local (`static struct s v; return &v;` under
+`CERASTES_ENSURES(r, r != NULL && cerastes_owns(*r))`), and every call returns the same object. Its own file
+knows that. A file that only declares the function does not: it reads the contract as a new object for each
+call, so after `a = where(); b = where();` it proves `a != b`, and that a write to `*a` leaves `*b` as it was.
+Both are false when the program runs. The file that defines `where` has the same gap in the other direction:
+in a function that owns what its parameter points to, it takes the parameter to be another object than the one
+`where` returns, although the other file may pass `where()` itself. Until cerastes compares the contracts of several
+files, call such a function from its own file only (declare it `static`), or make the variable a file-scope one that the
+contracts name.
+
 A function defined elsewhere with a `cerastes::ref_to_uninit` parameter is also
 trusted to leave an object that had a value with one
 (xref:memory.adoc#initialization[Initialization through pointers]); in pass:[C++]

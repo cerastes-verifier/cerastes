@@ -39,6 +39,12 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
+#if !EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES
+// clang-format off
+#error "cerastes M4.7 needs the EDG fork's attributes on a typedef of a function type (RAF_TYPEDEF_FUNCTION_TYPE): pin the fork series (decision 0076 item 12)"
+// clang-format on
+#endif
+
 namespace cerastes {
 namespace {
 

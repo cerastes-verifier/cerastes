@@ -13,7 +13,7 @@ in both places.
 
 | Component | Pin | Obtained by |
 |---|---|---|
-| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `f6ef17b29ea82b6dc7efa747e4ade766bd0ada82` (2026-12-11, M4.5f3 Part E): the tip of the branch `cerastes-ghost`, the spec-only series of decision 0074 item 14 (33 commits) on the previous pin `f0ed5525af` (the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`, through the fix branch of EDG bug 0022); an ancestor of the fork's `cerastes` (`f60b5cabed`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
+| EDG front end | the organization's fork `cerastes-verifier/edg-compiler`, branch `cerastes` (decision 0066, since 2026-12-04; submodule URL https://github.com/cerastes-verifier/edg-compiler.git; from 2026-10-14 to 2026-12-04 the owner's fork `mborland/compiler`, decision 0009), currently at the fork's `0fb5ec0fc83e8b99b1314204eaf75c4fa546ac50` (2026-12-22, M4.7 Part E): the tip of the branch `cerastes-fntype`, the series of decision 0076 item 12 (5 commits: a registered attribute on a typedef of a function type) on the previous pin `f6ef17b29e` (the tip of `cerastes-ghost`, decision 0074 item 14, on the cerastes series merged with upstream `edgcpp/compiler` `main` `ec2f12cffa`); an ancestor of the fork's `cerastes` (`c7c4769bca`), not its tip: the upstream merge in between is M5b's (question 579). The base was upstream `034385ba0a` (`7.0-33`) in M2; see "Pin history" | submodule `third_party/edg`; stock preset `macos-arm-clang-debug`, built out of tree in `build/edg` |
 | vlibc (C library contracts, decision 0030; from M4.5d1, decision 0046) | `cerastes-verifier/vlibc` `main` at `5962865a20f35c369bfb909a0376b9d26c1ac0e8` (2026-10-29: layout, CMake, tests, CI; `<vlibc/stdlib.h>` with `abort`, `exit` and `_Exit`); submodule URL https://github.com/cerastes-verifier/vlibc.git | submodule `third_party/vlibc` (headers only, nothing to build); guarded by `scripts/vlibc_tree.py`; its trusted contracts listed in `tests/vlibc/trusted_contracts.txt` (decision 0046 item 8) |
 | Silicon | `viperproject/silicon` tag `v.26.08-release` = `6b540aa45e5af214f4727b7be463ce84b328fabd` | submodule `third_party/silicon`; `sbt assembly` → `target/scala-2.13/silicon.jar` |
 | Silver | `viperproject/silver` `f02e7010639f314447d74732146644565aa8d135` (`v.26.08-release`, the commit Silicon's tag records) | nested submodule `third_party/silicon/silver` |
@@ -249,6 +249,20 @@ binary in a container and checks its outcomes against the recorded ones
   exactly the pin's own differences (`edg_x86_64` 10, `edg_x86_64_cp` 2), no spec-only test among them (session 2,
   `internal/pending/m4.5f3/s2/reports/edg-fork-report-9.md`). The
   owner pushed the fork's `cerastes` before the move, so the pin is fetched from `origin`.
+
+- **The typedef series (M4.7 Part E, 2026-12-22; decision 0076 item 12).** `f6ef17b29e` → `0fb5ec0fc8`, the tip of the fork branch
+  `cerastes-fntype` (5 commits, T1 to T5 of `internal/upstream/attribute-registration.md` §5.16), not the fork's `cerastes`
+  (`c7c4769bca`), which merges the series beside the unpinned upstream merge (M5b's, question 579); the pin guard holds because the
+  tip is an ancestor of `cerastes`. No upstream commit comes in. Under `src/`: a registration flag
+  `RAF_TYPEDEF_FUNCTION_TYPE` and the feature macro `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES` (`attribute.h`), the accepted position
+  and the redeclaration check (`attribute.c`, `declarator.c`, `declarator.h`, `decls.c`, `decls.h`); `il_def.h` and every
+  `il*` file unchanged, no IL layout change. **cerastes sets the flag on no attribute at this pin** (Part B does), so nothing changes:
+  against the pin before, 13,376 regenerated Viper files and their maps byte-identical, the rejection corpus (4,908 runs) and its
+  texts, 10,118 walker listings and the 1,448 golden and front-end tests the same (on the box, at the commit itself;
+  `internal/pending/m4.7/s3/edg-fork-report-2.md`, `edg-backend-e-report-1.md`). The fork's two 64-bit suites at `59c521cb6e` (the tip
+  without its last commit, which holds tests only): exactly the pin's own differences (`edg_x86_64` 10, `edg_x86_64_cp` 2); at the merge, that
+  branch's own (9 and 6).
+  Audit F read the series (`internal/pending/m4.7/s3/auditor-report-1.md`): nothing blocking.
 
 ## Dependabot
 

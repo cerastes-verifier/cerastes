@@ -231,8 +231,13 @@ nothing is written about a value.
      rounds 3 and 4): C converts `enum color *` to `int *` without a cast, and gcc's default flags let a function
      return an `int *` as an `unsigned *` (a `char *` as an `unsigned char *`) without a diagnostic, so a function
      defined elsewhere can return the address of the local under the other type. Such a match is never listed by the
-     cover, which goes by exact types, so the local is refused. (Two structures without a tag and with the same members
-     are distinct types here and both compatible with one type of another file: not examined yet, session 3's audit.) A
+     cover, which goes by exact types, so the local is refused. **It reads two structures as one type too when neither has a
+     tag, or both have the same tag, and their members correspond** (the same number, in order, the same names and
+     bit-field widths, member types that the test itself reads as one; question 736, session 3's Audit F, point 5): C calls
+     both compatible with one type of another file (C 6.2.7), which then returns the `static A` as a `B *` without a cast
+     or a diagnostic, and a wrong comparison verified, before this row too. In C++ such a structure takes its typedef's
+     name and has no such compatibility. Two structures of different tags stay two types: the other file cannot return one
+     as the other without a cast or a diagnostic, and compilers treat the two as not aliasing. A
      range atom and a predicate instance in such an `ensures` are refused today; the row that accepts them extends (C).
    - One helper, used by the lowering's `cov_of` itself, decides "handed out" and the allow-list for the encoder, which
      reports, and for `check.cpp`, which recomputes both behind it. A function with a body that calls a declared-only
@@ -267,9 +272,9 @@ nothing is written about a value.
 
 **The fork series and the pin (Part B)**
 
-12. **The series** (branch `cerastes-fntype` from `f6ef17b29e`, four commits, tip `59c521cb6e`; tests in C23 and C++20
-    under test attributes, no `cerastes` string in EDG; merged into the fork's `cerastes` when its suites have run on
-    the box and Audit F has passed; `internal/upstream/attribute-registration.md` §5.16). A new registration flag,
+12. **The series** (branch `cerastes-fntype` from `f6ef17b29e`, five commits, tip `0fb5ec0fc8`, cerastes's pin since
+    Commit 3; tests in C23 and C++20 under test attributes, no `cerastes` string in EDG; merged into the fork's `cerastes` as
+    `c7c4769bca` after its suites on the box and Audit F; `internal/upstream/attribute-registration.md` §5.16). A new registration flag,
     `RAF_TYPEDEF_FUNCTION_TYPE`: an entity-attached attribute that has it may also stand after the parameter list of
     **the function declarator of a typedef declaration at file or namespace scope** whose declared type is that
     function type, with a prototype, written `F(params)` with no parentheses around the name, the only name the
@@ -277,8 +282,13 @@ nothing is written about a value.
     result name is allowed with the scopes a function's `ensures` has. A later declaration of the typedef must repeat
     an equivalent list, also when one of the two has none, else it is an error (the typedef keeps its first type, so a
     different contract would vanish). Two typedefs of one name that C++ lookup merges (a using-declaration after a
-    typedef, two using-directives) are not compared: P94 (d) says what the reader sees, and a use of such a name is
-    refused if it cannot tell. Everything else stays #1835: a typedef of a pointer to a function, an alias-declaration,
+    typedef, two using-directives) are not compared, and the declaration then shows one of them only: the other's
+    contract is nowhere on it (P94 (d)). So in C++ **cerastes refuses a contract type beside another function typedef or
+    alias of the same unqualified name and the same function type**, wherever the two stand in the unit, used or not (the
+    IL keeps every typedef); two of different signatures never merge (question 735). **A copy of the routine type that keeps
+    the contract without its typedef** (a GNU attribute of the function type on a declarator or on a second typedef, a member
+    function declared through the type, a composite type) is refused too: the reader looks at the attributes of every routine
+    type it reaches, and takes K only from the typedef whose own declarator wrote them (Audit F, S1). Everything else stays #1835: a typedef of a pointer to a function, an alias-declaration,
     a block-scope or member typedef, a template, several names. The macro `EDG_TYPEDEF_FUNCTION_TYPE_ATTRIBUTES` says
     that the front end has it. cerastes sets the flag on `requires` and `ensures` only, **in the commit that lands the
     reader** (the pin moves first and changes nothing). **A function declared through a contract type is refused by
@@ -367,7 +377,7 @@ and C++20):
 | (a) the type | in each declaration's own type the typedef survives from the pointer to the routine type, at every position and in every spelling; the composite type of several declarations loses it, for functions and for variables; `seq_shape` takes none of them, but a user's typedef of the header's own shape | item 1 as written, read from `declared_type`; the comparison extended to results and variables; a contract on the sequence shape refused |
 | (b) the callee | a plain value expression at every form; `(*p)` one indirection whose type equals its operand's; no conversion node | item 6 as written; `(**p)(v)` pinned |
 | (c) the designator | the routine, its address or the folded constant, the last in C too; many refused spellings fold to that constant and are told apart by its source tree only | item 4 with the source-tree rule |
-| (d) under the series | session 4's (Part B's first step) | |
+| (d) under the series (session 3, before its merge; tip `59c521cb6e`, whose `src/` is the pin's; `internal/pending/m4.7/s3/edg-backend-report-1.md`) | the contract sits on the typedef's `tk_routine` entry, in written order, with record 0007 item 6's parameter levels and result name; every spelling reaches it through the typedefs of the declaration's own type (a C++ `auto` variable's through its deduced type); a redeclared typedef keeps the first entry and must repeat the list. Two silent losses: a function declared through the type (`T f;`), and two typedefs of one name that C++ lookup merges. No contract is accepted on any declarator but a typedef's (63 programs) | item 1's reader, unchanged from the plan; both losses are refused by cerastes (items 1 and 12); nothing more needed from the fork |
 | (e) the graph's readers | three, all after the last body; no reader before; the VIR's own graph is rebuilt from the calls and sees the dispatcher | item 7's completion point, with no move and no pre-pass |
 
 **S62** (the second il-analyst, 2026-12-21, `internal/pending/m4.7/s1/il-analyst-s62-report-1.md` and `-2.md`; Silicon
@@ -404,7 +414,7 @@ not guarantees):
   contract can tell it that the call writes `*p`. The way out is a file-scope variable.
 - What item 8 catches of a handed-out local is the result of a function without a body. The local can also come back as
   an argument (`poke(where())` from another unit), and another unit reads two results of `where()` as two objects: both
-  are older than this row and unsound in principle (question 726). A function of another file that returns the pointer
+  are older than this row and unsound in principle (question 726: stated on the page, fixed by M6's contract manifest). A function of another file that returns the pointer
   under a type of another width or kind, by a cast, is not caught either: cerastes refuses that file, and trusts it
   when it is not verified.
 - Limits: two `owning` `static` locals over calls of two declared-only functions that each hand back an owned object
