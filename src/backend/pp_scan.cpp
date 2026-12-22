@@ -46,6 +46,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <tuple>
 
 namespace cerastes {
@@ -117,6 +118,11 @@ bool is_id_start(char c)
 bool is_id_char(char c)
 {
     return is_id_start(c) || std::isdigit(static_cast<unsigned char>(c)) != 0;
+}
+
+bool raw_string_prefix(const std::string& name)
+{
+    return name == "R" || name == "LR" || name == "uR" || name == "UR" || name == "u8R";
 }
 
 bool is_hex(char c)
@@ -199,6 +205,195 @@ size_t quoted_end(const std::string& s, size_t q)
     return std::string::npos;
 }
 
+// How the front end takes an integer constant in a condition (decision 0011 item 4, question 683), against GCC and Clang: alike
+// (`none`), or not without a word: above 2^64 - 1 (`above_u64`), or above 2^63 - 1 and decimal without a `u` or with another
+// suffix than `u` and `l` (`signedness`: the front end keeps it signed).  A `.` or an exponent makes the number a floating
+// constant, which no condition may hold.
+enum class IntegerKind
+{
+    none,
+    signedness,
+    above_u64
+};
+
+IntegerKind integer_kind(const std::string& t)
+{
+    std::uint64_t base {10U};
+    size_t k {0U};
+    if (t.size() > 1U && t[0] == '0')
+    {
+        const bool hex {t[1] == 'x' || t[1] == 'X'};
+        const bool binary {t[1] == 'b' || t[1] == 'B'};
+        base = hex ? 16U : (binary ? 2U : 8U);
+        k = hex || binary ? 2U : 1U;
+    }
+    std::uint64_t value {0U};
+    bool over {false};
+    for (; k < t.size(); ++k)
+    {
+        const unsigned char c {static_cast<unsigned char>(t[k])};
+        if (c == '\'')
+        {
+            continue;
+        }
+        std::uint64_t digit {0U};
+        if (std::isdigit(c) != 0)
+        {
+            digit = static_cast<std::uint64_t>(c - '0');
+        }
+        else if (base == 16U && std::isxdigit(c) != 0)
+        {
+            digit = static_cast<std::uint64_t>(std::tolower(c) - 'a' + 10);
+        }
+        else
+        {
+            break;
+        }
+        if (value > (UINT64_MAX - digit) / base)
+        {
+            over = true;
+        }
+        else
+        {
+            value = value * base + digit;
+        }
+    }
+    const std::string suffix {t.substr(k)};
+    if (suffix.find_first_not_of("uUlLzZwWbB") != std::string::npos)
+    {
+        return IntegerKind::none;
+    }
+    if (over)
+    {
+        return IntegerKind::above_u64;
+    }
+    const bool unsigned_type {base != 10U || suffix.find_first_of("uU") != std::string::npos};
+    const bool plain_suffix {suffix.find_first_not_of("uUlL") == std::string::npos};
+    return value > static_cast<std::uint64_t>(INT64_MAX) && !(unsigned_type && plain_suffix) ? IntegerKind::signedness
+                                                                                             : IntegerKind::none;
+}
+
+// Whether `( "NAME" )` and the end of the line follow at s[k], blanks and block comments between: the argument of `#pragma
+// push_macro` and `pop_macro` that the front end, GCC and Clang read alike (decision 0011 item 4, question 683)
+bool plain_macro_name_argument(const std::string& s, size_t k)
+{
+    const size_t n {s.size()};
+    const auto skip = [&]()
+    {
+        while (k < n)
+        {
+            const size_t close {s.compare(k, 2U, "/*") == 0 ? s.find("*/", k + 2U) : std::string::npos};
+            if (close != std::string::npos)
+            {
+                k = close + 2U;
+            }
+            else if (is_blank(s[k]))
+            {
+                ++k;
+            }
+            else
+            {
+                break;
+            }
+        }
+    };
+    const auto take = [&](char c)
+    {
+        skip();
+        if (k >= n || s[k] != c)
+        {
+            return false;
+        }
+        ++k;
+        return true;
+    };
+    if (!take('(') || !take('"'))
+    {
+        return false;
+    }
+    const size_t first {k};
+    while (k < n && is_id_char(s[k]))
+    {
+        ++k;
+    }
+    if (k == first || k >= n || s[k] != '"')
+    {
+        return false;
+    }
+    ++k;
+    if (!take(')'))
+    {
+        return false;
+    }
+    skip();
+    return k >= n || s[k] == '\n' || s.compare(k, 2U, "//") == 0;
+}
+
+// The index after the blanks and the block comments at s[k]
+size_t skip_blanks_and_comments(const std::string& s, size_t k)
+{
+    while (k < s.size())
+    {
+        const size_t close {s.compare(k, 2U, "/*") == 0 ? s.find("*/", k + 2U) : std::string::npos};
+        if (close != std::string::npos)
+        {
+            k = close + 2U;
+        }
+        else if (is_blank(s[k]))
+        {
+            ++k;
+        }
+        else
+        {
+            break;
+        }
+    }
+    return k;
+}
+
+// An identifier character of the ASCII ones
+bool is_plain_id_char(char c)
+{
+    const unsigned char u {static_cast<unsigned char>(c)};
+    return u < 0x80U && (std::isalnum(u) != 0 || c == '_');
+}
+
+// Whether `(`, one number of ASCII letters and digits alone, and `)` follow at s[k] (decision 0011 item 4 (f))
+bool plain_number_call(const std::string& s, size_t k)
+{
+    k = skip_blanks_and_comments(s, k);
+    if (k >= s.size() || s[k] != '(')
+    {
+        return false;
+    }
+    k = skip_blanks_and_comments(s, k + 1U);
+    if (k >= s.size() || std::isdigit(static_cast<unsigned char>(s[k])) == 0)
+    {
+        return false;
+    }
+    while (k < s.size() && is_plain_id_char(s[k]) && s[k] != '_')
+    {
+        ++k;
+    }
+    k = skip_blanks_and_comments(s, k);
+    return k < s.size() && s[k] == ')';
+}
+
+// Whether s[k] starts an identifier of ASCII characters that nothing but blanks and comments follows on the line
+bool one_name_ends_line(const std::string& s, size_t k)
+{
+    if (k >= s.size() || !is_plain_id_char(s[k]) || std::isdigit(static_cast<unsigned char>(s[k])) != 0)
+    {
+        return false;
+    }
+    while (k < s.size() && is_plain_id_char(s[k]))
+    {
+        ++k;
+    }
+    k = skip_blanks_and_comments(s, k);
+    return k >= s.size() || s[k] == '\n' || s.compare(k, 2U, "//") == 0;
+}
+
 } // namespace
 
 namespace {
@@ -250,10 +445,18 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     std::set<std::string> params {base_params};
     bool all_params {false};
     Operand last;        // the previous token of the replacement list
+    Operand paste_left;  // the token before the last `##` of the list
     Operand left;        // the left outer operand of the paste that the middle operand follows
     Operand mid;         // the parameter between two pastes
     int paste_state {0}; // 0 none; 1 after the first `##`; 2 after the middle parameter; 3 after the second `##`
     bool stringize_next {false}; // the previous token is a single `#` (or `%:`): a parameter after it is stringized
+    bool in_condition {false};   // the line is an `#if` or `#elif` line (`hazards->conditions.back()`)
+    bool in_include {false};     // the line is a computed `#include` (`hazards->computed_includes.back()`)
+    int defined_state {0};       // 1: the previous token is `defined`; 2: it is the `(` after `defined`
+    bool only_defined {false};   // every name on the condition's line so far is `defined` or an operand of it
+    bool after_pragma {false};   // the previous token is the directive name `pragma`
+    std::string
+        last_parameter; // the parameter just read in a parameter list: a `...` after it makes it the variadic one
     size_t i {0U};
     // The line and column (1-based, in the file as written: a splice does not renumber, the byte order mark is no column) of the
     // byte at offset `off` of `text`; the raw string literals' contents are read from `text` and not from the spliced copy
@@ -296,6 +499,17 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             return;
         }
         const Operand t {kind, name, sp.line[at], sp.col[at]};
+        // two parameters pasted to each other (a `)` on the left closes a `__VA_OPT__(..)`, or the paste forms no token)
+        if (hazards != nullptr && last.name == "##" && (paste_left.kind == Op::param || paste_left.name == ")") &&
+            (kind == Op::param || name == "__VA_OPT__"))
+        {
+            hazards->parameter_pastes.push_back({name, t.line, t.col});
+        }
+        // a paste whose left operand is written text (the GNU comma form `, ##` pastes nothing)
+        if (hazards != nullptr && last.name == "##" && paste_left.kind != Op::param && paste_left.name != ",")
+        {
+            hazards->text_pastes.push_back({name, t.line, t.col});
+        }
         if (paste_state == 1)
         {
             if (kind == Op::param)
@@ -352,6 +566,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             left = paste_state == 0 ? last : Operand {Op::other, "##", 0U, 0U};
             paste_state = 1;
         }
+        if (last.name != "##")
+        {
+            paste_left = last; // `x ## ## y` pastes `x` onto `y`
+        }
         last = Operand {Op::other, "##", 0U, 0U};
         stringize_next = false;
     };
@@ -368,6 +586,34 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         define_stage = macro_text ? 4 : 0;
         params = base_params;
         all_params = false;
+        in_condition = false;
+        in_include = false;
+        after_pragma = false;
+        last_parameter.clear();
+    };
+    // (c) and (d) of decision 0011 item 4: a constant that the front end evaluates otherwise
+    auto note_constant = [&](const std::string& token, size_t at)
+    {
+        if (hazards != nullptr)
+        {
+            hazards->constants.push_back({token, sp.line[at], sp.col[at]});
+            if (in_condition)
+            {
+                hazards->conditions.back().constants.push_back(token);
+            }
+        }
+    };
+    // (j): a string literal; `raw`: a raw string's prefix stands before the quote
+    auto note_string = [&](bool raw, size_t at)
+    {
+        if (hazards != nullptr)
+        {
+            hazards->strings.push_back({raw ? "R\"" : "\"", sp.line[at], sp.col[at]});
+            if (in_condition)
+            {
+                hazards->conditions.back().string_literal = true;
+            }
+        }
     };
     // anything but a name, a `,`, `...` and `)` in a parameter list: the list is not read, every identifier counts as a parameter
     auto unexpected_in_params = [&]()
@@ -498,11 +744,21 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         const bool was_after_paste {after_paste};
         const bool was_after_comma {after_comma};
         const bool was_paste_after_comma {paste_after_comma};
+        const bool was_after_pragma {after_pragma};
+        const bool was_header_ok {header_ok};
+        const int was_defined {defined_state};
+        defined_state = 0;
+        after_pragma = false;
         after_comma = c == ',';
         line_start = false;
         after_hash = false;
         header_ok = false;
         after_paste = false;
+        if (was_header_ok && c != '<' && c != '"' && hazards != nullptr)
+        {
+            in_include = true;
+            hazards->computed_includes.push_back({sp.line[i], {}, {}, {}, {}, one_name_ends_line(s, i), {}});
+        }
         if (c == '#' || (c == '%' && i + 1U < n && s[i + 1U] == ':'))
         {
             const size_t len {c == '#' ? 1U : 2U};
@@ -620,6 +876,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             }
             unexpected_in_params();
             note(Op::other, s.substr(i, j - i), i);
+            if (integer_kind(s.substr(i, j - i)) != IntegerKind::none)
+            {
+                note_constant(s.substr(i, j - i), i);
+            }
             i = j;
             continue;
         }
@@ -656,8 +916,12 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             if (i < n && (s[i] == '"' || s[i] == '\''))
             {
                 const bool encoding {name == "L" || name == "u" || name == "U" || name == "u8"};
-                const bool raw_prefix {cplusplus && s[i] == '"' &&
-                                       (name == "R" || name == "LR" || name == "uR" || name == "UR" || name == "u8R")};
+                const bool raw_prefix {cplusplus && s[i] == '"' && raw_string_prefix(name)};
+                if (s[i] == '"' && (encoding || raw_string_prefix(name)))
+                {
+                    // a raw prefix is noted in C too, which reads no raw string (fail closed)
+                    note_string(raw_string_prefix(name), start);
+                }
                 if (raw_prefix)
                 {
                     // R"delim( ... )delim": the content is read from the text as written
@@ -702,6 +966,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                         numbers->push_back({name, sp.line[start], sp.col[start]});
                     }
                     const size_t end {quoted_end(s, i)};
+                    if (s[i] == '\'' && name != "L")
+                    {
+                        note_constant(s.substr(start, (end != std::string::npos ? end : i + 1U) - start), start);
+                    }
                     if (end != std::string::npos)
                     {
                         if (s[i] == '\'')
@@ -748,9 +1016,40 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                     after_define = true;
                 }
                 after_undef = name == "undef";
+                after_pragma = name == "pragma";
+                if ((name == "if" || name == "elif") && hazards != nullptr)
+                {
+                    in_condition = true;
+                    only_defined = true;
+                    hazards->conditions.push_back(
+                        {sp.line[start], {}, {}, {}, {}, false, pp_defined_uses(s, i, cplusplus)});
+                }
                 continue;
             }
             out.push_back({name, sp.line[start], sp.col[start]});
+            if (in_condition)
+            {
+                PpCondition& condition {hazards->conditions.back()};
+                condition.names.push_back(name);
+                if (name == "defined")
+                {
+                    defined_state = 1;
+                }
+                else if (was_defined == 0 || !only_defined)
+                {
+                    only_defined = false;
+                    (plain_number_call(s, i) ? condition.numbered : condition.bare).push_back(name);
+                }
+            }
+            if (in_include)
+            {
+                hazards->computed_includes.back().names.push_back(name);
+            }
+            if (was_after_pragma && (name == "push_macro" || name == "pop_macro") && hazards != nullptr &&
+                !plain_macro_name_argument(s, i))
+            {
+                hazards->pragma_arguments.push_back({name, sp.line[start], sp.col[start]});
+            }
             if ((was_after_define || was_after_undef) && hazards != nullptr)
             {
                 hazards->macro_operands.push_back({name, sp.line[start], sp.col[start]});
@@ -760,9 +1059,21 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             {
                 hazards->embeds.push_back({name, sp.line[start], sp.col[start]});
             }
+            // (i): the name that a `#define` gives a macro (stage 1) or a parameter (stage 3); a universal character name of a
+            // character outside ASCII is kept in `name` as written, with its backslash
+            if ((define_stage == 1 || define_stage == 3) && hazards != nullptr &&
+                std::any_of(name.begin(), name.end(),
+                            [](char x)
+                            {
+                                return static_cast<unsigned char>(x) >= 0x80U || x == '\\';
+                            }))
+            {
+                hazards->non_ascii_names.push_back({name, sp.line[start], sp.col[start]});
+            }
             if (define_stage == 3)
             {
                 params.insert(name); // a parameter of the macro
+                last_parameter = name;
             }
             else if (define_stage == 4)
             {
@@ -790,6 +1101,12 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                   !was_paste_after_comma)))
             {
                 unchecked_pastes->push_back({name, sp.line[start], sp.col[start]});
+            }
+            // The GNU comma form (decision 0011 item 4): the front end deletes the comma before an empty variadic argument
+            if (was_after_paste && was_paste_after_comma && hazards != nullptr &&
+                (name == "__VA_ARGS__" || std::find(variadic.begin(), variadic.end(), name) != variadic.end()))
+            {
+                hazards->comma_pastes.push_back({name, sp.line[start], sp.col[start]});
             }
             {
                 // `name...`: a named variadic parameter
@@ -847,6 +1164,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         {
             unexpected_in_params();
             note(Op::other, std::string(1U, c), i);
+            if (c == '"')
+            {
+                note_string(false, i);
+            }
             const size_t end {quoted_end(s, i)};
             if (end != std::string::npos)
             {
@@ -885,10 +1206,19 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             else if (c == '.' && s.compare(i, 3U, "...") == 0)
             {
                 params.insert("__VA_ARGS__"); // `...`, and the `...` of `args...`
+                if (!last_parameter.empty())
+                {
+                    variadic.push_back(last_parameter); // `args /* */ ...` too
+                    last_parameter.clear();
+                }
                 i += 3U;
                 continue;
             }
-            else if (c != ',')
+            else if (c == ',')
+            {
+                last_parameter.clear();
+            }
+            else
             {
                 all_params = true;
             }
@@ -896,6 +1226,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         else
         {
             note(Op::other, std::string(1U, c), i);
+        }
+        if (c == '(' && was_defined == 1)
+        {
+            defined_state = 2;
         }
         ++i;
     }
@@ -983,6 +1317,48 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
         merge_hz(&PpHazards::empty_middle, hazards->empty_middle);
         merge_hz(&PpHazards::unterminated, hazards->unterminated);
         merge_hz(&PpHazards::embeds, hazards->embeds);
+        merge_hz(&PpHazards::comma_pastes, hazards->comma_pastes);
+        merge_hz(&PpHazards::pragma_arguments, hazards->pragma_arguments);
+        merge_hz(&PpHazards::constants, hazards->constants);
+        merge_hz(&PpHazards::text_pastes, hazards->text_pastes);
+        merge_hz(&PpHazards::parameter_pastes, hazards->parameter_pastes);
+        merge_hz(&PpHazards::non_ascii_names, hazards->non_ascii_names);
+        merge_hz(&PpHazards::strings, hazards->strings);
+        // one entry for each line, over the readings
+        auto merge_lines = [&](auto field, std::vector<PpCondition>& dest)
+        {
+            std::map<unsigned long, PpCondition> merged;
+            for (const Reading& r : readings)
+            {
+                for (const PpCondition& x : r.hz.*field)
+                {
+                    const auto [it, first] {merged.try_emplace(x.line, x)};
+                    if (first)
+                    {
+                        continue;
+                    }
+                    PpCondition& c {it->second};
+                    c.names.insert(c.names.end(), x.names.begin(), x.names.end());
+                    c.constants.insert(c.constants.end(), x.constants.begin(), x.constants.end());
+                    c.bare.insert(c.bare.end(), x.bare.begin(), x.bare.end());
+                    c.numbered.insert(c.numbered.end(), x.numbered.begin(), x.numbered.end());
+                    // an exemption, so every reading must say so
+                    c.one_name = c.one_name && x.one_name;
+                    c.string_literal = c.string_literal || x.string_literal;
+                }
+            }
+            for (auto& [line, c] : merged)
+            {
+                for (std::vector<std::string>* list : {&c.names, &c.constants, &c.bare, &c.numbered})
+                {
+                    std::sort(list->begin(), list->end());
+                    list->erase(std::unique(list->begin(), list->end()), list->end());
+                }
+                dest.push_back(std::move(c));
+            }
+        };
+        merge_lines(&PpHazards::conditions, hazards->conditions);
+        merge_lines(&PpHazards::computed_includes, hazards->computed_includes);
         // an operand only where every reading says so (an exemption, so the intersection, not the union)
         std::vector<PpIdentifier> common {readings[0].hz.macro_operands};
         sort_unique(common);
@@ -1350,11 +1726,6 @@ void check_code(const Spliced& sp, size_t from, size_t to, Spelling spelling, Li
         }
         k += length;
     }
-}
-
-bool raw_string_prefix(const std::string& name)
-{
-    return name == "R" || name == "LR" || name == "uR" || name == "UR" || name == "u8R";
 }
 
 // (4c): a raw string's prefix and its quote right at s[i], after the closing quote of a literal
@@ -1933,6 +2304,359 @@ std::vector<PpAmbiguity> pp_macro_ambiguities(const std::string& text, bool cplu
         read_line_ends(sp, "( " + text, ask, reading, states, found);
     }
     return found.list();
+}
+
+PpDefined pp_defined_uses(const std::string& text, size_t from, bool cplusplus)
+{
+    // The operators that C++ spells as words: they are no names, and no macro's (GCC and Clang refuse a `#define` of one)
+    static constexpr std::array<const char*, 11U> kWordOperators {"and", "or",     "not",    "bitand", "bitor", "compl",
+                                                                  "xor", "not_eq", "and_eq", "or_eq",  "xor_eq"};
+    enum class Before
+    {
+        nothing,
+        operation,
+        defined,
+        value
+    };
+    PpDefined out;
+    const std::string& s {text};
+    const size_t n {s.size()};
+    std::vector<bool> calls; // the open parentheses: whether each can be a call's
+    size_t open_calls {0U};
+    Before before {Before::nothing};
+    const auto name_end = [&](size_t k)
+    {
+        while (k < n && is_id_char(s[k]))
+        {
+            ++k;
+        }
+        return k;
+    };
+    const auto starts_name = [&](size_t k)
+    {
+        return k < n && is_id_start(s[k]);
+    };
+    // what stands after a `defined` at s[k]: a name, `(name)`, or nothing (the operand comes from where the list is used)
+    const auto operand = [&](size_t k)
+    {
+        k = skip_blanks_and_comments(s, k);
+        if (k >= n || s[k] == '\n' || s.compare(k, 2U, "//") == 0 || starts_name(k))
+        {
+            return true;
+        }
+        if (s[k] != '(')
+        {
+            return false;
+        }
+        k = skip_blanks_and_comments(s, k + 1U);
+        if (!starts_name(k))
+        {
+            return false;
+        }
+        k = skip_blanks_and_comments(s, name_end(k));
+        return k < n && s[k] == ')';
+    };
+    for (size_t k {from}; k < n;)
+    {
+        k = skip_blanks_and_comments(s, k);
+        if (k >= n || s[k] == '\n' || s.compare(k, 2U, "//") == 0)
+        {
+            break;
+        }
+        const char c {s[k]};
+        if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
+            (c == '.' && k + 1U < n && std::isdigit(static_cast<unsigned char>(s[k + 1U])) != 0))
+        {
+            ++k;
+            while (k < n)
+            {
+                const char d {s[k]};
+                if (is_id_char(d) || d == '.')
+                {
+                    ++k;
+                }
+                else if ((d == '+' || d == '-') &&
+                         (s[k - 1U] == 'e' || s[k - 1U] == 'E' || s[k - 1U] == 'p' || s[k - 1U] == 'P'))
+                {
+                    ++k;
+                }
+                else if (d == '\'' && k + 1U < n && is_plain_id_char(s[k + 1U]))
+                {
+                    k += 2U;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            before = Before::value;
+        }
+        else if (is_id_start(c))
+        {
+            const size_t end {name_end(k)};
+            const std::string name {s.substr(k, end - k)};
+            k = end;
+            if (name == "defined")
+            {
+                out.defined = true;
+                out.refused = out.refused || open_calls != 0U || !operand(k);
+                before = Before::defined;
+            }
+            else if (cplusplus && std::find(kWordOperators.begin(), kWordOperators.end(), name) != kWordOperators.end())
+            {
+                before = Before::operation;
+            }
+            else
+            {
+                if (open_calls != 0U)
+                {
+                    out.in_argument.push_back(name);
+                }
+                before = Before::value;
+            }
+        }
+        else if (c == '"' || c == '\'')
+        {
+            const size_t end {quoted_end(s, k)};
+            k = end == std::string::npos ? n : end;
+            before = Before::value;
+        }
+        else if (c == '(')
+        {
+            const bool call {before == Before::value};
+            calls.push_back(call);
+            open_calls += call ? 1U : 0U;
+            before = Before::operation;
+            ++k;
+        }
+        else if (c == ')')
+        {
+            if (calls.empty())
+            {
+                out.balanced = false;
+            }
+            else
+            {
+                open_calls -= calls.back() ? 1U : 0U;
+                calls.pop_back();
+            }
+            before = Before::value;
+            ++k;
+        }
+        else
+        {
+            before = c == ']' || c == '}' || c == '\\' ? Before::value : Before::operation;
+            ++k;
+        }
+    }
+    out.balanced = out.balanced && calls.empty();
+    return out;
+}
+
+bool pp_plain_string(const std::string& list)
+{
+    return !list.empty() && list.front() == '"' && quoted_end(list, 0U) == list.size();
+}
+
+bool pp_one_identifier(const std::string& list)
+{
+    return !list.empty() && std::isdigit(static_cast<unsigned char>(list.front())) == 0 &&
+           std::all_of(list.begin(), list.end(), is_plain_id_char);
+}
+
+bool pp_parenthesized(const std::string& list)
+{
+    if (list.size() < 2U || list.front() != '(' || list.back() != ')' || list.find_first_of("\"'") != std::string::npos)
+    {
+        return false;
+    }
+    size_t depth {0U};
+    for (size_t k {0U}; k < list.size(); ++k)
+    {
+        if (list[k] == '(')
+        {
+            ++depth;
+        }
+        else if (list[k] == ')')
+        {
+            if (depth == 0U || (--depth == 0U && k + 1U != list.size()))
+            {
+                return false;
+            }
+        }
+    }
+    return depth == 0U;
+}
+
+bool pp_refused_condition_strings(const std::vector<PpIdentifier>& strings, bool system)
+{
+    return std::any_of(strings.begin(), strings.end(),
+                       [&](const PpIdentifier& x)
+                       {
+                           return !system || x.name != "\"";
+                       });
+}
+
+bool pp_valid_utf8(const std::string& text)
+{
+    for (size_t k {0U}; k < text.size();)
+    {
+        std::uint32_t value {0U};
+        const size_t length {static_cast<unsigned char>(text[k]) < 0x80U ? 1U : utf8_at(text, k, value)};
+        if (length == 0U)
+        {
+            return false;
+        }
+        k += length;
+    }
+    return true;
+}
+
+bool pp_above_u64(const std::string& constant)
+{
+    return std::isdigit(static_cast<unsigned char>(constant[0])) != 0 &&
+           integer_kind(constant) == IntegerKind::above_u64;
+}
+
+bool pp_comma_use_alike(const std::string& invocation, const std::string& name, unsigned named, bool cplusplus)
+{
+    const Spliced sp {splice_lines(invocation)};
+    const std::string& s {sp.s};
+    const size_t n {s.size()};
+    if (s.compare(0U, name.size(), name) != 0 || (name.size() < n && is_id_char(s[name.size()])))
+    {
+        return false;
+    }
+    size_t depth {0U};
+    size_t commas {0U};    // at the call's own depth
+    bool variadic {false}; // a token stands in the variadic argument
+    for (size_t i {name.size()}; i < n;)
+    {
+        const char c {s[i]};
+        if (is_blank(c) || c == '\n')
+        {
+            ++i;
+            continue;
+        }
+        if (s.compare(i, 2U, "/*") == 0)
+        {
+            const size_t close {s.find("*/", i + 2U)};
+            if (close == std::string::npos)
+            {
+                return false;
+            }
+            i = close + 2U;
+            continue;
+        }
+        if (s.compare(i, 2U, "//") == 0)
+        {
+            const size_t end {s.find('\n', i)};
+            i = end == std::string::npos ? n : end;
+            continue;
+        }
+        if (depth == 0U)
+        {
+            if (c != '(')
+            {
+                return false;
+            }
+            ++depth;
+            ++i;
+            continue;
+        }
+        if (c == '#' || s.compare(i, 2U, "%:") == 0 || c == '\\')
+        {
+            return false; // a directive among the arguments, or a universal character name
+        }
+        if (c == ')' && depth == 1U)
+        {
+            if (i + 1U != n)
+            {
+                return false;
+            }
+            if (named == 0U)
+            {
+                return variadic;
+            }
+            return commas + 1U == named || (commas >= named && variadic);
+        }
+        // a token of the variadic argument: every one after the comma that ends the last named argument
+        if (commas >= named)
+        {
+            variadic = true;
+        }
+        if (c == ',' && depth == 1U)
+        {
+            ++commas;
+            ++i;
+        }
+        else if (c == '(')
+        {
+            ++depth;
+            ++i;
+        }
+        else if (c == ')')
+        {
+            --depth;
+            ++i;
+        }
+        else if (c == '"' || c == '\'')
+        {
+            const size_t end {quoted_end(s, i)};
+            if (end == std::string::npos)
+            {
+                return false;
+            }
+            i = end;
+        }
+        else if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
+                 (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(s[i + 1U])) != 0))
+        {
+            // a number, its digit separators included: a `'` of one opens no literal
+            size_t j {i + 1U};
+            while (j < n)
+            {
+                const char d {s[j]};
+                if (is_id_char(d) || d == '.')
+                {
+                    ++j;
+                }
+                else if ((d == '+' || d == '-') &&
+                         (s[j - 1U] == 'e' || s[j - 1U] == 'E' || s[j - 1U] == 'p' || s[j - 1U] == 'P'))
+                {
+                    ++j;
+                }
+                else if (d == '\'' && j + 1U < n &&
+                         (std::isalnum(static_cast<unsigned char>(s[j + 1U])) != 0 || s[j + 1U] == '_'))
+                {
+                    j += 2U;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            i = j;
+        }
+        else if (is_id_start(c))
+        {
+            size_t j {i + 1U};
+            while (j < n && is_id_char(s[j]))
+            {
+                ++j;
+            }
+            if (cplusplus && j < n && s[j] == '"' && s[j - 1U] == 'R')
+            {
+                return false; // a raw string literal: its end is not looked for
+            }
+            i = j;
+        }
+        else
+        {
+            ++i;
+        }
+    }
+    return false; // no closing parenthesis
 }
 
 } // namespace cerastes

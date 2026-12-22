@@ -50,7 +50,7 @@ those of the preprocessor rule (`cerastes-preprocessor_state_change`,
 `cerastes-preprocessor_scan_incomplete`) in xref:verifying.adoc#preprocessor[Preprocessor operations
 that change its state], that of a text that compilers read differently
 (`cerastes-ambiguous_source_text`) in xref:verifying.adoc#ambiguous-text[Text that compilers read
-differently], and that of a macro of yours that a system header expands
+differently] and xref:verifying.adoc#evaluated-differently[Preprocessor constructs that compilers evaluate differently], and that of a macro of yours that a system header expands
 (`cerastes-program_macro_in_system_file`) with xref:verifying.adoc#macro-in-system-file[system files],
 and that of a file of yours that the front end read as a system file
 (`cerastes-program_file_read_as_system`) with xref:verifying.adoc#program-file-as-system[system files], and that

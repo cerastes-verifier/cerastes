@@ -20,8 +20,10 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "annotation_checks.h"
@@ -29,6 +31,7 @@
 #include "diagnostics.h"
 #include "edg_il.h"
 #include "il_query.h"
+#include "pp_scan.h"
 #include "render.h"
 #include "verify_config.h"
 
@@ -712,6 +715,41 @@ bool report_program_macros_in_protected_files()
     return any;
 }
 
+std::vector<a_macro_ptr> program_macros_in_protected_conditions()
+{
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    std::vector<a_macro_ptr> found;
+    std::set<a_macro_ptr> seen;
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr)
+        {
+            break;
+        }
+        a_macro_ptr m {r->assoc_macro};
+        if (m == nullptr || seen.count(m) != 0U || !is_program_defined(m) || !root_is_in_if_directive(tree, r))
+        {
+            continue;
+        }
+        // vlibc's own macro in vlibc's own condition is that file's text
+        a_macro_invocation_record_ptr d {deciding_record(tree, r)};
+        if (d != nullptr && is_vlibc_own_use(m, d->start.seq))
+        {
+            continue;
+        }
+        seen.insert(m);
+        found.push_back(m);
+    }
+    if (!tree.problem.empty())
+    {
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
+    }
+    return found;
+}
+
 #if !EXTRA_SOURCE_POSITIONS_IN_IL
 // clang-format off
 #error "record 0075 item 10 (l) reads the end of an operator's parentheses (a_macro_invocation_record.end): set EXTRA_SOURCE_POSITIONS_IN_IL"
@@ -1117,6 +1155,154 @@ bool report_config_macro_reads()
         return true;
     }
     return reported_count() != before;
+}
+
+// Decision 0011 item 4 (question 683), the GNU comma form `, ## __VA_ARGS__`.  Whether the front end deletes the comma as GCC and
+// Clang do is a fact of each use: it is positively accepted for a call written in the program's text (its record's name and closing
+// parenthesis lie in the outermost invocation, which is in a verified file, on lines that are UTF-8) whose variadic argument is
+// omitted with every named parameter given, or holds a token as written; every other use rooted in a verified file is refused.  A
+// use in a system file's condition is rooted there and is not read here: the program's macros that such a condition expands are
+// refused when they reach the form (annotation_checks.cpp, `report_evaluated_otherwise`).
+void report_gnu_comma_uses(
+    const std::function<void(const DiagPos&, const std::string& macro, const std::string& parameter)>& refuse)
+{
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    std::map<a_macro_ptr, std::optional<GnuCommaForm>> forms; // one reading per macro
+    std::map<std::string, std::string> files;                 // a verified file's text
+    const bool cplusplus {il_header.source_language != sl_C};
+    // The offset of a position in its file's text (1-based line and column, the front end's: a column is a character of UTF-8, a tab
+    // one, the byte order mark none), or npos
+    const auto offset_of = [](const std::string& text, unsigned long line, unsigned long col)
+    {
+        size_t at {line == 1U && text.compare(0U, 3U, "\xEF\xBB\xBF") == 0 ? 3U : 0U};
+        for (unsigned long k {1U}; k < line; ++k)
+        {
+            at = text.find('\n', at);
+            if (at == std::string::npos)
+            {
+                return std::string::npos;
+            }
+            ++at;
+        }
+        for (unsigned long k {1U}; k < col && at < text.size(); ++k)
+        {
+            ++at;
+            while (at < text.size() && (static_cast<unsigned char>(text[at]) & 0xC0U) == 0x80U)
+            {
+                ++at;
+            }
+        }
+        return col == 0U || at >= text.size() ? std::string::npos : at;
+    };
+    // Whether the call of record `r` is written so that the three delete the comma alike
+    const auto alike = [&](a_macro_invocation_record_ptr r, const GnuCommaForm& form)
+    {
+        const DiagPos first {place_of(r->start)};
+        const DiagPos last {place_of(r->end)};
+        if (!first.known || !last.known || first.full_name != last.full_name)
+        {
+            return false;
+        }
+        auto it {files.find(first.full_name)};
+        if (it == files.end())
+        {
+            std::ifstream in(first.full_name, std::ios::binary);
+            if (!in)
+            {
+                return false;
+            }
+            it = files
+                     .emplace(first.full_name,
+                              std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()))
+                     .first;
+        }
+        const std::string& text {it->second};
+        const size_t from {offset_of(text, first.line, first.col)};
+        const size_t to {offset_of(text, last.line, last.col)};
+        if (from == std::string::npos || to == std::string::npos || to < from)
+        {
+            return false;
+        }
+        // The front end counts a column in characters, and a byte that is no UTF-8 as one of its own: on a line that holds one
+        // the offsets above may be another text than the call's, so the call is not read.  The lines are those of the call and
+        // the ones that line splices join to its first.
+        size_t line_from {text.rfind('\n', from)};
+        while (line_from != std::string::npos && line_from != 0U)
+        {
+            const size_t last_byte {text.find_last_not_of(" \t\f\v\r", line_from - 1U)};
+            if (last_byte == std::string::npos || text[last_byte] != '\\')
+            {
+                break;
+            }
+            line_from = text.rfind('\n', last_byte);
+        }
+        line_from = line_from == std::string::npos ? 0U : line_from + 1U;
+        const size_t line_end {std::min(text.find('\n', to), text.size())};
+        if (!pp_valid_utf8(text.substr(line_from, line_end - line_from)))
+        {
+            return false;
+        }
+        return pp_comma_use_alike(text.substr(from, to - from + 1U), macro_name_of(r->assoc_macro), form.named,
+                                  cplusplus);
+    };
+    const auto before = [](const a_simple_source_position& a, const a_simple_source_position& b)
+    {
+        return std::tie(a.seq, a.column) <= std::tie(b.seq, b.column);
+    };
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr)
+        {
+            break;
+        }
+        if (r->assoc_macro == nullptr)
+        {
+            continue;
+        }
+        auto it {forms.find(r->assoc_macro)};
+        if (it == forms.end())
+        {
+            it = forms.emplace(r->assoc_macro, gnu_comma_form(r->assoc_macro)).first;
+        }
+        if (!it->second)
+        {
+            continue;
+        }
+        const a_macro_invocation_record_index root {root_of(tree, i)};
+        if (root == 0)
+        {
+            break;
+        }
+        a_macro_invocation_record_ptr top {tree.at(root)};
+        if (top == nullptr)
+        {
+            break;
+        }
+        const std::string name {macro_name_of(r->assoc_macro)};
+        if (top->start.seq == 0U)
+        {
+            refuse(DiagPos(), name, it->second->parameter); // fail closed: no position to read the call at
+            continue;
+        }
+        if (!seq_in_verified_file(top->start.seq))
+        {
+            continue; // a system file's own text
+        }
+        const bool written {i == root || (r->start.seq != 0U && r->end.seq != 0U && before(top->start, r->start) &&
+                                          before(r->end, top->end))};
+        if (written && alike(r, *it->second))
+        {
+            continue;
+        }
+        refuse(place_of(top->start), name, it->second->parameter);
+    }
+    if (!tree.problem.empty())
+    {
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
+    }
 }
 
 } // namespace cerastes

@@ -84,9 +84,10 @@ CERASTES_DIAG(preprocessor_state_change, error,
               "%s changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)")
 CERASTES_DIAG(preprocessor_scan_incomplete, error,
               "the source files could not all be checked for __COUNTER__ and _Pragma: %s")
-// Decision 0074 item 18 (question 679): text that the front end, GCC and Clang do not all read alike (pp_scan.h, `pp_ambiguities`).
+// Decision 0074 item 18 (question 679): text that the front end, GCC and Clang do not all read alike (pp_scan.h, `pp_ambiguities`);
+// and decision 0011 item 4 (question 683): text that they read alike and evaluate differently (annotation_checks.cpp).
 CERASTES_DIAG(ambiguous_source_text, error,
-              "%s: the front end, GCC and Clang do not all read this text the same way, so cerastes could verify another program than the one that is built (decision 0074 item 18)")
+              "%s: the front end, GCC and Clang do not all read and evaluate this text the same way, so cerastes could verify another program than the one that is built (decisions 0011 item 4 and 0074 item 18)")
 
 // ---- verify mode (`cerastes verify`, decisions 0011 and 0012) ---------------------------------------
 // Rejections made while the IL is encoded for verification.  They are reported only in verify mode, for

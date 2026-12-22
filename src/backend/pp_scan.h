@@ -28,6 +28,40 @@ struct PpIdentifier
     unsigned long col;  // 1-based, of the identifier's first character
 };
 
+// The `defined`s of one list: an `#if` or `#elif` line, or the replacement list of a macro (decision 0011 item 4 (h)).  A `(`
+// opened after nothing, an operator, `(` or `defined` groups; after anything else (a name, `)`, a number) it can be a macro
+// call's, whose argument GCC and Clang expand before `defined` is read, and the front end does not.
+struct PpDefined
+{
+    bool defined {false}; // the list holds a `defined`
+    // one of them stands inside a parenthesis that can be a call's, or is followed by something else than a name, `(name)` or the
+    // end of the list
+    bool refused {false};
+    bool balanced {true};                 // every parenthesis of the list is closed in it, and opened in it
+    std::vector<std::string> in_argument; // the names that stand inside a parenthesis that can be a call's
+};
+
+// The `defined`s of `text` from `from` to the end of its line (a comment over lines does not end it)
+PpDefined pp_defined_uses(const std::string& text, size_t from, bool cplusplus);
+
+// An `#if` or `#elif` line of a text (decision 0011 item 4, question 683), a skipped group included
+struct PpCondition
+{
+    unsigned long line {0U};            // of the directive's name
+    std::vector<std::string> names;     // the identifiers on the line: the roots of the macros that the line reaches
+    std::vector<std::string> constants; // the constants of `PpHazards::constants` that the line writes
+    // The names that the paste rule follows (decision 0011 item 4 (f)): those followed by `(`, one plain number and `)` are in
+    // `numbered`, every other one in `bare`; the operand of a `defined` that only `defined` and its operands stand before on the
+    // line is in neither (it is not expanded)
+    std::vector<std::string> bare;
+    std::vector<std::string> numbered;
+    // for a computed include: the whole operand is one identifier (decision 0011 item 4 (g))
+    bool one_name {false};
+    PpDefined defined; // of a condition's line (decision 0011 item 4 (h))
+    // a condition's line holds a string literal (decision 0011 item 4 (j))
+    bool string_literal {false};
+};
+
 struct PpHazards
 {
     std::vector<PpIdentifier> empty_middle;
@@ -41,6 +75,32 @@ struct PpHazards
     // "No configuration macro read in a verified file": writing a macro is not reading it).  Such an identifier is also in `out`.  The two
     // readings of an unterminated literal (below) are intersected here: a position is an operand only when both readings say so.
     std::vector<PpIdentifier> macro_operands;
+    // Decision 0011 item 4, "No text that the front end's preprocessor evaluates otherwise than the compilers" (question 683):
+    // the variadic parameter (`__VA_ARGS__` or `args` of `args...`) that the GNU comma form `, ## ` comes before, at its own place;
+    std::vector<PpIdentifier> comma_pastes;
+    // a `#pragma push_macro` or `pop_macro` that `( "NAME" )` does not follow (one unprefixed string literal of identifier
+    // characters, then the end of the line), at the pragma's word;
+    std::vector<PpIdentifier> pragma_arguments;
+    // every `u`, `U` or `u8` character constant, every integer constant above 2^64 - 1 and every one above 2^63 - 1 that is
+    // decimal without a `u`, or has another suffix than `u` and `l` (name: the token);
+    std::vector<PpIdentifier> constants;
+    // the `#if` and `#elif` lines, sorted by line, one entry for each;
+    std::vector<PpCondition> conditions;
+    // the `#include`, `#include_next`, `#import` and `#embed` lines whose first token is neither `<` nor a `"` literal (a computed
+    // include), with the identifiers on them;
+    std::vector<PpCondition> computed_includes;
+    // every `x ## y` of a replacement list whose left operand `x` is no parameter (the GNU comma form `, ##` apart), at the
+    // right operand;
+    std::vector<PpIdentifier> text_pastes;
+    // every `x ## y` of a replacement list whose two operands are parameters of the list (`__VA_ARGS__` and `__VA_OPT__(..)`
+    // included), at the right operand: the program's arguments decide what such a paste forms (`__CONCAT`).
+    std::vector<PpIdentifier> parameter_pastes;
+    // every name that a `#define` gives a macro or one of its parameters and that holds a character outside ASCII (decision 0011
+    // item 4 (i));
+    std::vector<PpIdentifier> non_ascii_names;
+    // every string literal, at its quote or prefix (name: `R"` for a raw string's prefix before a quote, else `"`; decision 0011
+    // item 4 (j)).
+    std::vector<PpIdentifier> strings;
 };
 
 // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
@@ -64,6 +124,8 @@ struct PpHazards
 //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
 //  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
 //  * `macro_operands`: the macro name that a `#define` or `#undef` writes (M4.6 session 10, question 667).
+//  * `comma_pastes`, `pragma_arguments`, `constants`, `conditions`, `computed_includes`, `text_pastes`, `parameter_pastes`,
+//    `non_ascii_names`, `strings`: decision 0011 item 4 (M4.6 session 11, question 683).
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,
@@ -135,5 +197,28 @@ std::vector<PpAmbiguity> pp_ambiguities(const std::string& text, bool cplusplus)
 // macro of the command line may hold no single `#` token (rule (6); a system file's macros are not read for that).
 std::vector<PpAmbiguity> pp_macro_ambiguities(const std::string& text, bool cplusplus, bool command_line,
                                               bool object_like);
+
+// Decision 0011 item 4 (question 683), over the replacement list of a macro as the IL holds it, blanks around it removed: whether
+// it is exactly one string literal without a prefix (g); exactly one identifier (g); in parentheses as a whole, the first `(`
+// closed by the last character, so that no token after a use of the macro can be taken for an argument of its expansion (f).
+bool pp_plain_string(const std::string& list);
+bool pp_one_identifier(const std::string& list);
+bool pp_parenthesized(const std::string& list);
+
+// Decision 0011 item 4 (j): whether a condition that reaches a macro's list with these string literals (`PpHazards::strings`) is
+// refused: a list of the program holding any, a system one (a system file's or the front end's) holding a raw string's prefix
+bool pp_refused_condition_strings(const std::vector<PpIdentifier>& strings, bool system);
+
+// Whether every byte of `text` from 0x80 belongs to a UTF-8 character (no overlong form, surrogate or value past U+10FFFF)
+bool pp_valid_utf8(const std::string& text);
+
+// Whether the constant of `PpHazards::constants` is an integer above 2^64 - 1 (decision 0011 item 4)
+bool pp_above_u64(const std::string& constant);
+
+// Decision 0011 item 4 (question 683), the GNU comma form: whether a written call `NAME(arguments)` of a macro with `named` named
+// parameters before its variadic one is one where the front end, GCC and Clang delete the comma alike.  `invocation` is the text of
+// the file from the name to the closing parenthesis, as written.  True only when the variadic argument is omitted with every named
+// parameter given, or holds at least one token as written; false for any text that is not read for certain.
+bool pp_comma_use_alike(const std::string& invocation, const std::string& name, unsigned named, bool cplusplus);
 
 } // namespace cerastes

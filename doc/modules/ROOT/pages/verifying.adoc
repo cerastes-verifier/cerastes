@@ -1420,6 +1420,38 @@ differences between the front end, GCC 16 and Clang 21 that are known for C23 an
 sources and by comparing them on generated files. Another compiler, a GNU C mode (`-std=gnu23`) or `-trigraphs` can
 read a text in further ways.
 
+[#evaluated-differently]
+== Preprocessor constructs that compilers evaluate differently
+
+A few constructs are read alike by all three and still mean something else to cerastes's front end than to GCC or Clang in
+the C23 and pass:[C++]20 modes. They are rejected with the same `cerastes-ambiguous_source_text`:
+
+* the GNU comma, `+, ##__VA_ARGS__+`, at a use whose variadic argument can be empty. The front end always drops the comma; the
+  compilers keep it when the argument is present and empty, so an argument-counting macro counts 1 here and 2 there. A
+  call written in your own text with something in the variadic argument, `+LOG("x", n)+`, or without one, `+LOG("x")+`, is accepted. A
+  call written in another macro's definition (a logging macro that calls another one), in a condition or on a line that is not
+  valid UTF-8 is rejected. Write
+  `+__VA_OPT__(,) __VA_ARGS__+`, which means the same everywhere;
+* `+__LINE__+` in your own files: in a macro call over several lines the three count differently. The one in the system's
+  `assert` does no harm and is accepted;
+* a character constant with the prefix `u`, `U` or `u8`, and an integer constant above 2^64^ - 1, or from 2^63^ on when it is
+  decimal without a `u` suffix or has a suffix such as `z` or `wb`, in an `#if` or `#elif` condition or in the definition of a macro of yours, used or not;
+* in a condition, tokens pasted together (`+##+`), whether by a macro of yours or by a system macro, and the names of GCC's
+  assertions (`cpu`, `machine`, `system`). Accepted are a system macro with one plain number, `+UINT64_C(5)+`, a system constant such as
+  `UINT64_MAX` or `SIZE_MAX`, and any name after `defined`;
+* `defined` inside the argument of a macro (`+#if CHECK(defined(NAME))+`). Outside a macro's parentheses it is accepted as usual, also in
+  a macro that stands for a whole condition;
+* a string literal in a condition. A macro that stands for a string, such as `LOG_FILE`, can be tested with `defined` when the
+  `defined` tests come first: write `#if !defined(LOG_FILE) && LEVEL > 0`, not `#if LEVEL > 0 && !defined(LOG_FILE)`;
+* a macro whose own name (or a parameter's) holds a character outside ASCII: for
+  cerastes's front end `defined(GRÖSSE)` is false even where `GRÖSSE` is a macro. Other names may hold such letters;
+* `#pragma push_macro` and `#pragma pop_macro` with anything but one plain string in the parentheses;
+* `#include NAME` unless `NAME` is a macro for exactly one name in quotes.
+
+The same holds for the macros given with `-D`, and for a macro of yours that a system header tests, such as `+_POSIX_C_SOURCE+`.
+
+These are reported only when cerastes finds nothing else to reject.
+
 [#machine-files]
 == Conditions on the files of the verifying machine
 
@@ -1813,7 +1845,8 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
-* *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>.
+* *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
+  constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,
   `nodiscard`, `deprecated`, `likely`, `unlikely`, `fallthrough` and `noreturn`
   (some attributes, such as `assume`, would let you state an unchecked fact). Not yet checked: an

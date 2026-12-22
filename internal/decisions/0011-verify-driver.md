@@ -297,6 +297,65 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      include the file with quotes, or through a `-I` directory that is not a system directory. A header in
      `/usr/local/include` was therefore refused (question 629) until the driver gave that directory to the front end as
      an ordinary one (question 633, above): now only such a header reached through a system file is.
+   - **No text that the front end's preprocessor evaluates otherwise than the compilers** (M4.6 session 11, question 683, not
+     answered by the owner: built in a form that changes no existing expectation, for his review). Beside the texts that are READ in two ways
+     (0074 item 18's `ambiguous_source_text`), session 11's comparison with gcc 16 and clang 21 (`-std=c23`, `-std=c++20`)
+     found several that all three read alike and evaluate differently; each reached Viper with a wrong postcondition. They are
+     refused with the same tag, at the line, in a verified file and in a macro of the command line (then with no position):
+     (a) a use of a macro with the GNU comma form `, ## __VA_ARGS__` (or a named variadic parameter) whose variadic argument can
+     be empty: the front end always deletes the comma then, the strict modes keep it when the argument is present but empty
+     (`COUNT()` of `#define COUNT(...) G(0, ##__VA_ARGS__)` is 1 here and 2 there). A use is accepted only when the call is written in the
+     program's text (its record's name and closing parenthesis lie inside the outermost invocation there: a direct call, or one in
+     another macro's argument, `assert(F(0) == 1)`) and its variadic argument is omitted with every named parameter given (`F(0)`) or
+     holds a token as written (`F(0, x)`): there the three agree; any other use, a call written in a replacement list or on an `#if`
+     line included, is refused at the line of the outermost invocation, and so is one on a line that is not valid UTF-8 (the record's
+     column and the file's bytes disagree there); an unused definition is accepted. `__VA_OPT__(,)` is
+     the replacement;
+     (b) `__LINE__`, written as a token (not the name of a `#define` or `#undef`): in a macro call that spans lines, and after a
+     line splice, the three count differently. `assert`'s own use, in a system file, only passes the number to a function that
+     does not return and is not refused; a `__LINE__` formed by pasting is not seen (stated);
+     (c) a `u`, `U` or `u8` character constant, and (d) an integer constant above 2^64 - 1, or one from 2^63 that is decimal
+     without a `u` suffix or has a suffix other than `u` and `l` (`#if -1 < 9223372036854775808` is true here and false there: Audit A's
+     N1), on an `#if` or `#elif` line and in every replacement list of a macro of a verified file or the command line, reached from a
+     condition or not: a macro's name can be formed there (`UINT64_C(A_)` is `A_UL`) and a system header's condition can read a macro of
+     the program (`_POSIX_C_SOURCE`; Audit B's H1 and H2, both verified) (`#if u'a' - 98 > 0` is false here and true there); reported at
+     the macro's `#define`, a system macro's constant at the condition that reaches it;
+     (e) `#pragma push_macro` and `#pragma pop_macro` whose argument is not one plain string literal in parentheses;
+     (f) a paste (`##`) reached from an `#if` or `#elif` line, but for three forms: a function-like macro of a system file whose argument on
+     the line is one plain number (ASCII letters and digits after a digit: `UINT64_C(5)`), when nothing it reaches pastes written text
+     onto the LEFT of a parameter (`u ## c`); an object-like system macro whose replacement list stands in parentheses (`SIZE_MAX`,
+     `UINT64_MAX`: nothing after it can become an argument), both only when they reach system macros alone and none that pastes two
+     parameters; and the operand of a `defined` when only `defined`s and their
+     operands precede it on the line. The constants of (c) and (d), a gcc assertion (0074 item 18 (6)) and a macro's name can be
+     formed by any other (`#if CAT(u, 'a') - 98 > 0`). A macro of the program that a system file's own condition expands (the
+     invocation records say which) must pass the same rules, (a), (c), (d), (f) without its `NAME(number)` form, and the assertion
+     names, and is refused at its `#define` otherwise;
+     (g) a computed `#include` whose operand is not one object-like macro that is, through further ones at most, exactly one plain
+     string literal: the three build the name from other tokens in different ways (`#define HDR <a.h >` is `a.h` here and `a.h ` for
+     clang, Audit A's B4; `#include XSTR(a E.h)` with an empty `E` names three files, Audit B's H4, verified). `#define HDR
+     "a.h"` with `#include HDR` is accepted; a predefined macro is not;
+     (h) a `defined` that a condition reads inside a macro's argument (`#if CHECK(defined(API))` with `#define API extern`: the front
+     end does not expand the operand, gcc and clang expand the argument first; Audit C's N1, verified): a `defined` on the line, in a
+     list the line reaches or in a program macro that a system condition expands is accepted only where every parenthesis open around
+     it groups, that is, none was opened right after another name or a `)` (in C++ the operator words such as `not` count as operators),
+     where every list that the line reaches has balanced parentheses, and, in a program macro that a system condition expands, nowhere. `(defined(A) || defined(B)) && X > 3` and a macro
+     `HAS_X` that stands for `(defined(X) && X > 3)` are accepted. Refused beyond the need, fail closed: a parenthesis after a number, a
+     literal, `]` or `}`, a `defined` that neither a name nor `(name)` follows, and in C the words of `<iso646.h>` before a parenthesis;
+     (i) a macro (or a macro's parameter) of a verified file whose name holds a character outside ASCII: for the front end `defined(HASé)` is
+     false where `HASé` is defined (`#ifdef` is right), and its macro list spells the name `HAS\u00e9`, so that the lookups of (c) to (h)
+     miss it (Audit D's B2, verified). Other names, `#define N größe` included, stay accepted;
+     (j) a string literal in a condition: on the line, in a list of the program that it reaches, or in a program macro that a system condition
+     expands (it can only stand there for a macro to drop it), and a raw string in a system macro's list: a quote read two ways
+     would hide a `defined` from (h) (`#if SECOND(R"(")", E(defined FOO))`, Audit D's B1, verified). As in (f), the operand of a
+     `defined` counts as not expanded only when nothing but `defined`s and their operands precede it on the line, so `A &&
+     defined(LOG_PREFIX)` with a string macro `LOG_PREFIX` is refused (fail closed, a listed limit: Audit E's S1; home M8; the way out is
+     to write the `defined` tests first).
+     **Reported last**, at the last gate, after the configuration macros and the command line's ambiguous texts, one cause a line, and only
+     when nothing else was, so that no program refused for another reason changes its errors (`cerastes-fe` never reports them).
+     A GNU mode (`-std=gnu23`) deletes the comma as the front end does: the rule is about the two modes cerastes verifies. Stated,
+     not refused: two identical copies of a header with `#pragma once` and the same modification time are one file for gcc and
+     two for the front end and clang.
+
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its
@@ -465,3 +524,4 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 
 *2026-12-21, amended in M4.6 session 10 (questions 667 and 672): item 4 — no configuration macro read in a verified file (`config_macro_read`); closes 0075 item 14's residual S2 for the listed names.*
 *2026-12-22, amended in M4.6 session 11 (question 679): item 4 — the shapes in which a hidden read passed the configuration-macro rule are refused by 0074 item 18's `ambiguous_source_text`.*
+*2026-12-22, amended in M4.6 session 11 (question 683): item 4 — five texts that the front end's preprocessor evaluates otherwise than gcc and clang are refused (`, ## __VA_ARGS__`, `__LINE__`, two kinds of `#if` constants, `push_macro` with another argument than a string).*

@@ -5,6 +5,8 @@
 // item 10).  Each reports through diagnostics.h; nothing is printed here.
 #pragma once
 
+#include <functional>
+#include <optional>
 #include <set>
 
 #include <string>
@@ -53,5 +55,32 @@ std::vector<ConfigRead> config_macro_text_reads();
 // Decision 0074 item 18 (question 679): reports `ambiguous_source_text`, with no position, for each macro of the command line that the
 // front end, GCC and Clang may not all read alike.  Verify mode, at the last gate, after the configuration macros.
 bool report_command_line_ambiguities();
+
+// Decision 0011 item 4 (question 683): reports `ambiguous_source_text` for every text that the front end, GCC and Clang read alike
+// and evaluate differently: `__LINE__`, `push_macro` with another argument, what an `#if` line holds or reaches, a computed include
+// through a `<`, and the uses of the GNU comma form.  Verify mode, at the last gate, after the configuration macros, so that a
+// program refused for another reason keeps exactly its errors.
+bool report_evaluated_otherwise();
+
+// A macro whose replacement list holds the GNU comma form `, ## __VA_ARGS__` (or `, ## args` of a named variadic parameter)
+struct GnuCommaForm
+{
+    unsigned named {0U};   // the named parameters before the variadic one
+    std::string parameter; // the variadic parameter
+};
+
+// Empty when the macro's list holds no GNU comma form.
+std::optional<GnuCommaForm> gnu_comma_form(a_macro_ptr m);
+
+// The macros of the program that an invocation rooted in an `#if` or `#elif` line of a protected file expands (the invocation
+// records that decision 0011 item 4, "No program macro inside a trusted file", exempts), in the records' order, each once
+// (macro_channel.cpp).
+std::vector<a_macro_ptr> program_macros_in_protected_conditions();
+
+// Calls `refuse` for every use, rooted in a verified file, of a macro whose replacement list holds the GNU comma form, but a call
+// written in the program's text whose variadic argument the front end, GCC and Clang delete the comma before alike (pp_scan.h,
+// `pp_comma_use_alike`).  The position is the outermost invocation's.  Read from the macro invocation records (macro_channel.cpp).
+void report_gnu_comma_uses(
+    const std::function<void(const DiagPos&, const std::string& macro, const std::string& parameter)>& refuse);
 
 } // namespace cerastes

@@ -45123,6 +45123,11 @@ void verify_encode()
     {
         return;
     }
+    // Decision 0011 item 4 (question 683): a text that the compilers evaluate otherwise
+    if (report_evaluated_otherwise())
+    {
+        return;
+    }
 
     vir::Program& program {enc.program()};
     std::vector<vir::Diag> problems {vir::check_program(program)};

@@ -19789,6 +19789,114 @@ class AmbiguousSourceTextTests(unittest.TestCase):
                 self.assertIn("#warning directive: hello", run.stderr)
 
 
+class CommandLineCommaPasteTests(unittest.TestCase):
+    """`ambiguous_source_text` (decision 0011 item 4 (a), question 683) for the GNU comma form in a macro of the command
+    line: the error is at the use's line.  A test file cannot hold it: `verify-options:` takes no `...` in a parameter
+    list.  The neighbour, a use that holds a token, is verified, so the refusal is not blanket.  Both run `cerastes
+    verify`: the rule about each use is verify mode's (it was first written against `cerastes-fe`, which does not have
+    it; the expected tag and line did not change)."""
+
+    DEFINE = "-DF(a,...)=G(a,##__VA_ARGS__)"
+    SOURCE = ("#include <cerastes.h>\n"
+              "#define SECOND(a, b, c, ...) c\n"
+              "#define G(...) SECOND(__VA_ARGS__, 2, 1, 0)\n"
+              "int f(void)\n"
+              "{{\n"
+              "  return {use};\n"
+              "}}\n")
+
+    def run_verify(self, mode, use):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "main.c").write_text(self.SOURCE.format(use=use), encoding="utf-8")
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode, self.DEFINE], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_use_with_an_empty_argument_is_an_error_at_the_use(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, "F(0, )")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                registry = rt.load_registry(rt.load_env())
+                parsed = rt.parse_fe_diagnostics(run.stderr)
+                self.assertEqual(parsed.problems, [], run.stderr)
+                self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                 [("cerastes-ambiguous_source_text", 6)], run.stderr)
+
+    def test_a_use_that_holds_a_token_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, "F(0, 7)")
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+                parsed = rt.parse_verify_output(run.stdout, run.stderr)
+                self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+
+class EvaluatedOtherwiseLiveTests(unittest.TestCase):
+    """Decision 0011 item 4, question 683, for two programs that a test file cannot be: a use of the GNU comma form on a
+    line that holds a byte that is not UTF-8 (the harness reads a test as UTF-8), refused (a), with a neighbour that holds
+    a letter there; and a live `#if` of a macro that stands for a `defined`, accepted (h), which gcc and clang reject
+    under -Wextra -Werror (`-Wexpansion-to-defined`), so that no `native-ok` test can hold it."""
+
+    COMMA = (b"#include <cerastes.h>\n"
+             b"#define SECOND(a, b, c, ...) c\n"
+             b"#define G(...) SECOND(__VA_ARGS__, 2, 1, 0)\n"
+             b"#define F(a, ...) G(a, ## __VA_ARGS__)\n"
+             b"int f(void)\n"
+             b"{\n"
+             b"  /* COMMENT */ return F(0, 7);\n"
+             b"}\n")
+    DEFINED = (b"#include <cerastes.h>\n"
+               b"#define X 5\n"
+               b"#define HAS_X (defined(X) && X > 3)\n"
+               b"#if HAS_X\n"
+               b"#define SEEN 1\n"
+               b"#else\n"
+               b"#define SEEN 0\n"
+               b"#endif\n"
+               b"int f(void)\n"
+               b"    CERASTES_ENSURES(r, r == 1)\n"
+               b"{\n"
+               b"  return SEEN;\n"
+               b"}\n")
+
+    def run_verify(self, mode, source):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "main.c").write_bytes(source)
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_verified(self, mode, source):
+        run = self.run_verify(mode, source)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+        parsed = rt.parse_verify_output(run.stdout, run.stderr)
+        self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+    def test_a_comma_use_on_a_line_that_is_not_utf_8_is_an_error_at_the_use(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, self.COMMA.replace(b"COMMENT", b"\x80"))
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                registry = rt.load_registry(rt.load_env())
+                parsed = rt.parse_fe_diagnostics(run.stderr)
+                self.assertEqual(parsed.problems, [], run.stderr)
+                self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                 [("cerastes-ambiguous_source_text", 7)], run.stderr)
+
+    def test_the_same_use_beside_a_letter_outside_ascii_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                self.assert_verified(mode, self.COMMA.replace(b"COMMENT", "é".encode("utf-8")))
+
+    def test_a_live_condition_of_a_macro_that_stands_for_a_defined_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                self.assert_verified(mode, self.DEFINED)
+
+
 def lone_carriage_returns(data):
     """The number of carriage returns in `data` that no newline follows."""
     return data.count(b"\r") - data.count(b"\r\n")
