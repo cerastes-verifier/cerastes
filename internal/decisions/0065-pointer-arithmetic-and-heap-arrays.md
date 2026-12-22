@@ -29,6 +29,8 @@
   454 was decided by spike S53 (per type). **Every item not accepted above is rejected with its home in item 1's table
   and amendment (M8 unless the table names M4.5f1, M4.6 or M4.8); its text stays as the design for that home. The row
   M4.5e2 is closed.**
+  **S11 (2026-12-21/22): item 19 amended and accepted as built (19a, the cell place of a pointer local of an
+  array-allocated type; 19b, the null test on the other root; 19c, the third residual closed by an argument).**
   Written on 2026-12-02 by the orchestrator of M4.5e2's first execution session, before any code
   (invariant 6), from the rule text in section 7 of the approved plan
   `.claude/plans/m4-5e2-pointer-arithmetic-and-heap-arrays.md` (the owner, question 444: "Plan carries it"). It is
@@ -1030,7 +1032,7 @@ below). (3) An effect inside a compound literal in the count is refused by the e
 (4) The whole-block deallocation view carries its own reason text ("the whole block of `T` elements, every element
 owned"), set by the lowering, which knows the unit is array-allocated; the lint requires it.
 
-**Amended by S11 (2026-12-21, before code; the row "The loop place of a pointer into a heap structure's member"; the
+**Amended by S11 (2026-12-21, before code; as built: the paragraphs after 19c; the row "The loop place of a pointer into a heap structure's member"; the
 owner's answers to Q1 of M4.5e2 session 5, "Fix this before M4.8", and to question 751).** The limit of the paragraph
 above, point (2), is lifted, and two residuals of the token places' guards are closed.
 
@@ -1134,6 +1136,50 @@ residual; question 756). Closed by an argument why no program reaches it with th
 the session's probes find no correct program that fails (table T-C of the plan). If one fails because the base may be
 null, the range test of a whole-block place gains the null test on the range's base (`base != null ==> ...`), only if a
 range place whose base is null holds no slot of a held block. "As built (S11)" says which.
+
+**As built (S11, session 1, 2026-12-21/22).** *19a* (Commit 1) stands in `loop_places` (`Place::whole`, conjuncts 1 and
+2 and the read arms' `!tk_<tag>`), in the loop's pairwise pass (conjunct 4) and in the splits before the loop;
+`flag_follows` lost its early return. No statement kind is new: the lowering of the place emits no `inhale` and no
+axiom. **V-A held exactly:** the 38 programs and 30 self-test cases, each line of kinds 1 to 4, none of kind 5, no older
+line removed or moved (`classify_va.py`); every other program's Viper and map and every rejection byte for byte. Kind 5
+(a written `owns_block` site beside the cell place) is seen by a self-test case and by the test pair
+`heap_array_loop_cell_written_site.c`; no program fails on that row alone (Audit A, N4). The self-test pin of
+`h1c_free_in_the_loop` counts one more mapped row. **Cost:** over the changed programs at most 1.49 times the base; a
+loop over several member pointers about twice the same unit without the array (Audit A, N9: 21 s against 10 s for three
+pointers). Audit A passed (145 runs; 39 wrong programs, none verified).
+
+*19b* (Commit 2) is one helper, `apart_unless_null`, at the four sites. **V-B held exactly** against the list cut before
+the code: 52 programs and 15 self-test cases, each line its old line with the null test set in front of one or more
+conjuncts, no map changed; all 52 keep their `expect:` lines through Silicon, the six pinned false alarms their exact
+error lists, and all 111 timed pairs stay within 1.5 times and 10 s. A value place beside an array part of **its own**
+root keeps the bare conjunct (the place's guard already says that root is not null). **The site part-against-part is
+pinned by text only:** no program found observes its null test, since the parts' blocks are told apart by their
+structures. Audit B passed (88 runs; 54 wrong functions, none verified) and checked that each token term of a leak row's
+exemption stands under the very guard of its token invariant; the lint now requires that of the token places' terms (the
+`offset_of == 0` terms stay unbound, an older gap: `internal/notes/m4.8.md`).
+
+*19c* is closed by an argument for the shapes tried (`internal/pending/s11/s1/tc-report.md`): under a range atom's guard
+the base is not null and the range holds a share of its block's liveness cell, and a whole-block place is on only where
+the function holds the token, so the blocks differ; with the guard false the range test is false. Its pair of tests:
+`heap_array_loop_range_maybe_null.c` and its twin. Not tried: a range over an array part of a global structure (the base
+crashes on it: `internal/notes/m4.8.md`).
+
+*The lint* (record 0067's gate family): `lint_cell_place_chains` holds the arms that name a token ghost, on every
+occurrence of a user clause's read chain, to the framing of the same loop and read (an arm lost or swapped makes the
+chain yield its dummy 0, and a false clause about 0 proves; found by the battery, then twice by the lint's audits); it
+does not judge range arms, nor a clause whose chain is gone (an older gap: `internal/notes/m4.8.md`).
+`loop_place_guard_problem` admits a guarded range atom's test in the exact form of the `requires`.
+
+*The claim after the sweep* (`internal/pending/s11/unit-switch.md`: an unrelated function that allocates arrays of the
+eleven types appended to 680 heap programs with a loop, 1,339 runs on Commit 1's lowering, before 19b): **no verdict
+changed** (276 positives verify, 404 must-fail programs fail). **The claim does not hold for the list of errors, as
+worded above:** 15 must-fail programs report another set, 14 of them at a row inside a loop. Fourteen lose one to three
+errors, every one at a row where the C program has no defect; the rows are still emitted. Eight of them are one shape,
+the read of an owner right after a `free` that failed its rows, item 17's per-type rows once the type is
+array-allocated; that the lost error follows from the failed `free` is shown for one of the eight and inferred for the
+rest. One program gains a false alarm (`ptr_step_global_alias_loop_wrong.c`: a read through a local that aliases the
+block an owning global holds by an interior pointer). Fourteen of the fifteen change the same way on the tree before S11
+(compared in C23). None is a site of table T-A and none was fixed: `internal/notes/m4.8.md` and `m8.md`, "From S11".
 
 **20. Heap arrays of structures.** `malloc(n * sizeof(struct S))` and `calloc(n, sizeof(struct S))` for a
 structure whose leaves are scalars and pointers: the block part quantifies each leaf over the slots, with

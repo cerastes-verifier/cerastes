@@ -1,0 +1,167 @@
+
+==== edg tree
+EDG tree: fork third_party/edg @ f6ef17b2 (gitlink, clean)
+
+==== vlibc tree
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+
+==== build
+==> ninja -C build/edg
+==> silicon.jar is current (third_party/silicon/target/scala-2.13/silicon.jar)
+==> viper-tokens.jar is current (build/tools/viper-tokens.jar)
+warning: node v22.22.1 found; doc/.node-version asks for 26 (CI uses it)
+==> doc dependencies are current (doc/node_modules)
+==> cmake -S . -B build/cmake
+==> ninja -C build/cmake
+==> toolchain ready; source build/env.sh to use it
+    java     openjdk version "17.0.20.1" 2026-08-18
+    z3       Z3 version 4.16.0 - 64 bit
+    clang-format clang-format version 23.1.3
+    edg      upstream /work/cerastes/third_party/edg
+    vlibc    pinned /work/cerastes/third_party/vlibc
+    cpfe     build/edg/bin/cpfe
+    cerastes-fe build/cerastes-fe
+    cerastes build/cerastes
+    clang    /usr/bin/clang++-21
+    gcc      /usr/bin/g++-16
+    build    clang (/usr/bin/clang++-21)
+    silicon  third_party/silicon/target/scala-2.13/silicon.jar
+    node     v22.22.1, npm 9.2.0
+    antora   3.2.3
+
+==== lint
+format.sh: 141 files conform
+check_paths.py: 136982 paths checked (115357 in submodules), none that Windows or a case-insensitive file system refuses
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+11000 of 11000 headers ok, 0 orphan golden files, 1 skipped
+check_doc_examples: OK: 30 pages, 578 source blocks, 579 example includes, 524 examples, 0 problems
+mutate: 378 tests, 12919 mutants generated, 860 reviewed equivalents, 1441 in the safe-direction bucket if they survive (8 more files named by the list were generated too)
+check_parts.py: 11000 test files, 37 long: a partition for N in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+==== edg configuration
+edg configuration: ok
+edg options: 386 options match /work/cerastes/third_party/edg/src/cmd_line.c (compiled into the front end)
+check_vlibc_headers.sh: 11 compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); vlibc source files compiled: src/alloc_core.c src/alloc_glue_posix.c src/string.c
+
+==== harness self-test
+.................................................................................................................................................................................................................................................................................................................................................................s...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 1445 tests in 1240.723s
+
+OK (skipped=1)
+...................................x...........................................
+----------------------------------------------------------------------
+Ran 79 tests in 24.384s
+
+OK (expected failures=1)
+.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 2605 tests in 1306.420s
+
+OK
+..s......................................................................................................................
+----------------------------------------------------------------------
+Ran 121 tests in 93.851s
+
+OK (skipped=1)
+.......................................................................................................
+----------------------------------------------------------------------
+Ran 103 tests in 174.302s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.504s
+
+OK
+..............................................give test files or directories, or --from-results, not both and not neither
+give test files or directories, or --from-results, not both and not neither
+--new-vs: /tmp/tmptgpht94s/nope is not a directory
+..........................
+----------------------------------------------------------------------
+Ran 72 tests in 25.595s
+
+OK
+| class | mutants | survivors | killed | invalid | CPU s (mean) |
+|---|---|---|---|---|---|
+| assert-dropped | 1 | 1 | 0 | 0 | 1.00 |
+| clause-dropped | 1 | 0 | 1 | 0 | 1.00 |
+| bound-widened | 1 | 1 | 0 | 0 | 1.00 |
+...........................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 299 tests in 17.510s
+
+OK
+...................s.........................................................sss..........................................................................................................s...
+----------------------------------------------------------------------
+Ran 190 tests in 0.397s
+
+OK (skipped=5)
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 6.505s
+
+OK
+.................................
+----------------------------------------------------------------------
+Ran 33 tests in 5.421s
+
+OK
+........................check_parts.py: CERASTES_LONG=1 belongs to the part `long`, not to `tests-1-of-4`: the long tests are in no other part
+check_parts.py: the part `long` cannot be combined with the PR tier (CERASTES_CHECK_BASE), which never runs tests/long (decision 0057)
+.check_parts.py: tests-1-of-3 has no test file
+check_parts.py: tests-1-of-3 has no VIR case
+.........................
+----------------------------------------------------------------------
+Ran 50 tests in 94.618s
+
+OK
+check_parts.py: tests-1-of-3: 0 of 1 test files
+check_parts.py: tests-1-of-3: 0 of 1 VIR cases
+check_parts.py: tests-1-of-4: 2706 of 11000 test files
+check_parts.py: tests-4-of-4: 2723 of 11000 test files
+check_parts.py: tests-1-of-4: 2706 of 11000 test files
+check_parts.py: tests-4-of-4: 2723 of 11000 test files
+check_parts.py: tests-1-of-4: 32 of 103 VIR cases
+check_parts.py: tests-2-of-4: 23 of 103 VIR cases
+check_parts.py: tests-3-of-4: 28 of 103 VIR cases
+check_parts.py: tests-4-of-4: 20 of 103 VIR cases
+
+==== tests
+SKIP  tests/differential/verifast: Unmodified VeriFast originals with //@ annotations and no expect headers; ported to [[cerastes::]] syntax in M4.
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only (decision 0031)
+SKIP  tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_assert_shape_third.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_enum_system_use.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_global_system_const.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only (decision 0031)
+SKIP  tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only (decision 0031)
+build/vpr: run 20261222T063039Z-2d875f3c, 12822 files expected
+
+31157 passed, 0 failed, 12 skipped, native-ok runs: clang 6020, GCC 6020
+
+==== viper lint
+lint_viper: 12822 files clean (run 20261222T063039Z-2d875f3c)
+
+==== vir self-test
+cerastes-vir-selftest: 4838 lowering cases written to build/vir-selftest, 1418 rejection cases checked, 0 problems
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_s128.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_s32.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_s64.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_u128_wrong.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_u32_wrong.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/bit_xor_chain_eight_range_u64_wrong.vpr
+      Silicon timed out after 600s
+FAIL  build/vir-selftest/e1e2e_rrcall_t_distinct.vpr
+      Silicon timed out after 600s
+
+4831 passed, 7 failed, 0 skipped

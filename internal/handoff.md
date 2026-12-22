@@ -5,6 +5,12 @@ most 250 lines; it holds the state, the next session's first steps, the owner's 
 Everything else is in `internal/notes/` (`internal/notes/README.md` lists the files), `internal/questions.md` (every
 settled question) and in git. A session adds nothing here but its own state, steps and open questions.
 
+**S11 (the loop place of a pointer into a heap structure's member) is done, in one session (2026-12-21/22), on the
+branch `s11`, not pushed** (the rest of this file is M4.6 session 9's): `ddfca580`, `cd75cad7` (record 0065 item 19),
+`053f1695` (Commit 1), `b9c66632` (Commit 2), `f9c57b8c` (2m, four tests), the close. **A session that merges S11 expects
+exactly these older programs to change their Viper:** `internal/pending/s11/s1/va-list.txt` (38), `vb-list.txt` (52), and
+the self-test cases of `va-selftest.txt` and `vb-selftest.txt`.
+
 **M4.6 Chars and strings** closed in session 8 (record 0075 accepted). **Session 9** built two of your answers, on the
 branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted ten):
 - `d73ea998`, **question 663 (rule P)**: in the contract of a function without a body, a pointer `==`, `!=` or ordering
@@ -48,9 +54,16 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   m4.6.md` "Session 9", `m8.md` "From M4.6 session 9", `m4.8.md` (the lint's open items), `process.md`;
   `internal/pending/m4.6/s9/` (`status-details.md`, the audit reports and probes, both designs, 667's design, the
   briefings, `tools/`, the state log).
+- **S11** (worktree `.claude/worktrees/s11`): **its one full check, at `b9c66632`, ended red on seven Silicon timeouts**
+  under the box's load (the suite: 0 failed). Here the seven passed, and so did every stage the run had not reached; no
+  single green run exists (the status entry).
 
 ## 2. Owner steps
 
+0. **S11: fast-forward and push**, before another session's close is merged: `git -C
+   /home/mborland/Documents/cerastes/cerastes merge --ff-only s11`, then push `main`. If `main` moved: a session in the
+   S11 worktree, first message `S11, Merge M (internal/handoff.md §2 step 0)`, merges `main` into `s11`, repeats both
+   parts' proofs and one full check. Then §8 question 3 and `internal/questions.md`, "S11 session 1". (Step 1 is done.)
 1. **In the main checkout**, drop your answers' edit (they are recorded): `git -C
    /home/mborland/Documents/cerastes/cerastes checkout -- internal/handoff.md`; then **merge and push** when you agree:
    `git -C /home/mborland/Documents/cerastes/cerastes merge --ff-only m4.6`, then push `main`.
@@ -135,7 +148,7 @@ branch `m4.6`, nothing pushed (**9 of 10 sessions used**; question 627 accepted 
   last code change; the box has no job cap from 21:00 to 05:00 UTC (24 jobs outside it) and is shared with others'
   CI (its load reached 1,300 on 2026-12-17/18 and 1,500 to 2,600 on 2026-12-19 from 29 drone containers: choose the
   machine by load, not cores; check `uptime` and `free -g` first; the owner, 2026-12-18: in the uncapped window use as
-  many jobs as memory allows, not just 24; 2026-12-19: more than 24 at the weekend if the load is low; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
+  many jobs as memory allows, not just 24, always under `docker run --init --memory <n>g`: S11 filled the box once; 2026-12-19: more than 24 at the weekend if the load is low; session 6 ran 80 of 172 cores (251 GB) and three `strcmp`
   long-tier runs passed 900 s, though they finish within 459 s on a quiet machine and session 5's check at 48 jobs was
   green: the cause is not confirmed; their limit is now 1800 s); the recipe:
   `internal/pending/m4.6/s6/briefings/full-check.md` (a bundle into the lane `~/cerastes-e1e2/base`, `docker run -d
@@ -224,3 +237,14 @@ file (250 lines at most). M4.7's planning session sets its own.
      residuals: **yes**; (iii) a listed name in a skipped group or an unused macro body refused too, as `__COUNTER__`
      already is: **yes**.
    - *Recommendation:* (a) with the three defaults.
+3. **Question 763 (S11): a loop beside a structure pointer that may be null reports a false `permission`.** **Fail
+   closed** (a correct program is refused; no wrong program verifies); older than S11 and outside its plan.
+   - *The facts.* `struct pair *p = NULL; if (c) { p = calloc(...); } int *x = malloc(...);`, then a loop that writes `p->a`
+     under `if (p != NULL)` and writes `*x`: the write of `*x` is `permission`, since nothing proves that `x` is not the
+     address of a null `p`'s member. It needs `p` declared before `x` and a member of the type `x` points to; no array.
+     Workaround (Memory page): declare `p` after `x`, or start the loop only where `p` is not null. A structure
+     **parameter** that may be null probably fails too, without the first workaround. The fix is S11's null test at one
+     more kind of comparison: the Viper of 122 programs would change (by a script), 9 where an outcome could.
+   - *Options.* (a) A short session of its own before M4.8 (the rule, its proofs, an audit). (b) M4.8, which you said is
+     getting too much (499). (c) M8, as pinned: the pages' own idiom `p == NULL || ...` keeps failing there until then.
+   - *Recommendation:* (a), the advisor's too. Unanswered: nothing is built.

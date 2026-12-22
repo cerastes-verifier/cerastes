@@ -3104,3 +3104,91 @@ The owner answered session 8's §8 questions in the main checkout's `internal/ha
   - *Settled by the orchestrator alone, for the owner's review:* two new tests parked (`trusted_ptr_cmp_ni_guard*`, an
     older lint gap); Audit QL2's D1, D2 and N1 carried (lint layer only) instead of a third lint round; Audit Q's S1 to
     S3 taken as listed limits (fail closed), S1's narrowing left to question 671.
+
+## The planning of S11 (2026-12-21): questions 750 to 757
+
+**Answered by the owner in the planning's dialog (2026-12-21):**
+
+- **750. Spikes at planning.** Plan mode forbids writing files; the planning wanted three small spikes (the frozen
+  base binary on scratch programs; emitted Viper edited by hand; the same edit timed on the merge sort), scratch
+  files only in the session scratchpad, one verifier run at a time. **Answer: "Run them now"** (as at M4.5f3's
+  planning). Run: four spikes (the fourth, on the residuals, after answer 751);
+  `internal/pending/s11/planning/spikes.md`. Not taken: no spikes, each unknown a Step 0 table.
+- **751. The three guard residuals of the same loop place** (`internal/notes/m8.md`, "Added by M4.5e2 session 5";
+  all fail closed). **Answer: "Take all three"** (the widest of three options): S11 is two sessions against its row's
+  "1 (short)". Not taken: leave them in M8 (the planner's recommendation); take residual 3 only if shown. *A
+  correction of the question's text:* it said residuals 1 and 2 change "hundreds of programs"; the base
+  regeneration gives at most 134. Spike 4 then showed residuals 1 and 2 with three correct programs that fail
+  today, and no program for residual 3.
+
+**Settled by the planner, for the owner's review (each fail closed):**
+
+- **752. Where the cell place is emitted.** Every pointer local of an array-allocated type gets it, under `B != null
+  && !tk`; not only those whose assignments show they may need it. Spike 3 saw no cost; the plan's §5 fixes the
+  time rule before the session's numbers, with the narrowing by assignments as its pre-approved fallback.
+- **753. The types.** Every array-allocated element type: the eight integer types and the three character types
+  (M4.6 made character buffers array allocations, and spike 1 shows the limit for a `char` member). Tests pin
+  `int` and `char`.
+- **754. An explicit apart conjunct** between the cell place and another root's range place, although the token
+  ghost implies it: a reader of the Viper (and the lint) sees a conjunct, and the audit checks the implication
+  instead of resting on it.
+- **755. Part U, the unit-switch sweep.** A proof of the row's claim on the corpus: to each of the 681 heap programs
+  with a loop an unrelated function that allocates arrays of every element type is appended in a scratch checkout,
+  and every program must keep its `expect:` lines. What it finds in a loop's places is fixed in the row; what it
+  finds through record 0065 item 17's rows outside a loop (the per-type `free` rows, the `len == 1` user rows) is
+  listed in `internal/notes/m4.8.md` and told to the owner at the close; a must-fail program that verifies stops
+  the session unless its pin says it is a false alarm on a correct program.
+- **756. Residual 3 and a fourth sibling.** Residual 3 is closed by an argument and a pair of tests if the session
+  finds no program for it (table T-C); its fix is built only if a program shows it and the audit agrees with the
+  premise. The cold read found one more guard of the family that `m8.md` does not name (a cell place against an
+  array part whose root may be null, `lower.cpp` 28268): it is given the null test only if a program shows it in 30
+  minutes (table T-B), else it is a line in `m8.md`.
+- **757. Nothing of the planning on `main`.** M4.6 session 10 is live on `main`'s handoff and M4.7 on its own
+  branch; the planning's one commit is on the branch `s11`, and `plan.md`'s rows and the status entry are folded in
+  at S11's close (`plan-md-rows.md`, `status-entry.md`).
+
+## S11 session 1 (2026-12-21/22): settled without the owner, for review (questions 758 to 772)
+
+None lets a wrong program verify; an item has no soundness content unless it says it is fail closed. Reports:
+`internal/pending/s11/s1/` (`advisor-report-1.md`, `advisor-report-2.md`, the audits).
+
+**With the advisor:**
+- **758. The owner's flag clause in a unit with an array** (`flag_follows`, fail closed): its early return for an
+  array-allocated pointee is removed. Not taken: keep it (the sweep would then report `owning_loop_handoff_read.c`).
+- **759. A fifth kind of changed Viper line** (the separation rows of a written `owns_block` site against the new cell place)
+  is one the plan's table T-A may list, not a stop. No program of the suite shows it.
+- **760. The new place's conjunct `!tk` also guards the arms of a user invariant's read chains** (fail closed).
+- **761. The split of two pointers of different types stays** where it stood, by a condition that keeps the old case.
+- **762. Two defects of the base found by the probes are not fixed in S11** (both fail closed: a crash, an exit 3 on a correct
+  program): `internal/notes/m4.8.md`, "From S11", with reproducers.
+- **764. The self-test's pin of `h1c_free_in_the_loop`** (the number of mapped rows at one position, 3 to 4: the cell place's
+  own back-edge row) follows from the pre-approved V-A and is no `expect:` line: corrected.
+- **765. The null test's fourth site** (a value place against a heap array part) was taken by table T-B's third row, since two
+  correct programs fail for it; three of its programs lie outside the planning's count of 134.
+- **766. A place beside an array part of its own root** keeps the conjunct without the null test (equivalent there).
+- **767. Part B's 52 programs ran through Silicon on this workstation**, one run at a time, not on the box as the plan says for
+  batches over 40 runs: the box held M4.6 session 10's full check.
+- **768. The Memory page names the receiver limit** (question 763) with a workaround that a committed test shows.
+- **769. A gap of the lint older than S11** (a user clause whose read chain lost a range arm, or is gone, on one line lints
+  clean; not a gap of the verifier) is not closed in S11: `internal/notes/m4.8.md`, "From S11", with the mutants and two
+  rules to weigh. The auditor had marked it blocking by the letter of its briefing.
+- **770. The plan's gate "Part B in session 1 only if Commit 1 has landed by hour 5.5"**: the advisor allowed 04:30Z for
+  Commit 1 (and 06:00Z for Commit 2) in case the lint's re-reads passed it; Commit 1 landed at 03:46Z, two minutes inside the
+  plan's own gate, so the allowance was not used.
+
+**At the close, with the advisor** (`advisor-report-3.md`):
+- **771. The sweep's 15 differences are not fixed** (fail closed; no verdict changes): "As built" corrects the record's claim
+  to verdicts; `internal/notes/m4.8.md` and `m8.md` have the lines.
+- **772. The row closes with session 1**, with one shape of residual 3 not run (the base crashes on it).
+
+**By the orchestrator:** the sweep's tool keeps each copy's `native-ok` line (the harness refuses a positive without it), and its
+appended function returns early after each failed `malloc` (without that it did not verify in 200 s); a mutation battery of the
+lint bounded by class and line kind; the new lint rule for the read chains' arms (table T-L's third row left no choice: a mutant
+verified a must-fail program); the lint's exact admission of a guarded range atom's test (a correct new test was refused); four
+new tests reshaped around older limits of the lint, the originals kept (`lint-limits/`); a gap of the lint found by Audit LB
+(the `offset_of == 0` terms) sent to `internal/notes/m4.8.md` by analogy with 769; "the row cannot fail" accepted as the reason
+for five surviving mutant groups (the same condition is the loop's proved invariant); a false alarm of another cause pinned with
+home M8 (`heap_array_loop_share_given_false_alarm.c`: after a callee keeps a share of an array's first element, a loop may not
+write the other elements).
+
+**Open, for the owner:** question 763 (`internal/handoff.md` §8).
