@@ -243,7 +243,8 @@ keeps raw storage out of the profile. cerastes checks raw storage (0047).
      under the condition of the terms it chooses among, the structure atoms' leaf terms (each with its atom's guards), and
      under no other; where a cell covers, and where nothing covers, the read is the direct one. A cover of leaf terms only
      keeps its text. The same holds for every read of `*r` in the `ensures` (a value fact as well as the clause's pointer and
-     its null test), and the contract's conjunct, the return rows and the leak row then name one pointer in every case.
+     its null test: for value facts the older routing was unsound before S16 too, see 0054 item 7), and the contract's
+     conjunct, the return rows and the leak row then name one pointer in every case.
      *Sites* (table T-A, `internal/pending/s16/s1/il-analyst-a-report-1.md` §2, §5): `closure_cover` gives C and whether a
      term does not carry; its three readers are the contract's conjunct, the leak row's exemption and `block_returns`' guard.
      C is stated in the method's postcondition and at the return; `block_atom` returns before the conjunct in the other
