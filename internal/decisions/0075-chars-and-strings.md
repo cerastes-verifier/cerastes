@@ -310,11 +310,17 @@ length the encoder supplies at each call, **string literals** and `const` arrays
    that keep the text of before question 668.** Both texts are sound (the session-9 paragraph above), so the choice below
    changes the category of a verdict (the user's `permission` instead of an internal check), never whether a wrong program
    verifies.
+   *Both apply only where the function gives the lent place back itself:* for each `reads` cell atom of its `requires` on the
+   lent parameter's place, as written, its `ensures` has an unguarded `reads` cell atom on the same place. Then a callee that
+   keeps the cell is wrong. Without that promise a keeping callee can be right, and with the older text such a correct program
+   fails (`permission`: "does not give back the share of the string literal"; measured before the code was frozen: beside a
+   literal and a read-only array in a program with a predicate, and under `if (p == q)`, all verified on the base), so it
+   keeps the own amount.
    *C1, by the exhale mode.* In a program whose Viper declares a predicate, which the driver gives to Silicon with
    `--exhaleMode=2` (decision 0071 item 13), a lend of a `reads` cell of a held group's field **where the function's own
    contract has a `reads` cell atom on that parameter's place, as written, and no `owns` or `owns_range` atom on it** keeps
-   `perm(..)` without the groups' terms: there the correct program verifies with both texts, and its twin whose callee keeps
-   the cell reports `permission` alone (one error at the return, the give-back row's; the row "returns without the
+   `perm(..)` without the groups' terms: there the program whose callee gives the share back verifies with both texts, and its
+   twin whose callee keeps the cell reports `permission` alone (one error at the return, the give-back row's; the row "returns without the
    permission to read `*p`" is not printed, so the message names the group: listed, M8) where the own amount ends in the
    internal check. Every other own-amount site keeps the own amount in such a program too: `owns`, `owns_range`, a `reads`
    cell the function holds by `owns`, an unbounded `reads_range` (the twins report one error with it and two with the older
