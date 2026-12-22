@@ -37031,5 +37031,171 @@ class CellPlaceChainOccurrenceTests(unittest.TestCase):
                          [("y", "v", ["(kv_h1__0 > none)"]), ("y", "v", ["(kv_h2__0 > none)"])])
 
 
+class CarriedNullTestedAliasTests(unittest.TestCase):
+    """Record 0065 item 19b: the alias guard of a loop-carried `kt` term may test the other root against null, `(O != null) ==> (block_of(P) != block_of(O))`, `P` the term's
+    own pointer and `O` another variable.  Any other spelling of the leaf is refused by the family; each case here differs from the accepted one in one place."""
+
+    ACCEPTED = "((o != null) ==> (block_of(v) != block_of(o)))"
+
+    def probs(self, leaf):
+        body = f"(((v != null) && {leaf}) && (kt_h0__0 > none)) && (t == loc(block_of(v), (-1)))"
+        row = Check("  assert forperm t: Ref [t.tok] :: " + body, A, "leak", CarriedTermFamilyTests.LOOP_ROW)
+        lines = HeapTokenTests("test_the_emitters_shape_is_clean").fixture(body=[row])
+        return [p for p in lv.lint_vpr(*build(lines), "t.vpr", "t.vpr.map") if "loop-carry families" in p]
+
+    def test_the_null_tested_alias_guard_is_a_kt_family_leaf(self):
+        self.assertEqual(self.probs(self.ACCEPTED), [])
+
+    def test_every_other_spelling_of_the_leaf_is_refused(self):
+        for label, leaf in (
+                ("two different identifiers", "((o != null) ==> (block_of(v) != block_of(w)))"),
+                ("the other root is the pointer itself", "((v != null) ==> (block_of(v) != block_of(v)))"),
+                ("the literal null as the other root", "((null != null) ==> (block_of(v) != block_of(null)))"),
+                ("tested equal to null", "((o == null) ==> (block_of(v) != block_of(o)))"),
+                ("the negated equality", "((!(o == null)) ==> (block_of(v) != block_of(o)))"),
+                ("tested against another pointer", "((o != w) ==> (block_of(v) != block_of(o)))"),
+                ("without the block conjunct", "(o != null)"),
+                ("a consequent that is not the block conjunct", "((o != null) ==> (v != o))"),
+                ("a consequent that says the same block", "((o != null) ==> (block_of(v) == block_of(o)))"),
+                ("a disjunction", "((o != null) || (block_of(v) != block_of(o)))"),
+                ("the pair reversed", "((o != null) ==> (block_of(o) != block_of(v)))"),
+                ("another pointer's pair", "((o != null) ==> (block_of(w) != block_of(o)))"),
+                ("the implication reversed", "((block_of(v) != block_of(o)) ==> (o != null))"),
+                ("a second antecedent", "(((o != null) && (n > 0)) ==> (block_of(v) != block_of(o)))")):
+            with self.subTest(shape=label):
+                self.assertTrue(self.probs(leaf), label)
+
+
+class CarriedExemptionBindingTests(unittest.TestCase):
+    """Record 0065 item 19b: a loop-carried `kt` term exempts no more than its loop carries, so the whole term is the guard of the one token invariant of its `kt` and pointer in the loop in whose
+    own block the row stands.  The fixture is one loop with the invariant and the row; each twin changes one thing, which the family alone would accept."""
+
+    SLOT_P = "loc(block_of(p), (-1)).tok"
+    GUARD = "((p != null) && ((o != null) ==> (block_of(p) != block_of(o))))"
+    WHY = "the loop-carried exemption term"
+
+    def term(self, guard=None, kt="kt_h1__0"):
+        return f"(({guard or self.GUARD} && ({kt} > none)) && (t == loc(block_of(p), (-1))))"
+
+    def invariant(self, guard=None, kt="kt_h1__0", pointer="p"):
+        return Check(f"    invariant {guard or self.GUARD} ==> acc(loc(block_of({pointer}), (-1)).tok, {kt})", INV, "internal")
+
+    def row(self, term):
+        return Check("    assert forperm t: Ref [t.tok] :: " + term, A, "leak", CarriedTermFamilyTests.LOOP_ROW)
+
+    def loop(self, invariants, row, nested=False):
+        inner = ["    if (i < 1) {", row, "    }"] if nested else [row]
+        return ["  while (i < 3)", *invariants, Check("    decreases 3 - i", "termination.failed", "termination"), "  {", "    i := i + 1", *inner, "  }"]
+
+    def probs(self, *body):
+        lines = HeapTokenTests("test_the_emitters_shape_is_clean").fixture(body=["  var i: Int := 0", *body, Check(HeapTokenTests.LEAK, A, "leak")])
+        return [p for p in lv.lint_vpr(*build(lines), "t.vpr", "t.vpr.map") if self.WHY in p]
+
+    def refused(self, *body):
+        self.assertTrue(self.probs(*body))
+
+    def test_the_term_of_its_invariants_guard_is_clean(self):
+        self.assertEqual(self.probs(*self.loop([self.invariant()], self.row(self.term()))), [])
+        plain = "(p != null)"
+        self.assertEqual(self.probs(*self.loop([self.invariant(plain)], self.row(self.term(plain)))), [])
+
+    def test_a_term_one_conjunct_short_of_its_invariant_is_refused(self):
+        wider = "((p != null) && ((o != null) ==> (block_of(p) != block_of(o))))"
+        narrow = "(((p != null) && (!ad_h1_w__0)) && ((o != null) ==> (block_of(p) != block_of(o))))"
+        self.refused(*self.loop([self.invariant(narrow)], self.row(self.term(wider))))
+        self.refused(*self.loop([self.invariant()], self.row(self.term("(p != null)"))))
+
+    def test_a_term_with_another_other_root_than_its_invariant_is_refused(self):
+        self.refused(*self.loop([self.invariant()], self.row(self.term("((p != null) && ((w != null) ==> (block_of(p) != block_of(w))))"))))
+
+    def test_a_term_that_drops_the_null_test_of_its_invariant_is_refused(self):
+        self.refused(*self.loop([self.invariant()], self.row(self.term("((p != null) && (block_of(p) != block_of(o)))"))))
+
+    def test_another_loops_guard_is_refused(self):
+        other = "(p != null)"
+        first = self.loop([self.invariant(other)], self.row(self.term(other)))
+        self.assertEqual(self.probs(*first, *self.loop([self.invariant()], self.row(self.term()))), [])
+        self.refused(*first, *self.loop([self.invariant()], self.row(self.term(other))))
+
+    def test_a_loop_without_the_token_invariant_is_refused(self):
+        self.refused(*self.loop([], self.row(self.term())))
+
+    def test_the_invariant_of_another_pointer_or_ghost_is_refused(self):
+        self.refused(*self.loop([self.invariant(pointer="o")], self.row(self.term())))
+        self.refused(*self.loop([self.invariant(kt="kt_h2__0")], self.row(self.term())))
+
+    def test_two_invariants_of_one_ghost_and_pointer_are_refused(self):
+        self.refused(*self.loop([self.invariant(), self.invariant("(p != null)")], self.row(self.term())))
+
+    def test_a_term_grouped_another_way_is_refused(self):
+        term = f"({self.GUARD} && ((kt_h1__0 > none) && (t == loc(block_of(p), (-1)))))"
+        self.refused(*self.loop([self.invariant()], self.row(term)))
+
+    def test_a_guard_that_is_not_one_group_is_refused(self):
+        """Audit LB F2: `A && B ==> C ==> acc(..)` carries the token only where `A && B` and `C` hold, and the row `(A && B ==> C && (kt > none)) && ..` exempts it wherever `A && B` fails.  Text for
+        text the row is the invariant's guard, so only the parentheses around the guard as one group tell."""
+        guard = "(p != null) && (o != null) ==> (block_of(p) != block_of(o))"
+        self.refused(*self.loop([self.invariant(guard)], self.row(self.term(guard))))
+
+    def test_an_unparenthesised_implication_in_the_row_alone_is_refused(self):
+        """Audit LB F4: the family reads this term's `&&` beside `==>` as a conjunction of accepted leaves, Viper as an implication; the binding's exact text refuses it."""
+        self.refused(*self.loop([self.invariant()], self.row(self.term("((p != null) && (o != null) ==> (block_of(p) != block_of(o)))"))))
+
+    def test_a_conjunct_after_the_token_invariants_permission_is_refused(self):
+        """Audit LB F3: the token invariant is read to its end."""
+        more = Check(f"    invariant {self.GUARD} ==> acc(loc(block_of(p), (-1)).tok, kt_h1__0) && true", INV, "internal")
+        self.refused(*self.loop([more], self.row(self.term())))
+
+    def test_a_row_outside_any_loop_is_refused(self):
+        self.refused(self.row(self.term()))
+
+    def test_a_row_in_a_block_inside_the_loop_is_refused(self):
+        self.refused(*self.loop([self.invariant()], self.row(self.term()), nested=True))
+
+    def test_a_row_of_a_function_end_is_left_to_the_families(self):
+        end = Check("    assert forperm t: Ref [t.tok] :: " + self.term(), A, "leak", CarriedTermFamilyTests.END_ROW)
+        self.assertEqual(self.probs(*self.loop([self.invariant()], end)), [])
+
+
+class EmittedNullRootLeakRowTests(unittest.TestCase):
+    """The lowering's own text of the leak row of record 0065 item 19b (`scripts/testdata/s11b/`: a local beside a plain local, and two loaded roots, each null on some path), and twins of
+    that text which widen or move the exemption without touching the invariant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "s11b"
+
+    def lint(self, name, text=None):
+        text = (self.DATA / f"{name}.vpr").read_text() if text is None else text
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), f"{name}.vpr", f"{name}.vpr.map")
+
+    def twin(self, name, old, new):
+        lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+        rows = [i for i, l in enumerate(lines) if re.match(r"^\s*assert forperm t: Ref \[t\.tok\] :: \(", l)]
+        self.assertEqual(len(rows), 1, rows)
+        self.assertEqual(lines[rows[0]].count(old), 1, old)
+        lines[rows[0]] = lines[rows[0]].replace(old, new)
+        return self.lint(name, "\n".join(lines))
+
+    def test_the_emitted_text_is_clean(self):
+        for name in ("null_root_local", "null_root_loaded"):
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+
+    def test_a_twin_of_the_exemption_alone_is_refused(self):
+        for label, name, old, new, fragment in (
+                ("the null test dropped", "null_root_local", "((v_o__0 != null) ==> (block_of(v_q__2) != block_of(v_o__0)))", "(block_of(v_q__2) != block_of(v_o__0))",
+                 "the loop-carried exemption term"),
+                ("the alias guard dropped", "null_root_local", "((v_q__2 != null) && ((v_o__0 != null) ==> (block_of(v_q__2) != block_of(v_o__0))))", "(v_q__2 != null)",
+                 "the loop-carried exemption term"),
+                ("its own root tested", "null_root_local", "((v_o__0 != null) ==> (block_of(v_q__2)", "((v_q__2 != null) ==> (block_of(v_q__2)", "loop-carry families"),
+                ("a third root tested", "null_root_local", "((v_o__0 != null) ==> (block_of(v_q__2)", "((v_n__1 != null) ==> (block_of(v_q__2)", "loop-carry families"),
+                ("the other root's test moved to the loaded twin's", "null_root_loaded", "((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2)))",
+                 "((eb_3 != null) ==> (block_of(eb_3) != block_of(eb_2)))", "loop-carry families"),
+                ("the loaded root's guard one conjunct short", "null_root_loaded", "((eb_3 != null) && ((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2))))", "(eb_3 != null)",
+                 "the loop-carried exemption term")):
+            with self.subTest(twin=label):
+                probs = self.twin(name, old, new)
+                self.assertTrue(any(fragment in p for p in probs), (label, probs))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5414,10 +5414,21 @@ def has_offset_zero(conjuncts: list[str], pointer: str) -> bool:
 # each over a pointer variable `P` (an identifier), so that a carried shape that is not one of them is refused:
 #   temp      `T && t == loc(block_of(U), -1)` with `T` and `U` the loop's temporaries `t__<n>`;
 #   kt        `P != null && kt_<...> > none && t == loc(block_of(P), -1)` (one kt snapshot compare), with alias guards: `block_of(P) != block_of(X)`,
-#             `!ad_<...>`, `!((P != null && X != null) && block_of(P) == block_of(X))`;
+#             `(O != null) ==> (block_of(P) != block_of(O))` (record 0065 item 19b: the null test on the other root; one `O` in both places, not `P`),
+#             `!ad_<...>`, `!((P != null && X != null) && block_of(P) == block_of(X))`;  a `kt` term is also bound to the loop's token invariant
+#             (`carried_binding_problem`);
 #   replaced  `P != null && t == loc(block_of(P), -1)` (a replaced or written loop's owner), with the nullness guards `!(P == null)` or
 #             `!(((P == null) ? n : n) != n)` of a block site read through a loop.
 CARRY_ID = r"[A-Za-z_$][\w$']*"
+
+
+def null_tested_alias(leaf: str, pointer: str) -> bool:
+    """Whether the leaf (no spaces) is exactly `(O!=null)==>(block_of(<pointer>)!=block_of(O))`, `O` a variable other than the pointer and not `null`
+    (record 0065 item 19b): a null other root is no block, so it takes nothing away from the pointer's token.  Admitting this leaf is sound only together with the binding
+    (`carried_binding_problem`), so neither goes without the other: the family's reader splits `&&` beside a top-level `==>` (`A && (O != null) ==> (...)` reads as a conjunction of leaves), Viper
+    reads that text as an implication, and only the binding's comparison of the whole text refuses it."""
+    m = re.fullmatch(rf"\((?P<o>{CARRY_ID})!=null\)==>\(block_of\({re.escape(pointer)}\)!=block_of\((?P=o)\)\)", leaf)
+    return m is not None and m.group("o") not in (pointer, "null")
 
 
 def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | None:
@@ -5439,6 +5450,7 @@ def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | Non
         e = re.escape(p)
         if all(re.fullmatch(rf"block_of\({e}\)!=block_of\({CARRY_ID}\)|!ad_[\w$']*|"
                             rf"!\(\(\({e}!=null\)&&\({CARRY_ID}!=null\)\)&&\(block_of\({e}\)==block_of\({CARRY_ID}\)\)\)", x)
+               or null_tested_alias(x, p)
                for x in rest):
             return "kt"
         return None
@@ -5476,6 +5488,54 @@ def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None
                 return ("`t` appears in a `forperm` exemption outside the comparison `t == loc(block_of(<pointer>), -1)`: a guard "
                         "that tests the token itself would exempt more than a carried block (decision 0054 item 8)")
     return None
+
+
+# The token invariant of a loop place (no spaces): `G==>acc(loc(block_of(P),(-1)).tok,kt)`, `G` in its own parentheses.
+CARRIED_INVARIANT_RE = re.compile(rf"^(?P<g>\(.*\))==>acc\(loc\(block_of\((?P<p>{CARRY_ID})\),\(-1\)\)\.tok,(?P<kt>kt_[\w$']*)\)$")
+
+
+def carried_binding_problem(body: str, invariants: list[str] | None) -> str | None:
+    """Record 0065 item 19b: a loop-carried `kt` term of a back-edge row exempts no more than its loop carries.  The whole term is exactly
+    `(G && (kt > none)) && (t == loc(block_of(P), -1))`, `G` the guard of the one token invariant of this `kt` and this `P` among `invariants`, those
+    of the loop in whose own block the row stands (None when the row stands in none).  Terms of the other families and terms that hold
+    `offset_of(P) == 0` are `forperm_exemption_problem`'s alone."""
+    body = _strip_wrap(body.strip())
+    if body == "false":
+        return None
+    for disjunct in _flatten_or(body):
+        conjuncts = _and_leaves(disjunct)
+        terms = [c for c in conjuncts if (m := re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", c, re.S)) and TOKEN_SLOT_RE.search(m.group("loc"))
+                 and _group_end(m.group("loc"), 3) == len(m.group("loc")) - 1]
+        if len(terms) != 1:
+            continue
+        pointer = token_term_pointer(re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", terms[0], re.S).group("loc"))
+        if pointer is None or has_offset_zero(conjuncts, pointer) or carried_term_family(conjuncts, terms[0], pointer) != "kt":
+            continue
+        kt = next(k for k in map(_nospace, conjuncts) if re.fullmatch(r"kt_[\w$']*>none", k)).removesuffix(">none")
+        guards = [m.group("g") for m in (CARRIED_INVARIANT_RE.match(_nospace(i)) for i in invariants or [])
+                  if m is not None and m.group("kt") == kt and m.group("p") == _nospace(pointer) and _strip_wrap(m.group("g")) != m.group("g")]
+        if len(guards) != 1 or _nospace(disjunct) != f"({guards[0]}&&({kt}>none))&&({_nospace(terms[0])})":
+            return (f"the loop-carried exemption term of `{_nospace(pointer)}` under `{kt}` is not `(G && ({kt} > none)) && (t == loc(block_of({_nospace(pointer)}), (-1)))` "
+                    f"with `G` the guard of the one invariant `G ==> acc(loc(block_of({_nospace(pointer)}), (-1)).tok, {kt})` of the loop in whose own block the "
+                    "row stands: it may exempt a token the loop does not carry (record 0065 item 19b)")
+    return None
+
+
+def lint_carried_exemptions(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int]) -> None:
+    """`carried_binding_problem` over every back-edge `forperm` row of a method, against the loop in whose own block it stands."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        rows = [(n, m.group("body")) for n in sorted(loop_rows) if d.body_line < n <= d.end_line and (m := FORPERM_LINE_RE.match(src.code[n - 1]))]
+        if not rows:
+            continue
+        blocks = method_blocks(src, d)
+        loops = viper_loops(src, d, blank_ok=True)
+        for n, body in rows:
+            own = next((lp for lp in loops if lp.open == blocks.get(n)), None)
+            why = carried_binding_problem(body, None if own is None else [rest for _line, rest in own.invariants])
+            if why is not None:
+                add(n, why)
 
 
 # The map message of the leak row at a loop's back edge (lower.cpp: "an iteration of this loop may end while it still owns an allocation that the
@@ -22085,6 +22145,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_predicate_loops(src, decls, entries_for_predicates, add)
     lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
+    lint_carried_exemptions(src, decls, add, loop_rows)
     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
     lint_leak_row_presence(src, decls, entries_for_predicates, add)
     lint_loop_row_presence(src, decls, entries_for_predicates, add)

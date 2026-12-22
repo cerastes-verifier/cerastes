@@ -1619,6 +1619,7 @@ void define_quantifier_loops();
 #include "selftest_cases73.inc"
 #include "selftest_cases74.inc"
 #include "selftest_cases75.inc"
+#include "selftest_cases76.inc"
 
 namespace {
 
@@ -2085,6 +2086,7 @@ int main(int argc, char** argv)
     define_h1a_cases();
     define_h1c_cases();
     define_s11a_cases();
+    define_s11b_cases();
     define_predicate_cases();
     define_getter_cases();
     define_predicate_body_cases();

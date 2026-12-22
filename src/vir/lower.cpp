@@ -25944,6 +25944,17 @@ private:
         }
     }
 
+    // (S11, 19b) "the block of `mine` is not the block of `theirs`", a place of ANOTHER root O (`their_root`): `O != null ==> block_of(mine) != block_of(theirs)`.
+    // The conjunct says only that O's place is not on this block, so it has nothing to say where O is null, since every place of a root is off there: a parameter's or
+    // a derived key's value, liveness and token guards begin with `O != null` (`add_place`, `add_token`), the array parts of its block have `gnull`, a pointer local's
+    // value, liveness and token guards and its parts begin with `gnull`, and its range place stands under `tp.gt && tk`; every later pass only narrows a guard.  So no
+    // token and no cell is held twice.  `block_of(null)` is unconstrained: without the test a null O turns off the place that asks.
+    E apart_unless_null(const E& mine, const E& theirs, const E& their_root)
+    {
+        return low::implies(low::bin(low::BinOp::Ne, their_root, low::null_()),
+                            low::bin(low::BinOp::Ne, block_of(mine), block_of(theirs)));
+    }
+
     // The places a loop frames (decision 0038 item 3), in order: the parameters' places (the formal's value and flag cells of an `owns`/`reads` atom of
     // the `requires`, and one liveness cell per parameter with an atom) of the parameters the function never assigns, then every cell of every open
     // block.  `with_atoms` lists every parameter with an atom (assigned or not), for the case splits.
@@ -26221,7 +26232,7 @@ private:
                     const Place& o {places[j]};
                     if (!o.kt.empty())
                     {
-                        tp.gt = low::and_(tp.gt, low::bin(low::BinOp::Ne, block_of(rootref), block_of(o.lroot)));
+                        tp.gt = low::and_(tp.gt, apart_unless_null(rootref, o.lroot, o.lroot));
                     }
                 }
                 tp.ptee = block_pointee(*token_site);
@@ -26595,14 +26606,8 @@ private:
                         {
                             if (!o.kt.empty() && !same_expr(o.lroot, hb))
                             {
-                                const E apart {low::bin(low::BinOp::Ne, block_of(hb), block_of(o.lroot))};
-                                // record 0065 item 19 (audit H1, issue 1): a null other root holds no block, and `block_of(null)` is unconstrained.  The place of a parameter or a derived key and a heap place
-                                // are off where their root is null (`add_place`'s `gv`, `add_token`'s `gt`, `gnull` above); a global's address is never null.  The range place of an
-                                // array-allocated block is therefore apart from the roots that are not null (the liveness rows' form: `lv != null ==> ...`)
-                                pl.gt = low::and_(
-                                    pl.gt, whole_place
-                                               ? low::implies(low::bin(low::BinOp::Ne, o.lroot, low::null_()), apart)
-                                               : apart);
+                                // record 0065 item 19 (audit H1, issue 1; S11, 19b): apart from the other root's block only where that root is not null
+                                pl.gt = low::and_(pl.gt, apart_unless_null(hb, o.lroot, o.lroot));
                             }
                         }
                         if (pt.is_struct())
@@ -28262,13 +28267,8 @@ private:
             {
                 if (harrs[hj].cmp == h.cmp && !same_expr(harrs[hj].hb, h.hb))
                 {
-                    const E apart {low::bin(low::BinOp::Ne, block_of(h.bound), block_of(harrs[hj].bound))};
-                    // (audit H1, issue 1) a place of an array-allocated block is apart from the other place only where that place's root is not null: a null root holds nothing (its guard
-                    // begins with `hb != null`)
-                    h.guard = low::and_(h.guard,
-                                        (h.whole || harrs[hj].whole)
-                                            ? low::implies(low::bin(low::BinOp::Ne, harrs[hj].hb, low::null_()), apart)
-                                            : apart);
+                    // (audit H1, issue 1; S11, 19b) apart from the other place's block only where its root is not null: a null root holds nothing
+                    h.guard = low::and_(h.guard, apart_unless_null(h.bound, harrs[hj].bound, harrs[hj].hb));
                 }
             }
             for (Place& pl : places)
@@ -28280,7 +28280,11 @@ private:
                 {
                     // a whole-block place that is off (no token held) holds nothing, so it must not turn off the place that does hold the cell (a parameter's `owns(*q)` that `r = q` aliases)
                     const E apart {low::bin(low::BinOp::Ne, block_of(pl.recv), block_of(h.bound))};
-                    pl.gv = low::and_(pl.gv, h.whole ? low::implies(h.guard, apart) : apart);
+                    // (S11, 19b) a part of another ROOT is apart only where that root is not null (a whole-block place's guard holds that test itself); beside a part of its
+                    // own root the conjunct stays bare: the place is off where that root is null
+                    const bool own_root {!h.whole && same_expr(pl.lroot, h.hb)};
+                    const E other_on {h.whole ? h.guard : low::bin(low::BinOp::Ne, h.hb, low::null_())};
+                    pl.gv = low::and_(pl.gv, own_root ? apart : low::implies(other_on, apart));
                 }
             }
         }
