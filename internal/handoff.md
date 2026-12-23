@@ -1,4 +1,4 @@
-# Handoff on `main` after S16 (closed) and M5b session 1 (2026-12-23, merged): M5b goes on (your answers 1010 (c) and 1011), M4.7 session 5 is running
+# Handoff on `main` after S16 (closed) and M5b session 1 (2026-12-23, merged): M5b goes on (your answers 1010 (c) and 1011), M4.7 session 5 is running, S12 is planned and can start
 
 **Who reads this:** every session, all of it, after `CLAUDE.md`. It is kept short on purpose (owner, 2026-12-04: at
 most 250 lines; it holds the state, the next session's first steps, the owner's steps and the open owner questions).
@@ -7,8 +7,7 @@ settled question) and in git. A session adds nothing here but its own state, ste
 
 **This file joins S16's handoff** (`git show 6fb22192:internal/handoff.md`) **and M5b session 1's** (`c0a8ac78`). M4.7's is on its branch (`git show m4.7:internal/handoff.md`) and wins for its row.
 
-**S16 fixed on `main`** two unsound forms (questions 727 and 792: contracts of functions without a body, beside `owning` parameters) and two that failed closed (763, 671).
-`m4.7` reports wrong programs of the first two kinds as verified until it merges `main` (that merge was under way on 2026-12-23).
+**S16 fixed on `main`** two unsound forms (questions 727 and 792: contracts of functions without a body, beside `owning` parameters) and two that failed closed (763, 671); `m4.7` has merged them.
 
 **Two older unsound forms are open on `main`:**
 - **Question 747** (since decision 0043; closed on `m4.7` by `eeaa315d`): a call of a function that has **no contract** is refused, except where its signature has a structure (or a
@@ -27,7 +26,7 @@ self-test cases of the `*-selftest.txt` files beside them. M4.6's sessions 10 an
 
 ## 1. State
 
-- **Git.** `main` = S16 (`6fb22192`) and M5b session 1 (`c0a8ac78`, documents only), merged on 2026-12-23. **Not pushed** (§2, step 1).
+- **Git.** `main` = S16 (`6fb22192`), M5b session 1 (`c0a8ac78`, documents only), merged on 2026-12-23, and the planning of S12 (documents only; the branch `s12` and its worktree made from it). **Not pushed** (§2, step 1).
 - **The full check (S16's), at `1d112605`** (clang4, 64 jobs, load about 290): **red on two Silicon timeouts under load** (32,101 passed, 2 failed, 12 skipped; each passes alone: `tests/long/vlibc/`
   `string_cxx_strcmp.cpp` [C++20], `string_strcmp_equal.c` [C23]); its later stages, run on their own, are green (`internal/pending/s16/s2/full-check/`). S16's merge of M4.6 changed no Viper beyond M4.6's own edits.
 - **CI, read on 2026-12-23** (causes need a login; `gh` is not logged in here): the push run of `ff30f999` (51188309442): `macos-27-tests-3-of-4` **failed**, three macOS jobs cancelled, 8 of 12 passed;
@@ -37,32 +36,31 @@ self-test cases of the `*-selftest.txt` files beside them. M4.6's sessions 10 an
   "Owed by the pin move" 1): upstream's `main` of 2026-12-22 (`5f9fcbce53`, merge `81af5f444b`) and 16 commits. Both pins are its ancestors. The clone is
   `/home/matt/Documents/cerastes/edg-compiler` (`~/Documents/compiler` links to it; its own checkout, `main` at `034385ba0a`, is yours and untouched); remotes `cerastes-verifier`, `origin`
   (the fork) and `edgcpp` (upstream, push address disabled).
-- **Machines.** S16 left nothing but its worktree (§2, step 4). M5b keeps, here, the worktree `.claude/worktrees/m5b-fork` (branch `cerastes-m5b`); on the box `~/cerastes-m5b/` (21 GB: `base`,
+- **Machines.** S16 and the planning of S12 left nothing. M5b keeps, here, the worktree `.claude/worktrees/m5b-fork` (branch `cerastes-m5b`); on the box `~/cerastes-m5b/` (21 GB: `base`,
   cerastes `6444c041` with the pin's build, `build/override/` at `e5e358c3a9` and the outputs `base-*`, `tip-*`; `compiler`; `edg-suites` with runs U and T).
 - **What the two sessions left:** S16: `internal/questions.md` "S16 session 1" and "2", the notes `m8.md`, `m4.8.md`, `m4.7.md` ("From S16"), `internal/pending/s16/`. M5b: `internal/notes/m5b.md` (what upstream
   changed; what the pin move changes, owes and why; open audit findings; what M5 owes), `internal/pending/m5b/record-drafts.md`, `upstream-sections.md`, `s1/`; `internal/questions.md` "M5b session 1".
 
 ## 2. Owner steps
 
-1. **Push `main`:** `git -C /home/matt/Documents/cerastes/cerastes push origin main` (S16's fixes and M5b's session 1; the fork is pushed).
-2. **The M4.7 session merges `main`** (it had begun on 2026-12-23): what that merge needs is in `internal/notes/m4.7.md`, "From S16, for Merge M".
+1. **Push `main`:** `git -C /home/matt/Documents/cerastes/cerastes push origin main` (S16's fixes, M5b's session 1, the planning of S12; the fork is pushed).
+2. **Start S12 when you like** (§3, "S12 session 1"): it runs beside M4.7 and M5b in its own worktree; a merge of `m5b` into `main` before it starts saves it a merge of its own.
 3. **747 (unsound on `main`; §8):** its fix is one commit on `main`'s own pins, the local branch `q747-main` (`036bf98a`); it comes with your next merge of `m5b`.
-4. **Delete when you like:** on GitHub the working branches `s16-c` and `s16-next`: `git push origin --delete s16-c s16-next`, and `s16` (an older state) once `main` is pushed; here the worktree
-   `.claude/worktrees/s16` and the branch `s16` (`main` holds both).
+4. **Delete when you like,** on GitHub: `git push origin --delete s16-c s16-next`, and `s16` (an older state) once `main` is pushed (the local worktree and branch `s16` are gone).
 5. **Log `gh` in on this machine** (`gh auth login`), so that the next session can read why the CI jobs of §1 failed.
 6. **Review** `internal/questions.md`: "M5b session 1", 1012 to 1018 (settled with the advisor); "S16 session 1", above all **789** (§8), and "S16 session 2"; "The planning of M5b", 1004 to 1009
-   and its last two items; "M4.6 session 11" (682, and the exact form of question 679's rule); "The planning of S16", 782 to 785.
+   and its last two items; "M4.6 session 11" (682, and the exact form of question 679's rule); "The planning of S16", 782 to 785; "The planning of S12", 1104 to 1111.
 7. **After each M5b session:** push the fork when the session asks (`git -C ~/Documents/compiler push cerastes-verifier cerastes`) and merge `m5b` into `main`.
 8. **When M4.7 is in `main`:** a planning session for M5b's pin move (your answer 1001), from `internal/notes/m5b.md`.
-9. **Question numbers:** M4.7 goes on from 800 once it passes 749 (S11 took 750 to 772, S16 780 to 798); M5b has 1000 to 1049.
+9. **Question numbers:** M4.7 goes on from 800 once it passes 749 (S11 took 750 to 772, S16 780 to 798); M5b has 1000 to 1049, S12 1100 to 1149.
 10. **File** `internal/edg_bugs/0024` upstream when you like. It blocks nothing: cerastes refuses the text. `internal/notes/m8.md` lists nine more EDG differences, not checked on upstream
    main. M5b's session 2 runs 0023's and 0024's reproducers again on the new upstream and drafts up to two more.
 11. **When you like, a side session: the parallel lint** (your request of 2026-12-19; `git show 119d3d93:internal/handoff.md`, §3, last item).
 
 ## 3. The next session's first steps
 
-Running: M4.7 session 5 and M5b, each on its branch. Then `plan.md`'s order: M5b's pin move once M4.7 is in `main`; S12, S13, S14 and S15 at any time before M4.8, each with a planning
-session first; S10 after M4.7 and the pin move. **Whichever session reads this first:**
+Running: M4.7 session 5 and M5b, each on its branch; S12 is planned and may start beside them. Then `plan.md`'s order: M5b's pin move once M4.7 is in `main`; S13, S14 and S15 at any time
+before M4.8, each with a planning session first; S10 after M4.7 and the pin move. **Whichever session reads this first:**
 - **CI** (§1), macOS included: read the failed jobs. A macOS-only refusal of an existing must-verify test by `config_macro_read` or
   `ambiguous_source_text` is a finding for the owner (fail closed). If `merge_sort_array.c` is still refused there, the name clash was not the
   cause (inferred from the log, never seen on a Mac).
@@ -75,6 +73,8 @@ session first; S10 after M4.7 and the pin move. **Whichever session reads this f
 **M5b now, in the session that was open on 2026-12-23** (your answers of that day; branch `m5b`): (1) question 1010 (c): a fork branch of today's pin with the one fix (`dec7d447a6` on
 `f6ef17b29e`), the pin moved to it, the programs of `internal/pending/m5b/s1/probes/lead-hole2/` as tests; (2) question 1011: fork changes 744 (a function-pointer typedef declared twice) and
 745 (a contract that names a structure completed later), asked for by M4.7: `internal/pending/m5b/s1/probes/fork-asks/`.
+
+**S12 session 1** (`.claude/plans/s12-return-in-loop.md`, from its §0; a `return` inside a loop lands after the loop, your answers 1101 to 1103). You start it with `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s12 && claude --agent orchestrator --model opus --effort xhigh`, first message `S12, session 1, from Step 0 (.claude/plans/s12-return-in-loop.md)`.
 
 **M5b session 2** (`.claude/plans/m5b-edg-fork.md`, §0 and §4). You start it as session 1: `cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b && claude --agent
 orchestrator --model opus --effort xhigh`, first message `M5b, session 2 (.claude/plans/m5b-edg-fork.md)`.
@@ -233,7 +233,7 @@ interface "can its reader decide what the rule needs from what it is given?"]; [
 
 M5b session 2's, by its plan's §9 (S16's was met but for its full check, §1): the fork's local `cerastes` holds P, A, I and the added commits, and the owner is asked to push; the suites show upstream's differences and the recorded ones only;
 Audits P, A and I passed or their open items pinned with homes; Part U's files under `internal/edg_bugs/`; Part E's lists for the new tip; no attribution trailer on any fork commit; the cleanup on this
-workstation and the box; the status entry (60 lines at most) and this file (250 lines at most). No `scripts/check.sh`: no cerastes code changes. M4.7's is in its branch's handoff.
+workstation and the box; the status entry (60 lines at most) and this file (250 lines at most). No `scripts/check.sh`: no cerastes code changes. M4.7's is in its branch's handoff, S12's in its plan's §7.
 
 ## 8. Questions for the owner
 

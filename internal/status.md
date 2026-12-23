@@ -21,6 +21,53 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The planning of S12 (2026-12-23): a `return` inside a loop lands after the loop (one session planned); three spikes, three surveys, one cold read; questions 1100 to 1111
+
+**Outcome.** The plan `.claude/plans/s12-return-in-loop.md` (approved by the owner; one session), on `main` with
+this entry; the branch `s12` and the worktree `.claude/worktrees/s12` made from the planning's commit. Nothing in
+`src/`, `tests/` or `scripts/`; nothing built; nothing pushed. M4.7 session 5 and M5b were live and untouched.
+- **The design changed at planning** (the owner's answer 1101). The row's notes assumed that a loop holding a
+  `return` must carry what the function's `ensures` hands back. Reading `ret()` showed the other way: the
+  `return`'s scope exits and end rows stand inside the Viper loop body only because they are written before the
+  jump. S12 moves them, unchanged, to a landing after every loop, where Silicon has joined the framed-out state
+  back; the value stays in the loop; no loop carries more than today. Record 0038 gets the amendment.
+- **Three flips** (answer 1102): the row's two pins and `loop_reassigned_param_return_no_atom.c`, decision 0040's
+  false alarm for a parameter the function assigns, which the row had not named.
+- **The lint** gets a rule for the landing (without it a landing is a region no rule reads) and lands first, in
+  a commit of its own that admits both shapes (question 1110).
+
+**What the spikes showed** (`internal/pending/s12/planning/spikes.md`; run from the planning session with the
+owner's word, question 1100, on the M5b worktree's build and its base regeneration, one Silicon run at a time):
+the three pins fail as pinned and verify after the move; of the **113 of 13,086** programs with a `return`
+inside a loop, 107 keep their `expect:` lines exactly and 6 are the three pins in both modes; ten new shapes
+verify moved, each vacuity twin is reported, and a leak that the false `permission` hides today is reported as
+`leak`; no time cost back to back. A probe met the internal error `internal/notes/m4.8.md` 364 lists (question
+1109: older, not S12's).
+
+**The cold read** (a read-only agent; `cold-read.md` beside the spikes) found no way for a wrong program to
+verify through the rule, and two blocking text items, both taken: the inverse transform must renumber a
+self-test file's `@ L<n>` headers, and the lint's rule must say where a method's fall-through ends once it has
+landings. Also taken: the lint's own commit, Merge M at the start, an outcome for a box that is not free, and
+the disclosure of question 1111 (a `return` whose expression reads the frame inside a predicate loop stays
+reported; S14's).
+
+**For the owner's review:** questions 1104 to 1111 in `internal/questions.md`, "The planning of S12" (settled by
+the planner, each fail closed or without soundness content).
+
+**The orchestrator's start-up reading** (91 KB measured): the plan (42 KB), `internal/handoff.md` (29 KB), record
+0038 items 3, 4, 7 and "Consequences" (10 KB), record 0047 item 7's bullet and record 0071's three passages
+(3 KB), `spikes.md` (7 KB).
+
+**Documents cleaned:** `internal/notes/s12.md` cut to a pointer (its assumed design was not taken); `plan.md`'s
+two S12 rows; the handoff gained S12's start and lost two lines verified stale (M4.7's merge of S16, the local
+worktree and branch `s16`), 250 lines.
+
+**Cleanup.** This workstation only (no ssh): the spike runs were direct Silicon processes under `timeout`, none
+left (`pgrep` checked); the scratchpad's copies (10 MB) removed; no container, no worktree but `s12`.
+
+**First step of the next session:** the owner starts S12 (the handoff's §3, "S12 session 1"); it begins at the
+plan's Step 0.
+
 ## M5b session 1 (2026-12-23): upstream merged into the EDG fork, fork commits R and Q, one unsound form of `main` found and fixed in the fork
 
 **Outcome.** The fork's local `cerastes` is `7ca74c058a`: upstream's `main` of 2026-12-22 merged and 16 commits on it (**the owner

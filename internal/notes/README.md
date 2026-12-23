@@ -19,7 +19,7 @@ to the handoff.
 | `m4.5f3.md` | M4.5f3's notes for its later sessions: Audit B's unread walkers, Part D's page items (contract applications, reserved names, two message and page items), S9's unpinned default |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers |
 | `s10.md` | S10 Security evaluation |
-| `s12.md` | S12 A `return` inside a loop (the owner's row of 2026-12-08) |
+| `s12.md` | S12 A `return` inside a loop: planned on 2026-12-23 (a pointer to its plan and to what became of the row's notes; removed at the row's close) |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |

@@ -3583,3 +3583,64 @@ changes in M5b's three fork sessions):
 **Settled by the orchestrator:** `#pragma GCC ivdep` is a named refusal owed by the pin move (the plan's rule for table T-U;
 `internal/notes/m5b.md`, "Owed by the pin move" 1); lanes are assembled Q first, then R; `RAF_NO_CONSTANT_EVALUATION`'s limit in
 EDG's GNU and Microsoft modes is stated, not fixed (cerastes emulates clang).
+
+## The planning of S12 (2026-12-23): questions 1100 to 1111
+
+S12 numbers its questions from 1100 (clear of M4.7's 800s on the branch `m4.7` and of M5b's 1000 to 1049); its
+sessions go on from 1112, to 1149. The plan: `.claude/plans/s12-return-in-loop.md`; the facts:
+`internal/pending/s12/planning/` (`spikes.md`, the three surveys, `cold-read.md`).
+
+**Answered by the owner (the question dialog, 2026-12-23):**
+- **1100** May the planning run spikes: emitted Viper of the pinned tests copied into the session's scratchpad,
+  edited by script, Silicon run on the copies with the M5b worktree's build, one run at a time? **"Run them now."**
+  Not taken: no spikes (the design a Step 0 table, the row sized for the larger fallback, likely two sessions).
+- **1101** Which design? **"Landing block":** a `return` inside a loop keeps its value in place and jumps to a
+  block after every loop, where its scope exits and the function's end rows stand unchanged; no loop invariant
+  changes; 113 of 13,086 programs change, each by a move a script undoes. Not taken: "carry the `ensures` sites"
+  (the design `internal/notes/s12.md` assumed: a loop that holds a `return` also carries what the `ensures` hands
+  back; new invariants and guards, each with an aliasing argument; the assigned parameter and every later kind of
+  resource left as false alarms; not spiked; likely two sessions).
+- **1102** May three tests pinned as false alarms change from `error permission` to `verified`: the row's two
+  pins (`tests/memory/negative/own_list_limit_ordinary_loop_return.c`, `own_list_limit_loop_return_frame.c`) and a
+  third the row did not name, `loop_reassigned_param_return_no_atom.c` (decision 0040's false alarm for a
+  pointer parameter the function assigns)? **"All three flip."** Not taken: discuss the third first.
+- **1103** Where may S12's one full check run? **"The box at 64 jobs"**, in S12's own lane and container, only
+  while no other session's full check or EDG suite runs there. Not taken: the box at 24 jobs; this workstation.
+
+**Settled by the planner, for the owner's review** (each fail closed or without soundness content):
+- **1104** The `return`'s value is evaluated where the statement stands, inside the loop; only the rows after it
+  move. A call or a read in the value is a statement of the loop for every analysis of the loop (what it uses,
+  writes and carries). *Alternative:* the whole statement at the landing (the loop's analyses would then
+  disagree with the emitted text).
+- **1105** The `return` half of the three carry triggers stays (`loop()`'s `frame`, `struct_local_framed_in`,
+  `loop_carries_groups`): redundant for the moved rows, kept so that no loop invariant changes in S12.
+  *Alternative:* remove it (those loops would carry less: a second Viper change of another kind with its own
+  audit; a question of speed only). A line for `internal/notes/m8.md` at S12's close.
+- **1106** An outward `goto` is unchanged: its scope exits stay at the jump, and what they need the loop carries
+  (the probe `g1`, a `goto` that leaves a block enclosing its loop, verifies today). *Alternative:* landings for
+  jumps too (no program shows a need).
+- **1107** Names and layout: the label `l_ret__<k>`; a method with a landing gets one `goto l_end` before the
+  first, so that a fall-through never reaches a landing (*alternative:* none after a non-`void` body's `assert
+  false`, which leans on Silicon assuming a failed assertion); the self-test file `selftest_cases90.inc` (M4.7
+  stands at 83).
+- **1108** The base is `main` (`849b4b64`); S12 waits for neither M4.7 nor M5b. Whichever of S12 and M4.7 merges
+  second resolves two small conflicts, in `ret()` and in the function's epilogue.
+- **1109** The internal error a probe met (a pointer local into a string literal, read in a loop of a function
+  with a block parameter: exit 3) is the one `internal/notes/m4.8.md` 364 lists; it fails with `break` too, so it
+  is older than S12 and not its subject. S12's literal test uses a shape that verifies without the `return`.
+- **1110** The lint lands first, in a commit of its own that admits both shapes (the cold read's safer split);
+  the lowering's commit then refuses the old shape. *Alternative:* one commit (then the record's commit is the
+  only split point before hour 8).
+- **1111** A `return` whose own expression reads what the loop does not carry stays reported at the read:
+  through a parameter the function assigns (decision 0040's documented limit), and inside a predicate loop,
+  which carries its instances and nothing else (`return s->count;` in a list loop). Fail closed; a local set
+  before the loop mends it; the Memory page says so where the limit's bullet stood. Until S14 a list loop that
+  keeps its list fails at its back edge anyway; S14's planning takes the `return` in a walk
+  (`internal/notes/s14.md`). *Alternative:* evaluate the value at the landing in a predicate loop (a design of
+  its own: the value may read the loop's own node).
+
+**What the cold read changed** (`internal/pending/s12/planning/cold-read.md`; it found no way for a wrong
+program to verify through the rule): the inverse transform renumbers a self-test file's `@ L<n>` headers and the
+map's first column; the lint's rule says where a method's fall-through ends once it has landings; F3's twin
+keeps `*p` before the loop; the full check and the close run past the ten-hour mark by plan, with an outcome
+for a box that is not free; Merge M at the start if `main` moved; 1110 and 1111.

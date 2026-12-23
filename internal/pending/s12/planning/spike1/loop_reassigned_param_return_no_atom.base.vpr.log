@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 2.51s:
+  [0] Assert might fail. Assertion perm(p_p__0.v_int) == write might not hold. (loop_reassigned_param_return_no_atom.base.vpr@60.14--60.41)
+
