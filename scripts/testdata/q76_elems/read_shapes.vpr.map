@@ -1,0 +1,307 @@
+30	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+31	postcondition.violated	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+32	postcondition.violated	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+33	postcondition.violated	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+34	postcondition.violated	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	not.wellformed	internal	tests/memory/read_shapes.c	28	23	internal check: well-formedness of the trusted contract of the allocation of an array of `pointer to `int (int)``
+35	postcondition.violated	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the trusted contract of the allocation of an array of `pointer to `int (int)``
+40	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+40	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+41	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+41	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+42	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+42	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+43	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+43	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+44	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+44	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+45	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+45	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+46	not.wellformed	internal	tests/memory/read_shapes.c	5	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct ops`
+46	postcondition.violated	internal	tests/memory/read_shapes.c	5	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct ops`
+51	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g`
+52	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g`
+53	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g`
+55	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+56	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+57	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+58	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+59	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+60	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+61	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+62	not.wellformed	internal	tests/memory/read_shapes.c	7	5	internal check: well-formedness of the contract of `g`
+63	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g`
+63	postcondition.violated	internal	tests/memory/read_shapes.c	6	5	internal check: Silicon's own check of the postcondition of `g`
+64	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+64	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+65	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+65	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+66	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+66	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+67	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+67	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+68	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+68	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+69	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+69	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+70	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+70	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+71	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+71	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+72	not.wellformed	internal	tests/memory/read_shapes.c	8	5	internal check: well-formedness of the contract of `g`
+72	postcondition.violated	internal	tests/memory/read_shapes.c	8	5	internal check: Silicon's own check of the postcondition of `g`
+83	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	9	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/read_shapes.c:8:this is the postcondition
+84	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	9	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/read_shapes.c:8:this is the postcondition
+86	assert.failed	permission	tests/memory/read_shapes.c	9	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/read_shapes.c:8:this is the postcondition
+87	assert.failed	permission	tests/memory/read_shapes.c	9	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/read_shapes.c:8:this is the postcondition
+88	assert.failed	permission	tests/memory/read_shapes.c	9	3	returns without the permission to read `t[0..n)` it borrowed	tests/memory/read_shapes.c:8:this is the postcondition
+90	assert.failed	missing-return	tests/memory/read_shapes.c	9	13	control may reach the end of `g` without returning a value
+97	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s`
+98	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s`
+99	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+100	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+101	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+102	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+103	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+104	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+105	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+106	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+107	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+108	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+109	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+110	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+111	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+112	not.wellformed	internal	tests/memory/read_shapes.c	11	5	internal check: well-formedness of the contract of `s`
+113	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s`
+113	postcondition.violated	internal	tests/memory/read_shapes.c	10	5	internal check: Silicon's own check of the postcondition of `s`
+114	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+114	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+115	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+115	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+116	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+116	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+117	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+117	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+118	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+118	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+119	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+119	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+120	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+120	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+121	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+121	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+122	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+122	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+123	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+123	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+124	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+124	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+125	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+125	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+126	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+126	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+127	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+127	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+128	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+128	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+129	not.wellformed	internal	tests/memory/read_shapes.c	12	5	internal check: well-formedness of the contract of `s`
+129	postcondition.violated	internal	tests/memory/read_shapes.c	12	5	internal check: Silicon's own check of the postcondition of `s`
+134	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m`
+135	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m`
+136	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+137	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+138	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+139	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+140	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+141	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+142	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+143	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+144	not.wellformed	internal	tests/memory/read_shapes.c	14	5	internal check: well-formedness of the contract of `m`
+145	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m`
+145	postcondition.violated	internal	tests/memory/read_shapes.c	13	5	internal check: Silicon's own check of the postcondition of `m`
+146	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+146	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+147	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+147	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+148	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+148	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+149	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+149	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+150	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+150	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+151	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+151	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+152	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+152	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+153	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+153	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+154	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+154	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+155	not.wellformed	internal	tests/memory/read_shapes.c	15	5	internal check: well-formedness of the contract of `m`
+155	postcondition.violated	internal	tests/memory/read_shapes.c	15	5	internal check: Silicon's own check of the postcondition of `m`
+161	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+162	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+163	assert.failed	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+164	assert.failed	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+165	assert.failed	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+166	assert.failed	permission	tests/memory/read_shapes.c	16	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:15:this is the postcondition
+168	assert.failed	missing-return	tests/memory/read_shapes.c	16	13	control may reach the end of `m` without returning a value
+174	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3`
+175	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3`
+176	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+177	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+178	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+179	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+180	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+181	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+182	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+183	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+184	not.wellformed	internal	tests/memory/read_shapes.c	18	5	internal check: well-formedness of the contract of `m3`
+185	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3`
+185	postcondition.violated	internal	tests/memory/read_shapes.c	17	5	internal check: Silicon's own check of the postcondition of `m3`
+186	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+186	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+187	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+187	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+188	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+188	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+189	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+189	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+190	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+190	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+191	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+191	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+192	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+192	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+193	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+193	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+194	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+194	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+195	not.wellformed	internal	tests/memory/read_shapes.c	19	5	internal check: well-formedness of the contract of `m3`
+195	postcondition.violated	internal	tests/memory/read_shapes.c	19	5	internal check: Silicon's own check of the postcondition of `m3`
+201	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+202	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+203	assert.failed	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+204	assert.failed	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+205	assert.failed	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+206	assert.failed	permission	tests/memory/read_shapes.c	20	3	returns without the permission to read `t[0..2)` it borrowed	tests/memory/read_shapes.c:19:this is the postcondition
+208	assert.failed	missing-return	tests/memory/read_shapes.c	20	13	control may reach the end of `m3` without returning a value
+214	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o`
+215	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o`
+216	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+217	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+218	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+219	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+220	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+221	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+222	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+223	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+224	not.wellformed	internal	tests/memory/read_shapes.c	25	5	internal check: well-formedness of the contract of `o`
+225	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o`
+225	postcondition.violated	internal	tests/memory/read_shapes.c	24	5	internal check: Silicon's own check of the postcondition of `o`
+226	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+226	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+227	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+227	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+228	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+228	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+229	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+229	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+230	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+230	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+231	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+231	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+232	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+232	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+233	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+233	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+234	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+234	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+235	not.wellformed	internal	tests/memory/read_shapes.c	26	5	internal check: well-formedness of the contract of `o`
+235	postcondition.violated	internal	tests/memory/read_shapes.c	26	5	internal check: Silicon's own check of the postcondition of `o`
+241	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	27	3	returns without the permission to read `t[1..2)` it borrowed	tests/memory/read_shapes.c:26:this is the postcondition
+242	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	27	3	returns without the permission to read `t[1..2)` it borrowed	tests/memory/read_shapes.c:26:this is the postcondition
+243	assert.failed	permission	tests/memory/read_shapes.c	27	3	returns without the permission to read `t[1..2)` it borrowed	tests/memory/read_shapes.c:26:this is the postcondition
+244	assert.failed	permission	tests/memory/read_shapes.c	27	3	returns without the permission to read `t[1..2)` it borrowed	tests/memory/read_shapes.c:26:this is the postcondition
+245	assert.failed	permission	tests/memory/read_shapes.c	27	3	returns without the permission to read `t[1..2)` it borrowed	tests/memory/read_shapes.c:26:this is the postcondition
+247	assert.failed	missing-return	tests/memory/read_shapes.c	27	13	control may reach the end of `o` without returning a value
+253	not.wellformed	internal	tests/memory/read_shapes.c	28	5	internal check: well-formedness of the contract of `main`
+253	postcondition.violated	internal	tests/memory/read_shapes.c	28	5	internal check: Silicon's own check of the postcondition of `main`
+263	call.precondition	internal	tests/memory/read_shapes.c	28	23	internal check: Silicon's own check of the allocation of `t`
+264	assert.failed	out-of-bounds	tests/memory/read_shapes.c	28	31	writes `t[0]`, whose index may be outside `t`
+266	assert.failed	permission	tests/memory/read_shapes.c	28	31	writes `t[0]` without owning it: a callee may have kept its object
+269	assert.failed	out-of-bounds	tests/memory/read_shapes.c	28	34	writes `t[1]`, whose index may be outside `t`
+271	assert.failed	permission	tests/memory/read_shapes.c	28	34	writes `t[1]` without owning it: a callee may have kept its object
+274	assert.failed	out-of-bounds	tests/memory/read_shapes.c	28	47	forms `&t[0]` beyond one past the end of `t`
+277	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+278	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+279	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+281	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+282	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+283	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+284	assert.failed[insufficient.permission]	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+285	assert.failed	uninitialized	tests/memory/read_shapes.c	28	46	passes `t` to `d`, whose parameter `t` needs every element of `t[0..2)` to have a value; it may not have one here
+286	assert.failed	permission	tests/memory/read_shapes.c	28	46	calls `d`, which needs to read `t[0..2)`, without the permission to read it
+287	call.precondition	internal	tests/memory/read_shapes.c	28	46	internal check: Silicon's own check of the precondition of `d`
+289	assert.failed[insufficient.permission]	lifetime	tests/memory/read_shapes.c	28	38	the address of an element of `t` may still be in use when its lifetime ends
+290	assert.failed[insufficient.permission]	lifetime	tests/memory/read_shapes.c	28	38	the address of an element of `t` may still be in use when its lifetime ends
+291	assert.failed	lifetime	tests/memory/read_shapes.c	28	38	the address of `t` may still be in use when its lifetime ends
+296	assert.failed[insufficient.permission]	lifetime	tests/memory/read_shapes.c	28	51	the address of an element of `t` may still be in use when its lifetime ends
+297	assert.failed[insufficient.permission]	lifetime	tests/memory/read_shapes.c	28	51	the address of an element of `t` may still be in use when its lifetime ends
+298	assert.failed	lifetime	tests/memory/read_shapes.c	28	51	the address of `t` may still be in use when its lifetime ends
+302	assert.failed	missing-return	tests/memory/read_shapes.c	28	51	control may reach the end of `main` without returning a value
+309	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d`
+310	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d`
+311	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+312	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+313	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+314	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+315	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+316	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+317	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+318	not.wellformed	internal	tests/memory/read_shapes.c	22	5	internal check: well-formedness of the contract of `d`
+319	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d`
+319	postcondition.violated	internal	tests/memory/read_shapes.c	21	5	internal check: Silicon's own check of the postcondition of `d`
+320	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+320	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+321	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+321	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+322	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+322	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+323	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+323	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+324	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+324	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+325	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+325	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+326	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+326	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+327	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+327	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+328	not.wellformed	internal	tests/memory/read_shapes.c	23	5	internal check: well-formedness of the contract of `d`
+328	postcondition.violated	internal	tests/memory/read_shapes.c	23	5	internal check: Silicon's own check of the postcondition of `d`
+333	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g (well-formedness)`
+334	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g (well-formedness)`
+335	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g (well-formedness)`
+336	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g (well-formedness)`
+337	not.wellformed	internal	tests/memory/read_shapes.c	6	5	internal check: well-formedness of the contract of `g (well-formedness)`
+345	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s (well-formedness)`
+346	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s (well-formedness)`
+347	not.wellformed	internal	tests/memory/read_shapes.c	10	5	internal check: well-formedness of the contract of `s (well-formedness)`
+355	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m (well-formedness)`
+356	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m (well-formedness)`
+357	not.wellformed	internal	tests/memory/read_shapes.c	13	5	internal check: well-formedness of the contract of `m (well-formedness)`
+365	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3 (well-formedness)`
+366	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3 (well-formedness)`
+367	not.wellformed	internal	tests/memory/read_shapes.c	17	5	internal check: well-formedness of the contract of `m3 (well-formedness)`
+375	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o (well-formedness)`
+376	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o (well-formedness)`
+377	not.wellformed	internal	tests/memory/read_shapes.c	24	5	internal check: well-formedness of the contract of `o (well-formedness)`
+385	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d (well-formedness)`
+386	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d (well-formedness)`
+387	not.wellformed	internal	tests/memory/read_shapes.c	21	5	internal check: well-formedness of the contract of `d (well-formedness)`

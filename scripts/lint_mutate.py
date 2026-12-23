@@ -69,6 +69,8 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fn-table-literal       one value row of a `const` table changed in one holder's clauses only (`program_start` keeps its own)
   fn-copy-field          a value row of the trusted array copy `copy_arr_fn_*` changed: another function type's field (on one side or both), another index, the other formal, no `old`, `!=`; or the row
                          stated in another method without a body
+  fn-read-row            the read row `R.v_fn == R.v_fn` of a lent table changed: two different terms or fields, `== 0`, `== k`, `!=`, a second conjunct; the row in a `requires`, an `invariant` or an
+                         `assert`; a row of its atom gone, the atom made `owns` (no amount), the atom's field one that is no function pointer's
 
   The classes of record 0076 item 9's member clauses (question 722 (b); both scopes; over the rows right before a `fold` of a predicate with a clause `p->m != NULL`, and over the clause in the body):
   fn-clause-row-dropped  the row of one clause replaced by a comment line (its map entries dropped)
@@ -284,7 +286,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "fnptr-ext-ensures-changed", "fnptr-string-ghost", "fnptr-string-bound", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
            "fn-cell-fact", "fn-cell-literal",
-           "fn-elem-range", "fn-elem-fact", "fn-table-literal", "fn-copy-field",
+           "fn-elem-range", "fn-elem-fact", "fn-table-literal", "fn-copy-field", "fn-read-row",
            "fn-clause-row-dropped", "fn-clause-row-weakened", "fn-clause-row-cell", "fn-clause-row-moved", "fn-clause-row-category", "fn-clause-body",
            "str-window-line", "str-row-guarded", "ro-use-row",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
@@ -2835,6 +2837,61 @@ def copy_field_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
     return out
 
 
+# the read row of a lent table of function pointers, alone or under the atom's guard: one cell `cell` on both sides
+_READ_ROW_RE = re.compile(r"^(?P<head>\s*ensures (?:\(.*\) ==> \()?forall k: Int(?:, [a-z]+: Int)* :: \{ (?P<cell>loc\(.*\)) \} [^{}]* ==> )"
+                          r"\((?P=cell)\.v_(?P<t>fn_[0-9]+_[A-Za-z0-9_]+) == (?P=cell)\.v_(?P=t)\)(?P<close>\)?)(?P<tail>(?: //.*)?)$")
+
+
+def read_row_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """`fn-read-row` (record 0076 item 10): the read row is `R.v_fn == R.v_fn` in an `ensures`, after the rows of its read range atom; anything else about it is a fact nothing gives, or a row
+    with no atom."""
+    out: list[Mutant] = []
+    trusted = {n for meth in meths if not meth.has_body for n in meth.rows}
+    for n, line in enumerate(lines, start=1):
+        m = _READ_ROW_RE.match(line)
+        if m is None or (scope != "contracts" and n not in trusted):
+            continue
+        head, cell, t, close = m.group("head", "cell", "t", "close")
+        tail = m.group("tail")
+        value = f"{cell}.v_{t}"
+        # the cell with its last binder moved on by one: another element's
+        last = max(re.finditer(r", ([a-z]+)\)", cell), key=lambda x: x.start())
+        other = f"{cell[:last.start()]}, ({last.group(1)} + 1)){cell[last.end():]}"
+        where = f"the read row of line {n}"
+        for what, body in (("two different cells", f"({value} == {other}.v_{t})"), ("two different fields", f"({value} == {cell}.v_{_COPY_OTHER_FIELD})"),
+                           ("`== 0`", f"({value} == 0)"), ("`== k`", f"({value} == k)"), ("`!=`", f"({value} != {value})"), ("a second conjunct", f"(({value} == {value}) && ({value} == 0))")):
+            inserts = []
+            if _COPY_OTHER_FIELD in body:
+                field_line = next(k for k, text in enumerate(lines, start=1) if text == f"field v_{t}: Int")
+                inserts = [(field_line, f"field {_COPY_OTHER_FIELD}: Int", 0)]
+            out.append(Mutant("fn-read-row", n, f"{where}: {what}", {n: f"{head}{body}{close}{tail}"}, inserts=inserts))
+        for keyword in ("requires", "invariant"):
+            out.append(Mutant("fn-read-row", n, f"{where}: in an `{keyword}`", {n: line.replace("ensures ", f"{keyword} ", 1)}))
+        end = next((k for k in range(n + 1, len(lines) + 1) if lines[k - 1] == "}"), 0)
+        if end and any(lines[k - 1] == "{" for k in range(n + 1, end)):
+            out.append(Mutant("fn-read-row", end, f"{where}: asserted in the body", inserts=[(end - 1, "  " + line.strip().replace("ensures ", "assert ", 1), n)]))
+        for what, at in (("the value's `acc` gone", n - 3), ("the flag's `acc` gone", n - 2), ("the flag row gone", n - 1)):
+            # (a comment line: the clause and its map entries go)
+            out.append(Mutant("fn-read-row", n, f"{where}: {what}", drops={at}))
+        owned = {k: re.sub(r", amt_[0-9]+\)(?=\)?(?: //.*)?$)", ")", lines[k - 1]) for k in (n - 3, n - 2)}
+        out.append(Mutant("fn-read-row", n, f"{where}: the atom made one of `owns` (no amount)", {k: v for k, v in owned.items() if v != lines[k - 1]}))
+        fields = {k: lines[k - 1].replace(f".v_{t}", ".v_int").replace(f".d_{t}", ".d_int") for k in (n - 3, n - 2, n - 1, n)}
+        declare = [(1, f"field {f}: {ty}", 0) for f, ty in (("v_int", "Int"), ("d_int", "Bool")) if f"field {f}: {ty}" not in lines]
+        out.append(Mutant("fn-read-row", n, f"{where}: over the atom of an integer cell", fields, inserts=declare))
+        for what, guard in (("a `?:` outside the guard's parentheses", "(true) ? (false) : (true)"), ("`<==>` in the guard", "(true) <==> (false)")):
+            # on the atom's four rows alike: Viper groups each as another formula than a guarded row
+            edits = {}
+            for k in (n - 3, n - 2, n - 1, n):
+                text = lines[k - 1]
+                code, mark, comment = text.partition(" //")
+                body = code.split("ensures ", 1)[1]
+                if not body.startswith("forall "):
+                    body = body[body.index(" ==> (forall ") + len(" ==> ("):-1]
+                edits[k] = f"{code.split('ensures ', 1)[0]}ensures {guard} ==> ({body}){mark}{comment}"
+            out.append(Mutant("fn-read-row", n, f"{where}: {what}", edits))
+    return out
+
+
 def _elem_conjunct_mutants(line: str, n: int, where: str, classes: frozenset[str]) -> list[Mutant]:
     """The same over a quantified conjunct inside a longer clause (a typed view's, a block clause's): a range conjoined to the row of an element's flags, and a `calloc` view's null made 1."""
     out: list[Mutant] = []
@@ -2909,6 +2966,8 @@ def elem_mutants(lines: list[str], meths: list[Method], classes: frozenset[str],
     if "fn-copy-field" in classes:
         # trusted rows: every scope reaches them
         out += copy_field_mutants(lines, meths)
+    if "fn-read-row" in classes:
+        out += read_row_mutants(lines, meths, classes, scope)
     return out
 
 

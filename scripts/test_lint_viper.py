@@ -40446,6 +40446,145 @@ class FnptrElementTests(unittest.TestCase):
                 for row in rows:
                     self.assert_refused("copy_member", row + 1, text, self.ROW)
 
+    READ_ROW = re.compile(r"==> \((loc\(.*\))\.v_(fn_\w+) == \1\.v_\2\)\)?(?: //.*)?$")
+
+    def read_rows(self, name, text=None):
+        """The lines of `name` that `fn_read_rows` takes, read over the file as written."""
+        src = lv.split_source(self.read(name)[0] if text is None else text)
+        return lv.fn_read_rows(src, lv.declarations(src))
+
+    def test_the_read_row_of_a_lent_table_is_taken(self):
+        # `read_shapes`: the elements of a range (guarded, at an offset), a member of a structure element, an array inside one, rows and a matrix, in methods with a body and without;
+        # `read_type`: a function type's contract (its dispatcher and trusted method) and a function that calls through it
+        for name, count in (("read_shapes", 7), ("read_type", 6)):
+            with self.subTest(name):
+                lines = self.read(name)[0].split("\n")
+                rows = {i + 1 for i, line in enumerate(lines) if self.READ_ROW.search(line)}
+                self.assertEqual(len(rows), count, sorted(rows))
+                self.assertEqual(self.read_rows(name), rows)
+                self.assertEqual(self.problems(name, "\n".join(lines)), [])
+                with mock.patch.object(lv, "fn_read_rows", lambda *a: set()):
+                    probs = self.problems(name, "\n".join(lines))
+                    self.assertEqual({int(p.split(":")[1]) for p in probs if self.ROW in p}, rows, probs[:4])
+
+    def read_row_refused(self, name, n, lines):
+        """The line `n` is not taken for a read row, and the lint reports the unit."""
+        text = "\n".join(lines)
+        self.assertNotIn(n, self.read_rows(name, text))
+        probs = self.problems(name, text)
+        self.assertTrue([p for p in probs if f":{n}: " in p], (n, lines[n - 1][-200:], [p[:200] for p in probs[:4]]))
+
+    def test_a_read_row_that_states_anything_is_refused(self):
+        for name in ("read_shapes", "read_type"):
+            lines = self.read(name)[0].split("\n")
+            fields = ["field v_fn_2_other: Int"]
+            for n in sorted(self.read_rows(name)):
+                line = lines[n - 1]
+                cell, t = self.READ_ROW.search(line).group(1, 2)
+                value = f"{cell}.v_{t}"
+                last = list(re.finditer(r", ([a-z]+)\)", cell))[-1]
+                other = f"{cell[:last.start()]}, ({last.group(1)} + 1)){cell[last.end():]}"
+                body = f"({value} == {value})"
+                for what, new in (("another cell on the right", f"({value} == {other}.v_{t})"), ("another cell on the left", f"({other}.v_{t} == {value})"),
+                                  ("one other cell twice", f"({other}.v_{t} == {other}.v_{t})"), ("another field", f"({value} == {cell}.v_fn_2_other)"),
+                                  ("the flag", f"({value} == {cell}.d_{t})"), ("`== 0`", f"({value} == 0)"), ("`== k`", f"({value} == k)"), ("`!=`", f"({value} != {value})"),
+                                  ("an order", f"({value} <= {value})"), ("`old`", f"({value} == old({value}))"), ("a second conjunct", f"({body} && ({value} == 0))"),
+                                  ("a disjunct", f"({body} || true)"), ("under the flag", f"({cell}.d_{t} ==> {body})")):
+                    with self.subTest((name, n, what)):
+                        self.assertIn(body, line)
+                        self.read_row_refused(name, n, lines[:n - 1] + [line.replace(body, new)] + lines[n:] + fields)
+
+    def test_a_read_row_stands_only_in_an_ensures_after_the_rows_of_its_atom(self):
+        for name in ("read_shapes", "read_type"):
+            lines = self.read(name)[0].split("\n")
+            for n in sorted(self.read_rows(name)):
+                line = lines[n - 1]
+                changes = {f"in a `{k}`": {n: line.replace("ensures ", f"{k} ", 1)} for k in ("requires", "invariant", "assert")}
+                changes["another trigger"] = {n: line.replace(":: { loc(", ":: { old(loc(", 1).replace(" } ", ") } ", 1)}
+                changes["another guard"] = {n: line.partition(" //")[0].replace("ensures forall", "ensures (false) ==> (forall", 1) + ")" if "ensures forall" in line else line.replace("ensures (", "ensures (true && ", 1)}
+                for what, at in (("the value's `acc` gone", n - 3), ("the flag's `acc` gone", n - 2), ("the flag row gone", n - 1)):
+                    changes[what] = {at: "  ensures true"}
+                changes["the atom of `owns_range`"] = {k: re.sub(r", amt_[0-9]+\)(?=\)?(?: //.*)?$)", ")", lines[k - 1]) for k in (n - 3, n - 2)}
+                changes["two amounts"] = {n - 2: re.sub(r"amt_0\)(?=\)?(?: //.*)?$)", "amt_7)", lines[n - 3])}
+                changes["the atom of an integer cell"] = {k: lines[k - 1].replace(".v_fn_", ".v_int_").replace(".d_fn_", ".d_int_") for k in (n - 3, n - 2, n - 1, n)}
+                for what, edits in changes.items():
+                    with self.subTest((name, n, what)):
+                        self.assertTrue([k for k, v in edits.items() if v != lines[k - 1]], what)
+                        new = [edits.get(i + 1, text) for i, text in enumerate(lines)]
+                        text = "\n".join(new)
+                        self.assertNotIn(n, self.read_rows(name, text))
+                        # an integer field of this spelling is undeclared: the reader alone is asked
+                        if what != "the atom of an integer cell":
+                            self.read_row_refused(name, n, new)
+
+    def test_the_read_row_needs_the_requires_of_its_atom_and_a_method_of_a_c_function_or_a_function_type(self):
+        lines = self.read("read_type")[0].split("\n")
+        n = min(self.read_rows("read_type"))
+        head = max(i for i in range(n) if lines[i].startswith("method "))
+        with self.subTest("no `acc` of the value in a `requires`"):
+            new = list(lines)
+            for i in range(head, n):
+                if new[i].startswith("  requires forall k") and "==> acc(" in new[i] and ".v_fn_" in new[i]:
+                    new[i] = "  requires true"
+            self.assertNotEqual(new, lines)
+            self.assertNotIn(n, self.read_rows("read_type", "\n".join(new)))
+        for what, name in (("a `__wf` method", "fnptr_ext_2__wf"), ("`program_start`", "program_start"), ("a trusted allocation", "alloc_struct_9_ops"), ("a zero fill", "zero_arr_fn")):
+            with self.subTest(what):
+                new = list(lines)
+                new[head] = re.sub(r"^method [\w$']+", f"method {name}", new[head])
+                self.assertNotEqual(new[head], lines[head])
+                self.read_row_refused("read_type", n, new)
+        for what, old, new_head in (("the root is no formal", "p_t__0: Ref", "p_u__0: Ref"), ("the amount is no `Perm` formal", "amt_0: Perm", "amt_0: Int")):
+            with self.subTest(what):
+                new = list(lines)
+                new[head] = new[head].replace(old, new_head, 1)
+                self.assertNotEqual(new[head], lines[head])
+                self.assertNotIn(n, self.read_rows("read_type", "\n".join(new)))
+
+    def test_the_guard_of_a_read_row_is_one_operand_of_the_implication(self):
+        # `read_shapes`' first read row stands under a guard: the guard of all four rows of the atom changed, and of the flag row and the read row alone (re-read R3, F2: Viper reads
+        # `A ? B : C ==> D` as `A ? B : (C ==> D)`, a statement, and a masked line states nothing to the rules after)
+        lines = self.read("read_shapes")[0].split("\n")
+        n = min(self.read_rows("read_shapes"))
+        guard = "(!(((p_b__2 == 0) ? 1 : 0) != 0))"
+        four = (n - 3, n - 2, n - 1, n)
+        for k in four:
+            self.assertIn(f"ensures {guard} ==> (forall", lines[k - 1])
+
+        def guarded(new, rows):
+            return [line.replace(f"ensures {guard} ==> (", f"ensures {new} ==> (", 1) if i + 1 in rows else line for i, line in enumerate(lines)]
+
+        for new in ("(p_b__2 == 0) ? (p_b__2 == 7) : (true)", "(p_b__2 == 0) <==> (true)", "(p_b__2 == 0) && (true) ? (false) : (true)", "(p_b__2 == 0) && (p_b__2 == 1)", "p_b__2 == 0"):
+            for rows in (four, (n - 1, n)):
+                with self.subTest(guard=new, rows=len(rows)):
+                    self.read_row_refused("read_shapes", n, guarded(new, rows))
+        for new in ("((p_b__2 != 0) || (p_b__2 == 0))", "((p_b__2 != 0) && (p_b__2 != 1))", "((p_b__2 == 0) ? (false) : (true))"):
+            with self.subTest(guard=new, kept=True):
+                text = "\n".join(guarded(new, four))
+                self.assertIn(n, self.read_rows("read_shapes", text))
+                self.assertEqual(self.problems("read_shapes", text), [])
+
+    def test_the_bounds_of_a_read_row_are_one_group(self):
+        lines = self.read("read_shapes")[0].split("\n")
+        n = max(self.read_rows("read_shapes"))
+        bounds = "((offset_of(p_t__0) <= k) && (k < (offset_of(p_t__0) + 2)))"
+        four = (n - 3, n - 2, n - 1, n)
+        for new in (f"{bounds} ? (false) : (true)", f"(false) <==> {bounds}"):
+            with self.subTest(new):
+                text = "\n".join(line.replace(f"}} {bounds} ==>", f"}} {new} ==>", 1) if i + 1 in four else line for i, line in enumerate(lines))
+                self.assertNotEqual(text, "\n".join(lines))
+                self.assertNotIn(n, self.read_rows("read_shapes", text))
+                self.assertTrue([p for p in self.problems("read_shapes", text) if f":{n}: " in p])
+
+    def test_the_root_of_a_read_row_is_a_range_over_a_formals_block(self):
+        for cell, binders, x in (("loc(block_of(p), k)", "k: Int", "p"), ("loc(member(loc(block_of(p), k), 0), 0)", "k: Int", "p"), ("loc(member(loc(block_of(p), k), 1), j)", "k: Int, j: Int", "p"),
+                                 ("loc(member(loc(member(loc(block_of(p), k), 0), j), 0), l)", "k: Int, j: Int, l: Int", "p"),
+                                 ("loc(GB_t__0(), k)", "k: Int", None), ("loc(member(loc(p, 0), 0), k)", "k: Int", None), ("loc(block_of(p), 0)", "k: Int", None),
+                                 ("loc(member(loc(block_of(p), k), 0), k)", "k: Int", None), ("loc(member(loc(block_of(p), k), 0), 1)", "k: Int", None),
+                                 ("loc(member(loc(block_of(p), k), 0), 0)", "k: Int, j: Int", None), ("loc(member(loc(member(loc(block_of(p), k), 0), l), 0), j)", "k: Int, j: Int, l: Int", None)):
+            with self.subTest(cell=cell, binders=binders):
+                self.assertEqual(lv._fn_read_root(cell, binders), x)
+
 
 if __name__ == "__main__":
     unittest.main()

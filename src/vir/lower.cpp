@@ -251,11 +251,17 @@ E range_obligation(const E& v, const IntType& t)
 // Contracts with pointers (decision 0037): structural helpers over lowered expressions
 // ---------------------------------------------------------------------------------------------------------------
 
+// A pointer to a function, positively (record 0076 item 2).
+bool is_fn_pointer(const Type& t)
+{
+    return t.is_int() && t.int_type != nullptr && t.int_type->is_fn;
+}
+
 // A cell or a value of type `t` is stated no range: a `bool`, and a pointer to a function, whose value is null, a function's number or any other integer (record 0076 items 2 and 9: no
 // fact about it anywhere, in trusted rows either).  `dec::range_of` on a function type throws, so a site that asks and should not have is an internal error, never a range.
 bool no_range(const Type& t)
 {
-    return t.is_bool() || (t.is_int() && t.int_type != nullptr && t.int_type->is_fn);
+    return t.is_bool() || is_fn_pointer(t);
 }
 
 // Structural equality of two lowered expressions (a null is "true", equal only to a null).
@@ -12984,6 +12990,20 @@ private:
                                      {
                                          const E range {element_range(cell_value(recv, l.type), l.type)};
                                          return plain ? range : low::implies(cell_flag(recv, l.type), range);
+                                     },
+                                     l.cells, l.cells2));
+            }
+            // Record 0076 item 10, the read row.  A function pointer's cell has no range row (item 2), and without a term that reads the cells in the callee's `ensures`
+            // Silicon loses their values in a caller that lends them twice in one full expression (the integer range row above does that by accident).  The row is
+            // `v == v` over each cell and states nothing about a value: never anything else.  A read range atom that is no whole array, its `ensures` only.
+            if (site.in_ensures && !owns && !site_array(site) && is_fn_pointer(l.type))
+            {
+                r = low::and_(r, range_quant(
+                                     root, n.e, off.e, l.path,
+                                     [&](const E& recv)
+                                     {
+                                         const E value {cell_value(recv, l.type)};
+                                         return low::bin(BinOp::Eq, value, value);
                                      },
                                      l.cells, l.cells2));
             }

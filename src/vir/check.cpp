@@ -11564,14 +11564,6 @@ private:
         return x != nullptr && x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only;
     }
 
-    // whether the read-only block `x` names holds pointers to functions (record 0076 item 10)
-    static bool ro_fn_table(const Expr* x)
-    {
-        x = ro_peel(x);
-        return ro_global(x) && x->global->type.is_array() && x->global->type.element != nullptr &&
-               fn_int(*x->global->type.element);
-    }
-
     // the node a place or an address is rooted at, peeling `ReportAt`, `ElemAddr` and `MemberAddr`, when it is a read-only block's address; null otherwise
     static const Expr* ro_root(const Expr* x)
     {
@@ -11733,9 +11725,7 @@ private:
             case Expr::Kind::ElemAddr:
                 if (ro_global(e->a))
                 {
-                    // a table of pointers to functions is only read: its address lent (`K *const *`, question 749) is a commit of its own (record 0076 item 10)
-                    const bool lend {allow == RoAllow::Arg && !ro_fn_table(e->a)};
-                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || lend) &&
+                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || allow == RoAllow::Arg) &&
                                                (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
                     {
                         err(e->loc,

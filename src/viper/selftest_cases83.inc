@@ -1090,37 +1090,6 @@ void define_fnptr_array_cases()
            g->rest = ArrayRest::Zero;
            arr_end(k, a);
        });
-    // a `const` table is only read: its address is lent to no one (`K *const *` is question 749's own commit)
-    const auto table = [](Kit& k, const ArrKit& a)
-    {
-        Global* g {k.prog.add_global("table", arr_of(k, a, 2U), k.at())};
-        g->elems = {arr_leaf(k, a, a.inc), arr_leaf(k, a, nullptr)};
-        g->rest = ArrayRest::Zero;
-        g->read_only = true;
-        return g;
-    };
-    rc("fnptr_arrrej_table_lent", "the address of a read-only block outside a read",
-       [=](Kit& k)
-       {
-           const ArrKit a {arr_kit(k)};
-           Global* g {table(k, a)};
-           Function* r {k.fn("r", k.vd, {{"t", k.ptr(FnSel::ptr(a.t))}})};
-           k.req(r, arr_range(k, r, AtomKind::ReadsRange, 0, k.num(k.i32, "2"), 0));
-           arr_done(k, r, {});
-           Function* f {k.fn("f", k.vd)};
-           arr_done(k, f, {k.es(k.call(r, {k.b.elem_addr(k.b.global_addr(g, k.at()), k.num(k.i32, "0"), k.at())}))});
-           arr_end(k, a);
-       });
-    rc("fnptr_arrrej_table_pointer_local", "the address of a read-only block outside a read",
-       [=](Kit& k)
-       {
-           const ArrKit a {arr_kit(k)};
-           Global* g {table(k, a)};
-           Function* f {k.fn("f", k.vd)};
-           const Var* p {k.local(f, "p", k.ptr(FnSel::ptr(a.t)))};
-           arr_done(k, f, {k.decl(p, k.b.elem_addr(k.b.global_addr(g, k.at()), k.num(k.i32, "0"), k.at()))});
-           arr_end(k, a);
-       });
     // record 0076 item 8 (C): a `static` structure with a table, handed out, is refused where a declared-only function's output could be an element: no cover lists an element
     rc("fnptr_arrrej_static_table_handed_out", "no cover lists",
        [](Kit& k)

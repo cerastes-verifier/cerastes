@@ -25973,10 +25973,35 @@ private:
         {
             a_type_ptr tp {skip_typerefs(e->type)->variant.pointer.type};
             a_type_ptr fp {skip_typerefs(operand->type)->variant.pointer.type};
-            if (tp != nullptr && fp != nullptr && f_identical_types(tp, fp, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0 &&
-                f_get_type_qualifiers(tp, TRUE) == f_get_type_qualifiers(fp, TRUE))
+            if (tp != nullptr && fp != nullptr && f_identical_types(tp, fp, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0)
             {
-                return expr(operand); // the value's function type is its own, which the destination compares
+                const a_type_qualifier_set tq {f_get_type_qualifiers(tp, TRUE)};
+                const a_type_qualifier_set fq {f_get_type_qualifiers(fp, TRUE)};
+                if (tq == fq)
+                {
+                    return expr(operand); // the value's function type is its own, which the destination compares
+                }
+                // `const` added to the immediate pointee only, as for every pointer (record 0076 item 10: a `K **` where a `K *const *` is expected, as an `int *`
+                // for a `const int *`); in a contract neither direction (decision 0040 item 2)
+                if (tq == (fq | static_cast<a_type_qualifier_set>(TQ_CONST)))
+                {
+                    if (cx_.contract)
+                    {
+                        reject(
+                            Diag::unsupported_expression, e->position,
+                            "a conversion in a contract that adds or drops a qualifier of the pointee (`K **` to `K *const *`): the contract would equate a "
+                            "`const` object with a writable one (decision 0040 item 2)");
+                        return nullptr;
+                    }
+                    return expr(operand);
+                }
+                if ((fq & ~tq & static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
+                {
+                    reject(
+                        Diag::unsupported_expression, e->position,
+                        "a conversion that takes the `const` from the cells a pointer leads to (`K *const *` to `K **`: the cells could be written, decision 0040 item 2, record 0076 item 10)");
+                    return nullptr;
+                }
             }
         }
         reject(
@@ -26803,10 +26828,11 @@ private:
     }
 
     // Record 0076 items 1 and 9: the type of a parameter, a variable or a member as its declaration spells it (`declared`), read node by node: typedefs, the pointers
-    // (each a level of `K **`; absent for a parameter written with a function type, `K p`), typedefs, the function type.  A pointer may be `const`, except the pointer
-    // to a function that another pointer points to (`K *const *`: a `const` cell, S15); every other node or qualifier is refused.  The result is `Int` of K behind as many
-    // pointers as the declaration wrote above the pointer to the function.
-    VType fn_type_of(a_type_ptr declared, bool parameter, const a_source_position& at)
+    // (each a level of `K **`; absent for a parameter written with a function type, `K p`), typedefs, the function type.  A pointer may be `const`; the pointer
+    // to a function that another pointer points to is `const` only where `const_cells` says so (`K *const *`, record 0076 item 10: the type of a parameter of a
+    // function and of a local whose address is not taken; a `const` cell is S15 everywhere else); every other node or qualifier is refused.  The result is `Int` of K
+    // behind as many pointers as the declaration wrote above the pointer to the function: the VIR type carries no qualifier, so a `K *const *` is a `K **` there.
+    VType fn_type_of(a_type_ptr declared, bool parameter, const a_source_position& at, bool const_cells = false)
     {
         VType r;
         r.diag = Diag::unsupported_type;
@@ -26864,7 +26890,7 @@ private:
                     continue;
                 }
                 depth = level;
-                if (level > 0U && (q & TQ_CONST) != 0U)
+                if (level > 0U && (q & TQ_CONST) != 0U && !(const_cells && level == 1U))
                 {
                     why =
                         "a pointer to a `const` function pointer (a `const` object as a cell: S15, record 0076 item 9)";
@@ -26993,7 +27019,8 @@ private:
                 }
                 spelled = p->declared_type != nullptr ? p->declared_type : p->type;
             }
-            VType v {leaf ? fn_leaf_type(spelled, k.has_value(), d.pos) : fn_type_of(spelled, k.has_value(), d.pos)};
+            VType v {leaf ? fn_leaf_type(spelled, k.has_value(), d.pos)
+                          : fn_type_of(spelled, k.has_value(), d.pos, k.has_value())};
             if (!v.ok)
             {
                 return v;
@@ -27022,7 +27049,8 @@ private:
         }
         if (!read)
         {
-            return leaf ? fn_leaf_type(composite, k.has_value(), at) : fn_type_of(composite, k.has_value(), at);
+            return leaf ? fn_leaf_type(composite, k.has_value(), at)
+                        : fn_type_of(composite, k.has_value(), at, k.has_value());
         }
         return first;
     }
@@ -27105,14 +27133,17 @@ private:
     // The function type of a local (no parameter), as its declaration spells it; the type the front end gave it must name the same one.
     VType fn_local_type(a_variable_ptr v, const a_source_position& at)
     {
+        // record 0076 item 10: a `K *const *` in a local whose address is not taken
+        const bool const_cells {!v->address_taken};
         if (is_deduced_auto(v))
         {
-            return fn_type_of(v->type, false, at); // the initializer is compared with it, as with a written type
+            // the initializer is compared with it, as with a written type
+            return fn_type_of(v->type, false, at, const_cells);
         }
-        VType r {fn_type_of(v->declared_type != nullptr ? v->declared_type : v->type, false, at)};
+        VType r {fn_type_of(v->declared_type != nullptr ? v->declared_type : v->type, false, at, const_cells)};
         if (r.ok && v->declared_type != nullptr)
         {
-            const VType c {fn_type_of(v->type, false, at)};
+            const VType c {fn_type_of(v->type, false, at, const_cells)};
             if (!c.ok || c.t != r.t)
             {
                 r.ok = false;
@@ -27143,15 +27174,37 @@ private:
         an_expr_node_ptr use {nullptr}; // `variable`
         bool address {false};           // written `&f`
     };
+    // Whether two types that lead to a function pointer at one depth give every cell on the way the same qualifiers (`K **` and `K *const *` do not).
+    static bool same_cell_quals(a_type_ptr a, a_type_ptr b)
+    {
+        for (int d {0}; a != nullptr && b != nullptr && d < 64 && !is_fn_pointer(a) && !is_fn_pointer(b); ++d)
+        {
+            a_type_ptr x {skip_typerefs(a)};
+            a_type_ptr y {skip_typerefs(b)};
+            if (x->kind != tk_pointer || y->kind != tk_pointer)
+            {
+                return false;
+            }
+            a = x->variant.pointer.type;
+            b = y->variant.pointer.type;
+            if (f_get_type_qualifiers(a, TRUE) != f_get_type_qualifiers(b, TRUE))
+            {
+                return false;
+            }
+        }
+        return a != nullptr && b != nullptr && is_fn_pointer(a) && is_fn_pointer(b);
+    }
     // The front end's own conversions between compatible function types (a composite type: `keep(const int)` beside `inc(int)` in a `?:`), which change no value: the
-    // consumer compares the function types of what they hold (P94 (c)).
+    // consumer compares the function types of what they hold (P94 (c)).  A conversion that changes a cell's qualifier is not one of them: fn_pointer_conversion reads
+    // it (record 0076 item 10: `const` added to the cells of a `K **` in code, and never taken away).
     static an_expr_node_ptr peel_fn_casts(an_expr_node_ptr n)
     {
         for (int guard {0};
              n != nullptr && guard < 16 && n->kind == enk_operation && n->compiler_generated &&
              n->variant.operation.kind == eok_cast && il_fn_depth(n->type) >= 0 &&
              n->variant.operation.operands != nullptr && n->variant.operation.operands->next == nullptr &&
-             il_fn_depth(n->variant.operation.operands->type) == il_fn_depth(n->type);
+             il_fn_depth(n->variant.operation.operands->type) == il_fn_depth(n->type) &&
+             same_cell_quals(n->type, n->variant.operation.operands->type);
              ++guard)
         {
             n = n->variant.operation.operands;

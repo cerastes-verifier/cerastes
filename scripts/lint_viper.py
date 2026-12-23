@@ -420,7 +420,10 @@ blocks: decisions 0059, 0060, 0063 to 0065), with two rows where an element of a
 states none).  A `const` table is a read-only block whose values are null or positive (`lint_read_only`; its holders' rows are `program_start`'s byte for byte); a call's row may put a constant index into the
 contract's framed read of an element.  A quantified row of the lowering (`forall k`, `forall k, j`) that reads a value outside an `acc` states null of each element (`program_start`, a `zero_arr_` contract, a
 read-only group) or a loop's frame `R.v_fn == old[l](R.v_fn)`, and nothing else (`fn_row_problems`).  The two value rows of the trusted array copy `copy_arr_fn_*` (`d.v_fn == old(s.v_fn)`,
-`s.v_fn == old(s.v_fn)`, the method's own field on both sides) are taken in a method that has exactly the pinned clauses of decision 0063 item 13, and nowhere else (`fn_copy_rows`).  Under a user's quantifier (`forall q0`) an element is compared with null or with an element, never with a
+`s.v_fn == old(s.v_fn)`, the method's own field on both sides) are taken in a method that has exactly the pinned clauses of decision 0063 item 13, and nowhere else (`fn_copy_rows`).
+THE READ ROW (`fn_read_rows`): in the `ensures` of an `f_*`, `fnptr_call_*` or `fnptr_ext_*` method, a read range atom over a leaf of a function type (its three rows `acc(R.v_fn, amt_j)`, `acc(R.d_fn, amt_j)`
+and the flag, with the atom's `acc` also in a `requires`) may be followed by the same row with the consequent `(R.v_fn == R.v_fn)`, byte for byte otherwise; it states nothing, and every other rule reads
+the clause as `ensures true`.  Nowhere else does a row compare an element with itself.  Under a user's quantifier (`forall q0`) an element is compared with null or with an element, never with a
 function's number or a name (`_FnCellReader`).  Not seen: a user's clause outside a quantifier that compares a named element with a function's number is the user's contract (`table[0] == inc`), so a lowering
 that wrote one of its own in a method without a body would pass here; a range is refused wherever it stands.
 A contract type (a typedef with a written contract) says `C/C++ contract type` above both methods and marks every clause the typedef writes, on each of its lines in both methods, with `// cerastes:type-clause`
@@ -4833,6 +4836,11 @@ def _group_end(text: str, start: int) -> int:
             if depth == 0:
                 return i
     return -1
+
+
+def _one_group(text: str) -> bool:
+    """Whether `text` is one parenthesized group, the first `(` closing at the last character."""
+    return text.startswith("(") and _group_end(text, 0) == len(text) - 1
 
 
 def _strip_wrap(text: str) -> str:
@@ -18864,6 +18872,10 @@ def masked_source(text: str) -> tuple[Source, list[Decl], list[tuple[int, str]],
             src.code[k] = ""
     if masks:
         decls = declarations(src)
+    # record 0076 item 10, the read row: it states `v == v`, and every other rule reads the clause as `ensures true`
+    for n in fn_read_rows(src, decls):
+        line = src.code[n - 1]
+        src.code[n - 1] = f"{line[:len(line) - len(line.lstrip())]}ensures true"
     return src, decls, problems, PreludeBlocks(mask is not None, str_ok)
 
 
@@ -24829,6 +24841,59 @@ def _fn_permitted_values(items: list) -> int:
 
 _FN_FIELD_ACCESS_RE = re.compile(r"\.\s*[vd]_fn_[\w$']*", re.A)
 _FN_OWN_MEMBER_ACCESS_RE = re.compile(rf"(?<![\w$'.])loc\(member\(p, {_NAT}\), 0\)\.[vd]_fn_[\w$']*", re.A)
+
+
+_FN_READ_METHOD_RE = re.compile(r"f_[A-Za-z0-9_$']*__[0-9]+|fnptr_(?:call|ext)_[1-9][0-9]*")
+# the flag row of a read range atom's leaf in an `ensures`, alone or under one guard; the atom's other rows and the read row are built from its parts.  The guard and the bounds are each one
+# parenthesized group (`fn_read_rows`): beside a `?:` or a `<==>` outside them Viper would group the line another way
+_FN_READ_FLAG_RE = re.compile(r"(?P<indent>\s*)ensures (?:(?P<guard>\(.*\)) ==> \()?(?P<head>forall (?P<binders>k: Int(?:, [a-z]+: Int)*) :: \{ (?P<cell>loc\(.*\)) \} (?P<bounds>[^{}]*) ==> )"
+                              r"(?P=cell)\.d_(?P<t>fn_[1-9][0-9]*_[A-Za-z0-9_]+)(?P<close>\)?)")
+
+
+def _fn_read_root(cell: str, binders: str) -> str | None:
+    """X where `cell` is a leaf of the elements of a range over `block_of(X)`: `loc(block_of(X), k)`, or a chain `loc(member(<such a cell>, M), i)` over it, `i` the next binder of the quantifier or 0,
+    every binder used once and in order.  Else None (a whole global array, a member array held whole)."""
+    names = [b.partition(":")[0].strip() for b in binders.split(",")]
+    steps: list[str] = []
+    while (m := re.fullmatch(r"loc\(member\((?P<inner>loc\(.*\)), [0-9]+\), (?P<index>[a-z]+|0)\)", cell)) is not None:
+        steps.insert(0, m.group("index"))
+        cell = m.group("inner")
+    m = re.fullmatch(rf"loc\(block_of\((?P<x>[A-Za-z_][A-Za-z0-9_$']*)\), {names[0]}\)", cell)
+    if m is None or [i for i in steps if i != "0"] != names[1:]:
+        return None
+    return m.group("x")
+
+
+def fn_read_rows(src: Source, decls: list[Decl]) -> set[int]:
+    """Record 0076 item 10, the read row: the lines `ensures forall B :: { R } BOUNDS ==> (R.v_fn == R.v_fn)` (under the atom's guard, if any) that stand after the three rows of the same leaf of a read
+    range atom of an `f_*`, `fnptr_call_*` or `fnptr_ext_*` method: `acc(R.v_fn, amt_j)`, `acc(R.d_fn, amt_j)` and the flag, `amt_j` a `Perm` formal, R over `block_of` of a `Ref` formal, the value's
+    `acc` also in a `requires`.  The row is exactly the flag row with its consequent replaced: one cell term on both sides of `==`, and nothing else in the quantifier."""
+    out: set[int] = set()
+    for d in decls:
+        if d.kind != "method" or _FN_READ_METHOD_RE.fullmatch(d.name) is None or (head := fn_method_head(src, d)) is None:
+            continue
+        formals = dict(head.formals)
+        lines = {n: src.code[n - 1].rstrip() for word, n, _rest in head.clauses if word == "ensures"}
+        required = [rest for word, _n, rest in head.clauses if word == "requires"]
+        for n, line in lines.items():
+            m = _FN_READ_FLAG_RE.fullmatch(line)
+            if m is None or bool(m.group("guard")) != bool(m.group("close")):
+                continue
+            cell, t, close, guard = m.group("cell", "t", "close", "guard")
+            if not _one_group(m.group("bounds")) or guard is not None and not _one_group(guard):
+                continue
+            x = _fn_read_root(cell, m.group("binders"))
+            amount = re.fullmatch(rf".*==> acc\({re.escape(cell)}\.v_{t}, (?P<amt>amt_[0-9]+)\)\)?", lines.get(n - 2, ""))
+            if x is None or formals.get(x) != "Ref" or amount is None or formals.get(amount.group("amt")) != "Perm":
+                continue
+            start = f"{m.group('indent')}ensures {f'{guard} ==> (' if guard is not None else ''}{m.group('head')}"
+            value, flag_cell, amt = f"{cell}.v_{t}", f"{cell}.d_{t}", amount.group("amt")
+            permission = f"{m.group('head')}acc({value}, {amt})"
+            if (lines[n - 2] == f"{start}acc({value}, {amt}){close}" and lines.get(n - 1) == f"{start}acc({flag_cell}, {amt}){close}"
+                    and lines.get(n + 1) == f"{start}({value} == {value}){close}"
+                    and any(r == permission or (r.startswith("(") and r.endswith(f" ==> ({permission})")) for r in required)):
+                out.add(n + 1)
+    return out
 
 
 def fn_copy_rows(src: Source, decls: list[Decl]) -> set[int]:

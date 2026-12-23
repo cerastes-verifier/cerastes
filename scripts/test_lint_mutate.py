@@ -1954,6 +1954,8 @@ class ElemClassTests(unittest.TestCase):
         self.assertGreater(counts["fn-table-literal"], 8, counts)
         # `copy_member`'s two value rows, seven changes of each and each row stated elsewhere
         self.assertGreaterEqual(counts["fn-copy-field"], 16, counts)
+        # the read rows of `read_shapes` and `read_type`, a dozen changes and more of each
+        self.assertGreaterEqual(counts["fn-read-row"], 13 * 12, counts)
         # a row of `program_start` and of a loop's invariant are among them
         self.assertGreater(where[("fn-elem-range", "program_start")], 0, where)
         self.assertGreater(where[("fn-elem-range", "invariant")], 0, where)
@@ -1984,6 +1986,26 @@ class ElemClassTests(unittest.TestCase):
                 at = [new.index(text) + 1 for text in m.edits.values()] if m.edits else [m.inserts[0][0] + 1]
                 for n in at:
                     self.assertTrue([p for p in probs if f":{n}: " in p and "a quantified row states something of a function pointer's value" in p], (m.desc, n, [p[:160] for p in probs[:4]]))
+
+
+    def test_the_read_row_class_reaches_the_trusted_scope_and_no_mutant_leaves_a_read_row_in_its_place(self):
+        import lint_viper as lv
+        lines, map_text = self.read(self.DATA / "read_type.vpr")
+        muts = lm.generate(lines, frozenset({"fn-read-row"}), "trusted", map_text)
+        # the dispatcher's caller has a body; the function type's trusted method has none
+        self.assertGreater(len(muts), 20, [m.desc for m in muts])
+        rows = {n for n, line in enumerate(lines, start=1) if lm._READ_ROW_RE.match(line)}
+        self.assertEqual(len(rows), 6, sorted(rows))
+        for m in muts:
+            mt, _mm = lm.apply(lines, map_text, m)
+            src = lv.split_source(mt)
+            taken = lv.fn_read_rows(src, lv.declarations(src))
+            new = mt.split("\n")
+            # the row the mutant is about is taken no more; an `assert` copy is not taken either
+            row = lines[int(m.desc.split("line ")[1].split(":")[0]) - 1]
+            if "asserted in the body" not in m.desc:
+                at = int(m.desc.split("line ")[1].split(":")[0]) + sum(1 for after, _t, _f in m.inserts if after < int(m.desc.split("line ")[1].split(":")[0]))
+                self.assertNotIn(at, taken, (m.desc, new[at - 1][-160:], row[-60:]))
 
 
 class CellClassTests(unittest.TestCase):
