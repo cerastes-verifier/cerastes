@@ -227,24 +227,36 @@ C++-generating back ends (`970f36bb2b`, `2cf6ec6e25`, `a038fb0bd0`, `300f579ce4`
 (`d3ac608a9a`, `f5c5ce59ee`, `b99e5427e6`, `5ab4e3931f`, `c84b538e19`); multiple translation units (`17ff22e4f7`);
 reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix).
 
-## What the pin move changes (Part E, session 1: cerastes `6444c041` built at the pin `f6ef17b29e` and against the fork's tip, on the box, 2026-12-23)
+## What the pin move changes (Part E, session 2's final rehearsal, 2026-12-23; it replaces session 1's table)
 
-The tip builds without a patch; `--dump_configuration` differs in no value that shapes the front end or the IL. Compared: 12,904 `.vpr` and `.map` pairs
-(**none differs**), 5,063 rejection runs, 128 more rejected and front-end tests, the walker listing and diagnostics of 9,969 files, the golden and
-front-end tests (607 files: 1,447 passed, the six below failed), the walker oracle (136 goldens, none changes). Lists: `internal/pending/m5b/s1/part-e/`.
-**No must-fail test verifies, and every difference has a named cause.**
+cerastes `876c57f6` (M4.7 session 5 and the fixes of 1020 and 1021) at its pin `c8a18a5c47` against the fork's tip `707518db46`, on the workstation. The tip builds without a patch. **No must-fail test would verify, and every difference has a named cause.** Compared: 15,266 Viper entries (all identical;
+6 more exist at the pin only: the three `fnptr_typedef_repeated*` tests), 5,806 rejection runs with their texts, 134 other rejected and front-end runs, the walker listing of 11,575 files, the walker oracle (136 goldens, none changes), the 617 golden and front-end files through `run_tests.py` (1,461 passed, the 6 failures are below),
+and question 1020's two readings of every test and example in both modes (21,409 runs: as at the pin). Lists: `internal/pending/m5b/s2/part-e/`; the whole report: `internal/pending/m5b/s2/reports/edg-box-report-4.md`.
 
-| Test, page or text | What changes | Cause | `expect:` line changes? |
+| Test, page or text | What changes at the tip | Cause | `expect:` line changes? |
 |---|---|---|---|
-| `tests/scalar/negative/reject_pragma_gcc_diagnostic.c` | accepted, verifies (its only refusal was #1675) | `d2a3c083a1` | yes (L8, L13) |
-| `tests/il/m3/p3d_diag_pragmas.cpp` | the warning at L17 is gone | `d2a3c083a1` | yes |
-| `tests/memory/negative/reject_qualified_pointer_init.c`, `_arg.c` (C23) | EDG's error (#144, #167) for `cerastes-unsupported_expression` | `b342742109` | yes (L13; L18) |
-| `tests/memory/negative/reject_const_laundering_{arg,init}.cpp` | the same errors, now errors of EDG's own | `286277e217` | no |
-| `tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp` | one of its four errors is gone (`expansion_contains_no_packs` at L12); still refused | `182106dd22` ("Spurious error for pack expansions in nested generic lambdas"; by its subject and code, not bisected) | yes |
-| `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`, the page example `annotations/errors/forall_decltype_parameter.cpp` | EDG's #1867 `bad_attribute_template_substitution` at the same line, for cerastes's `annotation_substitution_error` | commit R | yes (the owner's rule of M5b's row) |
-| 38 raw texts of `ghost_*` and `lemma_*` tests; `annotations.adoc` | error numbers +22 (3617 to 3629 become 3639 to 3651) | the merge of 2026-12-06 | no; the page's numbers do |
-| `__remove_pointer(int*) x = 0;` as a statement, the first parameter, a functional cast, under `sizeof` (no test) | accepted and verified; EDG refused them before | `06d634f299` | - |
-| `lead-hole2/h1.c`, `h1.cpp` (no test) | refused; verified before (question 1010) | the fork's leading-contract fix | - |
+| `tests/scalar/negative/reject_pragma_gcc_diagnostic.c` (c23, c++20) | accepted: its only refusal was #1675 | `d2a3c083a1` | yes (L8, L13) |
+| `tests/il/m3/p3d_diag_pragmas.cpp` | warning at L17 gone | `d2a3c083a1` | yes |
+| `tests/memory/negative/reject_qualified_pointer_init.c` (L13), `_arg.c` (L18), c23 | EDG's `bad_initializer_type`, `incompatible_param` for `cerastes-unsupported_expression` | `b342742109` | yes |
+| `tests/memory/negative/reject_const_laundering_{arg,init}.cpp` | the same errors, now EDG's own (`#167-D` warnings before) | `286277e217` | no |
+| `tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp` | `expansion_contains_no_packs` at L12 gone; three errors stay | `182106dd22` [I: by subject] | yes |
+| `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`; page example `annotations/errors/forall_decltype_parameter.cpp` | EDG's `bad_attribute_template_substitution` at the same line for `annotation_substitution_error` (and no second error) | commit R (`ecc39582bd` and after) | yes, four |
+| `tests/annotations/negative/lemma_reject_unanchored_hand_assert_{deprecated,extension}.c` (c23, c++20), `_extern_c.cpp` | EDG's `spec_only_not_alone` (#3656) for `cerastes-ghost`, same line (5 runs; the listing loses the routine) | `3cc9c9c876` | yes |
+| **new** `tests/memory/fnptr_typedef_repeated.c` (c23, c++20; **verified** at the pin) | #3607 at L12: `typedef first_fn *FP; typedef int (*FP)(int x);` | question 744 (`dff5527ddb`, `40683ddb78`, `86a19a1bf5`) | **yes: a must-verify is lost** |
+| **new** `tests/memory/negative/fnptr_typedef_repeated_plain_first.c` (`error check @ L18`), `_requires.c` (`error precondition @ L25`) | #3607 at L12 | the same | yes |
+| record 0076, "Known limit (question 744)" (item 9's list, L301) | the limit is gone: the second declaration is an error | the same | - (record; `annotations.adoc` L419 then holds for a pointer typedef too) |
+| `tests/annotations/negative/template_predicate_returns_int.cpp` | listing gains `eok_bool_cast` in each instance's contract; same diagnostics | `250fb5d9c4` | no |
+| raw texts of 38 `ghost_*`/`lemma_*` runs; `annotations.adoc` L2023, 2059-2061, 2098, 2120 (`#3618`, `#3620`-`#3622`, `#3628`) | error numbers +22 (3617.. to 3639..) | upstream merge | no; the page's numbers do |
+| raw texts of `pp_value_wraps` (16 test runs, 2 of `verifying/pp_value_wraps_rejected.c`) | #3634 to #3657 (+23); the driver uses the tag | upstream merge and the tip's messages | no |
+| `#pragma GCC ivdep` before a loop, annotations in front (no test) | **accepted** (reaches Silicon); #1675 at the pin. F-A, "Owed" 1: **unsound without a refusal by name**. Run again here (`probes-ivdep/`) | `5e001111a4` | - (a new must-fail test) |
+| `__remove_pointer(int*)` as statement, first parameter, functional cast, under `sizeof` (no test) | accepted, Viper written (session 1 verified the four); `__remove_extent(int[n++])` refused as a VLA | `06d634f299` | - |
+| subscript of a prvalue array: `__is_lvalue_reference`, `__is_same` of it (probes `fd/b4, b5, c2`; no test) | the trait folds as clang and g++ do (warning #111 gone; `int [2]` to `int [1]`); refused by cerastes at both | `dba3b930f3` (F-D) | - |
+| ghost code in a GNU statement expression in a constant context (probes `m1-item2/*`, `if_constexpr`) | EDG's #28 for `cerastes-ghost`; refused at both | `6843491205` | - |
+| flags cerastes does not set yet: `RAF_INCOMPLETE_PLACE_OPERANDS` (745), `RAF_FIRST_DECLARATION` (Q) | nothing changes: `fn_type_contract_owns_incomplete.c` is as at the pin | - | the pin move's own flip (745) |
+
+**Not in question 744's draft:** `tests/memory/fnptr_typedef_repeated.c` is a **must-verify** that is refused at the tip (a typedef declared again whose second type has no contract): its `expect:` line, like every line marked "yes", changes on the owner's word only.
+
+**The reader of the events** (items 14 and 15 below, built as a probe with `pp_value_wraps`): no verified or `error` test is refused, no Viper changes; 46 rejected runs of 29 files change (the `pp_*` tests gain the event; five files with a written attribute; three with the front end's own `noreturn`). A rule that refuses any event at all would refuse 2,126 runs: libc++ uses `_Pragma` itself.
 
 **Commit Q's flips: none.** With `RAF_FIRST_DECLARATION` on `predicate` and `pure` (an uncommitted patch, `part-e/probe-first-decl.diff`) no Viper file, rejection, text, listing or
 golden differs from the tip's. So every test of the flag has to be written by the pin move. EDG's stock build in clang mode accepts a mark between a template's definition and its first
@@ -298,7 +310,7 @@ EDG a pragma, twice in this range; a list of *accepted* pragma names, read from 
     Audit P+A item 1, `internal/pending/m5b/s2/probes/audit-pa/rev1.c`), and then there is no event. **The audit of this reader also reads the fork's fix-ups `edb71fd4c7..67a4eb8498`** (the chains' shared storage in `macro.c`; no auditor has, the advisor did), and the tip is not eligible for the pin without that. The pin move's plan says whether an own file's `__COUNTER__` and `_Pragma` outside every annotation are accepted from then on.
 15. **The attribute events' allow-list** (draft 8). A name is not enough: `alignas` on a type-id (`using T = int * alignas(16);`) is dropped by EDG and applied by g++, on a declaration both apply it. Match each event to an IL attribute entry at its position (equal by construction, `attribute.c`;
     listed over 28,028 runs in cerastes's configuration, 2,605,645 entries, no exception). **The whole position counts, `orig_seq` and `orig_column` too, and the name:** in a macro's argument `seq` and `column` are the invocation's, and on those two a dropped
-    `alignas(16)` inside `CERASTES_LEMMA(...)` hides behind `cerastes::requires` (the rehearsal's first patch had this), and refuse one that has none, `[[maybe_unused]]` and its kind aside. The front end's own `noreturn` raises events without an entry (`__builtin_trap()`, `__builtin_unreachable()`, a program's own declaration of `_Exit`, which must stay accepted; no test has it): allow them by where they come from, or stop them in the fork. It closes, all accepted today: an attribute-declaration at file, namespace and class scope (`[[omp::directive(...)]];`), attributes of `using` declarations, `using` directives and
+    `alignas(16)` inside `CERASTES_LEMMA(...)` hides behind `cerastes::requires` (the rehearsal's first patch had this), and refuse one that has none, `[[maybe_unused]]` and its kind aside. The front end's own `noreturn` raises events without an entry (`__builtin_trap()`, `__builtin_unreachable()`, a program's own declaration of `_Exit` before `<stdlib.h>`, which must stay accepted; no test has it), against the fork's own documentation: **a fork commit of session 3** (record no event while `scanning_generated_code`, at `attribute.c` 4456; where and why: `edg-box-report-4.md`). Nothing in the event tells it from a written one, so the reader cannot do it. It closes, all accepted today: an attribute-declaration at file, namespace and class scope (`[[omp::directive(...)]];`), attributes of `using` declarations, `using` directives and
     namespaces, attributes before `static_assert`, `using enum`, `extern "C"`, on a class or enumeration without a declarator, on type-ids and `(void)`; and `sizeof(int __attribute__((mode(__QI__))))`, which is 1 for EDG and gcc and 4 for clang (**wrong for a clang build today**; no test).
 16. **The anchor of `CERASTES_LEMMA` becomes a second net** (Part A1; draft 7): must-fail tests with each prefix, in both languages, without the header's anchor.
 17. **EDG's own diagnostic pragmas in a system header** (Audit I item 1; unreachable today: no header of the toolchains holds one): `encode.cpp` refuses `#pragma diag_*` in verified files only, but the pragma outlives its header and would silence every diagnostic the driver raises (#161, #1665,
