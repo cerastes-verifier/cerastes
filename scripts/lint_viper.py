@@ -16796,6 +16796,28 @@ def _cover_last_arm(pointer: str) -> str:
     return pointer
 
 
+def _carrier_clause_problems(blocks: list[tuple[int, tuple[str, ...], str]], terms: list[tuple[str, str]]) -> list[tuple[int, str]]:
+    """The block clause of a covering place's pointer is the carrier: one clause, under null tests only, or `cover_guard_problems` would not see it."""
+    out: list[tuple[int, str]] = []
+    places = {_canon_key(COVER_RES_RE.sub(lambda _m, e=e: e, read)) for _n, _chain, p in blocks if COVER_RES_RE.search(read := _cover_last_arm(p)) is not None for _t, e in terms}
+    once: set[str] = set()
+    for n, chain, p in blocks:
+        if (key := _canon_key(p)) not in places:
+            continue
+        if not all(_cover_null_test(c) for c in chain):
+            out.append((n, f"the block clause of `{_clip_text(p)}`, the pointer of a covering place, stands under a condition that is no null test as the lowering writes one, `!(X == null)` (record 0055 item 3, "
+                           "\"Amended by S16\")"))
+        elif key in once:
+            out.append((n, f"a second block clause of `{_clip_text(p)}`, the pointer of a covering place: the caller would receive that block twice (record 0055 item 3, \"Amended by S16\")"))
+        once.add(key)
+    return out
+
+
+def _carried_under_more(chain: tuple[str, ...], pointer: str) -> bool:
+    """Whether a carried clause of `pointer` stands under anything but its own null test above `!(C)`."""
+    return len(chain) != 2 or _canon_key(chain[0]) != _canon_key(f"!(({pointer}) == null)")
+
+
 def cover_guard_problems(clauses: list[tuple[int, str]]) -> list[tuple[int, str]]:
     """Record 0055 item 3, "Amended by S16", in a method without a body (`clauses`: its `ensures`, (line, text)).  The output object's permissions stand under `!(d1 || ... || dn)`, the cover, each `d` `[G &&] res == E` or `[G &&]
     (res == E0 || res == E1)`; a TERM is one `G && res == E`.  The block clause of a pointer `P` read from `res` has a CARRIER for a term where the `ensures` holds a block clause, under null tests only, of the same pointer read
@@ -16841,18 +16863,7 @@ def cover_guard_problems(clauses: list[tuple[int, str]]) -> list[tuple[int, str]
             out.append((n, f"the `ensures` holds {held} accessibilities of a block's token and {own} of them are clauses of their own: one inside a conditional or a quantifier, or with an amount, is not judged "
                            "(record 0055 item 3, \"Amended by S16\")"))
     carriers = {_canon_key(p) for _n, chain, p in blocks if all(_cover_null_test(c) for c in chain)}
-    # a block clause of a covering place's pointer is the carrier: one clause, under null tests only, or the rule would not see it
-    places = {_canon_key(COVER_RES_RE.sub(lambda _m, e=e: e, read)) for _n, _chain, p in blocks if COVER_RES_RE.search(read := _cover_last_arm(p)) is not None for _t, e in terms}
-    once: set[str] = set()
-    for n, chain, p in blocks:
-        if (key := _canon_key(p)) not in places:
-            continue
-        if not all(_cover_null_test(c) for c in chain):
-            out.append((n, f"the block clause of `{_clip_text(p)}`, the pointer of a covering place, stands under a condition that is no null test as the lowering writes one, `!(X == null)` (record 0055 item 3, "
-                           "\"Amended by S16\")"))
-        elif key in once:
-            out.append((n, f"a second block clause of `{_clip_text(p)}`, the pointer of a covering place: the caller would receive that block twice (record 0055 item 3, \"Amended by S16\")"))
-        once.add(key)
+    out += _carrier_clause_problems(blocks, terms)
     seen: set[str] = set()
     for n, chain, p in blocks:
         read = _cover_last_arm(p)
@@ -16875,7 +16886,7 @@ def cover_guard_problems(clauses: list[tuple[int, str]]) -> list[tuple[int, str]
         if inner is None or _cover_key(_cover_disjuncts(inner)) != _cover_key(carried):
             out.append((n, f"the block clause of `{_clip_text(read)}` does not stand directly under `!({_clip_text(' || '.join(carried))})`: the `ensures` hands that block over where the cover holds (record 0055 item 3, "
                            "\"Amended by S16\")"))
-        elif len(chain) != 2 or _canon_key(chain[0]) != _canon_key(f"!(({p}) == null)"):
+        elif _carried_under_more(chain, p):
             out.append((n, f"the block clause of `{_clip_text(read)}` does not stand directly under `!(C)` below its own null test and nothing else (record 0055 item 3, \"Amended by S16\")"))
     return out
 
@@ -16952,6 +16963,11 @@ def _route_reads_leaf(text: str) -> bool:
     return False
 
 
+def _route_cover_leaves(cover: list[str] | None) -> int:
+    """How many leaf cells the leaf terms of the output object's cover name.  The lowering routes a read of `*r` where there are two or more; under one, the read is `res.f` itself."""
+    return sum(len(got[1]) for d in cover or [] if (got := _route_disjunct(d)) is not None)
+
+
 def _route_disjunct(text: str) -> tuple[list[str], list[str]] | None:
     """(guards, the `X` of each `res == X`) where `text` is `[G &&] (res == L1 || ...)` over structure leaves, else None."""
     try:
@@ -16969,7 +16985,8 @@ def routed_read_problems(text: str, cover: list[str] | None) -> list[str]:
     cells `res == L_i ? L_i.f : ... : L_n.f`, and `COND` is the condition of the LEAF terms only: a disjunction with `res == L` for exactly the chain's leaves (the last one included), and these disjuncts are the leaf disjuncts
     of the output object's cover as that stands (`cover`: its disjuncts, None when the method states none), each under no other guard than its structure's own null test.  With a cell's term in `COND` the clause reads the
     last leaf where the cell covers, and a wrong fact of `*r` verifies (the lowering's first build).  Positive identification: a conditional with `res.f` as its last arm whose other arm reads a leaf cell, or is itself a
-    conditional on `res`, is a routed read and has that shape, a chain of no link included (`(COND ? L.f : res.f)`); a conditional `res == L ? L.f : ..` stands nowhere else."""
+    conditional on `res`, is a routed read and has that shape, a chain of no link included (`(COND ? L.f : res.f)`); where two or more leaves cover the result every conditional with that last arm is one, whatever its other
+    arm reads.  A conditional `res == L ? L.f : ..` stands nowhere else."""
     conds = _route_conditionals(text)
     if not conds:
         return []
@@ -16979,11 +16996,12 @@ def routed_read_problems(text: str, cover: list[str] | None) -> list[str]:
     where = "(record 0055 item 3, \"The read of a covered place\")"
     for _q, cond, then, other in conds:
         last = ROUTE_FIELD_RE.fullmatch(other)
-        head = _split_conditional(then)
         if last is None or last.group("x") != "res":
             continue
-        # a routed read picks a leaf cell or picks on `res`: either marks it, so that one changed condition or a collapsed chain does not hide it
-        if not _route_reads_leaf(then) and (head is None or _route_equality(_strip_wrap(head[0])) is None):
+        # a routed read picks a leaf cell or picks on `res`: either marks it, so that one changed condition or a collapsed chain does not hide it.  Under two leaves or more every read of `*r` is routed: the other arm
+        # may read anything
+        head = _split_conditional(then)
+        if _route_cover_leaves(cover) < 2 and not _route_reads_leaf(then) and (head is None or _route_equality(_strip_wrap(head[0])) is None):
             continue
         # a chain of no link under `res == L` alone reads as a link: it is this routed read
         inside.add((cond, then, other))

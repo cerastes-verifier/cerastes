@@ -1727,18 +1727,19 @@ class S16ClassTests(unittest.TestCase):
 
     DATA = Path(__file__).resolve().parent / "testdata" / "s16"
     GUARD = {"s16-cover-antecedent": 2, "s16-cover-dropped": 1, "s16-cover-positive": 1, "s16-cover-false": 1, "s16-second-same": 1, "s16-second-respelled": 1, "s16-second-conditional": 1}
-    COUNTS = {"cond_wf.vpr": {"s16-cond-wf-regrouped": 1, **GUARD, "s16-carrier-respelled": 3, "s16-route-chain": 2, "s16-route-cell": 1, "s16-route-leaf": 4},
+    COUNTS = {"cond_wf.vpr": {"s16-cond-wf-regrouped": 1, **GUARD, "s16-carrier-respelled": 3, "s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 4},
               "carried.vpr": {**GUARD, "s16-carrier-respelled": 6, "s16-cover-ungrouped": 1, "s16-cover-regrouped": 1}, "uncarried.vpr": {},
               "share_sum.vpr": {"s16-share-held": 4, "s16-share-form": 8, "s16-route-chain": 2, "s16-route-leaf": 4},
-              "route_cell.vpr": {"s16-route-chain": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
-              "route_two.vpr": {"s16-route-chain": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 2},
-              "collapsed.vpr": {"s16-route-chain": 2, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "route_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "route_two.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 2},
+              "then_cell.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
+              "collapsed.vpr": {"s16-route-chain": 2, "s16-route-then": 1, "s16-route-cell": 1, "s16-route-leaf": 2, "s16-route-null-test": 1},
               "ro_split.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}, "ro_split_wrong.vpr": {"s16-split-filled": 1, "s16-split-operand": 1}}
 
     def test_the_classes_their_counts_and_the_refusals(self):
         import lint_viper as lv
         self.assertEqual(sorted(lm.S16_CLASSES), ["s16-carrier-respelled", "s16-cond-wf-regrouped", "s16-cover-antecedent", "s16-cover-dropped", "s16-cover-false", "s16-cover-positive", "s16-cover-regrouped", "s16-cover-ungrouped",
-                                                  "s16-route-cell", "s16-route-chain", "s16-route-leaf", "s16-route-null-test", "s16-second-conditional", "s16-second-respelled", "s16-second-same",
+                                                  "s16-route-cell", "s16-route-chain", "s16-route-leaf", "s16-route-null-test", "s16-route-then", "s16-second-conditional", "s16-second-respelled", "s16-second-same",
                                                   "s16-share-form", "s16-share-held", "s16-split-filled", "s16-split-operand"])
         self.assertFalse(lm.S16_CLASSES & lm.LEND_CLASSES)
         for name, want in self.COUNTS.items():

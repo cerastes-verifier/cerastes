@@ -202,7 +202,7 @@ S16's classes (question 727's lane: two older false refusals, and the guard of a
   s16-cover-*            the `(!(C)) ==>` above a carried block clause of a method without a body dropped, `(C)` in its place, `(false)`; `-ungrouped` and `-regrouped`: the `!` no longer negates the whole of `C`
   s16-second-*           a second block clause of a carried pointer under its null test alone: the same spelling, a respelled pointer, inside a conditional
   s16-share-form         a return's share sum not in the emitted form: `+` for its `-`, a condition `true`, a nested arm, an amount the method has not
-  s16-route-*            the condition of a routed read of `*r`: a cell's term added, a leaf's term dropped, another structure's null test; `-chain`: a link of its chain of leaf cells dropped
+  s16-route-*            the condition of a routed read of `*r`: a cell's term added, a leaf's term dropped, another structure's null test; `-chain`: a link of its chain of leaf cells dropped; `-then`: the chain replaced by the read of a cell
   s16-cover-antecedent   another antecedent above the `(!(C)) ==>` of a carried block clause
   s16-carrier-respelled  a null test above the carrier of a carried block clause (the clause of the covering place's pointer) written another way, or `(false)`
   s16-split-*            the empty case split between a holder's rows and its call given a body, or an operand that is no reference
@@ -237,7 +237,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "s16-cond-wf-regrouped", "s16-share-held", "s16-cover-dropped", "s16-cover-positive", "s16-cover-false",
            "s16-cover-ungrouped", "s16-cover-regrouped", "s16-second-same", "s16-second-respelled", "s16-second-conditional", "s16-share-form",
-           "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
+           "s16-route-cell", "s16-route-leaf", "s16-route-null-test", "s16-route-chain", "s16-route-then", "s16-cover-antecedent", "s16-carrier-respelled", "s16-split-filled", "s16-split-operand",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -2188,7 +2188,8 @@ def _s16_carrier_mutants(lines: list[str], meths: list[Method], at: int, cover: 
 
 def s16_route_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """S16's classes on a routed read `(COND ? <leaf chain> : res.f)` of an `ensures` line, every read of the line changed alike (one lowering writes them all): `s16-route-cell`, a cell's term `p == res` in `COND`;
-    `s16-route-leaf`, one `res == L` of `COND` dropped; `s16-route-null-test`, a leaf term's null test on another structure; `s16-route-chain`, the chain's first link replaced by either of its arms."""
+    `s16-route-leaf`, one `res == L` of `COND` dropped; `s16-route-null-test`, a leaf term's null test on another structure; `s16-route-chain`, the chain's first link replaced by either of its arms; `s16-route-then`, the whole chain
+    replaced by the read of the same field of a parameter's cell."""
     out: list[Mutant] = []
     for n, text in enumerate(lines, start=1):
         if not text.startswith("  ensures "):
@@ -2220,6 +2221,11 @@ def s16_route_mutants(lines: list[str], meths: list[Method], classes: frozenset[
                     colon = top_split(rest, ":")
                     out += [Mutant("s16-route-chain", n, "a link of the chain of a routed read dropped", {n: text.replace(f"{cond} ? {chain}", f"{cond} ? {arm}")})
                             for arm in (rest[:colon], rest[colon + 3:])]
+
+            formal = re.search(r"(?<![\w$'])p_[\w$']+", text)
+            last = re.compile(r" : res\.(v_[\w$']+)\)").search(text, _paren_end(text, start) + 1 if text.startswith("(", start) else start)
+            if "s16-route-then" in classes and formal is not None and last is not None and text.startswith("((res == ", start) and (cend := _paren_end(text, start)) >= 0:
+                out.append(Mutant("s16-route-then", n, "the chain of a routed read replaced by the read of a cell", {n: text.replace(f"{cond} ? {text[start:cend + 1]}", f"{cond} ? {formal.group()}.{last.group(1)}")}))
 
             roots = re.findall(r"\(!\((p_[\w$']+) == null\)\)", cond)
             formal = re.search(r"(?<![\w$'])p_[\w$']+", text)

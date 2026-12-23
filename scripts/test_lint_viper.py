@@ -37456,8 +37456,8 @@ class S16CoverGuardTests(unittest.TestCase):
                     n, text = self.carried_line(lambda line: line.replace(nt, above, 1) + ")")
                 else:
                     n, text = self.carried_line(lambda line: line.replace(nt, above[:-1], 1))
-                self.refused(text, n, "does not stand directly under `!(C)` below its own null test" if "and false" not in label else "does not stand directly under")
-                with mock.patch.object(lv, "lint_cover_guards", lambda src, decls, add: None):
+                self.refused(text, n, "does not stand directly under `!(C)` below its own null test")
+                with mock.patch.object(lv, "_carried_under_more", lambda chain, pointer: False):
                     self.assertFalse([x for x in self.problems("carried", text) if "does not stand directly under" in x])
 
     def test_a_carrier_respelled_or_stated_twice_is_refused(self):
@@ -37474,7 +37474,7 @@ class S16CoverGuardTests(unittest.TestCase):
             with self.subTest(label):
                 text = changed(old, new)
                 self.refused(text, at + 1, "the pointer of a covering place, stands under a condition that is no null test")
-                with mock.patch.object(lv, "lint_cover_guards", lambda src, decls, add: None):
+                with mock.patch.object(lv, "_carrier_clause_problems", lambda blocks, terms: []):
                     self.assertFalse([x for x in self.problems("carried", text) if "covering place" in x])
         tok = lambda x: f"(({x} != null) && acc(loc(block_of({x}), (-1)).tok))"
         cells = "(!(p == res)) ==> (acc(res.v_t) && acc(lvloc(block_of(res)).lv, out_0))"
@@ -37483,6 +37483,8 @@ class S16CoverGuardTests(unittest.TestCase):
         found = [w for _n, w in lv.cover_guard_problems(list(enumerate([cells, carrier, carrier, clause], start=1)))]
         self.assertEqual(len(found), 1)
         self.assertIn("a second block clause of `p.v_t`, the pointer of a covering place", found[0])
+        with mock.patch.object(lv, "_carrier_clause_problems", lambda blocks, terms: []):
+            self.assertEqual(lv.cover_guard_problems(list(enumerate([cells, carrier, carrier, clause], start=1))), [])
 
     def test_two_covers_are_refused(self):
         a = "(!(p_p__0 == res)) ==> (acc(res.v_int) && acc(lvloc(block_of(res)).lv, out_0))"
@@ -37604,12 +37606,36 @@ class S16RoutedReadTests(unittest.TestCase):
                             ("no leaf condition", read("true", f"{y}.v_int")), ("a chain inside a sum", read(leaves, f"(0 + ((res == {x}) ? {x}.v_int : {y}.v_int))"))):
             with self.subTest(label):
                 self.assertTrue(lv.routed_read_problems(text, cover), text)
-                with mock.patch.object(lv, "_route_reads_leaf", lambda t: False):
-                    if label != "a chain inside a sum":
-                        self.assertEqual(lv.routed_read_problems(text, cover), [], text)
         # a chain of no link is right where the cover has that one leaf
         one = f"res == {x}"
         self.assertEqual(lv.routed_read_problems(read(one, f"{x}.v_int"), lv._cover_disjuncts(f"{cell} || ({one})")), [])
+
+    def test_every_conditional_over_the_read_of_res_is_a_routed_read(self):
+        """Audit L3, finding 1: a then-arm that read no leaf was not judged.  `then_cell.vpr` is `collapsed.vpr` with the caller's check changed by hand to `c == 5`, `then_cell_wrong.vpr` the same with the chain replaced
+        by the read of the parameter's cell: Silicon reports the check in the first and verifies the second."""
+        right, wrong = self.pair("then_cell")[0], self.pair("then_cell_wrong")[0]
+        self.assertEqual(self.problems("then_cell", right), [])
+        differ = [n for n, (a, b) in enumerate(zip(right.split("\n"), wrong.split("\n")), start=1) if a != b]
+        self.assertEqual(len(differ), 1)
+        self.assert_refused("then_cell_wrong", differ[0], wrong, "which is no chain")
+        with mock.patch.object(lv, "_route_cover_leaves", lambda cover: 1):
+            self.assertEqual(self.problems("then_cell_wrong", wrong), [])
+        x, y = "loc(member(p_s__1, 0), 0)", "loc(member(p_s__1, 1), 0)"
+        one = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x})")
+        two = lv._cover_disjuncts(f"(p_p__0 == res) || (res == {x}) || (res == {y})")
+        guarded = lv._cover_disjuncts(f"(!(p_s__1 == null)) && ((res == {x}) || (res == {y}))")
+        cell = lv._cover_disjuncts("(!(p_p__0 == null)) && (p_p__0 == res)")
+        # where the leaf terms name two leaves or more, one disjunct each or one for both, the read of `res` is routed whatever the other arm reads
+        for then in ("p_p__0.v_int", "6", f"({x}).v_int", "loc(member(p_s__1, 0),0).v_int", "(true) ? p_p__0.v_int : p_p__0.v_int"):
+            for over in (two, guarded):
+                with self.subTest(then, over=over):
+                    self.assertTrue(lv.routed_read_problems(f"(((res == {x})) ? {then} : res.v_int) == 5", over))
+        # another last arm than the read of `res` is no routed read
+        self.assertEqual(lv.routed_read_problems("((p_c__2 != 0) ? p_p__0.v_int : 0) == 5", two), [])
+        # where no leaf covers the result, or one does, the read of `*r` is `res.f` itself and `c ? x : *r` is the user's
+        for over in (None, cell, one):
+            for then in ("p_p__0.v_int", "6"):
+                self.assertEqual(lv.routed_read_problems(f"((p_c__2 != 0) ? {then} : res.v_int) == 5", over), [])
 
     def test_the_shape_of_the_chain(self):
         g = "(!(p_s__0 == null))"
@@ -37641,6 +37667,38 @@ class S16RoutedReadTests(unittest.TestCase):
         self.assertFalse(clean(read(f"(!(loc(GB_f__s__0(), 0) == null)) && ({static})", picked), lv._cover_disjuncts(static)))
         # no conditional on a leaf: a user's conditional on `*r` is no routed read
         self.assertTrue(clean("((p_c__0 != 0) ? (res.v_int == 1) : (res.v_int == 2))", None))
+
+
+class S16RoutedReadLeafCountTests(unittest.TestCase):
+    """S16, Audit L3 finding 1 and Audit L5: the lowering routes a read of `*r` where two or more leaves cover the result, and under one writes `res.f` itself.  `testdata/s16/one_leaf.vpr` is its own Viper of
+    `(c ? 1 : *r) == 5` beside a parameter's structure with one leaf of the result's type."""
+
+    def pair(self):
+        return (S16_DATA / "one_leaf.vpr").read_text(encoding="utf-8"), (S16_DATA / "one_leaf.vpr.map").read_text(encoding="utf-8")
+
+    def test_a_users_conditional_over_the_read_is_clean_under_one_covering_leaf(self):
+        text, map_text = self.pair()
+        self.assertIn("? 1 : res.v_int) == 5", text)
+        self.assertEqual(lv.lint_vpr(text, map_text, "one_leaf.vpr", "one_leaf.vpr.map"), [])
+        with mock.patch.object(lv, "_route_cover_leaves", lambda cover: 2):
+            self.assertTrue([p for p in lv.lint_vpr(text, map_text, "one_leaf.vpr", "one_leaf.vpr.map") if "which is no chain" in p])
+
+    def test_a_conditional_that_picks_on_res_is_judged_where_it_reads_no_leaf(self):
+        """Audit L5, finding 2: cells on both sides of a condition on `res`, under no covering leaf."""
+        text = "((p_c__2 != 0) ? ((res == p_p__1) ? p_p__1.v_int : p_q__2.v_int) : res.v_int) == 5"
+        for over in (None, lv._cover_disjuncts("(!(p_p__1 == null)) && (p_p__1 == res)")):
+            with self.subTest(over=over):
+                self.assertTrue([p for p in lv.routed_read_problems(text, over) if "which is no chain" in p])
+
+    def test_a_members_framing_read_stays_refused(self):
+        """Admitting a contract's read of a member that may be the result (`s->a`) is a later decision: its text, and the framing of another member in the place of `*r`, are refused."""
+        x, y = "loc(member(p_s__0, 0), 0)", "loc(member(p_s__0, 1), 0)"
+        g = "(!(p_s__0 == null))"
+        cover = lv._cover_disjuncts(f"{g} && ((res == {x}) || (res == {y}))")
+        for over in (None, cover):
+            for text in (f"((res == {x}) ? {x}.v_int : 0) == 5", f"({g} ? {y}.v_int : ((res == {y}) ? {y}.v_int : 0)) == 5"):
+                with self.subTest(text, over=over):
+                    self.assertTrue([p for p in lv.routed_read_problems(text, over) if "outside a routed read" in p])
 
 
 class S16EmptySplitTests(unittest.TestCase):
