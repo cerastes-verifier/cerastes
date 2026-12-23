@@ -84,6 +84,10 @@ CERASTES_DIAG(preprocessor_state_change, error,
               "%s changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)")
 CERASTES_DIAG(preprocessor_scan_incomplete, error,
               "the source files could not all be checked for __COUNTER__ and _Pragma: %s")
+// Decision 0074 item 18 (question 679): text that the front end, GCC and Clang do not all read alike (pp_scan.h, `pp_ambiguities`);
+// and decision 0011 item 4 (question 683): text that they read alike and evaluate differently (annotation_checks.cpp).
+CERASTES_DIAG(ambiguous_source_text, error,
+              "%s: the front end, GCC and Clang do not all read and evaluate this text the same way, so cerastes could verify another program than the one that is built (decisions 0011 item 4 and 0074 item 18)")
 
 // ---- verify mode (`cerastes verify`, decisions 0011 and 0012) ---------------------------------------
 // Rejections made while the IL is encoded for verification.  They are reported only in verify mode, for
@@ -139,6 +143,12 @@ CERASTES_DIAG(line_directive_in_verify, error,
 CERASTES_DIAG(program_macro_in_system_file, error,
               "the macro \"%s\" (%s) is expanded inside \"%s\" at line %s, a file that cerastes trusts for what it says: "
               "a macro of the program cannot change a system header or a library header (decision 0011 item 4)")
+// A configuration macro read in a verified file (decision 0011 item 4, "No configuration macro read in a verified file", questions 667 and
+// 672): the argument says what was found (the macro read, a macro of a system header that reaches one, a name the preprocessor can form, a
+// macro the program writes that expands to one, a macro of the command line that holds one) and why the build may read another value.
+CERASTES_DIAG(config_macro_read, error,
+              "%s: cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). "
+              "Test a macro of your own instead, and give the same -D to cerastes and to your build")
 // A file of the program's own that the front end read as a system file (decision 0011 item 4, question 628): the first argument is the file as the front end names it.
 CERASTES_DIAG(program_file_read_as_system, error,
               "\"%s\" is a file of the program, which cerastes verifies, but the front end read it as a system file, because it was "

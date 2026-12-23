@@ -1,0 +1,10688 @@
+{
+"__DBL_EPSILON__": {
+"ce": "2.2204460492503131e-16",
+"cl": "2.2204460492503131e-16",
+"gc": "((double)2.22044604925031308084726333618164062e-16L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_LEAST8_FMTB__": {
+"ce": null,
+"cl": "\"hhB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"fminimum_mag": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fminimum_mag)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__INT_FAST16_MAX__": {
+"ce": "32767",
+"cl": "32767",
+"gc": "0x7fffffffffffffffL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC64X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6143D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_NARROW_FUNCS_F": {
+"ce": null,
+"cl": null,
+"gc": "X, X ## l,",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__FLT128_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CHAR8_TYPE__": {
+"ce": null,
+"cl": "unsigned char",
+"gc": "unsigned char",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__UINT16_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_STDCKDINT_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atanpi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, atanpi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__FLT32X_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-307)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ATOMIC_WCHAR_T_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_WCHAR_T_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_WCHAR_T_LOCK_FREE",
+"gc": "__GCC_ATOMIC_WCHAR_T_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TG_F32_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__UINT16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"islessgreater": {
+"ce": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x != __y; }))",
+"cl": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x != __y; }))",
+"gc": "__builtin_islessgreater(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"__attr_access_none": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__access__ (__none__, argno)))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(argno)",
+"(argno)",
+"(argno)"
+]
+},
+"__FLT64X_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-4931)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_3_NARROW_F64": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F64 (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"ATOMIC_CHAR16_T_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_CHAR16_T_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_CHAR16_T_LOCK_FREE",
+"gc": "__GCC_ATOMIC_CHAR16_T_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__REPB_PREFIX": {
+"ce": "__ ## name",
+"cl": "__##name",
+"gc": "__ ##name",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(name)",
+"(name)",
+"(name)"
+]
+},
+"__PTRDIFF_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-1021)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_MIN__": {
+"ce": "1.17549435e-38F",
+"cl": "1.17549435e-38F",
+"gc": "1.17549435082228750796873653722224568e-38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_2_NARROW_F": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__INT_FAST32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"fminimum_mag_num": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fminimum_mag_num)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__FLT32_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "9",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_STDALIGN_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT16_DENORM_MIN__": {
+"ce": "5.9604644775390625e-8F16",
+"cl": "5.9604644775390625e-8F16",
+"gc": "5.96046447753906250000000000000000000e-8F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__GCC_IEC_559": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__clang_patchlevel__": {
+"ce": "8",
+"cl": "8",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_STDNORETURN_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST16_TYPE__": {
+"ce": "unsigned short",
+"cl": "unsigned short",
+"gc": "long unsigned int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"fdim": {
+"ce": "__tg_fdim(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_fdim(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fdim)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"acospi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, acospi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__BFLT16_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "4",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999999999999999999999E6144D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"LDBL_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nansl (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"asinpi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, asinpi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"_STDBOOL_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__va_arg_pack_len": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_va_arg_pack_len ()",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"()"
+]
+},
+"__DEC64_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-15DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-383DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC32_MAX_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_MAX_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"stdc_trailing_zeros": {
+"ce": "(sizeof (x) == 8 ? stdc_trailing_zeros_ull (x) : sizeof (x) == 4 ? stdc_trailing_zeros_ui (x) : sizeof (x) == 2 ? stdc_trailing_zeros_us (__pacify_uint16 (x)) : stdc_trailing_zeros_uc (__pacify_uint8 (x)))",
+"cl": "(sizeof (x) == 8 ? stdc_trailing_zeros_ull (x) : sizeof (x) == 4 ? stdc_trailing_zeros_ui (x) : sizeof (x) == 2 ? stdc_trailing_zeros_us (__pacify_uint16 (x)) : stdc_trailing_zeros_uc (__pacify_uint8 (x)))",
+"gc": "(__builtin_stdc_trailing_zeros (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__MEMORY_SCOPE_SYSTEM": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC64X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-6142)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_NULLPTR_T": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_LEAST32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"DEC32_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__STDC_VERSION_STDATOMIC_H__": {
+"ce": null,
+"cl": null,
+"gc": "202311L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"isless": {
+"ce": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x < __y; }))",
+"cl": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x < __y; }))",
+"gc": "__builtin_isless(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"__FLT32X_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_fetch_xor_explicit": {
+"ce": "__c11_atomic_fetch_xor",
+"cl": "__c11_atomic_fetch_xor",
+"gc": "__atomic_fetch_xor ((PTR), (VAL), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"__INT32_FMTi__": {
+"ce": "\"i\"",
+"cl": "\"i\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang_wide_literal_encoding__": {
+"ce": "\"UTF-32\"",
+"cl": "\"UTF-32\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ATOMIC_SHORT_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_SHORT_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_SHORT_LOCK_FREE",
+"gc": "__GCC_ATOMIC_SHORT_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"stdc_first_leading_one": {
+"ce": "(sizeof (x) == 8 ? stdc_first_leading_one_ull (x) : sizeof (x) == 4 ? stdc_first_leading_one_ui (x) : sizeof (x) == 2 ? stdc_first_leading_one_us (__pacify_uint16 (x)) : stdc_first_leading_one_uc (__pacify_uint8 (x)))",
+"cl": "(sizeof (x) == 8 ? stdc_first_leading_one_ull (x) : sizeof (x) == 4 ? stdc_first_leading_one_ui (x) : sizeof (x) == 2 ? stdc_first_leading_one_us (__pacify_uint16 (x)) : stdc_first_leading_one_uc (__pacify_uint8 (x)))",
+"gc": "(__builtin_stdc_first_leading_one (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__FLT128_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "4932",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ATOMIC_CHAR_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_CHAR_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_CHAR_LOCK_FREE",
+"gc": "__GCC_ATOMIC_CHAR_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"log": {
+"ce": "__tg_log(__tg_promote1((__x))(__x))",
+"cl": "__tg_log(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, log, clog)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__CLANG_ATOMIC_CHAR16_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999999999999999999999E6144DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "9.18354961579912115600575419704879436e-41BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_TERNARY_FIRST_SECOND_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_3 (Fct, (Val1), (Val2), (Val3))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3,Fct)"
+]
+},
+"__f64x": {
+"ce": "x ## l",
+"cl": "x##l",
+"gc": "x ##f64x",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__TGMATH_3_NARROW_F64X": {
+"ce": null,
+"cl": null,
+"gc": "(F ## f128 (X, Y, Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"FLT_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nansf (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BITINT_MAXWIDTH__": {
+"ce": "8388608",
+"cl": "8388608",
+"gc": "65535",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"cosh": {
+"ce": "__tg_cosh(__tg_promote1((__x))(__x))",
+"cl": "__tg_cosh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, cosh, ccosh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__FLT32X_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "308",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__WCHAR_MIN": {
+"ce": "(-__WCHAR_MAX - 1)",
+"cl": "(-__WCHAR_MAX - 1)",
+"gc": "__WCHAR_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"nearbyint": {
+"ce": "__tg_nearbyint(__tg_promote1((__x))(__x))",
+"cl": "__tg_nearbyint(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, nearbyint)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__DBL_MIN__": {
+"ce": "2.2250738585072014e-308",
+"cl": "2.2250738585072014e-308",
+"gc": "((double)2.22507385850720138309023271733240406e-308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"atomic_fetch_add": {
+"ce": "__c11_atomic_fetch_add(object, operand, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_fetch_add(object, operand, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_fetch_add ((PTR), (VAL), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,operand)",
+"(object,operand)",
+"(PTR,VAL)"
+]
+},
+"_ANSI_STDARG_H_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"FLT_ROUNDS": {
+"ce": "(__builtin_flt_rounds())",
+"cl": "(__builtin_flt_rounds())",
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"atan2": {
+"ce": "__tg_atan2(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_atan2(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, atan2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__DBL_MAX__": {
+"ce": "1.7976931348623157e+308",
+"cl": "1.7976931348623157e+308",
+"gc": "((double)1.79769313486231570814527423731704357e+308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_STDATOMIC_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_REF_TO_UNINIT": {
+"ce": "[[cerastes::ref_to_uninit]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__SIGNED_CHARS__": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__DEC64X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "6145",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "21",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__EDG__": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__FPCLASS_SNAN": {
+"ce": "0x0001",
+"cl": "0x0001",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_ElfW_1": {
+"ce": "e ## w ## t",
+"cl": "e##w##t",
+"gc": "e ##w ##t",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(e,w,t)",
+"(e,w,t)",
+"(e,w,t)"
+]
+},
+"__UINT_FAST64_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__warnattr": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__((__warning__ (msg)))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(msg)",
+"(msg)",
+"(msg)"
+]
+},
+"_GCC_WCHAR_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DBL_DENORM_MIN__": {
+"ce": "4.9406564584124654e-324",
+"cl": "4.9406564584124654e-324",
+"gc": "((double)4.94065645841246544176568792868221372e-324L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"DEC32_MANT_DIG": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_MANT_DIG__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__pie__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"llrint": {
+"ce": "__tg_llrint(__tg_promote1((__x))(__x))",
+"cl": "__tg_llrint(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, llrint)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"CERASTES_INVARIANT": {
+"ce": "[[cerastes::invariant(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"__FLT16_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"stdc_leading_zeros": {
+"ce": "(stdc_leading_zeros_ull (x) - (unsigned int) (8 * (sizeof (0ULL) - sizeof (x))))",
+"cl": "(stdc_leading_zeros_ull (x) - (unsigned int) (8 * (sizeof (0ULL) - sizeof (x))))",
+"gc": "(__builtin_stdc_leading_zeros (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__UINT_LEAST32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__builtin_inff64": {
+"ce": "(__builtin_inf ())",
+"cl": "(__builtin_inf ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__FLT64_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "2.22507385850720138309023271733240406e-308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "7",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ldexp": {
+"ce": "__tg_ldexp(__tg_promote1((__x))(__x), __y)",
+"cl": "__tg_ldexp(__tg_promote1((__x))(__x), __y)",
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, ldexp)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"tanh": {
+"ce": "__tg_tanh(__tg_promote1((__x))(__x))",
+"cl": "__tg_tanh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, tanh, ctanh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__CLANG_INTTYPES_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"asin": {
+"ce": "__tg_asin(__tg_promote1((__x))(__x))",
+"cl": "__tg_asin(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, asin, casin)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__attribute_alloc_size__": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__alloc_size__ params))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(params)",
+"(params)",
+"(params)"
+]
+},
+"___int_ptrdiff_t_h": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_WCHAR_T_DEFINED_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DBL_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nans (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"exp": {
+"ce": "__tg_exp(__tg_promote1((__x))(__x))",
+"cl": "__tg_exp(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, exp, cexp)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__builtin_huge_valf32x": {
+"ce": "(__builtin_huge_val ())",
+"cl": "(__builtin_huge_val ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__TGMATH_FUNCS": {
+"ce": null,
+"cl": null,
+"gc": "X ## f, X, X ## l, __TG_F16_ARG (X) __TG_F32_ARG (X) __TG_F64_ARG (X) __TG_F128_ARG (X) __TG_F32X_ARG (X) __TG_F64X_ARG (X) __TG_F128X_ARG (X)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__UINT_FAST8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__tg_promote1": {
+"ce": "(__typeof__(__tg_promote(__x)))",
+"cl": "(__typeof__(__tg_promote(__x)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+null
+]
+},
+"UCHAR_MAX": {
+"ce": "(__SCHAR_MAX__*2 +1)",
+"cl": "(__SCHAR_MAX__*2 +1)",
+"gc": "(SCHAR_MAX * 2 + 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"roundeven": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, roundeven)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"CERASTES_ATTRIBUTES_": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"atomic_flag_clear_explicit": {
+"ce": "__c11_atomic_store(&(object)->_Value, 0, order)",
+"cl": "__c11_atomic_store(&(object)->_Value, 0, order)",
+"gc": "__atomic_clear ((PTR), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,order)",
+"(object,order)",
+"(PTR,MO)"
+]
+},
+"__UINT8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__f128": {
+"ce": "x ## q",
+"cl": "x##q",
+"gc": "x ##f128",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__UINT64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"rint": {
+"ce": "__tg_rint(__tg_promote1((__x))(__x))",
+"cl": "__tg_rint(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, rint)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINT8_FMTB__": {
+"ce": null,
+"cl": "\"hhB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"cospi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, cospi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__f32": {
+"ce": "x ## f",
+"cl": "x##f",
+"gc": "x ##f32",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"fmaximum_num": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fmaximum_num)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__FLT64_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-307)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_3_NARROW_F32X": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32X (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"conj": {
+"ce": "__tg_conj(__tg_promote1((__x))(__x))",
+"cl": "__tg_conj(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_IMAG (Val, conj)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"CERASTES_LEMMA": {
+"ce": "CERASTES_LEMMA_ANCHOR_ [[cerastes::ghost(__VA_ARGS__)]];",
+"cl": "CERASTES_LEMMA_ANCHOR_",
+"gc": "CERASTES_LEMMA_ANCHOR_",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"linux": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__FLT32X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "2.22507385850720138309023271733240406e-308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__UINTPTR_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__pacify_uint8": {
+"ce": "((uint8_t) (n))",
+"cl": "((uint8_t) (n))",
+"gc": "(n)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(n)",
+"(n)",
+"(n)"
+]
+},
+"__FLT64X_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"floor": {
+"ce": "__tg_floor(__tg_promote1((__x))(__x))",
+"cl": "__tg_floor(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, floor)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__FLT64_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "53",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fmin": {
+"ce": "__tg_fmin(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_fmin(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_STD_ONLY (Val1, Val2, fmin)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"atomic_flag_test_and_set": {
+"ce": "__c11_atomic_exchange(&(object)->_Value, 1, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_exchange(&(object)->_Value, 1, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_test_and_set ((PTR), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object)",
+"(object)",
+"(PTR)"
+]
+},
+"__UINT_LEAST16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__ATOMIC_HLE_RELEASE": {
+"ce": null,
+"cl": null,
+"gc": "131072",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"acos": {
+"ce": "__tg_acos(__tg_promote1((__x))(__x))",
+"cl": "__tg_acos(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, acos, cacos)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__STDCKDINT_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT_EVAL_METHOD_TS_18661_3__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_store": {
+"ce": "__c11_atomic_store(object, desired, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_store(object, desired, __ATOMIC_SEQ_CST)",
+"gc": "atomic_store_explicit (PTR, VAL, __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,desired)",
+"(object,desired)",
+"(PTR,VAL)"
+]
+},
+"kill_dependency": {
+"ce": "(y)",
+"cl": "(y)",
+"gc": "__extension__ ({ __auto_type __kill_dependency_tmp = (Y); __kill_dependency_tmp; })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(y)",
+"(y)",
+"(Y)"
+]
+},
+"atanh": {
+"ce": "__tg_atanh(__tg_promote1((__x))(__x))",
+"cl": "__tg_atanh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, atanh, catanh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__TG_F64_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"isgreater": {
+"ce": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x > __y; }))",
+"cl": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x > __y; }))",
+"gc": "__builtin_isgreater(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"_WCHAR_T_DECLARED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT16_FMTB__": {
+"ce": null,
+"cl": "\"hB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__FLT64_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__attr_access": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__access__ x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__UINT8_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__WCHAR_T__": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"stdc_first_trailing_zero": {
+"ce": "(sizeof (x) == 8 ? stdc_first_trailing_zero_ull (x) : sizeof (x) == 4 ? stdc_first_trailing_zero_ui (x) : sizeof (x) == 2 ? stdc_first_trailing_zero_us (__pacify_uint16 (x)) : stdc_first_trailing_zero_uc (__pacify_uint8 (x)))",
+"cl": "(sizeof (x) == 8 ? stdc_first_trailing_zero_ull (x) : sizeof (x) == 4 ? stdc_first_trailing_zero_ui (x) : sizeof (x) == 2 ? stdc_first_trailing_zero_us (__pacify_uint16 (x)) : stdc_first_trailing_zero_uc (__pacify_uint8 (x)))",
+"gc": "(__builtin_stdc_first_trailing_zero (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__UINT_FAST32_MAX__": {
+"ce": "4294967295U",
+"cl": "4294967295U",
+"gc": "0xffffffffffffffffUL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC128_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-6142)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_WCHAR_T_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__pic__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__MEMORY_SCOPE_WRKGRP": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTMAX_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__UINTPTR_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST32_TYPE__": {
+"ce": "int",
+"cl": "int",
+"gc": "long int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_1": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_FUNCS (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__FLT32_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_VA_LIST_T_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fmax": {
+"ce": "__tg_fmax(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_fmax(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_STD_ONLY (Val1, Val2, fmax)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"DEC128_MANT_DIG": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_MANT_DIG__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"logp1": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, logp1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__TGMATH_2_NARROW_F32X": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32X (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__UINT_FAST16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_signal_fence": {
+"ce": "__c11_atomic_signal_fence(order)",
+"cl": "__c11_atomic_signal_fence(order)",
+"gc": "__atomic_signal_fence (MO)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(order)",
+"(order)",
+"(MO)"
+]
+},
+"__UINTMAX_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT16_MIN__": {
+"ce": "6.103515625e-5F16",
+"cl": "6.103515625e-5F16",
+"gc": "6.10351562500000000000000000000000000e-5F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64X_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.36210314311209350626267781732175260e-4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "38",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__glibc_clang_prereq": {
+"ce": "((__clang_major__ << 16) + __clang_minor__ >= ((maj) << 16) + (min))",
+"cl": "((__clang_major__ << 16) + __clang_minor__ >= ((maj) << 16) + (min))",
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(maj,min)",
+"(maj,min)",
+"(maj,min)"
+]
+},
+"DEC64_MAX": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_MAX__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ffma": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_3_NARROW_F (ffma, Val1, Val2, Val3)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"__FLT64X_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_FOLD": {
+"ce": "[[cerastes::fold(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"DEC128_TRUE_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_SUBNORMAL_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_GCC_WRAP_STDINT_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_NEGINF": {
+"ce": "0x0004",
+"cl": "0x0004",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_compare_exchange_weak_explicit": {
+"ce": "__c11_atomic_compare_exchange_weak",
+"cl": "__c11_atomic_compare_exchange_weak",
+"gc": "__extension__ ({ __auto_type __atomic_compare_exchange_ptr = (PTR); __typeof__ ((void)0, *__atomic_compare_exchange_ptr) __atomic_compare_exchange_tmp = (DES); __atomic_compare_exchange (__atomic_compare_exchange_ptr, (VAL), &__atomic_compare_exchange_tmp, 1, (SUC), (FAIL)); })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,DES,SUC,FAIL)"
+]
+},
+"_T_SIZE_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000001E-95DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST8_FMTo__": {
+"ce": "\"hho\"",
+"cl": "\"hho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_NARROW_FUNCS_F32X": {
+"ce": null,
+"cl": null,
+"gc": "__TG_F64X_ARG (X) __TG_F128X_ARG (X) __TG_F64_ARG (X) __TG_F128_ARG (X)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__PIE__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__UINT_FAST8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_compare_exchange_strong": {
+"ce": "__c11_atomic_compare_exchange_strong(object, expected, desired, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_compare_exchange_strong(object, expected, desired, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"gc": "atomic_compare_exchange_strong_explicit (PTR, VAL, DES, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,expected,desired)",
+"(object,expected,desired)",
+"(PTR,VAL,DES)"
+]
+},
+"__TGMATH_TERNARY_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_3 (Fct, (Val1), (Val2), (Val3))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3,Fct)"
+]
+},
+"__FLT64_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"dadd": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_D (dadd, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__TGMATH_2C": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_RCFUNCS (F, C) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,C,X,Y)"
+]
+},
+"tan": {
+"ce": "__tg_tan(__tg_promote1((__x))(__x))",
+"cl": "__tg_tan(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, tan, ctan)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__attr_dealloc": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__malloc__ (dealloc, argno)))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(dealloc,argno)",
+"(dealloc,argno)",
+"(dealloc,argno)"
+]
+},
+"__INT_LEAST8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLOAT_WORD_ORDER__": {
+"ce": null,
+"cl": null,
+"gc": "__ORDER_LITTLE_ENDIAN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"LLONG_WIDTH": {
+"ce": "__LLONG_WIDTH__",
+"cl": "__LLONG_WIDTH__",
+"gc": "__LONG_LONG_WIDTH__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_PTRDIFF_T_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BOOL_WIDTH__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"remainder": {
+"ce": "__tg_remainder(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_remainder(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, remainder)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__FLT64X_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176502126385303097021e+4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"SHRT_MIN": {
+"ce": "(-__SHRT_MAX__ -1)",
+"cl": "(-__SHRT_MAX__ -1)",
+"gc": "(-SHRT_MAX - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"sqrt": {
+"ce": "__tg_sqrt(__tg_promote1((__x))(__x))",
+"cl": "__tg_sqrt(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, sqrt, csqrt)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__TG_F32X_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"atomic_init": {
+"ce": "__c11_atomic_init",
+"cl": "__c11_atomic_init",
+"gc": "atomic_store_explicit (PTR, VAL, __ATOMIC_RELAXED)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL)"
+]
+},
+"__DEC32_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "97",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_2_NARROW_F64": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F64 (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__UINT32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUC__": {
+"ce": "4",
+"cl": "4",
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"CHAR_WIDTH": {
+"ce": "CHAR_BIT",
+"cl": "CHAR_BIT",
+"gc": "__SCHAR_WIDTH__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__GCC_IEC_559_COMPLEX": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_CHAR_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_BOOL_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTPTR_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_WCHAR_T_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"hypot": {
+"ce": "__tg_hypot(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_hypot(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, hypot)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__TGMATH_3": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_FUNCS (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"__UINT_FAST32_FMTB__": {
+"ce": null,
+"cl": "\"B\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"fmul": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_F (fmul, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"ufromfpx": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_TERNARY_FIRST_REAL_ONLY (Val1, Val2, Val3, ufromfpx)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"__FLT32_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-37)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__STDARG_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CET__": {
+"ce": null,
+"cl": null,
+"gc": "3",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__OPENCL_MEMORY_SCOPE_WORK_GROUP": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"CERASTES_OWNING": {
+"ce": "[[cerastes::owning]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64X_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-16381)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_FLOAT_H___": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"thread_local": {
+"ce": "_Thread_local",
+"cl": "_Thread_local",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"stdc_bit_ceil": {
+"ce": "((__typeof (x)) stdc_bit_ceil_ull (x))",
+"cl": "((__typeof (x)) stdc_bit_ceil_ull (x))",
+"gc": "(__builtin_stdc_bit_ceil (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"atomic_fetch_sub_explicit": {
+"ce": "__c11_atomic_fetch_sub",
+"cl": "__c11_atomic_fetch_sub",
+"gc": "__atomic_fetch_sub ((PTR), (VAL), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"__FLT64_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "4.94065645841246544176568792868221372e-324F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "17",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_fetch_xor": {
+"ce": "__c11_atomic_fetch_xor(object, operand, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_fetch_xor(object, operand, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_fetch_xor ((PTR), (VAL), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,operand)",
+"(object,operand)",
+"(PTR,VAL)"
+]
+},
+"__FPCLASS_QNAN": {
+"ce": "0x0002",
+"cl": "0x0002",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__ISO646_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"nextup": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, nextup)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__UINT_FAST16_MAX__": {
+"ce": "65535",
+"cl": "65535",
+"gc": "0xffffffffffffffffUL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"frexp": {
+"ce": "__tg_frexp(__tg_promote1((__x))(__x), __y)",
+"cl": "__tg_frexp(__tg_promote1((__x))(__x), __y)",
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, frexp)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__DEFINED_size_t": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "38",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_NOT_INVALIDATING": {
+"ce": "[[cerastes::not_invalidating]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"log10p1": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, log10p1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__FLT64_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "15",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"rsqrt": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, rsqrt)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__STDBOOL_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CONSTANT_CFSTRINGS__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GCC_ATOMIC_CHAR8_T_LOCK_FREE": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"__DEC128_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "34",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"INT_MIN": {
+"ce": "(-__INT_MAX__ -1)",
+"cl": "(-__INT_MAX__ -1)",
+"gc": "(-INT_MAX - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC128_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000000000000000000000001E-6143DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_C": {
+"ce": "c ## UL",
+"cl": "c##UL",
+"gc": "c ## UL",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"CERASTES_MUST_INIT": {
+"ce": "[[cerastes::must_init]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__MEMORY_SCOPE_WVFRNT": {
+"ce": "3",
+"cl": "3",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_GCC_MAX_ALIGN_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTB__": {
+"ce": null,
+"cl": "\"hB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__DEC32_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999E96DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"_GCC_NULLPTR_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SSP_STRONG__": {
+"ce": null,
+"cl": null,
+"gc": "3",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__llvm__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_POINTER_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"DEC64_MIN_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_MIN_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__STDC_VERSION_TGMATH_H__": {
+"ce": null,
+"cl": null,
+"gc": "202311L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DBL_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_UNARY_REAL_IMAG": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1C (Fct, Cfct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Fct,Cfct)"
+]
+},
+"sin": {
+"ce": "__tg_sin(__tg_promote1((__x))(__x))",
+"cl": "__tg_sin(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, sin, csin)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__INT_LEAST32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_POSNORMAL": {
+"ce": "0x0100",
+"cl": "0x0100",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"nextdown": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, nextdown)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__UINT_LEAST64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176502126385303097021e+4932F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__builtin_nansf32x": {
+"ce": "(__builtin_nans (x))",
+"cl": "(__builtin_nans (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__UINT_FAST16_FMTX__": {
+"ce": "\"hX\"",
+"cl": "\"hX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"fadd": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_F (fadd, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"log10": {
+"ce": "__tg_log10(__tg_promote1((__x))(__x))",
+"cl": "__tg_log10(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, log10)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"cerastes_unfolding": {
+"ce": "(cerastes_unfolding_(P), (e))",
+"cl": "(e)",
+"gc": "(e)",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(P,e)",
+"(P,e)",
+"(P,e)"
+]
+},
+"__FLT64X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.08420217248550443400745280086994171e-19F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"llround": {
+"ce": "__tg_llround(__tg_promote1((__x))(__x))",
+"cl": "__tg_llround(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, llround)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"_STDDEF_H_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"erf": {
+"ce": "__tg_erf(__tg_promote1((__x))(__x))",
+"cl": "__tg_erf(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, erf)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINT_FAST64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_load": {
+"ce": "__c11_atomic_load(object, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_load(object, __ATOMIC_SEQ_CST)",
+"gc": "atomic_load_explicit (PTR, __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object)",
+"(object)",
+"(PTR)"
+]
+},
+"__INT_FAST32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "4.94065645841246544176568792868221372e-324F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTMAX_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__MATH_TG_F32": {
+"ce": "",
+"cl": "",
+"gc": "_Float32: FUNC ## f ARGS,",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(FUNC,ARGS)",
+"(FUNC,ARGS)",
+"(FUNC,ARGS)"
+]
+},
+"__FLT32_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.19209289550781250000000000000000000e-7F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"UINT_MAX": {
+"ce": "(__INT_MAX__ *2U +1U)",
+"cl": "(__INT_MAX__ *2U +1U)",
+"gc": "(INT_MAX * 2U + 1U)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__need___va_list": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"powr": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, powr)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"atan2pi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, atan2pi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__INT32_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__clang_major__": {
+"ce": "21",
+"cl": "21",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUC_MINOR__": {
+"ce": "2",
+"cl": "2",
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_2": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_FUNCS (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"_LIMITS_H___": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atan": {
+"ce": "__tg_atan(__tg_promote1((__x))(__x))",
+"cl": "__tg_atan(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, atan, catan)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINT8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_SIZE_T_DEFINED_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_1_NARROW_F16": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F16 (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__UINTPTR_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__builtin_inff32": {
+"ce": "(__builtin_inff ())",
+"cl": "(__builtin_inff ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__STDDEF_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"fminimum": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fminimum)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"_GCC_SIZE_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__SIZE_T__": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__fortified_attr_access": {
+"ce": "",
+"cl": "",
+"gc": "__attr_access ((a, o, s))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(a,o,s)",
+"(a,o,s)",
+"(a,o,s)"
+]
+},
+"__INT_FAST32_MAX__": {
+"ce": "2147483647",
+"cl": "2147483647",
+"gc": "0x7fffffffffffffffL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"CERASTES_UNINIT": {
+"ce": "[[cerastes::uninit]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__builtin_signbitf128": {
+"ce": "__signbitf128",
+"cl": "__signbitf128",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__CLANG_ATOMIC_CHAR8_T_LOCK_FREE": {
+"ce": null,
+"cl": "2",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"isgreaterequal": {
+"ce": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x >= __y; }))",
+"cl": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x >= __y; }))",
+"gc": "__builtin_isgreaterequal(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"__FLT_DENORM_MIN__": {
+"ce": "1.40129846e-45F",
+"cl": "1.40129846e-45F",
+"gc": "1.40129846432481707092372958328991613e-45F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__INT32_FMTd__": {
+"ce": "\"d\"",
+"cl": "\"d\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INT_FAST16_TYPE__": {
+"ce": "short",
+"cl": "short",
+"gc": "long int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_T_WCHAR_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__MEMORY_SCOPE_SINGLE": {
+"ce": "4",
+"cl": "4",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GNUC_WIDE_EXECUTION_CHARSET_NAME": {
+"ce": null,
+"cl": null,
+"gc": "\"UTF-32LE\"",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_BSD_SIZE_T_DEFINED_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_LLONG_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_BINARY_FIRST_REAL_STD_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2STD (Fct, (Val1), (Val2))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Fct)"
+]
+},
+"__INT16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ATOMIC_LONG_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_LONG_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_LONG_LOCK_FREE",
+"gc": "__GCC_ATOMIC_LONG_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_NARROW_FUNCS_F64": {
+"ce": null,
+"cl": null,
+"gc": "__TG_F128_ARG (X) __TG_F64X_ARG (X) __TG_F128X_ARG (X)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__DEC32_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ATOMIC_INT_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_INT_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_INT_LOCK_FREE",
+"gc": "__GCC_ATOMIC_INT_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"CERASTES_POST": {
+"ce": "[[cerastes::ensures(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"DEC128_EPSILON": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_EPSILON__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"cimag": {
+"ce": "__tg_cimag(__tg_promote1((__x))(__x))",
+"cl": "__tg_cimag(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG_RET_REAL_SAME (Val, cimag)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__INT_FAST16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT_EPSILON__": {
+"ce": "1.19209290e-7F",
+"cl": "1.19209290e-7F",
+"gc": "1.19209289550781250000000000000000000e-7F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"atomic_fetch_or": {
+"ce": "__c11_atomic_fetch_or(object, operand, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_fetch_or(object, operand, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_fetch_or ((PTR), (VAL), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,operand)",
+"(object,operand)",
+"(PTR,VAL)"
+]
+},
+"__size_t__": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__LLONG_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST64_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__OBJC_BOOL_IS_BOOL": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_ElfW": {
+"ce": "_ElfW_1 (e, w, _ ## t)",
+"cl": "_ElfW_1 (e, w, _##t)",
+"gc": "_ElfW_1 (e, w, _ ##t)",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(e,w,t)",
+"(e,w,t)",
+"(e,w,t)"
+]
+},
+"__CLANG_ATOMIC_CHAR32_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_store_explicit": {
+"ce": "__c11_atomic_store",
+"cl": "__c11_atomic_store",
+"gc": "__extension__ ({ __auto_type __atomic_store_ptr = (PTR); __typeof__ ((void)0, *__atomic_store_ptr) __atomic_store_tmp = (VAL); __atomic_store (__atomic_store_ptr, &__atomic_store_tmp, (MO)); })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"__TGMATH_UNARY_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1 (Fct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Fct)"
+]
+},
+"ULLONG_WIDTH": {
+"ce": "__LLONG_WIDTH__",
+"cl": "__LLONG_WIDTH__",
+"gc": "__LONG_LONG_WIDTH__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"asinh": {
+"ce": "__tg_asinh(__tg_promote1((__x))(__x))",
+"cl": "__tg_asinh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, asinh, casinh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINTMAX_C_SUFFIX__": {
+"ce": "UL",
+"cl": "UL",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.36210314311209350626267781732175260e-4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"copysign": {
+"ce": "__tg_copysign(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_copysign(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, copysign)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"scalbn": {
+"ce": "__tg_scalbn(__tg_promote1((__x))(__x), __y)",
+"cl": "__tg_scalbn(__tg_promote1((__x))(__x), __y)",
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, scalbn)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"atomic_fetch_and": {
+"ce": "__c11_atomic_fetch_and(object, operand, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_fetch_and(object, operand, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_fetch_and ((PTR), (VAL), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,operand)",
+"(object,operand)",
+"(PTR,VAL)"
+]
+},
+"ufromfp": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_TERNARY_FIRST_REAL_ONLY (Val1, Val2, Val3, ufromfp)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"atomic_fetch_sub": {
+"ce": "__c11_atomic_fetch_sub(object, operand, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_fetch_sub(object, operand, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_fetch_sub ((PTR), (VAL), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,operand)",
+"(object,operand)",
+"(PTR,VAL)"
+]
+},
+"__INTPTR_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"DEC_NAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nand32 (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTb__": {
+"ce": null,
+"cl": "\"hb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"ckd_add": {
+"ce": "__builtin_add_overflow((A), (B), (R))",
+"cl": "__builtin_add_overflow((A), (B), (R))",
+"gc": "((_Bool) __builtin_add_overflow (a, b, r))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(R,A,B)",
+"(R,A,B)",
+"(r,a,b)"
+]
+},
+"__builtin_huge_valf64x": {
+"ce": "(__builtin_huge_vall ())",
+"cl": "(__builtin_huge_vall ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__CLANG_STDINT_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"DEC128_MAX": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_MAX__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST16_FMTB__": {
+"ce": null,
+"cl": "\"hB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"nexttoward": {
+"ce": "__tg_nexttoward(__tg_promote1((__x))(__x), (__y))",
+"cl": "__tg_nexttoward(__tg_promote1((__x))(__x), (__y))",
+"gc": "__TGMATH_BINARY_FIRST_REAL_STD_ONLY (Val1, Val2, nexttoward)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"fromfp": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_TERNARY_FIRST_REAL_ONLY (Val1, Val2, Val3, fromfp)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"__WCHAR_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "(-__WCHAR_MAX__ - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INTMAX_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__builtin_inff64x": {
+"ce": "(__builtin_infl ())",
+"cl": "(__builtin_infl ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__clang_literal_encoding__": {
+"ce": "\"UTF-8\"",
+"cl": "\"UTF-8\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_NEGNORMAL": {
+"ce": "0x0008",
+"cl": "0x0008",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "113",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__LITTLE_ENDIAN__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"tanpi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, tanpi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"pown": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, pown)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__FLT128_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176508575932662800702e+4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__attr_dealloc_free": {
+"ce": "",
+"cl": "",
+"gc": "__attr_dealloc (__builtin_free, 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__CFLOAT64X": {
+"ce": "_Complex long double",
+"cl": "_Complex long double",
+"gc": "_Complex _Float64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"isunordered": {
+"ce": "(__extension__ ({ __typeof__ (x) __u = (x); __typeof__ (y) __v = (y); __u != __v && (__u != __u || __v != __v); }))",
+"cl": "(__extension__ ({ __typeof__ (x) __u = (x); __typeof__ (y) __v = (y); __u != __v && (__u != __u || __v != __v); }))",
+"gc": "__builtin_isunordered(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"__MEMORY_SCOPE_DEVICE": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT16_FMTb__": {
+"ce": null,
+"cl": "\"hb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__DEFINED_ptrdiff_t": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SCHAR_WIDTH__": {
+"ce": null,
+"cl": null,
+"gc": "8",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "33",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "4932",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_TYPE__": {
+"ce": "unsigned int",
+"cl": "unsigned int",
+"gc": "long unsigned int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINTMAX_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__sigsetjmp_cancel": {
+"ce": "__sigsetjmp ((struct __jmp_buf_tag *) (void *) (env), (savemask))",
+"cl": "__sigsetjmp ((struct __jmp_buf_tag *) (void *) (env), (savemask))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(env,savemask)",
+"(env,savemask)",
+null
+]
+},
+"__INT_LEAST16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_2_NARROW_F16": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F16 (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__TGMATH_1_NARROW_F32": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32 (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__UINTMAX_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__EDG_PTRDIFF_TYPE__": {
+"ce": "long",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"scalbln": {
+"ce": "__tg_scalbln(__tg_promote1((__x))(__x), __y)",
+"cl": "__tg_scalbln(__tg_promote1((__x))(__x), __y)",
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, scalbln)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"DEC64_EPSILON": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_EPSILON__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_is_lock_free": {
+"ce": "__c11_atomic_is_lock_free(sizeof(*(obj)))",
+"cl": "__c11_atomic_is_lock_free(sizeof(*(obj)))",
+"gc": "__atomic_is_lock_free (sizeof (*(OBJ)), (OBJ))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(obj)",
+"(obj)",
+"(OBJ)"
+]
+},
+"__TGMATH_3_NARROW_F32": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32 (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"log2p1": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, log2p1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__UINTPTR_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__GXX_ABI_VERSION": {
+"ce": "1002",
+"cl": "1002",
+"gc": "1021",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_1_NARROW_F64X": {
+"ce": null,
+"cl": null,
+"gc": "(F ## f128 (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"atomic_load_explicit": {
+"ce": "__c11_atomic_load",
+"cl": "__c11_atomic_load",
+"gc": "__extension__ ({ __auto_type __atomic_load_ptr = (PTR); __typeof__ ((void)0, *__atomic_load_ptr) __atomic_load_tmp; __atomic_load (__atomic_load_ptr, &__atomic_load_tmp, (MO)); __atomic_load_tmp; })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,MO)"
+]
+},
+"ATOMIC_CHAR32_T_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_CHAR32_T_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_CHAR32_T_LOCK_FREE",
+"gc": "__GCC_ATOMIC_CHAR32_T_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT64_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "2.22044604925031308084726333618164062e-16F64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC128_MIN_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_MIN_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_compare_exchange_weak": {
+"ce": "__c11_atomic_compare_exchange_weak(object, expected, desired, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_compare_exchange_weak(object, expected, desired, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"gc": "atomic_compare_exchange_weak_explicit (PTR, VAL, DES, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,expected,desired)",
+"(object,expected,desired)",
+"(PTR,VAL,DES)"
+]
+},
+"__CLANG_MAX_ALIGN_T_DEFINED": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_SIZE_T_DEFINED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__NO_MATH_INLINES": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST32_FMTb__": {
+"ce": null,
+"cl": "\"b\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__WINT_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0U",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"tgamma": {
+"ce": "__tg_tgamma(__tg_promote1((__x))(__x))",
+"cl": "__tg_tgamma(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, tgamma)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"stdc_trailing_ones": {
+"ce": "(stdc_trailing_ones_ull (x))",
+"cl": "(stdc_trailing_ones_ull (x))",
+"gc": "(__builtin_stdc_trailing_ones (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__FLT128_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "16384",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_2STD": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (F ## f, F, F ## l, (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__FLT_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DECIMAL_DIG__": {
+"ce": "__LDBL_DECIMAL_DIG__",
+"cl": "__LDBL_DECIMAL_DIG__",
+"gc": "21",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_STDARG_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST32_WIDTH__": {
+"ce": "32",
+"cl": "32",
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"atomic_flag_test_and_set_explicit": {
+"ce": "__c11_atomic_exchange(&(object)->_Value, 1, order)",
+"cl": "__c11_atomic_exchange(&(object)->_Value, 1, order)",
+"gc": "__atomic_test_and_set ((PTR), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,order)",
+"(object,order)",
+"(PTR,MO)"
+]
+},
+"__FLT_MAX__": {
+"ce": "3.40282347e+38F",
+"cl": "3.40282347e+38F",
+"gc": "3.40282346638528859811704183484516925e+38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_T_SIZE": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__builtin_nanf64": {
+"ce": "(__builtin_nan (x))",
+"cl": "(__builtin_nan (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"DEC64_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_TGMATH_H": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"logb": {
+"ce": "__tg_logb(__tg_promote1((__x))(__x))",
+"cl": "__tg_logb(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, logb)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES": {
+"ce": "3",
+"cl": "3",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__INTPTR_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"___int_size_t_h": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTPTR_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__GNUC_EXECUTION_CHARSET_NAME": {
+"ce": null,
+"cl": null,
+"gc": "\"UTF-8\"",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT8_FMTd__": {
+"ce": "\"hhd\"",
+"cl": "\"hhd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST8_FMTb__": {
+"ce": null,
+"cl": "\"hhb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"SCHAR_WIDTH": {
+"ce": "CHAR_BIT",
+"cl": "CHAR_BIT",
+"gc": "__SCHAR_WIDTH__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FPCLASS_NEGZERO": {
+"ce": "0x0020",
+"cl": "0x0020",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_WCHAR_T_DEFINED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC32_EPSILON": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_EPSILON__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_PTRDIFF_T_DECLARED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_PREDICATE": {
+"ce": "[[cerastes::predicate]] inline",
+"cl": "inline",
+"gc": "inline",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC64_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "9.999999999999999E384DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INTMAX_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"CHAR_MAX": {
+"ce": "__SCHAR_MAX__",
+"cl": "__SCHAR_MAX__",
+"gc": "SCHAR_MAX",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__BFLT16_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "7.81250000000000000000000000000000000e-3BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_BSD_PTRDIFF_T_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__va_list__": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST16_FMTx__": {
+"ce": "\"hx\"",
+"cl": "\"hx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC32_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-95DF",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__attribute_alloc_align__": {
+"ce": "",
+"cl": "__attribute__ ((__alloc_align__ param))",
+"gc": "__attribute__ ((__alloc_align__ param))",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(param)",
+"(param)",
+"(param)"
+]
+},
+"cos": {
+"ce": "__tg_cos(__tg_promote1((__x))(__x))",
+"cl": "__tg_cos(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, cos, ccos)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__BFLT16_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "8",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_SIZET_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_NORM_MAX__": {
+"ce": "3.40282347e+38F",
+"cl": "3.40282347e+38F",
+"gc": "3.40282346638528859811704183484516925e+38F",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__DEC64X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "34",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_LEAST64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.40282346638528859811704183484516925e+38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_REQUIRES": {
+"ce": "[[cerastes::requires(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"DEC128_MAX_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_MAX_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT64_C_SUFFIX__": {
+"ce": "UL",
+"cl": "UL",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TG_F128X_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__FLT32_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.40129846432481707092372958328991613e-45F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC_EVAL_METHOD": {
+"ce": null,
+"cl": null,
+"gc": "__DEC_EVAL_METHOD__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "17",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-125)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"unix": {
+"ce": "1",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"stdc_has_single_bit": {
+"ce": "((bool) (sizeof (x) <= sizeof (unsigned int) ? stdc_has_single_bit_ui (x) : stdc_has_single_bit_ull (x)))",
+"cl": "((bool) (sizeof (x) <= sizeof (unsigned int) ? stdc_has_single_bit_ui (x) : stdc_has_single_bit_ull (x)))",
+"gc": "(__builtin_stdc_has_single_bit (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__BFLT16_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC32_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-94)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__OPENCL_MEMORY_SCOPE_SUB_GROUP": {
+"ce": "4",
+"cl": "4",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "3.64519953188247460252840593361941982e-4951F64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"rootn": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, rootn)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"expm1": {
+"ce": "__tg_expm1(__tg_promote1((__x))(__x))",
+"cl": "__tg_expm1(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, expm1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"DEC128_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nansd128 (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_SYS_SIZE_T_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__f32x": {
+"ce": "x",
+"cl": "x",
+"gc": "x ##f32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__CLANG_LIMITS_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TG_F128_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__UINT_FAST64_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"stdc_first_leading_zero": {
+"ce": "(sizeof (x) == 8 ? stdc_first_leading_zero_ull (x) : sizeof (x) == 4 ? stdc_first_leading_zero_ui (x) : sizeof (x) == 2 ? stdc_first_leading_zero_us (__pacify_uint16 (x)) : stdc_first_leading_zero_uc (__pacify_uint8 (x)))",
+"cl": "(sizeof (x) == 8 ? stdc_first_leading_zero_ull (x) : sizeof (x) == 4 ? stdc_first_leading_zero_ui (x) : sizeof (x) == 2 ? stdc_first_leading_zero_us (__pacify_uint16 (x)) : stdc_first_leading_zero_uc (__pacify_uint8 (x)))",
+"gc": "(__builtin_stdc_first_leading_zero (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__builtin_huge_valf32": {
+"ce": "(__builtin_huge_valf ())",
+"cl": "(__builtin_huge_valf ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__INT64_C_SUFFIX__": {
+"ce": "L",
+"cl": "L",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "18",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000001E-383DD",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_ATOMIC_WCHAR_T_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"CERASTES_ENSURES": {
+"ce": "[[cerastes::ensures(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"LDBL_IS_IEC_60559": {
+"ce": null,
+"cl": null,
+"gc": "__LDBL_IS_IEC_60559__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "385",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"UCHAR_WIDTH": {
+"ce": "CHAR_BIT",
+"cl": "CHAR_BIT",
+"gc": "__SCHAR_WIDTH__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_FAST8_FMTx__": {
+"ce": "\"hhx\"",
+"cl": "\"hhx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "24",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__builtin_nanf32x": {
+"ce": "(__builtin_nan (x))",
+"cl": "(__builtin_nan (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"DEC32_TRUE_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_SUBNORMAL_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fminimum_num": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fminimum_num)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__tg_promote2": {
+"ce": "(__typeof__(__tg_promote(__x) + __tg_promote(__y)))",
+"cl": "(__typeof__(__tg_promote(__x) + __tg_promote(__y)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+null
+]
+},
+"_VA_LIST_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC64X_SUBNORMAL_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "0.000000000000000000000000000000001E-6143D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_UNARY_REAL_IMAG_RET_REAL": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1C (Fct, Cfct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Fct,Cfct)"
+]
+},
+"CERASTES_PRE": {
+"ce": "[[cerastes::requires(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"__FLT128_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1.92592994438723585305597794258492732e-34F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_fetch_add_explicit": {
+"ce": "__c11_atomic_fetch_add",
+"cl": "__c11_atomic_fetch_add",
+"gc": "__atomic_fetch_add ((PTR), (VAL), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"__FLT32X_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST32_FMTB__": {
+"ce": null,
+"cl": "\"B\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__STDC_VERSION_STDDEF_H__": {
+"ce": null,
+"cl": null,
+"gc": "202311L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_RCFUNCS": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_FUNCS (F) __TGMATH_FUNCS (C)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,C)"
+]
+},
+"__INT16_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_BINARY_FIRST_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2 (Fct, (Val1), (Val2))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Fct)"
+]
+},
+"__UINT_LEAST32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT128_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-4931)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZEOF_FLOAT80__": {
+"ce": null,
+"cl": null,
+"gc": "16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__builtin_huge_valf64": {
+"ce": "(__builtin_huge_val ())",
+"cl": "(__builtin_huge_val ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__clang_version__": {
+"ce": "\"21.1.8 \"",
+"cl": "\"21.1.8 (6ubuntu1)\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_1_NARROW_F64": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F64 (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__ATOMIC_HLE_ACQUIRE": {
+"ce": null,
+"cl": null,
+"gc": "65536",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_flag_clear": {
+"ce": "__c11_atomic_store(&(object)->_Value, 0, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_store(&(object)->_Value, 0, __ATOMIC_SEQ_CST)",
+"gc": "__atomic_clear ((PTR), __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object)",
+"(object)",
+"(PTR)"
+]
+},
+"__FLT64_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CFLOAT128": {
+"ce": "__cfloat128",
+"cl": "__cfloat128",
+"gc": "_Complex _Float128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__builtin_nansf64": {
+"ce": "(__builtin_nans (x))",
+"cl": "(__builtin_nans (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__CLANG_TGMATH_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"sinh": {
+"ce": "__tg_sinh(__tg_promote1((__x))(__x))",
+"cl": "__tg_sinh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, sinh, csinh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"trunc": {
+"ce": "__tg_trunc(__tg_promote1((__x))(__x))",
+"cl": "__tg_trunc(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, trunc)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__tune_k8__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ATOMIC_POINTER_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_POINTER_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_POINTER_LOCK_FREE",
+"gc": "__GCC_ATOMIC_POINTER_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"LLONG_MIN": {
+"ce": "(-__LONG_LONG_MAX__-1LL)",
+"cl": "(-__LONG_LONG_MAX__-1LL)",
+"gc": "(-LLONG_MAX - 1LL)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"fma": {
+"ce": "__tg_fma(__tg_promote3((__x), (__y), (__z))(__x), __tg_promote3((__x), (__y), (__z))(__y), __tg_promote3((__x), (__y), (__z))(__z))",
+"cl": "__tg_fma(__tg_promote3((__x), (__y), (__z))(__x), __tg_promote3((__x), (__y), (__z))(__y), __tg_promote3((__x), (__y), (__z))(__z))",
+"gc": "__TGMATH_TERNARY_REAL_ONLY (Val1, Val2, Val3, fma)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y,__z)",
+"(__x,__y,__z)",
+"(Val1,Val2,Val3)"
+]
+},
+"__TG_F64X_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"stdc_first_trailing_one": {
+"ce": "(sizeof (x) == 8 ? stdc_first_trailing_one_ull (x) : sizeof (x) == 4 ? stdc_first_trailing_one_ui (x) : sizeof (x) == 2 ? stdc_first_trailing_one_us (__pacify_uint16 (x)) : stdc_first_trailing_one_uc (__pacify_uint8 (x)))",
+"cl": "(sizeof (x) == 8 ? stdc_first_trailing_one_ull (x) : sizeof (x) == 4 ? stdc_first_trailing_one_ui (x) : sizeof (x) == 2 ? stdc_first_trailing_one_us (__pacify_uint16 (x)) : stdc_first_trailing_one_uc (__pacify_uint8 (x)))",
+"gc": "(__builtin_stdc_first_trailing_one (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__CFLOAT64": {
+"ce": "_Complex double",
+"cl": "_Complex double",
+"gc": "_Complex _Float64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"CERASTES_DECREASES": {
+"ce": "[[cerastes::decreases(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"_GCC_PTRDIFF_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__LEAF_ATTR": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__leaf__))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__CFLOAT32X": {
+"ce": "_Complex double",
+"cl": "_Complex double",
+"gc": "_Complex _Float32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_3_NARROW_F": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"__size_t": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__VERSION__": {
+"ce": "\"Clang 21.1.6 (Fedora 21.1.6-1.fc43)\"",
+"cl": "\"Ubuntu Clang 21.1.8 (6ubuntu1)\"",
+"gc": "\"16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\"",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__BFLT16_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.38953138925153547590470800371487867e+38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fdiv": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_F (fdiv, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__TGMATH_1C": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_RCFUNCS (F, C) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,C,X)"
+]
+},
+"lgamma": {
+"ce": "__tg_lgamma(__tg_promote1((__x))(__x))",
+"cl": "__tg_lgamma(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, lgamma)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__LDBL_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"islessequal": {
+"ce": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x <= __y; }))",
+"cl": "(__extension__ ({ __typeof__ (x) __x = (x); __typeof__ (y) __y = (y); !isunordered (__x, __y) && __x <= __y; }))",
+"gc": "__builtin_islessequal(x, y)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x,y)",
+"(x,y)",
+"(x,y)"
+]
+},
+"CERASTES_CHECK": {
+"ce": "[[cerastes::check(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"__WCHAR_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"pow": {
+"ce": "__tg_pow(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_pow(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_IMAG (Val1, Val2, pow, cpow)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"round": {
+"ce": "__tg_round(__tg_promote1((__x))(__x))",
+"cl": "__tg_round(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, round)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"lrint": {
+"ce": "__tg_lrint(__tg_promote1((__x))(__x))",
+"cl": "__tg_lrint(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, lrint)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"log2": {
+"ce": "__tg_log2(__tg_promote1((__x))(__x))",
+"cl": "__tg_log2(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, log2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINT8_FMTX__": {
+"ce": "\"hhX\"",
+"cl": "\"hhX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_VA_LIST_DEFINED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__errordecl": {
+"ce": "extern void name (void)",
+"cl": "extern void name (void)",
+"gc": "extern void name (void) __attribute__((__error__ (msg)))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(name,msg)",
+"(name,msg)",
+"(name,msg)"
+]
+},
+"__TGMATH_BINARY_REAL_IMAG": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2C (Fct, Cfct, (Val1), (Val2))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Fct,Cfct)"
+]
+},
+"__builtin_nansf32": {
+"ce": "(__builtin_nansf (x))",
+"cl": "(__builtin_nansf (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__TGMATH_2_NARROW_F64X": {
+"ce": null,
+"cl": null,
+"gc": "(F ## f128 (X, Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"CERASTES_UNFOLD": {
+"ce": "[[cerastes::unfold(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"_T_PTRDIFF": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__builtin_nanf32": {
+"ce": "(__builtin_nanf (x))",
+"cl": "(__builtin_nanf (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__DEC64_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-382)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT16_EPSILON__": {
+"ce": "9.765625e-4F16",
+"cl": "9.765625e-4F16",
+"gc": "9.76562500000000000000000000000000000e-4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__UINT_FAST16_FMTu__": {
+"ce": "\"hu\"",
+"cl": "\"hu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__MMX_WITH_SSE__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST8_FMTi__": {
+"ce": "\"hhi\"",
+"cl": "\"hhi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST8_FMTB__": {
+"ce": null,
+"cl": "\"hhB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"_BSD_SIZE_T_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_UNARY_REAL_IMAG_RET_REAL_SAME": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1 (Cfct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Cfct)"
+]
+},
+"__UINT8_FMTb__": {
+"ce": null,
+"cl": "\"hhb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__DEC_EVAL_METHOD__": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC32_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nansd32 (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__tg_promote3": {
+"ce": "(__typeof__(__tg_promote(__x) + __tg_promote(__y) + __tg_promote(__z)))",
+"cl": "(__typeof__(__tg_promote(__x) + __tg_promote(__y) + __tg_promote(__z)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y,__z)",
+"(__x,__y,__z)",
+null
+]
+},
+"__FLT128_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"stdc_leading_ones": {
+"ce": "(stdc_leading_ones_ull ((unsigned long long int) (x) << 8 * (sizeof (0ULL) - sizeof (x))))",
+"cl": "(stdc_leading_ones_ull ((unsigned long long int) (x) << 8 * (sizeof (0ULL) - sizeof (x))))",
+"gc": "(__builtin_stdc_leading_ones (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"fmaximum_mag": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fmaximum_mag)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__TGMATH_1_NARROW_D": {
+"ce": null,
+"cl": null,
+"gc": "(F ## l (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__HAVE_SPECULATION_SAFE_VALUE": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__LONG_LONG_WIDTH__": {
+"ce": null,
+"cl": null,
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ATOMIC_CHAR8_T_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_CHAR8_T_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_CHAR8_T_LOCK_FREE",
+"gc": "__GCC_ATOMIC_CHAR8_T_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"remquo": {
+"ce": "__tg_remquo(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y), (__z))",
+"cl": "__tg_remquo(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y), (__z))",
+"gc": "__TGMATH_TERNARY_FIRST_SECOND_REAL_ONLY (Val1, Val2, Val3, remquo)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y,__z)",
+"(__x,__y,__z)",
+"(Val1,Val2,Val3)"
+]
+},
+"__FLT128_DECIMAL_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "36",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_PURE": {
+"ce": "[[cerastes::pure]] inline",
+"cl": "inline",
+"gc": "inline",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT128_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.18973149535723176508575932662800702e+4932F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "6",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__attribute_nonstring__": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__nonstring__))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__wchar_t__": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"nextafter": {
+"ce": "__tg_nextafter(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_nextafter(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, nextafter)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__INT64_FMTd__": {
+"ce": "\"ld\"",
+"cl": "\"ld\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_POSINF": {
+"ce": "0x0200",
+"cl": "0x0200",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST64_FMTx__": {
+"ce": "\"lx\"",
+"cl": "\"lx\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST32_FMTb__": {
+"ce": null,
+"cl": "\"b\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__builtin_nanf64x": {
+"ce": "(__builtin_nanl (x))",
+"cl": "(__builtin_nanl (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__DEC64X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-33D64x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fsqrt": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1_NARROW_F (fsqrt, Val)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"DEC64_SNAN": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_nansd64 (\"\"))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_WIDTH__": {
+"ce": "16",
+"cl": "16",
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"_STDDEF_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__attribute_overloadable__": {
+"ce": "__attribute__((__overloadable__))",
+"cl": "__attribute__((__overloadable__))",
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__clang_minor__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OPENCL_MEMORY_SCOPE_DEVICE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"lround": {
+"ce": "__tg_lround(__tg_promote1((__x))(__x))",
+"cl": "__tg_lround(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, lround)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__PTRDIFF_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_GHOST": {
+"ce": "[[cerastes::ghost(__VA_ARGS__)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(__VA_ARGS__...)",
+"(...)",
+"(...)"
+]
+},
+"__UINT32_C_SUFFIX__": {
+"ce": "U",
+"cl": "U",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"carg": {
+"ce": "__tg_carg(__tg_promote1((__x))(__x))",
+"cl": "__tg_carg(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG_RET_REAL_SAME (Val, carg)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__CLANG_ATOMIC_INT_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__OPENCL_MEMORY_SCOPE_WORK_ITEM": {
+"ce": "0",
+"cl": "0",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "1024",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST16_FMTd__": {
+"ce": "\"hd\"",
+"cl": "\"hd\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ATOMIC_BOOL_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_BOOL_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_BOOL_LOCK_FREE",
+"gc": "__GCC_ATOMIC_BOOL_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT128_DENORM_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "6.47517511943802511092443895822764655e-4966F128",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__seg_gs": {
+"ce": "__attribute__((address_space(256)))",
+"cl": "__attribute__((address_space(256)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"fromfpx": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_TERNARY_FIRST_REAL_ONLY (Val1, Val2, Val3, fromfpx)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"DEC32_MAX": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_MAX__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__pacify_uint16": {
+"ce": "((uint16_t) (n))",
+"cl": "((uint16_t) (n))",
+"gc": "(n)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(n)",
+"(n)",
+"(n)"
+]
+},
+"cproj": {
+"ce": "__tg_cproj(__tg_promote1((__x))(__x))",
+"cl": "__tg_cproj(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_IMAG (Val, cproj)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__builtin_inff32x": {
+"ce": "(__builtin_inf ())",
+"cl": "(__builtin_inf ())",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"()",
+"()",
+null
+]
+},
+"__EDG_VERSION__": {
+"ce": "700",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__EDG_SIZE_TYPE__": {
+"ce": "unsigned long",
+"cl": null,
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+null,
+null
+]
+},
+"__TGMATH_1_NARROW_F": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"SCHAR_MIN": {
+"ce": "(-__SCHAR_MAX__-1)",
+"cl": "(-__SCHAR_MAX__-1)",
+"gc": "(-SCHAR_MAX - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"dfma": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_3_NARROW_D (dfma, Val1, Val2, Val3)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3)"
+]
+},
+"LONG_MIN": {
+"ce": "(-__LONG_MAX__ -1L)",
+"cl": "(-__LONG_MAX__ -1L)",
+"gc": "(-LONG_MAX - 1L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"BOOL_WIDTH": {
+"ce": "__BOOL_WIDTH__",
+"cl": "__BOOL_WIDTH__",
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__attribute_copy__": {
+"ce": "",
+"cl": "",
+"gc": "__attribute__ ((__copy__ (arg)))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(arg)",
+"(arg)",
+"(arg)"
+]
+},
+"DEC64_TRUE_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_SUBNORMAL_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"creal": {
+"ce": "__tg_creal(__tg_promote1((__x))(__x))",
+"cl": "__tg_creal(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG_RET_REAL_SAME (Val, creal)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__MATH_TG_F64X": {
+"ce": "",
+"cl": "",
+"gc": "_Float64x: FUNC ## l ARGS,",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(FUNC,ARGS)",
+"(FUNC,ARGS)",
+"(FUNC,ARGS)"
+]
+},
+"sinpi": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, sinpi)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"stdc_count_ones": {
+"ce": "(stdc_count_ones_ull (x))",
+"cl": "(stdc_count_ones_ull (x))",
+"gc": "(__builtin_stdc_count_ones (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"_ISO646_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINTPTR_FMTB__": {
+"ce": null,
+"cl": "\"lB\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"ATOMIC_LLONG_LOCK_FREE": {
+"ce": "__CLANG_ATOMIC_LLONG_LOCK_FREE",
+"cl": "__CLANG_ATOMIC_LLONG_LOCK_FREE",
+"gc": "__GCC_ATOMIC_LLONG_LOCK_FREE",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"compoundn": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_FIRST_REAL_ONLY (Val1, Val2, compoundn)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"log1p": {
+"ce": "__tg_log1p(__tg_promote1((__x))(__x))",
+"cl": "__tg_log1p(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, log1p)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__builtin_nansf64x": {
+"ce": "(__builtin_nansl (x))",
+"cl": "(__builtin_nansl (x))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+null
+]
+},
+"__CLANG_ATOMIC_LONG_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_3_NARROW_D": {
+"ce": null,
+"cl": null,
+"gc": "(F ## l (X, Y, Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"__INTMAX_C_SUFFIX__": {
+"ce": "L",
+"cl": "L",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_LEAST8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"fmaximum_mag_num": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fmaximum_mag_num)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__UINT_FAST32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MIN_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-37)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT_EVAL_METHOD__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_T_PTRDIFF_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT64_FMTu__": {
+"ce": "\"lu\"",
+"cl": "\"lu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"DEC64_MAX_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_MAX_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"dsub": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_D (dsub, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__LEAF": {
+"ce": "",
+"cl": "",
+"gc": ", __leaf__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TG_F16_ARG": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__UINT32_FMTB__": {
+"ce": null,
+"cl": "\"B\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__UINT32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_VERSION_STDARG_H__": {
+"ce": null,
+"cl": null,
+"gc": "202311L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_NARROW_FUNCS_F16": {
+"ce": null,
+"cl": null,
+"gc": "__TG_F32_ARG (X) __TG_F64_ARG (X) __TG_F128_ARG (X) __TG_F32X_ARG (X) __TG_F64X_ARG (X) __TG_F128X_ARG (X)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__FLT32X_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "15",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"___int_wchar_t_h": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CFLOAT32": {
+"ce": "_Complex float",
+"cl": "_Complex float",
+"gc": "_Complex _Float32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"atomic_fetch_or_explicit": {
+"ce": "__c11_atomic_fetch_or",
+"cl": "__c11_atomic_fetch_or",
+"gc": "__atomic_fetch_or ((PTR), (VAL), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"DBL_IS_IEC_60559": {
+"ce": null,
+"cl": null,
+"gc": "__DBL_IS_IEC_60559__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_STDATOMIC_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"_SIZE_T_": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__f64": {
+"ce": "x",
+"cl": "x",
+"gc": "x ##f64",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__TGMATH_UNARY_IMAG": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1 (Cfct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Cfct)"
+]
+},
+"__FLT32X_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT_FAST64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"static_assert": {
+"ce": "_Static_assert",
+"cl": "_Static_assert",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST8_FMTu__": {
+"ce": "\"hhu\"",
+"cl": "\"hhu\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"dsqrt": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1_NARROW_D (dsqrt, Val)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"_T_WCHAR": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INTMAX_C": {
+"ce": "c ## L",
+"cl": "c##L",
+"gc": "c ## L",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__UINT_FAST32_FMTX__": {
+"ce": "\"X\"",
+"cl": "\"X\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "1E-33DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_BINARY_REAL_STD_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2STD (Fct, (Val1), (Val2))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Fct)"
+]
+},
+"__BFLT16_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.17549435082228750796873653722224568e-38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ULONG_MAX": {
+"ce": "(__LONG_MAX__ *2UL+1UL)",
+"cl": "(__LONG_MAX__ *2UL+1UL)",
+"gc": "(LONG_MAX * 2UL + 1UL)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_3_NARROW_F16": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F16 (F) (X), (Y), (Z))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y,Z)"
+]
+},
+"USHRT_MAX": {
+"ce": "(__SHRT_MAX__ * 2 + 1)",
+"cl": "(__SHRT_MAX__ * 2 + 1)",
+"gc": "(SHRT_MAX * 2 + 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"fabs": {
+"ce": "__tg_fabs(__tg_promote1((__x))(__x))",
+"cl": "__tg_fabs(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG_RET_REAL (Val, fabs, cabs)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"_WCHAR_T_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_LEAST8_FMTb__": {
+"ce": null,
+"cl": "\"hhb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"DEC128_MIN": {
+"ce": null,
+"cl": null,
+"gc": "__DEC128_MIN__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__PTRDIFF_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "2",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__GLIBC_FLT_EVAL_METHOD": {
+"ce": "0",
+"cl": "__FLT_EVAL_METHOD__",
+"gc": "__FLT_EVAL_METHOD__",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"ULLONG_MAX": {
+"ce": "(__LONG_LONG_MAX__*2ULL+1ULL)",
+"cl": "(__LONG_LONG_MAX__*2ULL+1ULL)",
+"gc": "(LLONG_MAX * 2ULL + 1ULL)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__FLT16_MAX__": {
+"ce": "6.5504e+4F16",
+"cl": "6.5504e+4F16",
+"gc": "6.55040000000000000000000000000000000e+4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__TGMATH_1_NARROW_F32X": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32X (F) (X))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X)"
+]
+},
+"__WINT_UNSIGNED__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"ckd_sub": {
+"ce": "__builtin_sub_overflow((A), (B), (R))",
+"cl": "__builtin_sub_overflow((A), (B), (R))",
+"gc": "((_Bool) __builtin_sub_overflow (a, b, r))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(R,A,B)",
+"(R,A,B)",
+"(r,a,b)"
+]
+},
+"acosh": {
+"ce": "__tg_acosh(__tg_promote1((__x))(__x))",
+"cl": "__tg_acosh(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_IMAG (Val, acosh, cacosh)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"DEC_INFINITY": {
+"ce": null,
+"cl": null,
+"gc": "(__builtin_infd32 ())",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIZE_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-16381)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT16_NORM_MAX__": {
+"ce": "6.5504e+4F16",
+"cl": "6.5504e+4F16",
+"gc": "6.55040000000000000000000000000000000e+4F16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"fmaximum": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fmaximum)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"atomic_compare_exchange_strong_explicit": {
+"ce": "__c11_atomic_compare_exchange_strong",
+"cl": "__c11_atomic_compare_exchange_strong",
+"gc": "__extension__ ({ __auto_type __atomic_compare_exchange_ptr = (PTR); __typeof__ ((void)0, *__atomic_compare_exchange_ptr) __atomic_compare_exchange_tmp = (DES); __atomic_compare_exchange (__atomic_compare_exchange_ptr, (VAL), &__atomic_compare_exchange_tmp, 0, (SUC), (FAIL)); })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,DES,SUC,FAIL)"
+]
+},
+"fmod": {
+"ce": "__tg_fmod(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"cl": "__tg_fmod(__tg_promote2((__x), (__y))(__x), __tg_promote2((__x), (__y))(__y))",
+"gc": "__TGMATH_BINARY_REAL_ONLY (Val1, Val2, fmod)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x,__y)",
+"(__x,__y)",
+"(Val1,Val2)"
+]
+},
+"__STDNORETURN_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT_FAST64_FMTX__": {
+"ce": "\"lX\"",
+"cl": "\"lX\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEC128_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "6145",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT32X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "1024",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"fsub": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_F (fsub, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"dmul": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_D (dmul, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__TGMATH_UNARY_REAL_RET_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_1 (Fct, (Val))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val,Fct)"
+]
+},
+"DEC32_MIN_EXP": {
+"ce": null,
+"cl": null,
+"gc": "__DEC32_MIN_EXP__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"exp10": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, exp10)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__UINT_LEAST32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__TGMATH_NARROW_FUNCS_F32": {
+"ce": null,
+"cl": null,
+"gc": "__TG_F64_ARG (X) __TG_F128_ARG (X) __TG_F32X_ARG (X) __TG_F64X_ARG (X) __TG_F128X_ARG (X)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(X)"
+]
+},
+"__FLT32X_NORM_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "1.79769313486231570814527423731704357e+308F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_POSZERO": {
+"ce": "0x0040",
+"cl": "0x0040",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"exp10m1": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, exp10m1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__TGMATH_2_NARROW_D": {
+"ce": null,
+"cl": null,
+"gc": "(F ## l (X, Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"__TGMATH_TERNARY_FIRST_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_3 (Fct, (Val1), (Val2), (Val3))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Val3,Fct)"
+]
+},
+"__INT8_C_SUFFIX__": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__BFLT16_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.38953138925153547590470800371487867e+38BF16",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ddiv": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2_NARROW_D (ddiv, Val1, Val2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2)"
+]
+},
+"__FLT64_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-1021)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"FLT_IS_IEC_60559": {
+"ce": null,
+"cl": null,
+"gc": "__FLT_IS_IEC_60559__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__CLANG_FLOAT_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__returns_nonnull": {
+"ce": "",
+"cl": "__attribute__ ((__returns_nonnull__))",
+"gc": "__attribute__ ((__returns_nonnull__))",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"",
+"",
+""
+]
+},
+"exp2m1": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, exp2m1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__DBL_NORM_MAX__": {
+"ce": "1.7976931348623157e+308",
+"cl": "1.7976931348623157e+308",
+"gc": "((double)1.79769313486231570814527423731704357e+308L)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"__CLANG_ATOMIC_SHORT_LOCK_FREE": {
+"ce": "2",
+"cl": "2",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_MANT_DIG__": {
+"ce": null,
+"cl": null,
+"gc": "53",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__SIG_ATOMIC_TYPE__": {
+"ce": null,
+"cl": null,
+"gc": "int",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_BINARY_REAL_ONLY": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_2 (Fct, (Val1), (Val2))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val1,Val2,Fct)"
+]
+},
+"exp2": {
+"ce": "__tg_exp2(__tg_promote1((__x))(__x))",
+"cl": "__tg_exp2(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, exp2)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"atomic_thread_fence": {
+"ce": "__c11_atomic_thread_fence(order)",
+"cl": "__c11_atomic_thread_fence(order)",
+"gc": "__atomic_thread_fence (MO)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(order)",
+"(order)",
+"(MO)"
+]
+},
+"__STDALIGN_H": {
+"ce": "",
+"cl": "",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__DEFINED_wchar_t": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT32_C": {
+"ce": "c ## U",
+"cl": "c##U",
+"gc": "c ## U",
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+"(c)",
+"(c)",
+"(c)"
+]
+},
+"__FLT32_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1.17549435082228750796873653722224568e-38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FPCLASS_POSSUBNORMAL": {
+"ce": "0x0080",
+"cl": "0x0080",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT64X_MAX_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "16384",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"ckd_mul": {
+"ce": "__builtin_mul_overflow((A), (B), (R))",
+"cl": "__builtin_mul_overflow((A), (B), (R))",
+"gc": "((_Bool) __builtin_mul_overflow (a, b, r))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(R,A,B)",
+"(R,A,B)",
+"(r,a,b)"
+]
+},
+"__FLT32_MAX__": {
+"ce": null,
+"cl": null,
+"gc": "3.40282346638528859811704183484516925e+38F32",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"stdc_bit_floor": {
+"ce": "((__typeof (x)) stdc_bit_floor_ull (x))",
+"cl": "((__typeof (x)) stdc_bit_floor_ull (x))",
+"gc": "(__builtin_stdc_bit_floor (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__BFLT16_MIN_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "(-125)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"_SIZE_T_DECLARED": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_exchange": {
+"ce": "__c11_atomic_exchange(object, desired, __ATOMIC_SEQ_CST)",
+"cl": "__c11_atomic_exchange(object, desired, __ATOMIC_SEQ_CST)",
+"gc": "atomic_exchange_explicit (PTR, VAL, __ATOMIC_SEQ_CST)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(object,desired)",
+"(object,desired)",
+"(PTR,VAL)"
+]
+},
+"__INT_LEAST16_FMTi__": {
+"ce": "\"hi\"",
+"cl": "\"hi\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__seg_fs": {
+"ce": "__attribute__((address_space(257)))",
+"cl": "__attribute__((address_space(257)))",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FPCLASS_NEGSUBNORMAL": {
+"ce": "0x0010",
+"cl": "0x0010",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT64_FMTo__": {
+"ce": "\"lo\"",
+"cl": "\"lo\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT128_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT64_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__POINTER_WIDTH__": {
+"ce": "64",
+"cl": "64",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINT32_FMTo__": {
+"ce": "\"o\"",
+"cl": "\"o\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32X_EPSILON__": {
+"ce": null,
+"cl": null,
+"gc": "2.22044604925031308084726333618164062e-16F32x",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__BFLT16_IS_IEC_60559__": {
+"ce": null,
+"cl": null,
+"gc": "0",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"erfc": {
+"ce": "__tg_erfc(__tg_promote1((__x))(__x))",
+"cl": "__tg_erfc(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, erfc)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__FLT32_HAS_INFINITY__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT_FAST32_FMTu__": {
+"ce": "\"u\"",
+"cl": "\"u\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"cbrt": {
+"ce": "__tg_cbrt(__tg_promote1((__x))(__x))",
+"cl": "__tg_cbrt(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, cbrt)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__HAVE_FLOATN_NOT_TYPEDEF": {
+"ce": "0",
+"cl": "0",
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+""
+]
+},
+"ceil": {
+"ce": "__tg_ceil(__tg_promote1((__x))(__x))",
+"cl": "__tg_ceil(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_ONLY (Val, ceil)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__UINT_FAST16_FMTb__": {
+"ce": null,
+"cl": "\"hb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"__va_arg_pack": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_va_arg_pack ()",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"()"
+]
+},
+"__HAVE_BUILTIN_TGMATH_C23": {
+"ce": null,
+"cl": null,
+"gc": "__GNUC_PREREQ (13, 0)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DECIMAL_BID_FORMAT__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLT64_MAX_10_EXP__": {
+"ce": null,
+"cl": null,
+"gc": "308",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__HAVE_BUILTIN_TGMATH": {
+"ce": null,
+"cl": null,
+"gc": "__GNUC_PREREQ (8, 0)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__DEC128_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "1E-6143DL",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__FLOAT128__": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__UINTMAX_FMTb__": {
+"ce": null,
+"cl": "\"lb\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"stdc_count_zeros": {
+"ce": "(stdc_count_zeros_ull (x) - (unsigned int) (8 * (sizeof (0ULL) - sizeof (x))))",
+"cl": "(stdc_count_zeros_ull (x) - (unsigned int) (8 * (sizeof (0ULL) - sizeof (x))))",
+"gc": "(__builtin_stdc_count_zeros (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__SIG_ATOMIC_MIN__": {
+"ce": null,
+"cl": null,
+"gc": "(-__SIG_ATOMIC_MAX__ - 1)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__UINT32_FMTb__": {
+"ce": null,
+"cl": "\"b\"",
+"gc": null,
+"ce_eq_cl": false,
+"ce_eq_gc": true,
+"cl_eq_gc": false,
+"p": [
+null,
+"",
+null
+]
+},
+"ilogb": {
+"ce": "__tg_ilogb(__tg_promote1((__x))(__x))",
+"cl": "__tg_ilogb(__tg_promote1((__x))(__x))",
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, ilogb)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(__x)",
+"(__x)",
+"(Val)"
+]
+},
+"__noreturn_is_defined": {
+"ce": "1",
+"cl": "1",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__STDC_VERSION_FLOAT_H__": {
+"ce": null,
+"cl": null,
+"gc": "202311L",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__INT64_FMTi__": {
+"ce": "\"li\"",
+"cl": "\"li\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_HAS_QUIET_NAN__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"CERASTES_OWNING_N": {
+"ce": "[[cerastes::owning(n)]]",
+"cl": "",
+"gc": "",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+"(n)",
+"(n)",
+"(n)"
+]
+},
+"__UINT16_FMTo__": {
+"ce": "\"ho\"",
+"cl": "\"ho\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"__FLT32_HAS_DENORM__": {
+"ce": null,
+"cl": null,
+"gc": "1",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"__TGMATH_2_NARROW_F32": {
+"ce": null,
+"cl": null,
+"gc": "__builtin_tgmath (__TGMATH_NARROW_FUNCS_F32 (F) (X), (Y))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(F,X,Y)"
+]
+},
+"llogb": {
+"ce": null,
+"cl": null,
+"gc": "__TGMATH_UNARY_REAL_RET_ONLY (Val, llogb)",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+"(Val)"
+]
+},
+"__SIZE_T": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"DEC64_MANT_DIG": {
+"ce": null,
+"cl": null,
+"gc": "__DEC64_MANT_DIG__",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+},
+"atomic_fetch_and_explicit": {
+"ce": "__c11_atomic_fetch_and",
+"cl": "__c11_atomic_fetch_and",
+"gc": "__atomic_fetch_and ((PTR), (VAL), (MO))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"__PIC__": {
+"ce": null,
+"cl": "2",
+"gc": "2",
+"ce_eq_cl": false,
+"ce_eq_gc": false,
+"cl_eq_gc": true,
+"p": [
+null,
+"",
+""
+]
+},
+"stdc_bit_width": {
+"ce": "(stdc_bit_width_ull (x))",
+"cl": "(stdc_bit_width_ull (x))",
+"gc": "(__builtin_stdc_bit_width (x))",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"(x)",
+"(x)",
+"(x)"
+]
+},
+"__UINT_LEAST32_FMTx__": {
+"ce": "\"x\"",
+"cl": "\"x\"",
+"gc": null,
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+null
+]
+},
+"atomic_exchange_explicit": {
+"ce": "__c11_atomic_exchange",
+"cl": "__c11_atomic_exchange",
+"gc": "__extension__ ({ __auto_type __atomic_exchange_ptr = (PTR); __typeof__ ((void)0, *__atomic_exchange_ptr) __atomic_exchange_val = (VAL); __typeof__ ((void)0, *__atomic_exchange_ptr) __atomic_exchange_tmp; __atomic_exchange (__atomic_exchange_ptr, &__atomic_exchange_val, &__atomic_exchange_tmp, (MO)); __atomic_exchange_tmp; })",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+"",
+"",
+"(PTR,VAL,MO)"
+]
+},
+"_ANSI_STDDEF_H": {
+"ce": null,
+"cl": null,
+"gc": "",
+"ce_eq_cl": true,
+"ce_eq_gc": false,
+"cl_eq_gc": false,
+"p": [
+null,
+null,
+""
+]
+}
+}

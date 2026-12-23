@@ -53,7 +53,9 @@ dialect that was changed behind its back.
 | `-D<name>[=<value>]`
 | Define a macro. `-U` is refused: undefining a predefined macro such as
   `+__cplusplus+` could make `<cerastes.h>` drop every contract.
-  `+__CERASTES__+` is defined by the tool and cannot be defined. A reserved
+  `+__CERASTES__+` is defined by the tool and cannot be defined. A value that
+  names a macro your build defines differently (`+-DX=__EDG__+`) is rejected
+  (<<config-macros,Macros your build defines differently>>). A reserved
   identifier (two underscores anywhere, or an underscore and a capital letter,
   so every predefined macro, `+__has_cpp_attribute+` among them) and the names
   the annotations depend on (`cerastes`, `requires`, `ensures`, `invariant`,
@@ -342,10 +344,10 @@ that call checking versions (`+__builtin___memcpy_chk+` and its kin) unless `+_F
 On macOS, when cerastes verifies a file it defines `+_FORTIFY_SOURCE+` as 0, so it reads the plain
 functions; your ordinary build keeps the checking versions (and on Linux an ordinary build at `-O2`
 may define `+_FORTIFY_SOURCE+` too). That is safe for these calls: a checking version does what the
-plain function does whenever its bounds hold, and the contract of a verified call proves them. It
-also means that your own code that tests `+_FORTIFY_SOURCE+` (`+#if _FORTIFY_SOURCE > 0+`) may see
-another value under cerastes than in your build, on either platform, so do not make what a function
-computes depend on it. On Linux, a program that defines `+_FORTIFY_SOURCE+` and `+__OPTIMIZE__+` itself gets
+plain function does whenever its bounds hold, and the contract of a verified call proves them. Your own
+code may not test `+_FORTIFY_SOURCE+` (`+#if _FORTIFY_SOURCE > 0+`): it has another value under cerastes
+than in your build, on either platform, so such a program is rejected (<<config-macros,Macros your
+build defines differently>>). On Linux, a program that defines `+_FORTIFY_SOURCE+` and `+__OPTIMIZE__+` itself gets
 glibc's checking versions in the text cerastes reads, and it is rejected.
 
 The names vlibc covers are *reserved*: their contract comes from vlibc only. A
@@ -1347,7 +1349,10 @@ rejecting:
 * a paste onto a variadic argument (`+x ## __VA_ARGS__+`, a paste onto `+__VA_OPT__+` or a named variadic
   parameter), the GNU `+, ## __VA_ARGS__+` aside;
 * a character or string literal that is not closed on its line, also in a skipped `+#if 0+` group or an
-  `+#error+` line.
+  `+#error+` line;
+* a quote right after a number that holds `$` or a character outside ASCII (`+0$'x'+`), which GCC and Clang read
+  differently, and a macro (yours, one given with `-D`, or a header's) whose text holds such a shape
+  (`cerastes-preprocessor_scan_incomplete`).
 
 [source,c]
 ----
@@ -1359,9 +1364,93 @@ front end alone, `cerastes-fe`, reads from standard input; `cerastes verify` rea
 rule is a scan of the source text, not the preprocessor's own report: that only the token kinds it lists
 can be split again by a paste is probed, not proved (header names and a paste whose left operand is
 `+__VA_OPT__(...)+` are not probed, and a file changed on disk between the front end's read and the scan's
-is not detected). The precise rule, reported by the front end itself, is planned with the front-end work of
-a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
+is not detected). Text that the front end and the compilers are known to read in different ways, where something could
+hide from the scan, is rejected on its own (<<ambiguous-text>>). The precise rule, reported by the front end
+itself, is planned with the front-end work of a later version. Code under `+#ifdef __CERASTES__+` is what cerastes reads,
 by design: a program can make the two builds differ on purpose that way, as the header itself does.
+
+[#ambiguous-text]
+== Text that compilers read differently
+
+cerastes verifies the program that its front end reads, and you run the program that GCC or Clang reads.
+For almost every source text the two are the same. In a few rare shapes they are not: one of them opens a
+comment where another does not, and the lines that follow are code for one and a comment for the other. A
+proof would then be about a program you do not build. cerastes rejects such a text in your own files, at
+the line, with `cerastes-ambiguous_source_text`:
+
+[source,c]
+----
+include::example$verifying/ambiguous_text_rejected.c[tag=source]
+----
+
+GCC and Clang read `+1'0+` as a number and then the start of a comment that ends five lines further down, so
+`SEEN` is 0. cerastes's front end reads the quote in a skipped group as the start of a character, finds no
+comment, and `SEEN` is 1.
+
+What is rejected:
+
+* on an `#include`, `#include_next`, `#import`, `#embed`, `#warning`, `#error` or `#pragma mark` line, a `/*` comment
+  that does not close on the line; on the first four, also a backslash (`+#include "a\"b"+` names one file for GCC
+  and another for Clang). The rule reads the characters of the line, also those in a `//` comment, and a line of this form
+  inside a longer comment. Close the comment on its line, or write it on lines of its own;
+* on those four lines, a `<` that is not the first thing after the directive's name (`#include EMPTY <a.h>`, where `EMPTY`
+  is a macro);
+* any other `/*` comment (in pass:[C++], a raw string literal too) that runs on past the end of its line and that only
+  some of the compilers open there, as in the example. In practice that is a comment after a digit separator (`+1'000+`)
+  on the same line;
+* a line that starts with `#` right after the end of a comment (or a raw string literal) that began further up, behind
+  other code (`+x /*+` on one line, `+*/ #else+` on the next). A comment that starts its line may be followed by `#define` as usual;
+* a carriage return that no newline follows, and a null character. Line ends of the form CR LF are accepted;
+* outside comments and literals, a character outside ASCII that is not a letter of the scripts cerastes lists (Latin,
+  Greek, Cyrillic, Armenian, Hebrew, Arabic, Devanagari, Georgian, kana, CJK ideographs, Hangul), such as `+×+`, a
+  no-break space or a combining accent, and every name written with `+\u+`, `+\U+` or `+\N+`. A name such as `+größe+` is
+  accepted;
+* in a macro given with `-D`, any character outside ASCII that is not in a string or character literal;
+* `+1'e+2+`: a sign after an `e` or `p` that comes right after a digit separator;
+* in pass:[C++], a raw string's prefix right after another literal or a number (`+'a'R"(x)"+`), one that no valid
+  delimiter and parenthesis follow, and a raw string whose closing sequence (`)`, the delimiter and the quote) a backslash at
+  a line's end divides. A raw string may hold a backslash at a line's end elsewhere;
+* in pass:[C++], `#elifdef` and `#elifndef`: GCC does not know them in pass:[C++]20 and passes over them without a word. Write
+  `+#elif defined(NAME)+`;
+* a GCC assertion (`+#if #cpu(x86_64)+`): a `#` in a condition or in a macro without parameters, and a `%` that no
+  operand follows.
+
+The rule looks at the text, also in a group the preprocessor skips, and at the macros given with `-D`. It rests on the
+differences between the front end, GCC 16 and Clang 21 that are known for C23 and pass:[C++]20, found by reading their
+sources and by comparing them on generated files. Another compiler, a GNU C mode (`-std=gnu23`) or `-trigraphs` can
+read a text in further ways.
+
+[#evaluated-differently]
+== Preprocessor constructs that compilers evaluate differently
+
+A few constructs are read alike by all three and still mean something else to cerastes's front end than to GCC or Clang in
+the C23 and pass:[C++]20 modes. They are rejected with the same `cerastes-ambiguous_source_text`:
+
+* the GNU comma, `+, ##__VA_ARGS__+`, at a use whose variadic argument can be empty. The front end always drops the comma; the
+  compilers keep it when the argument is present and empty, so an argument-counting macro counts 1 here and 2 there. A
+  call written in your own text with something in the variadic argument, `+LOG("x", n)+`, or without one, `+LOG("x")+`, is accepted. A
+  call written in another macro's definition (a logging macro that calls another one), in a condition or on a line that is not
+  valid UTF-8 is rejected. Write
+  `+__VA_OPT__(,) __VA_ARGS__+`, which means the same everywhere;
+* `+__LINE__+` in your own files: in a macro call over several lines the three count differently. The one in the system's
+  `assert` does no harm and is accepted;
+* a character constant with the prefix `u`, `U` or `u8`, and an integer constant above 2^64^ - 1, or from 2^63^ on when it is
+  decimal without a `u` suffix or has a suffix such as `z` or `wb`, in an `#if` or `#elif` condition or in the definition of a macro of yours, used or not;
+* in a condition, tokens pasted together (`+##+`), whether by a macro of yours or by a system macro, and the names of GCC's
+  assertions (`cpu`, `machine`, `system`). Accepted are a system macro with one plain number, `+UINT64_C(5)+`, a system constant such as
+  `UINT64_MAX` or `SIZE_MAX`, and any name after `defined`;
+* `defined` inside the argument of a macro (`+#if CHECK(defined(NAME))+`). Outside a macro's parentheses it is accepted as usual, also in
+  a macro that stands for a whole condition;
+* a string literal in a condition. A macro that stands for a string, such as `LOG_FILE`, can be tested with `defined` when the
+  `defined` tests come first: write `#if !defined(LOG_FILE) && LEVEL > 0`, not `#if LEVEL > 0 && !defined(LOG_FILE)`;
+* a macro whose own name (or a parameter's) holds a character outside ASCII: for
+  cerastes's front end `defined(GRÖSSE)` is false even where `GRÖSSE` is a macro. Other names may hold such letters;
+* `#pragma push_macro` and `#pragma pop_macro` with anything but one plain string in the parentheses;
+* `#include NAME` unless `NAME` is a macro for exactly one name in quotes.
+
+The same holds for the macros given with `-D`, and for a macro of yours that a system header tests, such as `+_POSIX_C_SOURCE+`.
+
+These are reported only when cerastes finds nothing else to reject.
 
 [#machine-files]
 == Conditions on the files of the verifying machine
@@ -1387,6 +1476,139 @@ the system headers are part of the environment that cerastes trusts.
 ----
 include::example$verifying/has_include_pasted_rejected.c[tag=source]
 ----
+
+[#config-macros]
+== Macros your build defines differently
+
+What cerastes verifies must be the program your compiler builds. Some macros are defined one way when
+cerastes reads your program and another way when your compiler builds it, so a program that tests one
+could verify one branch while your compiler builds the other. These are *configuration macros*, and a
+program whose own files read one is rejected with `cerastes-config_macro_read`:
+
+* the front end's own: `+__EDG__+`, `+__EDG_VERSION__+` and the others it defines for itself, and `linux` and
+  `unix`, which it defines even in the strict modes cerastes uses;
+* what your build's flags and your system's defaults set: `+__OPTIMIZE__+` and `+__OPTIMIZE_SIZE__+` (cerastes
+  defines neither, and it defines `+__NO_INLINE__+`, as `-O0` does), `+_FORTIFY_SOURCE+` (GCC defines it as 3 at
+  `-O1` and above on Ubuntu; cerastes defines it as 0 on macOS and not at all on Linux) and glibc's
+  `+__USE_FORTIFY_LEVEL+`, and the macros of the stack protector, position-independent code, the
+  sanitizers, exceptions, RTTI, OpenMP, threads and the floating-point model (`+__SSP_STRONG__+`, `+__PIC__+`,
+  `+__SANITIZE_ADDRESS__+`, `+__cpp_exceptions+`, `+__GXX_RTTI+`, `+_OPENMP+`, `+__FAST_MATH__+`,
+  `+__FLT_EVAL_METHOD__+`, `+__STDC_IEC_559__+` and their kin), and `+__STDC_HOSTED__+`, which `-ffreestanding` makes 0;
+* the pass:[C++] library's identity: cerastes reads pass:[libc++] (`+_LIBCPP_VERSION+`), and your build may read
+  pass:[libstdc++] (`+__GLIBCXX__+`);
+* the compiler's identity and version: `+__clang__+`, `+__GNUC__+` (4 under cerastes, 16 under GCC 16),
+  `+__VERSION__+` and their kin;
+* the compiler's capability tests, which the front end answers for itself: `+__has_builtin+`,
+  `+__has_feature+`, `+__has_extension+`, `+__has_attribute+`, `+__has_c_attribute+`,
+  `+__has_cpp_attribute+` and their kin;
+* what your compiler's own headers define and cerastes's do not, or the other way: cerastes reads clang's
+  `<float.h>` and `<tgmath.h>`, and GCC brings its own, so the C23 `FLT_SNAN`, `DBL_SNAN`, `FLT_IS_IEC_60559` and
+  their kin, the decimal floating-point macros (`DEC32_MAX` and the rest) and the C23 type-generic macros (`acospi`
+  to `ufromfpx`) are configuration macros, and so are, in pass:[C++], the C library macros that one pass:[C++] library
+  hides and the other does not (`isascii`, `toascii`, `timeradd` and their kin).
+
+A program reads such a macro wherever its own files (the file you verify, every header that is not a
+system header, and vlibc's files) name it: in `+#if+`, `+#elif+`, `+#ifdef+`, `+#ifndef+` and `+defined+`, in
+code, in a macro you define (used or not), and in a group the preprocessor skips. A program also reads
+one when it names a system header's macro that reads one: `+__GNUC_PREREQ(4, 0)+` from glibc reads
+`+__GNUC__+`, and the standard's `FLT_EVAL_METHOD` (`<float.h>`) and `BITINT_MAXWIDTH` (`<limits.h>`) read
+`+__FLT_EVAL_METHOD__+` and `+__BITINT_MAXWIDTH__+`, so a program that tests them is rejected too. It also
+reads one when it defines a macro on the command line whose value names one (`+-DX=__EDG__+`), or could form
+one by pasting tokens together. cerastes errs on the side of rejecting there: once your files hold `+##+` anywhere
+(even in a comment or a string), or name a macro that can paste tokens (even in a comment or a string), every configuration macro
+that your identifiers would spell when joined counts as formed (the names `u`, `n`, `i` and `x` spell `unix`), and a
+program with no `+##+` anywhere forms none. Writing the macro is not reading it: a `#define` or `#undef` of one is
+allowed, though a program that defines one and then reads it is still rejected. The system headers read
+all of them freely: they are part of the environment that cerastes trusts. The error is reported once per
+line, at the line of your code that reads the macro (a macro given with `-D` is reported without a line).
+
+[source,c]
+----
+include::example$verifying/config_macro_rejected.c[tag=source]
+----
+
+To choose code by configuration, test a macro of your own and give the same `-D` to cerastes and to your
+compiler (`cerastes verify -DMY_FAST_PATH ...`):
+
+[source,c]
+----
+include::example$verifying/config_macro_fixed.c[tag=source]
+----
+
+The list is closed: it names each macro exactly (<<config-macro-list,the full list>> is below), and these
+are not on it. The standard's macros (`+__STDC_VERSION__+`, `+__cplusplus+`) and the platform's (`+__linux__+`,
+`+__x86_64__+`, `+__SIZEOF_INT__+`), which every build for the platform defines alike, are read as usual, and so
+are `NDEBUG` (give it to both
+builds alike, or verify without it: <<assert,assert>>) and the feature-test macros your program
+defines in its own text (`_GNU_SOURCE`, `_POSIX_C_SOURCE`). Not detected, so check them yourself: the
+pass:[C++] feature-test macros (`+__cpp_constexpr+`, `+__cpp_lib_concepts+` and the rest), whose values
+can differ between cerastes and your compiler and between compilers; the instruction-set macros that
+`-march` sets (`+__SSE4_2__+`, `+__AVX2__+` and the rest); a macro that a newer compiler or a new flag adds;
+a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
+under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[C++] library's own
+configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
+define; only the library's version is on the list); and a build given a `-D` that cerastes refuses
+(`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
+it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
+`-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
+
+[#config-macro-list]
+.The configuration macros
+[%collapsible]
+====
+The front end's own (20):
+`+_ALIGNAS+`, `+_ALIGNAS_TYPE+`, `+__ARRAY_OPERATORS+`, `+_BOOL+`, `+__CHAR16_T_AND_CHAR32_T+`, `+__EDG__+`,
+`+__EDG_CONSTEXPR_ENABLED__+`, `+__EDG_IA64_ABI+`, `+__EDG_PTRDIFF_TYPE__+`,
+`+__EDG_RUNTIME_USES_NAMESPACES+`, `+__EDG_SIZE_TYPE__+`, `+__EDG_TYPE_TRAITS_ENABLED+`, `+__EDG_VERSION__+`,
+`+linux+`, `+__PLACEMENT_DELETE+`, `+__RTTI+`, `+__SIGNED_CHARS__+`, `+_THROW_BAD_ALLOC+`, `+unix+`,
+`+__VARIADIC_TEMPLATES+`.
+
+Set by the build's flags and the compiler's defaults (46):
+`+__ASSOCIATIVE_MATH__+`, `+__CET__+`, `+__CHAR_UNSIGNED__+`, `+__cpp_exceptions+`, `+__cpp_rtti+`,
+`+__DEC_EVAL_METHOD__+`, `+__EXCEPTIONS+`, `+__FAST_MATH__+`, `+__FINITE_MATH_ONLY__+`,
+`+__FLT_EVAL_METHOD__+`, `+__FLT_EVAL_METHOD_TS_18661_3__+`, `+_FORTIFY_SOURCE+`, `+__GCC_IEC_559+`,
+`+__GCC_IEC_559_COMPLEX+`, `+__GXX_RTTI+`, `+__NO_INLINE__+`, `+__NO_MATH_ERRNO__+`, `+__NO_MATH_INLINES+`,
+`+__NO_SIGNED_ZEROS__+`, `+__NO_TRAPPING_MATH__+`, `+_OPENMP+`, `+__OPTIMIZE__+`, `+__OPTIMIZE_SIZE__+`,
+`+__PIC__+`, `+__pic__+`, `+__PIE__+`, `+__pie__+`, `+__RECIPROCAL_MATH__+`, `+_REENTRANT+`,
+`+__SANITIZE_ADDRESS__+`, `+__SANITIZE_THREAD__+`, `+__SSP__+`, `+__SSP_ALL__+`, `+__SSP_STRONG__+`,
+`+__STDC_HOSTED__+`, `+__STDC_IEC_559__+`, `+__STDC_IEC_559_COMPLEX__+`, `+__STDC_IEC_60559_BFP__+`,
+`+__STDC_IEC_60559_COMPLEX__+`, `+__STDC_ISO_10646__+`, `+__STDC_UTF_16__+`, `+__STDC_UTF_32__+`,
+`+__STRINGS_FORTIFIED+`, `+__USE_EXTERN_INLINES+`, `+_USE_FORTIFY_LEVEL+`, `+__USE_FORTIFY_LEVEL+`.
+
+The pass:[C++] library's identity (4):
+`+__GLIBCXX__+`, `+_GLIBCXX_RELEASE+`, `+_LIBCPP_ABI_VERSION+`, `+_LIBCPP_VERSION+`.
+
+The compiler's identity and version (25):
+`+__apple_build_version__+`, `+__APPLE_CC__+`, `+__BITINT_MAXWIDTH__+`, `+__CHAR8_TYPE__+`, `+__clang__+`,
+`+__clang_literal_encoding__+`, `+__clang_major__+`, `+__clang_minor__+`, `+__clang_patchlevel__+`,
+`+__clang_version__+`, `+__clang_wide_literal_encoding__+`, `+__FLOAT128__+`, `+__GNUC__+`,
+`+__GNUC_EXECUTION_CHARSET_NAME+`, `+__GNUC_GNU_INLINE__+`, `+__GNUC_MINOR__+`, `+__GNUC_PATCHLEVEL__+`,
+`+__GNUC_STDC_INLINE__+`, `+__GNUC_WIDE_EXECUTION_CHARSET_NAME+`, `+__GNUG__+`, `+__GXX_ABI_VERSION+`,
+`+__LITTLE_ENDIAN__+`, `+__llvm__+`, `+__SIZEOF_FLOAT80__+`, `+__VERSION__+`.
+
+The compiler's capability tests (11):
+`+__has_attribute+`, `+__has_builtin+`, `+__has_c_attribute+`, `+__has_constexpr_builtin+`,
+`+__has_cpp_attribute+`, `+__has_declspec_attribute+`, `+__has_extension+`, `+__has_feature+`,
+`+__has_keyword+`, `+__has_warning+`, `+__is_identifier+`.
+
+Defined differently by the compiler's own headers (107):
+`+acospi+`, `+asinpi+`, `+atan2pi+`, `+atanpi+`, `+compoundn+`, `+cospi+`, `+dadd+`, `+DBL_IS_IEC_60559+`,
+`+DBL_SNAN+`, `+ddiv+`, `+DEC128_EPSILON+`, `+DEC128_MANT_DIG+`, `+DEC128_MAX+`, `+DEC128_MAX_EXP+`,
+`+DEC128_MIN+`, `+DEC128_MIN_EXP+`, `+DEC128_SNAN+`, `+DEC128_TRUE_MIN+`, `+DEC32_EPSILON+`,
+`+DEC32_MANT_DIG+`, `+DEC32_MAX+`, `+DEC32_MAX_EXP+`, `+DEC32_MIN+`, `+DEC32_MIN_EXP+`, `+DEC32_SNAN+`,
+`+DEC32_TRUE_MIN+`, `+DEC64_EPSILON+`, `+DEC64_MANT_DIG+`, `+DEC64_MAX+`, `+DEC64_MAX_EXP+`, `+DEC64_MIN+`,
+`+DEC64_MIN_EXP+`, `+DEC64_SNAN+`, `+DEC64_TRUE_MIN+`, `+DEC_EVAL_METHOD+`, `+DEC_INFINITY+`, `+DEC_NAN+`,
+`+dfma+`, `+dmul+`, `+dsqrt+`, `+dsub+`, `+exp10+`, `+exp10m1+`, `+exp2m1+`, `+fadd+`, `+fdiv+`, `+ffma+`,
+`+FLT_IS_IEC_60559+`, `+FLT_SNAN+`, `+fmaximum+`, `+fmaximum_mag+`, `+fmaximum_mag_num+`, `+fmaximum_num+`,
+`+fminimum+`, `+fminimum_mag+`, `+fminimum_mag_num+`, `+fminimum_num+`, `+fmul+`, `+fromfp+`, `+fromfpx+`,
+`+fsqrt+`, `+fsub+`, `+isalnum_l+`, `+isalpha_l+`, `+isascii+`, `+isascii_l+`, `+isblank_l+`, `+iscntrl_l+`,
+`+isdigit_l+`, `+isgraph_l+`, `+islower_l+`, `+isprint_l+`, `+ispunct_l+`, `+isspace_l+`, `+isupper_l+`,
+`+isxdigit_l+`, `+ITIMER_PROF+`, `+ITIMER_REAL+`, `+ITIMER_VIRTUAL+`, `+LDBL_IS_IEC_60559+`, `+LDBL_SNAN+`,
+`+llogb+`, `+log10p1+`, `+log2p1+`, `+logp1+`, `+nextdown+`, `+nextup+`, `+NL_CAT_LOCALE+`, `+NL_SETD+`,
+`+pown+`, `+powr+`, `+rootn+`, `+roundeven+`, `+rsqrt+`, `+sinpi+`, `+tanpi+`, `+timeradd+`, `+timerclear+`,
+`+timercmp+`, `+timerisset+`, `+timersub+`, `+TIMESPEC_TO_TIMEVAL+`, `+TIMEVAL_TO_TIMESPEC+`, `+toascii+`,
+`+toascii_l+`, `+ufromfp+`, `+ufromfpx+`.
+====
 
 [#keep-vpr]
 == Keeping the Viper program
@@ -1623,7 +1845,8 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
-* *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>.
+* *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
+  constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,
   `nodiscard`, `deprecated`, `likely`, `unlikely`, `fallthrough` and `noreturn`
   (some attributes, such as `assume`, would let you state an unchecked fact). Not yet checked: an

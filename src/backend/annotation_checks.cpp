@@ -24,6 +24,7 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -33,6 +34,7 @@
 
 #include "annotation_il.h"
 #include "attribute.h"
+#include "config_macros.h"
 #include "decls.h"
 #include "diagnostics.h"
 #include "expr_tree.h"
@@ -2046,8 +2048,47 @@ struct PpMacro
         unchecked_paste; // the right operand of a `##` that the front end does not check (`__VA_OPT__`, `__VA_ARGS__`, a named variadic parameter), or empty
     std::string
         empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
-    std::string unterminated; // the first unterminated character or string literal of the list (round 7), or empty
+    std::string unterminated;  // the first unterminated character or string literal of the list (round 7), or empty
+    bool command_line {false}; // defined on the command line (`-D`)
+    std::string unreadable; // why the reader could not read the replacement-list text exactly (Audit A3's B1), or empty
+    DiagPos
+        where; // the `#define`'s place (known for a macro with a position, not for the command line or the compiler's)
+    bool paste {false}; // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
+    std::vector<std::string>
+        raw_body; // every raw run of identifier characters of the replacement-list text (parameters included)
+    std::string comma_paste; // the variadic parameter after a `, ##` of the list (decision 0011 item 4), or empty
+    std::string
+        constant; // the first constant of the list that the front end evaluates otherwise (`PpHazards::constants`), or empty
+    bool joins_parameters {false};     // the list pastes two of its parameters to each other
+    bool text_paste {false};           // the list has a paste whose left operand is no parameter
+    bool predefined {false};           // one of the front end's own predefinitions
+    std::string list;                  // the replacement-list text, blanks around it removed
+    PpDefined defined;                 // the `defined`s of the list
+    std::vector<PpIdentifier> strings; // the string literals of the list (`PpHazards::strings`)
+    bool object_like {false};
+    std::string definition; // the IL's text after `define`: the name, the parameter list and the replacement list
+    a_macro_ptr il {nullptr};
 };
+
+// The place of a macro's `#define`, unknown for one of the command line or the compiler (no file holds it).
+DiagPos macro_definition_position(a_macro_ptr m)
+{
+    DiagPos where;
+    a_const_char* file_name {nullptr};
+    a_const_char* full_name {nullptr};
+    a_line_number line {0U};
+    a_boolean at_end {FALSE};
+    if (conv_seq_to_file_and_line(m->source_corresp.decl_position.seq, &file_name, &full_name, &line, &at_end) !=
+        nullptr)
+    {
+        where.known = true;
+        where.file = file_name != nullptr ? file_name : (full_name != nullptr ? full_name : "");
+        where.full_name = full_name != nullptr ? full_name : "";
+        where.line = line;
+        where.col = 0U;
+    }
+    return where;
+}
 
 // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
 // parameter is `...` or `name...`): the index in `t` after the parameter list, and the parameter names.
@@ -2118,9 +2159,16 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
         {
             continue;
         }
+        d.il = m;
+        d.object_like = m->object_like != 0;
         if (m->text != nullptr && m->text[0] != '\0')
         {
             const std::string text {m->text};
+            const size_t keyword {text.find("define")};
+            // the whole text where it has no `define` and name after it (no text of the IL's)
+            const size_t from_name {keyword == std::string::npos ? std::string::npos
+                                                                 : text.find_first_not_of(" \t", keyword + 6U)};
+            d.definition = from_name == std::string::npos ? text : text.substr(from_name);
             std::set<std::string> params;
             std::string variadic;
             const size_t from {pp_macro_parameters(text, m->object_like != 0, params, variadic)};
@@ -2129,9 +2177,13 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             std::vector<PpIdentifier> unchecked;
             PpHazards hazards;
             std::string why;
-            // the "( " keeps a leading `#` of the body from reading as a directive
-            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
-                                 &params);
+            // the "( " keeps a leading `#` of the body from reading as a directive.  A text the reader cannot read exactly is not read up to the failure
+            // (Audit A3's B1): `unreadable` makes the callers refuse the program
+            if (!pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
+                                &params))
+            {
+                d.unreadable = why.empty() ? "the replacement list cannot be read exactly" : why;
+            }
             if (!unchecked.empty())
             {
                 d.unchecked_paste = unchecked.front().name;
@@ -2143,6 +2195,35 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
             if (!hazards.unterminated.empty())
             {
                 d.unterminated = hazards.unterminated.front().name;
+            }
+            if (!hazards.comma_pastes.empty())
+            {
+                d.comma_paste = hazards.comma_pastes.front().name;
+            }
+            d.joins_parameters = !hazards.parameter_pastes.empty();
+            d.text_paste = !hazards.text_pastes.empty();
+            d.strings = hazards.strings;
+            d.list = text.substr(from);
+            d.list.erase(0U, d.list.find_first_not_of(" \t\r\n"));
+            d.list.erase(d.list.find_last_not_of(" \t\r\n") + 1U);
+            d.defined = pp_defined_uses(d.list, 0U, cplusplus);
+            // A system file's or the front end's own list writes an unsuffixed decimal above 2^63 - 1 as the argument of a paste
+            // that gives it a suffix (`__UINT64_C(18446744073709551615)`), so only what no suffix mends counts there
+            const a_source_file_ptr origin {directive_file(m)};
+            const bool program {m->is_command_line_definition != 0 || (origin != nullptr && own_source_file(origin))};
+            for (const PpIdentifier& k : hazards.constants)
+            {
+                if (program || std::isdigit(static_cast<unsigned char>(k.name[0])) == 0 || pp_above_u64(k.name))
+                {
+                    d.constant = k.name;
+                    break;
+                }
+            }
+            // the raw bytes of the replacement-list text, not the reader's tokens (Audit A2's B1)
+            d.paste = pp_raw_scan(text).paste;
+            for (const PpIdentifier& r : pp_raw_scan(text.substr(from)).runs)
+            {
+                d.raw_body.push_back(r.name);
             }
             for (const PpIdentifier& id : ids)
             {
@@ -2158,38 +2239,101 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
         }
         const a_source_file_ptr f {directive_file(m)};
         d.own = f != nullptr && own_source_file(f);
+        d.command_line = m->is_command_line_definition != 0;
+        d.predefined = m->is_predefined != 0;
+        if (f != nullptr && !d.unreadable.empty())
+        {
+            d.where = macro_definition_position(m);
+        }
         out.push_back(std::move(d));
     }
     return out;
 }
 
-// The macros whose expansion reaches `_Pragma` or `__COUNTER__`: a closure over the names (every definition of a name counts).
-// `refused_at_definition`: the names all of whose reaching definitions are in own files, which the scan refuses there.
-void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& tainted,
-                       std::set<std::string>& refused_at_definition)
+// A macro whose replacement-list text the reader cannot read exactly (a quote after a number that holds `$`, a high byte or a universal character
+// name, where gcc and clang disagree; an unterminated raw string) is refused, with no position for a macro of the command line or the compiler
+// and at its `#define` for one of a file (Audit A3's B1: reading it up to the failure let `-DX='DROP(0$'"'"'"'"') __OPTIMIZE__'` through).
+void report_unreadable_macros(const std::vector<PpMacro>& defs)
 {
-    std::vector<bool> reaches(defs.size(), false);
+    for (const PpMacro& d : defs)
+    {
+        if (d.unreadable.empty())
+        {
+            continue;
+        }
+        const std::string what {"the replacement list of the macro \"" + d.name + "\"" +
+                                (d.command_line ? ", defined on the command line," : "") +
+                                " cannot be read exactly: " + d.unreadable};
+        report_at(Diag::preprocessor_scan_incomplete, d.where, {what});
+    }
+}
+
+// The findings for macro texts of the command line, filled by `report_ambiguous_macros` and reported at the last gate
+// (`report_command_line_ambiguities`): no file holds them
+std::vector<std::string> g_command_line_ambiguities;
+
+// Decision 0074 item 18, "The rule for them" (question 679): a macro text of the command line, a system file or the front end that the
+// front end, GCC and Clang may not all read alike (pp_scan.h, `pp_macro_ambiguities`), refused once, at its `#define` or with no position.
+// A macro of a verified file is read by the file's scan, in the file's own spelling.  A macro the reader cannot read is refused by
+// `report_unreadable_macros`.  A macro of the command line is refused at the last gate, after the configuration macros, so that a program
+// refused for another reason keeps exactly its errors (question 684).
+void report_ambiguous_macros(const std::vector<PpMacro>& defs, bool cplusplus)
+{
+    for (const PpMacro& d : defs)
+    {
+        if (d.own || d.definition.empty() || !d.unreadable.empty())
+        {
+            continue;
+        }
+        const std::vector<PpAmbiguity> found {
+            pp_macro_ambiguities(d.definition, cplusplus, d.command_line, d.object_like)};
+        if (found.empty())
+        {
+            continue;
+        }
+        const std::string what {"the replacement list of the macro \"" + d.name + "\"" +
+                                (d.command_line ? ", defined on the command line," : "") + " holds " +
+                                found.front().cause};
+        if (d.command_line)
+        {
+            g_command_line_ambiguities.push_back(what);
+            continue;
+        }
+        report_at(Diag::ambiguous_source_text, macro_definition_position(d.il), {what});
+    }
+}
+
+// The macros whose expansion reaches one of `targets` (`_Pragma` and `__COUNTER__`, record 0074 item 18; the configuration macros, decision 0011
+// item 4): a closure over the names (every definition of a name counts).  `refused_at_definition`: the names all of whose reaching
+// definitions are in own files, which the scan refuses there.  `reaches`, when given, maps each tainted name to the first target it was found
+// to reach (through a chain of tainted names or directly).
+void pp_tainted_macros(const std::vector<PpMacro>& defs, const std::set<std::string>& targets,
+                       std::set<std::string>& tainted, std::set<std::string>& refused_at_definition,
+                       std::map<std::string, std::string>* reaches = nullptr)
+{
+    std::vector<bool> reaches_target(defs.size(), false);
     for (bool changed {true}; changed;)
     {
         changed = false;
         for (size_t k {0U}; k < defs.size(); ++k)
         {
-            if (reaches[k])
+            if (reaches_target[k])
             {
                 continue;
             }
             for (const std::string& b : defs[k].body)
             {
-                bool hit {tainted.count(b) != 0U && b != defs[k].name};
-                for (const char* t : kPpTargets)
-                {
-                    hit = hit || b == t;
-                }
+                const bool direct {targets.count(b) != 0U};
+                const bool hit {direct || (tainted.count(b) != 0U && b != defs[k].name)};
                 if (hit)
                 {
-                    reaches[k] = true;
+                    reaches_target[k] = true;
                     changed = true;
                     tainted.insert(defs[k].name);
+                    if (reaches != nullptr)
+                    {
+                        reaches->emplace(defs[k].name, direct ? b : (*reaches)[b]);
+                    }
                     break;
                 }
             }
@@ -2200,7 +2344,7 @@ void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& 
         bool all_own {true};
         for (size_t k {0U}; k < defs.size(); ++k)
         {
-            if (defs[k].name == n && reaches[k] && !defs[k].own)
+            if (defs[k].name == n && reaches_target[k] && !defs[k].own)
             {
                 all_own = false;
             }
@@ -2211,6 +2355,105 @@ void pp_tainted_macros(const std::vector<PpMacro>& defs, std::set<std::string>& 
         }
     }
 }
+
+DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col);
+
+// The macros that `roots` reach: each root that names a macro, and every macro that a raw run of identifier characters of a
+// reached macro's replacement list names (every definition of a name counts).  Over the raw runs, so that no quote hides a name.
+std::set<std::string> pp_reached_macros(const std::map<std::string, std::vector<const PpMacro*>>& macros,
+                                        std::vector<std::string> roots)
+{
+    std::set<std::string> reached;
+    while (!roots.empty())
+    {
+        const std::string name {std::move(roots.back())};
+        roots.pop_back();
+        const auto it {macros.find(name)};
+        if (it == macros.end() || !reached.insert(name).second)
+        {
+            continue;
+        }
+        for (const PpMacro* d : it->second)
+        {
+            roots.insert(roots.end(), d->raw_body.begin(), d->raw_body.end());
+        }
+    }
+    return reached;
+}
+
+// ---- decision 0011 item 4, "No text that the front end's preprocessor evaluates otherwise than the compilers" (question 683) ----
+// The front end, GCC and Clang read these texts alike and evaluate them differently; reported as `ambiguous_source_text`.
+
+// The causes, each a noun phrase with its remedy
+std::string comma_form_cause(const std::string& macro, const std::string& parameter)
+{
+    return "the GNU comma form `, ## " + parameter + "` of the macro \"" + macro +
+           "\", used so that the front end, GCC and Clang may not all delete the comma (the front end deletes it before an empty "
+           "argument; GCC and Clang keep it when the argument is there but empty, as it can be where the call comes through a "
+           "macro): write `__VA_OPT__(,) " +
+           parameter + "` in the macro";
+}
+
+const char* const kLineMacroCause {
+    "`__LINE__` (in a macro call that spans lines and after a line splice the front end counts another line than GCC and Clang): "
+    "write the number"};
+
+std::string constant_cause(const std::string& token)
+{
+    if (token[0] == 'u' || token[0] == 'U')
+    {
+        return "the character constant `" + token +
+               "` in a condition (unsigned for GCC and Clang, signed for the front end): write its value as an integer";
+    }
+    return "the integer constant `" + token +
+           "` in a condition, which the front end takes for another value than GCC and Clang without a word (one above 2^64 - 1, "
+           "or above 2^63 - 1 and signed for it): write it with a `u` suffix or use a smaller one";
+}
+
+const char* const kNonAsciiNameCause {
+    "a macro's name, or a macro parameter's, that holds a character outside ASCII (the front end's `defined` is false for a "
+    "macro of such a name where GCC's and Clang's is true): write the name with ASCII letters"};
+
+const char* const kConditionStringCause {
+    "a string literal in a condition (a condition can only drop it through a macro, and a quote read two ways, as in a raw "
+    "string, can hide a `defined`): take it out of the condition"};
+
+const char* const kPragmaArgumentCause {
+    "a `#pragma push_macro` or `pop_macro` whose argument is not one plain string literal in parentheses (GCC and Clang take other "
+    "forms than the front end): write `(\"NAME\")`"};
+
+// GCC predefines the assertions `cpu`, `machine` and `system` (no other): after a `#` that a macro forms, which the front end
+// takes for no assertion, one of them changes the value of a condition.  The first of them that `names` holds, or empty.
+std::string predicate_name(const std::vector<std::string>& names)
+{
+    for (const std::string& n : names)
+    {
+        if (n == "cpu" || n == "machine" || n == "system")
+        {
+            return n;
+        }
+    }
+    return std::string();
+}
+
+std::string predicate_cause(const std::string& name)
+{
+    return "the name `" + name +
+           "` in a condition, which GCC reads as an assertion that it predefines after a `#` that a macro forms: use another name";
+}
+
+// A line of a verified file and what the reader found on it: an `#if` or `#elif` line, or a computed `#include`
+struct LineSite
+{
+    DiagPos at;
+    PpCondition line;
+};
+
+// What `check_preprocessor_operators` finds of this item in the verified files, reported at the last gate
+// (`report_evaluated_otherwise`): the causes written in them, their conditions and their computed includes
+std::vector<std::pair<DiagPos, std::string>> g_evaluated_places;
+std::vector<LineSite> g_condition_sites;
+std::vector<LineSite> g_include_sites;
 
 // ---- the fixpoint over the identifiers the preprocessor can form ----------------------------------------------------------------
 // A token is an identifier, or a run of identifier characters that starts with a digit (a pp-number's head, `1e`, `202002L`; the
@@ -2384,9 +2627,11 @@ void check_preprocessor_operators()
     }
     collect_own_files(primary->first_child_file, 0, records);
     const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
+    report_unreadable_macros(defs);
     std::set<std::string> tainted;
     std::set<std::string> refused_at_definition;
-    pp_tainted_macros(defs, tainted, refused_at_definition);
+    const std::set<std::string> pp_targets {std::begin(kPpTargets), std::end(kPpTargets)};
+    pp_tainted_macros(defs, pp_targets, tainted, refused_at_definition);
     // what must not be formable: the targets and the names of tainted macros that are refused where they are written (an own-only
     // tainted macro is refused at its definition instead)
     std::set<std::string> triggers;
@@ -2431,9 +2676,73 @@ void check_preprocessor_operators()
         std::vector<PpIdentifier> unchecked;
         PpHazards hazards;
         std::string why;
-        if (!pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked, std::string(), &hazards))
+        const bool read {pp_identifiers(text, cplusplus, ids, why, &nums, &unchecked, std::string(), &hazards)};
+        if (!read)
         {
             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // Decision 0074 item 18, "The rule for them" (question 679): a text that the front end, GCC and Clang do not all read alike
+        for (const PpAmbiguity& a : pp_ambiguities(text, cplusplus))
+        {
+            if (a.only_if_read && (!read || !hazards.unterminated.empty()))
+            {
+                continue; // the file is refused already, for a reason of its own
+            }
+            DiagPos p;
+            p.known = true;
+            p.file = f->file_name ? f->file_name : f->full_name;
+            p.full_name = f->full_name;
+            p.line = a.line;
+            p.col = 0U;
+            report_at(Diag::ambiguous_source_text, p, {a.cause});
+        }
+        // Decision 0011 item 4 (question 683): texts read alike and evaluated differently, kept for the last gate
+        {
+            std::map<unsigned long, std::string> evaluated;            // line -> the first cause
+            std::set<std::pair<unsigned long, unsigned long>> written; // where `#define` or `#undef` writes `__LINE__`
+            for (const PpIdentifier& o : hazards.macro_operands)
+            {
+                written.insert({o.line, o.col});
+            }
+            for (const PpIdentifier& id : ids)
+            {
+                if (id.name == "__LINE__" && written.count({id.line, id.col}) == 0U)
+                {
+                    evaluated.emplace(id.line, kLineMacroCause);
+                }
+            }
+            for (const PpIdentifier& v : hazards.pragma_arguments)
+            {
+                evaluated.emplace(v.line, kPragmaArgumentCause);
+            }
+            for (const PpIdentifier& v : hazards.non_ascii_names)
+            {
+                evaluated.emplace(v.line, kNonAsciiNameCause);
+            }
+            for (const PpCondition& c : hazards.conditions)
+            {
+                if (!c.constants.empty())
+                {
+                    evaluated.emplace(c.line, constant_cause(c.constants.front()));
+                }
+                if (const std::string predicate {predicate_name(c.names)}; !predicate.empty())
+                {
+                    evaluated.emplace(c.line, predicate_cause(predicate));
+                }
+                if (c.string_literal)
+                {
+                    evaluated.emplace(c.line, kConditionStringCause);
+                }
+                g_condition_sites.push_back({config_pos(f, c.line, 0U), c});
+            }
+            for (const PpCondition& c : hazards.computed_includes)
+            {
+                g_include_sites.push_back({config_pos(f, c.line, 0U), c});
+            }
+            for (const auto& [at_line, cause] : evaluated)
+            {
+                g_evaluated_places.emplace_back(config_pos(f, at_line, 0U), cause);
+            }
         }
         // Round 7: a parameter between two pastes (`## p ##`) whose outer operands are not both identifiers written in the list, and
         // an unterminated character or string literal, each refused where it is written (a use or not)
@@ -2552,6 +2861,7 @@ void check_preprocessor_operators()
             pool.add(id.name, it->second);
         }
     }
+    report_ambiguous_macros(defs, cplusplus);
     // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin.
     for (bool changed {true}; changed;)
     {
@@ -2678,6 +2988,311 @@ void check_preprocessor_operators()
     {
         report_file_queries_of_the_program(written_queries);
     }
+}
+
+// ---- decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672) -------------------------------
+// The text routes: a listed name read in a verified file (the files `check_preprocessor_operators` scans: `own_source_file`), a tainted name read
+// there (a macro defined outside the verified files whose replacement lists reach a listed name), a listed or tainted name that the preprocessor
+// can form by pasting (a second pool, the same fixpoint with these names as the triggers), and a macro of the command line whose replacement list
+// holds a listed name.  Run at the last gate (macro_channel.cpp, `report_config_macro_reads`), never from `check_annotations`; the reads are
+// returned and reported there.  Only a file or a macro that the reader cannot read is reported here (`preprocessor_scan_incomplete`), as
+// `check_preprocessor_operators` reports it too.
+std::string config_what_clause(const std::string& listed)
+{
+    const ConfigMacro* m {find_config_macro(listed)};
+    return m != nullptr ? config_group_clause(m->group) : "";
+}
+
+DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col)
+{
+    DiagPos p;
+    p.known = true;
+    p.file = f->file_name ? f->file_name : f->full_name;
+    p.full_name = f->full_name;
+    p.line = line;
+    p.col = col;
+    return p;
+}
+
+std::vector<ConfigRead> scan_config_macro_text()
+{
+    std::vector<ConfigRead> reads;
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary == nullptr)
+    {
+        return reads;
+    }
+    const bool cplusplus {il_header.source_language != sl_C};
+    std::vector<a_source_file_ptr> files;
+    if (own_source_file(primary))
+    {
+        files.push_back(primary);
+    }
+    collect_own_files(primary->first_child_file, 0, files);
+    const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
+    report_unreadable_macros(defs);
+    // The tainted names: the closure over the definitions outside the verified files (a macro of a verified file has its listed token
+    // refused where it is written)
+    std::set<std::string> targets;
+    for (const ConfigMacro& m : config_macros())
+    {
+        targets.insert(m.name);
+    }
+    std::vector<PpMacro> outside;
+    for (const PpMacro& d : defs)
+    {
+        if (!d.own)
+        {
+            outside.push_back(d);
+        }
+    }
+    std::set<std::string> tainted;
+    std::set<std::string> unused;
+    std::map<std::string, std::string> reaches;
+    pp_tainted_macros(outside, targets, tainted, unused, &reaches);
+    for (auto it {tainted.begin()}; it != tainted.end();)
+    {
+        it = targets.count(*it) != 0U ? tainted.erase(it) : std::next(it); // a listed name is a direct read
+    }
+    // A macro of the command line whose replacement list holds a listed name or a tainted one (every tainted macro defined on the command line):
+    // no position, used or not.  A system file's own `#if X` is a protected root, exempt from the expansion records and invisible to the text
+    // routes, so the refusal of the definition is the only catch for a macro whose expansion reaches a listed name.
+    for (const PpMacro& d : defs)
+    {
+        if (!d.command_line)
+        {
+            continue;
+        }
+        for (const std::string& b : d.body)
+        {
+            if (const ConfigMacro* m {find_config_macro(b)}; m != nullptr)
+            {
+                reads.push_back({DiagPos(), ConfigRoute::command_line,
+                                 "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
+                                     "\" in its replacement list, and " + config_group_clause(m->group)});
+                break;
+            }
+            if (b != d.name && tainted.count(b) != 0U)
+            {
+                const std::string& reached {reaches[b]};
+                reads.push_back({DiagPos(), ConfigRoute::command_line,
+                                 "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
+                                     "\" in its replacement list, which reaches the macro \"" + reached + "\" (" +
+                                     config_what_clause(reached) + ")"});
+                break;
+            }
+        }
+    }
+    // the names the preprocessor can form: every listed name, and the tainted names
+    std::set<std::string> triggers;
+    for (const ConfigMacro& m : config_macros())
+    {
+        triggers.insert(m.name);
+    }
+    triggers.insert(tainted.begin(), tainted.end());
+    std::map<std::string, std::vector<const PpMacro*>> macros;
+    for (const PpMacro& d : defs)
+    {
+        macros[d.name].push_back(&d);
+    }
+    std::set<std::string> done;
+    std::set<std::string> written; // the triggers the scan refused where they are written
+    std::vector<DiagPos> places;
+    PpPool pool;
+    std::map<std::string, size_t> own_first;
+    // Whether a paste can happen at all (decision 0011 item 4 (b)): some replacement list that feeds the pool holds the paste operator.  A new
+    // identifier arises only from a paste, so with none no name is formed, whatever the program's own identifiers concatenate to
+    bool paste_possible {false};
+    std::set<std::string>
+        raw_names; // every raw run of identifier characters of a verified file and of a command-line body (the gate only)
+    for (a_source_file_ptr f : files)
+    {
+        if (!done.insert(f->full_name).second)
+        {
+            continue;
+        }
+        std::ifstream in(f->full_name, std::ios::binary);
+        if (!in)
+        {
+            report_pp_scan_incomplete(std::string("cannot read \"") + f->full_name + "\"", f);
+            continue;
+        }
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        std::vector<PpIdentifier> ids;
+        std::vector<PpIdentifier> nums;
+        PpHazards hazards;
+        std::string why;
+        if (!pp_identifiers(text, cplusplus, ids, why, &nums, nullptr, std::string(), &hazards))
+        {
+            report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+        }
+        // The paste gate rests on the raw bytes of the file, line splices joined, not on the reader's tokens (Audit A2's B1: a quote the reader
+        // pairs differently from the front end hid a `##`): `##` or `%:%:` anywhere (comments, literals and skipped groups included), and every raw
+        // run of identifier characters, which opens the gate below when it names a macro that reaches a paste.  The pieces stay the reader's.
+        const PpRawScan raw {pp_raw_scan(text)};
+        paste_possible = paste_possible || raw.paste;
+        for (const PpIdentifier& r : raw.runs)
+        {
+            raw_names.insert(r.name);
+        }
+        std::set<std::tuple<unsigned long, unsigned long, std::string>> operands;
+        for (const PpIdentifier& o : hazards.macro_operands)
+        {
+            operands.insert({o.line, o.col, o.name});
+        }
+        std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
+        for (const PpIdentifier& id : ids)
+        {
+            tokens.emplace_back(&id, false);
+        }
+        for (const PpIdentifier& n : nums)
+        {
+            tokens.emplace_back(&n, true);
+        }
+        std::stable_sort(tokens.begin(), tokens.end(),
+                         [](const auto& x, const auto& y)
+                         {
+                             return std::tie(x.first->line, x.first->col) < std::tie(y.first->line, y.first->col);
+                         });
+        for (const auto& [tok, is_number] : tokens)
+        {
+            const PpIdentifier& id {*tok};
+            const DiagPos p {config_pos(f, id.line, id.col)};
+            bool direct {false};
+            // the macro name that a `#define` or `#undef` writes is written, not read
+            if (!is_number && operands.count({id.line, id.col, id.name}) == 0U)
+            {
+                if (const ConfigMacro* m {find_config_macro(id.name)}; m != nullptr)
+                {
+                    direct = true;
+                    written.insert(id.name);
+                    reads.push_back(
+                        {p, ConfigRoute::direct,
+                         "the macro \"" + id.name + "\" is read here, and " + config_group_clause(m->group)});
+                }
+                else if (tainted.count(id.name) != 0U)
+                {
+                    direct = true;
+                    written.insert(id.name);
+                    const std::string& reached {reaches[id.name]};
+                    reads.push_back({p, ConfigRoute::reached,
+                                     "the macro \"" + id.name +
+                                         "\" is read here, and its replacement list reaches the macro \"" + reached +
+                                         "\" (" + config_what_clause(reached) + ")"});
+                }
+            }
+            if (direct)
+            {
+                continue; // refused where it is written: a trigger is no piece of another
+            }
+            const auto [it, fresh] {own_first.emplace(id.name, places.size())};
+            if (fresh)
+            {
+                places.push_back(p);
+            }
+            pool.add(id.name, it->second);
+        }
+    }
+    // Every macro of the command line is a root of the pool, whether or not the program's text names it (a system header's own `#if X` can read
+    // it, a program's paste can reach it): its replacement list's tokens are pieces with no place of their own, so a name formed from pieces
+    // that come only from a command line is reported with no position, and one with a piece of the program's text at the earliest such piece
+    for (const PpMacro& d : defs)
+    {
+        if (!d.command_line)
+        {
+            continue;
+        }
+        paste_possible = paste_possible || d.paste;
+        raw_names.insert(d.raw_body.begin(), d.raw_body.end());
+        for (const std::string& b : d.body)
+        {
+            pool.add(b, kNoPlace);
+        }
+        for (const std::string& b : d.numbers)
+        {
+            pool.add(b, kNoPlace);
+        }
+    }
+    // The gate (the record's precondition, Audit A2's B1; it decides only whether the route may report, the pieces stay the reader's): it also opens
+    // when a raw run of identifier characters of a verified file or of a command-line body names a macro whose replacement text reaches a paste, a
+    // closure taken over the macros' bodies by their raw runs (a macro of any origin whose text holds `##` or `%:%:`, or whose raw runs name one)
+    if (!paste_possible)
+    {
+        const std::set<std::string> reached {
+            pp_reached_macros(macros, std::vector<std::string>(raw_names.begin(), raw_names.end()))};
+        paste_possible = std::any_of(reached.begin(), reached.end(),
+                                     [&](const std::string& name)
+                                     {
+                                         const std::vector<const PpMacro*>& list {macros.at(name)};
+                                         return std::any_of(list.begin(), list.end(),
+                                                            [](const PpMacro* d)
+                                                            {
+                                                                return d->paste;
+                                                            });
+                                     });
+    }
+    // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (const auto& [name, list] : macros)
+        {
+            PpSpelling how;
+            if (triggers.count(name) != 0U || !pp_spell(name, pool, 1U, false, how))
+            {
+                continue;
+            }
+            changed = pool.add(name, how.origin) || changed;
+            for (const PpMacro* d : list)
+            {
+                for (const std::string& b : d->body)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+                for (const std::string& b : d->numbers)
+                {
+                    changed = pool.add(b, how.origin) || changed;
+                }
+            }
+        }
+    }
+    // The names the preprocessor can form from two or more pieces of the program and of the macros it reaches, at the earliest own place
+    // that supplies a piece
+    for (const std::string& t : triggers)
+    {
+        PpSpelling how;
+        if (!paste_possible || written.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
+        {
+            continue;
+        }
+        std::string spelled;
+        for (const std::string& part : how.pieces)
+        {
+            spelled += (spelled.empty() ? "\"" : ", \"") + part + "\"";
+        }
+        DiagPos at;
+        if (how.origin != kNoPlace)
+        {
+            at = places[how.origin];
+        }
+        // else no piece has a place in the program (every piece comes from a command-line macro or is a number of the front end): no position
+        const std::string tail {std::string(at.known ? " can be formed here" : " can be formed") +
+                                " by token pasting from the identifiers " + spelled +
+                                " of the program and of the macros it can reach, and "};
+        if (const ConfigMacro* m {find_config_macro(t)}; m != nullptr)
+        {
+            reads.push_back(
+                {at, ConfigRoute::formed, "the macro \"" + t + "\"" + tail + config_group_clause(m->group)});
+        }
+        else
+        {
+            const std::string& reached {reaches[t]};
+            reads.push_back({at, ConfigRoute::formed,
+                             "the macro \"" + t + "\"" + tail + "its replacement list reaches the macro \"" + reached +
+                                 "\" (" + config_what_clause(reached) + ")"});
+        }
+    }
+    return reads;
 }
 
 void check_routine_level(a_routine_ptr r, const std::map<a_routine_ptr, a_template_ptr>& proto_owner)
@@ -4863,6 +5478,392 @@ void refuse_ghost_code()
 }
 
 } // namespace
+
+std::vector<ConfigRead> config_macro_text_reads()
+{
+    return scan_config_macro_text();
+}
+
+bool report_command_line_ambiguities()
+{
+    for (const std::string& what : g_command_line_ambiguities)
+    {
+        report_at(Diag::ambiguous_source_text, DiagPos(), {what});
+    }
+    return !g_command_line_ambiguities.empty();
+}
+
+std::optional<GnuCommaForm> gnu_comma_form(a_macro_ptr m)
+{
+    if (m->text == nullptr)
+    {
+        return std::nullopt;
+    }
+    const std::string text {m->text};
+    std::set<std::string> params;
+    std::string variadic;
+    const size_t from {pp_macro_parameters(text, m->object_like != 0, params, variadic)};
+    std::vector<PpIdentifier> ids;
+    PpHazards hazards;
+    std::string why;
+    // a list that cannot be read is refused by `report_unreadable_macros`
+    pp_identifiers("( " + text.substr(from), il_header.source_language != sl_C, ids, why, nullptr, nullptr, variadic,
+                   &hazards, &params);
+    if (hazards.comma_pastes.empty())
+    {
+        return std::nullopt;
+    }
+    // the named parameters: the commas of the parameter list
+    const size_t open {text.find('(')};
+    const size_t close {open == std::string::npos ? std::string::npos : text.find(')', open)};
+    GnuCommaForm form;
+    form.parameter = hazards.comma_pastes.front().name;
+    if (close != std::string::npos)
+    {
+        form.named = static_cast<unsigned>(std::count(text.begin() + static_cast<std::ptrdiff_t>(open),
+                                                      text.begin() + static_cast<std::ptrdiff_t>(close), ','));
+    }
+    return form;
+}
+
+namespace {
+
+using PpMacros = std::map<std::string, std::vector<const PpMacro*>>; // a macro's name -> its definitions
+
+// A macro that neither a verified file nor the command line defines: a system file's or the front end's own
+bool system_macro(const PpMacro& d)
+{
+    return !d.own && !d.command_line;
+}
+
+// Whether `name` is a macro, and every definition of it and of every macro it reaches is a system one that pastes no two of its
+// parameters to each other
+bool system_reach(const PpMacros& macros, const std::string& name)
+{
+    if (macros.count(name) == 0U)
+    {
+        return false;
+    }
+    for (const std::string& reached : pp_reached_macros(macros, {name}))
+    {
+        for (const PpMacro* d : macros.at(reached))
+        {
+            if (!system_macro(*d) || d->joins_parameters)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// (f), the first accepted form: an object-like system macro in parentheses (`SIZE_MAX`, `UINT64_MAX`), whatever it does inside
+bool system_constant(const PpMacros& macros, const std::string& name)
+{
+    return system_reach(macros, name) && std::all_of(macros.at(name).begin(), macros.at(name).end(),
+                                                     [](const PpMacro* d)
+                                                     {
+                                                         return d->object_like && pp_parenthesized(d->list);
+                                                     });
+}
+
+// (f), the second: a function-like system macro that pastes only a parameter onto written text (`UINT64_C`, `c ## UL`), so that
+// with one number as its argument every paste forms a number
+bool system_constant_maker(const PpMacros& macros, const std::string& name)
+{
+    if (!system_reach(macros, name))
+    {
+        return false;
+    }
+    for (const PpMacro* d : macros.at(name))
+    {
+        if (d->object_like)
+        {
+            return false;
+        }
+    }
+    for (const std::string& reached : pp_reached_macros(macros, {name}))
+    {
+        for (const PpMacro* d : macros.at(reached))
+        {
+            if (d->text_paste)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// (f): the name of a pasting macro that a line reaches by another route than the two accepted forms, or empty.  `bare` and
+// `numbered` are the names on the line as `PpCondition` has them.
+std::string refused_paste(const PpMacros& macros, const std::vector<std::string>& bare,
+                          const std::vector<std::string>& numbered)
+{
+    std::vector<std::string> roots;
+    for (const std::string& name : bare)
+    {
+        if (!system_constant(macros, name))
+        {
+            roots.push_back(name);
+        }
+    }
+    for (const std::string& name : numbered)
+    {
+        if (!system_constant(macros, name) && !system_constant_maker(macros, name))
+        {
+            roots.push_back(name);
+        }
+    }
+    for (const std::string& name : pp_reached_macros(macros, roots))
+    {
+        for (const PpMacro* d : macros.at(name))
+        {
+            if (d->paste)
+            {
+                return name;
+            }
+        }
+    }
+    return std::string();
+}
+
+std::string paste_cause(const std::string& name)
+{
+    return "the pasting macro \"" + name +
+           "\" (the front end, GCC and Clang can evaluate what a paste forms in a condition differently; only a system header's "
+           "constant, as `SIZE_MAX`, or its constant macro with one number, as `UINT64_C(5)`, is accepted): write the condition "
+           "without it";
+}
+
+// Whether a macro that `name` reaches holds a `defined`, `defined` itself counted
+bool reaches_defined(const PpMacros& macros, const std::string& name)
+{
+    if (name == "defined")
+    {
+        return true;
+    }
+    for (const std::string& reached : pp_reached_macros(macros, {name}))
+    {
+        for (const PpMacro* d : macros.at(reached))
+        {
+            if (d->defined.defined)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// (h): whether a condition reads a `defined` that the front end, GCC and Clang may not all read alike.  `line` is the line's own,
+// `roots` the names on it that can be expanded.
+bool refused_defined(const PpMacros& macros, const PpDefined& line, const std::vector<std::string>& roots)
+{
+    bool defined {line.defined};
+    bool balanced {line.balanced};
+    bool refused {line.refused};
+    std::vector<std::string> arguments {line.in_argument};
+    for (const std::string& name : pp_reached_macros(macros, roots))
+    {
+        for (const PpMacro* d : macros.at(name))
+        {
+            defined = defined || d->defined.defined;
+            balanced = balanced && d->defined.balanced;
+            refused = refused || d->defined.refused;
+            arguments.insert(arguments.end(), d->defined.in_argument.begin(), d->defined.in_argument.end());
+        }
+    }
+    // a list that does not close its parentheses can open a call around a `defined` of another list
+    return refused || (defined && !balanced) ||
+           std::any_of(arguments.begin(), arguments.end(),
+                       [&](const std::string& argument)
+                       {
+                           return reaches_defined(macros, argument);
+                       });
+}
+
+const char* const kDefinedCause {
+    "a `defined` where the front end, GCC and Clang may not all read it alike (in the parentheses of what can be a macro call, "
+    "directly or through a macro that holds it: GCC and Clang expand the argument before `defined` is read, the front end does "
+    "not): write `defined(NAME)` outside every macro call"};
+
+// (g): whether `name` is an object-like macro whose every definition is exactly one plain string literal, or one such macro
+bool header_string_macro(const PpMacros& macros, const std::string& name, std::set<std::string>& seen)
+{
+    const auto it {macros.find(name)};
+    if (it == macros.end() || !seen.insert(name).second)
+    {
+        return false;
+    }
+    for (const PpMacro* d : it->second)
+    {
+        if (!d->object_like || d->predefined)
+        {
+            return false;
+        }
+        if (!pp_plain_string(d->list))
+        {
+            std::set<std::string> through {seen};
+            if (!pp_one_identifier(d->list) || !header_string_macro(macros, d->list, through))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+bool report_evaluated_otherwise()
+{
+    const size_t before {reported_count()};
+    std::set<std::pair<std::string, unsigned long>> lines; // one cause for each line of a file
+    const auto report_once = [&](const DiagPos& at, const std::string& cause)
+    {
+        if (!at.known || lines.insert({at.full_name, at.line}).second)
+        {
+            report_at(Diag::ambiguous_source_text, at, {cause});
+        }
+    };
+    for (const auto& [at, cause] : g_evaluated_places)
+    {
+        report_once(at, cause);
+    }
+    const std::vector<PpMacro> defs {pp_macro_definitions(il_header.source_language != sl_C)};
+    PpMacros macros;
+    for (const PpMacro& d : defs)
+    {
+        macros[d.name].push_back(&d);
+        if (system_macro(d))
+        {
+            continue;
+        }
+        const DiagPos at {d.command_line ? DiagPos() : macro_definition_position(d.il)};
+        const std::string holds {"the replacement list of the macro \"" + d.name + "\"" +
+                                 (d.command_line ? ", defined on the command line," : "") + " holds "};
+        // `__LINE__` in a macro of the command line, used or not (one of a verified file is read by the file's scan)
+        if (d.command_line && std::find(d.body.begin(), d.body.end(), "__LINE__") != d.body.end())
+        {
+            report_once(at, holds + kLineMacroCause);
+        }
+        // (c) and (d): in every macro of a verified file or the command line, used or not (a paste can form its name, and a
+        // system header's condition can read it); a condition that reaches it is not reported again
+        if (!d.constant.empty())
+        {
+            report_once(at, holds + constant_cause(d.constant));
+        }
+    }
+    // What a condition reaches beside the constants of the program's own macros, reported at `at`.  A macro with the GNU comma
+    // form is refused there whatever its uses: on an `#if` line of a verified file the per-use rule below reads them too, but not
+    // those of a system file's condition.
+    const auto reached_causes = [&](const DiagPos& at, const std::vector<std::string>& roots)
+    {
+        for (const std::string& name : pp_reached_macros(macros, roots))
+        {
+            for (const PpMacro* d : macros.at(name))
+            {
+                const std::string holds {"the replacement list of the macro \"" + name +
+                                         "\", which a condition reaches, holds "};
+                if (system_macro(*d) && !d->constant.empty())
+                {
+                    report_once(at, holds + constant_cause(d->constant));
+                }
+                if (const std::string predicate {predicate_name(d->body)}; !predicate.empty())
+                {
+                    report_once(at, holds + predicate_cause(predicate));
+                }
+                if (!d->comma_paste.empty())
+                {
+                    report_once(at, "a condition that reaches " + comma_form_cause(name, d->comma_paste));
+                }
+            }
+        }
+    };
+    // (j): a string literal in a list of the program that a condition reaches, or a raw one in a system list.  The roots are the
+    // names that are expanded, so that `defined(NAME)` of a macro that is a string is not refused.
+    const auto reached_strings = [&](const DiagPos& at, const std::vector<std::string>& roots)
+    {
+        for (const std::string& name : pp_reached_macros(macros, roots))
+        {
+            for (const PpMacro* d : macros.at(name))
+            {
+                if (pp_refused_condition_strings(d->strings, system_macro(*d)))
+                {
+                    report_once(at, "the replacement list of the macro \"" + name +
+                                        "\", which a condition reaches, holds " + kConditionStringCause);
+                }
+            }
+        }
+    };
+    for (const LineSite& site : g_condition_sites)
+    {
+        reached_causes(site.at, site.line.names);
+        std::vector<std::string> expanded {site.line.bare};
+        expanded.insert(expanded.end(), site.line.numbered.begin(), site.line.numbered.end());
+        reached_strings(site.at, expanded);
+        if (refused_defined(macros, site.line.defined, expanded))
+        {
+            report_once(site.at, std::string("a condition that reads ") + kDefinedCause);
+        }
+        if (const std::string pasting {refused_paste(macros, site.line.bare, site.line.numbered)}; !pasting.empty())
+        {
+            report_once(site.at, "a condition that reaches " + paste_cause(pasting));
+        }
+    }
+    // A macro of the program that a system file's own condition expands is read in a condition: its replacement list is read as
+    // a line of a verified file is, and refused at its `#define`
+    for (a_macro_ptr m : program_macros_in_protected_conditions())
+    {
+        const std::string name {macro_name(m)};
+        const DiagPos at {m->is_command_line_definition != 0 ? DiagPos() : macro_definition_position(m)};
+        reached_causes(at, {name});
+        reached_strings(at, {name});
+        // the system file's own line is not read, so whether the macro stands in an argument there is not known: no `defined`
+        if (reaches_defined(macros, name))
+        {
+            report_once(
+                at, "a condition of a system header expands the macro \"" + name +
+                        "\", which reaches a `defined` (the front end, GCC and Clang may not all read it alike where "
+                        "the macro stands in another's argument): write the macro without it");
+        }
+        const auto definitions {macros.find(name)};
+        if (definitions == macros.end())
+        {
+            continue;
+        }
+        for (const PpMacro* d : definitions->second)
+        {
+            const std::string pasting {d->paste ? name : refused_paste(macros, d->raw_body, {})};
+            if (!pasting.empty())
+            {
+                report_once(at, "a condition of a system header expands the macro \"" + name + "\", which reaches " +
+                                    paste_cause(pasting));
+            }
+        }
+    }
+    // (g): a computed include is one macro that is one string
+    for (const LineSite& site : g_include_sites)
+    {
+        std::set<std::string> seen;
+        if (!site.line.one_name || site.line.names.size() != 1U ||
+            !header_string_macro(macros, site.line.names.front(), seen))
+        {
+            report_once(
+                site.at,
+                "a computed `#include` whose operand is not one object-like macro that is exactly one plain string "
+                "literal (the front end, GCC and Clang build a header name from other tokens each in its own way): write "
+                "the name as `\"...\"` or `<...>` on the line, or `#define` the macro as `\"...\"`");
+        }
+    }
+    report_gnu_comma_uses(
+        [&](const DiagPos& at, const std::string& macro, const std::string& parameter)
+        {
+            report_once(at, comma_form_cause(macro, parameter));
+        });
+    return reported_count() != before;
+}
 
 // Step 2 of the sweep (called from the encoder at its end): the spec-only variables and marked statements that stand where the reader reads them and that it did not read.
 void sweep_unread_ghost_code(const std::set<a_variable_ptr>& read_variables,

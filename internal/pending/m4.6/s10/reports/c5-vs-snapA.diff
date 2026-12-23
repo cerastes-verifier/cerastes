@@ -1,0 +1,410 @@
+diff --git a/src/backend/annotation_checks.cpp b/src/backend/annotation_checks.cpp
+index 4dd3aaae..0bab1520 100644
+--- a/src/backend/annotation_checks.cpp
++++ b/src/backend/annotation_checks.cpp
+@@ -2049,6 +2049,7 @@ struct PpMacro
+         empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
+     std::string unterminated;  // the first unterminated character or string literal of the list (round 7), or empty
+     bool command_line {false}; // defined on the command line (`-D`)
++    bool paste {false};        // the replacement list holds the paste operator (`##`, `%:%:`)
+ };
+ 
+ // The IL's text of a macro is "#define NAME(p1,p2) body" or "#define NAME body" (macro.c, make_definition_string; a variadic
+@@ -2146,6 +2147,7 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
+             {
+                 d.unterminated = hazards.unterminated.front().name;
+             }
++            d.paste = !hazards.pastes.empty();
+             for (const PpIdentifier& id : ids)
+             {
+                 if (params.count(id.name) == 0U)
+@@ -2778,7 +2780,12 @@ std::vector<ConfigRead> scan_config_macro_text()
+             }
+         }
+     }
+-    std::set<std::string> triggers {targets};
++    // the names the preprocessor can form: every listed name, and the tainted names
++    std::set<std::string> triggers;
++    for (const ConfigMacro& m : config_macros())
++    {
++        triggers.insert(m.name);
++    }
+     triggers.insert(tainted.begin(), tainted.end());
+     std::map<std::string, std::vector<const PpMacro*>> macros;
+     for (const PpMacro& d : defs)
+@@ -2790,6 +2797,9 @@ std::vector<ConfigRead> scan_config_macro_text()
+     std::vector<DiagPos> places;
+     PpPool pool;
+     std::map<std::string, size_t> own_first;
++    // Whether a paste can happen at all (decision 0011 item 4 (b)): some replacement list that feeds the pool holds the paste operator.  A new
++    // identifier arises only from a paste, so with none no name is formed, whatever the program's own identifiers concatenate to
++    bool paste_possible {false};
+     for (a_source_file_ptr f : files)
+     {
+         if (!done.insert(f->full_name).second)
+@@ -2811,6 +2821,8 @@ std::vector<ConfigRead> scan_config_macro_text()
+         {
+             report_pp_scan_incomplete("\"" + std::string(f->full_name) + "\": " + why, f);
+         }
++        // every `#define` of a verified file, whether or not the program names the macro (the reader's tokenization: `##`, `%:%:`, splices joined)
++        paste_possible = paste_possible || !hazards.pastes.empty();
+         std::set<std::tuple<unsigned long, unsigned long, std::string>> operands;
+         for (const PpIdentifier& o : hazards.macro_operands)
+         {
+@@ -2869,6 +2881,25 @@ std::vector<ConfigRead> scan_config_macro_text()
+             pool.add(id.name, it->second);
+         }
+     }
++    // Every macro of the command line is a root of the pool, whether or not the program's text names it (a system header's own `#if X` can read
++    // it, a program's paste can reach it): its replacement list's tokens are pieces with no place of their own, so a name formed from pieces
++    // that come only from a command line is reported with no position, and one with a piece of the program's text at the earliest such piece
++    for (const PpMacro& d : defs)
++    {
++        if (!d.command_line)
++        {
++            continue;
++        }
++        paste_possible = paste_possible || d.paste;
++        for (const std::string& b : d.body)
++        {
++            pool.add(b, kNoPlace);
++        }
++        for (const std::string& b : d.numbers)
++        {
++            pool.add(b, kNoPlace);
++        }
++    }
+     // The fixpoint: a reachable macro (not a trigger) adds the tokens of its replacement lists, with its own origin
+     for (bool changed {true}; changed;)
+     {
+@@ -2883,6 +2914,7 @@ std::vector<ConfigRead> scan_config_macro_text()
+             changed = pool.add(name, how.origin) || changed;
+             for (const PpMacro* d : list)
+             {
++                paste_possible = paste_possible || d->paste; // a reached macro feeds the pool, whatever its origin
+                 for (const std::string& b : d->body)
+                 {
+                     changed = pool.add(b, how.origin) || changed;
+@@ -2899,7 +2931,7 @@ std::vector<ConfigRead> scan_config_macro_text()
+     for (const std::string& t : triggers)
+     {
+         PpSpelling how;
+-        if (written.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
++        if (!paste_possible || written.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
+         {
+             continue;
+         }
+@@ -2913,13 +2945,9 @@ std::vector<ConfigRead> scan_config_macro_text()
+         {
+             at = places[how.origin];
+         }
+-        else
+-        {
+-            // no piece has a place in the program (every piece a number of the front end): the first line of its first file
+-            const a_source_file_ptr f {files.empty() ? primary : files.front()};
+-            at = config_pos(f, 1U, 0U);
+-        }
+-        const std::string tail {" can be formed here by token pasting from the identifiers " + spelled +
++        // else no piece has a place in the program (every piece comes from a command-line macro or is a number of the front end): no position
++        const std::string tail {std::string(at.known ? " can be formed here" : " can be formed") +
++                                " by token pasting from the identifiers " + spelled +
+                                 " of the program and of the macros it can reach, and "};
+         if (const ConfigMacro* m {find_config_macro(t)}; m != nullptr)
+         {
+diff --git a/src/backend/pp_scan.cpp b/src/backend/pp_scan.cpp
+index e88a9cb6..3a5bcfb8 100644
+--- a/src/backend/pp_scan.cpp
++++ b/src/backend/pp_scan.cpp
+@@ -508,6 +508,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
+                               (c == '%' && i + 3U < n && s[i + 2U] == '%' && s[i + 3U] == ':')};
+             if (paste)
+             {
++                if (hazards != nullptr && define_stage != 0)
++                {
++                    hazards->pastes.push_back({"##", sp.line[i], sp.col[i]});
++                }
+                 unexpected_in_params();
+                 note_paste();
+                 after_paste = true;
+@@ -926,6 +930,9 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
+         ha.embeds.insert(ha.embeds.end(), hb.embeds.begin(), hb.embeds.end());
+         sort_unique(ha.embeds);
+         hazards->embeds.insert(hazards->embeds.end(), ha.embeds.begin(), ha.embeds.end());
++        ha.pastes.insert(ha.pastes.end(), hb.pastes.begin(), hb.pastes.end());
++        sort_unique(ha.pastes);
++        hazards->pastes.insert(hazards->pastes.end(), ha.pastes.begin(), ha.pastes.end());
+         // an operand only where both readings say so (an exemption, so the intersection, not the union)
+         sort_unique(ha.macro_operands);
+         sort_unique(hb.macro_operands);
+diff --git a/src/backend/pp_scan.h b/src/backend/pp_scan.h
+index e0e578ac..ab6aed12 100644
+--- a/src/backend/pp_scan.h
++++ b/src/backend/pp_scan.h
+@@ -37,6 +37,11 @@ struct PpHazards
+     // "No configuration macro read in a verified file": writing a macro is not reading it).  Such an identifier is also in `out`.  The two
+     // readings of an unterminated literal (below) are intersected here: a position is an operand only when both readings say so.
+     std::vector<PpIdentifier> macro_operands;
++    // Every paste operator, `##` or the digraph `%:%:`, in a `#define` line (its parameter list or replacement list: name "##", at the
++    // operator) or in the text of a macro, given as its replacement list (`macro_params` given).  The union of the two readings of an
++    // unterminated literal (where they disagree a paste is counted), and a `#define` that a skipped group holds counts too (decision 0011
++    // item 4 (b), "when a paste can happen at all": a new identifier arises only from a paste).  A `##` outside a `#define` is no operator.
++    std::vector<PpIdentifier> pastes;
+ };
+ 
+ // Appends every identifier of `text` to `out`, in order.  `cplusplus`: raw string literals are read (C has none).  False when the
+@@ -60,6 +65,7 @@ struct PpHazards
+ //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
+ //  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
+ //  * `macro_operands`: the macro name that a `#define` or `#undef` writes (M4.6 session 10, question 667).
++//  * `pastes`: the paste operators of the `#define` lines and of a macro's replacement list (M4.6 session 10, question 667).
+ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
+                     std::vector<PpIdentifier>* numbers = nullptr, std::vector<PpIdentifier>* unchecked_pastes = nullptr,
+                     const std::string& variadic_param = std::string(), PpHazards* hazards = nullptr,
+diff --git a/src/driver/selftest.cpp b/src/driver/selftest.cpp
+index bdfb3ebc..fa45c4c2 100644
+--- a/src/driver/selftest.cpp
++++ b/src/driver/selftest.cpp
+@@ -1386,12 +1386,13 @@ void test_directive_classifier(Checks& c)
+ void test_config_macros(Checks& c)
+ {
+     const std::vector<ConfigMacro>& list {config_macros()};
+-    c.eq(list.size(), static_cast<size_t>(106U), "the list holds 106 names");
+-    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 22U},
+-                                      {ConfigGroup::build_flags, 44U},
++    c.eq(list.size(), static_cast<size_t>(213U), "the list holds 213 names");
++    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
++                                      {ConfigGroup::build_flags, 46U},
+                                       {ConfigGroup::library, 4U},
+                                       {ConfigGroup::compiler, 25U},
+-                                      {ConfigGroup::probes, 11U}})
++                                      {ConfigGroup::probes, 11U},
++                                      {ConfigGroup::build_headers, 107U}})
+     {
+         c.eq(static_cast<size_t>(std::count_if(list.begin(), list.end(),
+                                                [&](const ConfigMacro& m)
+@@ -1422,6 +1423,9 @@ void test_config_macros(Checks& c)
+         read_back = read_back && ids.size() == 3U && ids[2].name == name && ids[2].line == 1U && ids[2].col == 9U;
+         c.expect(std::string {config_group_clause(list[k].group)}.size() > 10U, "a group clause for " + name);
+     }
++    c.expect(find_config_macro("__STDC_UTF_16__")->group == ConfigGroup::build_flags &&
++                 find_config_macro("__STDC_UTF_32__")->group == ConfigGroup::build_flags,
++             "`__STDC_UTF_16__` and `__STDC_UTF_32__` are in group B");
+     c.expect(sorted, "the list is sorted by name, so it has no duplicate");
+     c.expect(identifiers, "every member is spelled as an identifier");
+     c.expect(found, "every member is found by name, with its group");
+@@ -1518,6 +1522,40 @@ void test_config_macros(Checks& c)
+     // the two readings of an unterminated literal agree on an operand that precedes it
+     c.eq(operands("#define __EDG__ \"abc\n#undef __OPTIMIZE__ '\n"), std::string {"__EDG__@1:9 __OPTIMIZE__@2:8 "},
+          "an operand before an unterminated literal is one in both readings");
++    // The paste operators of the `#define` lines (decision 0011 item 4 (b): a name is formable only when a paste can happen)
++    auto pastes = [](const std::string& text, bool macro_list)
++    {
++        std::vector<PpIdentifier> ids;
++        std::vector<PpIdentifier> numbers;
++        PpHazards hazards;
++        std::string why;
++        const std::set<std::string> params {"a", "b"};
++        pp_identifiers(text, false, ids, why, &numbers, nullptr, std::string(), &hazards,
++                       macro_list ? &params : nullptr);
++        std::string out;
++        for (const PpIdentifier& o : hazards.pastes)
++        {
++            out += o.name + "@" + std::to_string(o.line) + ":" + std::to_string(o.col) + " ";
++        }
++        return out;
++    };
++    c.eq(pastes("#define CAT(a, b) a ## b\n", false), std::string {"##@1:21 "}, "a paste in a function-like macro");
++    c.eq(pastes("#define CAT(a, b) a##b\n", false), std::string {"##@1:20 "}, "a paste with no blanks");
++    c.eq(pastes("#define CAT(a, b) a %:%: b\n", false), std::string {"##@1:21 "}, "a digraph paste");
++    c.eq(pastes("#define N 1\nint x = 2;\n", false), std::string {}, "no paste");
++    c.eq(pastes("int a; a ## b;\n#if X ## Y\n#endif\n", false), std::string {},
++         "a `##` outside a `#define` is no operator");
++    c.eq(pastes("#define A a \\\n ## b\n", false), std::string {"##@2:2 "},
++         "a paste after a line splice, at its own line");
++    c.eq(pastes("#define A a # # b\n#define B \"##\" /* ## */\n", false), std::string {},
++         "a `#` and a `#` with a blank, a string literal and a comment are no paste");
++    c.eq(pastes("#if 0\n#define A a ## b\n#endif\n", false), std::string {"##@2:13 "},
++         "a paste in a skipped group counts");
++    c.eq(pastes("#define A \"abc ## x\n#define B 1\n", false), std::string {"##@1:16 "},
++         "an unterminated literal: the reading that lexes on counts the paste");
++    c.eq(pastes("a ## b", true), std::string {"##@1:3 "}, "a paste in a macro's replacement list (the IL's text)");
++    c.eq(pastes("a %:%: b", true).empty(), false, "a digraph paste in a macro's replacement list");
++    c.eq(pastes("a # b", true), std::string {}, "a stringizing operator is no paste");
+ }
+ 
+ int run_selftest(const SiliconTools& tools)
+diff --git snapAsrc/backend/config_macros.h work/src/backend/config_macros.h
+index 448ec643..07887416 100644
+--- snapAsrc/backend/config_macros.h
++++ work/src/backend/config_macros.h
+@@ -19,7 +19,8 @@ enum class ConfigGroup
+     build_flags, // B: what the build's optimization, hardening, sanitizer, exception and floating-point flags and defaults set
+     library,     // C: the C++ library's identity
+     compiler,    // D: the compiler's identity and version
+-    probes       // E: the capability probes the front end answers for itself
++    probes,      // E: the capability probes the front end answers for itself
++    build_headers // H: names that the build's own headers (the compiler's, the C++ library's) define differently from the ones cerastes reads
+ };
+ 
+ struct ConfigMacro
+diff --git snapAsrc/backend/config_macros.cpp work/src/backend/config_macros.cpp
+index 602666b6..4b4027f8 100644
+--- snapAsrc/backend/config_macros.cpp
++++ work/src/backend/config_macros.cpp
+@@ -3,7 +3,8 @@
+ //
+ // See config_macros.h.  The evidence of each name is the design's section 1 (internal/pending/m4.6/s9/667/design-667.md) and the session's
+ // regenerated comparison (internal/pending/m4.6/s10/667/).  One entry per line, sorted by name (the driver's self-test checks it): a name
+-// is added by adding a line, and with its group.
++// is added by adding a line, and with its group.  Every name is a target of every route (the direct read, the tainted names, the formed
++// names, the command-line bodies, the expansion records).
+ #include "config_macros.h"
+ 
+ #include <algorithm>
+@@ -18,9 +19,50 @@ constexpr ConfigGroup B {ConfigGroup::build_flags};
+ constexpr ConfigGroup C {ConfigGroup::library};
+ constexpr ConfigGroup D {ConfigGroup::compiler};
+ constexpr ConfigGroup E {ConfigGroup::probes};
++constexpr ConfigGroup H {ConfigGroup::build_headers};
+ 
+ // clang-format off
+ const ConfigMacro kConfigMacros[] {
++    {"DBL_IS_IEC_60559", H},
++    {"DBL_SNAN", H},
++    {"DEC128_EPSILON", H},
++    {"DEC128_MANT_DIG", H},
++    {"DEC128_MAX", H},
++    {"DEC128_MAX_EXP", H},
++    {"DEC128_MIN", H},
++    {"DEC128_MIN_EXP", H},
++    {"DEC128_SNAN", H},
++    {"DEC128_TRUE_MIN", H},
++    {"DEC32_EPSILON", H},
++    {"DEC32_MANT_DIG", H},
++    {"DEC32_MAX", H},
++    {"DEC32_MAX_EXP", H},
++    {"DEC32_MIN", H},
++    {"DEC32_MIN_EXP", H},
++    {"DEC32_SNAN", H},
++    {"DEC32_TRUE_MIN", H},
++    {"DEC64_EPSILON", H},
++    {"DEC64_MANT_DIG", H},
++    {"DEC64_MAX", H},
++    {"DEC64_MAX_EXP", H},
++    {"DEC64_MIN", H},
++    {"DEC64_MIN_EXP", H},
++    {"DEC64_SNAN", H},
++    {"DEC64_TRUE_MIN", H},
++    {"DEC_EVAL_METHOD", H},
++    {"DEC_INFINITY", H},
++    {"DEC_NAN", H},
++    {"FLT_IS_IEC_60559", H},
++    {"FLT_SNAN", H},
++    {"ITIMER_PROF", H},
++    {"ITIMER_REAL", H},
++    {"ITIMER_VIRTUAL", H},
++    {"LDBL_IS_IEC_60559", H},
++    {"LDBL_SNAN", H},
++    {"NL_CAT_LOCALE", H},
++    {"NL_SETD", H},
++    {"TIMESPEC_TO_TIMEVAL", H},
++    {"TIMEVAL_TO_TIMESPEC", H},
+     {"_ALIGNAS", A},
+     {"_ALIGNAS_TYPE", A},
+     {"_BOOL", A},
+@@ -94,8 +136,8 @@ const ConfigMacro kConfigMacros[] {
+     {"__STDC_IEC_60559_BFP__", B},
+     {"__STDC_IEC_60559_COMPLEX__", B},
+     {"__STDC_ISO_10646__", B},
+-    {"__STDC_UTF_16__", A},
+-    {"__STDC_UTF_32__", A},
++    {"__STDC_UTF_16__", B},
++    {"__STDC_UTF_32__", B},
+     {"__STRINGS_FORTIFIED", B},
+     {"__USE_EXTERN_INLINES", B},
+     {"__USE_FORTIFY_LEVEL", B},
+@@ -125,7 +167,74 @@ const ConfigMacro kConfigMacros[] {
+     {"__llvm__", D},
+     {"__pic__", B},
+     {"__pie__", B},
++    {"acospi", H},
++    {"asinpi", H},
++    {"atan2pi", H},
++    {"atanpi", H},
++    {"compoundn", H},
++    {"cospi", H},
++    {"dadd", H},
++    {"ddiv", H},
++    {"dfma", H},
++    {"dmul", H},
++    {"dsqrt", H},
++    {"dsub", H},
++    {"exp10", H},
++    {"exp10m1", H},
++    {"exp2m1", H},
++    {"fadd", H},
++    {"fdiv", H},
++    {"ffma", H},
++    {"fmaximum", H},
++    {"fmaximum_mag", H},
++    {"fmaximum_mag_num", H},
++    {"fmaximum_num", H},
++    {"fminimum", H},
++    {"fminimum_mag", H},
++    {"fminimum_mag_num", H},
++    {"fminimum_num", H},
++    {"fmul", H},
++    {"fromfp", H},
++    {"fromfpx", H},
++    {"fsqrt", H},
++    {"fsub", H},
++    {"isalnum_l", H},
++    {"isalpha_l", H},
++    {"isascii", H},
++    {"isascii_l", H},
++    {"isblank_l", H},
++    {"iscntrl_l", H},
++    {"isdigit_l", H},
++    {"isgraph_l", H},
++    {"islower_l", H},
++    {"isprint_l", H},
++    {"ispunct_l", H},
++    {"isspace_l", H},
++    {"isupper_l", H},
++    {"isxdigit_l", H},
+     {"linux", A},
++    {"llogb", H},
++    {"log10p1", H},
++    {"log2p1", H},
++    {"logp1", H},
++    {"nextdown", H},
++    {"nextup", H},
++    {"pown", H},
++    {"powr", H},
++    {"rootn", H},
++    {"roundeven", H},
++    {"rsqrt", H},
++    {"sinpi", H},
++    {"tanpi", H},
++    {"timeradd", H},
++    {"timerclear", H},
++    {"timercmp", H},
++    {"timerisset", H},
++    {"timersub", H},
++    {"toascii", H},
++    {"toascii_l", H},
++    {"ufromfp", H},
++    {"ufromfpx", H},
+     {"unix", A},
+ };
+ // clang-format on
+@@ -164,6 +273,9 @@ const char* config_group_clause(ConfigGroup g)
+         return "cerastes defines it as Clang 21 does, and your build may be gcc, another Clang or Apple clang";
+     case ConfigGroup::probes:
+         return "the answer is the front end's, not your compiler's";
++    case ConfigGroup::build_headers:
++        return "your build's compiler or C++ library brings its own headers (<float.h>, <tgmath.h>, libstdc++), which define it "
++               "differently from the ones cerastes reads";
+     }
+     return "";
+ }

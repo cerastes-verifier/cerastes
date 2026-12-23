@@ -31,6 +31,13 @@ bool report_program_macros_in_protected_files();
 // An inconsistent invocation tree is an internal error (exit status 3), never a skip.
 void report_file_queries_of_the_program(const std::set<std::pair<std::string, unsigned long>>& written);
 
+// Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672): reports `config_macro_read`
+// for every read of a configuration macro (config_macros.h) by the text of a verified file, directly, through a macro of a system header, the
+// command line or the front end that reaches one, by a name the preprocessor can form, or through an expansion that the program's text starts (read
+// from the macro invocation records), a line once, and returns whether it reported anything.  Verify mode only (the caller checks); called after the
+// encoder and item 4's channel check, only when nothing else was reported.  An inconsistent invocation tree is an internal error (exit status 3).
+bool report_config_macro_reads();
+
 // The directive classifier, exposed for the driver's self-test: whether line `line` (1-based) of `text` belongs to a logical
 // line that, after backslash-newline continuations are joined, begins in code (not inside a block comment, a line comment,
 // a string or character literal or a C++ raw string literal, read from the top of the text) with blanks, `#`, blanks, then `if`

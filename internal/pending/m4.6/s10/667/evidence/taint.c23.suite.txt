@@ -1,0 +1,7 @@
+__GNUC_PREREQ(maj,min)	direct=__GNUC_MINOR__,__GNUC__	reach=__GNUC_MINOR__,__GNUC__	body=((__GNUC__ << 16) + __GNUC_MINOR__ >= ((maj) << 16) + (min))
+__bos(ptr)	direct=__USE_FORTIFY_LEVEL	reach=__USE_FORTIFY_LEVEL	body=__builtin_object_size (ptr, __USE_FORTIFY_LEVEL > 1)
+__glibc_clang_prereq(maj,min)	direct=__clang_major__,__clang_minor__	reach=__clang_major__,__clang_minor__	body=((__clang_major__ << 16) + __clang_minor__ >= ((maj) << 16) + (min))
+__glibc_has_attribute(attr)	direct=__has_attribute	reach=__has_attribute	body=__has_attribute (attr)
+__glibc_has_builtin(name)	direct=__has_builtin	reach=__has_builtin	body=__has_builtin (name)
+__glibc_has_extension(ext)	direct=__has_extension	reach=__has_extension	body=__has_extension (ext)
+__glibc_objsize(__o)	direct=-	reach=__USE_FORTIFY_LEVEL	body=__bos (__o)

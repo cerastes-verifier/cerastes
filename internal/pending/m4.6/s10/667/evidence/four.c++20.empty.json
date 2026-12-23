@@ -1,0 +1,7094 @@
+{
+"__MEMORY_SCOPE_SINGLE": {
+"vals": {
+"ce": "4",
+"gcc": null,
+"clang": "4",
+"clanglc": "4"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"unix": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__SIZE_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "2.22044604925031308084726333618164062e-16F32x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "53",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INTMAX_C": {
+"vals": {
+"ce": "c ## L",
+"gcc": "c ## L",
+"clang": "c##L",
+"clanglc": "c##L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_LEAST8_FMTi__": {
+"vals": {
+"ce": "\"hhi\"",
+"gcc": null,
+"clang": "\"hhi\"",
+"clanglc": "\"hhi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST32_FMTd__": {
+"vals": {
+"ce": "\"d\"",
+"gcc": null,
+"clang": "\"d\"",
+"clanglc": "\"d\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT16_MAX__": {
+"vals": {
+"ce": "6.5504e+4F16",
+"gcc": "6.55040000000000000000000000000000000e+4F16",
+"clang": "6.5504e+4F16",
+"clanglc": "6.5504e+4F16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_WCHAR_T_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "3.40282346638528859811704183484516925e+38F32",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC64X_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1E-6143D64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BITINT_MAXWIDTH__": {
+"vals": {
+"ce": "8388608",
+"gcc": null,
+"clang": "8388608",
+"clanglc": "8388608"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.18973149535723176508575932662800702e+4932F128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "3.38953138925153547590470800371487867e+38BF16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT_MAX__": {
+"vals": {
+"ce": "3.40282347e+38F",
+"gcc": "3.40282346638528859811704183484516925e+38F",
+"clang": "3.40282347e+38F",
+"clanglc": "3.40282347e+38F"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64X_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "3.64519953188247460252840593361941982e-4951F64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FPCLASS_POSNORMAL": {
+"vals": {
+"ce": "0x0100",
+"gcc": null,
+"clang": "0x0100",
+"clanglc": "0x0100"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_LEAST8_FMTd__": {
+"vals": {
+"ce": "\"hhd\"",
+"gcc": null,
+"clang": "\"hhd\"",
+"clanglc": "\"hhd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__CET__": {
+"vals": {
+"ce": null,
+"gcc": "3",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__EDG_SIZE_TYPE__": {
+"vals": {
+"ce": "unsigned long",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTPTR_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32X_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "308",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__STDC_IEC_60559_COMPLEX__": {
+"vals": {
+"ce": null,
+"gcc": "201404L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.79769313486231570814527423731704357e+308F64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__EDG__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__DBL_NORM_MAX__": {
+"vals": {
+"ce": "1.7976931348623157e+308",
+"gcc": "double(1.79769313486231570814527423731704357e+308L)",
+"clang": "1.7976931348623157e+308",
+"clanglc": "1.7976931348623157e+308"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLOAT_WORD_ORDER__": {
+"vals": {
+"ce": null,
+"gcc": "__ORDER_LITTLE_ENDIAN__",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT32_C_SUFFIX__": {
+"vals": {
+"ce": "U",
+"gcc": null,
+"clang": "U",
+"clanglc": "U"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"linux": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.18973149535723176502126385303097021e+4932F64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT8_FMTX__": {
+"vals": {
+"ce": "\"hhX\"",
+"gcc": null,
+"clang": "\"hhX\"",
+"clanglc": "\"hhX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "6.47517511943802511092443895822764655e-4966F128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__STDC_ISO_10646__": {
+"vals": {
+"ce": null,
+"gcc": "201706L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-125)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1E-6DF",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-307)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_SUBNORMAL_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "0.000001E-95DF",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__EDG_VERSION__": {
+"vals": {
+"ce": "700",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "1024",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT64_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__CHAR16_T_AND_CHAR32_T": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__SIZE_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "4.94065645841246544176568792868221372e-324F64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__EDG_PTRDIFF_TYPE__": {
+"vals": {
+"ce": "long",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "0",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__SIGNED_CHARS__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-125)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__GNUC_WIDE_EXECUTION_CHARSET_NAME": {
+"vals": {
+"ce": null,
+"gcc": "\"UTF-32LE\"",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST32_FMTx__": {
+"vals": {
+"ce": "\"x\"",
+"gcc": null,
+"clang": "\"x\"",
+"clanglc": "\"x\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__OPENCL_MEMORY_SCOPE_WORK_ITEM": {
+"vals": {
+"ce": "0",
+"gcc": null,
+"clang": "0",
+"clanglc": "0"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__POINTER_WIDTH__": {
+"vals": {
+"ce": "64",
+"gcc": null,
+"clang": "64",
+"clanglc": "64"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST8_FMTx__": {
+"vals": {
+"ce": "\"hhx\"",
+"gcc": null,
+"clang": "\"hhx\"",
+"clanglc": "\"hhx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "38",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DBL_EPSILON__": {
+"vals": {
+"ce": "2.2204460492503131e-16",
+"gcc": "double(2.22044604925031308084726333618164062e-16L)",
+"clang": "2.2204460492503131e-16",
+"clanglc": "2.2204460492503131e-16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINTMAX_WIDTH__": {
+"vals": {
+"ce": "64",
+"gcc": null,
+"clang": "64",
+"clanglc": "64"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"_BOOL": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST32_FMTo__": {
+"vals": {
+"ce": "\"o\"",
+"gcc": null,
+"clang": "\"o\"",
+"clanglc": "\"o\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST16_FMTX__": {
+"vals": {
+"ce": "\"hX\"",
+"gcc": null,
+"clang": "\"hX\"",
+"clanglc": "\"hX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT16_FMTi__": {
+"vals": {
+"ce": "\"hi\"",
+"gcc": null,
+"clang": "\"hi\"",
+"clanglc": "\"hi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FPCLASS_POSZERO": {
+"vals": {
+"ce": "0x0040",
+"gcc": null,
+"clang": "0x0040",
+"clanglc": "0x0040"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__SSP_STRONG__": {
+"vals": {
+"ce": null,
+"gcc": "3",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__GNUC__": {
+"vals": {
+"ce": "4",
+"gcc": "16",
+"clang": "4",
+"clanglc": "4"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT16_C_SUFFIX__": {
+"vals": {
+"ce": "",
+"gcc": null,
+"clang": "",
+"clanglc": ""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1.17549435082228750796873653722224568e-38BF16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST16_FMTx__": {
+"vals": {
+"ce": "\"hx\"",
+"gcc": null,
+"clang": "\"hx\"",
+"clanglc": "\"hx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__LDBL_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DECIMAL_BID_FORMAT__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DBL_DENORM_MIN__": {
+"vals": {
+"ce": "4.9406564584124654e-324",
+"gcc": "double(4.94065645841246544176568792868221372e-324L)",
+"clang": "4.9406564584124654e-324",
+"clanglc": "4.9406564584124654e-324"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINTMAX_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "38",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT64_C": {
+"vals": {
+"ce": "c ## L",
+"gcc": "c ## L",
+"clang": "c##L",
+"clanglc": "c##L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1.92592994438723585305597794258492732e-34F128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "15",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CHAR8_TYPE__": {
+"vals": {
+"ce": null,
+"gcc": "unsigned char",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__GNUC_MINOR__": {
+"vals": {
+"ce": "2",
+"gcc": "0",
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__VARIADIC_TEMPLATES": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTPTR_WIDTH__": {
+"vals": {
+"ce": "64",
+"gcc": null,
+"clang": "64",
+"clanglc": "64"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT64_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST32_MAX__": {
+"vals": {
+"ce": "2147483647",
+"gcc": "0x7fffffffffffffffL",
+"clang": "2147483647",
+"clanglc": "2147483647"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__WCHAR_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "(-__WCHAR_MAX__ - 1)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INTMAX_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__GNUC_GNU_INLINE__": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT64_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST64_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT_MIN__": {
+"vals": {
+"ce": "1.17549435e-38F",
+"gcc": "1.17549435082228750796873653722224568e-38F",
+"clang": "1.17549435e-38F",
+"clanglc": "1.17549435e-38F"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__tune_k8__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__PTRDIFF_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTMAX_C_SUFFIX__": {
+"vals": {
+"ce": "UL",
+"gcc": null,
+"clang": "UL",
+"clanglc": "UL"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__NO_MATH_INLINES": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT32_FMTu__": {
+"vals": {
+"ce": "\"u\"",
+"gcc": null,
+"clang": "\"u\"",
+"clanglc": "\"u\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT64_C_SUFFIX__": {
+"vals": {
+"ce": "UL",
+"gcc": null,
+"clang": "UL",
+"clanglc": "UL"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "8",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT128_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-4931)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_constexpr": {
+"vals": {
+"ce": "201907L",
+"gcc": "202002L",
+"clang": "202002L",
+"clanglc": "202002L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__GNUC_EXECUTION_CHARSET_NAME": {
+"vals": {
+"ce": null,
+"gcc": "\"UTF-8\"",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST8_FMTx__": {
+"vals": {
+"ce": "\"hhx\"",
+"gcc": null,
+"clang": "\"hhx\"",
+"clanglc": "\"hhx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64X_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "18",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST16_FMTo__": {
+"vals": {
+"ce": "\"ho\"",
+"gcc": null,
+"clang": "\"ho\"",
+"clanglc": "\"ho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64X_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-94)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FPCLASS_SNAN": {
+"vals": {
+"ce": "0x0001",
+"gcc": null,
+"clang": "0x0001",
+"clanglc": "0x0001"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__GNUC_STDC_INLINE__": {
+"vals": {
+"ce": "1",
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1E-95DF",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_named_character_escapes": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202207L",
+"clanglc": "202207L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__EDG_CONSTEXPR_ENABLED__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST16_FMTd__": {
+"vals": {
+"ce": "\"hd\"",
+"gcc": null,
+"clang": "\"hd\"",
+"clanglc": "\"hd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__PTRDIFF_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST8_FMTi__": {
+"vals": {
+"ce": "\"hhi\"",
+"gcc": null,
+"clang": "\"hhi\"",
+"clanglc": "\"hhi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__HAVE_SPECULATION_SAFE_VALUE": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC128_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1E-6143DL",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.79769313486231570814527423731704357e+308F32x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC128_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1E-33DL",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST8_FMTu__": {
+"vals": {
+"ce": "\"hhu\"",
+"gcc": null,
+"clang": "\"hhu\"",
+"clanglc": "\"hhu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32X_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "2.22507385850720138309023271733240406e-308F32x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "308",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_structured_bindings": {
+"vals": {
+"ce": "201606L",
+"gcc": "201606L",
+"clang": "202411L",
+"clanglc": "202411L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT16_FMTX__": {
+"vals": {
+"ce": "\"hX\"",
+"gcc": null,
+"clang": "\"hX\"",
+"clanglc": "\"hX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_BOOL_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FPCLASS_POSINF": {
+"vals": {
+"ce": "0x0200",
+"gcc": null,
+"clang": "0x0200",
+"clanglc": "0x0200"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC32_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "7",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_deduction_guides": {
+"vals": {
+"ce": "201907L",
+"gcc": "201907L",
+"clang": "201703L",
+"clanglc": "201703L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__STDC_IEC_60559_BFP__": {
+"vals": {
+"ce": null,
+"gcc": "201404L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "2.22044604925031308084726333618164062e-16F64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT128_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "113",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC128_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "6145",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST32_TYPE__": {
+"vals": {
+"ce": "int",
+"gcc": "long int",
+"clang": "int",
+"clanglc": "int"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__LONG_LONG_WIDTH__": {
+"vals": {
+"ce": null,
+"gcc": "64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_LEAST64_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST16_MAX__": {
+"vals": {
+"ce": "32767",
+"gcc": "0x7fffffffffffffffL",
+"clang": "32767",
+"clanglc": "32767"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST64_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINTMAX_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT64_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__STDC_IEC_559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__GXX_ABI_VERSION": {
+"vals": {
+"ce": "1002",
+"gcc": "1021",
+"clang": "1002",
+"clanglc": "1002"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC128_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-6142)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-16381)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTPTR_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "9.18354961579912115600575419704879436e-41BF16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT32_FMTx__": {
+"vals": {
+"ce": "\"x\"",
+"gcc": null,
+"clang": "\"x\"",
+"clanglc": "\"x\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST16_WIDTH__": {
+"vals": {
+"ce": "16",
+"gcc": "64",
+"clang": "16",
+"clanglc": "16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_explicit_bool": {
+"vals": {
+"ce": "201806L",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__MEMORY_SCOPE_WVFRNT": {
+"vals": {
+"ce": "3",
+"gcc": null,
+"clang": "3",
+"clanglc": "3"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__clang_major__": {
+"vals": {
+"ce": "21",
+"gcc": null,
+"clang": "21",
+"clanglc": "21"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-16381)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FPCLASS_QNAN": {
+"vals": {
+"ce": "0x0002",
+"gcc": null,
+"clang": "0x0002",
+"clanglc": "0x0002"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST32_FMTo__": {
+"vals": {
+"ce": "\"o\"",
+"gcc": null,
+"clang": "\"o\"",
+"clanglc": "\"o\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "9.999999999999999999999999999999999E6144D64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__ATOMIC_HLE_RELEASE": {
+"vals": {
+"ce": null,
+"gcc": "131072",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.79769313486231570814527423731704357e+308F64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT_EPSILON__": {
+"vals": {
+"ce": "1.19209290e-7F",
+"gcc": "1.19209289550781250000000000000000000e-7F",
+"clang": "1.19209290e-7F",
+"clanglc": "1.19209290e-7F"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT128_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.18973149535723176508575932662800702e+4932F128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "4",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CLANG_ATOMIC_SHORT_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "33",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT128_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__SIZEOF_FLOAT80__": {
+"vals": {
+"ce": null,
+"gcc": "16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_coroutines": {
+"vals": {
+"ce": "201902L",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT_EVAL_METHOD_TS_18661_3__": {
+"vals": {
+"ce": null,
+"gcc": "0",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "3.36210314311209350626267781732175260e-4932F64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_static_call_operator": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202207L",
+"clanglc": "202207L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__SIG_ATOMIC_TYPE__": {
+"vals": {
+"ce": null,
+"gcc": "int",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST8_FMTo__": {
+"vals": {
+"ce": "\"hho\"",
+"gcc": null,
+"clang": "\"hho\"",
+"clanglc": "\"hho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_LEAST64_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__MEMORY_SCOPE_DEVICE": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT32_FMTo__": {
+"vals": {
+"ce": "\"o\"",
+"gcc": null,
+"clang": "\"o\"",
+"clanglc": "\"o\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC128_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "9.999999999999999999999999999999999E6144DL",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT16_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT64_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_nontype_template_parameter_class": {
+"vals": {
+"ce": null,
+"gcc": "201806L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CLANG_ATOMIC_CHAR32_T_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "34",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__seg_gs": {
+"vals": {
+"ce": "__attribute__((address_space(256)))",
+"gcc": null,
+"clang": "__attribute__((address_space(256)))",
+"clanglc": "__attribute__((address_space(256)))"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__WINT_UNSIGNED__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT8_FMTx__": {
+"vals": {
+"ce": "\"hhx\"",
+"gcc": null,
+"clang": "\"hhx\"",
+"clanglc": "\"hhx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST8_FMTX__": {
+"vals": {
+"ce": "\"hhX\"",
+"gcc": null,
+"clang": "\"hhX\"",
+"clanglc": "\"hhX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "3.36210314311209350626267781732175260e-4932F128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INTPTR_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__clang_patchlevel__": {
+"vals": {
+"ce": "8",
+"gcc": null,
+"clang": "8",
+"clanglc": "8"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT32_FMTi__": {
+"vals": {
+"ce": "\"i\"",
+"gcc": null,
+"clang": "\"i\"",
+"clanglc": "\"i\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC128_SUBNORMAL_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "0.000000000000000000000000000000001E-6143DL",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST8_FMTo__": {
+"vals": {
+"ce": "\"hho\"",
+"gcc": null,
+"clang": "\"hho\"",
+"clanglc": "\"hho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_LONG_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINTMAX_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT8_C_SUFFIX__": {
+"vals": {
+"ce": "",
+"gcc": null,
+"clang": "",
+"clanglc": ""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT64_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "4932",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__pie__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_POINTER_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST64_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__RTTI": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT32_FMTX__": {
+"vals": {
+"ce": "\"X\"",
+"gcc": null,
+"clang": "\"X\"",
+"clanglc": "\"X\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLOAT128__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST32_WIDTH__": {
+"vals": {
+"ce": "32",
+"gcc": "64",
+"clang": "32",
+"clanglc": "32"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__GNUG__": {
+"vals": {
+"ce": "4",
+"gcc": "16",
+"clang": "4",
+"clanglc": "4"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT_DENORM_MIN__": {
+"vals": {
+"ce": "1.40129846e-45F",
+"gcc": "1.40129846432481707092372958328991613e-45F",
+"clang": "1.40129846e-45F",
+"clanglc": "1.40129846e-45F"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64X_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.18973149535723176502126385303097021e+4932F64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__OPENCL_MEMORY_SCOPE_WORK_GROUP": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST8_FMTX__": {
+"vals": {
+"ce": "\"hhX\"",
+"gcc": null,
+"clang": "\"hhX\"",
+"clanglc": "\"hhX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "385",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST64_FMTd__": {
+"vals": {
+"ce": "\"ld\"",
+"gcc": null,
+"clang": "\"ld\"",
+"clanglc": "\"ld\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_static_assert": {
+"vals": {
+"ce": "201411L",
+"gcc": "201411L",
+"clang": "202306L",
+"clanglc": "202306L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__ARRAY_OPERATORS": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__PLACEMENT_DELETE": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT16_FMTd__": {
+"vals": {
+"ce": "\"hd\"",
+"gcc": null,
+"clang": "\"hd\"",
+"clanglc": "\"hd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_LEAST32_FMTi__": {
+"vals": {
+"ce": "\"i\"",
+"gcc": null,
+"clang": "\"i\"",
+"clanglc": "\"i\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES": {
+"vals": {
+"ce": "3",
+"gcc": null,
+"clang": "3",
+"clanglc": "3"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT32_C": {
+"vals": {
+"ce": "c ## U",
+"gcc": "c ## U",
+"clang": "c##U",
+"clanglc": "c##U"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__GCC_IEC_559": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT64_C_SUFFIX__": {
+"vals": {
+"ce": "L",
+"gcc": null,
+"clang": "L",
+"clanglc": "L"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_nontype_template_args": {
+"vals": {
+"ce": "201911L",
+"gcc": "201911L",
+"clang": "201411L",
+"clanglc": "201411L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__EDG_IA64_ABI": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT16_NORM_MAX__": {
+"vals": {
+"ce": "6.5504e+4F16",
+"gcc": "6.55040000000000000000000000000000000e+4F16",
+"clang": "6.5504e+4F16",
+"clanglc": "6.5504e+4F16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_CHAR_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__STDC_UTF_16__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__STDC_UTF_32__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__WINT_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "0U",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT32_C_SUFFIX__": {
+"vals": {
+"ce": "",
+"gcc": null,
+"clang": "",
+"clanglc": ""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT16_FMTu__": {
+"vals": {
+"ce": "\"hu\"",
+"gcc": null,
+"clang": "\"hu\"",
+"clanglc": "\"hu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT16_C_SUFFIX__": {
+"vals": {
+"ce": "",
+"gcc": null,
+"clang": "",
+"clanglc": ""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "2.22507385850720138309023271733240406e-308F64",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "4.94065645841246544176568792868221372e-324F32x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC64_SUBNORMAL_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "0.000000000000001E-383DD",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-307)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_LEAST16_FMTd__": {
+"vals": {
+"ce": "\"hd\"",
+"gcc": null,
+"clang": "\"hd\"",
+"clanglc": "\"hd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_deleted_function": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202403L",
+"clanglc": "202403L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__SCHAR_WIDTH__": {
+"vals": {
+"ce": null,
+"gcc": "8",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CLANG_ATOMIC_LLONG_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__SIZE_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INTMAX_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1E-33D64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-1021)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__LITTLE_ENDIAN__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32X_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "1.79769313486231570814527423731704357e+308F32x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_MAX_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "4932",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_LEAST16_FMTi__": {
+"vals": {
+"ce": "\"hi\"",
+"gcc": null,
+"clang": "\"hi\"",
+"clanglc": "\"hi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_template_auto": {
+"vals": {
+"ce": null,
+"gcc": "201606L",
+"clang": "201606L",
+"clanglc": "201606L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__clang_minor__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST32_FMTx__": {
+"vals": {
+"ce": "\"x\"",
+"gcc": null,
+"clang": "\"x\"",
+"clanglc": "\"x\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FPCLASS_NEGNORMAL": {
+"vals": {
+"ce": "0x0008",
+"gcc": null,
+"clang": "0x0008",
+"clanglc": "0x0008"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST64_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__GXX_CONSTEXPR_ASM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_runtime_arrays": {
+"vals": {
+"ce": null,
+"gcc": "198712L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "9.999999E96DF",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_DENORM_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1.40129846432481707092372958328991613e-45F32",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__MEMORY_SCOPE_SYSTEM": {
+"vals": {
+"ce": "0",
+"gcc": null,
+"clang": "0",
+"clanglc": "0"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "6145",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FPCLASS_NEGZERO": {
+"vals": {
+"ce": "0x0020",
+"gcc": null,
+"clang": "0x0020",
+"clanglc": "0x0020"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC128_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "34",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST32_FMTi__": {
+"vals": {
+"ce": "\"i\"",
+"gcc": null,
+"clang": "\"i\"",
+"clanglc": "\"i\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__clang__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-382)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"_WCHAR_T": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1.08420217248550443400745280086994171e-19F64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT8_FMTi__": {
+"vals": {
+"ce": "\"hhi\"",
+"gcc": null,
+"clang": "\"hhi\"",
+"clanglc": "\"hhi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DECIMAL_DIG__": {
+"vals": {
+"ce": "__LDBL_DECIMAL_DIG__",
+"gcc": "21",
+"clang": "__LDBL_DECIMAL_DIG__",
+"clanglc": "__LDBL_DECIMAL_DIG__"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST16_FMTi__": {
+"vals": {
+"ce": "\"hi\"",
+"gcc": null,
+"clang": "\"hi\"",
+"clanglc": "\"hi\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-37)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC64_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1E-15DD",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST16_MAX__": {
+"vals": {
+"ce": "65535",
+"gcc": "0xffffffffffffffffUL",
+"clang": "65535",
+"clanglc": "65535"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__GCC_IEC_559_COMPLEX": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__clang_literal_encoding__": {
+"vals": {
+"ce": "\"UTF-8\"",
+"gcc": null,
+"clang": "\"UTF-8\"",
+"clanglc": "\"UTF-8\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST16_FMTX__": {
+"vals": {
+"ce": "\"hX\"",
+"gcc": null,
+"clang": "\"hX\"",
+"clanglc": "\"hX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "9.999999999999999E384DD",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST64_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__MMX_WITH_SSE__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "1024",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST16_FMTo__": {
+"vals": {
+"ce": "\"ho\"",
+"gcc": null,
+"clang": "\"ho\"",
+"clanglc": "\"ho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__pic__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64X_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "16384",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTPTR_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__EDG_RUNTIME_USES_NAMESPACES": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "15",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST32_TYPE__": {
+"vals": {
+"ce": "unsigned int",
+"gcc": "long unsigned int",
+"clang": "unsigned int",
+"clanglc": "unsigned int"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_variadic_friend": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202403L",
+"clanglc": "202403L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINTMAX_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_rvalue_reference": {
+"vals": {
+"ce": null,
+"gcc": "200610L",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "17",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__ATOMIC_HLE_ACQUIRE": {
+"vals": {
+"ce": null,
+"gcc": "65536",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT8_FMTo__": {
+"vals": {
+"ce": "\"hho\"",
+"gcc": null,
+"clang": "\"hho\"",
+"clanglc": "\"hho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "6",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST16_FMTu__": {
+"vals": {
+"ce": "\"hu\"",
+"gcc": null,
+"clang": "\"hu\"",
+"clanglc": "\"hu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT16_EPSILON__": {
+"vals": {
+"ce": "9.765625e-4F16",
+"gcc": "9.76562500000000000000000000000000000e-4F16",
+"clang": "9.765625e-4F16",
+"clanglc": "9.765625e-4F16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-37)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTMAX_C": {
+"vals": {
+"ce": "c ## UL",
+"gcc": "c ## UL",
+"clang": "c##UL",
+"clanglc": "c##UL"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "7.81250000000000000000000000000000000e-3BF16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT128_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "16384",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_EPSILON__": {
+"vals": {
+"ce": null,
+"gcc": "1.19209289550781250000000000000000000e-7F32",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST8_FMTu__": {
+"vals": {
+"ce": "\"hhu\"",
+"gcc": null,
+"clang": "\"hhu\"",
+"clanglc": "\"hhu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32X_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "17",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__clang_version__": {
+"vals": {
+"ce": "\"21.1.8 \"",
+"gcc": null,
+"clang": "\"21.1.8 (6ubuntu1)\"",
+"clanglc": "\"21.1.8 (6ubuntu1)\""
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32X_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "3.40282346638528859811704183484516925e+38F32",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_FAST16_TYPE__": {
+"vals": {
+"ce": "short",
+"gcc": "long int",
+"clang": "short",
+"clanglc": "short"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_SUBNORMAL_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "0.000000000000000000000000000000001E-6143D64x",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST32_FMTX__": {
+"vals": {
+"ce": "\"X\"",
+"gcc": null,
+"clang": "\"X\"",
+"clanglc": "\"X\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1E-383DD",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FPCLASS_NEGSUBNORMAL": {
+"vals": {
+"ce": "0x0010",
+"gcc": null,
+"clang": "0x0010",
+"clanglc": "0x0010"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT16_FMTx__": {
+"vals": {
+"ce": "\"hx\"",
+"gcc": null,
+"clang": "\"hx\"",
+"clanglc": "\"hx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST64_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INTMAX_C_SUFFIX__": {
+"vals": {
+"ce": "L",
+"gcc": null,
+"clang": "L",
+"clanglc": "L"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__PIE__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT16_DENORM_MIN__": {
+"vals": {
+"ce": "5.9604644775390625e-8F16",
+"gcc": "5.96046447753906250000000000000000000e-8F16",
+"clang": "5.9604644775390625e-8F16",
+"clanglc": "5.9604644775390625e-8F16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__BFLT16_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "128",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__private_extern__": {
+"vals": {
+"ce": "extern",
+"gcc": null,
+"clang": "extern",
+"clanglc": "extern"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "9",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT_EVAL_METHOD__": {
+"vals": {
+"ce": null,
+"gcc": "0",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__cpp_placeholder_variables": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202306L",
+"clanglc": "202306L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FPCLASS_POSSUBNORMAL": {
+"vals": {
+"ce": "0x0080",
+"gcc": null,
+"clang": "0x0080",
+"clanglc": "0x0080"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "36",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST32_FMTu__": {
+"vals": {
+"ce": "\"u\"",
+"gcc": null,
+"clang": "\"u\"",
+"clanglc": "\"u\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"_STDC_PREDEF_H": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT32_FMTd__": {
+"vals": {
+"ce": "\"d\"",
+"gcc": null,
+"clang": "\"d\"",
+"clanglc": "\"d\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__clang_wide_literal_encoding__": {
+"vals": {
+"ce": "\"UTF-32\"",
+"gcc": null,
+"clang": "\"UTF-32\"",
+"clanglc": "\"UTF-32\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT8_FMTd__": {
+"vals": {
+"ce": "\"hhd\"",
+"gcc": null,
+"clang": "\"hhd\"",
+"clanglc": "\"hhd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DBL_MAX__": {
+"vals": {
+"ce": "1.7976931348623157e+308",
+"gcc": "double(1.79769313486231570814527423731704357e+308L)",
+"clang": "1.7976931348623157e+308",
+"clanglc": "1.7976931348623157e+308"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__CLANG_ATOMIC_INT_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_modules": {
+"vals": {
+"ce": "201907L",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC32_MAX_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "97",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINTPTR_FMTx__": {
+"vals": {
+"ce": "\"lx\"",
+"gcc": null,
+"clang": "\"lx\"",
+"clanglc": "\"lx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__SIZE_FMTX__": {
+"vals": {
+"ce": "\"lX\"",
+"gcc": null,
+"clang": "\"lX\"",
+"clanglc": "\"lX\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_pack_indexing": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "202311L",
+"clanglc": "202311L"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST64_FMTu__": {
+"vals": {
+"ce": "\"lu\"",
+"gcc": null,
+"clang": "\"lu\"",
+"clanglc": "\"lu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__VERSION__": {
+"vals": {
+"ce": "\"Clang 21.1.6 (Fedora 21.1.6-1.fc43)\"",
+"gcc": "\"16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50]\"",
+"clang": "\"Ubuntu Clang 21.1.8 (6ubuntu1)\"",
+"clanglc": "\"Ubuntu Clang 21.1.8 (6ubuntu1)\""
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST32_MAX__": {
+"vals": {
+"ce": "4294967295U",
+"gcc": "0xffffffffffffffffUL",
+"clang": "4294967295U",
+"clanglc": "4294967295U"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__INT_FAST8_FMTd__": {
+"vals": {
+"ce": "\"hhd\"",
+"gcc": null,
+"clang": "\"hhd\"",
+"clanglc": "\"hhd\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__OBJC_BOOL_IS_BOOL": {
+"vals": {
+"ce": "0",
+"gcc": null,
+"clang": "0",
+"clanglc": "0"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_HAS_DENORM__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__PIC__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT16_MIN__": {
+"vals": {
+"ce": "6.103515625e-5F16",
+"gcc": "6.10351562500000000000000000000000000e-5F16",
+"clang": "6.103515625e-5F16",
+"clanglc": "6.103515625e-5F16"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__OPENCL_MEMORY_SCOPE_DEVICE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST64_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "24",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT32X_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "53",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CLANG_ATOMIC_CHAR16_T_LOCK_FREE": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT64_C": {
+"vals": {
+"ce": "c ## UL",
+"gcc": "c ## UL",
+"clang": "c##UL",
+"clanglc": "c##UL"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__llvm__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_LEAST64_FMTo__": {
+"vals": {
+"ce": "\"lo\"",
+"gcc": null,
+"clang": "\"lo\"",
+"clanglc": "\"lo\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT16_FMTo__": {
+"vals": {
+"ce": "\"ho\"",
+"gcc": null,
+"clang": "\"ho\"",
+"clanglc": "\"ho\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__BOOL_WIDTH__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INTPTR_FMTi__": {
+"vals": {
+"ce": "\"li\"",
+"gcc": null,
+"clang": "\"li\"",
+"clanglc": "\"li\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__CONSTANT_CFSTRINGS__": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": "1",
+"clanglc": "1"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__OPENCL_MEMORY_SCOPE_SUB_GROUP": {
+"vals": {
+"ce": "4",
+"gcc": null,
+"clang": "4",
+"clanglc": "4"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__MEMORY_SCOPE_WRKGRP": {
+"vals": {
+"ce": "2",
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__cpp_unicode_characters": {
+"vals": {
+"ce": "200704L",
+"gcc": "201411L",
+"clang": "200704L",
+"clanglc": "200704L"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FPCLASS_NEGINF": {
+"vals": {
+"ce": "0x0004",
+"gcc": null,
+"clang": "0x0004",
+"clanglc": "0x0004"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST32_FMTX__": {
+"vals": {
+"ce": "\"X\"",
+"gcc": null,
+"clang": "\"X\"",
+"clanglc": "\"X\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_HAS_QUIET_NAN__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__CLANG_ATOMIC_CHAR8_T_LOCK_FREE": {
+"vals": {
+"ce": null,
+"gcc": null,
+"clang": "2",
+"clanglc": "2"
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": true,
+"ref_eq_gcc": false,
+"ce_eq_clang": false,
+"present": {
+"ce": false,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__EDG_TYPE_TRAITS_ENABLED": {
+"vals": {
+"ce": "1",
+"gcc": null,
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": false,
+"ce_eq_gcc": false,
+"ref_eq_gcc": true,
+"ce_eq_clang": false,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": false,
+"clanglc": false
+}
+},
+"__LLONG_WIDTH__": {
+"vals": {
+"ce": "64",
+"gcc": null,
+"clang": "64",
+"clanglc": "64"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DBL_MIN__": {
+"vals": {
+"ce": "2.2250738585072014e-308",
+"gcc": "double(2.22507385850720138309023271733240406e-308L)",
+"clang": "2.2250738585072014e-308",
+"clanglc": "2.2250738585072014e-308"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__seg_fs": {
+"vals": {
+"ce": "__attribute__((address_space(257)))",
+"gcc": null,
+"clang": "__attribute__((address_space(257)))",
+"clanglc": "__attribute__((address_space(257)))"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT128_HAS_INFINITY__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC_EVAL_METHOD__": {
+"vals": {
+"ce": null,
+"gcc": "2",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__BFLT16_NORM_MAX__": {
+"vals": {
+"ce": null,
+"gcc": "3.38953138925153547590470800371487867e+38BF16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__INT_LEAST32_FMTd__": {
+"vals": {
+"ce": "\"d\"",
+"gcc": null,
+"clang": "\"d\"",
+"clanglc": "\"d\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT_NORM_MAX__": {
+"vals": {
+"ce": "3.40282347e+38F",
+"gcc": "3.40282346638528859811704183484516925e+38F",
+"clang": "3.40282347e+38F",
+"clanglc": "3.40282347e+38F"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__DEC64X_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-6142)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__SIG_ATOMIC_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "(-__SIG_ATOMIC_MAX__ - 1)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__STDC_IEC_559_COMPLEX__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_MIN_10_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-4931)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__DEC64_MANT_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "16",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT8_FMTu__": {
+"vals": {
+"ce": "\"hhu\"",
+"gcc": null,
+"clang": "\"hhu\"",
+"clanglc": "\"hhu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT8_C_SUFFIX__": {
+"vals": {
+"ce": "",
+"gcc": null,
+"clang": "",
+"clanglc": ""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__DBL_IS_IEC_60559__": {
+"vals": {
+"ce": null,
+"gcc": "1",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__FLT64X_DECIMAL_DIG__": {
+"vals": {
+"ce": null,
+"gcc": "21",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_FAST16_FMTx__": {
+"vals": {
+"ce": "\"hx\"",
+"gcc": null,
+"clang": "\"hx\"",
+"clanglc": "\"hx\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__UINT_FAST16_TYPE__": {
+"vals": {
+"ce": "unsigned short",
+"gcc": "long unsigned int",
+"clang": "unsigned short",
+"clanglc": "unsigned short"
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": true,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT32_MIN__": {
+"vals": {
+"ce": null,
+"gcc": "1.17549435082228750796873653722224568e-38F32",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST32_FMTu__": {
+"vals": {
+"ce": "\"u\"",
+"gcc": null,
+"clang": "\"u\"",
+"clanglc": "\"u\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+},
+"__FLT64_MIN_EXP__": {
+"vals": {
+"ce": null,
+"gcc": "(-1021)",
+"clang": null,
+"clanglc": null
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": false,
+"gcc": true,
+"clang": false,
+"clanglc": false
+}
+},
+"__UINT_LEAST16_FMTu__": {
+"vals": {
+"ce": "\"hu\"",
+"gcc": null,
+"clang": "\"hu\"",
+"clanglc": "\"hu\""
+},
+"ce_eq_ref": true,
+"ce_eq_gcc": false,
+"ref_eq_gcc": false,
+"ce_eq_clang": true,
+"present": {
+"ce": true,
+"gcc": false,
+"clang": true,
+"clanglc": true
+}
+}
+}
