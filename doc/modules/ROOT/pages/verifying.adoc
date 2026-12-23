@@ -1763,7 +1763,8 @@ The constructs that are rejected in this version are:
   variadic functions, function pointers, `CERASTES_REQUIRES` on `main`, a
   `main` declared not to return, and `CERASTES_ENSURES` on a function declared
   not to return.
-* *Calls:* of a function with no body in the file and no contract, among them
+* *Calls:* of a function with no body in the file and no contract (a `requires`, an `ensures`, or
+  `cerastes::owning` on a parameter or on the function; a marker or a `decreases` alone is none), among them
   the functions of the C library that <<vlibc,vlibc>> does not cover yet (for
   example `quick_exit`, `+__builtin_trap+`, `+__builtin_unreachable+` and
   `std::terminate`).

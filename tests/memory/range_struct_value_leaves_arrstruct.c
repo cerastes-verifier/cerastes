@@ -19,7 +19,7 @@ struct B {
   struct H hs[2];
 };
 
-void tb(struct B b);
+void tb(struct B b) CERASTES_ENSURES(true);
 
 void pass_ok(struct P *p, [[maybe_unused]] int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n) && n >= 1)
