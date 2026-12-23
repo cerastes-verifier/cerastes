@@ -106,3 +106,4 @@
 - 2026-12-23T19:41:52Z documents committed ca7cabbf (status, handoff, 1,500 evidence files). Memory fable-budget updated. Waiting for the box (boxwait.sh, background).
 - 2026-12-23T19:48:18Z OWNER (message and handoff §8, his edits saved as handoff-owner-answers.md): 738 'Fix it now'; 801 a; 803 b; 800 b; 740 c; 789 a; 'fixing all of these as another session of M4.7 or two before we move onto 4.8'. 801 a contradicts 803 b's text and 'all': asked. Nothing built now (compaction: no new part); documents: the row reopened, planning input written.
 - 2026-12-23T19:49:28Z the owner's answers recorded (questions.md, plan.md's row reopened for sessions 6 and 7, notes/m4.7.md planning input, record 0076, handoff §8: only 801, asked again because 801 a and 803 b disagree).
+- 2026-12-23T19:50:35Z OWNER on 801: 'Yes becuase now it seems more pertinent': built with 803 in sessions 6 and 7. No open question left.

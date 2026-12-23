@@ -22,7 +22,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 ## 2. Owner steps
 
 1. **Merge this branch and push:** `git -C /home/matt/Documents/cerastes/cerastes merge m4.7` (a fast-forward while `main` stays at `a2c6abbe`; if `main` has moved, a merge of documents, or say so to any session), then `git -C /home/matt/Documents/cerastes/cerastes push origin main`. Then the running branches (`s12`, `m5b`, `q1020-main`) take it.
-2. **Answer §8** (one question: your answers to 801 and 803 disagree), and look at 802 in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
+2. **No question is open** (§8). Look at 802 when you like, in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
 3. **Then a planning session for M4.7's sessions 6 and 7** (your message of 2026-12-23), from `internal/notes/m4.7.md`, "For sessions 6 and 7"; it lists the `expect:` lines that change, for your approval. **After those sessions, the planning of M5b's pin move** (your answer 1001: right after M4.7), from `internal/notes/m5b.md`; it brings 744 and 745: a callback type that owns the structure it is a member of. Say so if you want the pin move first.
 4. **Delete when you like,** once `main` holds this branch: the branches `q747-main` and `s16` (keep `m4.7` and its worktree for sessions 6 and 7); on GitHub `s16-c`, `s16-next`, `s16`.
 5. **Carried from `main`'s handoff** (`git show a2c6abbe:internal/handoff.md`, §2): the review of the questions it lists (step 6), macOS CI after the push (step 5), `internal/edg_bugs/0024` upstream (step 10), the parallel lint as a side session (step 11).
@@ -182,9 +182,4 @@ M4.7's, by its plan's §10: record 0076 accepted, the row's planned parts closed
 
 ## 8. Questions for the owner
 
-One question; nothing waits for it before the planning of M4.7's sessions 6 and 7. Your answers of 2026-12-23 to 738, 740, 789, 800 and 803 are in `internal/questions.md`, "M4.7 session 5".
-
-**Question 801, asked again: are two lists in one contract, both possibly empty, built in M4.7's sessions 6 and 7?** **Fail closed** (a correct program is refused or gets a false error; no wrong one verifies). You wrote "a" (leave it) under 801 and "b" under 803, whose text builds 801's fix with it, and your message says "fixing all of these".
-- *The facts.* `append(a, b)` with `CERASTES_REQUIRES(nodes(a) && nodes(b))` gives a false `permission` error when both lists can be empty, because cerastes asks for `a != b`. With lists taken by reference, `nodes(*a) && nodes(*b)` is refused at its line.
-- *Options.* (a) Both stay as they are, home M8. (b) Both are built with 803: about half a session with its audit; the fix is spiked and works. It changes the Viper of existing programs with two lists, and two tests that pin the false error would then verify (their `expect:` lines come to you first).
-- *Recommendation:* (b): `append` is one of the first functions a user writes. *Default while you have not answered:* (a), your literal answer.
+None is open. Your answers of 2026-12-23 to 738, 740, 789, 800, 801 and 803 are in `internal/questions.md`, "M4.7 session 5"; all but 789 are built in M4.7's sessions 6 and 7. Their planning brings you the list of `expect:` lines that would change (738's fix, and the two tests that pin 801's false alarm).

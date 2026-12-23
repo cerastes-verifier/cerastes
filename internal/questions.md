@@ -3837,7 +3837,7 @@ changes in M5b's three fork sessions):
 consider fixing all of these as another session of M4.7 or two before we move onto 4.8". So the row gets one or two more sessions; their input: `internal/notes/m4.7.md`, "For sessions 6 and 7".
 
 - **738** (a function of another file returns the wrong object through a `void *`; **unsound where that file breaks the trust**): **"Fix it now".** The question's fix was (b), a refusal that changes existing `expect:` lines: those are listed for him first.
-- **801** (two lists in one contract that may both be empty; fail closed): **"a"**, both forms stay as they are. It conflicts with his 803 (b), whose text builds 801's (b) with it, and with "all of these": asked again (handoff §8).
+- **801** (two lists in one contract that may both be empty; fail closed): **"a"**, both forms stay as they are. It conflicted with his 803 (b), whose text builds 801's (b) with it, and with "all of these": asked again the same day ("Should 801 be built together with 803?"). **His answer: "Yes becuase now it seems more pertinent"**: (b), both forms are built with 803. The two tests that pin the false alarm go to him before their `expect:` lines change.
 - **803** (`push(&head, -1)`, `push(&head, i - 1)`, `push(&head, p->v)`; a list built by `push(&head, i)` in a loop; fail closed): **"b"**, built before M4.8.
 - **800** (a callback type whose parameter is a table of callbacks; fail closed): **"b"**, built.
 - **740, the third form** (what a predicate says about a callback: `== NULL`, `== f`, a getter that returns it; fail closed): **"c"**, all three.
