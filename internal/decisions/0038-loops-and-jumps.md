@@ -332,7 +332,31 @@ from `goto l_end` lines and needs no rows of its own. **The exception that admit
 an ordinary loop (`return_tail_reaches_end`) goes,** with (1), in the commit that changes the lowering; until then,
 the lint admits both shapes (question 1110: no emitted program has a landing before that commit).
 
+**Added during the session** (questions 1116 and 1117; the advisor; each measured over the corpus's landings first, 0 correct texts refused):
+- **the scope exits of plain locals and structure locals.** A local whose liveness cell some scope exit of the method exhales is exhaled, once, in
+  the landing of every jump it is certainly in scope at. Before S12 no lint rule read these exits at a `return` at all: with one dropped, a
+  function that hands back the address of its dead local lints clean and verifies. Outside landings that is still so (tests guard it;
+  `internal/notes/m4.8.md`), and in a landing where another exit line of the same local stands between its allocation and the jump, or where no exit
+  line of the local is left in the method;
+- **a row over an array of structures bound in a block** may stand in a landing whose one jump stands in that block after the binding (the array
+  bound in an `if` with the `return` in it). Still refused though right: a plain block with such an array that ends in a `return`, a `continue`
+  or a `break`, and arrays in braced `switch` cases. A rule for the first two was built, read and taken out again: it read a jump's scope from the
+  order of the text, which is wrong behind a label, and let a text with two or three exits dropped together lint clean (`internal/notes/m4.8.md`).
+
 *Not built:* a loop's own node variable named in a landing (the plan's 9a admitted it). No row of a `return` names one (its rows are over formals,
 the result, holders, cells, ghosts and temporaries: T-A, T-L), so the lint keeps refusing such a text (`body_local_of`); home
-`internal/notes/m4.8.md`. A program that needs one is T-L's first row: the
-admission is built from that text.
+`internal/notes/m4.8.md`. A program that needs one is T-L's first row: the admission is built from that text.
+
+**As built (S12, session 1, 2026-12-23).**
+- **7a** in `ret()` and the function's epilogue (`src/vir/lower.cpp`, `Fn::landings`; +25 -4 lines): the rows are built where they always were and
+  the finished run is moved into the landing, so their text, order, positions and the numbering of temporaries are the old ones by construction.
+- **Proof that they only moved:** on `main` at `a2c6abbe`, 113 of 13,122 regenerated programs and 37 of 4,890 self-test cases change, and for each
+  an inverse transform gives the old text and map byte for byte; every other text, map and rejection output is identical. Each of the 113 programs
+  was run through Silicon on both binaries: 107 with the same outcome, 6 are the three flips in both modes; no time cost (1,019 s and 1,014 s).
+- **Three pinned false alarms verify** (answer 1102): `own_list_loop_return_in_ordinary.c`, `own_list_loop_return_frame.c`,
+  `loop_reassigned_param_return_no_atom.c`.
+- **A correction to the "Unchanged" paragraph and to question 1111:** in a loop over a list, `return s->count;` with `s` the list's holder is not
+  reported as `permission` at the read: such a loop is refused with a diagnostic (0070 item 11), before S12 too. What is reported at the read is an
+  access through a parameter the function assigns.
+- **The audits:** A (the lowering) passed, no wrong program found; L (the lint) found one hole in the new lint, mended and read again; the last
+  re-read found another in an addition, which was taken out. Each was a text the lowering does not write.

@@ -1,6 +1,6 @@
 // Source of aggregate_array_if_block.vpr(+.map), a lint fixture of ReturnLandingTests (record 0038, Amended by S12, item 9a): an array of structures in an `if` block of a loop, every `return` after it inside the loop, none after the loop (Audit L, F1).
-// The text is the base emitter's (main at 8ad68eb3, `cerastes verify --std=c++20 --keep-vpr` of this file from the repository root), moved into the landing shape by the script
-// internal/pending/s12/planning/tools/move_ret.py: S12's Commit 1 replaces it with the emitter's own output.
+// The text is the emitter's own (record 0038, Amended by S12; `cerastes verify --std=c++20 --keep-vpr` of this file from the repository root, run by the build of S12's lowering),
+// copied unedited.
 #include <cerastes.h>
 struct pt { int x; int y; };
 int probe(int n)

@@ -1,0 +1,110 @@
+30	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	scripts/testdata/returns/locals.c	17	9	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	scripts/testdata/returns/locals.c	16	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+40	postcondition.violated	internal	scripts/testdata/returns/locals.c	16	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+41	not.wellformed	internal	scripts/testdata/returns/locals.c	16	9	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+41	postcondition.violated	internal	scripts/testdata/returns/locals.c	16	9	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+46	not.wellformed	internal	scripts/testdata/returns/locals.c	15	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pt`
+46	postcondition.violated	internal	scripts/testdata/returns/locals.c	15	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pt`
+47	not.wellformed	internal	scripts/testdata/returns/locals.c	15	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pt`
+47	postcondition.violated	internal	scripts/testdata/returns/locals.c	15	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pt`
+48	not.wellformed	internal	scripts/testdata/returns/locals.c	15	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pt`
+48	postcondition.violated	internal	scripts/testdata/returns/locals.c	15	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pt`
+49	not.wellformed	internal	scripts/testdata/returns/locals.c	15	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pt`
+49	postcondition.violated	internal	scripts/testdata/returns/locals.c	15	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pt`
+54	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe`
+55	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe`
+56	not.wellformed	internal	scripts/testdata/returns/locals.c	8	5	internal check: well-formedness of the contract of `probe`
+57	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe`
+57	postcondition.violated	internal	scripts/testdata/returns/locals.c	7	5	internal check: Silicon's own check of the postcondition of `probe`
+58	not.wellformed	internal	scripts/testdata/returns/locals.c	9	5	internal check: well-formedness of the contract of `probe`
+58	postcondition.violated	internal	scripts/testdata/returns/locals.c	9	5	internal check: Silicon's own check of the postcondition of `probe`
+80	invariant.not.established	internal	scripts/testdata/returns/locals.c	14	3	internal check: automatic range invariant of `i`
+80	invariant.not.preserved	internal	scripts/testdata/returns/locals.c	14	3	internal check: automatic range invariant of `i`
+81	invariant.not.established	invariant-entry	scripts/testdata/returns/locals.c	12	3	this loop invariant may not hold on entry
+81	invariant.not.preserved	invariant-preserved	scripts/testdata/returns/locals.c	12	3	this loop invariant may not be preserved by an iteration
+82	invariant.not.established	overflow	scripts/testdata/returns/locals.c	13	24	signed `int` subtraction may overflow
+82	invariant.not.preserved	overflow	scripts/testdata/returns/locals.c	13	24	signed `int` subtraction may overflow
+83	termination.failed	termination	scripts/testdata/returns/locals.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+85	call.precondition	internal	scripts/testdata/returns/locals.c	15	15	internal check: Silicon's own check of the allocation of `s`
+86	call.precondition	internal	scripts/testdata/returns/locals.c	16	9	internal check: Silicon's own check of the allocation of `x`
+87	call.precondition	internal	scripts/testdata/returns/locals.c	17	9	internal check: Silicon's own check of the allocation of `a`
+89	assert.failed	permission	scripts/testdata/returns/locals.c	15	20	writes `s.x` without owning it: the object it points to may have ended
+93	assert.failed	permission	scripts/testdata/returns/locals.c	15	23	writes `s.y` without owning it: the object it points to may have ended
+96	assert.failed	permission	scripts/testdata/returns/locals.c	16	11	writes `x` without owning it: a callee may have kept its object
+99	assert.failed	out-of-bounds	scripts/testdata/returns/locals.c	17	17	writes `a[0]`, whose index may be outside `a`
+101	assert.failed	permission	scripts/testdata/returns/locals.c	17	17	writes `a[0]` without owning it: a callee may have kept its object
+104	assert.failed	out-of-bounds	scripts/testdata/returns/locals.c	17	20	writes `a[1]`, whose index may be outside `a`
+106	assert.failed	permission	scripts/testdata/returns/locals.c	17	20	writes `a[1]` without owning it: a callee may have kept its object
+122	call.precondition	internal	scripts/testdata/returns/locals.c	21	17	internal check: Silicon's own check of the allocation of `t`
+124	assert.failed	permission	scripts/testdata/returns/locals.c	21	22	writes `t.x` without owning it: the object it points to may have ended
+128	assert.failed	permission	scripts/testdata/returns/locals.c	21	25	writes `t.y` without owning it: the object it points to may have ended
+131	assert.failed	permission	scripts/testdata/returns/locals.c	22	12	reads `t.x` without owning it: the object it points to may have ended
+132	assert.failed	uninitialized	scripts/testdata/returns/locals.c	22	12	`t.x` may be read here before it is given a value
+137	assert.failed	lifetime	scripts/testdata/returns/locals.c	25	7	the address of `t.x` may still be in use when its lifetime ends
+138	assert.failed	lifetime	scripts/testdata/returns/locals.c	25	7	the address of `t.y` may still be in use when its lifetime ends
+139	assert.failed	lifetime	scripts/testdata/returns/locals.c	25	7	the address of `t` may still be in use when its lifetime ends
+142	assert.failed	lifetime	scripts/testdata/returns/locals.c	26	5	the address of `t.x` may still be in use when its lifetime ends
+143	assert.failed	lifetime	scripts/testdata/returns/locals.c	26	5	the address of `t.y` may still be in use when its lifetime ends
+144	assert.failed	lifetime	scripts/testdata/returns/locals.c	26	5	the address of `t` may still be in use when its lifetime ends
+147	assert.failed	permission	scripts/testdata/returns/locals.c	28	12	reads `s.x` without owning it: the object it points to may have ended
+148	assert.failed	uninitialized	scripts/testdata/returns/locals.c	28	12	`s.x` may be read here before it is given a value
+150	assert.failed	permission	scripts/testdata/returns/locals.c	29	17	reads `s.x` without owning it: the object it points to may have ended
+151	assert.failed	uninitialized	scripts/testdata/returns/locals.c	29	17	`s.x` may be read here before it is given a value
+152	assert.failed	null-dereference	scripts/testdata/returns/locals.c	29	22	dereferences `p`, which may be null
+153	assert.failed	permission	scripts/testdata/returns/locals.c	29	22	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+154	assert.failed	uninitialized	scripts/testdata/returns/locals.c	29	22	`*p` may be read here before it is given a value
+155	assert.failed	overflow	scripts/testdata/returns/locals.c	29	20	signed `int` addition may overflow
+156	assert.failed	out-of-bounds	scripts/testdata/returns/locals.c	29	28	reads `a[0]`, whose index may be outside `a`
+157	assert.failed	permission	scripts/testdata/returns/locals.c	29	28	reads `a[0]` without owning it: a callee may have kept its object
+158	assert.failed	uninitialized	scripts/testdata/returns/locals.c	29	28	`a[0]` may be read here before it is given a value
+159	assert.failed	overflow	scripts/testdata/returns/locals.c	29	25	signed `int` subtraction may overflow
+170	assert.failed	overflow	scripts/testdata/returns/locals.c	37	6	signed `int` addition may overflow
+172	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	38	3	the address of an element of `a` may still be in use when its lifetime ends
+173	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	38	3	the address of an element of `a` may still be in use when its lifetime ends
+174	assert.failed	lifetime	scripts/testdata/returns/locals.c	38	3	the address of `a` may still be in use when its lifetime ends
+178	assert.failed	lifetime	scripts/testdata/returns/locals.c	38	3	the address of `x` may still be in use when its lifetime ends
+180	assert.failed	lifetime	scripts/testdata/returns/locals.c	38	3	the address of `s.x` may still be in use when its lifetime ends
+181	assert.failed	lifetime	scripts/testdata/returns/locals.c	38	3	the address of `s.y` may still be in use when its lifetime ends
+182	assert.failed	lifetime	scripts/testdata/returns/locals.c	38	3	the address of `s` may still be in use when its lifetime ends
+186	assert.failed	postcondition	scripts/testdata/returns/locals.c	39	3	the postcondition of `probe` may not hold	scripts/testdata/returns/locals.c:9:this is the postcondition
+188	assert.failed	missing-return	scripts/testdata/returns/locals.c	40	1	control may reach the end of `probe` without returning a value
+191	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `t.x` may still be in use when its lifetime ends
+192	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `t.y` may still be in use when its lifetime ends
+193	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `t` may still be in use when its lifetime ends
+195	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	23	9	the address of an element of `a` may still be in use when its lifetime ends
+196	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	23	9	the address of an element of `a` may still be in use when its lifetime ends
+197	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `a` may still be in use when its lifetime ends
+201	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `x` may still be in use when its lifetime ends
+203	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `s.x` may still be in use when its lifetime ends
+204	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `s.y` may still be in use when its lifetime ends
+205	assert.failed	lifetime	scripts/testdata/returns/locals.c	23	9	the address of `s` may still be in use when its lifetime ends
+207	assert.failed	postcondition	scripts/testdata/returns/locals.c	23	9	the postcondition of `probe` may not hold	scripts/testdata/returns/locals.c:9:this is the postcondition
+210	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	29	9	the address of an element of `a` may still be in use when its lifetime ends
+211	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	29	9	the address of an element of `a` may still be in use when its lifetime ends
+212	assert.failed	lifetime	scripts/testdata/returns/locals.c	29	9	the address of `a` may still be in use when its lifetime ends
+216	assert.failed	lifetime	scripts/testdata/returns/locals.c	29	9	the address of `x` may still be in use when its lifetime ends
+218	assert.failed	lifetime	scripts/testdata/returns/locals.c	29	9	the address of `s.x` may still be in use when its lifetime ends
+219	assert.failed	lifetime	scripts/testdata/returns/locals.c	29	9	the address of `s.y` may still be in use when its lifetime ends
+220	assert.failed	lifetime	scripts/testdata/returns/locals.c	29	9	the address of `s` may still be in use when its lifetime ends
+222	assert.failed	postcondition	scripts/testdata/returns/locals.c	29	9	the postcondition of `probe` may not hold	scripts/testdata/returns/locals.c:9:this is the postcondition
+225	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	33	7	the address of an element of `a` may still be in use when its lifetime ends
+226	assert.failed[insufficient.permission]	lifetime	scripts/testdata/returns/locals.c	33	7	the address of an element of `a` may still be in use when its lifetime ends
+227	assert.failed	lifetime	scripts/testdata/returns/locals.c	33	7	the address of `a` may still be in use when its lifetime ends
+231	assert.failed	lifetime	scripts/testdata/returns/locals.c	33	7	the address of `x` may still be in use when its lifetime ends
+233	assert.failed	lifetime	scripts/testdata/returns/locals.c	33	7	the address of `s.x` may still be in use when its lifetime ends
+234	assert.failed	lifetime	scripts/testdata/returns/locals.c	33	7	the address of `s.y` may still be in use when its lifetime ends
+235	assert.failed	lifetime	scripts/testdata/returns/locals.c	33	7	the address of `s` may still be in use when its lifetime ends
+237	assert.failed	postcondition	scripts/testdata/returns/locals.c	33	7	the postcondition of `probe` may not hold	scripts/testdata/returns/locals.c:9:this is the postcondition
+244	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+245	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe (well-formedness)`
+246	not.wellformed	internal	scripts/testdata/returns/locals.c	7	5	internal check: well-formedness of the contract of `probe (well-formedness)`

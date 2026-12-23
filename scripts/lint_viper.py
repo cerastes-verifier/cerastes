@@ -44,7 +44,8 @@ status 1) on:
 * jumps (decision 0014 item 9): a backward `goto` (a `goto L` whose `label L` is earlier in the
   same method: a cycle that Silicon does not check for termination), a `label` that carries
   `invariant` clauses (an unchecked loop) and a label defined twice in one method.  A forward
-  `goto` and a label without invariants (`goto l_end` ... `label l_end`) are fine; and (decision 0015)
+  `goto` and a label without invariants (`goto l_end` ... `label l_end`) are fine, but no `goto l_end` stands inside a `while` (decision 0038, amended by S12: a `return` inside a loop jumps to its
+  landing `label l_ret__<k>` outside every loop); and (decision 0015)
   a forward `goto` into a block: the `label` must sit in a block (a `{ ... }`: the method body, a
   `while` body, an `if` or `else` branch) that also encloses the `goto`, so a jump goes outward or
   stays in its block, never into a loop (which would skip the invariant check on entry) or a branch
@@ -266,12 +267,12 @@ Loops over lists (record 0071 items 8, 10, 11 and 12, M4.5f4 Part C; `lint_list_
 there, each by positive identification and none by reliance on record 0070's loop rules (audit BL SF1).  A loop holds `(PL, v)` when its invariant holds `v`'s unit (`loop_units`); `v` is a variable of the
 loop's own body when the method declares it (`var v`) and every other mention of it stands inside the loop's braces (`body_local_of`: an allocating loop's own node, whose names the encoder makes unique;
 audit CL, S1).  In a loop: a guarded inserted `unfold`, a written `fold` or a written `unfold` of `v` only when the innermost loop holds `(PL, v)` or declares `v`; a fold on demand only over a bare
-variable the innermost loop holds or declares (its back edge, a call's hand-over of a holder or of a node the body declares, an allocating loop's own node before its inner loop), or in the tail of a `return` (only rows, leaf snapshots and
-further blocks up to `goto l_end`: the return's hand-over, which stands in an ordinary loop too).  What the lint does NOT see is Silicon's: that a holder is not overwritten between its unit and the loop's
+variable the innermost loop holds or declares (its back edge, a call's hand-over of a holder or of a node the body declares, an allocating loop's own node before its inner loop); a `return`'s hand-over stands in no loop (decision 0038, amended by S12).
+What the lint does NOT see is Silicon's: that a holder is not overwritten between its unit and the loop's
 rows (audit BL atk2c), that the rows of a fold on demand hold, and that its presence at an entry or a back edge is there (`viper_mutate.py`).  The measure `decreases PL(v)` is a `while`'s only
 `decreases` line, over a declared list predicate and a `v` whose unit the loop holds, its map entries `termination.failed`/`termination`; the same text anywhere else stays refused by the predicate-name
-net.  A loop is a predicate loop when its invariant holds a unit, when a `fold` or `unfold` statement of its own stands in it or a fold on demand that is no `return`'s tail (a call's hand-over: record 0071
-item 8 "Loops", the call counts as holding a `fold`; a `return`'s tail in an ordinary loop does not make it one, A-2 S3; audit CL, B1), when a loop inside it holds a LIST unit (a user's predicate in an
+net.  A loop is a predicate loop when its invariant holds a unit, when a `fold` or `unfold` statement of its own stands in it or a fold on demand (a call's hand-over: record 0071
+item 8 "Loops", the call counts as holding a `fold`; audit CL, B1), when a loop inside it holds a LIST unit (a user's predicate in an
 inner loop's invariant does not count), or when it STATES a call of a method whose header holds a node instance in its `requires` or its `ensures` (record 0073 item 16, the call trigger: `holder_methods`,
 `loop_calls_holder`; the encoder's `stmt_holds_fold`); its back edge is the token row `false` and one row `forperm x [PL(x)] :: x == null` followed by one `|| (x == a)` per list unit it holds, and no `<= write` row; an
 ordinary loop's row in a file that declares a list predicate is `x == null`.  A predicate loop beside a `requires` block site (item 11) is no rule of its own: the loop holds only units, so nothing of the
@@ -296,7 +297,7 @@ mention of `G` but its liveness cell and its nullness (no token, no cell, no ins
 same snapshot and amount inside the enclosing loop's body right before it (`leaf_place_snapshots`: every enclosing loop an ordinary loop carrying a place of the same leaf; `lint_ghost_refs` exempts exactly these assignments, the
 older in-loop `lb_` of a place through a heap read stays refused).  Item 14, `lint_list_loops` and `lint_null_fold_runs`: in
 a loop, the fold on demand over the LOADED LEAF of a variable the loop holds or declares (the hand-over by block site of a node) stands only with its own empty instance right before it, `if (L == null) { fold
-acc(PL(null), write) }`, and the null fold stands there even as the first block of its predicate (a block over a loaded leaf outside a loop, or in a `return`'s tail, keeps 0071's text: no null fold); any other
+acc(PL(null), write) }`, and the null fold stands there even as the first block of its predicate (a block over a loaded leaf outside a loop keeps 0071's text: no null fold); any other
 operand stays refused.  The alias guards' direction, the not-lost row's presence and the rows' texts are not read (the rows are `assert` rows: `viper_mutate.py`'s; either direction of a guard is sound).
 
 Mutual cycles and links into another node (record 0073 items 2, 8 and 16, M4.5f5 Part C; `pred_body_problem`, `node_predicate_problem`, `link_table_problem`, `cycle_problem`, `pointee_link_field`).  A node
@@ -400,7 +401,7 @@ import itertools
 import re
 import sys
 from pathlib import Path
-from typing import Callable, NamedTuple
+from typing import Callable, Container, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_tests as rt  # noqa: E402
@@ -6655,10 +6656,10 @@ def lint_null_fold_runs(src: Source, decls: list[Decl], add: Callable[[int, str]
                 k += 1
                 continue
             pred = fm.group("pred")
-            # record 0073 item 14: a fold on demand over a loaded leaf `loc(member(v, k), 0).v_ptr_T` inside a loop that is no `return`'s tail (a call's hand-over of a node the loop holds or declares: `lint_list_loops` judges
+            # record 0073 item 14: a fold on demand over a loaded leaf `loc(member(v, k), 0).v_ptr_T` inside a loop (a call's hand-over of a node the loop holds or declares: `lint_list_loops` judges
             # whose) makes its own empty instance first, as the first instance of its predicate too
             lm = _LINK1_RE.match(fm.group("a"))
-            in_loop_leaf = lm is not None and any(lp.open < at < lp.close for lp in viper_loops(src, d)) and not return_tail_reaches_end(src, d, skip_block(src, at))
+            in_loop_leaf = lm is not None and any(lp.open < at < lp.close for lp in viper_loops(src, d))
             if in_loop_leaf and guard is None:
                 add(at, f"the fold on demand over the loaded leaf `{_clip_text(fm.group('a'))}` of a variable a loop holds makes its own empty instance first: `if ({_clip_text(fm.group('a'))} == null) {{ fold acc({pred}(null), write) }}` "
                         "right before it, even as the only instance of its predicate (record 0073 item 14)")
@@ -7497,7 +7498,7 @@ def lint_loop_row_presence(src: Source, decls: list[Decl], entries: list[MapEntr
 # Predicates in loops and measures (record 0070 items 9 to 13, M4.5f2 Part D).  G rules, default deny: the unit of an instance in a loop's `invariant`, the leak rows
 # at a predicate loop's back edge (the exemption over the loop's own instance variables: record 0067 item 15 (a) AMENDED), a getter application in an `invariant` (after the
 # unit it is over) and alone in a `decreases`, and `old((G ? pg(args) : d))` in an `invariant`.  A predicate loop is a `while` whose invariant holds an instance, or that holds
-# a `fold` or an `unfold` statement anywhere inside it (item 11), or a fold on demand there that is no `return`'s tail (a call's hand-over, a nested loop's entry or back edge: record 0071 item 8),
+# a `fold` or an `unfold` statement anywhere inside it (item 11), or a fold on demand there (a call's hand-over, a nested loop's entry or back edge: record 0071 item 8),
 # or that holds an inner loop with a LIST instance in its invariant (`is_predicate_loop`).
 # ---------------------------------------------------------------------------
 
@@ -7576,25 +7577,12 @@ def skip_block(src: Source, n: int) -> int:
 
 
 def loop_has_fold(src: Source, d: Decl, loop: ViperLoop) -> bool:
-    """A `fold` or `unfold` STATEMENT stands inside the loop (nested loops included), or a fold on demand that is no `return`'s tail: the statements of the user's (record 0070 item 11) and of the reader
+    """A `fold` or `unfold` STATEMENT stands inside the loop (nested loops included), or a fold on demand: the statements of the user's (record 0070 item 11) and of the reader
     (the guarded inserted `unfold`, the written `fold`/`unfold`: record 0071 items 6, 8, 9), and the hand-over of a call or a loop inside it (record 0071 item 8 "Loops": a call whose contract holds a list
     instance, and a loop whose invariants hold one, count as holding a `fold`, so a loop that holds one is a predicate loop for the reader, the checker and the lowering; Audit CL, B1).  The block
-    `if (perm(PL(a)) < write) { rows; fold }` is NO such statement only as the tail of a `return` (`return_tail_reaches_end`: only rows, leaf snapshots and further blocks up to `goto l_end`): the one
-    fold on demand that runs in an ordinary loop, because it leaves the loop (record 0071 item 8; A-2 S3).  Every other fold on demand the encoder writes inside a loop is a call's hand-over (its call
-    follows the block) or a nested loop's entry or back edge, and that loop is a predicate loop; the fold inside the block is the block's own (skipped with it)."""
-    n = loop.open + 1
-    while n < loop.close:
-        c = src.code[n - 1]
-        if _LIST_IF_FOLD_RE.match(c) is not None:
-            after = skip_block(src, n)
-            if not return_tail_reaches_end(src, d, after):
-                return True
-            n = after
-            continue
-        if PRED_FOLD_RE.match(c) is not None or LIST_FOLD_LINK_RE.match(c) is not None:
-            return True
-        n += 1
-    return False
+    `if (perm(PL(a)) < write) { rows; fold }` in a loop is a call's hand-over (its call follows the block) or a nested loop's entry or back edge, and that loop is a predicate loop: a `return`'s folds stand
+    in its landing, outside every loop (record 0038, Amended by S12)."""
+    return any(rx.match(src.code[n - 1]) for n in range(loop.open + 1, loop.close) for rx in (_LIST_IF_FOLD_RE, PRED_FOLD_RE, LIST_FOLD_LINK_RE))
 
 
 def predicate_unit_lines(src: Source, decls: list[Decl], shapes: dict[str, PredShape]) -> set[int]:
@@ -7643,8 +7631,8 @@ def loop_calls_holder(src: Source, loop: ViperLoop) -> bool:
 
 
 def is_predicate_loop(src: Source, d: Decl, loop: ViperLoop, shapes: dict[str, PredShape]) -> bool:
-    """Record 0070 item 11 with record 0071 item 8 ("Loops"): the invariant holds an instance, or a `fold` or an `unfold` statement or a fold on demand that is no `return`'s tail stands anywhere inside the loop
-    (nested loops included: `loop_has_fold`; every fold on demand in a loop but a `return`'s tail stands for a call's hand-over, or for a nested loop's entry or back edge), or a loop inside it holds a LIST instance (the trigger of 0071 item 8; a user's predicate in an inner loop's invariant does not count: 0070's programs keep their Viper)."""
+    """Record 0070 item 11 with record 0071 item 8 ("Loops"): the invariant holds an instance, or a `fold` or an `unfold` statement or a fold on demand stands anywhere inside the loop
+    (nested loops included: `loop_has_fold`; every fold on demand in a loop stands for a call's hand-over, or for a nested loop's entry or back edge), or a loop inside it holds a LIST instance (the trigger of 0071 item 8; a user's predicate in an inner loop's invariant does not count: 0070's programs keep their Viper)."""
     if loop_units(src, d, loop, shapes) or loop_has_fold(src, d, loop) or loop_calls_holder(src, loop):
         return True
     return any(inner is not loop and loop.open < inner.open and inner.close < loop.close
@@ -8028,24 +8016,6 @@ def lint_predicate_loops(src: Source, decls: list[Decl], entries: list[MapEntry]
 LIST_MEASURE_RE = re.compile(rf"^\s*decreases (?P<pred>PL_[A-Za-z0-9_]+__[0-9]+)\((?P<a>{_IDENT})\)\s*$", re.A)
 
 
-def return_tail_reaches_end(src: Source, d: Decl, start: int) -> bool:
-    """Whether the lines from `start` on are the rest of a `return`'s tail (record 0071 items 8 and 12): only `assert` lines, leaf snapshots, further folds on demand (each a block of its own) and then `goto l_end`."""
-    k = start
-    while k <= d.end_line:
-        code = src.code[k - 1]
-        c = code.strip()
-        if c == "goto l_end":
-            return True
-        if _LIST_IF_FOLD_RE.match(code) is not None:
-            k = skip_block(src, k)
-            continue
-        if c == "" or LIST_SNAP_ASSIGN_RE.match(code) is not None or (c.startswith("assert ") and "{" not in c and "}" not in c and ";" not in c):
-            k += 1
-            continue
-        return False
-    return False
-
-
 def body_local_of(src: Source, d: Decl, lp: ViperLoop, v: str) -> bool:
     """`v` is a variable declared in the loop's body: a `var v: Ref` of the method whose every other mention stands inside the loop's braces (the encoder's names are unique per declaration, `v_n__2`;
     a node variable that the body declares is no carrier of the loop and need not be one: the loop's back-edge rows check that nothing of it outlives the iteration)."""
@@ -8071,8 +8041,7 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
         that loop holds `(PL, v)` or declares `v`: a node variable that an ordinary loop uses and does not declare is no output of the encoder (audit BL atk2a: no list row either; atk2b, atk2c, atk2d are the
         shape of an allocating loop and stand, Silicon reports their leak at the back edge's list row);
       * a fold on demand `if (perm(PL(a)) < write) {` ... `}` stands in a loop in two places: over a bare `a` that the loop holds or declares (the back edge, a call's hand-over of a holder or of a node the body
-        declares, an allocating loop's own node before its inner loop: item 8); or in the tail of a `return` (up to its `goto l_end`, only rows, leaf snapshots and blocks: the return's hand-over, whatever loop it
-        leaves, A-2 S3); or over the literal `null` (the empty instance of a call `f(NULL)`: it holds nothing, record 0073 item 6).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
+        declares, an allocating loop's own node before its inner loop: item 8); or over the literal `null` (the empty instance of a call `f(NULL)`: it holds nothing, record 0073 item 6).  Its place before a loop that holds `(PL, a)` is no rule (position is not one; the presence of the entry's fold is `viper_mutate.py`'s);
       * a measure `decreases PL(v)` (item 10) is the loop's one `decreases` line, over a declared list predicate and a `v` whose unit the loop's invariant holds, its map entries `termination.failed` with the
         category `termination` (the clause, or the loop keyword when implied) and, at most, `predicateinstance.no.access` beside it (record 0074 item 20: `instance_measure_rows_problem`; the line is added
         to `instance_measures` when all of this holds).  The same text anywhere else (a loop that does not hold `v`; a method's head is `lint_predicates`': record 0073 item 16) stays refused: the lines it classifies are
@@ -8110,7 +8079,6 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                 pred, a = fm.group("pred"), fm.group("a")
                 if not is_list_pred(pred):
                     continue
-                after = skip_block(src, n)
                 # the literal `null` (a call's argument `f(NULL)` in a loop: the empty instance, which holds nothing; the same block stands outside a loop, `lint_list_blocks`) is admitted by its whole text: `a == "null"`
                 ok = a == "null" or (re.fullmatch(_IDENT, a) is not None and mine(inner, pred, a))
                 # record 0073 items 14 and 16: a hand-over by block site of a node variable the loop holds or declares: the fold on demand stands over the LOADED LEAF of that variable, `loc(member(v, k), 0).v_ptr_T`, and
@@ -8119,10 +8087,10 @@ def lint_list_loops(src: Source, decls: list[Decl], shapes: dict[str, PredShape]
                 lm = _LINK1_RE.match(a)
                 if not ok and lm is not None and re.fullmatch(r"v_[\w$']*__[0-9]+", lm.group("root")) is not None and mine(inner, pred, lm.group("root")) and guarded_null_fold(src, n - 3) is not None:
                     ok = True
-                if not ok and not return_tail_reaches_end(src, d, after):
-                    add(n, f"a fold on demand inside a loop stands over a bare variable that the loop's invariant holds (the unit of `{pred}({_clip_text(a)})`) or that its own body declares, or in the tail of a "
-                           "`return` (up to its `goto l_end`), or over the literal `null`, or over the loaded leaf of such a variable with the fold of its own empty instance right before it (record 0073 item 14): "
-                           "this one is none of the four (record 0071 item 8, \"Loops\")")
+                if not ok:
+                    add(n, f"a fold on demand inside a loop stands over a bare variable that the loop's invariant holds (the unit of `{pred}({_clip_text(a)})`) or that its own body declares, or over "
+                           "the literal `null`, or over the loaded leaf of such a variable with the fold of its own empty instance right before it (record 0073 item 14): "
+                           "this one is none of the three (record 0071 item 8, \"Loops\")")
             elif sm is not None and n not in fod_lines and inner is not None and is_list_pred(sm.group("pred")) and sm.group("a") != "null":
                 pred, v = sm.group("pred"), sm.group("a")
                 if not mine(inner, pred, v):
@@ -9892,6 +9860,8 @@ LIVE_EXHALE_RE = re.compile(rf"^\s*exhale\s+acc\(lvloc\(block_of\((?P<v>{IDENT})
 END_LABEL_RE = re.compile(r"^\s*label\s+l_end\s*$")
 GOTO_END_RE = re.compile(r"^\s*goto\s+l_end\s*$")
 LIVE_WRITE_RE = re.compile(rf"^\s*assert\s+perm\(lvloc\(block_of\((?P<v>{IDENT})\)\)\.lv\)\s*==\s*write\b")
+LIVE_CELL_RE = re.compile(rf"^acc\(lvloc\(block_of\((?P<v>{IDENT})\)\)\.lv\)$")
+ALLOC_CELL_RE = re.compile(rf"^\s*(?P<v>{IDENT})\s*:=\s*alloc_[\w$']+\s*\(")
 
 
 def _aggregate_leaf_rows(src: Source, d: Decl) -> list[tuple[int, str, str, tuple[int, ...], str, str, str]]:
@@ -9943,6 +9913,9 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
             want = {(chain, f"{kind}_{t}") for chain, t in leaves.items() for kind in "vd"}
             count = int(m.group("n")) if re.fullmatch(r"[0-9]+", m.group("n").strip()) else None
             allocs[m.group("v")] = (n, count, want)
+        landings = return_landings(src, d)[0]
+        if landings is not None:
+            _landing_cell_exits(src, d, landings, allocs, add)
         if not allocs:
             continue
         rows = [r for r in _aggregate_leaf_rows(src, d) if r[2] in allocs]
@@ -10022,7 +9995,6 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 add(n, f"the exit's `exhale` of the liveness cell of `{x}` is not directly preceded by the exhales of its rows (decision 0064 item 6: every way out exhales "
                        "exactly what the allocation gave)")
         end_label = next((n for n in range(d.end_line, d.line - 1, -1) if END_LABEL_RE.match(src.code[n - 1])), None)
-        landings = return_landings(src, d)[0]
         for x, (at, _count, _want) in allocs.items():
             if landings is not None:
                 _landing_scope_exits(src, d, x, at, landings, add)
@@ -10061,6 +10033,49 @@ def lint_scope_exits(src: Source, decls: list[Decl], add: Callable[[int, str], N
                            "(decision 0064 item 6: every way out exhales exactly what the allocation gave)")
                 have = False
                 seen_goto = seen_goto or is_goto
+
+
+def scope_exit_cell(code: str) -> str | None:
+    """X when the line is a scope exit's `exhale` of the liveness cell of X: an unguarded chain of full-permission `acc(...)`, one of them `acc(lvloc(block_of(X)).lv)` (the bare line of an array, the one
+    `exhale` of a scalar's or a structure's cells), else None."""
+    m = re.match(r"^\s*exhale\s+(?P<e>.+?)\s*$", code)
+    if m is None:
+        return None
+    try:
+        parts = _flatten_and(m.group("e"))
+    except ValueError:
+        return None
+    if not all(p.startswith("acc(") and _group_end(p, 3) == len(p) - 1 and len(_split_top(p[4:-1], ",")) == 1 for p in parts):
+        return None
+    cells = [lm.group("v") for p in parts if (lm := LIVE_CELL_RE.match(p)) is not None]
+    return cells[0] if len(cells) == 1 else None
+
+
+def _landing_cell_exits(src: Source, d: Decl, landings: Landings, arrays: Container[str], add: Callable[[int, str], None]) -> None:
+    """Record 0038 item 9a, the locals that are not arrays of structures (those: `_landing_scope_exits`): a local whose liveness cell some scope exit of the method exhales is exhaled exactly once in each landing
+    whose jump it is certainly in scope at: allocated above it in an enclosing block, and no exit of it on the way (an exit of a `break`, `continue` or `goto` counts as one too, so a later `return` asks for
+    nothing: a `switch`'s braced case leaves by its `break`, and the next case is outside its braces)."""
+    exits: dict[str, list[int]] = {}
+    for n in range(d.body_line, d.end_line + 1):
+        if (x := scope_exit_cell(src.code[n - 1])) is not None and x not in arrays:
+            exits.setdefault(x, []).append(n)
+    if not exits:
+        return
+    chains = block_chains(src, d)
+    for x, lines in exits.items():
+        allocated = [n for n in range(d.body_line, d.end_line + 1) if (am := ALLOC_CELL_RE.match(src.code[n - 1])) is not None and am.group("v") == x]
+        if len(allocated) != 1:
+            add(lines[0], f"the scope exit's `exhale` of the liveness cell of `{x}`: the method does not allocate `{x}` on exactly one line (record 0038 item 9a)")
+            continue
+        at = allocated[0]
+        for k, jump, label, end in landings.items:
+            if not (at < jump and chains[jump][:len(chains[at])] == chains[at]) or any(at < n < jump and chains[n] == chains[jump][:len(chains[n])] for n in lines):
+                continue
+            here = [n for n in lines if label < n < end]
+            if not here:
+                add(end, f"the local `{x}` allocated at line {at} is not exhaled before this `goto l_end`: the exit's exhale of its liveness cell is missing (record 0038 item 9a)")
+            elif len(here) > 1:
+                add(here[-1], f"the landing `l_ret__{k}` exhales the liveness cell of `{x}` (allocated at line {at}) twice (record 0038 item 9a)")
 
 
 def _landing_scope_exits(src: Source, d: Decl, x: str, at: int, landings: Landings, add: Callable[[int, str], None]) -> None:
@@ -15150,9 +15165,21 @@ def bound_row_guard_problem(src: Source, d: Decl, local: str, lineno: int) -> st
     if not needed:
         return None
     have = enclosing_conditions(src, d, lineno)
-    if needed[-1] not in have:
+    if needed[-1] not in have and not _landing_of_a_jump_in_the_block(src, d, sites[0], lineno):
         return f"the row over `{local}` stands outside the `if ({needed[-1]})` under which `{local}` is bound"
     return None
+
+
+def _landing_of_a_jump_in_the_block(src: Source, d: Decl, bound: int, lineno: int) -> bool:
+    """Record 0038 item 9a: whether line `lineno` stands in a landing whose one jump stands after line `bound`, which allocates an array, in the block of that allocation or a block inside it: the landing is
+    reached from there alone, so the array is bound, though the row stands outside the `if`."""
+    if ALLOC_ARR_CALL_RE.match(src.code[bound - 1]) is None:
+        return False
+    landings = return_landings(src, d)[0]
+    if landings is None:
+        return False
+    chains = block_chains(src, d)
+    return any(label < lineno < end and bound < jump and chains[jump][:len(chains[bound])] == chains[bound] for _k, jump, label, end in landings.items)
 
 
 # ---------------------------------------------------------------------------
@@ -20564,9 +20591,8 @@ def _lit_return_kind(code: str, table: dict[int, tuple[int, tuple[int, ...]]], d
     return None
 
 
-# What a `return`'s run of rows stands before; in a method with landings only its own `goto l_end` or the end label (record 0038 item 9a: rows left before `goto l_ret__<k>` are no return's rows).
-RETURN_FOLLOWER_RE = re.compile(r"^\s*(?:goto\s+[A-Za-z_$][\w$']*|label\s+l_end)\s*$")
-LANDING_FOLLOWER_RE = re.compile(r"^\s*(?:goto\s+l_end|label\s+l_end)\s*$")
+# What a `return`'s run of rows stands before: its own `goto l_end` or the end label (record 0038 item 9a: rows left before `goto l_ret__<k>` are no return's rows).
+RETURN_FOLLOWER_RE = re.compile(r"^\s*(?:goto\s+l_end|label\s+l_end)\s*$")
 
 
 def _ends_the_fall_through(src: Source, d: Decl, landings: "Landings | None", ln: int) -> bool:
@@ -20577,13 +20603,12 @@ def _ends_the_fall_through(src: Source, d: Decl, landings: "Landings | None", ln
 def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tuple[int, tuple[int, ...]]], d_share: int, out: LiteralRows, add: Callable[[int, str], None]) -> None:
     """The rows a holder asserts before its `ensures` at every `return` and at the end of its body (il-analyst-c3 report 1 item 6): for each literal the method holds, in id order, the value-permission row, the
     flag-permission row (both marked rows) and the liveness row, at the share `write / (L + 1)`, as the group rows of `program_start` say them.  Each maximal run of such lines in a body is exactly that sequence
-    for the method's own literals (the entry's is none), and the lines after it, up to the first line that is no `assert`, are followed by a `goto` (a `return`) or `label l_end` (the end of the body).  The lines of a run are masked (the quantified-row rules do not read
+    for the method's own literals (the entry's is none), and the lines after it, up to the first line that is no `assert`, are followed by `goto l_end` (a `return`) or `label l_end` (the end of the body).  The lines of a run are masked (the quantified-row rules do not read
     them; the position map is checked in `_lint_vpr_once`)."""
     end = d.end_line or d.line
     n = d.body_line + 1
     exits: set[int] = set()  # the lines a valid run stands right before: the `goto` of a return, `label l_end`
     landings = return_landings(src, d)[0]
-    follower = RETURN_FOLLOWER_RE if landings is None else LANDING_FOLLOWER_RE
     while n <= end:
         if _lit_return_kind(src.code[n - 1], table, d_share) is None:
             n += 1
@@ -20604,8 +20629,8 @@ def _lit_return_rows(src: Source, d: Decl, want: list[int], table: dict[int, tup
         m = n
         while m <= end and src.code[m - 1].lstrip().startswith("assert "):
             m += 1
-        if m > end or follower.match(src.code[m - 1]) is None:
-            add(start, f"`method {d.name}`: a holder's return rows stand just before the `goto` of a `return`, or before `label l_end` at the end of the body, among the `assert` rows of its postcondition (record 0075 item 10 (i), Amended after Audit C1)")
+        if m > end or RETURN_FOLLOWER_RE.match(src.code[m - 1]) is None:
+            add(start, f"`method {d.name}`: a holder's return rows stand just before the `goto l_end` of a `return`, or before `label l_end` at the end of the body, among the `assert` rows of its postcondition (record 0075 item 10 (i), Amended after Audit C1)")
         else:
             exits.add(m)
     if not want:
@@ -21269,7 +21294,6 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             add(n, f"`method {d.name}`: a `goto {gm.group(1)}` whose label stands {labels_in.count(gm.group(1))} times in the body, not once (record 0075 item 11, lint-owner-c4 decision 1)")
     exits: set[int] = set()
     landings = return_landings(src, d)[0]
-    follower = RETURN_FOLLOWER_RE if landings is None else LANDING_FOLLOWER_RE
     pending: list[tuple[int, list[str]]] = []  # the runs of rows that stand before a call and wait for it, in order (an expression of two calls asserts the rows of both first)
 
     def drop_pending() -> None:
@@ -21298,7 +21322,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             m = n
             while m <= end and src.code[m - 1].lstrip().startswith("assert "):
                 m += 1
-            if m <= end and follower.match(src.code[m - 1]) is not None:
+            if m <= end and RETURN_FOLLOWER_RE.match(src.code[m - 1]) is not None:
                 exits.add(m)
                 if names != want:
                     add(start, f"`method {d.name}`: the rows at a return are those of the read-only blocks the method holds, in tag order (here {want}, found {names}; record 0075 item 11)" if not is_entry
@@ -22833,7 +22857,7 @@ def lint_termination_clauses(src: Source, decls: list[Decl], add: Callable[[int,
                             "where one is present (decision 0013 item 5)")
 
 
-# Record 0038, "Amended by S12", item 9a: the landings of the `return`s inside loops.  A method that names a landing's label anywhere is held to the whole shape.
+# Record 0038, "Amended by S12", item 9a: the landings of the `return`s inside loops.  A method that names a landing's label anywhere is held to the whole shape; (1) holds in every method.
 LANDING_WORD_RE = re.compile(r"(?<![\w$'])l_ret__[\w$']*")
 LANDING_GOTO_RE = re.compile(r"\s*goto\s+l_ret__(?P<k>[1-9][0-9]*)\s*\Z")
 LANDING_LABEL_RE = re.compile(r"  label l_ret__(?P<k>[1-9][0-9]*)\s*\Z")
@@ -23003,25 +23027,24 @@ def landing_statement_problem(lines: list[tuple[int, str]], methods: re.Pattern[
 
 
 def lint_return_landings(src: Source, decls: list[Decl], map_text: str | None, add: Callable[[int, str], None]) -> None:
-    """Record 0038, "Amended by S12", item 9a (2) to (5): in a method that names a landing's label, the structure of the landings (`return_landings`), no `goto l_end` inside a `while`, in each landing only
-    the statement kinds a `return`'s rows have, and one C position for the rows of a landing."""
+    """Record 0038, "Amended by S12", item 9a: in every method with a body, no `goto l_end` inside a `while` (1); in a method that names a landing's label, the structure of the landings (`return_landings`),
+    in each landing only the statement kinds a `return`'s rows have, and one C position for the rows of a landing ((2) to (5))."""
     positions: dict[int, set[tuple[str, int, int]]] = {}
     for e in parse_map(map_text, "")[0] if map_text is not None else []:
         positions.setdefault(e.vpr_line, set()).add((e.file, e.line, e.column))
     methods = [d.name for d in decls if d.kind == "method"]
     method_re = re.compile(r"(?<![\w$'.])(?:" + "|".join(map(re.escape, methods)) + r")\s*\(") if methods else None
     for d in decls:
-        if d.kind != "method" or not d.has_body or not any(LANDING_WORD_RE.search(src.code[n - 1]) for n in range(d.line, d.end_line + 1)):
+        if d.kind != "method" or not d.has_body:
+            continue
+        in_loops = {n for _w, _inv, body in while_loops(src, d) for (tok, n), (target, _m) in zip(body, body[1:]) if tok == "goto" and target == "l_end"}
+        for n in sorted(in_loops):
+            add(n, f"`method {d.name}`: a `goto l_end` inside a `while`: a `return` inside a loop jumps to its landing (record 0038, Amended by S12, item 9a (1))")
+        if not any(LANDING_WORD_RE.search(src.code[n - 1]) for n in range(d.line, d.end_line + 1)):
             continue
         landings, problems = return_landings(src, d)
         for n, why in problems:
             add(n, why)
-        for _w, _inv, body in while_loops(src, d):
-            if not body:
-                continue
-            for n in range(body[0][1], body[-1][1] + 1):
-                if GOTO_END_RE.match(src.code[n - 1]) is not None:
-                    add(n, f"`method {d.name}`: a `goto l_end` inside a `while` in a method with landings: a `return` inside a loop jumps to its landing (record 0038, Amended by S12, item 9a)")
         if landings is None:
             continue
         for k, _jump, label, end in landings.items:

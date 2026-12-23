@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0040 item 5 and question 68 (was the pinned false alarm of 0038 Consequences): a return inside a loop whose ensures returns the place of a parameter the function assigns; the written atom owns(*p) holds it (p is not assigned in the loop)
+// Pins: 0040 item 5 and question 68 a return inside a loop whose ensures returns the place of a parameter the function assigns, with the atom owns(*p) written in the invariant (p is not assigned in the loop); loop_reassigned_param_return_no_atom.c is the same without the atom (reported until S12)
 #include <cerastes.h>
 
 int moved(int *p, int n)

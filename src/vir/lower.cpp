@@ -2714,6 +2714,8 @@ private:
         // Decision 0063 item 5: the array globals whose bound local (`ga_<name>`, assigned once at the entry: `loc(GB_g(), 0)`) the method declares; the rows in code over a
         // global array name that local (a Viper local, the shape e1a's and e1b's rows have)
         std::set<int> garrays;
+        // Decision 0038 item 7a: the rows of each `return` inside a loop, written after every loop as `l_ret__<k>` (k = index + 1)
+        std::vector<std::vector<low::LStmt>> landings;
     };
 
     // A place a loop frames (decision 0038 item 3): a cell, or the place a pointer parameter's `requires` atoms name through the formal.
@@ -22764,6 +22766,8 @@ private:
             LV v {full_expr(*s.expr, out, s.expr->type.is_ptr())};
             assign(out, kResult, v.e);
         }
+        // decision 0038 item 7a: inside a loop, the rows written from here on are moved to a landing
+        const size_t after_value {out.size()};
         // Leaving every open block that holds cells: innermost first (decision 0032 item 8), after the value and before the postconditions.
         for (size_t k {fn_.scopes.size()}; k-- > 0U;)
         {
@@ -22808,10 +22812,15 @@ private:
             }
             postconditions(s.loc, out);
         }
-        low::LStmt g;
-        g.kind = low::LStmt::Kind::Goto;
-        g.name = kEndLabel;
-        out.push_back(std::move(g));
+        if (loop_stack_.empty())
+        {
+            jump(out, kEndLabel);
+            return;
+        }
+        const auto rows {out.begin() + static_cast<std::ptrdiff_t>(after_value)};
+        fn_.landings.emplace_back(std::make_move_iterator(rows), std::make_move_iterator(out.end()));
+        out.erase(rows, out.end());
+        jump(out, "l_ret__" + std::to_string(fn_.landings.size()));
     }
 
     // Record 0075 item 5 (row NEW-L1): the bound of a string parameter's ghost length, `0 <= sl && sl + 1 <= <size_t's maximum>`
@@ -34473,6 +34482,18 @@ private:
             emit_assert(m.body, low::bool_lit(false),
                         meta("missing-return", f.end_loc,
                              "control may reach the end of `" + f.c_name + "` without returning a value"));
+        }
+        // decision 0038 item 7a: the landings, each reached by its `goto` alone
+        if (!fn_.landings.empty())
+        {
+            jump(m.body, kEndLabel);
+            for (size_t k {0U}; k < fn_.landings.size(); ++k)
+            {
+                label(m.body, "l_ret__" + std::to_string(k + 1U));
+                m.body.insert(m.body.end(), std::make_move_iterator(fn_.landings[k].begin()),
+                              std::make_move_iterator(fn_.landings[k].end()));
+                jump(m.body, kEndLabel);
+            }
         }
         low::LStmt end;
         end.kind = low::LStmt::Kind::Label;

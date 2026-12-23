@@ -19671,7 +19671,7 @@ class PartCLoopTests(unittest.TestCase):
     """Record 0065 items 8 and 25 (Part C of M4.5e2), the BODY of a function whose `requires` holds a range atom at an offset: `lint_offset_loops`.  The fixtures are
     REAL output of the VIR self-test of refs/tmp/e2-il68 (scripts/testdata/part_c: `e2c3b3_loop_fill_ok` a loop over `owns_range(p + k, n)` with its entry rows, invariant
     conjuncts, back-edge rows and the rows of the return; `e2c3b3_loop_two_reads_offsets_ok` two read ranges at offsets 1 and 2 with their sum forms; `e2c3b3_loop_search_ok` the
-    interval frame of a read in an invariant and in the return rows; `e2c3b3_loop_cell_beside_owns_ok` the cell place's guard `not inside the range`; `e2c3b3_loop_struct_beside_ints_ok`
+    interval frame of a read in an invariant and in the return rows (the self-test's text of S12's lowering: the return inside the loop is a landing, record 0038); `e2c3b3_loop_cell_beside_owns_ok` the cell place's guard `not inside the range`; `e2c3b3_loop_struct_beside_ints_ok`
     a range over structures (leaf rows) beside a zero-form range; `e2c3b3_marker_filler_ok` the marked rows of a filler; and, as the zero form's control, the older
     `e2c1l_inv_order_only_ok`, a loop over `owns_range(p, n)`).  The unchanged lint (refs/tmp/e2-lint42) judged every one of the six clean and every mutant below clean too; the
     rule: the formal X of a range at an offset is read as `offset_of(X) + K` ... `(offset_of(X) + K) + N` in every row, test, sum form and shape line of the body, and
@@ -25404,7 +25404,7 @@ class WrittenListFoldTests(unittest.TestCase):
 
 class ListLoopTests(unittest.TestCase):
     """Record 0071 items 6, 8, 9, 10, 11, 12 and 14 INSIDE a loop (M4.5f4 session 2, Part C): the lint's rules of `lint_list_loops` and the loop classification: `decreases PL(v)` on the loop that holds `v`'s unit;
-    a guarded `unfold`, a written `fold` or `unfold` and a fold on demand in a loop only over what the loop holds or declares in its body, or in a `return`'s tail; the leak rows of the back edge with the null
+    a guarded `unfold`, a written `fold` or `unfold` and a fold on demand in a loop only over what the loop holds or declares in its body (a `return`'s stands in its landing, outside every loop); the leak rows of the back edge with the null
     exemption; a `requires` block site beside a predicate loop.  The fixtures are the EMITTER's own output, copied unedited: `list_loop.vpr` is the VIR self-test case `listpc_nodes_dispose`, `list_loop_site.vpr`
     is `listpc_stack_dispose` (a `requires` site of `struct stack *s` beside the list loop), `list_loop_nested.vpr` is `listpc_nested`, `list_loop_ordinary.vpr` is `listpc_ordinary_loop` (an allocating ordinary loop
     in a program that declares a list predicate) (`build/cerastes-vir-selftest <dir>` writes `<case>.vpr` and `.map`; no C source), and `list_return_in_loop.vpr`, `list_loop_alloc.vpr` and `list_loop_handover.vpr` are from the C sources
@@ -25574,32 +25574,38 @@ class ListLoopTests(unittest.TestCase):
             self.assertTrue(any(frag in p for p in probs), (what, [p[:200] for p in probs[:3]]))
 
     # the classification of a loop (A-2 S3 and the nested trigger)
-    def test_a_return_inside_an_ordinary_loop_is_no_predicate_loop(self):
-        """A-2 S3: the fold on demand in the tail of a `return` inside an ordinary loop is not a statement of the loop's own, so the loop is not a predicate loop and wants no predicate rows."""
+    def test_a_return_inside_an_ordinary_loop_lands_outside_it(self):
+        """A-2 S3 after record 0038's amendment by S12: the `return`'s fold on demand stands in its landing, outside every loop, so the loop is no predicate loop; the same block left in the loop before the
+        `goto` is a statement of the loop's own, and refused."""
         lines, map_text = self.clean("list_return_in_loop.vpr")
         self.assertEqual(self.problems(lines, map_text), [])
-        goto = next(i for i, l in enumerate(lines) if l == "      goto l_end")
-        for what, edits in (
-            ("the tail does not end at `goto l_end`", [(goto, "      assert true")]),
-            ("a statement between the snapshot and `goto l_end`", [(goto, ["      v_i__2 := 0", lines[goto]])]),
-        ):
-            new, mt = self.mutate(lines, map_text, edits)
-            probs = self.problems(new, mt)
-            self.assertTrue(any(self.FOLDIN in p for p in probs), (what, [p[:200] for p in probs[:3]]))
+        src = lv.split_source("\n".join(lines))
+        d = next(d for d in lv.declarations(src) if d.name.startswith("f_spin"))
+        self.assertFalse(lv.loop_has_fold(src, d, lv.viper_loops(src, d)[0]))
+        goto = next(i for i, l in enumerate(lines) if l == "      goto l_ret__1")
+        label = lines.index("  label l_ret__1")
+        fold = next(i for i in range(label, len(lines)) if lines[i].startswith(f"  if (perm({self.PL}("))
+        b0, b1 = self.block_at(lines, fold)
+        new, mt = self.mutate(lines, map_text, [(goto, [("    " + lines[k], k) for k in range(b0, b1)] + [lines[goto]])])
+        probs = self.problems(new, mt)
+        self.assertTrue(any(self.FOLDIN in p for p in probs), [p[:200] for p in probs[:3]])
 
-    def test_a_return_tail_over_a_bare_variable_in_a_loop_is_clean(self):
-        """A `return` in a list loop whose `ensures` hands back a list over a bare formal has its fold on demand over that variable: the block's own `fold` is no statement of the loop's (the loop need not hold the
-        variable), and the block ends at `goto l_end`."""
+    def test_a_return_tail_over_a_bare_variable_is_clean_in_its_landing_and_refused_in_the_loop(self):
+        """A `return` in a list loop whose `ensures` hands back a list over a bare formal has its fold on demand over that variable, in its landing (the loop need not hold the variable); the same tail left in
+        the loop (the shape before record 0038's amendment by S12) is refused for its `goto l_end` and for its block."""
         lines, map_text = ListLoopTests.clean()
         back = next(i for i, l in enumerate(lines) if l == f"    if (perm({self.PL}(v_n__0)) < write) {{")
         b0, b1 = self.block_at(lines, back)
         nrow = next(i for i, l in enumerate(lines) if l == "    v_next__1 := t__0")
-        tail = [(lines[k].replace("v_n__0", "p_n__0"), k) for k in range(b0, b1)] + ["    goto l_end"]
-        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow]] + tail)])
+        end = next(i for i in range(nrow, len(lines)) if lines[i] == "  label l_end")
+        block = [(lines[k].replace("v_n__0", "p_n__0"), k) for k in range(b0, b1)]
+        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow]] + block + ["    goto l_end"])])
+        probs = self.problems(new, mt)
+        for fragment in (self.FOLDIN, "item 9a (1)"):
+            self.assertTrue(any(fragment in p for p in probs), (fragment, [p[:200] for p in probs[:4]]))
+        landing = ["  goto l_end", "  label l_ret__1"] + [(text[2:], k) for text, k in block] + ["  goto l_end", lines[end]]
+        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow], "    goto l_ret__1"]), (end, landing)])
         self.assertEqual(self.problems(new, mt), [])
-        tail2 = tail[:-1] + ["    assert true"]
-        new, mt = self.mutate(lines, map_text, [(nrow, [lines[nrow]] + tail2)])
-        self.assertTrue(any(self.FOLDIN in p for p in self.problems(new, mt)))
 
     def test_the_variables_of_an_allocating_loops_body_are_the_loops_own(self):
         """The reader lets a loop declare node variables (`n = malloc(...)` in the body, unfolded, written and folded there; the back edge's rows are what holds them).  `list_loop_alloc.vpr` is the Viper of
@@ -26902,7 +26908,7 @@ class LeafPlaceTests(unittest.TestCase):
 
     # ---- item 14
 
-    NONE_OF_FOUR = "this one is none of the four"
+    NONE_OF_FOUR = "this one is none of the three"
     OWN_EMPTY = "makes its own empty instance first"
 
     def site(self):
@@ -33969,6 +33975,9 @@ class LiteralBlockTests(unittest.TestCase):
         v, d, lvr = self.return_rows(t, "f_g__1", 3)
         # a statement between the rows and the `goto`
         self.refused_within(self.edit(t, lvr + 1, ["  res := 1", lines[lvr]]), "f_g__1", "a statement after the rows", "return rows stand just before")
+        # a jump that is no `return`'s: only `goto l_end` follows a `return`'s rows
+        run = [lines[n - 1] for n in (v, d, lvr)]
+        self.refused_within(self.edit(t, v, run + ["  goto l_brk__0", "  label l_brk__0", lines[v - 1]]), "f_g__1", "rows before a `break`", "return rows stand just before")
         # the end-of-body form: the rows right before `label l_end`, after the `goto`
         self.assertEqual(lines[lvr], "  goto l_end")
         label = self.line_of(t, "f_g__1", "  label l_end")
@@ -34815,6 +34824,9 @@ class ReadOnlyBlockTests(unittest.TestCase):
         for label in ("l_brk__3", "l_user_L__4"):
             twice = self.edit(t, goto, [f"  goto {label}", f"  label {label}", f"  label {label}", lines[goto - 1]])
             self.refused_within(twice, "f_g__0", "a label stated twice", "whose label stands 2 times")
+        # rows before a jump to one of these are no `return`'s rows: only `goto l_end` follows them
+        rows = [lines[n - 1] for n in run]
+        self.refused_within(self.edit(t, run[0], rows + ["  goto l_brk__3", "  label l_brk__3", lines[run[0] - 1]]), "f_g__0", "rows before a `break`", "stand at a `return` or before a call")
         # the family the lowering writes, each with its label once: clean
         for label in ("l_brk__3", "l_cont__3", "l_case__3_1", "l_default__3", "l_user_L__3"):
             with self.subTest(clean=label):
@@ -37798,9 +37810,8 @@ class S16BlankedLoopTests(unittest.TestCase):
 
 
 class ReturnLandingTests(unittest.TestCase):
-    """Record 0038, "Amended by S12", item 9a (2) to (5): the landings of the `return`s inside loops, and the rules that read the rows before a `goto l_end`, which read a landing as the tail of its own
-    `return`.  The fixtures (scripts/testdata/returns, each with its `.c`) are the base emitter's text moved into the landing shape by the planning's script; each twin is one change of a clean fixture and
-    must be refused for its one reason."""
+    """Record 0038, "Amended by S12", item 9a: the landings of the `return`s inside loops, and the rules that read the rows before a `goto l_end`, which read a landing as the tail of its own `return`.  The
+    fixtures (scripts/testdata/returns, each with its `.c`) are the emitter's own output; each twin is one change of a clean fixture and must be refused for its one reason."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "returns"
     NAMES = ("two_returns", "literal", "literal_void", "read_only", "aggregate_array", "aggregate_array_value", "aggregate_array_body", "aggregate_array_if_block", "list_return")
@@ -37833,6 +37844,34 @@ class ReturnLandingTests(unittest.TestCase):
             self.assertEqual(self.problems(lines, map_text), [], name)
             self.assertIn("  label l_ret__1", lines, name)
 
+    @classmethod
+    def in_place(cls, lines, map_text, which):
+        """The rows of the returns `which` back in their loops (the shape before record 0038's amendment by S12): each `goto l_ret__k` becomes its landing's rows and `goto l_end`, and the landing goes."""
+        edits = []
+        for k in which:
+            jump = next(i for i, l in enumerate(lines) if l.strip() == f"goto l_ret__{k}")
+            indent = lines[jump][: -len(lines[jump].lstrip())]
+            a, e = cls.landing(lines, k)
+            edits.append((jump, [(indent + lines[i][2:], i) for i in range(a + 1, e)] + [indent + "goto l_end"]))
+            edits += [(i, []) for i in range(a, e + 1)]
+        return ListLoopTests.mutate(lines, map_text, edits)
+
+    def test_a_method_in_the_old_shape_is_refused(self):
+        for name in self.NAMES:
+            lines, map_text = self.fixture(name)
+            new, mt = self.in_place(lines, map_text, range(1, sum(l.startswith("  label l_ret__") for l in lines) + 1))
+            with self.subTest(name):
+                self.assertFalse(any("l_ret__" in l for l in new))
+                probs = self.problems(new, mt)
+                self.assertTrue(any("item 9a (1)" in p for p in probs), [p[:240] for p in probs[:4]])
+
+    def test_one_returns_rows_left_in_the_loop_are_refused(self):
+        lines, map_text = self.fixture("two_returns")
+        new, mt = self.in_place(lines, map_text, (3,))
+        probs = self.problems(new, mt)
+        self.assertTrue(probs)
+        self.assertEqual([p[:240] for p in probs if "item 9a (1)" not in p], [])
+
     def test_the_structure_of_the_landings(self):
         lines, _map = self.fixture("two_returns")
         jump = [next(i for i, l in enumerate(lines) if l.strip() == f"goto l_ret__{k}") for k in (1, 2, 3)]
@@ -37861,7 +37900,7 @@ class ReturnLandingTests(unittest.TestCase):
     def test_a_goto_l_end_inside_a_loop_is_refused_in_a_method_with_landings(self):
         lines, _map = self.fixture("two_returns")
         jump = next(i for i, l in enumerate(lines) if l.strip() == "goto l_ret__1")
-        self.refused("two_returns", [(jump, ["      goto l_end", lines[jump]])], "a `goto l_end` inside a `while` in a method with landings")
+        self.refused("two_returns", [(jump, ["      goto l_end", lines[jump]])], "a `goto l_end` inside a `while`")
 
     def test_the_rows_of_one_landing_have_one_position(self):
         lines, map_text = self.fixture("two_returns")
@@ -37954,8 +37993,8 @@ class ReturnLandingTests(unittest.TestCase):
 
     def test_a_holders_return_rows_in_a_landing(self):
         for name, word, dropped, left in (
-            ("literal", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto` of a `return`"),
-            ("literal_void", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto` of a `return`"),
+            ("literal", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto l_end` of a `return`"),
+            ("literal_void", "LIT_1", "a `return` of a holder asserts the rows of the groups it holds first", "a holder's return rows stand just before the `goto l_end` of a `return`"),
             ("read_only", "GB_table", "a `return` of a holder asserts the rows of the read-only groups", "rows of a read-only block's group stand at a `return` or before a call"),
         ):
             lines, _map = self.fixture(name)
@@ -38014,6 +38053,63 @@ class ReturnLandingTests(unittest.TestCase):
         lines, _map = self.fixture("aggregate_array_if_block")
         exits = [i for i, l in enumerate(lines) if l.startswith(("      exhale ", "      assert forall ", "      assert perm(lvloc"))]
         self.refused("aggregate_array_if_block", [(i, []) for i in exits], missing)
+
+    def test_the_scope_exits_of_the_other_locals(self):
+        """Question 1116: a local that is not an array of structures, alive at a `return`'s jump, has its exit in that landing.  The clean fixture is the other side: `t`, the structure of the braced case left by
+        its `break`, is not asked for in the landing of a later case (`l_ret__3`)."""
+        missing = "is not exhaled before this `goto l_end`"
+        lines, map_text = self.fixture("locals")
+        self.assertEqual(self.problems(lines, map_text), [])
+        for k, alive in ((1, ("v_t__7", "v_a__5", "v_x__4", "v_s__3")), (2, ("v_a__5", "v_x__4", "v_s__3")), (3, ("v_a__5", "v_x__4", "v_s__3"))):
+            a, e = self.landing(lines, k)
+            exits = {x: next(i for i in range(a + 1, e) if lines[i].startswith("  exhale ") and f"acc(lvloc(block_of({x})).lv)" in lines[i]) for x in alive}
+            for x, i in exits.items():
+                with self.subTest(f"landing {k}: the exit of `{x}` dropped"):
+                    self.refused("locals", [(i, [])], f"`{x}` allocated at line", missing)
+                with self.subTest(f"landing {k}: the exit of `{x}` twice"):
+                    self.refused("locals", [(i, [(lines[i], i), lines[i]])], f"liveness cell of `{x}`", "twice")
+        a, e = self.landing(lines, 1)
+        cell = "acc(lvloc(block_of(v_x__4)).lv)"
+        i = next(i for i in range(a + 1, e) if lines[i].endswith(cell))
+        with self.subTest("a guarded `exhale` is no exit"):
+            self.refused("locals", [(i, [("  exhale (v_n__0 < 0) ==> (" + lines[i][len("  exhale "):] + ")", i)])], "`v_x__4` allocated at line", missing)
+        with self.subTest("an `exhale` of a part of the liveness cell is no exit"):
+            self.refused("locals", [(i, [(lines[i][: -len(cell)] + cell[:-1] + ", write / 2)", i)])], "`v_x__4` allocated at line", missing)
+        alloc = next(i for i, l in enumerate(lines) if l.strip() == "v_x__4 := alloc_int()")
+        with self.subTest("the local allocated on two lines"):
+            self.refused("locals", [(alloc, [(lines[alloc], alloc), lines[alloc]])], "does not allocate `v_x__4` on exactly one line")
+
+    def test_the_rows_of_a_landing_over_an_array_bound_in_an_if(self):
+        """Question 1117: a landing's lifetime rows of an array bound inside an `if` stand outside that `if`, and are admitted when the landing's one jump stands in the block of the allocation, after it."""
+        outside = "stands outside the `if ("
+        for name, x in (("if_bound_array", "v_a__2"), ("if_bound_array_outside", "v_a__1")):
+            lines, map_text = self.fixture(name)
+            self.assertEqual(self.problems(lines, map_text), [], name)
+            a, e = self.landing(lines, 1)
+            rows = [i for i in range(a + 1, e) if lines[i].startswith(("  exhale ", "  assert forall ", "  assert perm(lvloc"))]
+            alloc = next(i for i, l in enumerate(lines) if l.strip().startswith(f"{x} := alloc_arr_"))
+            indent = lines[alloc][: -len(lines[alloc].lstrip())]
+            fall = a - 1
+            with self.subTest(f"{name}: the exit dropped from the landing"):
+                self.refused(name, [(i, []) for i in rows], f"the array `{x}` allocated at line", "is not exhaled before this `goto l_end`")
+            with self.subTest(f"{name}: the jump outside the block of the allocation"):
+                self.refused(name, [(alloc, [indent + "if (true) {", (lines[alloc], alloc), indent + "}"])], outside)
+            with self.subTest(f"{name}: a row outside any landing"):
+                marked = next(i for i in rows if lines[i].startswith("  assert forall "))
+                self.refused(name, [(fall, [(lines[marked], marked), lines[fall]])], outside)
+        lines, _map = self.fixture("if_bound_array")
+        alloc = next(i for i, l in enumerate(lines) if l.strip().startswith("v_a__2 := alloc_arr_"))
+        jump = next(i for i, l in enumerate(lines) if l.strip() == "goto l_ret__1")
+        with self.subTest("the jump before the allocation"):
+            self.refused("if_bound_array", [(alloc, []), (jump, [(lines[jump], jump), (lines[alloc], alloc)])], outside)
+
+    def test_exits_dropped_around_a_label_are_refused(self):
+        """Behind a label, scope at a jump cannot be read from the order of the text: the state there is its `goto`s'.  Each text is of a wrong program (the address of an element of `a` is handed back) with two of
+        `a`'s exit runs dropped, and Silicon verifies it, so the lint must refuse it.  A reader that lets a `continue` or a `return` of the block leave the block's exit behind passes them (S12's re-read)."""
+        for name in ("exits_dropped_label_after_continue", "exits_dropped_label_after_return"):
+            with self.subTest(name):
+                probs = self.problems(*self.fixture(name))
+                self.assertTrue(any("the array `v_a__3` allocated at line" in p and "is not exhaled before this `goto l_end`" in p for p in probs), (name, [p[:240] for p in probs[:4]]))
 
 
 if __name__ == "__main__":
