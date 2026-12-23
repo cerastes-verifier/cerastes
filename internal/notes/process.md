@@ -380,3 +380,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   "files expected".** The repair: `regen_vpr.py --out <dir>`, `lint_viper.py <dir>`, the token table with `CERASTES_TOKEN_CORPUS=<dir>:build/vir-selftest` (on the box at 48 jobs: 77 s for the regeneration, about 23 minutes for the lint).
 - **A local full check needs more memory than its job count suggests:** the long tier runs first and together: three merge sorts of 7 GB each beside eleven other provers passed 50 GB, the slice killed them, and the check was red for that alone. It was stopped and run on the box (251 GB, 24 jobs). A wrapper must record `check.sh`'s own exit code: ours wrote 0 for
   a run that was stopped.
+
+## From M4.7 session 5 (2026-12-23)
+
+- **A cut that takes the whole working tree takes other agents' half-written files**: twice a commit candidate held drafts of the mutation lane or of the tests, and their failures cost a look each. Name the paths, or let the writer say "final" first.
+- **Write the trap into the merge briefing.** Two sides had one flag with two meanings; git merged one of its readers without a conflict, and wrong. The briefing had named both meanings, so the agent looked for it.
+- **Run a frozen binary from its own checkout**: `vlibc_source_fixture` tests read no other (19 tests "vanished").
+- **A pin move is proved in a tree with its own EDG checkout**: the side worktrees link to this one's `third_party/edg`.
+- **Ask the auditor of a part to run the lint in progress over its own probes**: it found three legal shapes the lint refused, and a re-read of the lint alone found a line that made a proof vacuous.
+- **Run VeriFast on the original before writing a port's header**: it rejects its own `functions.c`.
+- **Spike, then the record, then code**, with the next part's spike running beside the last part's proofs: Parts R, N1, P and N2 landed in one session. Agents were replaced at 300k to 450k tokens.
+- **The Fable budget** (the owner, 2026-12-23, at 88%): the auditors are most of it, not the advisor. Short re-reads ran on Opus and found what they should; the auditor's model stays the owner's to choose.

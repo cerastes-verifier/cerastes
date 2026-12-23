@@ -1,6 +1,6 @@
 # 0076 — Function pointers (M4.7)
 
-- **Status:** **filed** (2026-12-21, M4.7 session 1, after P94 and S62 (a) and (c) and after the orchestrator's advisor
+- **Status:** **accepted** (2026-12-23, M4.7 session 5: every part is built, "As built" at the end; the row's full check: `internal/status.md`). Filed 2026-12-21 (M4.7 session 1, after P94 and S62 (a) and (c) and after the orchestrator's advisor
   checkpoint, before code: invariant 6), written from the plan's §2 (`.claude/plans/m4-7-function-pointers.md`,
   approved by the owner on 2026-12-21); to be revised only by the decision tables of P94 and S62 (below, "Facts and the
   branches taken") and by the audits (A, X, B, C, R, N, P, N2, D; F for the fork series). From its filing on, this
@@ -457,7 +457,7 @@ not guarantees):
 | (a) the dispatcher | the positives verify in 4 to 7 s: a type over integers, types that own, read and consume through a pointer parameter, one over `cerastes_old`, a reading implementer of an owning type; each of 31 must-fail twins fails at its own row and only there: an implementer that promises less (`postcondition`), requires more (`precondition`), needs or keeps a permission (`permission`, `leak`), a caller without `p != NULL`, `assert false` at every entry, in every branch and after every call; an exported function with a `static` local that calls through the pointer and then checks the local **verifies without item 8's atoms and fails at the `check` with them**, through a declared-only function too; one row of the dispatcher per clause needs `fp != NULL` as a `requires` entry of its own | items 2 and 5 to 8 as written |
 | (b) cells, `const` tables (session 3; `internal/pending/m4.7/s3/il-analyst-c-report-1.md`; C23, the cells and the predicate clause edited into cerastes's own emission by hand) | 25 positives verify and 41 must-fail twins fail at their row: a member (automatic, global, heap by `malloc` and `calloc`), a global with and without an initializer, a `static` local, `K **`, structure copies, a predicate with the clause `h->cb != NULL`, `const` tables of 2, 8 and 16 functions at a literal, at a symbolic index and in a loop, a mutable table with a quantifier. On a loaded machine 6 to 17 s; a local `const` table of 16 takes 37 s, as the same table of integers does. The clause also verifies under a guard and in a recursive predicate, beside a count getter's clause (`il-analyst-c-report-2.md`: 11 twins fail at their rows). Not exercised: C++20, the real encoder | items 9 and 10 (question 742). Read again at Part C's start (session 4, the new workstation, under load: 16 to 36; twice each, alternated with the integer twins): 4.7 to 7.5 s, but the local table of 16, 18 to 21 s, and its integer twin 21 s |
 | (c) an instance over a place | `nodes_filter` by reference verifies in 9 to 16 s with a count getter and with a sequence getter, and so does a caller that passes `&s->head`; the `requires` is feasible; each of 21 must-fail twins fails at a row with a category: `assert false` after the `requires`, under `*n == NULL` and after each call; the old value's instance returned and `free(node)` without `*n = next` (`permission`); a recursion that does not shorten the list (`termination`); a read of `*n` kept across the call (`check`); the cell inside its own node, from honest C and from an impossible state (the separation row); without the separation row that impossible state fails only at Viper's own precondition; `nodes(*n) && owns(*n)` in that order is not well formed; no entry hint is needed. Not exercised: two instances in one contract, `*n == *m`, a predicate loop, the call through the pointer inside the filter (S62 (d)) | items 13 to 15 as written, item 16 with the order of its rows and its snapshot; its strict pair row with a loaded pointer and two places in one contract are not carried by this evidence: spiked at Part N1's start, or refused |
-| (d) the ports whole | before Part P | |
+| (d) the ports whole (session 5; no spike of its own: written as the tests themselves once Part N1 stood) | `byref.c` whole and `functions.c` without its predicate families verify in C23 and C++20; `check(1 == 0)` fails at each of 54 points of the two | the ports in `tests/memory/verifast/`; VeriFast rejects its own `functions.c` as it stands (the header says how) |
 | (e) the address of a local (session 5; `internal/pending/m4.7/s5/il-analyst-g-report-1.md`; the caller spliced from cerastes's own emission) | the positives (fold, push twice, filter, unfold, a read, dispose by reference and by value, a null head, two locals) verify in 7 to 23 s; `assert false` fails at each of 11 points; stale copies, a lost or overwritten list, an uninitialized local, two aliased locals, a missing `fold` or `unfold` and a pointer kept past the block fail at their rows; no new row, no lint rule | item 17 as written, with its list of what stays refused |
 
 ## Consequences
@@ -490,3 +490,21 @@ not guarantees):
   output, an internal error before, are read right since Part X.
 - A predicate instance over a place (`nodes(*n)`) makes the by-reference list functions of C verifiable; every other
   loaded place stays M8.
+
+## As built (sessions 1 to 5, 2026-12-21 to 2026-12-23)
+
+| Part | Commit | What it holds |
+|---|---|---|
+| A | `bd865404` | plain types, values, conversions, the dispatcher, calls (items 1 to 7) |
+| X | `c17d04a6` | what this file did not convert; `static` locals beside foreign functions (item 8) |
+| E, B | session 3: the pin, `3bf88bf8` | the fork series, contract types (items 1, 12) |
+| C, and what the owner added | `2459f4e0`, `0288ba20`, `1c86bf41`, `d20508a3` | cells (item 9); predicates and nodes over them; the recursion refusal by contracts (item 8); strings in a type's contract (item 5) |
+| R | `a40a667e`, `93c75ed0` | arrays, `const` tables, results (items 10, 11); `K *const *` (question 749) |
+| N1 | `017e865e` | an instance over the place `*n` (items 13 to 16) |
+| P | `79df8bde` | the two ports |
+| N2 | `8fa828d7` | `&x` of a pointer local (item 17) |
+| D | the commit "Commit 10" | the tutorial chapter; the pages of each part came with its commit |
+
+- **Audits:** every part had a full round and each fix a scoped re-read (`internal/pending/m4.7/s1` to `s5`). No wrong program is known to verify through a form of this record on this branch; what is trusted and what is unsound in principle is item 8, the "Consequences" and `internal/handoff.md` §5.
+- **Against the plan:** built beyond it: strings in a type's contract, the grants rule, list nodes with a callback, `K *const *`, matrices and compound literals of callbacks, quantifiers over a table in a `check`, `owns(*n)` alone in one clause list, `x = create()`. Not built though asked at some point: "Not built", with questions 800 and 801 for the owner.
+- **The sizes:** five sessions of the nine (likely eleven) planned.

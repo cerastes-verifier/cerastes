@@ -180,3 +180,5 @@ not supported yet (xref:annotations.adoc#strings[Strings], xref:memory.adoc#stri
 literals], xref:memory.adoc#program-arguments[The program's arguments] and
 xref:verifying.adoc#string-h[`<string.h>`] list each). The ports of VeriFast's `strlen.c`, `memcpy.c` and `memcmp.c` are among the
 tests (`tests/memory/verifast/`), with VeriFast's own comments beside each change.
+
+The next chapter, xref:tutorial/function-pointers.adoc[Function pointers], passes functions to functions.
