@@ -26,7 +26,7 @@ self-test cases of the `*-selftest.txt` files beside them; for question 747, the
 
 ## 1. State
 
-- **Git.** `main` = `a1965d32` (S16, M5b session 1 and the planning of S12, 2026-12-23; not pushed). `m5b` = `main` + `q747-main` (`036bf98a`) + `c47904e1` (the pin, 12 tests) + `4a364151` (three test headers) + `e2ef3ab2` (`CLAUDE.md`, question 1016) + documents.
+- **Git.** `main` = `196d9db9` (S16, M5b session 1, the planning of S12 and notes for M5, 2026-12-23; not pushed). `m5b` = `main` + `q747-main` (`036bf98a`) + `c47904e1` (the pin, 12 tests) + `4a364151` (three test headers) + `e2ef3ab2` (`CLAUDE.md`, question 1016) + documents.
 - **The full check of this branch** (`e2ef3ab2`, the last code change; clang4, 64 jobs, load up to 340; 2026-12-23, 14:51Z to 17:38Z): **red on three Silicon time limits under load; every other result is green.** Tests, the long tier in: 32,217 passed, 0 failed, 12 skipped; the lint
   clean. In the VIR self-test 4,887 of 4,890 passed; `bit_xor_chain_eight_range_s32`, `_s64` and `_s128` were stopped at 600 s: they pass in about 100 s each on the quiet workstation, and on the box once its load had fallen; nothing under `src/vir` or `src/viper` differs from `main`. `check.sh` stops there, so the later stages (lint of the
   self-test, token table, walker oracle, docs) ran on the same output from a script: green (`internal/pending/m5b/s1b/full-check/`, `tools/rest2.sh`).
