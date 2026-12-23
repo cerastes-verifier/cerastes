@@ -14,7 +14,7 @@ struct A {
   struct P *a[2];
 };
 
-void takes(struct A a);
+void takes(struct A a) CERASTES_ENSURES(true);
 
 void array_past(struct P *p, int n)
     CERASTES_REQUIRES(cerastes_owns_range(p, n))
