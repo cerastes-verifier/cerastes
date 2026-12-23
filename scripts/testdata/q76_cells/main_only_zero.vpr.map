@@ -1,0 +1,27 @@
+31	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the trusted contract of program_start for `hook`
+32	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+37	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	12	5	internal check: well-formedness of the contract of `main`
+37	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	12	5	internal check: Silicon's own check of the postcondition of `main`
+42	call.precondition	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	12	5	internal check: Silicon's own check of the call of program_start
+43	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_zero_call.c	14	10	dereferences `&hook`, which may be null
+44	assert.failed	permission	tests/memory/negative/fnptr_cell_global_zero_call.c	14	10	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+45	assert.failed	uninitialized	tests/memory/negative/fnptr_cell_global_zero_call.c	14	10	`hook` may be read here before it is given a value
+49	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_zero_call.c	14	29	dereferences `&hook`, which may be null
+50	assert.failed	permission	tests/memory/negative/fnptr_cell_global_zero_call.c	14	29	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+51	assert.failed	uninitialized	tests/memory/negative/fnptr_cell_global_zero_call.c	14	29	`hook` may be read here before it is given a value
+52	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_zero_call.c	14	33	calls `hook`, which may be null	tests/memory/negative/fnptr_cell_global_zero_call.c:14:a call through a function pointer needs it to be non-null
+53	call.precondition	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	14	33	internal check: Silicon's own check of the precondition of `int (int)`
+58	assert.failed	missing-return	tests/memory/negative/fnptr_cell_global_zero_call.c	15	1	control may reach the end of `main` without returning a value
+65	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+66	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+67	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+67	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: Silicon's own check of the postcondition of `int (int)`
+72	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+73	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+74	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+75	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: well-formedness of the contract of `int (int)`
+75	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: Silicon's own check of the postcondition of `int (int)`
+83	call.precondition	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	internal check: Silicon's own check of the precondition of `int (int)`
+86	assert.failed	internal	tests/memory/negative/fnptr_cell_global_zero_call.c	10	14	control may reach the end of `int (int)` without returning a value

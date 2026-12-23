@@ -3965,7 +3965,8 @@ std::vector<AtomSite> implicit_sites(const Function& f, const Global& s)
 }
 
 // (C)'s type test alone (record 0076 item 8): the types a function of another unit can hand a pointer to one out as a pointer to the other without a cast.  That is `==`, two integer types of one
-// width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type; `bool` stays apart), and two structures that C calls
+// width, enumerations included (gcc takes `int *` for `unsigned *` with no diagnostic by default, and an `enum *` for its compatible type; `bool` stays apart), two function types of such result
+// types (question 743), and two structures that C calls
 // compatible across files (C 6.2.7p1, question 736), each at any pointer depth and as elements; and two arrays of such elements whatever their counts, since a flexible array member of the other file is
 // compatible with an array of any count (C 6.7.6.2p6), so one structure there matches two here that differ only in that count.  A C++ unit is read the same way, whatever the linkage: the other side of an `extern "C"`
 // declaration may be a C file, which sees one type.  Nowhere else: `==`, `cov_of`, "handed out", (A) and (B) keep exact types.
@@ -4018,7 +4019,18 @@ bool same_for_output(const Type& a, const Type& b, StructPairs& met)
         return a.struct_type != nullptr && b.struct_type != nullptr &&
                same_struct_for_output(*a.struct_type, *b.struct_type, met);
     }
-    return a.is_int() && !a.int_type->is_fn && !b.int_type->is_fn && a.int_type->bits == b.int_type->bits;
+    if (!a.is_int())
+    {
+        return false;
+    }
+    if (a.int_type->is_fn || b.int_type->is_fn)
+    {
+        // Question 743: two function types are one where their result types are one by this test, whatever their parameter lists (each prototyped type is compatible with the
+        // `T (*)()` of a C17 file, and gcc returns one as the other without a word).  A function pointer and an integer stay apart.
+        return a.int_type->is_fn && b.int_type->is_fn && a.int_type->fn != nullptr && b.int_type->fn != nullptr &&
+               same_for_output(a.int_type->fn->ret, b.int_type->fn->ret, met);
+    }
+    return a.int_type->bits == b.int_type->bits;
 }
 
 bool same_for_output(const Type& a, const Type& b)

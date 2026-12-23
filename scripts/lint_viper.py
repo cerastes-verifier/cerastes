@@ -401,7 +401,13 @@ here, not by the two rules of a method's end); N is positive, one number is one 
 type has a branch for.  A method without a body may return a function pointer: its head declares `res: Int`, and every other use of the result is such a variable's.
 Not seen, a stated limit: a dropped branch whose number is written only where no pointer that the unit calls, passes to a dispatcher or compares flows (`q = f;` with `q` unused, `f` as an ignored
 argument), since the text does not say that a variable holds a function pointer (`check.cpp`, which holds one branch per implementer, is the guard).  A map entry of a branch is `internal` or `function-type` with the message "`f` does not satisfy `K`: [<category>] <message>" (`f` the branch's function, `K` the trusted method's, one position per branch), and
-every other rule reads it with that category and message; a row of a dispatcher outside its branches is `internal`, and `function-type` stands nowhere else.  A field of a cell of a function pointer (`v_fn_...`) is refused until Part C.
+every other rule reads it with that category and message; a row of a dispatcher outside its branches is `internal`, and `function-type` stands nowhere else.
+
+A cell of a function pointer (record 0076 items 2 and 9, M4.7 Part C; `lint_fn_fields`, `lint_fn_cells`).  Its fields are `v_fn_<n>_<c>: Int` and `d_fn_<n>_<c>: Bool` (the leaf kind `fn`, by the suffix's exact
+shape), a pointer to one `v_ptr_fn_..: Ref`.  It stands wherever a scalar cell does and no range or other fact is stated of its value, on any line, the clauses of a method without a body included: the value
+stands beside `==`, `!=` or `:=` (the other side a cell, a name, 0 or a positive number), as an arm of `?:`, as an argument of a method, or is the location of an `acc` or `perm`.  A variable it moves through
+is a function pointer too (`lint_fnptr_values`).  No function or user's predicate holds one, a node predicate (`PL_`) holds its permissions and flag alone, and no quantified permission is over one (an array).
+Not seen: a range on a ghost formal `hv_..` of a `__wf` method that stands for such a value (the text does not type a ghost; the lowering states none).
 A contract type (a typedef with a written contract) says `C/C++ contract type` above both methods and marks every clause the typedef writes, on each of its lines in both methods, with `// cerastes:type-clause`
 (the whole comment of the line, nowhere else in the file, never on `fp != NULL`); it has at least one, and a plain type has none.  A marked clause is the type's own contract: trusted as a declared-only
 function's is (every rule over a method without a body judges it on the trusted method), and it says nothing of a `static` local.  Not seen, a stated limit: a marked clause that the typedef did not
@@ -1796,6 +1802,8 @@ def first_statement(src: Source, d: Decl) -> tuple[str, int]:
 def _own_int_range(suffix: str, lo: int, hi: int) -> bool:
     """Whether `lo <= v <= hi` is the own range of an integer cell of field suffix `suffix`: the fixed range of `VIEW_INT_RANGES`, a standard range (8 to 128 bits) for another integer
     field, `lo <= 0 <= hi` for an enumeration's field (`enum_<name>`, decision 0018), as `_std_type_range` reads a cell atom's range row."""
+    if is_fn_suffix(suffix):
+        return False  # record 0076 item 2: no range of a function pointer, whatever the bounds
     if suffix.startswith("enum_"):
         return lo <= 0 <= hi
     if suffix in VIEW_INT_RANGES:
@@ -1809,7 +1817,10 @@ def leaf_value(fields: dict[str, str], suffix: str, c: str, mid: str,
     a literal of the type, `null`, the range of an unknown value, `WF` / `WF_S` of an unknown pointer, or `loc(GB_h(), 0)` (returned
     as the target).  Returns (good, target)."""
     kind, target, good = fields.get(suffix), None, False
-    if kind == "Int":
+    if kind == "Int" and is_fn_suffix(suffix):
+        # record 0076 items 2 and 9: a known value is null or a function's number, an unknown one has no value part at all (never a range)
+        good = mid == "" or re.fullmatch(re.escape(c) + rf"\.v_{suffix}==(?:0|[1-9][0-9]*)", mid) is not None
+    elif kind == "Int":
         lit = re.fullmatch(re.escape(c) + rf"\.v_{suffix}==(?P<v>{INT_LITERAL_RE})", mid)
         good = lit is not None
         if good and suffix in VIEW_INT_RANGES:
@@ -4869,6 +4880,8 @@ def _leaf_kind(t: str) -> str:
         return "ptr"
     if t.startswith("enum_"):
         return "enum"
+    if is_fn_suffix(t):
+        return "fn"
     return "int"
 
 
@@ -4981,6 +4994,8 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
                     if vm is None:
                         return f"array leaf {chain}: row 1 is not `acc({cell}.v_<t>)`"
                     suffix = vm.group("t")
+                    if _leaf_kind(suffix) == "fn":
+                        return f"array leaf {chain}: an array of function pointers is not built (record 0076 item 10: M4.7 Part R)"
                     if suffix not in declared["v"] or suffix not in declared["d"]:
                         return f"the field suffix `{suffix}` is not declared (`field v_{suffix}` and `field d_{suffix}`)"
                     if _leaf_kind(suffix) == "ptr" and suffix.startswith("ptr_struct_"):
@@ -5029,8 +5044,8 @@ def view_problem(src: Source, d: Decl, routine: str, declared: dict[str, set[str
         i += 2
         kind = _leaf_kind(t)
         value, flag = f"{cell}.v_{t}", f"{cell}.d_{t}"
-        if kind == "bool":
-            facts = ""
+        if kind in ("bool", "fn"):
+            facts = ""  # `fn`: nothing is stated of a function pointer's value (record 0076 items 2 and 9)
         elif kind == "ptr":
             fact_raw = raw[i] if i < len(raw) else ""
             rhs = _split_top(_strip_wrap(fact_raw), "==>")
@@ -6130,7 +6145,7 @@ def _payload_clause_problem(root: str, t: str, clause: str) -> tuple[str | None,
     if members != list(range(len(members))):
         return f"the length facts `len(member(R, k))` are for the members {members}, one each from 0 (the structure's members, in order)", 0
     body = "(p != null) ==> (" + " && ".join(f"({c})" for c in plain) + ")"
-    why = pred_body_problem(body, None, None, None)
+    why = pred_body_problem(body, None, None, None, fn_leaves=True)  # a payload entry stands in a node predicate alone
     if why is not None:
         return why, 0
     if not t.startswith("ptr_struct_"):
@@ -6143,7 +6158,7 @@ def _payload_clause_problem(root: str, t: str, clause: str) -> tuple[str | None,
 
 
 def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: str | None = None,
-                      getters: dict[str, tuple[tuple[str, ...], str]] | None = None) -> str | None:
+                      getters: dict[str, tuple[tuple[str, ...], str]] | None = None, fn_leaves: bool = False) -> str | None:
     """Why `body` is not a predicate body of record 0070 item 3, or None: ONE block atom's lines about `p` without the liveness permission (record 0047 item 4, record 0069 item 3), under the guard
     `p != null ==>` once over the whole body when the predicate is nullable, and then at most ONE nested unit of a declared predicate `Q` (`preds`, by name; `me` is this predicate): its argument a link
     leaf `loc(member(p, k), 0).v_ptr_struct_...` of the block atom, the unit `Q` has (not nullable: `a != null && acc(Q(a), write) && acc(lvloc(block_of(a)).lv, write)`, nullable: `acc(Q(a), write) &&
@@ -6154,7 +6169,9 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
     A node predicate (`me` a `PL_`, record 0073 items 1, 2 and 16, M4.5f5 Part P) also holds, among its units and in member order with them, one PAYLOAD entry per payload member: `(R != null) ==> (the block
     site of R's object)`, `R` the member's pointer leaf `loc(member(p, k), 0).v_ptr_T` of the block atom (a pointer to a structure with its range line, or to an integer, `bool` or enumeration with the
     pointer's well-formedness alone); the entries and units are the last lines of the body, ascending by member, each member once; the clause is read by `_payload_clause_problem`.  A payload entry in a user's
-    predicate is refused."""
+    predicate is refused.
+    A node predicate's block atom, and a payload's (`fn_leaves`), may hold a function pointer's leaf `v_fn_..`, with `acc(v)`, `acc(d)` and the flag and no range line, as a `bool`'s (record 0076 item 2); a
+    user's predicate over one is not built."""
     g = _pred_guard(body)
     if isinstance(g, str):
         return g
@@ -6306,11 +6323,13 @@ def pred_body_problem(body: str, preds: dict[str, PredShape] | None = None, me: 
         if t.startswith("ptr_"):
             # any other pointer member (to an integer, a `bool`, an enumeration, a pointer) stays refused: record 0070's "Not built" list names M8
             return f"the leaf `{leaf}` has the field type `{t}`: a pointer member that is not a pointer to a structure is no leaf of a predicate (M8)"
+        if is_fn_suffix(t) and (fn_leaves or (me is not None and is_list_pred(me))):
+            continue
         if t != "bool" and not t.startswith("enum_") and t not in VIEW_INT_RANGES and t not in PRED_WIDE_RANGES:
             return f"the leaf `{leaf}` has the field type `{t}`, which is neither a `bool`, an enumeration nor a type with a fixed integer range (a predicate over it is not built)"
     for kind, table in seen.items():
         # a `bool` leaf has `acc(v)`, `acc(d)` and the flag, and no range line
-        want = [c for c in cells if c[1] != "bool"] if kind == "range" else cells
+        want = [c for c in cells if c[1] != "bool" and not is_fn_suffix(c[1])] if kind == "range" else cells
         if sorted(table) != want or any(n != 1 for n in table.values()):
             return f"the leaves with their `{kind}` line are not the leaves with their `v` permission, each once: a leaf has `acc(v)`, `acc(d)`, the flag and its range (a `bool` none), exactly once each"
     members = {re.fullmatch(rf"loc\(member\(p, ({_NAT})\), ({_NAT})\)", leaf) for leaf, _t in cells}
@@ -11774,6 +11793,8 @@ def _std_type_range(cons: str, cell: str, t: str) -> bool:
     except ValueError:
         return False
     v = f"{_squash(cell)}.v_{t}"
+    if is_fn_suffix(t):
+        return False  # record 0076 item 2: no range of a function pointer
     if t.startswith("ptr_"):
         if len(parts) == 1:
             return same_viper(parts[0], _view_wf(v))
@@ -14183,6 +14204,8 @@ def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) ->
     if ret != want:
         return f"the ghost function `{ghost}` returns `{ret}`, but the element type `{t}` is `{want}`"
     app = f"{ghost}({s})"
+    if is_fn_suffix(t):
+        return f"the element type `{t}` is a function pointer's: it has no type range (record 0076 item 2: nothing to assume)"
     if want == "Bool":
         return "a `Bool` element has no type range (nothing to assume)"
     if want == "Ref":
@@ -22247,6 +22270,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                    map_name: str | None = None) -> list[str]:
     """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
     src, decls, seq_problems, blocks = masked_source(text)
+    unviewed = src
     has_block = blocks.seq
     problems: list[str] = []
     seq_lines = seq_declaration_lines(src, decls)
@@ -22277,6 +22301,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     holder_rows = lits.marked_returns | lits.plain_returns | ro.marked_rows | ro.plain_rows | ro.lend_rows
     map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, lits.masked | ro.masked, holder_rows, add, problems)
     lint_static_atoms(full, decls, lits.masked | ro.masked, add)
+    lint_fn_cells(unviewed, decls, add)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
@@ -22584,8 +22609,8 @@ def loop_body_line(src: Source, lineno: int, column: int) -> int:
 FNPTR_NAME_RE = re.compile(r"^fnptr_(?:(?P<role>call|ext)_(?P<k>[1-9][0-9]*)|ext_(?P<wk>[1-9][0-9]*)(?P<wf>__wf))$")
 FNPTR_PREFIX = "fnptr_"
 FNPTR_EXT_REASON_RE = re.compile(r"^a function this unit did not convert to `(?P<type>[^`]+)`: another unit's proof$")
-# no cell of a function pointer is built before M4.7 Part C: a field of the prefix `fn_` (or a pointer to one) is refused, `Int`, `Ref` and `Bool` alike
-FNPTR_FIELD_RE = re.compile(r"^\s*field\s+(?P<name>[vd]_(?:ptr_)*fn_[\w$']*)\s*:")
+# every field of the prefix `fn_` (or of a pointer to one): `lint_fn_fields` says which are a cell's
+FNPTR_FIELD_RE = re.compile(r"^\s*field\s+(?P<name>[vd]_(?:ptr_)*fn_[\w$']*)\s*:\s*(?P<type>.*?)\s*$")
 # the lowering's comment above each method of a type: `contract type` for a typedef with a written contract (record 0076 item 1), else `function type`; the trusted method's says the second role
 FNPTR_TYPE_COMMENT_RE = re.compile(r"^// C/C\+\+ (?P<kind>contract|function) type `(?P<type>[^`]+)`: (?P<role>the dispatcher|a function this unit did not convert)$")
 # the lowering's mark of a clause the typedef WRITES (M4.7 Part B), the whole comment of its `requires` or `ensures` line in both methods.  Every other clause of the two is the lowering's own
@@ -23006,6 +23031,40 @@ class _FnptrClause:
         return False
 
 
+def _global_layout_fact(node) -> bool:
+    """Whether the expression states the layout of blocks alone: `len(..) == N`, `lvloc(..) == loc(..)`, two places apart, a conjunction of them, or a quantified implication over them."""
+    if node[0] == "and":
+        return all(_global_layout_fact(x) for x in node[1:])
+    if node[0] == "quant":
+        return node[4][0] == "implies" and _global_layout_fact(node[4][2])
+    if node[0] != "rel":
+        return False
+    _kind, op, a, b = node
+    if op == "==":
+        return a[0] == "call" and (a[1] == "len" and _FnptrClause.number(b) is not None or a[1] == "lvloc" and b[0] == "call" and b[1] == "loc")
+    return op == "!=" and all(x[0] == "call" and x[1] == "loc" for x in (a, b))
+
+
+def fnptr_global_layout(src: Source, methods: list[Decl]) -> frozenset[str]:
+    """The keys (`fnptr_atom_key`) of the `ensures` of the trusted `program_start` that state the layout of the globals' blocks and nothing else (the row of the global facts and the length facts of an
+    array of structures or of a matrix; never a row of a cell's permission or value)."""
+    out: set[str] = set()
+    for d in methods:
+        if d.name != PROGRAM_START or d.has_body or trusted_tag(src, d.line) is None:
+            continue
+        for kw, _n, clause in clause_texts(src, d):
+            if kw != "ensures":
+                continue
+            try:
+                parser = _CanonParser(_canon_tokens(clause))
+                node = parser.expr()
+                if parser.i == len(parser.t) and _global_layout_fact(node) and (key := fnptr_atom_key(clause)) is not None:
+                    out.add(key)
+            except ValueError:
+                continue
+    return frozenset(out)
+
+
 def fnptr_type_comment(src: Source, line: int) -> re.Match | None:
     """The line of the run of comment lines right above the method at `line` (1-based) that names its function type, or None."""
     i = line - 2
@@ -23017,13 +23076,17 @@ def fnptr_type_comment(src: Source, line: int) -> re.Match | None:
 
 
 def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers: list[FnHead], atoms: frozenset[str], blanked: set[int], add: Callable[[int, str], None],
-                        marked: frozenset[int] = frozenset(), statics: frozenset[str] = frozenset()) -> None:
+                        marked: frozenset[int] = frozenset(), statics: frozenset[str] = frozenset(), layout: frozenset[str] = frozenset()) -> None:
     """Record 0076 items 2 and 5: what the lowering writes on the two methods of a function type says no more than the type.  The header of each method holds `requires`, `ensures` and
     `decreases` lines alone.  Each clause of the dispatcher (the trusted method's are held equal to them, marks included; the lines of the read-only and literal groups are `blanked` and judged
     by their own rules) is read by `_FnptrClause`; an `ensures` is, further, one of the result's own range or well-formedness, or a clause that the `requires` hold too (the frame of an atom).
     `marked` (lines of the dispatcher): the clauses the typedef writes (`FNPTR_CLAUSE_MARK`), which this rule does not read: they are the type's own contract, trusted as a declared-only
     function's are, and every rule over a method without a body judges them on the trusted method.  A contract type (`marked` not empty) may state the bounds of an output amount beside them.
-    A marked clause says nothing of a `static` local (`statics`; a written contract names none)."""
+    A marked clause says nothing of a `static` local (`statics`; a written contract names none).
+    A `requires` that names a global block is one an `f_` method with a body `requires` too (`atoms`).  The methods of a type with no branch may also state, in `program_start`'s words (`layout`,
+    `fnptr_global_layout`), the layout of the globals: a unit whose only function with a body is the entry has no `requires` that says it (the entry gets it from `program_start`), and the lowering states
+    it on every other method.  It is sound there: lengths, the liveness cell's place and places apart are facts of the `Block` domain's functions, the same in every state, the trusted start states them
+    already, a `requires` is checked at each call, and no value and no permission is among them."""
     for head in (info.head, ext):
         d = head.decl
         for n in range(d.line + 1, (d.body_line if d.has_body else d.end_line + 1)):
@@ -23070,12 +23133,14 @@ def lint_fnptr_contract(src: Source, info: FnDispatch, ext: FnHead, implementers
             continue
         # what is said of a global block is said by the function that owns it, in the same words: a narrowed range or a value fact on both methods has no such witness
         if kw == "requires" and "GB_" in clause:
-            if fnptr_atom_key(clause) not in atoms:
+            key = fnptr_atom_key(clause)
+            if key in atoms:
+                # an implicit atom of `static` locals, or a companion of one (an owning local's deep and closure clauses): the witness is the whole judgement
+                if all(_FNPTR_STATIC_BLOCK_RE.match(b) for b in re.findall(r"(?<![\w$'])GB_[\w$']+", clause)):
+                    required.add(text)
+                    continue
+            elif info.branches or key not in layout:
                 refuse(n, "no `requires` of a C function says this of the block")
-                continue
-            # an implicit atom of `static` locals, or a companion of one (an owning local's deep and closure clauses): the witness is the whole judgement
-            if all(_FNPTR_STATIC_BLOCK_RE.match(b) for b in re.findall(r"(?<![\w$'])GB_[\w$']+", clause)):
-                required.add(text)
                 continue
         try:
             p = _CanonParser(_canon_tokens(clause))
@@ -23388,6 +23453,8 @@ def _fnptr_values_of(items: list) -> list[tuple[str, str]]:
         return [("literal", "-" + items[1])]
     if len(items) == 2 and items[0] == "old" and isinstance(items[1], list):
         return _fnptr_values_of(items[1])
+    if len(items) >= 2 and items[-2] == "." and isinstance(items[-1], str) and fn_value_field(items[-1]) is not None:
+        return [("cell", fn_value_field(items[-1]))]
     return []
 
 
@@ -23426,9 +23493,51 @@ def fnptr_comparisons(line: str) -> list[tuple[list, list]]:
     return out
 
 
+class _FnptrToken(str):
+    """A token that knows its place in the line."""
+
+    at: int
+
+
+def fnptr_compared(tokens: list[str]) -> set[int]:
+    """The places of the names that are one whole side of a comparison standing alone in parentheses, `(v == w)` or `(w != v)`, `w` a value (`_fnptr_values_of`: a name, a literal, a cell, the arms of
+    `?:`).  The group is a `Bool`, so what stands outside its parentheses is no use of `v` (`n + ((v == 0) ? 1 : 0)` adds 0 or 1 to `n`)."""
+    root: list = []
+    stack = [root]
+    groups: list[list] = []
+    for i, tok in enumerate(tokens):
+        if tok == "(":
+            group: list = []
+            stack[-1].append(group)
+            stack.append(group)
+            groups.append(group)
+        elif tok == ")":
+            if len(stack) > 1:
+                stack.pop()
+        else:
+            leaf = _FnptrToken(tok)
+            leaf.at = i
+            stack[-1].append(leaf)
+    out: set[int] = set()
+    for group in groups:
+        at = [j for j, x in enumerate(group) if not isinstance(x, list) and x in ("==", "!=")]
+        if len(at) != 1:
+            continue
+        sides = (group[:at[0]], group[at[0] + 1:])
+        if not all(_fnptr_values_of(side) for side in sides):
+            continue
+        for side in sides:
+            while len(side) == 1 and isinstance(side[0], list):
+                side = side[0]
+            if len(side) == 1:
+                out.add(side[0].at)
+    return out
+
+
 def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[str, FnDispatch], add: Callable[[int, str], None]) -> None:
     """Record 0076 item 2: no range or other fact about a function pointer.  The variables that hold one are found from the dispatchers' pointer formals, through assignments, arguments
-    and results; each of them stands only beside `==`, `!=`, `:=`, a `,` of a call or an arm of `?:`, and is compared with, or given, no literal but 0 and a number that the
+    and results; each of them stands only beside `==`, `!=`, `:=`, a `,` of a call or an arm of `?:` (or is a whole side of a comparison in parentheses of its own, `fnptr_compared`, whatever stands outside
+    them), and is compared with, or given, no literal but 0 and a number that the
     dispatcher of its type has a branch for (an implementer without a branch is refused here when its value is written down where a pointer that the unit calls, passes on to a dispatcher or compares
     flows; written elsewhere, `q = f;` with `q` unused or `f` as an ignored argument, it is not seen: nothing in the text says that the variable holds a function pointer).  The two sides of `==` and `!=` are values of one type, so
     where one side is such a variable the variables of the other are too, and its literals are numbers of that type.  Not seen: a pointer routed through the dispatcher of ANOTHER function type
@@ -23447,6 +23556,41 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
     name_re = re.compile(r"[A-Za-z_$][\w$']*")
     literal_re = re.compile(r"-?[0-9]+")
     literals: list[tuple[tuple[str, str], str, int]] = []
+    cells: dict[tuple[str, str], int] = {}  # record 0076 item 9: one node per cell suffix, which is one function type's -> the first line that moves its value
+    n = 0
+
+    def node(method: str, value: tuple[str, str]) -> tuple[str, str]:
+        kind, x = value
+        if kind == "cell":
+            cells.setdefault((_FNPTR_CELL, x), n)
+            return (_FNPTR_CELL, x)
+        return (method, x)
+
+    logical = fn_logical_lines(src)
+    for method, head in heads.items():
+        d = head.decl
+        for n, code in logical:
+            if not (d.line <= n <= d.end_line) or ".v_fn_" not in code:
+                continue
+            pairs = [sides for sides in fnptr_comparisons(code) if any(kind == "cell" for side in sides for kind, _v in side)]
+            tree = _fn_tree(_FNPTR_TOKEN_RE.findall(code))
+            if tree is not None and tree.count(":=") == 1:
+                at = tree.index(":=")
+                sides = (_fnptr_arms_of(tree[:at]), _fnptr_arms_of(tree[at + 1:]))
+                if any(kind == "cell" for side in sides for kind, _v in side):
+                    pairs.append(sides)
+            for sides in pairs:
+                values = [v for side in sides for v in side]
+                nodes = [node(method, v) for v in values if v[0] != "literal"]
+                for other in nodes[1:]:
+                    union(nodes[0], other)
+                literals += [(nodes[0], v, n) for kind, v in values if kind == "literal" and nodes]
+            if (call := fn_call(code.strip(), heads)) is not None:
+                for a, (formal, _type) in zip(call[2], heads[call[1]].formals):
+                    tree = _fn_tree(_FNPTR_TOKEN_RE.findall(a))
+                    for value in _fnptr_arms_of(tree or []):
+                        if value[0] == "cell":
+                            union(node(method, value), (call[1], formal))
     for method, head in heads.items():
         d = head.decl
         if not d.has_body:
@@ -23479,7 +23623,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
     changed = True
     while changed:
         changed = False
-        pointer_roots = {find((method, info.fp)) for method, info in dispatchers.items()}
+        pointer_roots = {find((method, info.fp)) for method, info in dispatchers.items()} | {find(c) for c in cells}
         for index, (method, sides, _line) in enumerate(comparisons):
             names = [(method, v) for _side in sides for kind, v in _side if kind == "name"]
             anchor = next((x for x in names if find(x) in pointer_roots), None)
@@ -23489,9 +23633,10 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
                 if find(x) != find(anchor):
                     union(anchor, x)
                     changed = True
-                    pointer_roots = {find((m, info.fp)) for m, info in dispatchers.items()}
+                    pointer_roots = {find((m, info.fp)) for m, info in dispatchers.items()} | {find(c) for c in cells}
     for method, sides, line in comparisons:
-        anchor = next(((method, v) for _side in sides for kind, v in _side if kind == "name" and find((method, v)) in {find((m, i.fp)) for m, i in dispatchers.items()}), None)
+        anchor = next(((method, v) for _side in sides for kind, v in _side
+                       if kind == "name" and find((method, v)) in {find((m, i.fp)) for m, i in dispatchers.items()} | {find(c) for c in cells}), None)
         if anchor is not None:
             literals += [(anchor, v, line) for _side in sides for kind, v in _side if kind == "literal"]
     of_class: dict[tuple[str, str], set[str]] = {}
@@ -23503,18 +23648,33 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
         if len(ks) > 1:
             add(dispatchers[next(m for m, i in dispatchers.items() if i.k == min(ks))].head.decl.line,
                 f"one variable holds a pointer of two function types (`fnptr_call_{'` and `fnptr_call_'.join(sorted(ks))}`): record 0076 item 3")
-    pointers: dict[str, dict[str, str]] = {}
+    of_cell: dict[tuple[str, str], set[str]] = {}
+    for c in cells:
+        of_cell.setdefault(find(c), set()).add(c[1])
+    for root, suffixes in of_cell.items():
+        if len(suffixes) > 1:
+            add(max(line for c, line in cells.items() if find(c) == root),
+                f"one value flows between cells of two function types (`v_{'` and `v_'.join(sorted(suffixes))}`): record 0076 item 3")
+    pointers: dict[str, dict[str, str | None]] = {}
     for x in list(parent):
         if (ks := of_class.get(find(x))) is not None:
             pointers.setdefault(x[0], {})[x[1]] = min(ks)
+        elif find(x) in of_cell:
+            pointers.setdefault(x[0], {})[x[1]] = None
 
-    def number_ok(value: str, k: str, n: int) -> None:
-        if value not in numbers.get(k, {"0"}):
+    def number_ok(value: str, k: str | None, n: int) -> None:
+        if k is None:
+            # a cell that no dispatcher's pointer meets: no branch to ask for, null or a number all the same
+            if re.fullmatch(r"0|[1-9][0-9]*", value) is None:
+                add(n, f"`{value}` is given to a function pointer: a known value is null or a function's number, never negative (record 0076 item 2)")
+        elif value not in numbers.get(k, {"0"}):
             add(n, f"`{value}` is given to a pointer of the type of `fnptr_call_{k}` but is neither null nor the number of a branch of that dispatcher: an implementer without a branch (record 0076 item 5)")
 
     for x, value, n in literals:
         if (ks := of_class.get(find(x))) is not None:
             number_ok(value, min(ks), n)
+        elif find(x) in of_cell:
+            number_ok(value, None, n)
     for method, names in pointers.items():
         head = heads.get(method)
         if head is None:
@@ -23525,6 +23685,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
             if not word.search(code):
                 continue
             tokens = _FNPTR_TOKEN_RE.findall(code)
+            compared = fnptr_compared(tokens)
             for i, tok in enumerate(tokens):
                 if tok not in names or (i and tokens[i - 1] == "."):
                     continue
@@ -23541,7 +23702,7 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
                 while k < len(tokens) and tokens[k] == ")":
                     k += 1
                 after = tokens[k] if k < len(tokens) else None
-                if before not in _FNPTR_PREV or after not in _FNPTR_NEXT:
+                if i not in compared and (before not in _FNPTR_PREV or after not in _FNPTR_NEXT):
                     add(n, f"`{tok}` holds a function pointer, about which no fact is stated but equality (no range, no order, no arithmetic, no memory): record 0076 item 2")
                     continue
                 if after in ("==", "!="):
@@ -23556,6 +23717,293 @@ def lint_fnptr_values(src: Source, heads: dict[str, FnHead], dispatchers: dict[s
                         number_ok(("-" if rest[-2:-1] == ["-"] else "") + rest[-1], names[tok], n)
 
 
+# ---------------------------------------------------------------------------
+# A cell of a function pointer (record 0076 items 2 and 9; M4.7 Part C)
+# ---------------------------------------------------------------------------
+
+# The leaf kind `fn`, by the exact shape of the suffix: `fn_<n>_<c>` (`<n>` counts the function types from 1, `<c>` is the type's C spelling, sanitized).  Its value cell is `v_fn_..: Int` with the flag
+# `d_fn_..: Bool`; a pointer to such a cell is `v_ptr_fn_..` (a pointer's, not this kind).  Nothing is stated of the value: 0 is null, each converted function has a positive number, any other value is a
+# function the unit did not convert.
+FN_SUFFIX_RE = re.compile(r"fn_[1-9][0-9]*_[A-Za-z0-9_]+", re.A)
+_FNPTR_CELL = "<cell>"  # the holder "method" of a cell's node in `lint_fnptr_values`: no method has this name
+# a line goes on with the next where its parentheses are open, or one of the two says so with an operator: the lowering writes a clause or a statement on one line, a pure function's body on several
+_FN_CONTINUES_RE = re.compile(r"^\s*(?:&&|\|\||==>|<==>|==|!=|<=|>=|<|>|\+|-|\*|/|%|\?|:|\.|\[|\(|\))")
+_FN_CONTINUED_RE = re.compile(r"(?:&&|\|\||==>|<==>|==|!=|<=|>=|<|>|\+|-|\*|/|%|\?|:|:=|\.|\()\s*$")
+# what ends an operand: a comparison, an assignment, `?:`, a boolean operator, a statement or clause keyword, a brace
+_FN_DELIMS = frozenset({"==", "!=", ":=", "?", ":", "::", "&&", "||", "==>", "<==>", "{", "}", ";", "assert", "assume", "inhale", "exhale", "requires", "ensures", "invariant", "if", "elseif",
+                        "else", "while", "var", "returns", "decreases", "fold", "unfold", "label", "goto", "forall", "exists", "method", "function", "predicate"})
+
+
+def is_fn_suffix(t: str) -> bool:
+    return FN_SUFFIX_RE.fullmatch(t) is not None
+
+
+def fn_value_field(token: str) -> str | None:
+    """The suffix of the value field `v_fn_<n>_<c>` of a function pointer, else None (`d_..` is its flag, `v_ptr_fn_..` a pointer's)."""
+    return token[2:] if token.startswith("v_") and is_fn_suffix(token[2:]) else None
+
+
+def lint_fn_fields(src: Source, add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 9: the fields of the prefix `fn_` are the two of a cell (`v_fn_<n>_<c>: Int`, `d_fn_<n>_<c>: Bool`) and the two of a pointer to one (`v_ptr_fn_..: Ref`, `d_ptr_fn_..: Bool`, at
+    any depth of `ptr_`); any other spelling or type is refused."""
+    for n, code in enumerate(src.code, start=1):
+        if (m := FNPTR_FIELD_RE.match(code)) is None:
+            continue
+        prefix, _, rest = m.group("name").partition("_")
+        depth = 0
+        while rest.startswith("ptr_"):
+            rest, depth = rest[len("ptr_"):], depth + 1
+        want = "Bool" if prefix == "d" else "Ref" if depth else "Int"
+        if not is_fn_suffix(rest) or m.group("type") != want:
+            add(n, f"`field {m.group('name')}: {m.group('type')}`: the fields of a function pointer's cell are `v_fn_<n>_<type>: Int` and `d_fn_<n>_<type>: Bool`, of a pointer to one `v_ptr_fn_..: Ref` and "
+                   "`d_ptr_fn_..: Bool` (record 0076 item 9)")
+
+
+def fn_logical_lines(src: Source) -> list[tuple[int, str]]:
+    """(first line, text) of each run of lines that are one expression to Viper: open parentheses, or an operator at the end of a line or at the start of the next."""
+    out: list[tuple[int, str]] = []
+    start, cur, depth = 0, "", 0
+    for n, code in enumerate(src.code, start=1):
+        if not code.strip():
+            continue
+        if cur and (depth > 0 or _FN_CONTINUED_RE.search(cur) or _FN_CONTINUES_RE.match(code)):
+            cur += " " + code
+        else:
+            if cur:
+                out.append((start, cur))
+            start, cur, depth = n, code, 0
+        depth += code.count("(") - code.count(")")
+    if cur:
+        out.append((start, cur))
+    return out
+
+
+def _fn_tree(tokens: list[str]) -> list | None:
+    """The tokens with each parenthesized group as a list, or None where the parentheses do not match."""
+    root: list = []
+    stack = [root]
+    for tok in tokens:
+        if tok == "(":
+            group: list = []
+            stack[-1].append(group)
+            stack.append(group)
+        elif tok == ")":
+            if len(stack) == 1:
+                return None
+            stack.pop()
+        else:
+            stack[-1].append(tok)
+    return root if len(stack) == 1 else None
+
+
+def _fn_split(items: list, at: frozenset[str]) -> tuple[list[list], list[str]]:
+    """The operands of `items` between the delimiters `at`, and the delimiters."""
+    segments: list[list] = [[]]
+    delims: list[str] = []
+    for x in items:
+        if isinstance(x, str) and x in at:
+            delims.append(x)
+            segments.append([])
+        else:
+            segments[-1].append(x)
+    return segments, delims
+
+
+def _fnptr_arms_of(items: list) -> list[tuple[str, str]]:
+    """`_fnptr_values_of`, and the arms of a `?:` that stands without its own parentheses."""
+    segments, delims = _fn_split(items, frozenset({"?", ":"}))
+    if not delims:
+        return _fnptr_values_of(items)
+    return [v for i, s in enumerate(segments) if i and (i == len(delims) or delims[i] != "?") for v in _fnptr_values_of(s)]
+
+
+def _fn_has_cell(items: list) -> bool:
+    return any(_fn_has_cell(x) if isinstance(x, list) else fn_value_field(x) is not None for x in items)
+
+
+def _fn_is_old(seg: list) -> bool:
+    """`old(e)` or `old[l](e)`."""
+    return bool(seg) and seg[0] == "old" and isinstance(seg[-1], list) and (len(seg) == 2 or (len(seg) == 5 and seg[1] == "[" and seg[3] == "]"))
+
+
+class _FnCellReader:
+    """Where the value of a function pointer's cell may stand, read positively over one logical line: beside `==`, `!=` or `:=` with a value of its kind (a cell, a name, 0 or a positive number) on the
+    other side, as an arm of `?:`, as an argument of a method, and inside `acc(..)` and `perm(..)` as the location.  Every other use (an order, arithmetic, a function's argument, a condition, a bare
+    value) is a fact about the value or a use no K has, and is refused."""
+
+    def __init__(self, methods: frozenset[str]) -> None:
+        self.methods = methods
+        self.why: list[str] = []
+
+    def arguments(self, group: list) -> list[tuple[list, bool]]:
+        parts, _ = _fn_split(group, frozenset({","}))
+        return [(p, self.expression(p)) for p in parts]
+
+    def is_read(self, seg: list) -> bool:
+        """`R.v_fn_..`, `R` a name or a call (`loc(..)`, `GB_x()`, `old(..)`) with fields."""
+        if len(seg) < 3 or seg[-2] != "." or not isinstance(seg[-1], str) or fn_value_field(seg[-1]) is None:
+            return False
+        receiver = seg[:-2]
+        if receiver[:2] == ["old", "["] and len(receiver) > 4 and receiver[3] == "]":
+            receiver = ["old", *receiver[4:]]
+        if not receiver:
+            return False
+        head, rest = receiver[0], receiver[1:]
+        if not isinstance(head, list) and re.fullmatch(r"[A-Za-z_$][\w$']*", head) is None:
+            return False
+        if rest and isinstance(rest[0], list):
+            rest = rest[1:]
+        while len(rest) >= 2 and rest[0] == "." and isinstance(rest[1], str):
+            rest = rest[2:]
+            if rest and isinstance(rest[0], list):
+                rest = rest[1:]
+        return not rest
+
+    def operand(self, seg: list) -> bool:
+        """Whether the operand `seg` has the value of a cell; the problems inside it are noted."""
+        if not seg:
+            return False
+        if self.is_read(seg):
+            for x in seg[:-2]:
+                if isinstance(x, list) and any(k for _p, k in self.arguments(x)) and seg[0] != "old":
+                    self.why.append("a function pointer value is the place of a location")
+            return True
+        if len(seg) == 1 and isinstance(seg[0], list):
+            return self.expression(seg[0])
+        if _fn_is_old(seg):
+            return self.expression(seg[-1])
+        if len(seg) == 2 and isinstance(seg[0], str) and isinstance(seg[1], list) and seg[0] in self.methods:
+            self.arguments(seg[1])
+            return False
+        for i, x in enumerate(seg):
+            if isinstance(x, list) and i and seg[i - 1] in ("acc", "perm"):
+                # the location of a permission is no use of the value: `perm(..) > none` is a permission's order
+                for j, (_p, k) in enumerate(self.arguments(x)):
+                    if j and k:
+                        self.why.append(f"a function pointer value is the amount of `{seg[i - 1]}`")
+            elif isinstance(x, list):
+                if any(k for _p, k in self.arguments(x)):
+                    self.why.append("a function pointer value is operated on, or handed to a function: no fact is stated about it but equality")
+            elif fn_value_field(x) is not None:
+                self.why.append(f"`{x}` is read where a fact about the value follows (an order, arithmetic, a function): no fact is stated about a function pointer but equality")
+        return False
+
+    def value(self, seg: list) -> bool:
+        """Whether `seg` may stand on the other side of a cell's `==`, `!=` or `:=`, or be an arm beside one: a cell, a name, null (0) or a function's number."""
+        if self.is_read(seg):
+            return True
+        if len(seg) == 1 and isinstance(seg[0], list):
+            return self.value_expression(seg[0])
+        if _fn_is_old(seg):
+            return self.value([seg[-1]])
+        return len(seg) == 1 and (seg[0].isdigit() or (re.fullmatch(r"[A-Za-z_$][\w$']*", seg[0]) is not None and seg[0] not in ("null", "true", "false")))
+
+    def value_expression(self, items: list) -> bool:
+        """`value`, of one operand or of the arms of a `?:`."""
+        segments, delims = _fn_split(items, _FN_DELIMS)
+        if not delims:
+            return self.value(segments[0])
+        return set(delims) <= {"?", ":"} and all(self.value(s) for i, s in enumerate(segments) if i and (i == len(delims) or delims[i] != "?"))
+
+    def expression(self, items: list) -> bool:
+        """Whether the value of `items` is a cell's (a read, or a `?:` with such an arm); the problems inside are noted."""
+        if items.count(":=") == 1:
+            # an assignment takes the whole of its right side, a `?:` without parentheses included
+            at = items.index(":=")
+            left, right = items[:at], items[at + 1:]
+            stored, loaded = self.expression(left), self.expression(right)
+            if stored and not self.value_expression(right) or loaded and not self.value_expression(left):
+                self.why.append("a function pointer value is compared with, or given, something that is no function pointer (`:=`): a cell, a name, 0 or a function's number")
+            return False
+        segments, delims = _fn_split(items, _FN_DELIMS)
+        kinds = [self.operand(s) for s in segments]
+        ternary = bool(delims) and set(delims) <= {"?", ":"}
+        for i, is_cell in enumerate(kinds):
+            if not is_cell:
+                continue
+            left = delims[i - 1] if i else None
+            right = delims[i] if i < len(delims) else None
+            for d, other in ((left, i - 1), (right, i + 1)):
+                if d in ("==", "!=") and not self.value(segments[other]):
+                    self.why.append(f"a function pointer value is compared with, or given, something that is no function pointer (`{d}`): a cell, a name, 0 or a function's number")
+            if right == "?":
+                self.why.append("a function pointer value is a condition")
+            elif not (left in ("==", "!=", "?", ":") or right in ("==", "!=", ":") or not delims):
+                self.why.append("a function pointer value stands where neither a comparison nor an assignment takes it")
+        if not delims:
+            return kinds[0]
+        if ternary:
+            arms = [i for i in range(1, len(segments)) if i == len(delims) or delims[i] != "?"]
+            if any(kinds[i] for i in arms):
+                if not all(self.value(segments[i]) for i in arms):
+                    self.why.append("an arm beside a function pointer value is no function pointer: a cell, a name, 0 or a function's number")
+                return True
+        return False
+
+
+def _fn_quantified_permission(items: list) -> bool:
+    """Whether an `acc` of `items` (at any depth) is over a field of a function pointer."""
+    for i, x in enumerate(items):
+        if isinstance(x, list):
+            if i and items[i - 1] == "acc":
+                first = _fn_split(x, frozenset({","}))[0][0]
+                if len(first) >= 2 and first[-2] == "." and isinstance(first[-1], str) and re.fullmatch(r"[vd]_fn_[\w$']*", first[-1]):
+                    return True
+            if _fn_quantified_permission(x):
+                return True
+    return False
+
+
+def _fn_value_fields(items: list) -> int:
+    """How many times a value field `v_fn_..` is named in `items`, at any depth."""
+    return sum(_fn_value_fields(x) if isinstance(x, list) else fn_value_field(x) is not None for x in items)
+
+
+def _fn_permitted_values(items: list) -> int:
+    """How many of them are the location of an `acc`."""
+    total = 0
+    for i, x in enumerate(items):
+        if isinstance(x, list):
+            if i and items[i - 1] == "acc":
+                first = _fn_split(x, frozenset({","}))[0][0]
+                total += len(first) >= 2 and isinstance(first[-1], str) and fn_value_field(first[-1]) is not None
+            total += _fn_permitted_values(x)
+    return total
+
+
+def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0076 item 2 over the cells of item 9: no range or other fact about the value of a function pointer's cell, on any line of the unit, the clauses of a method without a body (which are
+    assumed) included.  Also: no function or user's predicate reads or holds one (item 9's value clause is not built), a node predicate (`PL_`) holds the permissions of one and never reads it, and no
+    quantified permission is over one (an array of function pointers: item 10)."""
+    methods = frozenset(d.name for d in decls if d.kind == "method")
+    closed = [(d.line, d.end_line, d.kind) for d in decls if d.kind in ("function", "domain") or (d.kind == "predicate" and not is_list_pred(d.name))]
+    node_predicates = [(d.line, d.end_line) for d in decls if d.kind == "predicate" and is_list_pred(d.name)]
+    for n, code in fn_logical_lines(src):
+        if "_fn_" not in code or FNPTR_FIELD_RE.match(code):
+            continue
+        tokens = _FNPTR_TOKEN_RE.findall(code)
+        fields = [t for i, t in enumerate(tokens) if i and tokens[i - 1] == "." and re.fullmatch(r"[vd]_fn_[\w$']*", t)]
+        if not fields:
+            continue
+        kind = next((k for first, last, k in closed if first <= n <= last), None)
+        if kind is not None:
+            add(n, f"a {kind} reads or holds the cell of a function pointer (`{fields[0]}`): not built (record 0076 item 9)")
+            continue
+        tree = _fn_tree(tokens)
+        if tree is None:
+            add(n, f"`{fields[0]}` stands on a line whose parentheses do not match: the lint cannot read where the value goes (record 0076 item 2)")
+            continue
+        if "forall" in tokens and _fn_quantified_permission(tree):
+            add(n, "a quantified permission over a function pointer's field: an array of function pointers is not built (record 0076 item 10: M4.7 Part R)")
+        if any(first <= n <= last for first, last in node_predicates) and _fn_value_fields(tree) != _fn_permitted_values(tree):
+            add(n, "a node predicate reads the value of a function pointer: it holds the cell's permissions and flag alone (record 0076 item 9: no value clause is built)")
+        reader = _FnCellReader(methods)
+        if reader.expression(tree):
+            reader.why.append("a function pointer value stands alone")
+        for why in dict.fromkeys(reader.why):
+            add(n, f"{why} (record 0076 item 2)")
+
+
 def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: str, blanked: set[int], holder_rows: set[int],
                add: Callable[[int, str], None], problems: list[str]) -> str | None:
     """The rules of record 0076 for Part A, and the map as the rules after this one read it: a row of a branch of a dispatcher has the category `function-type` and names its own in the
@@ -23563,9 +24011,7 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
     category those rows have, so that the rules that pin it judge the row's text as they do elsewhere.  Returns the map as the later rules read it."""
     methods = [d for d in decls if d.kind == "method"]
     heads = {d.name: h for d in methods if (h := fn_method_head(src, d)) is not None}
-    for n, code in enumerate(src.code, start=1):
-        if (m := FNPTR_FIELD_RE.match(code)) is not None:
-            add(n, f"`field {m.group('name')}`: no cell of a function pointer is built before M4.7 Part C, and no rule of the lint reads one (record 0076 item 9)")
+    lint_fn_fields(src, add)
     roles: dict[str, dict[str, Decl]] = {"call": {}, "ext": {}}
     for d in methods:
         m = FNPTR_NAME_RE.match(d.name)
@@ -23594,6 +24040,7 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
     dispatchers: dict[str, FnDispatch] = {}
     tail_calls: dict[int, str] = {}  # the one line where each trusted method may be called
     atoms: frozenset[str] | None = None  # what the C functions' `requires` say of global blocks
+    layout: frozenset[str] = frozenset()  # the layout of the globals in `program_start`'s words
     statics: frozenset[str] = frozenset()
     markable: set[int] = set()  # the clause lines of the heads of the two methods of a type, where alone a mark stands
     for k in sorted(set(roles["call"]) | set(roles["ext"]), key=int):
@@ -23658,7 +24105,8 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
             atoms = frozenset(key for name, h in heads.items() if h.decl.has_body and name.startswith("f_") for kw, n, c in h.clauses
                               if kw == "requires" and "GB_" in c and (key := fnptr_atom_key(c)) is not None)
             statics = static_local_blocks(src, methods)
-        lint_fnptr_contract(src, info, eh, [heads[b.callee] for b in info.branches if b.callee in heads], atoms, blanked, add, marked, statics)
+            layout = fnptr_global_layout(src, methods)
+        lint_fnptr_contract(src, info, eh, [heads[b.callee] for b in info.branches if b.callee in heads], atoms, blanked, add, marked, statics, layout)
     for n, comment in enumerate(src.comments, start=1):
         if FNPTR_CLAUSE_MARK_WORD in comment and not (n in markable and comment.strip() == FNPTR_CLAUSE_MARK):
             add(n, f"`{FNPTR_CLAUSE_MARK_WORD}` stands only as `{FNPTR_CLAUSE_MARK}`, the whole comment of a `requires` or `ensures` line of the two methods of a function type (record 0076 item 5)")
@@ -23684,7 +24132,7 @@ def lint_fnptr(src: Source, decls: list[Decl], map_text: str | None, map_name: s
             here.add(b.number)
             if number_of.setdefault(b.callee, b.number) != b.number or function_of.setdefault(b.number, b.callee) != b.callee:
                 add(b.lines.start, f"the number {b.number} of `{b.callee}` is not one number for one function across the unit (record 0076 item 2)")
-    if dispatchers:
+    if dispatchers or any(FNPTR_FIELD_RE.match(code) for code in src.code):
         lint_fnptr_values(src, heads, dispatchers, add)
 
     branch_of: dict[int, tuple[FnDispatch, FnBranch]] = {n: (i, b) for i in dispatchers.values() for b in i.branches for n in b.lines}

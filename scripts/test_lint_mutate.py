@@ -11,6 +11,7 @@ everything but the witness comment (every witness mutant is clean: a lint that i
 import contextlib
 import io
 import re
+import collections
 import sys
 import tempfile
 import unittest
@@ -1869,6 +1870,69 @@ class FnptrClassTests(unittest.TestCase):
                 mt, mm = lm.apply(lines, map_text, m)
                 clean.add((m.cls, not lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")))
         self.assertIn(("fnptr-ext-ensures-changed", True), clean)
+
+
+class CellClassTests(unittest.TestCase):
+    """Record 0076 item 9's classes (M4.7 Part C) over `testdata/q76_cells/`: a fact about a cell's value, on any clause or assertion, and a negative known value; the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_cells"
+    NAMES = ("auto", "copy", "decl", "global", "heap", "list", "loop", "param", "pp", "static", "taken",
+             "vir_address_taken", "vir_by_value", "vir_calloc", "vir_global_unknown", "vir_loop", "vir_member_contract", "vir_reads_pointee", "vir_static_local",
+             "main_compare", "main_only_zero", "main_only_struct", "main_only_unknown", "main_only_layout")
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        trusted = 0
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in self.NAMES:
+                lines, map_text = self.read(name)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [], name)
+                trusted += len(lm.generate(lines, lm.CELL_CLASSES, "trusted", map_text))
+                for m in lm.generate(lines, lm.CELL_CLASSES, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertNotEqual(mt, "\n".join(lines), (name, m.cls, m.desc))
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        # the generator finds rows: a change that loses them shows here
+        self.assertGreater(counts["fn-cell-fact"], 200, counts)
+        self.assertGreater(counts["fn-cell-literal"], 5, counts)
+        self.assertGreater(trusted, 50)
+
+    def test_the_contract_mutants_die_on_a_type_without_a_branch(self):
+        # `main_only_*`: the two methods of a type with no implementer, which state the layout of the globals in `program_start`'s words; a clause more, a clause less on one method and a range on the
+        # pointer are refused as on a type with branches
+        import lint_viper as lv
+        from unittest import mock
+        counts: collections.Counter = collections.Counter()
+        classes = frozenset({"fnptr-contract-stronger", "fnptr-contract-differs", "fn-range-added", "fnptr-ext-ensures-changed"})
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for name in ("main_only_zero", "main_only_struct", "main_only_unknown", "main_only_layout"):
+                lines, map_text = self.read(name)
+                for m in lm.generate(lines, classes, "contracts", map_text):
+                    mt, mm = lm.apply(lines, map_text, m)
+                    self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                    counts[m.cls] += 1
+        self.assertEqual(set(counts), set(classes), counts)
+
+    def test_the_rule_of_the_cells_is_what_refuses_a_fact_on_an_assertion(self):
+        # with the rule of record 0076 over the cells doing nothing, a range on a checked line lints clean: no other rule of the lint reads it
+        import lint_viper as lv
+        from unittest import mock
+        lines, map_text = self.read("vir_loop")
+        with mock.patch.object(lv, "TOKEN_CHECK", False), mock.patch.object(lv, "lint_fn_cells", lambda *a: None):
+            clean = [m for m in lm.generate(lines, frozenset({"fn-cell-fact"}), "contracts", map_text) if not lv.lint_vpr(*lm.apply(lines, map_text, m), "t.vpr", "t.vpr.map")]
+        self.assertGreater(len(clean), 0)
+
+    def test_the_read_that_the_generator_takes(self):
+        for text, want in (("loc(member(s, 0), 0).v_fn_1_x == 1", "loc(member(s, 0), 0).v_fn_1_x"), ("acc(r.v_fn_1_x) && r.v_fn_1_x == 0", "r.v_fn_1_x"),
+                           ("((old(loc(GB_g__0(), 0).v_fn_1_x) != 0) ? 1 : 0)", "loc(GB_g__0(), 0).v_fn_1_x"), ("x.v_int == 1", None)):
+            with self.subTest(text=text):
+                self.assertEqual(lm.first_cell_read(text), want)
 
 
 if __name__ == "__main__":

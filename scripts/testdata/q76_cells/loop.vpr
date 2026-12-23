@@ -1,0 +1,368 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_fn_1_int_x20_x28int_x29: Int
+field d_fn_1_int_x20_x28int_x29: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  unique function GB_glob__0(): Block
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract allocation of a local of type struct s: a fresh one-slot block whose members are blocks of length 1, every leaf uninitialized with full permission, and the block's liveness token (decision 0043 item 4)
+method alloc_struct_0_s() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(r, 0), 0).d_fn_1_int_x20_x28int_x29)) && (!loc(member(r, 0), 0).d_fn_1_int_x20_x28int_x29)
+  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_int)) && acc(loc(member(r, 1), 0).d_int)) && (!loc(member(r, 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// cerastes:trusted-contract allocation of an address-taken local of type unsigned long long: a fresh one-slot block, the cell uninitialized and the block's liveness token, full permission (decision 0032 item 4)
+method alloc_fn_1_int_x20_x28int_x29() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures ((((lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(r.v_fn_1_int_x20_x28int_x29)) && acc(r.d_fn_1_int_x20_x28int_x29)) && (!r.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4); the pure facts first
+method program_start()
+  ensures (len(GB_glob__0()) == 1) && (lvloc(GB_glob__0()) == loc(GB_glob__0(), (-2)))
+  ensures ((acc(loc(GB_glob__0(), 0).v_fn_1_int_x20_x28int_x29) && acc(loc(GB_glob__0(), 0).d_fn_1_int_x20_x28int_x29)) && loc(GB_glob__0(), 0).d_fn_1_int_x20_x28int_x29) && acc(lvloc(GB_glob__0()).lv)
+  decreases _
+
+// C/C++ function `f`
+method f_f__0(p_s__0: Ref, p_n__1: Int, p_p__2: Int, amt_0: Perm) // cerastes:struct-types p_s__0=struct_0_s
+  requires (len(GB_glob__0()) == 1) && (lvloc(GB_glob__0()) == loc(GB_glob__0(), (-2)))
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires (none < amt_0) && (amt_0 < write)
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
+  requires ((((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29)) && loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) && acc(loc(member(p_s__0, 1), 0).v_int)) && acc(loc(member(p_s__0, 1), 0).d_int)) && loc(member(p_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__0)).lv, amt_0)) && (((p_n__1 >= 0) ? 1 : 0) != 0)
+  ensures (((((((((((p_s__0 != null) && (((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))))) && (offset_of(p_s__0) < len(block_of(p_s__0)))) && ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1))) && acc(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29)) && acc(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29)) && loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) && acc(loc(member(p_s__0, 1), 0).v_int)) && acc(loc(member(p_s__0, 1), 0).d_int)) && loc(member(p_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))) && acc(lvloc(block_of(p_s__0)).lv, amt_0)
+  decreases
+{
+  var v_s__0: Ref
+  var v_n__1: Int
+  var v_p__2: Int
+  var v_q__3: Int
+  var v_k__4: Ref
+  var v_pk__5: Ref
+  var v_i__6: Int
+  var kl_p_s__0_m0__0: Perm
+  var kv_p_s__0_m0__0: Perm
+  var kd_p_s__0_m0__0: Perm
+  var vs_p_s__0_m0__0: Int
+  var ds_p_s__0_m0__0: Bool
+  var kv_p_s__0_m1__0: Perm
+  var kd_p_s__0_m1__0: Perm
+  var vs_p_s__0_m1__0: Int
+  var ds_p_s__0_m1__0: Bool
+  var kl_v_k__4__0: Perm
+  var kv_v_k__4__0: Perm
+  var kd_v_k__4__0: Perm
+  var vs_v_k__4__0: Int
+  var ds_v_k__4__0: Bool
+  var aw_v0__0: Perm
+  var aw_d0__0: Perm
+  var aw_l0__0: Perm
+  var aw_v1__0: Perm
+  var aw_d1__0: Perm
+  var aw_s0__0: Int
+  var aw_s1__0: Int
+  var t__0: Ref
+  v_s__0 := p_s__0
+  v_n__1 := p_n__1
+  v_p__2 := p_p__2
+  v_k__4 := alloc_fn_1_int_x20_x28int_x29()
+  v_q__3 := v_p__2
+  assert !((perm(v_k__4.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_k__4.d_fn_1_int_x20_x28int_x29) != write))
+  v_k__4.v_fn_1_int_x20_x28int_x29 := 0
+  v_k__4.d_fn_1_int_x20_x28int_x29 := true
+  v_pk__5 := v_k__4
+  v_i__6 := 0
+  if (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0)) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(p_s__0))) { }
+  if (loc(member(v_s__0, 0), 0) == v_k__4) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(v_k__4))) { }
+  if (loc(member(v_s__0, 1), 0) == loc(member(p_s__0, 1), 0)) { }
+  if (loc(member(p_s__0, 0), 0) == v_k__4) { }
+  if (lvloc(block_of(p_s__0)) == lvloc(block_of(v_k__4))) { }
+  kl_p_s__0_m0__0 := perm(lvloc(block_of(p_s__0)).lv)
+  kv_p_s__0_m0__0 := perm(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29)
+  kd_p_s__0_m0__0 := perm(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29)
+  ds_p_s__0_m0__0 := false
+  if (kd_p_s__0_m0__0 > none) {
+    ds_p_s__0_m0__0 := loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+  }
+  if (kv_p_s__0_m0__0 > none) {
+    vs_p_s__0_m0__0 := loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29
+  }
+  kv_p_s__0_m1__0 := perm(loc(member(p_s__0, 1), 0).v_int)
+  kd_p_s__0_m1__0 := perm(loc(member(p_s__0, 1), 0).d_int)
+  ds_p_s__0_m1__0 := false
+  if (kd_p_s__0_m1__0 > none) {
+    ds_p_s__0_m1__0 := loc(member(p_s__0, 1), 0).d_int
+  }
+  if (kv_p_s__0_m1__0 > none) {
+    vs_p_s__0_m1__0 := loc(member(p_s__0, 1), 0).v_int
+  }
+  kl_v_k__4__0 := perm(lvloc(block_of(v_k__4)).lv)
+  kv_v_k__4__0 := perm(v_k__4.v_fn_1_int_x20_x28int_x29)
+  kd_v_k__4__0 := perm(v_k__4.d_fn_1_int_x20_x28int_x29)
+  ds_v_k__4__0 := false
+  if (kd_v_k__4__0 > none) {
+    ds_v_k__4__0 := v_k__4.d_fn_1_int_x20_x28int_x29
+  }
+  if (kv_v_k__4__0 > none) {
+    vs_v_k__4__0 := v_k__4.v_fn_1_int_x20_x28int_x29
+  }
+  aw_v0__0 := write
+  aw_d0__0 := write
+  aw_l0__0 := perm(lvloc(block_of(v_s__0)).lv)
+  aw_v1__0 := write
+  aw_d1__0 := write
+  if (((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) && (perm(loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) > none)) {
+    aw_s0__0 := loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29
+  }
+  if (((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) && (perm(loc(member(v_s__0, 1), 0).v_int) > none)) {
+    aw_s1__0 := loc(member(v_s__0, 1), 0).v_int
+  }
+  assert v_s__0 != null
+  assert ((v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))) && (((v_s__0 != null) && (offset_of(v_s__0) < len(block_of(v_s__0)))) ==> ((len(member(v_s__0, 0)) == 1) && (len(member(v_s__0, 1)) == 1)))
+  assert offset_of(v_s__0) < len(block_of(v_s__0))
+  assert perm(loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) == write
+  assert perm(loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) == write
+  assert loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+  assert ((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) ==> ((aw_v0__0 > none) && (aw_d0__0 > none))
+  assert perm(lvloc(block_of(v_s__0)).lv) > none
+  assert ((((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> (lvloc(block_of(v_s__0)) != lvloc(block_of(p_s__0)))) && (lvloc(block_of(v_s__0)) != lvloc(block_of(v_k__4)))) ==> (aw_l0__0 > none)
+  assert perm(loc(member(v_s__0, 1), 0).v_int) == write
+  assert perm(loc(member(v_s__0, 1), 0).d_int) == write
+  assert loc(member(v_s__0, 1), 0).d_int
+  assert !((loc(member(v_s__0, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_s__0, 1), 0).v_int))
+  assert ((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) ==> ((aw_v1__0 > none) && (aw_d1__0 > none))
+  while (((v_i__6 < v_n__1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_i__6) && (v_i__6 <= 2147483647)
+    invariant ((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (acc(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29, kv_p_s__0_m0__0) && acc(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29, kd_p_s__0_m0__0))
+    invariant ((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> acc(lvloc(block_of(p_s__0)).lv, kl_p_s__0_m0__0)
+    invariant (p_s__0 != null) ==> (acc(loc(member(p_s__0, 1), 0).v_int, kv_p_s__0_m1__0) && acc(loc(member(p_s__0, 1), 0).d_int, kd_p_s__0_m1__0))
+    invariant acc(v_k__4.v_fn_1_int_x20_x28int_x29, kv_v_k__4__0) && acc(v_k__4.d_fn_1_int_x20_x28int_x29, kd_v_k__4__0)
+    invariant acc(lvloc(block_of(v_k__4)).lv, kl_v_k__4__0)
+    invariant (((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) && ((none < kv_p_s__0_m0__0) && (kv_p_s__0_m0__0 < write))) ==> (loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29 == vs_p_s__0_m0__0)
+    invariant (((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) && ((kd_p_s__0_m0__0 > none) && ds_p_s__0_m0__0)) ==> loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+    invariant ((p_s__0 != null) && (kv_p_s__0_m1__0 > none)) ==> (loc(member(p_s__0, 1), 0).v_int == vs_p_s__0_m1__0)
+    invariant ((p_s__0 != null) && (((kv_p_s__0_m1__0 > none) && (kd_p_s__0_m1__0 > none)) && loc(member(p_s__0, 1), 0).d_int)) ==> (((-2147483648) <= loc(member(p_s__0, 1), 0).v_int) && (loc(member(p_s__0, 1), 0).v_int <= 2147483647))
+    invariant ((p_s__0 != null) && ((kd_p_s__0_m1__0 > none) && ds_p_s__0_m1__0)) ==> loc(member(p_s__0, 1), 0).d_int
+    invariant ((none < kv_v_k__4__0) && (kv_v_k__4__0 < write)) ==> (v_k__4.v_fn_1_int_x20_x28int_x29 == vs_v_k__4__0)
+    invariant ((kd_v_k__4__0 > none) && ds_v_k__4__0) ==> v_k__4.d_fn_1_int_x20_x28int_x29
+    invariant ((v_s__0 != null) && (((v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))) && (((v_s__0 != null) && (offset_of(v_s__0) < len(block_of(v_s__0)))) ==> ((len(member(v_s__0, 0)) == 1) && (len(member(v_s__0, 1)) == 1))))) && (offset_of(v_s__0) < len(block_of(v_s__0)))
+    invariant ((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) ==> ((aw_v0__0 > none) && (aw_d0__0 > none))
+    invariant ((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) ==> ((acc(loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29, aw_v0__0) && acc(loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29, aw_d0__0)) && loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29)
+    invariant (((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) && (aw_v0__0 < write)) ==> (loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29 == aw_s0__0)
+    invariant (((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) && (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0))) ==> ((kv_p_s__0_m0__0 == write) && (kd_p_s__0_m0__0 == write))
+    invariant (loc(member(v_s__0, 0), 0) == v_k__4) ==> ((kv_v_k__4__0 == write) && (kd_v_k__4__0 == write))
+    invariant ((((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> (lvloc(block_of(v_s__0)) != lvloc(block_of(p_s__0)))) && (lvloc(block_of(v_s__0)) != lvloc(block_of(v_k__4)))) ==> (aw_l0__0 > none)
+    invariant ((((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> (lvloc(block_of(v_s__0)) != lvloc(block_of(p_s__0)))) && (lvloc(block_of(v_s__0)) != lvloc(block_of(v_k__4)))) ==> acc(lvloc(block_of(v_s__0)).lv, aw_l0__0)
+    invariant (((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) && (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0))) ==> (kl_p_s__0_m0__0 > none)
+    invariant (loc(member(v_s__0, 0), 0) == v_k__4) ==> (kl_v_k__4__0 > none)
+    invariant ((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) ==> ((aw_v1__0 > none) && (aw_d1__0 > none))
+    invariant ((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) ==> (((acc(loc(member(v_s__0, 1), 0).v_int, aw_v1__0) && acc(loc(member(v_s__0, 1), 0).d_int, aw_d1__0)) && loc(member(v_s__0, 1), 0).d_int) && (((-2147483648) <= loc(member(v_s__0, 1), 0).v_int) && (loc(member(v_s__0, 1), 0).v_int <= 2147483647)))
+    invariant ((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) ==> (loc(member(v_s__0, 1), 0).v_int == aw_s1__0)
+    invariant ((p_s__0 != null) && (loc(member(v_s__0, 1), 0) == loc(member(p_s__0, 1), 0))) ==> ((kv_p_s__0_m1__0 == write) && (kd_p_s__0_m1__0 == write))
+    invariant ((((((0 <= v_i__6) ? 1 : 0) != 0) && (((v_i__6 <= v_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0) && true
+    invariant (((((((0 <= v_i__6) ? 1 : 0) != 0) && (((v_i__6 <= v_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0) && true) ==> (!(((v_n__1 - v_i__6) < (-2147483648)) || (2147483647 < (v_n__1 - v_i__6))))
+    decreases v_n__1 - v_i__6
+  {
+    if (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0)) { }
+    if (lvloc(block_of(v_s__0)) == lvloc(block_of(p_s__0))) { }
+    if (loc(member(v_s__0, 0), 0) == v_k__4) { }
+    if (lvloc(block_of(v_s__0)) == lvloc(block_of(v_k__4))) { }
+    if (loc(member(v_s__0, 1), 0) == loc(member(p_s__0, 1), 0)) { }
+    assert v_s__0 != null
+    t__0 := loc(member(v_s__0, 0), 0)
+    assert !((perm(t__0.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__0.d_fn_1_int_x20_x28int_x29) != write))
+    t__0.v_fn_1_int_x20_x28int_x29 := v_q__3
+    t__0.d_fn_1_int_x20_x28int_x29 := true
+    assert v_s__0 != null
+    assert perm(loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) > none
+    assert loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+    v_q__3 := loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29
+    assert v_pk__5 != null
+    assert !((perm(v_pk__5.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_pk__5.d_fn_1_int_x20_x28int_x29) != write))
+    v_pk__5.v_fn_1_int_x20_x28int_x29 := v_q__3
+    v_pk__5.d_fn_1_int_x20_x28int_x29 := true
+    assert !(((v_i__6 + 1) < (-2147483648)) || (2147483647 < (v_i__6 + 1)))
+    v_i__6 := v_i__6 + 1
+    assert ((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (!((perm(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) < kv_p_s__0_m0__0) || (perm(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) < kd_p_s__0_m0__0)))
+    assert ((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> (!(perm(lvloc(block_of(p_s__0)).lv) < kl_p_s__0_m0__0))
+    assert (p_s__0 != null) ==> (!((perm(loc(member(p_s__0, 1), 0).v_int) < kv_p_s__0_m1__0) || (perm(loc(member(p_s__0, 1), 0).d_int) < kd_p_s__0_m1__0)))
+    assert !(((perm(v_k__4.v_fn_1_int_x20_x28int_x29) < kv_v_k__4__0) || (perm(v_k__4.d_fn_1_int_x20_x28int_x29) < kd_v_k__4__0)) || (perm(lvloc(block_of(v_k__4)).lv) < kl_v_k__4__0))
+    assert v_s__0 != null
+    assert ((v_s__0 == null) || (((v_s__0 == loc(block_of(v_s__0), offset_of(v_s__0))) && (0 <= offset_of(v_s__0))) && (offset_of(v_s__0) <= len(block_of(v_s__0))))) && (((v_s__0 != null) && (offset_of(v_s__0) < len(block_of(v_s__0)))) ==> ((len(member(v_s__0, 0)) == 1) && (len(member(v_s__0, 1)) == 1)))
+    assert offset_of(v_s__0) < len(block_of(v_s__0))
+    assert perm(loc(member(v_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) >= aw_v0__0
+    assert perm(loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) >= aw_d0__0
+    assert loc(member(v_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+    assert ((((p_s__0 != null) && (loc(member(p_s__0, 0), 0) != v_k__4)) ==> (loc(member(v_s__0, 0), 0) != loc(member(p_s__0, 0), 0))) && (loc(member(v_s__0, 0), 0) != v_k__4)) ==> ((aw_v0__0 > none) && (aw_d0__0 > none))
+    assert perm(lvloc(block_of(v_s__0)).lv) >= aw_l0__0
+    assert ((((p_s__0 != null) && (lvloc(block_of(p_s__0)) != lvloc(block_of(v_k__4)))) ==> (lvloc(block_of(v_s__0)) != lvloc(block_of(p_s__0)))) && (lvloc(block_of(v_s__0)) != lvloc(block_of(v_k__4)))) ==> (aw_l0__0 > none)
+    assert perm(loc(member(v_s__0, 1), 0).v_int) >= aw_v1__0
+    assert perm(loc(member(v_s__0, 1), 0).d_int) >= aw_d1__0
+    assert loc(member(v_s__0, 1), 0).d_int
+    assert !((loc(member(v_s__0, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(v_s__0, 1), 0).v_int))
+    assert ((p_s__0 != null) ==> (loc(member(v_s__0, 1), 0) != loc(member(p_s__0, 1), 0))) ==> ((aw_v1__0 > none) && (aw_d1__0 > none))
+  }
+  if (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0)) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(p_s__0))) { }
+  if (loc(member(v_s__0, 0), 0) == v_k__4) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(v_k__4))) { }
+  if (loc(member(v_s__0, 1), 0) == loc(member(p_s__0, 1), 0)) { }
+  if (loc(member(v_s__0, 0), 0) == loc(member(p_s__0, 0), 0)) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(p_s__0))) { }
+  if (loc(member(v_s__0, 0), 0) == v_k__4) { }
+  if (lvloc(block_of(v_s__0)) == lvloc(block_of(v_k__4))) { }
+  if (loc(member(v_s__0, 1), 0) == loc(member(p_s__0, 1), 0)) { }
+  assert !(((perm(v_k__4.v_fn_1_int_x20_x28int_x29) != write) || (perm(v_k__4.d_fn_1_int_x20_x28int_x29) != write)) || (perm(lvloc(block_of(v_k__4)).lv) != write))
+  exhale (acc(v_k__4.v_fn_1_int_x20_x28int_x29) && acc(v_k__4.d_fn_1_int_x20_x28int_x29)) && acc(lvloc(block_of(v_k__4)).lv)
+  assert p_s__0 != null
+  assert ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
+  assert offset_of(p_s__0) < len(block_of(p_s__0))
+  assert perm(loc(member(p_s__0, 0), 0).v_fn_1_int_x20_x28int_x29) == write
+  assert perm(loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29) == write
+  assert loc(member(p_s__0, 0), 0).d_fn_1_int_x20_x28int_x29
+  assert perm(loc(member(p_s__0, 1), 0).v_int) == write
+  assert perm(loc(member(p_s__0, 1), 0).d_int) == write
+  assert loc(member(p_s__0, 1), 0).d_int
+  assert !((loc(member(p_s__0, 1), 0).v_int < (-2147483648)) || (2147483647 < loc(member(p_s__0, 1), 0).v_int))
+  assert perm(lvloc(block_of(p_s__0)).lv) >= amt_0
+  label l_end
+}
+
+// C/C++ function `h`
+method f_h__1(p_n__0: Int, p_a__1_m0: Int, p_a__1_m1: Int)
+  requires (len(GB_glob__0()) == 1) && (lvloc(GB_glob__0()) == loc(GB_glob__0(), (-2)))
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires ((-2147483648) <= p_a__1_m1) && (p_a__1_m1 <= 2147483647)
+  requires ((p_n__0 >= 0) ? 1 : 0) != 0
+  decreases
+{
+  var v_n__0: Int
+  var v_a__1: Ref
+  var kl_v_a__1_m0__0: Perm
+  var kv_v_a__1_m0__0: Perm
+  var kd_v_a__1_m0__0: Perm
+  var vs_v_a__1_m0__0: Int
+  var ds_v_a__1_m0__0: Bool
+  var kv_v_a__1_m1__0: Perm
+  var kd_v_a__1_m1__0: Perm
+  var vs_v_a__1_m1__0: Int
+  var ds_v_a__1_m1__0: Bool
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  v_n__0 := p_n__0
+  v_a__1 := alloc_struct_0_s()
+  t__0 := loc(member(v_a__1, 0), 0)
+  assert !((perm(t__0.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__0.d_fn_1_int_x20_x28int_x29) != write))
+  t__0.v_fn_1_int_x20_x28int_x29 := p_a__1_m0
+  t__0.d_fn_1_int_x20_x28int_x29 := true
+  t__1 := loc(member(v_a__1, 1), 0)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_a__1_m1
+  t__1.d_int := true
+  kl_v_a__1_m0__0 := perm(lvloc(block_of(v_a__1)).lv)
+  kv_v_a__1_m0__0 := perm(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29)
+  kd_v_a__1_m0__0 := perm(loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29)
+  ds_v_a__1_m0__0 := false
+  if (kd_v_a__1_m0__0 > none) {
+    ds_v_a__1_m0__0 := loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29
+  }
+  if (kv_v_a__1_m0__0 > none) {
+    vs_v_a__1_m0__0 := loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29
+  }
+  kv_v_a__1_m1__0 := perm(loc(member(v_a__1, 1), 0).v_int)
+  kd_v_a__1_m1__0 := perm(loc(member(v_a__1, 1), 0).d_int)
+  ds_v_a__1_m1__0 := false
+  if (kd_v_a__1_m1__0 > none) {
+    ds_v_a__1_m1__0 := loc(member(v_a__1, 1), 0).d_int
+  }
+  if (kv_v_a__1_m1__0 > none) {
+    vs_v_a__1_m1__0 := loc(member(v_a__1, 1), 0).v_int
+  }
+  while (((v_n__0 > 0) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_n__0) && (v_n__0 <= 2147483647)
+    invariant acc(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29, kv_v_a__1_m0__0) && acc(loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29, kd_v_a__1_m0__0)
+    invariant acc(lvloc(block_of(v_a__1)).lv, kl_v_a__1_m0__0)
+    invariant acc(loc(member(v_a__1, 1), 0).v_int, kv_v_a__1_m1__0) && acc(loc(member(v_a__1, 1), 0).d_int, kd_v_a__1_m1__0)
+    invariant ((none < kv_v_a__1_m0__0) && (kv_v_a__1_m0__0 < write)) ==> (loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29 == vs_v_a__1_m0__0)
+    invariant ((kd_v_a__1_m0__0 > none) && ds_v_a__1_m0__0) ==> loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29
+    invariant (kv_v_a__1_m1__0 > none) ==> (loc(member(v_a__1, 1), 0).v_int == vs_v_a__1_m1__0)
+    invariant (((kv_v_a__1_m1__0 > none) && (kd_v_a__1_m1__0 > none)) && loc(member(v_a__1, 1), 0).d_int) ==> (((-2147483648) <= loc(member(v_a__1, 1), 0).v_int) && (loc(member(v_a__1, 1), 0).v_int <= 2147483647))
+    invariant ((kd_v_a__1_m1__0 > none) && ds_v_a__1_m1__0) ==> loc(member(v_a__1, 1), 0).d_int
+    invariant ((v_n__0 >= 0) ? 1 : 0) != 0
+    decreases v_n__0
+  {
+    assert perm(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29) > none
+    assert loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29
+    t__2 := loc(GB_glob__0(), 0)
+    assert t__2 != null
+    assert !((perm(t__2.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__2.d_fn_1_int_x20_x28int_x29) != write))
+    t__2.v_fn_1_int_x20_x28int_x29 := loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29
+    t__2.d_fn_1_int_x20_x28int_x29 := true
+    assert loc(GB_glob__0(), 0) != null
+    assert perm(loc(GB_glob__0(), 0).v_fn_1_int_x20_x28int_x29) > none
+    assert loc(GB_glob__0(), 0).d_fn_1_int_x20_x28int_x29
+    t__3 := loc(member(v_a__1, 0), 0)
+    assert !((perm(t__3.v_fn_1_int_x20_x28int_x29) != write) || (perm(t__3.d_fn_1_int_x20_x28int_x29) != write))
+    t__3.v_fn_1_int_x20_x28int_x29 := loc(GB_glob__0(), 0).v_fn_1_int_x20_x28int_x29
+    t__3.d_fn_1_int_x20_x28int_x29 := true
+    assert !(((v_n__0 - 1) < (-2147483648)) || (2147483647 < (v_n__0 - 1)))
+    v_n__0 := v_n__0 - 1
+    assert !(((perm(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29) < kv_v_a__1_m0__0) || (perm(loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29) < kd_v_a__1_m0__0)) || (perm(lvloc(block_of(v_a__1)).lv) < kl_v_a__1_m0__0))
+    assert !((perm(loc(member(v_a__1, 1), 0).v_int) < kv_v_a__1_m1__0) || (perm(loc(member(v_a__1, 1), 0).d_int) < kd_v_a__1_m1__0))
+  }
+  assert !((perm(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29) != write) || (perm(loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29) != write))
+  assert !((perm(loc(member(v_a__1, 1), 0).v_int) != write) || (perm(loc(member(v_a__1, 1), 0).d_int) != write))
+  assert perm(lvloc(block_of(v_a__1)).lv) == write
+  exhale ((acc(loc(member(v_a__1, 0), 0).v_fn_1_int_x20_x28int_x29) && acc(loc(member(v_a__1, 0), 0).d_fn_1_int_x20_x28int_x29)) && (acc(loc(member(v_a__1, 1), 0).v_int) && acc(loc(member(v_a__1, 1), 0).d_int))) && acc(lvloc(block_of(v_a__1)).lv)
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `f`
+method f_f__0__wf(p_s__0: Ref, p_n__1: Int, p_p__2: Int, amt_0: Perm) // cerastes:struct-types p_s__0=struct_0_s
+  requires (len(GB_glob__0()) == 1) && (lvloc(GB_glob__0()) == loc(GB_glob__0(), (-2)))
+  requires (none < amt_0) && (amt_0 < write)
+  requires ((p_s__0 == null) || (((p_s__0 == loc(block_of(p_s__0), offset_of(p_s__0))) && (0 <= offset_of(p_s__0))) && (offset_of(p_s__0) <= len(block_of(p_s__0))))) && (((p_s__0 != null) && (offset_of(p_s__0) < len(block_of(p_s__0)))) ==> ((len(member(p_s__0, 0)) == 1) && (len(member(p_s__0, 1)) == 1)))
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `h`
+method f_h__1__wf(p_n__0: Int, p_a__1_m0: Int, p_a__1_m1: Int)
+  requires (len(GB_glob__0()) == 1) && (lvloc(GB_glob__0()) == loc(GB_glob__0(), (-2)))
+  requires ((-2147483648) <= p_n__0) && (p_n__0 <= 2147483647)
+  requires ((-2147483648) <= p_a__1_m1) && (p_a__1_m1 <= 2147483647)
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

@@ -251,6 +251,13 @@ E range_obligation(const E& v, const IntType& t)
 // Contracts with pointers (decision 0037): structural helpers over lowered expressions
 // ---------------------------------------------------------------------------------------------------------------
 
+// A cell or a value of type `t` is stated no range: a `bool`, and a pointer to a function, whose value is null, a function's number or any other integer (record 0076 items 2 and 9: no
+// fact about it anywhere, in trusted rows either).  `dec::range_of` on a function type throws, so a site that asks and should not have is an internal error, never a range.
+bool no_range(const Type& t)
+{
+    return t.is_bool() || (t.is_int() && t.int_type != nullptr && t.int_type->is_fn);
+}
+
 // Structural equality of two lowered expressions (a null is "true", equal only to a null).
 bool same_expr(const E& a, const E& b)
 {
@@ -3704,9 +3711,19 @@ private:
         const IntType& it {*t.int_type};
         if (it.is_fn)
         {
-            // record 0076: no cell, member or global holds a pointer to a function yet (check_program's FnRules); M4.7 Part C names these `v_fn_...`
-            internal_error(SrcLoc {}, "a memory cell of a pointer to a function reached lowering (record 0076 item 9)");
-            return "int";
+            // record 0076 item 9: a cell of a pointer to a function, one family per function type, numbered as an enumeration's
+            auto found {fn_suffix_.find(&it)};
+            if (found == fn_suffix_.end())
+            {
+                std::string name {"fn_" + std::to_string(fn_suffix_.size() + 1U) + "_" + sanitize(it.fn->c_name)};
+                const size_t us {name.rfind("__")};
+                if (us != std::string::npos && name.find_first_not_of("0123456789", us + 2U) == std::string::npos)
+                {
+                    name += "_e";
+                }
+                found = fn_suffix_.emplace(&it, std::move(name)).first;
+            }
+            return found->second;
         }
         if (it.is_enum)
         {
@@ -9258,7 +9275,7 @@ private:
         {
             return wf_expr(cell_value(c.recv, c.type), &c.type);
         }
-        return c.type.is_bool() ? E() : range_check(cell_value(c.recv, c.type), *c.type.int_type);
+        return no_range(c.type) ? E() : range_check(cell_value(c.recv, c.type), *c.type.int_type);
     }
     // `owns_block(p)` as a conjunction, in the shape S36 verified: the block part (`block_head`: the token, the liveness cell at full permission), the lengths, then per leaf
     // full permission to the value and the flag and `flag ==> range`, then (`Plain`) the flags.  `Uninit`: no flag (a `ref_to_uninit` pointer's block: malloc's and free's);
@@ -11527,7 +11544,7 @@ private:
         {
             return wf_expr(cell_value(p, t), &t); // WF takes the place of the range (decision 0040 item 2)
         }
-        if (!t.is_bool())
+        if (!no_range(t))
         {
             return range_obligation(cell_value(p, t), *t.int_type);
         }
@@ -13213,7 +13230,7 @@ private:
                 const E range {
                     c.type.is_ptr()
                         ? wf_expr(cell_value(c.recv, c.type), &c.type)
-                        : (!c.type.is_bool() ? range_check(cell_value(c.recv, c.type), *c.type.int_type) : E())};
+                        : (!no_range(c.type) ? range_check(cell_value(c.recv, c.type), *c.type.int_type) : E())};
                 if (range)
                 {
                     put_fact(plain ? range : low::implies(cell_flag(c.recv, c.type), range));
@@ -32900,7 +32917,7 @@ private:
         {
             return wf_expr(cell_value(p, t), &t);
         }
-        if (!t.is_bool())
+        if (!no_range(t))
         {
             return range_check(cell_value(p, t), *t.int_type);
         }
@@ -36822,7 +36839,7 @@ private:
                 {
                     range = wf_expr(app(key.first, key.second, s), &t);
                 }
-                else if (!t.is_bool())
+                else if (!no_range(t))
                 {
                     range = range_check(app(key.first, key.second, s), *t.int_type);
                 }
@@ -37059,7 +37076,7 @@ private:
                 internal_error(f.loc,
                                "a ghost value of a sequence type (record 0074 item 1: a sequence is never in memory)");
             }
-            else if (!t.is_bool())
+            else if (!no_range(t))
             {
                 fact = range_check(low::var(ghost_name(key)), *t.int_type);
             }
@@ -37202,6 +37219,8 @@ private:
     // The memory model's bookkeeping (decision 0032 item 5): the suffix of each enumeration's cell fields, the Type of each cell-type suffix
     // used, and where the first address-taken declaration of each type is (the map rows of its `alloc_<t>`).
     std::map<const IntType*, std::string> enum_suffix_;
+    std::map<const IntType*, std::string>
+        fn_suffix_; // the cell fields of each function type (record 0076 item 9), numbered by first use
     std::map<std::string, Type> cell_type_of_;
     // the struct locals' allocations, by `struct_suffix` (a key of alloc_at_ too)
     std::map<std::string, const StructType*> struct_alloc_;

@@ -1,0 +1,25 @@
+33	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	15	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+33	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	15	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+34	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	15	19	internal check: well-formedness of the trusted contract of program_start for `empty`
+34	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	15	19	internal check: Silicon's own check of the trusted contract of program_start for `empty`
+39	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	17	5	internal check: well-formedness of the contract of `main`
+39	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	17	5	internal check: Silicon's own check of the postcondition of `main`
+43	call.precondition	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	17	5	internal check: Silicon's own check of the call of program_start
+44	assert.failed	permission	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	24	reads `empty.k` without owning it: `main` needs `reads(empty.k)` or `owns(empty.k)` in its contract
+45	assert.failed	uninitialized	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	24	`empty.k` may be read here before it is given a value
+46	assert.failed	permission	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	15	reads `empty.up` without owning it: `main` needs `reads(empty.up)` or `owns(empty.up)` in its contract
+47	assert.failed	uninitialized	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	15	`empty.up` may be read here before it is given a value
+48	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	18	calls `empty.up`, which may be null	tests/memory/negative/fnptr_cell_global_struct_zero_call.c:19:a call through a function pointer needs it to be non-null
+49	call.precondition	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	19	18	internal check: Silicon's own check of the precondition of `int (int)`
+52	assert.failed	missing-return	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	20	1	control may reach the end of `main` without returning a value
+59	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+60	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+61	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+61	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: Silicon's own check of the postcondition of `int (int)`
+66	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+67	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+68	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+69	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: well-formedness of the contract of `int (int)`
+69	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: Silicon's own check of the postcondition of `int (int)`
+77	call.precondition	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	internal check: Silicon's own check of the precondition of `int (int)`
+80	assert.failed	internal	tests/memory/negative/fnptr_cell_global_struct_zero_call.c	11	9	control may reach the end of `int (int)` without returning a value

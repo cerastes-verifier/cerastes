@@ -712,6 +712,77 @@ void sel_slot_static(Kit& k, FnType* t, const Global* n)
     }
 }
 
+// ---- cells (record 0076 item 9; M4.7 Part C) ----
+
+// No line of the emitted Viper states a range, or any other order, about the value of a cell of a pointer to a function
+void sel_no_range(Kit& k)
+{
+    k.text_checks.push_back(
+        [](const std::string& vpr)
+        {
+            // (a permission amount is compared, not the value: `perm(...)` is taken out first)
+            static const std::regex amount {R"(perm\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))"};
+            static const std::regex order {R"((<=?\s*[\w$().]*\.v_fn_)|(\.v_fn_[\w$]*\)*\s*<))"};
+            const std::string values {std::regex_replace(vpr, amount, "p")};
+            return std::regex_search(values, order)
+                       ? std::string("a range is stated about a cell of a pointer to a function")
+                       : std::string();
+        });
+}
+
+void sel_has(Kit& k, const std::string& text)
+{
+    k.text_checks.push_back(
+        [text](const std::string& vpr)
+        {
+            return vpr.find(text) != std::string::npos ? std::string()
+                                                       : "the emitted Viper does not hold `" + text + "`";
+        });
+}
+
+// `int (int)` as a contract type (`requires 0 <= x <= 100 ensures x <= r <= 200`), its implementer `inc` and `struct box { int (*cb)(int); int n; }`
+struct SelCell
+{
+    FnType* t {nullptr};
+    Function* inc {nullptr};
+    StructType* box {nullptr};
+};
+SelCell sel_cell(Kit& k)
+{
+    SelCell c;
+    c.t = sel_int_type(k, true);
+    c.inc = sel_inc(k, "inc", "1000");
+    c.box = k.strukt("box", {{"cb", FnSel::ptr(c.t)}, {"n", k.i32}});
+    return c;
+}
+
+// `inc` converted to `t` in a function `reg` of its own
+void sel_reg(Kit& k, FnType* t, const Function* f)
+{
+    std::vector<SrcLoc> sites;
+    sel_register(k, t, {f}, sites);
+}
+
+// `t(1)` through the loaded value `fp`
+const Expr* sel_through(Kit& k, FnType* t, const Expr* fp)
+{
+    return k.call(t->call, {k.num(k.i32, "1"), fp});
+}
+
+// A global or (with `owner`) `static` local of a pointer to `t`: converted from `f`, null (`f` null and `written`), nothing written, or unknown
+Global* sel_fn_global(Kit& k, FnType* t, const std::string& name, const Function* f,
+                      GlobalInit kind = GlobalInit::Value, bool written = true, const Function* owner = nullptr)
+{
+    Global* g {k.prog.add_global(name, FnSel::ptr(t), k.at(), owner)};
+    g->init_kind = kind;
+    if (written)
+    {
+        g->init = f != nullptr ? k.b.fn_value(t, f, k.at()) : k.b.fn_null(t, k.at());
+    }
+    g->value = g->init != nullptr ? g->init->value : "0";
+    return g;
+}
+
 void define_fnptr_cases()
 {
     lc("fnptr_int",
@@ -1244,41 +1315,6 @@ void define_fnptr_cases()
        });
 
     // ---- the positions this version refuses ----
-    rc("fnptr_rej_member", "the member 'cb' of struct box is a pointer to a function",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           k.strukt("box", {{"cb", FnSel::ptr(t)}});
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_global", "the global 'g' is a pointer to a function",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           Global* g {k.prog.add_global("g", FnSel::ptr(t), k.at())};
-           g->init_kind = GlobalInit::Value;
-           g->value = "0";
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_address_taken", "is taken",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           Function* f {k.fn("a", k.vd)};
-           k.cell(f, "g", FnSel::ptr(t));
-           f->body = k.blkc({});
-           k.done(f);
-           FnSel::body(k, t);
-       });
-    rc("fnptr_rej_pointer_to", "pointers to functions",
-       [](Kit& k)
-       {
-           FnType* t {sel_int_type(k, false)};
-           Function* f {k.fn("a", k.vd, {{"pp", k.ptr(FnSel::ptr(t))}})};
-           f->body = k.blk({});
-           k.done(f);
-           FnSel::body(k, t);
-       });
     rc("fnptr_rej_result", "the result of 'r' is a pointer to a function",
        [](Kit& k)
        {
@@ -1481,6 +1517,19 @@ void define_fnptr_cases()
            k.done(wide);
            std::vector<SrcLoc> sites;
            sel_register(k, t, {wide}, sites);
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_argument_beyond_parameters", "passed to 'none' beyond its parameters",
+       [](Kit& k)
+       {
+           FnType* t {sel_int_type(k, false)};
+           Function* inc {sel_inc(k, "inc", "1000")};
+           Function* none {k.fn("none", k.vd)};
+           none->body = k.blk({});
+           k.done(none);
+           Function* use {k.fn("use", k.vd)};
+           use->body = k.blk({k.es(k.call(none, {FnSel::value(k, t, inc)}))});
+           k.done(use);
            FnSel::body(k, t);
        });
     const auto statics = [](Kit& k, const std::function<void(Kit&, FnType*, const Global*)>& add)
@@ -2495,6 +2544,937 @@ void define_fnptr_cases()
            const Expr* self {FnSel::value(k, t, rec)};
            rec->body = k.blk({k.ret(k.call(t->call, {k.pv(rec, 0), self}))});
            k.done(rec);
+           FnSel::body(k, t);
+       });
+
+    // ---- cells (record 0076 item 9; M4.7 Part C) ----
+    // `int run() { struct box b; [b.cb = inc;] b.n = 1; int r = b.cb(b.n); check(1 <= r && r <= 200); check(b.cb == inc | NULL); return 0; }`
+    const auto member_life = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        Function* f {k.fn("run", k.i32)};
+        Var* b {k.scell(f, "b", c.box)};
+        std::vector<const Stmt*> body {k.decl(b, nullptr)};
+        if (mode != 2)
+        {
+            body.push_back(k.lstore(k.addr(b), 0, FnSel::value(k, c.t, c.inc)));
+        }
+        body.push_back(k.lstore(k.addr(b), 1, k.num(k.i32, "1")));
+        const Expr* fp {k.leaf(k.addr(b), 0)};
+        const Var* r {k.local(f, "r", k.i32)};
+        body.push_back(k.decl(r, k.call(c.t->call, {k.leaf(k.addr(b), 1), fp})));
+        body.push_back(k.chk(k.land(k.ge_c(k.v(r), k.i32, "1"), k.le_c(k.v(r), k.i32, "200"))));
+        const Stmt* chk {
+            k.chk(k.eq(k.leaf(k.addr(b), 0), mode == 1 ? k.b.fn_null(c.t, k.at()) : FnSel::value(k, c.t, c.inc)))};
+        body.push_back(chk);
+        body.push_back(k.ret(k.num(k.i32, "0")));
+        f->body = k.blkc(body);
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        sel_has(k, "field v_fn_1_int_x20_x28int_x29: Int");
+        if (mode == 1)
+        {
+            k.fail("check", chk->loc);
+        }
+        if (mode == 2)
+        {
+            k.fail("uninitialized", fp->loc);
+        }
+    };
+    lc("fnptr_cell_member", "a structure member holds a pointer to a function: stored, loaded, called and compared",
+       [=](Kit& k)
+       {
+           member_life(k, 0);
+       });
+    lc("fnptr_cell_member_wrong", "the member that was given `inc` is not null",
+       [=](Kit& k)
+       {
+           member_life(k, 1);
+       });
+    lc("fnptr_cell_member_uninit", "a call through a member that was never written",
+       [=](Kit& k)
+       {
+           member_life(k, 2);
+       });
+
+    // `int run(struct box *s) requires(owns(s->cb) [&& s->cb != NULL]) ensures(owns(s->cb) && s->cb == old(s->cb)) { [s->cb = inc;] return s->cb(1); }`
+    const auto member_param = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("run", k.i32, {{"s", k.ptr(k.st(c.box))}})};
+        const auto formal = [&]()
+        {
+            return k.mem(k.F(f, 0), 0);
+        };
+        k.req(f, k.b.atom(AtomKind::Owns, formal(), 0, k.at()));
+        if (mode != 1)
+        {
+            k.req(f, k.ne(k.deref(formal()), k.b.fn_null(c.t, k.at())));
+        }
+        k.ens(f, k.b.atom(AtomKind::Owns, formal(), 0, k.at()));
+        const Clause same {k.cl(k.eq(k.deref(formal()), k.old(k.deref(formal()))))};
+        f->ensures_.push_back(same);
+        std::vector<const Stmt*> body;
+        if (mode == 2)
+        {
+            body.push_back(k.lstore(k.pv(f, 0), 0, FnSel::value(k, c.t, c.inc)));
+        }
+        const Expr* call {sel_through(k, c.t, k.leaf(k.pv(f, 0), 0))};
+        const Stmt* ret {k.ret(call)};
+        body.push_back(ret);
+        f->body = k.blk(body);
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (mode == 1)
+        {
+            k.fail("null-dereference", call->loc);
+        }
+        if (mode == 2)
+        {
+            k.fail_with_note("postcondition", ret->loc, same.loc.line);
+        }
+    };
+    lc("fnptr_cell_member_contract",
+       "`owns(s->cb)` with `s->cb != NULL`: the callee is loaded, called, and the member is as before",
+       [=](Kit& k)
+       {
+           member_param(k, 0);
+       });
+    lc("fnptr_cell_member_contract_null", "without `s->cb != NULL` the call may be through a null pointer",
+       [=](Kit& k)
+       {
+           member_param(k, 1);
+       });
+    lc("fnptr_cell_member_contract_written", "after `s->cb = inc` the member need not be what it was",
+       [=](Kit& k)
+       {
+           member_param(k, 2);
+       });
+
+    // `int (*g)(int) = inc; int main() { check(g == inc); g(1); g = NULL; check(g == NULL); return 0; }`.  Modes: 1 `check(g == NULL)` first; 2 nothing written (zero) and `g(1)`;
+    // 3 an unknown global: `check(g == inc)` and `check(g == NULL)` both fail
+    const auto global_life = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Global* g {sel_fn_global(k, c.t, "g", mode == 2 ? nullptr : c.inc,
+                                 mode == 3 ? GlobalInit::Unknown : GlobalInit::Value, mode != 2)};
+        const auto gp = [&]()
+        {
+            return k.b.global_addr(g, k.at());
+        };
+        Function* m {k.fn("main", k.i32)};
+        std::vector<const Stmt*> body;
+        if (mode == 2)
+        {
+            const Expr* call {sel_through(k, c.t, k.deref(gp()))};
+            body.push_back(k.es(call));
+            k.fail("null-dereference", call->loc);
+        }
+        else
+        {
+            const Stmt* first {
+                k.chk(k.eq(k.deref(gp()), mode == 1 ? k.b.fn_null(c.t, k.at()) : FnSel::value(k, c.t, c.inc)))};
+            body.push_back(first);
+            if (mode != 0)
+            {
+                k.fail("check", first->loc);
+            }
+            if (mode == 3)
+            {
+                const Stmt* second {k.chk(k.eq(k.deref(gp()), k.b.fn_null(c.t, k.at())))};
+                body.push_back(second);
+                k.fail("check", second->loc);
+            }
+            if (mode == 0)
+            {
+                body.push_back(k.es(sel_through(k, c.t, k.deref(gp()))));
+                body.push_back(k.store(gp(), k.b.fn_null(c.t, k.at())));
+                body.push_back(k.chk(k.eq(k.deref(gp()), k.b.fn_null(c.t, k.at()))));
+            }
+        }
+        body.push_back(k.ret(k.num(k.i32, "0")));
+        m->body = k.blk(body);
+        k.done(m);
+        k.prog.set_entry(m);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+    };
+    lc("fnptr_cell_global", "a global initialized with a function: `program_start` states its number",
+       [=](Kit& k)
+       {
+           global_life(k, 0);
+       });
+    lc("fnptr_cell_global_wrong", "the global initialized with `inc` is not null",
+       [=](Kit& k)
+       {
+           global_life(k, 1);
+       });
+    lc("fnptr_cell_global_zero", "a global with no initializer is null",
+       [=](Kit& k)
+       {
+           global_life(k, 2);
+       });
+    lc("fnptr_cell_global_unknown", "an unknown global holds an unknown value: nothing is stated of it",
+       [=](Kit& k)
+       {
+           global_life(k, 3);
+       });
+
+    // A conversion no body holds: the initializer alone makes `inc` an implementer, so the dispatcher has its branch and proves it (`weak`: at the declaration)
+    const auto initializer_only = [](Kit& k, bool weak)
+    {
+        FnType* t {sel_int_type(k, true)};
+        Function* inc {sel_inc(k, "inc", "1000", weak)};
+        Global* g {sel_fn_global(k, t, "g", inc)};
+        Function* m {k.fn("main", k.i32)};
+        m->body = k.blk({k.es(sel_through(k, t, k.deref(k.b.global_addr(g, k.at())))), k.ret(k.num(k.i32, "0"))});
+        k.done(m);
+        k.prog.set_entry(m);
+        FnSel::body(k, t);
+        sel_no_range(k);
+        if (weak)
+        {
+            k.fail("function-type", g->init->loc, 1U, "", "[postcondition]");
+        }
+    };
+    lc("fnptr_cell_initializer_only", "a function converted only by a global's initializer is proved against the type",
+       [=](Kit& k)
+       {
+           initializer_only(k, false);
+       });
+    lc("fnptr_cell_initializer_only_weak", "one that promises less fails at the declaration",
+       [=](Kit& k)
+       {
+           initializer_only(k, true);
+       });
+
+    // `struct box s = {inc, 0}; int main() { check(s.cb == inc | NULL); s.cb(1); return 0; }` (an unknown leaf: the check fails)
+    const auto struct_global = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Global* g {k.prog.add_global("s", k.st(c.box), k.at())};
+        GlobalLeaf cb;
+        cb.kind = mode == 2 ? GlobalInit::Unknown : GlobalInit::Value;
+        cb.init = k.b.fn_value(c.t, c.inc, k.at());
+        cb.value = cb.init->value;
+        cb.loc = cb.init->loc;
+        g->leaves = {cb, sel_zero_leaf(k, k.i32)};
+        const auto member = [&]()
+        {
+            return k.deref(k.mem(k.b.global_addr(g, k.at()), 0));
+        };
+        Function* m {k.fn("main", k.i32)};
+        const Stmt* chk {k.chk(k.eq(member(), mode == 1 ? k.b.fn_null(c.t, k.at()) : FnSel::value(k, c.t, c.inc)))};
+        std::vector<const Stmt*> body {chk};
+        if (mode == 0)
+        {
+            body.push_back(k.es(sel_through(k, c.t, member())));
+        }
+        else
+        {
+            k.fail("check", chk->loc);
+        }
+        body.push_back(k.ret(k.num(k.i32, "0")));
+        m->body = k.blk(body);
+        k.done(m);
+        k.prog.set_entry(m);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+    };
+    lc("fnptr_cell_struct_global", "a member of a structure global holds the function its initializer names",
+       [=](Kit& k)
+       {
+           struct_global(k, 0);
+       });
+    lc("fnptr_cell_struct_global_wrong", "it is not null",
+       [=](Kit& k)
+       {
+           struct_global(k, 1);
+       });
+    lc("fnptr_cell_struct_global_unknown", "an unknown leaf of a structure global: the check fails",
+       [=](Kit& k)
+       {
+           struct_global(k, 2);
+       });
+
+    // `void f() { static int (*n)(int); [n = inc;] check(n == inc); n(1); check(n == inc); }` (the implicit atom on `f`; without the store the value is unknown at entry)
+    const auto static_local = [](Kit& k, bool stored)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("f", k.vd)};
+        Global* n {sel_fn_global(k, c.t, "n", nullptr, GlobalInit::Value, false, f)};
+        sel_implicit(k, f, n, 0);
+        const auto np = [&]()
+        {
+            return k.b.global_addr(n, k.at());
+        };
+        std::vector<const Stmt*> body;
+        if (stored)
+        {
+            body.push_back(k.store(np(), FnSel::value(k, c.t, c.inc)));
+        }
+        const Expr* call {sel_through(k, c.t, k.deref(np()))};
+        body.push_back(k.es(call));
+        if (stored)
+        {
+            body.push_back(k.chk(k.eq(k.deref(np()), FnSel::value(k, c.t, c.inc))));
+        }
+        else
+        {
+            k.fail("null-dereference", call->loc);
+        }
+        f->body = k.blk(body);
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+    };
+    lc("fnptr_cell_static_local", "a `static` local holds the function it was given, across a call through it",
+       [=](Kit& k)
+       {
+           static_local(k, true);
+       });
+    lc("fnptr_cell_static_local_unknown", "at the owner's entry its value is unknown: it may be null",
+       [=](Kit& k)
+       {
+           static_local(k, false);
+       });
+
+    // `void f() { int (*g)(int) = inc; int (**pp)(int) = &g; (*pp)(1); *pp = NULL; check(g == NULL | g != NULL); }`
+    const auto local_cell = [](Kit& k, bool wrong)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("f", k.vd)};
+        Var* g {k.cell(f, "g", FnSel::ptr(c.t))};
+        const Var* pp {k.local(f, "pp", k.ptr(FnSel::ptr(c.t)))};
+        const Stmt* d {k.decl(g, FnSel::value(k, c.t, c.inc))};
+        const Stmt* dp {k.decl(pp, k.addr(g))};
+        const Stmt* call {k.es(sel_through(k, c.t, k.deref(k.pn(pp))))};
+        const Stmt* store {k.store(k.pn(pp), k.b.fn_null(c.t, k.at()))};
+        const Expr* null {k.b.fn_null(c.t, k.at())};
+        const Stmt* chk {k.chk(wrong ? k.ne(k.v(g), null) : k.eq(k.v(g), null))};
+        f->body = k.blkc({d, dp, call, store, chk});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        sel_has(k, "field v_fn_1_int_x20_x28int_x29: Int");
+        if (wrong)
+        {
+            k.fail("check", chk->loc);
+        }
+    };
+    lc("fnptr_cell_address_taken",
+       "a local whose address is taken is a cell: called and written through the pointer to it",
+       [=](Kit& k)
+       {
+           local_cell(k, false);
+       });
+    lc("fnptr_cell_address_taken_wrong", "after `*pp = NULL` the variable is null",
+       [=](Kit& k)
+       {
+           local_cell(k, true);
+       });
+
+    // `int run(int (*f)(int)) requires(f != NULL) { int (**pp)(int) = &f; return (*pp)(1); }`
+    const auto param_cell = [](Kit& k, bool nn)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("run", k.i32, {{"f", FnSel::ptr(c.t)}})};
+        f->mark_address_taken(f->param_var(0));
+        const Var* pp {k.local(f, "pp", k.ptr(FnSel::ptr(c.t)))};
+        if (nn)
+        {
+            k.req(f, FnSel::nonnull(k, c.t, k.F(f, 0)));
+        }
+        const Stmt* dp {k.decl(pp, k.addr(f->param_var(0)))};
+        const Expr* call {sel_through(k, c.t, k.deref(k.pn(pp)))};
+        f->body = k.blkc({dp, k.ret(call)});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (!nn)
+        {
+            k.fail("null-dereference", call->loc);
+        }
+    };
+    lc("fnptr_cell_address_of_parameter", "a parameter whose address is taken holds the value it was passed",
+       [=](Kit& k)
+       {
+           param_cell(k, true);
+       });
+    lc("fnptr_cell_address_of_parameter_null", "which may be null",
+       [=](Kit& k)
+       {
+           param_cell(k, false);
+       });
+
+    // `int run(int (**pp)(int)) requires(owns(*pp) | reads(*pp)) requires(*pp != NULL) ensures(same) { [*pp = NULL;] return (*pp)(1); }`.  Modes: 0 `owns`, 1 `reads`; 2 `reads` and a
+    // write (permission); 3 no `*pp != NULL`
+    const auto pointee = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("run", k.i32, {{"pp", k.ptr(FnSel::ptr(c.t))}})};
+        const AtomKind kind {mode == 0 ? AtomKind::Owns : AtomKind::Reads};
+        k.req(f, k.b.atom(kind, k.F(f, 0), 0, k.at()));
+        if (mode != 3)
+        {
+            k.req(f, k.ne(k.deref(k.F(f, 0)), k.b.fn_null(c.t, k.at())));
+        }
+        k.ens(f, k.b.atom(kind, k.F(f, 0), 0, k.at()));
+        std::vector<const Stmt*> body;
+        SrcLoc write;
+        if (mode == 2)
+        {
+            const Stmt* st {k.store(k.pv(f, 0), FnSel::value(k, c.t, c.inc))};
+            write = st->loc;
+            body.push_back(st);
+        }
+        const Expr* call {sel_through(k, c.t, k.deref(k.pv(f, 0)))};
+        body.push_back(k.ret(call));
+        f->body = k.blk(body);
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (mode == 2)
+        {
+            k.fail("permission", write);
+        }
+        if (mode == 3)
+        {
+            k.fail("null-dereference", call->loc);
+        }
+    };
+    lc("fnptr_cell_owns_pointee", "`owns(*pp)` of a pointer to a pointer to a function",
+       [=](Kit& k)
+       {
+           pointee(k, 0);
+       });
+    lc("fnptr_cell_reads_pointee", "`reads(*pp)`: the value is loaded and called",
+       [=](Kit& k)
+       {
+           pointee(k, 1);
+       });
+    lc("fnptr_cell_reads_pointee_write", "a write under `reads(*pp)`",
+       [=](Kit& k)
+       {
+           pointee(k, 2);
+       });
+    lc("fnptr_cell_owns_pointee_null", "without `*pp != NULL`",
+       [=](Kit& k)
+       {
+           pointee(k, 3);
+       });
+
+    // `struct box *s = calloc | malloc; if (s != NULL) { check(s->cb == NULL | != NULL); free(s); }`.  Modes: 0 calloc, 1 calloc and `!= NULL`, 2 malloc and a read, 3 malloc,
+    // `s->cb = inc`, the call
+    const auto heap = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        const Type sp {k.ptr(k.st(c.box))};
+        Function* m {heap_alloc_view(k, mode < 2 ? "calloc" : "malloc", k.st(c.box), mode < 2)};
+        Function* fr {heap_free_view(k, k.st(c.box))};
+        Function* f {k.fn("f", k.vd)};
+        Var* p {k.local(f, "s", sp)};
+        std::vector<const Stmt*> in;
+        if (mode == 3)
+        {
+            in.push_back(k.lstore(k.pn(p), 0, FnSel::value(k, c.t, c.inc)));
+            in.push_back(k.es(sel_through(k, c.t, k.leaf(k.pn(p), 0))));
+        }
+        else if (mode == 2)
+        {
+            // the value is read into a variable nothing checks: the one error is the read of a member with no value
+            const Var* g {k.local(f, "g", FnSel::ptr(c.t))};
+            const Expr* rd {k.leaf(k.pn(p), 0)};
+            in.push_back(k.decl(g, rd));
+            k.fail("uninitialized", rd->loc);
+        }
+        else
+        {
+            const Expr* rd {k.leaf(k.pn(p), 0)};
+            const Expr* null {k.b.fn_null(c.t, k.at())};
+            const Stmt* chk {k.chk(mode == 1 ? k.ne(rd, null) : k.eq(rd, null))};
+            in.push_back(chk);
+            if (mode == 1)
+            {
+                k.fail("check", chk->loc);
+            }
+        }
+        in.push_back(k.es(k.call(fr, {k.pn(p)})));
+        f->body = k.blk({k.decl(p, k.call(m, {})), k.iff(k.ne(k.pn(p), k.nul(sp)), k.blk(in))});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+    };
+    lc("fnptr_cell_calloc", "`calloc` gives a null pointer to a function (record 0047 item 2's platform assumption)",
+       [=](Kit& k)
+       {
+           heap(k, 0);
+       });
+    lc("fnptr_cell_calloc_wrong", "it is not non-null",
+       [=](Kit& k)
+       {
+           heap(k, 1);
+       });
+    lc("fnptr_cell_malloc_uninit", "`malloc` gives a member with no value",
+       [=](Kit& k)
+       {
+           heap(k, 2);
+       });
+    lc("fnptr_cell_malloc", "a heap member is stored, called and freed with its block",
+       [=](Kit& k)
+       {
+           heap(k, 3);
+       });
+
+    // By value: `struct box make() ensures(r.cb == inc)`, `int use(struct box b) requires(b.cb != NULL) { return b.cb(1); }`, `void f() { struct box s = make(); use(s | {NULL, 0}); }`
+    const auto by_value = [](Kit& k, bool wrong)
+    {
+        const SelCell c {sel_cell(k)};
+        Function* make {k.fn("make", k.st(c.box))};
+        k.ens(make, k.eq(k.b.field(k.R(make), 0, k.at()), FnSel::value(k, c.t, c.inc)));
+        make->body =
+            k.blk({k.ret(k.b.aggregate(k.st(c.box), {FnSel::value(k, c.t, c.inc), k.num(k.i32, "0")}, k.at()))});
+        k.done(make);
+        Function* use {k.fn("use", k.i32, {{"b", k.st(c.box)}})};
+        use->mark_address_taken(use->param_var(0));
+        k.req(use, FnSel::nonnull(k, c.t, k.b.field(k.F(use, 0), 0, k.at())));
+        use->body = k.blk({k.ret(sel_through(k, c.t, k.leaf(k.addr(use->param_var(0)), 0)))});
+        k.done(use);
+        Function* f {k.fn("f", k.vd)};
+        Var* s {k.scell(f, "s", c.box)};
+        const Stmt* d {k.decl(s, nullptr)};
+        const Stmt* copy {k.store(k.addr(s), k.call(make, {}))};
+        const Expr* arg {wrong ? k.b.aggregate(k.st(c.box), {k.b.fn_null(c.t, k.at()), k.num(k.i32, "0")}, k.at())
+                               : k.b.aggregate(k.st(c.box), {k.leaf(k.addr(s), 0), k.leaf(k.addr(s), 1)}, k.at())};
+        const Expr* call {k.call(use, {arg})};
+        f->body = k.blkc({d, copy, k.es(call)});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (wrong)
+        {
+            k.fail("precondition", call->loc);
+        }
+    };
+    lc("fnptr_cell_by_value", "a structure with such a member is returned, copied and passed by value",
+       [=](Kit& k)
+       {
+           by_value(k, false);
+       });
+    lc("fnptr_cell_by_value_wrong", "a null member passed where the callee requires non-null",
+       [=](Kit& k)
+       {
+           by_value(k, true);
+       });
+
+    // `void run(struct box *s, int n) requires(owns(s->cb) && s->cb != NULL && 0 <= n <= 10) ensures(owns(s->cb))
+    //  { for (int i = 0; i < n; ) { s->cb(1); s->cb = inc | NULL; i++; } }` with `s->cb != NULL` as the loop's invariant
+    const auto loop = [](Kit& k, bool wrong)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        Function* f {k.fn("run", k.vd, {{"s", k.ptr(k.st(c.box))}, {"n", k.i32}})};
+        k.req(f, k.b.atom(AtomKind::Owns, k.mem(k.F(f, 0), 0), 0, k.at()));
+        k.req(f, k.ne(k.deref(k.mem(k.F(f, 0), 0)), k.b.fn_null(c.t, k.at())));
+        k.req(f, k.range(k.F(f, 1), k.i32, "0", "10"));
+        k.ens(f, k.b.atom(AtomKind::Owns, k.mem(k.F(f, 0), 0), 0, k.at()));
+        const Var* i {k.local(f, "i", k.i32)};
+        const Stmt* di {k.decl(i, k.num(k.i32, "0"))};
+        const Stmt* body {
+            k.blk({k.es(sel_through(k, c.t, k.leaf(k.pv(f, 0), 0))),
+                   k.lstore(k.pv(f, 0), 0, wrong ? k.b.fn_null(c.t, k.at()) : FnSel::value(k, c.t, c.inc)),
+                   k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))})};
+        const Clause keep {k.cl(k.ne(k.leaf(k.pv(f, 0), 0), k.b.fn_null(c.t, k.at())))};
+        const Stmt* w {k.whl(k.lt(k.v(i), k.pv(f, 1)),
+                             {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), k.pv(f, 1)))), keep},
+                             {k.cl(k.sub(k.pv(f, 1), k.v(i)))}, body)};
+        f->body = k.blk({di, w});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (wrong)
+        {
+            k.fail("invariant-preserved", keep.loc);
+        }
+    };
+    lc("fnptr_cell_loop", "a loop that calls through a member and writes it",
+       [=](Kit& k)
+       {
+           loop(k, false);
+       });
+    lc("fnptr_cell_loop_wrong", "writing null breaks the invariant",
+       [=](Kit& k)
+       {
+           loop(k, true);
+       });
+
+    // Record 0076 item 8 (C), question 743: two function types are one to the test of an output where their results are one by it, whatever their parameters
+    const auto rule_c = [](Kit& k, Type ret_a, std::vector<Type> ps_a, Type ret_b, std::vector<Type> ps_b, bool loaded)
+    {
+        // two types nothing converts to and nothing calls through: no dispatcher and no trusted method
+        const auto type = [&](const std::string& name, const Type& ret, const std::vector<Type>& ps)
+        {
+            std::vector<Param> params;
+            for (const Type& t : ps)
+            {
+                Param p;
+                p.type = t;
+                p.loc = k.at();
+                params.push_back(p);
+            }
+            return k.prog.add_fn_type(name, ret, params, k.at());
+        };
+        FnType* a {type("A", ret_a, ps_a)};
+        FnType* b {type("B", ret_b, ps_b)};
+        sel_type_output(k, FnSel::ptr(a), FnSel::ptr(b), loaded);
+    };
+    rc("fnptr_rej_decl_unclear_fn_parameters", "no cover lists",
+       [=](Kit& k)
+       {
+           rule_c(k, k.i32, {k.i32}, k.i32, {k.i32, k.i32}, false);
+       });
+    rc("fnptr_rej_decl_unclear_fn_parameters_load", "no cover lists",
+       [=](Kit& k)
+       {
+           rule_c(k, k.i32, {k.i32}, k.i32, {}, true);
+       });
+    rc("fnptr_rej_decl_unclear_fn_result_width", "no cover lists",
+       [=](Kit& k)
+       {
+           rule_c(k, k.i32, {}, k.u32, {k.i32}, false);
+       });
+    rc("fnptr_rej_decl_unclear_fn_result_void", "no cover lists",
+       [=](Kit& k)
+       {
+           rule_c(k, k.vd, {}, k.vd, {k.i32}, false);
+       });
+    lc("fnptr_cell_rule_c_apart",
+       "function types of results that are not one stay apart: a `static` local of one is handed out beside an output of the other",
+       [=](Kit& k)
+       {
+           rule_c(k, k.i32, {k.i32}, k.i64, {k.i32}, false);
+       });
+
+    // a lemma may take a pointer to a structure with such a member: `void same(struct box *s, int x) requires(x == 4) ensures(x == 4 | 5) {}`, called by a ghost statement
+    const auto lemma_holds = [](Kit& k, bool wrong)
+    {
+        const SelCell c {sel_cell(k)};
+        Function* lem {k.fn("same", k.vd, {{"s", k.ptr(k.st(c.box))}, {"x", k.i32}})};
+        lem->lemma = true;
+        k.req(lem, k.eq_c(k.F(lem, 1), k.i32, "4"));
+        const Clause post {k.cl(k.eq_c(k.F(lem, 1), k.i32, wrong ? "5" : "4"))};
+        lem->ensures_.push_back(post);
+        lem->body = k.blk({});
+        k.done(lem);
+        Function* f {k.fn("run", k.vd)};
+        Var* b {k.scell(f, "b", c.box)};
+        const Stmt* d {k.decl(b, nullptr)};
+        const Var* q {k.local(f, "q", k.ptr(k.st(c.box)))};
+        const Stmt* dq {k.decl(q, k.addr(b))};
+        const Stmt* use {k.b.ghost_call(k.call(lem, {k.pn(q), k.num(k.i32, "4")}), k.at())};
+        f->body = k.blkc({d, dq, use});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        if (wrong)
+        {
+            k.fail_with_note("postcondition", lem->end_loc, post.loc.line);
+        }
+    };
+    lc("fnptr_cell_lemma_takes_the_structure", "a lemma takes a pointer to a structure with such a member",
+       [=](Kit& k)
+       {
+           lemma_holds(k, false);
+       });
+    lc("fnptr_cell_lemma_takes_the_structure_wrong", "and its `ensures` is proved",
+       [=](Kit& k)
+       {
+           lemma_holds(k, true);
+       });
+
+    // Beside a pointer into an array-allocated type (record 0065 item 19's one-cell place): `s = malloc(); q = malloc(); p = malloc_n(n);` then, all non-null,
+    // `r = &s->cb; *r = inc; *q = inc; while (i < n) invariant(0 <= i <= n && *r != NULL && *q != NULL) { p[i] = 0; (*r)(1); (*q)(1); *r = inc | NULL; i++; }`, then `check(*r != NULL)`
+    // and, in the vacuity twin, `check(false)`.  `q` is a pointer to a pointer to a function of a block of its own.
+    const auto loop_beside_array = [](Kit& k, int mode)
+    {
+        const SelCell c {sel_cell(k)};
+        sel_reg(k, c.t, c.inc);
+        const Type cell {FnSel::ptr(c.t)};
+        const Type sp {k.ptr(k.st(c.box))};
+        const Type qp {k.ptr(cell)};
+        const Type ip {k.ptr(k.i32)};
+        Function* ms {heap_alloc_view(k, "malloc", k.st(c.box), false)};
+        Function* fs {heap_free_view(k, k.st(c.box))};
+        Function* mq {heap_alloc_view(k, "malloc", cell, false)};
+        Function* fq {heap_free_view(k, cell)};
+        Function* m {heap_alloc_counted_view(k, "malloc", k.i32)};
+        Function* fr {heap_free_array_view(k, k.i32)};
+        Function* f {k.fn("f", k.vd, {{"n", k.i32}})};
+        k.req(f, k.range(k.F(f, 0), k.i32, "1", "100"));
+        Var* sv {k.local(f, "s", sp)};
+        Var* q {k.local(f, "q", qp)};
+        Var* pv {k.local(f, "p", ip)};
+        Var* r {k.local(f, "r", qp)};
+        Var* i {k.local(f, "i", k.i32)};
+        const auto nn = [&](const Var* x, Type t)
+        {
+            return k.ne(k.pn(x), k.nul(t));
+        };
+        const auto null = [&]()
+        {
+            return k.b.fn_null(c.t, k.at());
+        };
+        const auto inc = [&]()
+        {
+            return FnSel::value(k, c.t, c.inc);
+        };
+        const Stmt* body {
+            k.blk({k.store(k.b.elem_addr(k.pn(pv), k.v(i), k.at()), k.num(k.i32, "0")),
+                   k.es(sel_through(k, c.t, k.deref(k.pn(r)))), k.es(sel_through(k, c.t, k.deref(k.pn(q)))),
+                   k.store(k.pn(r), mode == 1 ? null() : inc()), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))})};
+        const Clause keep {k.cl(k.ne(k.deref(k.pn(r)), null()))};
+        const Stmt* loop {k.whl(k.lt(k.v(i), k.pv(f, 0)),
+                                {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), k.pv(f, 0)))), keep,
+                                 k.cl(k.ne(k.deref(k.pn(q)), null()))},
+                                {k.cl(k.sub(k.pv(f, 0), k.v(i)))}, body)};
+        std::vector<const Stmt*> in {k.decl(r, k.mem(k.pn(sv), 0)),
+                                     k.store(k.pn(r), inc()),
+                                     k.store(k.pn(q), inc()),
+                                     k.decl(i, k.num(k.i32, "0")),
+                                     loop,
+                                     k.chk(k.ne(k.deref(k.pn(r)), null()))};
+        if (mode == 2)
+        {
+            const Stmt* vac {k.chk(k.no())};
+            in.push_back(vac);
+            k.fail("check", vac->loc);
+        }
+        in.push_back(k.es(k.call(fs, {k.pn(sv)})));
+        in.push_back(k.es(k.call(fq, {k.pn(q)})));
+        in.push_back(k.es(k.call(fr, {k.pn(pv)})));
+        f->body = k.blk(
+            {k.decl(sv, k.call(ms, {})),
+             k.iff(nn(sv, sp),
+                   k.blk({k.decl(q, k.call(mq, {})),
+                          k.iff(nn(q, qp),
+                                k.blk({k.decl(pv, k.call(m, {k.pv(f, 0)})),
+                                       k.iff(nn(pv, ip), k.blk(in),
+                                             k.blk({k.es(k.call(fs, {k.pn(sv)})), k.es(k.call(fq, {k.pn(q)}))}))}),
+                                k.es(k.call(fs, {k.pn(sv)})))}))});
+        k.done(f);
+        FnSel::body(k, c.t);
+        sel_no_range(k);
+        sel_has(k, "field v_fn_1_int_x20_x28int_x29: Int");
+        if (mode == 1)
+        {
+            k.fail("invariant-preserved", keep.loc);
+        }
+    };
+    lc("fnptr_cell_loop_beside_array",
+       "a loop holds a member and a block of one pointer to a function beside a pointer into an array-allocated type",
+       [=](Kit& k)
+       {
+           loop_beside_array(k, 0);
+       });
+    lc("fnptr_cell_loop_beside_array_wrong", "writing null through the pointer breaks the invariant",
+       [=](Kit& k)
+       {
+           loop_beside_array(k, 1);
+       });
+    lc("fnptr_cell_loop_beside_array_vacuity", "check(false) after the loop fails",
+       [=](Kit& k)
+       {
+           loop_beside_array(k, 2);
+       });
+
+    // ---- what stays refused (record 0076 "Not built") ----
+    const auto plain = [](Kit& k)
+    {
+        return sel_int_type(k, false);
+    };
+    const auto empty = [](Kit& k, FnType* t, const std::string& name, Type pt)
+    {
+        Function* f {k.fn(name, k.vd, {{"p", pt}})};
+        f->body = k.blk({});
+        k.done(f);
+        FnSel::body(k, t);
+        return f;
+    };
+    rc("fnptr_rej_array_member", "an array of pointers to functions",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           k.strukt("box", {{"tab", k.prog.array_of(FnSel::ptr(t), 2U)}});
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_array_of_structures", "an array of pointers to functions or of structures that hold one",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           k.strukt("boxes", {{"v", k.prog.array_of(k.st(b), 2U)}});
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_array_global", "an array of pointers to functions",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           k.prog.add_global("tab", k.prog.array_of(FnSel::ptr(t), 2U), k.at());
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_pointer_to_array", "an array of pointers to functions",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           empty(k, t, "a", k.ptr(k.prog.array_of(FnSel::ptr(t), 2U)));
+       });
+    rc("fnptr_rej_range_atom", "a range or a counted block of pointers to functions",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           Function* f {empty(k, t, "a", k.ptr(FnSel::ptr(t)))};
+           k.req(f, k.b.range_atom(AtomKind::OwnsRange, k.F(f, 0), k.num(k.i32, "2"), 0, k.at()));
+       });
+    rc("fnptr_rej_counted_block", "a range or a counted block of pointers to functions",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           Function* f {empty(k, t, "a", k.ptr(k.st(b)))};
+           k.req(f, k.b.counted_block_atom(k.F(f, 0), k.num(k.i32, "2"), k.at()));
+       });
+    rc("fnptr_rej_pure_reads_member", "in a specification function",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           Function* f {k.fn("p", k.bl, {{"s", k.ptr(k.st(b))}})};
+           f->pure = true;
+           k.req(f, k.b.atom(AtomKind::Reads, k.mem(k.F(f, 0), 0), 0, k.at()));
+           f->pure_body = k.ne(k.leaf(k.F(f, 0), 0), k.b.fn_null(t, k.at()));
+           k.done(f);
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_lemma_reads_member",
+       "in a measure, a constant, an initializer of static storage or a specification function",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           Function* f {k.fn("l", k.vd, {{"s", k.ptr(k.st(b))}})};
+           f->lemma = true;
+           f->body = k.blk({k.chk(k.ne(k.leaf(k.pv(f, 0), 0), k.b.fn_null(t, k.at())))});
+           k.done(f);
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_predicate", "is over a structure with a pointer to a function",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           Function* f {k.fn("p", k.bl, {{"s", k.ptr(k.st(b))}})};
+           f->predicate = true;
+           k.done(f);
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_arithmetic_on_a_cell", "an operation on a pointer to a function",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           Function* f {k.fn("a", k.vd, {{"pp", k.ptr(FnSel::ptr(t))}})};
+           f->body = k.blk({k.es(k.add(k.deref(k.pv(f, 0)), k.deref(k.pv(f, 0))))});
+           k.done(f);
+           FnSel::body(k, t);
+       });
+    rc("fnptr_rej_store_another_type", "a store of a pointer to",
+       [=](Kit& k)
+       {
+           const auto [t1, t2] = two_types(k);
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t1)}})};
+           Function* f {k.fn("a", k.vd, {{"s", k.ptr(k.st(b))}, {"g", FnSel::ptr(t2)}})};
+           f->body = k.blk({k.lstore(k.pv(f, 0), 0, k.pv(f, 1))});
+           k.done(f);
+           FnSel::body(k, t1);
+           FnSel::body(k, t2);
+       });
+    rc("fnptr_rej_argument_pointer_of_another_type", "pointer to",
+       [=](Kit& k)
+       {
+           const auto [t1, t2] = two_types(k);
+           Function* g {empty(k, t1, "g", k.ptr(FnSel::ptr(t1)))};
+           Function* f {k.fn("a", k.vd, {{"pp", k.ptr(FnSel::ptr(t2))}})};
+           f->body = k.blk({k.es(k.call(g, {k.pv(f, 0)}))});
+           k.done(f);
+           FnSel::body(k, t2);
+       });
+    const auto bad_global = [=](Kit& k, int mode)
+    {
+        const auto [t1, t2] = two_types(k);
+        Function* inc {one_impl(k, t1)};
+        Function* other {k.fn("other", k.i32, {{"x", k.i32}})};
+        other->body = k.blk({k.ret(k.num(k.i32, "1"))});
+        k.done(other);
+        Global* g {sel_fn_global(k, t1, "g", inc)};
+        switch (mode)
+        {
+            case 0:
+                g->init = k.b.fn_value(t2, other, k.at());
+                g->value = g->init->value;
+                break;
+            case 1:
+                g->init_kind = Global::Init::Null;
+                g->init = nullptr;
+                break;
+            case 2:
+                g->init = nullptr;
+                g->value = "1";
+                break;
+            default:
+                g->value = "0";
+                break;
+        }
+        FnSel::body(k, t1);
+        FnSel::body(k, t2);
+    };
+    rc("fnptr_rej_global_of_another_type", "no function converted to its own function type",
+       [=](Kit& k)
+       {
+           bad_global(k, 0);
+       });
+    rc("fnptr_rej_global_null_kind", "neither a function, null nor unknown",
+       [=](Kit& k)
+       {
+           bad_global(k, 1);
+       });
+    rc("fnptr_rej_global_value_without_initializer", "no initializer but a value other than 0",
+       [=](Kit& k)
+       {
+           bad_global(k, 2);
+       });
+    rc("fnptr_rej_global_value_not_the_initializer", "is not its initializer's",
+       [=](Kit& k)
+       {
+           bad_global(k, 3);
+       });
+    rc("fnptr_rej_leaf_null_kind", "neither a function, null nor unknown",
+       [=](Kit& k)
+       {
+           FnType* t {plain(k)};
+           StructType* b {k.strukt("box", {{"cb", FnSel::ptr(t)}})};
+           Global* g {k.prog.add_global("s", k.st(b), k.at())};
+           GlobalLeaf cb;
+           cb.kind = GlobalInit::Null;
+           g->leaves = {cb};
            FnSel::body(k, t);
        });
 }

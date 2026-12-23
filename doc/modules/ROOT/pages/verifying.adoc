@@ -1783,9 +1783,10 @@ The constructs that are rejected in this version are:
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
-* *Function pointers* other than parameters and locals whose address is not taken:
-  structure members, globals, `static` locals, array elements, the result of a function
-  with a body, and pointers to them; a function type with a function pointer
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): arrays of them, and of structures that
+  hold one; the result of a function with a body; a `const` object other than a parameter or a local whose address is not taken; an
+  allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
+  a function type with a function pointer
   among its parameters or as its result, or a variadic one; a function declared through a typedef that has a
   contract, and what such a contract may not hold (xref:annotations.adoc#function-types[Contracts on function types]);
   a conversion to another type, a cast, an order comparison (`==`, `!=` and tests against

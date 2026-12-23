@@ -1276,6 +1276,33 @@ bool holds_fn(const Type& t)
     return false;
 }
 
+// Whether a value of `t` holds a pointer to a function by value: the type itself, an element of an array or a member of a structure at any depth, never what a pointer leads to
+bool holds_fn_value(const Type& t, int depth = 0)
+{
+    if (t.is_int())
+    {
+        return fn_int(t);
+    }
+    if (t.is_array() || t.is_seq())
+    {
+        return t.element != nullptr && holds_fn_value(*t.element, depth + 1);
+    }
+    if (!t.is_struct() || t.struct_type == nullptr)
+    {
+        return false;
+    }
+    // (a structure cannot hold itself by value: the depth bounds a defective program)
+    if (depth > 64)
+    {
+        return true;
+    }
+    return std::any_of(t.struct_type->members.begin(), t.struct_type->members.end(),
+                       [depth](const StructMember& m)
+                       {
+                           return holds_fn_value(m.type, depth + 1);
+                       });
+}
+
 // The typing rule of pointers to functions and the shape of the two synthesized functions of a type (record 0076 items 3 and 5), checked before every other rule:
 // the other rules read an `is_fn` value only in the positions accepted here.  Every rule names what it accepts.
 class FnRules
@@ -1437,17 +1464,39 @@ private:
         }
     }
 
-    // ---- the positions that hold no pointer to a function in this version, each a rule of its own (Parts C and R open them) ----
+    // ---- where a pointer to a function may be stored (record 0076 item 9): a member, a global, a `static` local, a local or parameter whose address is taken, a pointee ----
+
+    // No array on the way to a cell (Part R): no array and no sequence, at any pointer depth, whose element holds a pointer to a function by value
+    void array_rule(const SrcLoc& loc, const Type& t, const std::string& what)
+    {
+        const Type* x {&t};
+        for (int depth {0}; x != nullptr && depth < 64; ++depth)
+        {
+            if (x->is_ptr())
+            {
+                x = x->pointee;
+                continue;
+            }
+            if (!x->is_array() && !x->is_seq())
+            {
+                return;
+            }
+            if (x->element != nullptr && holds_fn_value(*x->element))
+            {
+                err(loc,
+                    what +
+                        " is, or leads to, an array of pointers to functions or of structures that hold one (M4.7, not built yet)");
+                return;
+            }
+            x = x->element;
+        }
+    }
 
     void member_rule(const StructType& st)
     {
         for (const StructMember& m : st.members)
         {
-            if (holds_fn(m.type))
-            {
-                err(m.loc, "the member '" + m.name + "' of " + st.c_name +
-                               " is a pointer to a function (M4.7, not built yet)");
-            }
+            array_rule(m.loc, m.type, "the member '" + m.name + "' of " + st.c_name);
         }
     }
 
@@ -1455,21 +1504,71 @@ private:
     {
         if (holds_fn(c.type))
         {
-            err(c.loc, "the constant '" + c.c_name + "' is a pointer to a function (M4.7, not built yet)");
+            err(c.loc, "the constant '" + c.c_name + "' is a pointer to a function (record 0076: M8)");
         }
         value_free(c.init);
     }
 
+    // The initial value of one object of type pointer to a function (record 0076 item 9), a scalar global's or a leaf's: the number of a function converted to the type or null, as a
+    // constant of exactly that type with `value` equal to it (nothing written: `value` "0"), or unknown (record 0041 item 3; what is written may stand).  Never `Null` or `Addr`.
+    void fn_initial(const SrcLoc& loc, const std::string& name, const Type& type, GlobalInit kind, const Expr* init,
+                    const std::string& value, const Global* target)
+    {
+        if ((kind != GlobalInit::Value && kind != GlobalInit::Unknown) || target != nullptr)
+        {
+            err(loc, "the initial value of " + name +
+                         ", a pointer to a function, is neither a function, null nor unknown (record 0076 item 9)");
+            return;
+        }
+        const bool known {kind == GlobalInit::Value};
+        if (init == nullptr)
+        {
+            if (known && value != "0")
+            {
+                err(loc, name + " has no initializer but a value other than 0 (record 0076 item 9)");
+            }
+            return;
+        }
+        if (init->kind != Expr::Kind::Const || init->type != type)
+        {
+            err(init->loc, "the initializer of " + name +
+                               " is no function converted to its own function type and no null (record 0076 item 9)");
+            return;
+        }
+        value_rule(*init);
+        if (known && init->value != value)
+        {
+            err(init->loc, "the value of " + name + " is not its initializer's (record 0076 item 9)");
+        }
+    }
+
     void global_rule(const Global& g)
     {
-        if (holds_fn(g.type))
+        const std::string name {std::string(g.owner != nullptr ? "the `static` local '" : "the global '") + g.c_name +
+                                "'"};
+        array_rule(g.loc, g.type, name);
+        if (fn_int(g.type))
         {
-            err(g.loc, std::string(g.owner != nullptr ? "the `static` local '" : "the global '") + g.c_name +
-                           "' is a pointer to a function (M4.7, not built yet)");
+            fn_initial(g.loc, name, g.type, g.init_kind, g.init, g.value, g.target);
         }
-        value_free(g.init);
-        for (const GlobalLeaf& l : g.leaves)
+        else
         {
+            value_free(g.init);
+        }
+        std::vector<StructLeaf> leaves;
+        if (g.type.is_struct() && g.type.struct_type != nullptr)
+        {
+            leaves = struct_object_leaves(*g.type.struct_type);
+        }
+        for (size_t k {0U}; k < g.leaves.size(); ++k)
+        {
+            const GlobalLeaf& l {g.leaves[k]};
+            if (k < leaves.size() && !leaves[k].array && fn_int(leaves[k].type))
+            {
+                fn_initial(l.loc.known() ? l.loc : g.loc, "the member '" + leaves[k].text + "' of " + name,
+                           leaves[k].type, l.kind, l.init, l.value, l.target);
+                continue;
+            }
             leaf_value_free(l);
         }
         for (const GlobalLeaf& l : g.elems)
@@ -1500,29 +1599,31 @@ private:
         }
     }
 
-    // A pointee or an element that is a pointer to a function (`int (**pp)(int)`, an array of them)
-    void pointee_rule(const SrcLoc& loc, const Type& t, const std::string& what)
-    {
-        if (holds_fn(t) && !fn_int(t))
-        {
-            err(loc, what + " is a pointer to, or an array of, pointers to functions (M4.7, not built yet)");
-        }
-    }
-
     void result_rule(const Function& f)
     {
-        // record 0076 item 8: a function without a body may return a pointer to a function: a value from outside the unit (item 3)
-        if (holds_fn(f.ret) && !(declared_only(f) && fn_int(f.ret)))
+        array_rule(f.loc, f.ret, "the result of '" + f.c_name + "'");
+        // record 0076 item 8: a function without a body may return a pointer to a function: a value from outside the unit (item 3).  A pointer TO one is a pointer like any other.
+        if (fn_int(f.ret) && !declared_only(f))
         {
             err(f.loc, "the result of '" + f.c_name + "' is a pointer to a function (M4.7, not built yet)");
         }
     }
 
-    void address_taken_rule(const Var& v)
+    // A user's predicate over a structure that holds a pointer to a function (record 0076 item 9, question 722: built by the commit after the cells).  A node predicate of an `owning`
+    // structure is not one: its body is the cells.
+    void predicate_rule(const Function& f)
     {
-        if (fn_int(v.type) && v.address_taken)
+        if (!f.predicate || f.list_predicate)
         {
-            err(v.loc, "the address of '" + v.name + "', a pointer to a function, is taken (M4.7, not built yet)");
+            return;
+        }
+        for (const Param& p : f.params)
+        {
+            if (p.type.is_ptr() && p.type.pointee != nullptr && holds_fn_value(*p.type.pointee))
+            {
+                err(p.loc, "the predicate '" + f.c_name +
+                               "' is over a structure with a pointer to a function (M4.7, not built yet)");
+            }
         }
     }
 
@@ -1534,9 +1635,10 @@ private:
         const bool spec {f.pure || f.predicate || f.lemma};
         const Mode mode {spec ? Mode::NoValues : Mode::Code};
         result_rule(f);
+        predicate_rule(f);
         for (const Param& p : f.params)
         {
-            pointee_rule(p.loc, p.type, "a parameter of '" + f.c_name + "'");
+            array_rule(p.loc, p.type, "a parameter of '" + f.c_name + "'");
             if (spec && holds_fn(p.type))
             {
                 err(p.loc, "a parameter of the specification function '" + f.c_name +
@@ -1545,8 +1647,7 @@ private:
         }
         for (const auto& v : f.locals())
         {
-            pointee_rule(v->loc, v->type, "the variable '" + v->name + "'");
-            address_taken_rule(*v);
+            array_rule(v->loc, v->type, "the variable '" + v->name + "'");
             if (fn_int(v->type) && (spec || v->ghost))
             {
                 err(v->loc, "a ghost or specification variable '" + v->name +
@@ -1600,7 +1701,7 @@ private:
 
     void stmt(const Stmt& s, Mode mode)
     {
-        // no value of a function type is stored through a pointer, returned, switched on, or held by ghost code
+        // no value of a function type is returned (Part R), switched on or held by ghost code
         const auto none_of = [&](const Expr* e, const char* what)
         {
             if (e != nullptr && holds_fn(e->type))
@@ -1615,16 +1716,16 @@ private:
         switch (s.kind)
         {
             case Stmt::Kind::Return:
-                none_of(s.expr, "returns");
+                if (s.expr != nullptr && fn_int(s.expr->type))
+                {
+                    err(s.loc, "returns a pointer to a function (M4.7, not built yet)");
+                }
                 break;
             case Stmt::Kind::Switch:
                 none_of(s.expr, "a `switch` on");
                 break;
             case Stmt::Kind::Case:
                 none_of(s.expr, "a `case` value that is");
-                break;
-            case Stmt::Kind::Store:
-                none_of(s.expr, "stores through a pointer");
                 break;
             case Stmt::Kind::GhostDecl:
             case Stmt::Kind::GhostAssign:
@@ -1676,22 +1777,58 @@ private:
                 return &c != e.a && e.b != nullptr && e.c != nullptr && fn_int(e.type) && e.b->type == e.type &&
                        e.c->type == e.type;
             case Expr::Kind::Call:
-                if (e.callee != nullptr)
+            {
+                if (e.callee == nullptr || &c == e.a || &c == e.b || &c == e.c)
                 {
-                    for (size_t k {0U}; k < e.args.size() && k < e.callee->params.size(); ++k)
-                    {
-                        if (e.args[k] == &c && e.callee->params[k].type != c.type)
-                        {
-                            return false;
-                        }
-                    }
-                    return &c != e.a && &c != e.b && &c != e.c;
+                    return false;
                 }
-                return false;
+                // an argument, and each place it stands at is a parameter of exactly its type
+                bool found {false};
+                for (size_t k {0U}; k < e.args.size(); ++k)
+                {
+                    if (e.args[k] != &c)
+                    {
+                        continue;
+                    }
+                    if (k >= e.callee->params.size() || e.callee->params[k].type != c.type)
+                    {
+                        return false;
+                    }
+                    found = true;
+                }
+                return found;
+            }
             case Expr::Kind::AssignE:
                 return &c == e.a && e.var != nullptr && e.var->type == c.type;
             case Expr::Kind::Comma:
                 return &c == e.a || (&c == e.b && e.type == c.type);
+            // the value written through a pointer to a cell of its own type (never the old value: no `++` on one)
+            case Expr::Kind::StoreE:
+                return &c == e.a && &c != e.b && e.type == c.type && e.c != nullptr && e.c->type.is_ptr() &&
+                       e.c->type.pointee != nullptr && *e.c->type.pointee == c.type;
+            // a structure value's leaf of its own type
+            case Expr::Kind::Aggregate:
+            {
+                if (!e.type.is_struct() || e.type.struct_type == nullptr || &c == e.a || &c == e.b || &c == e.c)
+                {
+                    return false;
+                }
+                const std::vector<StructLeaf> leaves {struct_value_leaves(*e.type.struct_type)};
+                bool found {false};
+                for (size_t k {0U}; k < e.args.size(); ++k)
+                {
+                    if (e.args[k] != &c)
+                    {
+                        continue;
+                    }
+                    if (k >= leaves.size() || leaves[k].type != c.type)
+                    {
+                        return false;
+                    }
+                    found = true;
+                }
+                return found;
+            }
             case Expr::Kind::ReportAt:
             case Expr::Kind::Old:
                 return &c == e.a && e.type == c.type;
@@ -1706,14 +1843,24 @@ private:
         {
             return;
         }
-        if (holds_fn(e.type))
+        array_rule(e.loc, e.type, "an expression");
+        // a specification function holds nothing that leads to a pointer to a function, its address included (the next commit opens a predicate's value clause)
+        if (holds_fn(e.type) && !fn_int(e.type) && cur_ != nullptr && (cur_->pure || cur_->predicate || cur_->lemma))
         {
-            if (!fn_int(e.type))
-            {
-                err(e.loc,
-                    "an expression of a pointer to, or an array of, pointers to functions (M4.7, not built yet)");
-            }
-            else if (mode == Mode::NoValues)
+            err(e.loc, "a pointer to a pointer to a function in a specification function (record 0076: M8)");
+        }
+        // no range atom and no counted block over such a pointer or over a structure that holds one (record 0076 "Not built")
+        if (e.kind == Expr::Kind::Atom && e.a != nullptr && e.a->type.is_ptr() && e.a->type.pointee != nullptr &&
+            (e.atom == AtomKind::OwnsRange || e.atom == AtomKind::ReadsRange ||
+             (e.atom == AtomKind::OwnsBlock && e.b != nullptr)) &&
+            holds_fn_value(*e.a->type.pointee))
+        {
+            err(e.loc,
+                "a range or a counted block of pointers to functions, or of structures that hold one (M4.7, not built yet)");
+        }
+        if (fn_int(e.type))
+        {
+            if (mode == Mode::NoValues)
             {
                 err(e.loc,
                     "a pointer to a function in a measure, a constant, an initializer of static storage or a specification function (record 0076: M8)");
@@ -1721,6 +1868,17 @@ private:
             else
             {
                 value_rule(e);
+            }
+        }
+        if (e.kind == Expr::Kind::Call && e.callee != nullptr)
+        {
+            for (size_t k {e.callee->params.size()}; k < e.args.size(); ++k)
+            {
+                if (e.args[k] != nullptr && holds_fn(e.args[k]->type))
+                {
+                    err(e.loc, "a pointer that is or leads to a pointer to a function passed to '" + e.callee->c_name +
+                                   "' beyond its parameters (record 0076 item 3)");
+                }
             }
         }
         std::vector<const Expr*> operands {e.a, e.b, e.c};
@@ -1786,6 +1944,28 @@ private:
             case Expr::Kind::Comma:
             case Expr::Kind::ReportAt:
                 break;
+            // record 0076 item 9: the load of a cell, whose type is the cell's own function type
+            case Expr::Kind::StoreE:
+            case Expr::Kind::Deref:
+            {
+                const Expr* address {e.kind == Expr::Kind::Deref ? e.a : e.c};
+                if (address == nullptr || !address->type.is_ptr() || address->type.pointee == nullptr ||
+                    *address->type.pointee != e.type)
+                {
+                    err(e.loc, "a load or a store of a pointer to `" + k->c_name +
+                                   "` through a pointer that is not to that type (record 0076 item 3)");
+                }
+                break;
+            }
+            case Expr::Kind::Field:
+                if (e.a == nullptr || !e.a->type.is_struct() || e.a->type.struct_type == nullptr || e.index < 0 ||
+                    static_cast<size_t>(e.index) >= e.a->type.struct_type->members.size() ||
+                    e.a->type.struct_type->members[static_cast<size_t>(e.index)].type != e.type)
+                {
+                    err(e.loc, "a member of a structure value that is not a pointer to `" + k->c_name +
+                                   "` (record 0076 item 3)");
+                }
+                break;
             // record 0076 item 8: the result of a function without a body, at a call of it and in its `ensures`
             case Expr::Kind::Call:
                 if (e.callee == nullptr || !declared_only(*e.callee))
@@ -1804,7 +1984,7 @@ private:
             default:
                 err(e.loc,
                     "an expression of a pointer to `" + k->c_name +
-                        "` that is no constant, variable, parameter, `?:`, comma, assignment or result of a function without a body (M4.7, not built yet)");
+                        "` that is no constant, variable, parameter, load, member, `?:`, comma, assignment or result of a function without a body (M4.7, not built yet)");
                 break;
         }
     }
@@ -3228,7 +3408,8 @@ private:
                     err(loc, name + " is a pointer with an integer initial value (use Null or Addr)");
                     break;
                 }
-                if (!front_end_value_fits(value, type))
+                // (a pointer to a function has no range: `FnRules::fn_initial` has said what its value may be, record 0076 item 9)
+                if (!fn_int(type) && !front_end_value_fits(value, type))
                 {
                     err(loc, "the front end's value of " + name + " ('" + value + "') is not a value of " + type.str());
                 }

@@ -1,0 +1,24 @@
+31	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the trusted contract of program_start for `hook`
+32	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+37	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	12	5	internal check: well-formedness of the contract of `main`
+37	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	12	5	internal check: Silicon's own check of the postcondition of `main`
+41	call.precondition	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	12	5	internal check: Silicon's own check of the call of program_start
+42	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	14	10	dereferences `&hook`, which may be null
+43	assert.failed	permission	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	14	10	reads `hook` without owning it: `main` needs `reads(hook)` or `owns(hook)` in its contract
+44	assert.failed	uninitialized	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	14	10	`hook` may be read here before it is given a value
+45	assert.failed	null-dereference	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	14	14	calls `hook`, which may be null	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c:14:a call through a function pointer needs it to be non-null
+46	call.precondition	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	14	14	internal check: Silicon's own check of the precondition of `int (int)`
+49	assert.failed	missing-return	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	15	1	control may reach the end of `main` without returning a value
+56	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+57	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+58	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+58	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: Silicon's own check of the postcondition of `int (int)`
+63	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+64	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+65	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+66	not.wellformed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: well-formedness of the contract of `int (int)`
+66	postcondition.violated	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: Silicon's own check of the postcondition of `int (int)`
+74	call.precondition	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	internal check: Silicon's own check of the precondition of `int (int)`
+77	assert.failed	internal	tests/memory/negative/fnptr_cell_global_unknown_unguarded.c	10	7	control may reach the end of `int (int)` without returning a value

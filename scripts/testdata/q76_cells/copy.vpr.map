@@ -1,0 +1,93 @@
+32	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+32	postcondition.violated	internal	copy.c	7	10	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+33	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+33	postcondition.violated	internal	copy.c	7	10	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+34	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+34	postcondition.violated	internal	copy.c	7	10	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+35	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct s`
+35	postcondition.violated	internal	copy.c	7	10	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct s`
+40	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the contract of `mk`
+41	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the contract of `mk`
+41	postcondition.violated	internal	copy.c	7	10	internal check: Silicon's own check of the postcondition of `mk`
+42	not.wellformed	internal	copy.c	8	5	internal check: well-formedness of the contract of `mk`
+42	postcondition.violated	internal	copy.c	8	5	internal check: Silicon's own check of the postcondition of `mk`
+53	call.precondition	internal	copy.c	7	10	internal check: Silicon's own check of the allocation of `a`
+55	assert.failed	internal	copy.c	7	10	internal check: the entry copy of `a` is writable
+59	assert.failed	internal	copy.c	7	10	internal check: the entry copy of `a` is writable
+62	call.precondition	internal	copy.c	10	12	internal check: Silicon's own check of the allocation of `r`
+63	assert.failed	permission	copy.c	10	14	reads `a.cb` without owning it: the object it points to may have ended
+64	assert.failed	uninitialized	copy.c	10	14	`a.cb` may be read here before it is given a value
+66	assert.failed	permission	copy.c	10	14	reads `a.v` without owning it: the object it points to may have ended
+67	assert.failed	uninitialized	copy.c	10	14	`a.v` may be read here before it is given a value
+70	assert.failed	permission	copy.c	10	14	writes `r.cb` without owning it: the object it points to may have ended
+74	assert.failed	permission	copy.c	10	14	writes `r.v` without owning it: the object it points to may have ended
+77	assert.failed	permission	copy.c	11	10	reads `r.cb` without owning it: the object it points to may have ended
+78	assert.failed	uninitialized	copy.c	11	10	`r.cb` may be read here before it is given a value
+79	assert.failed	permission	copy.c	11	10	reads `r.v` without owning it: the object it points to may have ended
+80	assert.failed	uninitialized	copy.c	11	10	`r.v` may be read here before it is given a value
+83	assert.failed	lifetime	copy.c	11	3	the address of `r.cb` may still be in use when its lifetime ends
+84	assert.failed	lifetime	copy.c	11	3	the address of `r.v` may still be in use when its lifetime ends
+85	assert.failed	lifetime	copy.c	11	3	the address of `r` may still be in use when its lifetime ends
+87	assert.failed	lifetime	copy.c	11	3	the address of `a.cb` may still be in use when its lifetime ends
+88	assert.failed	lifetime	copy.c	11	3	the address of `a.v` may still be in use when its lifetime ends
+89	assert.failed	lifetime	copy.c	11	3	the address of `a` may still be in use when its lifetime ends
+91	assert.failed	postcondition	copy.c	11	3	the postcondition of `mk` may not hold	copy.c:8:this is the postcondition
+93	assert.failed	lifetime	copy.c	12	1	the address of `r.cb` may still be in use when its lifetime ends
+94	assert.failed	lifetime	copy.c	12	1	the address of `r.v` may still be in use when its lifetime ends
+95	assert.failed	lifetime	copy.c	12	1	the address of `r` may still be in use when its lifetime ends
+97	assert.failed	missing-return	copy.c	12	1	control may reach the end of `mk` without returning a value
+104	not.wellformed	internal	copy.c	13	10	internal check: well-formedness of the contract of `decl`
+105	not.wellformed	internal	copy.c	13	10	internal check: well-formedness of the contract of `decl`
+105	postcondition.violated	internal	copy.c	13	10	internal check: Silicon's own check of the postcondition of `decl`
+110	not.wellformed	internal	copy.c	14	5	internal check: well-formedness of the contract of `f`
+110	postcondition.violated	internal	copy.c	14	5	internal check: Silicon's own check of the postcondition of `f`
+130	call.precondition	internal	copy.c	16	12	internal check: Silicon's own check of the allocation of `a`
+131	call.precondition	internal	copy.c	17	12	internal check: Silicon's own check of the allocation of `b`
+132	call.precondition	internal	copy.c	18	12	internal check: Silicon's own check of the allocation of `c`
+134	assert.failed	permission	copy.c	16	17	writes `a.cb` without owning it: the object it points to may have ended
+138	assert.failed	permission	copy.c	16	20	writes `a.v` without owning it: the object it points to may have ended
+141	assert.failed	permission	copy.c	17	19	reads `a.cb` without owning it: the object it points to may have ended
+142	assert.failed	uninitialized	copy.c	17	19	`a.cb` may be read here before it is given a value
+143	assert.failed	permission	copy.c	17	19	reads `a.v` without owning it: the object it points to may have ended
+144	assert.failed	uninitialized	copy.c	17	19	`a.v` may be read here before it is given a value
+145	call.precondition	internal	copy.c	17	18	internal check: Silicon's own check of the precondition of `mk`
+146	assert.failed	null-dereference	copy.c	17	14	dereferences `&b`, which may be null
+148	assert.failed	permission	copy.c	17	14	writes `b.cb` without owning it: the object it points to may have ended
+152	assert.failed	permission	copy.c	17	14	writes `b.v` without owning it: the object it points to may have ended
+155	assert.failed	permission	copy.c	18	21	reads `b.cb` without owning it: the object it points to may have ended
+156	assert.failed	uninitialized	copy.c	18	21	`b.cb` may be read here before it is given a value
+157	assert.failed	permission	copy.c	18	21	reads `b.v` without owning it: the object it points to may have ended
+158	assert.failed	uninitialized	copy.c	18	21	`b.v` may be read here before it is given a value
+159	call.precondition	internal	copy.c	18	20	internal check: Silicon's own check of the precondition of `decl`
+160	assert.failed	null-dereference	copy.c	18	14	dereferences `&c`, which may be null
+162	assert.failed	permission	copy.c	18	14	writes `c.cb` without owning it: the object it points to may have ended
+166	assert.failed	permission	copy.c	18	14	writes `c.v` without owning it: the object it points to may have ended
+169	assert.failed	permission	copy.c	19	5	reads `c.cb` without owning it: the object it points to may have ended
+170	assert.failed	uninitialized	copy.c	19	5	`c.cb` may be read here before it is given a value
+172	assert.failed	permission	copy.c	19	5	reads `c.v` without owning it: the object it points to may have ended
+173	assert.failed	uninitialized	copy.c	19	5	`c.v` may be read here before it is given a value
+176	assert.failed	permission	copy.c	19	5	writes `a.cb` without owning it: the object it points to may have ended
+180	assert.failed	permission	copy.c	19	5	writes `a.v` without owning it: the object it points to may have ended
+183	assert.failed	permission	copy.c	20	11	reads `a.cb` without owning it: the object it points to may have ended
+184	assert.failed	uninitialized	copy.c	20	11	`a.cb` may be read here before it is given a value
+186	assert.failed	lifetime	copy.c	20	3	the address of `c.cb` may still be in use when its lifetime ends
+187	assert.failed	lifetime	copy.c	20	3	the address of `c.v` may still be in use when its lifetime ends
+188	assert.failed	lifetime	copy.c	20	3	the address of `c` may still be in use when its lifetime ends
+190	assert.failed	lifetime	copy.c	20	3	the address of `b.cb` may still be in use when its lifetime ends
+191	assert.failed	lifetime	copy.c	20	3	the address of `b.v` may still be in use when its lifetime ends
+192	assert.failed	lifetime	copy.c	20	3	the address of `b` may still be in use when its lifetime ends
+194	assert.failed	lifetime	copy.c	20	3	the address of `a.cb` may still be in use when its lifetime ends
+195	assert.failed	lifetime	copy.c	20	3	the address of `a.v` may still be in use when its lifetime ends
+196	assert.failed	lifetime	copy.c	20	3	the address of `a` may still be in use when its lifetime ends
+199	assert.failed	lifetime	copy.c	21	1	the address of `c.cb` may still be in use when its lifetime ends
+200	assert.failed	lifetime	copy.c	21	1	the address of `c.v` may still be in use when its lifetime ends
+201	assert.failed	lifetime	copy.c	21	1	the address of `c` may still be in use when its lifetime ends
+203	assert.failed	lifetime	copy.c	21	1	the address of `b.cb` may still be in use when its lifetime ends
+204	assert.failed	lifetime	copy.c	21	1	the address of `b.v` may still be in use when its lifetime ends
+205	assert.failed	lifetime	copy.c	21	1	the address of `b` may still be in use when its lifetime ends
+207	assert.failed	lifetime	copy.c	21	1	the address of `a.cb` may still be in use when its lifetime ends
+208	assert.failed	lifetime	copy.c	21	1	the address of `a.v` may still be in use when its lifetime ends
+209	assert.failed	lifetime	copy.c	21	1	the address of `a` may still be in use when its lifetime ends
+211	assert.failed	missing-return	copy.c	21	1	control may reach the end of `f` without returning a value
+217	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the contract of `mk (well-formedness)`
+218	not.wellformed	internal	copy.c	7	10	internal check: well-formedness of the contract of `mk (well-formedness)`

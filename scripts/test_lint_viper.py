@@ -37277,11 +37277,14 @@ class FnptrMethodTests(unittest.TestCase):
         probs = " ".join(self.problems(insert_before("method f_inc__0", "predicate P_cell__0(p: Ref)")))
         self.assertEqual(probs.count("every path of a dispatcher has exactly one leak row `assert forperm x: Ref [P_cell__0(x)]"), 3, probs)
 
-    def test_a_cell_of_a_function_pointer_is_refused(self):
-        for decl in ("field v_fn_1_cb: Int", "field v_fn_1_cb: Ref", "field v_fn_1_cb: Bool", "field d_fn_1_cb: Bool", "field v_ptr_fn_1_cb: Ref", "field v_ptr_ptr_fn_1_cb: Ref"):
+    def test_the_field_of_a_cell_of_a_function_pointer_has_its_type(self):
+        # Part A refused every one of these (no cell was built); Part C builds them with exactly these types (record 0076 item 9)
+        for decl in ("field v_fn_1_cb: Int", "field d_fn_1_cb: Bool", "field v_ptr_fn_1_cb: Ref", "field v_ptr_ptr_fn_1_cb: Ref", "field v_ptr_struct_0_fn_1: Ref"):
             with self.subTest(decl):
-                self.refused("no cell of a function pointer is built", insert_before("method f_inc__0", decl))
-        self.assertEqual(self.problems(insert_before("method f_inc__0", "field v_ptr_struct_0_fn_1: Ref")), [])
+                self.assertEqual(self.problems(insert_before("method f_inc__0", decl)), [])
+        for decl in ("field v_fn_1_cb: Ref", "field v_fn_1_cb: Bool", "field d_fn_1_cb: Int", "field v_ptr_fn_1_cb: Int", "field v_fn_cb: Int", "field v_fn_0_cb: Int"):
+            with self.subTest(decl):
+                self.refused("the fields of a function pointer's cell are", insert_before("method f_inc__0", decl))
 
     # -- no fact about a pointer --
 
@@ -38580,6 +38583,428 @@ class EmittedNullRootLeakRowTests(unittest.TestCase):
             with self.subTest(twin=label):
                 probs = self.twin(name, old, new)
                 self.assertTrue(any(fragment in p for p in probs), (label, probs))
+
+
+# ---------------------------------------------------------------------------
+# Cells of function pointers (record 0076 items 2 and 9; M4.7 Part C)
+# ---------------------------------------------------------------------------
+
+_CELL_K = "fn_1_int_x20_x28int_x29"
+_CELL = f"loc(s, 0).v_{_CELL_K}"
+_CELL_FLAG = f"loc(s, 0).d_{_CELL_K}"
+
+
+def _cell_problems(body, head="method f(s: Ref, x: Int, b: Bool)"):
+    """`lint_fn_cells` alone over one method with the body `body`."""
+    text = f"field v_{_CELL_K}: Int\nfield d_{_CELL_K}: Bool\nfield v_int: Int\nmethod g(a: Int)\n{head}\n{{\n{body}\n}}\n"
+    src, decls = lv.masked_source(text)[:2]
+    out = []
+    lv.lint_fn_cells(src, decls, lambda n, why: out.append((n, why)))
+    return out
+
+
+class FnCellValueTests(unittest.TestCase):
+    """Record 0076 item 2 over a cell: where its value may stand.  Each accepted line is a use C has (equality, a condition as `!= 0`, `?:`, assignment, an argument) or the location of a permission;
+    each refused one says something about the value that no `int (int)` has."""
+
+    C = _CELL
+    OTHER = f"loc(t, 0).v_{_CELL_K}"
+
+    def test_the_accepted_uses(self):
+        c, o = self.C, self.OTHER
+        for line in (
+                f"assert {c} == 0", f"assert 0 == {c}", f"assert {c} != 7", f"assert {c} == x", f"assert x != {c}", f"assert {c} == {o}",
+                f"assert ((({c} != 0) ? 1 : 0) != 0)", f"assert (b ? {c} : 0) != 0", f"assert (b ? 5 : {c}) == x", f"assert (b ? (b ? {c} : x) : 0) == {o}",
+                f"x := {c}", f"{c} := x", f"{c} := 3", f"{c} := {o}", f"x := b ? {c} : 0", f"{c} := (x != 0) ? 1 : 2", f"{c} := ((x != 0) ? {o} : 0)", f"{c} := b ? x : {o}",
+                f"g({c})", f"g(old({c}))", f"x := g(x, {c})",
+                f"assert {c} == old({c})", f"assert old[l]({c}) == {c}",
+                f"assert acc({c})", f"assert acc({c}, write / 2)", f"assert perm({c}) > none", f"assert perm({c}) >= write && perm({c}) == write",
+                f"assert (perm({c}) < perm({o})) ? perm({c}) > none : true",
+                f"assert b ==> ({c} != 0)", f"assert {c} == 0 && b", f"assert ({c}) == 0",
+                f"assert {c} ==\n    0"):
+            with self.subTest(line=line):
+                self.assertEqual(_cell_problems(line), [])
+
+    def test_the_refused_uses(self):
+        c = self.C
+        for line in (
+                f"assert {c} < 5", f"assert {c} <= 2147483647", f"assert 0 <= {c}", f"assert {c} > 0", f"assert {c} >= 0",
+                f"assert {_CELL_FLAG} ==> ((0 <= {c}) && ({c} <= 1))",
+                f"x := {c} + 1", f"x := -{c}", f"x := - ({c})", f"assert {c} - 1 == 0", f"assert {c} % 2 == 0",
+                f"assert {c} == -1", f"assert -1 != {c}", f"{c} := -1",
+                f"x := pf({c})", f"x := pf(x, {c})", f"assert loc(member(s, {c}), 0).v_int == 0",
+                f"assert {c}", f"assert !{c}", f"assert !({c})", f"assert {c} && b", f"assert b ==> {c}", f"assert {c} ? true : false",
+                f"assert {c} == null", f"assert {c} == true", f"assert {c} == loc(s, 1).v_int", f"assert {c} == x + 1", f"assert {c} == (x + 1)",
+                f"{c} := x + 1", f"{c} := null", f"{c} := (x != 0) ? 1 : x + 1", f"{c} := x != 0", f"x := y := {c}",
+                f"assert (b ? {c} : 0) < 5", f"assert (b ? {c} : x + 1) == 0", f"assert (b ? {c} : -1) == 0", f"assert ({c}) < 5",
+                f"assert old({c}) < 5", f"assert acc(loc(s, 0).v_int, {c})",
+                f"assert {c} == 0 && {c}\n    < 5", f"assert {c}\n    <= 7",
+                f"assert ({c} == 0"):
+            with self.subTest(line=line):
+                got = _cell_problems(line)
+                self.assertTrue(got, line)
+                self.assertEqual({n for n, _why in got}, {7}, got)
+
+    def test_a_requires_and_an_ensures_of_a_method_without_a_body(self):
+        for kw in ("requires", "ensures"):
+            with self.subTest(kw=kw):
+                text = f"field v_{_CELL_K}: Int\nmethod f(s: Ref)\n  {kw} 0 <= {_CELL}\n  decreases _\n"
+                src, decls = lv.masked_source(text)[:2]
+                out = []
+                lv.lint_fn_cells(src, decls, lambda n, why: out.append((n, why)))
+                self.assertEqual([n for n, _why in out], [3], out)
+
+    def test_a_function_and_a_predicate_hold_no_cell(self):
+        for head in (f"function r(s: Ref): Int\n  requires acc({_CELL}, wildcard)\n{{\n  {_CELL}\n}}", f"predicate P(p: Ref) {{\n  acc(p.v_{_CELL_K}) && (p.v_{_CELL_K} != 0)\n}}",
+                     f"predicate P(p: Ref) {{ acc(p.d_{_CELL_K}) }}"):
+            with self.subTest(head=head):
+                src, decls = lv.masked_source(head + "\n")[:2]
+                out = []
+                lv.lint_fn_cells(src, decls, lambda n, why: out.append((n, why)))
+                self.assertTrue(any("not built" in why for _n, why in out), out)
+
+    def test_no_quantified_permission_over_the_cells_fields(self):
+        for field in (f"v_{_CELL_K}", f"d_{_CELL_K}"):
+            with self.subTest(field=field):
+                got = _cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> acc(loc(s, k).{field})")
+                self.assertTrue(any("array of function pointers" in why for _n, why in got), got)
+        # a quantifier that reads one cell and permits none stands: the value rule reads it
+        self.assertEqual(_cell_problems(f"assert forall k: Int :: {{ loc(s, k) }} 0 <= k ==> {self.C} != 0"), [])
+
+
+class FnCellFieldTests(unittest.TestCase):
+    """Record 0076 item 9: the fields of the prefix `fn_`."""
+
+    def problems(self, line):
+        out = []
+        lv.lint_fn_fields(lv.masked_source(line + "\n")[0], lambda n, why: out.append(why))
+        return out
+
+    def test_the_four_fields(self):
+        for line in (f"field v_{_CELL_K}: Int", f"field d_{_CELL_K}: Bool", f"field v_ptr_{_CELL_K}: Ref", f"field d_ptr_{_CELL_K}: Bool", f"field v_ptr_ptr_{_CELL_K}: Ref", "field v_fn_12_cb: Int"):
+            with self.subTest(line=line):
+                self.assertEqual(self.problems(line), [])
+
+    def test_every_other_spelling_or_type_is_refused(self):
+        for line in (f"field v_{_CELL_K}: Ref", f"field v_{_CELL_K}: Bool", f"field d_{_CELL_K}: Int", f"field v_ptr_{_CELL_K}: Int", f"field d_ptr_{_CELL_K}: Ref",
+                     "field v_fn_0_cb: Int", "field v_fn_01_cb: Int", "field v_fn_cb: Int", "field v_fn_1_: Int", "field v_fn_1: Int", "field v_fn_1_a$b: Int", "field d_fn_x: Bool"):
+            with self.subTest(line=line):
+                self.assertEqual(len(self.problems(line)), 1)
+
+
+class FnCellSiteTests(unittest.TestCase):
+    """The places that take a field suffix they do not know for an integer's: each refuses a range of a cell's value, whatever its bounds, and takes the cell without one."""
+
+    def test_the_leaf_kind_is_read_from_the_exact_suffix(self):
+        self.assertEqual(lv._leaf_kind(_CELL_K), "fn")
+        for t, kind in (("fn_0_x", "int"), ("fn_x", "int"), (f"ptr_{_CELL_K}", "ptr"), ("enum_1_fn", "enum"), ("int", "int"), ("bool", "bool")):
+            with self.subTest(t=t):
+                self.assertEqual(lv._leaf_kind(t), kind)
+
+    def test_no_range_is_a_cells_own(self):
+        self.assertTrue(lv._own_int_range("enum_1_x", -1, 1))
+        for lo, hi in ((-2147483648, 2147483647), (0, 0), (0, 1), (0, 2**64 - 1), (-(2**63), 2**63 - 1)):
+            with self.subTest(lo=lo, hi=hi):
+                self.assertFalse(lv._own_int_range(_CELL_K, lo, hi))
+                for suffix, want in (("int", (lo, hi) == (-2147483648, 2147483647)), (_CELL_K, False)):
+                    cons = f"(({lo}) <= c.v_{suffix}) && (c.v_{suffix} <= {hi})"
+                    self.assertEqual(lv._std_type_range(cons, "c", suffix), want, cons)
+                    self.assertEqual(lv._block_type_range(cons, "c", suffix), want, cons)
+
+    def test_a_ghost_element_of_a_cells_type_has_no_range(self):
+        body = "(-2147483648) <= g(s) && g(s) <= 2147483647"
+        self.assertIsNone(lv._type_range_problem("v_int", "Int", "g", "s", body))
+        self.assertIn("function pointer", lv._type_range_problem(f"v_{_CELL_K}", "Int", "g", "s", body))
+
+    def test_program_start_states_null_a_number_or_nothing(self):
+        fields = {_CELL_K: "Int", "int": "Int"}
+        c = "loc(GB_g__0(),0)"
+        v = f"{c}.v_{_CELL_K}"
+        for mid, good in (("", True), (f"{v}==0", True), (f"{v}==12", True), (f"{v}==-1", False), (f"{v}==01", False), (f"{v}!=0", False), ("true", False),
+                          (f"0<={v}&&{v}<=1", False), (f"-2147483648<={v}&&{v}<=2147483647", False), (f"{c}.v_int==0", False)):
+            with self.subTest(mid=mid):
+                self.assertEqual(lv.leaf_value(fields, _CELL_K, c, mid)[0], good)
+        self.assertFalse(lv.leaf_value(fields, "int", c, "")[0])
+
+
+class FnCellUnitTests(unittest.TestCase):
+    """Units with cells (`testdata/q76_cells/`).  `vir_*` are the lowering's own text of VIR self-test cases.  The others are its text of C programs with the pointer written as `unsigned long long`,
+    the cells renamed to the record's and every range of that type taken out (edited Viper: they reach sites the VIR cases do not, a structure passed to a method without a body among them).  `arrayed`
+    must be refused: an array of function pointers is not built."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_cells"
+    NAMES = ("auto", "copy", "decl", "global", "heap", "list", "loop", "param", "pp", "static", "taken")
+    # the lowering's text of VIR self-test cases with cells (`cerastes-vir-selftest`, the `fnptr_cell_*` cases)
+    VIR = ("vir_address_taken", "vir_by_value", "vir_calloc", "vir_global_unknown", "vir_loop", "vir_member_contract", "vir_reads_pointee", "vir_static_local")
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, name, text=None):
+        unit, map_text = self.read(name)
+        return lv.lint_vpr(unit if text is None else text, map_text, f"{name}.vpr", f"{name}.vpr.map")
+
+    def test_the_units_are_clean_and_hold_cells(self):
+        for name in self.NAMES + self.VIR:
+            with self.subTest(name=name):
+                self.assertIn(f"v_{_CELL_K}", self.read(name)[0])
+                self.assertEqual(self.lint(name), [])
+
+    def test_an_array_of_function_pointers_is_refused(self):
+        probs = self.lint("arrayed")
+        self.assertTrue(any("a quantified permission over a function pointer's field" in p for p in probs), probs)
+        self.assertTrue(any("array leaf (0,): an array of function pointers is not built" in p for p in probs), probs)
+
+    def refused(self, name, old, new, fragment, after=False):
+        """The unit with one line's `old` replaced by `new` (the first line that holds it), the line count kept."""
+        lines = self.read(name)[0].split("\n")
+        at = next(i for i, line in enumerate(lines) if old in line)
+        lines[at] = lines[at].replace(old, new, 1)
+        probs = self.lint(name, "\n".join(lines))
+        self.assertTrue(any(fragment in p and f"{name}.vpr:{at + 1}:" in p for p in probs), (at + 1, lines[at][:200], probs))
+
+    def cell_of(self, line):
+        m = re.search(rf"loc\((?:member\([^()]*(?:\([^()]*\))?, [0-9]+\)|GB_[\w$']+\(\)), 0\)\.v_{_CELL_K}", line)
+        return m.group(0) if m else None
+
+    def test_a_range_on_a_cell_of_an_atom_a_view_or_program_start_is_refused(self):
+        fact = "no fact is stated about a function pointer but equality"
+        # an atom (`requires`), a trusted `ensures`, `program_start` of a global and of a structure global, a heap view of `calloc`
+        for name, head, kw in (("param", "method f_f__0(", "requires"), ("decl", "method f_take__0(", "ensures"), ("global", "method program_start(", "ensures"),
+                               ("static", "method program_start(", "ensures"), ("heap", "method f_calloc__2(", "ensures"), ("heap", "method f_malloc__1(", "ensures")):
+            with self.subTest(name=name, head=head, kw=kw):
+                lines = self.read(name)[0].split("\n")
+                at = next(i for i, line in enumerate(lines) if line.startswith(head))
+                at = next(i for i in range(at, len(lines)) if lines[i].lstrip().startswith(kw) and self.cell_of(lines[i]))
+                c = self.cell_of(lines[at])
+                lines[at] = f"{lines[at]} && ((0 <= {c}) && ({c} <= 2147483647))"
+                probs = self.lint(name, "\n".join(lines))
+                self.assertTrue(any(f"{name}.vpr:{at + 1}:" in p and fact in p for p in probs), (at + 1, probs))
+
+    def test_a_known_value_of_a_cell_is_not_negative(self):
+        self.refused("global", f"loc(GB_g__0(), 0).v_{_CELL_K} == 1", f"loc(GB_g__0(), 0).v_{_CELL_K} == -1", "is compared with, or given, something that is no function pointer")
+        self.refused("auto", f"t__0.v_{_CELL_K} := 1", f"t__0.v_{_CELL_K} := -1", "something that is no function pointer")
+
+    def test_a_variable_that_holds_a_cells_value_is_a_function_pointer_too(self):
+        load = f"  v_copy_0__5 := loc(member(v_a__0, 0), 0).v_{_CELL_K}"
+        for extra, fragment in (("assert v_copy_0__5 < 5", "no fact is stated but equality"), ("assert (0 <= v_copy_0__5) && (v_copy_0__5 <= 7)", "no fact is stated but equality"),
+                                ("v_copy_0__5 := -1", "never negative")):
+            with self.subTest(extra=extra):
+                lines = self.read("auto")[0].split("\n")
+                at = lines.index(load)
+                lines[at] = f"{load}; {extra}" if extra.startswith("v_") else load
+                lines.insert(at + 1, f"  {extra}")
+                probs = self.lint("auto", "\n".join(lines[:at + 1] + lines[at + 1:]))
+                self.assertTrue(any(fragment in p for p in probs), probs)
+
+    def test_a_node_predicate_holds_a_cells_permissions_and_states_nothing_of_its_value(self):
+        cell = f"loc(member(p, 1), 0).v_{_CELL_K}"
+        flag = f"loc(member(p, 1), 0).d_{_CELL_K}"
+        for extra, fragment in ((f"({flag} ==> ((0 <= {cell}) && ({cell} <= 1)))", "is not the range of the integer field"), (f"({cell} != 0)", "a node predicate reads the value"),
+                                (f"({cell} == 1)", "a node predicate reads the value")):
+            with self.subTest(extra=extra):
+                lines = self.read("list")[0].split("\n")
+                at = next(i for i, line in enumerate(lines) if line.startswith("predicate PL_node__0(")) + 1
+                old = f"acc({flag}))"
+                self.assertEqual(lines[at].count(old), 1)
+                lines[at] = lines[at].replace(old, f"acc({flag}) && {extra})")
+                probs = self.lint("list", "\n".join(lines))
+                self.assertTrue(any(fragment in p for p in probs), probs)
+
+    def test_a_users_predicate_holds_no_cell(self):
+        probs = self.lint("list", self.read("list")[0].replace("PL_node__0", "P_node__0"))
+        self.assertTrue(any("a predicate reads or holds the cell of a function pointer" in p for p in probs), probs)
+
+    def test_the_body_rule_takes_a_cells_leaf_in_a_node_predicate_alone(self):
+        leaf = "loc(member(p, 0), 0)"
+        lines = [*lv._PRED_CORE, "len(block_of(p)) == 1", "len(member(p, 0)) == 1", f"acc({leaf}.v_{_CELL_K})", f"acc({leaf}.d_{_CELL_K})", f"{leaf}.d_{_CELL_K}"]
+        body = "(p != null) ==> (" + " && ".join(f"({c})" for c in lines) + ")"
+        self.assertIsNone(lv.pred_body_problem(body, None, "PL_x__0", None))
+        self.assertIsNone(lv.pred_body_problem(body, None, None, None, fn_leaves=True))
+        for me in ("P_x__0", None):
+            with self.subTest(me=me):
+                self.assertIn("a predicate over it is not built", lv.pred_body_problem(body, None, me, None) or "")
+        ranged = body[:-1] + f" && ({leaf}.d_{_CELL_K} ==> ((0 <= {leaf}.v_{_CELL_K}) && ({leaf}.v_{_CELL_K} <= 1))))"
+        self.assertIn("is not the range of the integer field", lv.pred_body_problem(ranged, None, "PL_x__0", None) or "")
+
+    def test_a_range_of_a_value_that_went_through_a_call_is_refused_on_a_method_without_a_body(self):
+        # the members of a structure passed by value are formals and results of the callee: what a method without a body states of one is assumed, and the cell's value reaches it
+        for old, new in (("  ensures ((-2147483648) <= res_m1) && (res_m1 <= 2147483647)", "  ensures (0 <= res_m0) && (res_m0 <= 5)"),
+                         ("  requires ((-2147483648) <= p_a__0_m1) && (p_a__0_m1 <= 2147483647)", "  requires (0 <= p_a__0_m0) && (p_a__0_m0 <= 5)")):
+            with self.subTest(new=new):
+                text, _map = self.read("copy")
+                lines = text.split("\n")
+                head = next(i for i, line in enumerate(lines) if line.startswith("method f_decl__1("))
+                at = next(i for i in range(head, len(lines)) if lines[i] == old)
+                lines[at] = new
+                probs = self.lint("copy", "\n".join(lines))
+                self.assertTrue(any(f"copy.vpr:{at + 1}:" in p and "no fact is stated but equality" in p for p in probs), probs)
+
+
+class FnCellFlowTests(unittest.TestCase):
+    """The value rule of the variables, `lint_fnptr_values`, with cells as holders."""
+
+    def problems(self, text, dispatchers=None):
+        src, decls = lv.masked_source(text)[:2]
+        heads = {d.name: h for d in decls if d.kind == "method" and (h := lv.fn_method_head(src, d)) is not None}
+        out = []
+        lv.lint_fnptr_values(src, heads, dispatchers or {}, lambda n, why: out.append(why))
+        return out
+
+    def test_a_value_between_two_suffixes_is_two_function_types(self):
+        other = "v_fn_2_long_x20_x28_x29"
+        body = f"method f(s: Ref, t: Ref)\n{{\n  var x: Int\n  x := s.v_{_CELL_K}\n  t.{other} := x\n}}\n"
+        self.assertTrue(any("two function types" in why for why in self.problems(body)), self.problems(body))
+        same = body.replace(other, f"v_{_CELL_K}")
+        self.assertEqual(self.problems(same), [])
+
+    def test_a_comparison_joins_its_sides(self):
+        body = f"method f(s: Ref, y: Int)\n{{\n  assert s.v_{_CELL_K} == y\n  assert y < 5\n}}\n"
+        self.assertTrue(any("no fact is stated but equality" in why for why in self.problems(body)))
+
+    def test_a_ternary_arm_joins_the_target(self):
+        for line in (f"x := b ? s.v_{_CELL_K} : y", f"x := (b ? y : s.v_{_CELL_K})"):
+            with self.subTest(line=line):
+                body = f"method f(s: Ref, y: Int, b: Bool)\n{{\n  var x: Int\n  {line}\n  assert y < 5\n}}\n"
+                self.assertTrue(any("no fact is stated but equality" in why for why in self.problems(body)))
+
+    def test_the_number_of_a_cell_that_reaches_a_dispatcher_has_a_branch(self):
+        data = Path(__file__).resolve().parent / "testdata" / "q76_fnptr"
+        unit = (data / "fnptr_int.vpr").read_text()
+        map_text = (data / "fnptr_int.vpr.map").read_text()
+        keeper = ("method f_keep__6(s: Ref, p_fp__0: Int)\n{\n"
+                  f"  s.v_{_CELL_K} := p_fp__0\n  p_fp__0 := p_fp__0\n  var t__0: Int\n  t__0 := fnptr_call_1(3, s.v_{_CELL_K})\n  assert s.v_{_CELL_K} == NUMBER\n  label l_end\n}}\n")
+        fields = f"field v_{_CELL_K}: Int\n"
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            for number, bad in (("1", False), ("2", False), ("0", False), ("9", True)):
+                with self.subTest(number=number):
+                    probs = lv.lint_vpr(unit + fields + keeper.replace("NUMBER", number), map_text, "t.vpr", "t.vpr.map")
+                    self.assertEqual(any("neither null nor the number of a branch" in p for p in probs), bad, probs)
+
+
+class FnptrComparedTests(unittest.TestCase):
+    """`lint_fnptr_values` and `fnptr_compared`: a pointer that is one whole side of a comparison in parentheses of its own is used by the comparison alone, whatever stands outside them."""
+
+    def problems(self, line):
+        body = f"method f(s: Ref, n: Int, b: Bool)\n{{\n  var v: Int\n  v := s.v_{_CELL_K}\n  {line}\n}}\n"
+        src, decls = lv.masked_source(body)[:2]
+        heads = {d.name: h for d in decls if d.kind == "method" and (h := lv.fn_method_head(src, d)) is not None}
+        out = []
+        lv.lint_fnptr_values(src, heads, {}, lambda n, why: out.append(why))
+        return out
+
+    def test_a_comparison_of_the_pointer_is_a_number_of_its_own(self):
+        for line in ("n := n + ((v == 0) ? 1 : 0)", "n := ((0 != v) ? 1 : 0) + n", "n := n * ((v != 0) ? 1 : 0) - 1", f"n := n + ((v == s.v_{_CELL_K}) ? 1 : 0)",
+                     f"n := n + ((s.v_{_CELL_K} == v) ? 1 : 0)", "n := n + (((v) == 0) ? 1 : 0)", "n := n + ((old(v) == v) ? 1 : 0)", "assert n + ((v == 7) ? 1 : 0) < 3"):
+            with self.subTest(line=line):
+                self.assertEqual(self.problems(line), [])
+
+    def test_every_other_use_beside_arithmetic_is_still_refused(self):
+        fact = "no fact is stated but equality"
+        for line in ("n := n + v", "n := v + 1", "n := n + (v)", "n := n + (v) == 0", "n := n + v == 0 ? 1 : 0", "n := ((n + v == 0) ? 1 : 0)", "n := ((v + 1 == 0) ? 1 : 0)",
+                     "n := n + ((v == 0) ? v : 0)", "n := n + ((v == n + 1) ? 1 : 0)", "n := (n + 1 == v) + n", "n := n + ((v == 0 && b) ? 1 : 0)", "n := (v == 0) + v",
+                     "n := n - v", "assert v < 5", "assert (v) < 5", "assert ((v < 5) ? 1 : 0) == 0", "n := n + (v == 0 ? v : 1)"):
+            with self.subTest(line=line):
+                self.assertTrue(any(fact in why for why in self.problems(line)), (line, self.problems(line)))
+
+    def test_the_number_compared_is_still_judged(self):
+        for line in ("n := n + ((v == -1) ? 1 : 0)", "n := n + ((-1 != v) ? 1 : 0)"):
+            with self.subTest(line=line):
+                self.assertTrue(any("never negative" in why for why in self.problems(line)), self.problems(line))
+
+    def test_the_places_of_the_compared_names(self):
+        tokens = lv._FNPTR_TOKEN_RE.findall("n + ((v == 0) ? v : 1) + (x + (w) == y) + (z == (u))")
+        self.assertEqual({tokens[i] for i in lv.fnptr_compared(tokens)}, {"v", "0", "z", "u"})
+        self.assertEqual(sum(1 for i in lv.fnptr_compared(tokens) if tokens[i] == "v"), 1)
+
+
+class FnptrGlobalLayoutTests(unittest.TestCase):
+    """The methods of a type without a branch, in a unit whose only function with a body is the entry, state the layout of the globals in `program_start`'s words
+    (`testdata/q76_cells/main_only_*`, the lowering's own text of C programs): that and nothing more."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "q76_cells"
+    NAMES = ("main_only_zero", "main_only_struct", "main_only_unknown", "main_only_layout")
+    MORE = "states more than its function type"
+
+    def read(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def lint(self, name, text=None):
+        unit, map_text = self.read(name)
+        with mock.patch.object(lv, "TOKEN_CHECK", False):
+            return lv.lint_vpr(unit if text is None else text, map_text, f"{name}.vpr", f"{name}.vpr.map")
+
+    def both(self, name, old, new):
+        """The unit with `old` made `new` in the first clause of each of the two methods of the type (their clauses must stay equal)."""
+        lines = self.read(name)[0].split("\n")
+        rows = []
+        for head in ("method fnptr_ext_1(", "method fnptr_call_1("):
+            at = next(i for i, line in enumerate(lines) if line.startswith(head)) + 1
+            self.assertIn(old, lines[at])
+            lines[at] = lines[at].replace(old, new, 1)
+            rows.append(at + 1)
+        return "\n".join(lines), rows
+
+    def test_the_units_are_clean_and_their_dispatchers_name_a_global(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+                self.assertIn("method fnptr_call_1(", self.read(name)[0])
+                self.assertNotIn("if (v_fp__1 == ", self.read(name)[0])
+        self.assertEqual(self.read("main_only_layout")[0].count("requires forall k: Int :: { loc(GB_"), 4)
+
+    def test_only_the_words_of_program_start_are_taken(self):
+        for name, old, new in (("main_only_zero", "len(GB_hook__0()) == 1", "len(GB_hook__0()) == 2"),
+                               ("main_only_zero", "loc(GB_hook__0(), (-2))", "loc(GB_hook__0(), (-1))"),
+                               ("main_only_struct", "len(member(loc(GB_empty__0(), 0), 1)) == 1", "len(member(loc(GB_empty__0(), 0), 1)) == 4"),
+                               ("main_only_layout", "len(GB_tab__0()) == 3", "len(GB_tab__0()) == 4")):
+            with self.subTest(new=new):
+                text, rows = self.both(name, old, new)
+                probs = self.lint(name, text)
+                self.assertTrue(any(self.MORE in p and f".vpr:{rows[1]}:" in p for p in probs), probs)
+
+    def test_no_value_and_no_permission_of_a_global_is_taken(self):
+        cell = f"loc(GB_hook__0(), 0).v_{_CELL_K}"
+        for extra in (f"{cell} == 0", f"{cell} != 0", f"acc({cell})", f"loc(GB_hook__0(), 0).d_{_CELL_K}"):
+            with self.subTest(extra=extra):
+                text, rows = self.both("main_only_zero", "loc(GB_hook__0(), (-2)))", f"loc(GB_hook__0(), (-2))) && ({extra})")
+                probs = self.lint("main_only_zero", text)
+                self.assertTrue(any(self.MORE in p and f".vpr:{rows[1]}:" in p for p in probs), probs)
+
+    def test_program_starts_value_row_is_no_layout_of_a_dispatcher(self):
+        lines = self.read("main_only_zero")[0].split("\n")
+        value = next(line for line in lines if line.startswith("  ensures (((acc(loc(GB_hook__0(), 0)")).replace("  ensures ", "  requires ", 1)
+        for head in ("method fnptr_ext_1(", "method fnptr_call_1("):
+            at = next(i for i, line in enumerate(lines) if line.startswith(head)) + 1
+            lines[at] = value
+        probs = self.lint("main_only_zero", "\n".join(lines))
+        self.assertTrue(any(self.MORE in p and f".vpr:{at + 1}:" in p for p in probs), probs)
+        src, decls = lv.masked_source(self.read("main_only_zero")[0])[:2]
+        self.assertEqual(len(lv.fnptr_global_layout(src, [d for d in decls if d.kind == "method"])), 1)
+
+    def test_the_quantified_lengths_are_layout_and_a_quantified_row_is_not(self):
+        src, decls = lv.masked_source(self.read("main_only_layout")[0])[:2]
+        layout = lv.fnptr_global_layout(src, [d for d in decls if d.kind == "method"])
+        self.assertEqual(len(layout), 3)  # the facts of the globals, the lengths of the array of structures and of the matrix's rows
+
+    def test_an_untagged_start_is_no_witness(self):
+        text = "\n".join(line for line in self.read("main_only_zero")[0].split("\n") if "cerastes:trusted-contract" not in line or "program" not in line)
+        src, decls = lv.masked_source(text)[:2]
+        self.assertEqual(lv.fnptr_global_layout(src, [d for d in decls if d.kind == "method"]), frozenset())
+
+    def test_a_type_with_a_branch_takes_its_c_functions_words_alone(self):
+        # `main_compare` has implementers; with the facts taken out of every C function's `requires` no `requires` says them, and `program_start` is no witness for a type with a branch
+        lines = self.read("main_compare")[0].split("\n")
+        owner = None
+        for i, line in enumerate(lines):
+            if line.startswith("method "):
+                owner = line
+            if owner is not None and owner.startswith("method f_") and line.startswith("  requires ((((len(GB_gs__0())"):
+                lines[i] = ""
+        at = next(i for i, line in enumerate(lines) if line.startswith("method fnptr_call_1(")) + 1
+        self.assertTrue(lines[at].startswith("  requires ((((len(GB_gs__0())"))
+        probs = self.lint("main_compare", "\n".join(lines))
+        self.assertTrue(any(self.MORE in p and f".vpr:{at + 1}:" in p for p in probs), probs)
 
 
 if __name__ == "__main__":

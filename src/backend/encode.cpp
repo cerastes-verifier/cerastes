@@ -252,8 +252,9 @@ private:
         a_source_position clause_at {};
         a_variable_ptr declaring {nullptr}; // the variable whose initializer is being encoded
         int const_depth {0};                // inside the original expression of a folded constant
-        // Record 0076 item 4: the function type expected of the node `expr` reads next (a designator or a null constant is converted to it).
-        vir::FnType* fn_expected {nullptr};
+        // Record 0076 items 4 and 9: the type expected of the node `expr` reads next, a function pointer or a pointer that leads to one (a designator or a null constant is
+        // converted to it).
+        const vir::Type* fn_expected {nullptr};
         // Record 0076 item 1: the routine type entry of the contract type whose contract `encode_contract` is reading (`routine` is null then), else null.
         a_type_ptr fn_contract_type {nullptr};
         // Decision 0064 item 13 (Part E): the whole argument of a call for a pointer-to-row parameter (`g(m)`, `g(u.m)`, `g(gm)`, `g(c[i])`): the node, and in C the address constant the front
@@ -522,6 +523,8 @@ private:
         bool dynamic;     // C++: initialized by code (rejected)
     };
     std::vector<PendingGlobal> pending_globals_;
+    // Those whose object holds a function-pointer cell: their initializers name functions, so they are read after the run's function pass (record 0076 item 9).
+    std::vector<PendingGlobal> fn_pending_globals_;
     vir::Global* global_of(a_variable_ptr v) const
     {
         auto it {gmap_.find(v)};
@@ -785,6 +788,18 @@ private:
     // `const` object (S15).  A rejected struct is reported at the variable, as before.
     VType global_vtype(a_variable_ptr v, bool mutable_obj)
     {
+        if (il_fn_depth(v->type) >= 0)
+        {
+            VType r {variable_fn_type(v)};
+            if (r.ok && !mutable_obj)
+            {
+                r.ok = false;
+                r.name +=
+                    " (a `const` function pointer of static storage, a `const` object as a cell: S15, record 0076 item 9)";
+                r.diag = Diag::unsupported_type;
+            }
+            return r;
+        }
         a_type_ptr t {skip_typerefs(v->type)};
         if (t != nullptr && t->kind == tk_array)
         {
@@ -912,6 +927,10 @@ private:
         {
             return no("a `const` array whose element type this version cannot read (S15)");
         }
+        if (il_reaches_cell(elem))
+        {
+            return no("a `const` array of function pointers: M4.7, not built yet");
+        }
         if (et->kind == tk_array)
         {
             return no("a `const` array of arrays, a matrix (S15, ruling 352)");
@@ -983,6 +1002,15 @@ private:
             return r;
         }
         a_type_ptr et {skip_typerefs(elem)};
+        // record 0076 item 10: no array on the way to a function-pointer cell: of pointers to functions, of pointers to them at any depth, or of structures that hold one by
+        // value (an array of pointers to such structures holds no cell)
+        if (et->kind != tk_array && il_reaches_cell(elem))
+        {
+            r.diag = Diag::unsupported_type;
+            r.name +=
+                " (an array of function pointers, or of structures that hold one: M4.7, not built yet, record 0076 item 10)";
+            return r;
+        }
         if (et->kind == tk_array)
         {
             // Decision 0064 items 2 and 13 (Part E): a row is an array of its own, read by this function's rules (a `const` or `volatile` element, a variable length or
@@ -2039,6 +2067,11 @@ private:
                 return nullptr;
             }
         }
+        else if (vir_reaches_cell(*b->type.pointee))
+        {
+            reject(Diag::unsupported_expression, e->position, std::string("a subscript ") + cell_element_text());
+            return nullptr;
+        }
         else if (!b->type.pointee->is_bool() && !b->type.pointee->is_int() && !b->type.pointee->is_ptr() &&
                  !b->type.pointee->is_array())
         {
@@ -2359,6 +2392,10 @@ private:
     // array declaration's (array_vtype).
     const char* struct_element_pointee_reason(const vir::Type& st) const
     {
+        if (vir_holds_cell(st))
+        {
+            return "an element of a pointer to a structure that holds a function pointer (arrays of such structures: M4.7, not built yet, record 0076 item 10)";
+        }
         if (vir_aggregate_has_marked(st))
         {
             return "an element of a pointer to a structure with an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 item 2)";
@@ -2383,6 +2420,10 @@ private:
     // M4.8's (a range of owners).  The text completes "... over structures whose element ".
     const char* range_element_reason(const vir::Type& st) const
     {
+        if (vir_holds_cell(st))
+        {
+            return "holds a function pointer (arrays of such structures: M4.7, not built yet, record 0076 item 10)";
+        }
         if (vir_aggregate_has_marked(st))
         {
             return "has an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 items 2 and 7)";
@@ -2665,6 +2706,13 @@ private:
                     Diag::unsupported_expression, e->position,
                     say("a subscript of something that is not a pointer to a bool, an integer, an enumeration or a pointer",
                         "pointer arithmetic on something that is not a pointer to a bool, an integer, an enumeration, a pointer or a structure"));
+                return false;
+            }
+            // record 0076 item 10: no array of function pointers is read (a pointer to a structure that holds one is refused below)
+            if (!base_expr->type.pointee->is_struct() && vir_reaches_cell(*base_expr->type.pointee))
+            {
+                reject(Diag::unsupported_expression, e->position,
+                       say("a subscript ", "pointer arithmetic ") + cell_element_text());
                 return false;
             }
             // `p[i]` of a pointer to a verified structure (decision 0064 items 1 and 5, Part B): the element's address, in code; its rejections are
@@ -3062,6 +3110,14 @@ private:
         {
             reject(Diag::unsupported_expression, operand->position,
                    std::string(what) + " on a function pointer (M8, decision 0065 item 2)");
+            return false;
+        }
+        if (il_reaches_cell(pe))
+        {
+            reject(
+                Diag::unsupported_expression, operand->position,
+                std::string(what) +
+                    " on a pointer to a function pointer or to a structure that holds one (arrays of function pointers: M4.7, not built yet, record 0076 item 10)");
             return false;
         }
         if (pe->kind == tk_array)
@@ -6356,8 +6412,8 @@ private:
                 if (!e.ok || e.t.is_void())
                 {
                     r.name +=
-                        is_fn_pointer(t) || is_fn_pointer(pointee)
-                            ? " (a function pointer where this version takes none: only a parameter, a local whose address is not taken and an argument hold one: M4.7, not built yet)"
+                        is_fn_pointer(t) || il_fn_depth(pointee) >= 0
+                            ? " (a function pointer, or a pointer to one, where this version takes none: arrays of function pointers and function-pointer results are M4.7, not built yet; specification functions, predicates and ghost code take none, M8)"
                         : e.t.is_void() && e.ok ? " (a pointer to void)"
                         : is_pointer_type(pointee)
                             ? " (a pointer to a pointer whose innermost pointee is not a bool, an integer, an enumeration or a verified struct)"
@@ -7208,11 +7264,11 @@ private:
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
             // decision 0037 item 2: a pointer parameter; 0044 item 3: a struct; record 0076: a function pointer
-            VType pt {reads_fn_parameters(r) && is_fn_pointer(p->type)
+            VType pt {reads_fn_parameters(r) && il_fn_depth(p->type) >= 0
                           ? fn_signature_type(r, pk, p->type, at)
                           : routine_vtype(r, p->type, true,
                                           p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
-            if (!pt.ok && is_fn_pointer(p->type) && verified_body(r) == nullptr && !is_spec_routine(r) &&
+            if (!pt.ok && il_fn_depth(p->type) >= 0 && verified_body(r) == nullptr && !is_spec_routine(r) &&
                 !routine_is_spec_only(r) && lib_trust(r).has)
             {
                 pt.name = render_type(skip_typerefs(p->type)) +
@@ -8876,6 +8932,11 @@ private:
                 return nullptr;
             }
         }
+        else if (pt.pointee != nullptr && vir_reaches_cell(*pt.pointee))
+        {
+            reject(Diag::unsupported_annotation, o.pos, head + " " + cell_element_text());
+            return nullptr;
+        }
         else if (pt.pointee == nullptr || (!pt.pointee->is_bool() && !pt.pointee->is_int() && !pt.pointee->is_ptr()))
         {
             reject(
@@ -10189,7 +10250,7 @@ private:
         size_t pk {0U};
         for (a_param_type_ptr p {x->param_type_list}; p != nullptr; p = p->next, ++pk)
         {
-            VType pt {reads_fn_parameters(r) && is_fn_pointer(p->type)
+            VType pt {reads_fn_parameters(r) && il_fn_depth(p->type) >= 0
                           ? fn_signature_type(r, pk, p->type, at)
                           : routine_vtype(r, p->type, true,
                                           p->qualifiers | (pk < var_quals.size() ? var_quals[pk] : 0U), true)};
@@ -11359,6 +11420,8 @@ private:
     std::map<a_type_ptr, a_type_ptr> contract_typedefs_;
     std::vector<a_type_ptr> contract_typedefs_in_order_;
     std::map<a_type_ptr, vir::FnType*> contract_types_;
+    // The contract types whose contract is not read yet: one first met while a structure was being read (its members are not all there), record 0076 item 9.
+    std::map<const vir::FnType*, a_type_ptr> pending_type_contracts_;
     std::set<a_type_ptr> fn_types_read_;
     std::map<std::pair<int, a_routine_ptr>, a_source_position>
         fn_sites_; // the first conversion of a function to a type
@@ -11388,7 +11451,10 @@ private:
     // function with a body stays refused (Part R).
     VType result_vtype(a_routine_ptr r, const a_source_position& at)
     {
-        if (is_fn_pointer(return_type(r)) && contract_only(r))
+        // record 0076 item 9: a result that is a pointer to a function pointer is a pointer to a cell, with a body or without; a function pointer itself stays refused with a
+        // body (Part R)
+        if ((il_fn_depth(return_type(r)) > 0 && reads_fn_parameters(r)) ||
+            (is_fn_pointer(return_type(r)) && contract_only(r)))
         {
             return fn_signature_type(r, std::nullopt, return_type(r), at);
         }
@@ -16402,7 +16468,7 @@ private:
         {
             return nullptr;
         }
-        if (is_fn_type(x->type) && is_fn_pointer(e->type))
+        if (vir_fn_depth(x->type) >= 0 && vir_fn_depth(x->type) == il_fn_depth(e->type))
         {
             return x; // record 0076 item 3: its type is the VIR value's, never the IL node's
         }
@@ -16853,7 +16919,7 @@ private:
         // decision 0041: a mutable global is a block of the program, a pointer one included
         const bool mutable_obj {!is_const_object(v) && !is_const_array_object(v)};
         VType vt {global_vtype(v, mutable_obj)};
-        if (!vt.ok && !mutable_obj && is_pointer_type(v->type) && !vt.silent)
+        if (!vt.ok && !mutable_obj && is_pointer_type(v->type) && il_fn_depth(v->type) < 0 && !vt.silent)
         {
             vt.name = render_type(skip_typerefs(v->type)) + " (a pointer global variable)";
         }
@@ -17149,7 +17215,8 @@ private:
         const auto& ad {c->variant.address};
         if (ad.kind == abk_routine)
         {
-            reject(Diag::unsupported_expression, pos, "the address of a function (M4.7)");
+            reject(Diag::unsupported_expression, pos,
+                   "the address of a function as the value of an object pointer, or behind a cast (M8, record 0076)");
             return nullptr;
         }
         if (ad.kind == abk_constant || ad.kind == abk_temporary)
@@ -17284,10 +17351,16 @@ private:
     {
         VType t;
         const bool row_arg {cx_.row_arg_const != nullptr && cx_.row_arg_const == c};
-        if (!value_type_row(c->type, pos, &t, row_arg))
+        // record 0076 item 9: the address of a function-pointer cell: the value's function type is its variable's, which the destination compares
+        const int fn_depth {il_fn_depth(c->type)};
+        if (fn_depth < 0 && !value_type_row(c->type, pos, &t, row_arg))
         {
             return nullptr;
         }
+        const auto other_type = [&](const vir::Type& got)
+        {
+            return fn_depth >= 0 ? vir_fn_depth(got) != fn_depth : got != t.t;
+        };
         an_expr_node_ptr original {(c->expr != nullptr || c->local_expr_ref) ? expr_node_from_constant(c) : nullptr};
         if (original != nullptr)
         {
@@ -17323,7 +17396,7 @@ private:
             {
                 return nullptr;
             }
-            if (x->type != t.t)
+            if (other_type(x->type))
             {
                 reject(Diag::unsupported_expression, pos,
                        "a folded constant whose original expression has another type");
@@ -17337,7 +17410,7 @@ private:
             return nullptr;
         }
         const Expr* a {b_.global_addr(g, loc_of(pos))};
-        if (a->type != t.t)
+        if (other_type(a->type))
         {
             reject(Diag::unsupported_expression, pos,
                    "an address constant whose type is not the pointer to the variable's type");
@@ -17373,7 +17446,24 @@ private:
             return read_array_global_init(v, g, c, c_mode);
         }
         const vir::Type t {g->type};
-        if (t.is_ptr())
+        if (is_fn_type(t))
+        {
+            // record 0076 item 9: a cell of a function pointer holds a function's number or 0, never an address
+            g->init_kind = vir::Global::Init::Value;
+            g->value = "0";
+            if (c != nullptr)
+            {
+                const Expr* init {fn_initial_constant(t, c, p)};
+                if (init == nullptr)
+                {
+                    rejected_globals_.insert(v);
+                    return false;
+                }
+                g->init = init;
+                g->value = init->value;
+            }
+        }
+        else if (t.is_ptr())
         {
             if (c == nullptr)
             {
@@ -18200,7 +18290,19 @@ private:
                 return refuse("an initializer element that is not a constant (dynamic initialization)");
             }
             a_constant_ptr ec {el.c};
-            if (lt.is_ptr())
+            if (is_fn_type(lt))
+            {
+                const Expr* init {fn_initial_constant(lt, ec, el.at)};
+                if (init == nullptr)
+                {
+                    rejected_globals_.insert(v);
+                    return false;
+                }
+                leaf.kind = vir::GlobalInit::Value;
+                leaf.init = init;
+                leaf.value = init->value;
+            }
+            else if (lt.is_ptr())
             {
                 // decision 0055 item 5: an owning leaf starts null (or absent); it owns only what it is given
                 if (leaf_is_owning(st, el.path) &&
@@ -18959,12 +19061,41 @@ private:
     {
         for (const PendingGlobal& pg : pending_globals_)
         {
+            if (vir_holds_cell(pg.g->type))
+            {
+                fn_pending_globals_.push_back(pg);
+                continue;
+            }
             cx_ = Ctx();
             cx_.stmt_pos = pg.v->source_corresp.decl_position;
             read_global_init(pg.v, pg.g, pg.c, pg.dynamic, c_mode);
         }
         pending_globals_.clear();
         cx_ = Ctx();
+        spread_unknown_globals();
+    }
+
+    // Record 0076 items 8 and 9: the initial values of the globals that hold a function-pointer cell, after every function that a signature or a body gives is made and before
+    // the first body is read.  Each written function becomes an implementer of its cell's type and escapes, though no body holds the conversion.
+    void resolve_fn_global_inits(bool c_mode)
+    {
+        for (const PendingGlobal& pg : fn_pending_globals_)
+        {
+            cx_ = Ctx();
+            cx_.stmt_pos = pg.v->source_corresp.decl_position;
+            read_global_init(pg.v, pg.g, pg.c, pg.dynamic, c_mode);
+        }
+        const bool any {!fn_pending_globals_.empty()};
+        fn_pending_globals_.clear();
+        cx_ = Ctx();
+        if (any)
+        {
+            spread_unknown_globals(); // the same rule again: a read above must not have made known what was unknown
+        }
+    }
+
+    void spread_unknown_globals()
+    {
         // A global whose address is the initial value of a global whose value is unknown is unknown too, transitively: another unit's initializer may write
         // through it before `main`.
         std::vector<vir::Global*> work;
@@ -19815,7 +19946,7 @@ private:
     const Expr* expr_node(an_expr_node_ptr e)
     {
         // Record 0076 item 4: the function type expected here is this node's alone (no operand of it inherits one).
-        vir::FnType* const want {std::exchange(cx_.fn_expected, nullptr)};
+        const vir::Type* const want {std::exchange(cx_.fn_expected, nullptr)};
         e = peel_fn_casts(e);
         if (e->kind == enk_constant)
         {
@@ -19824,7 +19955,7 @@ private:
                 return expr(s.use);
             }
         }
-        if (const Expr* x {nullptr}; want != nullptr && fn_read_source(e, want, &x))
+        if (const Expr* x {nullptr}; want != nullptr && fn_read_source(e, *want, &x))
         {
             return x;
         }
@@ -20076,8 +20207,25 @@ private:
         {
             return fn_comparison(e, ops, op); // record 0076 items 2 and 4
         }
-        const Expr* a {expr(ops[0U])};
-        const Expr* c {expr(ops[1U])};
+        const Expr* a {nullptr};
+        const Expr* c {nullptr};
+        if ((op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne) &&
+            (il_fn_depth(ops[0U]->type) > 0 || il_fn_depth(ops[1U]->type) > 0) &&
+            (is_null_pointer_node(ops[0U]) != is_null_pointer_node(ops[1U])))
+        {
+            // record 0076 item 9: the null constant beside a `K **` takes its type
+            const size_t typed {is_null_pointer_node(ops[0U]) ? 1U : 0U};
+            const Expr* first {expr(ops[typed])};
+            const std::optional<vir::Type> t {reach_type_of(first, ops[typed]->position)};
+            const Expr* second {t ? value_as(*t, ops[1U - typed]) : nullptr};
+            a = typed == 0U ? first : second;
+            c = typed == 0U ? second : first;
+        }
+        else
+        {
+            a = expr(ops[0U]);
+            c = expr(ops[1U]);
+        }
         if (a == nullptr || c == nullptr)
         {
             return nullptr;
@@ -21639,6 +21787,11 @@ private:
                        "\"" + name + "\" over structures whose element " + why);
                 return false;
             }
+        }
+        else if (vir_reaches_cell(*pf.type.pointee))
+        {
+            reject(Diag::unsupported_annotation, e->position, "\"" + name + "\" " + cell_element_text());
+            return false;
         }
         else if (!pf.type.pointee->is_bool() && !pf.type.pointee->is_int() && !pf.type.pointee->is_ptr() &&
                  !pf.type.pointee->is_array())
@@ -25606,6 +25759,38 @@ private:
         return nullptr;
     }
 
+    // A conversion to or from a pointer that leads to a function pointer (record 0076 item 9).  No conversion may lose or change the function type, which the front end does not
+    // compare: the typed view of an allocation and the front end's own conversions that change nothing are read; every other one is refused (`(void *)pp`, `(char *)&s.cb`,
+    // `(K2 **)pp`, an implicit conversion to `void *`, so also a byte copy over a cell).
+    const Expr* fn_pointer_conversion(an_expr_node_ptr e, an_expr_node_ptr operand, int to_depth, int from_depth)
+    {
+        if (to_depth > 0 && from_depth < 0 && is_void_pointer_type(operand->type) && !cx_.contract && !cx_.annotation &&
+            cx_.const_depth == 0)
+        {
+            if (a_routine_ptr ar {direct_callee(operand)}; ar != nullptr)
+            {
+                if (const HeapShape* hs {heap_shape_of(ar)}; hs != nullptr && hs->allocation)
+                {
+                    return allocation_view(e, operand, ar, *hs);
+                }
+            }
+        }
+        if (e->compiler_generated && to_depth == from_depth)
+        {
+            a_type_ptr tp {skip_typerefs(e->type)->variant.pointer.type};
+            a_type_ptr fp {skip_typerefs(operand->type)->variant.pointer.type};
+            if (tp != nullptr && fp != nullptr && f_identical_types(tp, fp, ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0 &&
+                f_get_type_qualifiers(tp, TRUE) == f_get_type_qualifiers(fp, TRUE))
+            {
+                return expr(operand); // the value's function type is its own, which the destination compares
+            }
+        }
+        reject(
+            Diag::unsupported_expression, e->position,
+            "a conversion of a pointer that leads to a function pointer to or from another pointer type (`(void *)pp`, `(char *)&s.cb`, `(K2 **)pp`, a byte copy: no conversion keeps the function type; M8, record 0076 item 9)");
+        return nullptr;
+    }
+
     const Expr* conversion(an_expr_node_ptr e)
     {
         auto ops {operands_of(e)};
@@ -25613,12 +25798,18 @@ private:
         {
             return nullptr;
         }
-        if ((is_fn_pointer(e->type) || is_fn_pointer(ops[0U]->type)) && skip_typerefs(e->type)->kind != tk_void)
+        const int to_depth {il_fn_depth(e->type)};
+        const int from_depth {il_fn_depth(ops[0U]->type)};
+        if ((to_depth >= 0 || from_depth >= 0) && skip_typerefs(e->type)->kind != tk_void)
         {
-            reject(
-                Diag::unsupported_expression, e->position,
-                "a conversion to or from a function pointer (function types are not converted into one another, and a function pointer is no `void *` or integer: M8, record 0076)");
-            return nullptr;
+            if (to_depth == 0 || from_depth == 0)
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "a conversion to or from a function pointer (function types are not converted into one another, and a function pointer is no `void *` or integer: M8, record 0076)");
+                return nullptr;
+            }
+            return fn_pointer_conversion(e, ops[0U], to_depth, from_depth);
         }
         if (is_pointer_type(e->type) || is_pointer_type(ops[0U]->type))
         {
@@ -25724,19 +25915,59 @@ private:
     {
         return function_pointee(type) != nullptr;
     }
-    // A function pointer, or a pointer to one at any depth (a `cerastes_seq` has the shape of one and is none).
-    static bool reaches_fn_pointer(a_type_ptr type)
+    // The pointers between `type` and the pointer to a function it leads to (0: `type` is one; 1: a `K **`; -1: none, and a `cerastes_seq`, which has the shape of one,
+    // is none).
+    static int il_fn_depth(a_type_ptr type)
     {
-        for (a_type_ptr t {type}; t != nullptr && !seq_shape(t).shaped;)
+        a_type_ptr t {type};
+        for (int d {0}; t != nullptr && d < 64 && !seq_shape(t).shaped; ++d)
         {
             if (is_fn_pointer(t))
             {
-                return true;
+                return d;
             }
             a_type_ptr s {skip_typerefs(t)};
             t = s->kind == tk_pointer && !s->variant.pointer.is_reference ? s->variant.pointer.type : nullptr;
         }
+        return -1;
+    }
+    static bool reaches_fn_pointer(a_type_ptr type)
+    {
+        return il_fn_depth(type) >= 0;
+    }
+    // Whether a value of `type` holds the cell of a function pointer by value (record 0076 item 9): one itself, an element of an array or a member of a structure at any depth.
+    static bool il_holds_cell(a_type_ptr type, int depth = 0)
+    {
+        if (type == nullptr)
+        {
+            return false;
+        }
+        if (depth > 64 || is_fn_pointer(type))
+        {
+            return true;
+        }
+        a_type_ptr t {skip_typerefs(type)};
+        if (t->kind == tk_array)
+        {
+            return il_holds_cell(t->variant.array.element_type, depth + 1);
+        }
+        if (!is_struct_kind(t))
+        {
+            return false;
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            if (il_holds_cell(f->type, depth + 1))
+            {
+                return true;
+            }
+        }
         return false;
+    }
+    // Whether what a pointer points to is or leads to such a cell: no subscript, range or arithmetic over that pointer (record 0076 item 10, Part R).
+    static bool il_reaches_cell(a_type_ptr pointee)
+    {
+        return il_fn_depth(pointee) >= 0 || il_holds_cell(pointee);
     }
     // `x.f` or `p->f` with `f` a static member function (il_def.h:14213, :14224): the second operand is the routine.
     static bool names_static_member_function(an_expr_operator_kind k, const std::vector<an_expr_node_ptr>& ops)
@@ -25746,6 +25977,49 @@ private:
     static bool is_fn_type(const vir::Type& t)
     {
         return t.is_int() && t.int_type != nullptr && t.int_type->is_fn;
+    }
+    // The same as il_fn_depth over a VIR type: the pointers above the value of a function type (-1: none).
+    static int vir_fn_depth(const vir::Type& t)
+    {
+        const vir::Type* x {&t};
+        for (int d {0}; x != nullptr && d < 64; ++d)
+        {
+            if (is_fn_type(*x))
+            {
+                return d;
+            }
+            x = x->is_ptr() ? x->pointee : nullptr;
+        }
+        return -1;
+    }
+    // il_holds_cell and il_reaches_cell over a VIR type.
+    static bool vir_holds_cell(const vir::Type& t, int depth = 0)
+    {
+        if (depth > 64 || is_fn_type(t))
+        {
+            return true;
+        }
+        if (t.is_array())
+        {
+            return t.element != nullptr && vir_holds_cell(*t.element, depth + 1);
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return false;
+        }
+        return std::any_of(t.struct_type->members.begin(), t.struct_type->members.end(),
+                           [depth](const vir::StructMember& m)
+                           {
+                               return vir_holds_cell(m.type, depth + 1);
+                           });
+    }
+    static bool vir_reaches_cell(const vir::Type& pointee)
+    {
+        return vir_fn_depth(pointee) >= 0 || vir_holds_cell(pointee);
+    }
+    static const char* cell_element_text()
+    {
+        return "over function pointers, or over pointers to them or structures that hold one (arrays of function pointers: M4.7, not built yet, record 0076 item 10)";
     }
     // The Program's own entry of the type `k` (VIR values hold it `const`; a conversion adds an implementer to it).
     vir::FnType* fn_type_entry(const vir::FnType* k)
@@ -25869,6 +26143,21 @@ private:
             r.name += " (" + why + ")";
             return false;
         }
+        // a structure by value that holds a cell is not read here: it may be the structure whose member is being read (record 0076 item 9)
+        const auto by_value_cell = [&](a_type_ptr t)
+        {
+            if (!is_fn_pointer(t) && il_holds_cell(t))
+            {
+                r.name +=
+                    " (a function type that takes or returns by value a structure that holds a function pointer: M8, record 0076)";
+                return true;
+            }
+            return false;
+        };
+        if (by_value_cell(f->variant.routine.return_type))
+        {
+            return false;
+        }
         VType ret {signature_vtype(f->variant.routine.return_type)};
         if (!ret.ok)
         {
@@ -25905,6 +26194,10 @@ private:
             if (!why.empty())
             {
                 r.name += " (" + why + ")";
+                return false;
+            }
+            if (by_value_cell(p->type))
+            {
                 return false;
             }
             VType pt {signature_vtype(p->type, false, p->qualifiers, true)};
@@ -25997,7 +26290,15 @@ private:
         vir::FnType* k {prog_.add_fn_type(render_name(&alias->source_corresp, iek_type), ret.t, std::move(ps), loc)};
         k->contracted = true;
         contract_types_[f] = k;
-        fn_dispatcher(k, f);
+        if (struct_depth_ > 0)
+        {
+            // read when every structure of the chain is complete: at its first conversion or call, or at the completion point
+            pending_type_contracts_.emplace(k, f);
+        }
+        else
+        {
+            fn_dispatcher(k, f);
+        }
         return k;
     }
 
@@ -26264,8 +26565,10 @@ private:
         cx_ = Ctx();
     }
 
-    // Record 0076 item 1: the type of a parameter or a local as its declaration spells it (`declared`), read node by node: typedefs, the pointer (absent for a parameter
-    // written with a function type, `K p`), typedefs, the function type.  The pointer itself may be `const`; every other node or qualifier is refused.
+    // Record 0076 items 1 and 9: the type of a parameter, a variable or a member as its declaration spells it (`declared`), read node by node: typedefs, the pointers
+    // (each a level of `K **`; absent for a parameter written with a function type, `K p`), typedefs, the function type.  A pointer may be `const`, except the pointer
+    // to a function that another pointer points to (`K *const *`: a `const` cell, S15); every other node or qualifier is refused.  The result is `Int` of K behind as many
+    // pointers as the declaration wrote above the pointer to the function.
     VType fn_type_of(a_type_ptr declared, bool parameter, const a_source_position& at)
     {
         VType r;
@@ -26285,37 +26588,64 @@ private:
                 return r;
             }
         }
-        if ((f_get_type_qualifiers(declared, TRUE) & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
-        {
-            r.name += " (a `volatile`, `_Atomic` or `restrict` function pointer: M8)";
-            return r;
-        }
         std::string why;
         a_type_ptr t {declared};
-        for (int guard {0}; why.empty() && t != nullptr && t->kind == tk_typeref && guard < 64; ++guard)
-        {
-            fn_type_attributes(t->source_corresp.attributes, &why);
-            t = t->variant.typeref.type;
-        }
         a_type_ptr f {nullptr};
-        if (why.empty() && t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
-            t->variant.pointer.type != nullptr)
+        size_t depth {0U};
+        for (size_t level {0U}; why.empty() && f == nullptr; ++level)
         {
-            fn_type_attributes(t->source_corresp.attributes, &why);
-            f = t->variant.pointer.type;
-            if (f_get_type_qualifiers(f, TRUE) != 0U)
+            const a_type_qualifier_set q {t != nullptr ? f_get_type_qualifiers(t, TRUE) : 0U};
+            if ((q & ~static_cast<a_type_qualifier_set>(TQ_CONST)) != 0U)
             {
-                why = "a pointer to a qualified function type (M8)";
+                why = "a `volatile`, `_Atomic` or `restrict` function pointer: M8";
+                break;
             }
-            for (int guard {0}; why.empty() && f != nullptr && f->kind == tk_typeref && guard < 64; ++guard)
+            for (int guard {0}; why.empty() && t != nullptr && t->kind == tk_typeref && guard < 64; ++guard)
             {
-                fn_type_attributes(f->source_corresp.attributes, &why);
-                f = f->variant.typeref.type;
+                fn_type_attributes(t->source_corresp.attributes, &why);
+                t = t->variant.typeref.type;
             }
-        }
-        else if (why.empty() && parameter && t != nullptr && t->kind == tk_routine)
-        {
-            f = t;
+            if (!why.empty())
+            {
+                break;
+            }
+            if (t != nullptr && t->kind == tk_pointer && !t->variant.pointer.is_reference &&
+                t->variant.pointer.type != nullptr && level < 16U)
+            {
+                fn_type_attributes(t->source_corresp.attributes, &why);
+                a_type_ptr pointee {t->variant.pointer.type};
+                if (skip_typerefs(pointee)->kind != tk_routine)
+                {
+                    t = pointee;
+                    continue;
+                }
+                depth = level;
+                if (level > 0U && (q & TQ_CONST) != 0U)
+                {
+                    why =
+                        "a pointer to a `const` function pointer (a `const` object as a cell: S15, record 0076 item 9)";
+                }
+                f = pointee;
+                if (why.empty() && f_get_type_qualifiers(f, TRUE) != 0U)
+                {
+                    why = "a pointer to a qualified function type (M8)";
+                }
+                for (int guard {0}; why.empty() && f != nullptr && f->kind == tk_typeref && guard < 64; ++guard)
+                {
+                    fn_type_attributes(f->source_corresp.attributes, &why);
+                    f = f->variant.typeref.type;
+                }
+            }
+            else if (level == 0U && parameter && t != nullptr && t->kind == tk_routine)
+            {
+                f = t;
+            }
+            else
+            {
+                why = t != nullptr && t->kind == tk_array
+                          ? "an array of function pointers, or a pointer to one: M4.7, not built yet"
+                          : "a declaration whose type reaches a function type in a way this version does not read";
+            }
         }
         if (why.empty() && (f == nullptr || f->kind != tk_routine))
         {
@@ -26326,7 +26656,16 @@ private:
             r.name += " (" + why + ")";
             return r;
         }
-        return fn_type_of_routine(f, at);
+        VType out {fn_type_of_routine(f, at)};
+        if (out.ok && depth > 0U)
+        {
+            for (size_t i {0U}; i < depth; ++i)
+            {
+                out.t = prog_.pointer_to(out.t);
+            }
+            out.name = r.name;
+        }
+        return out;
     }
 
     // The function type of parameter `k` of `r`, or of its result (no `k`), which every declaration of `r` must give alike (record 0076 item 1,
@@ -26418,9 +26757,86 @@ private:
         return first;
     }
 
+    // A C++ variable written with `auto` (not `decltype(auto)`): its declared type is the placeholder, its type the one the front end deduced (question 740 (a)).
+    static bool is_deduced_auto(a_variable_ptr v)
+    {
+        return il_header.source_language != sl_C && v->declared_with_auto_type_specifier &&
+               !v->declared_with_decltype_auto;
+    }
+
+    // The type of a global or a `static` local that is or leads to a function pointer (record 0076 items 1 and 9): every declaration's own type, block-scope `extern`
+    // ones included, gives the same one, else `annotation_mismatch`.  The front end says nothing when two declarations differ in the function type only.
+    VType variable_fn_type(a_variable_ptr v)
+    {
+        const a_source_position at {v->source_corresp.decl_position};
+        struct Decl
+        {
+            a_source_position pos;
+            a_type_ptr type {nullptr};
+        };
+        std::vector<Decl> decls;
+        decls.push_back(Decl {at, !is_deduced_auto(v) && v->declared_type != nullptr ? v->declared_type : v->type});
+        if (ents_ != nullptr)
+        {
+            if (auto sd {ents_->variable_secondary_decls.find(v)}; sd != ents_->variable_secondary_decls.end())
+            {
+                const std::vector<a_type_ptr>& types {ents_->variable_secondary_types.at(v)};
+                for (size_t i {0U}; i < sd->second.size() && i < types.size(); ++i)
+                {
+                    if (types[i] != nullptr)
+                    {
+                        decls.push_back(Decl {sd->second[i].seq != 0U ? sd->second[i] : at, types[i]});
+                    }
+                }
+            }
+        }
+        std::stable_sort(decls.begin(), decls.end(),
+                         [](const Decl& a, const Decl& b)
+                         {
+                             return before_pos(a.pos, b.pos);
+                         });
+        VType first;
+        a_source_position first_pos {};
+        bool read {false};
+        for (const Decl& d : decls)
+        {
+            VType t {fn_type_of(d.type, false, d.pos)};
+            if (!t.ok)
+            {
+                return t;
+            }
+            if (!read)
+            {
+                first = t;
+                first_pos = d.pos;
+                read = true;
+            }
+            else if (t.t != first.t)
+            {
+                const DiagPos fp {diag_position(first_pos)};
+                const char* n {v->source_corresp.name};
+                reject_args(
+                    Diag::annotation_mismatch, d.pos,
+                    {n != nullptr ? n : "?", "the function type", "the variable",
+                     "`" + t.name + "` here, `" + first.name + "` at " +
+                         (fp.known ? fp.file + ":" + std::to_string(fp.line) : std::string("an earlier declaration"))});
+                VType bad;
+                bad.silent = true;
+                bad.diag = Diag::unsupported_type;
+                bad.name = t.name;
+                return bad;
+            }
+        }
+        return first;
+    }
+
     // The function type of a local (no parameter), as its declaration spells it; the type the front end gave it must name the same one.
     VType fn_local_type(a_variable_ptr v, const a_source_position& at)
     {
+        if (is_deduced_auto(v))
+        {
+            return fn_type_of(v->type, false, at); // the initializer is compared with it, as with a written type
+        }
         VType r {fn_type_of(v->declared_type != nullptr ? v->declared_type : v->type, false, at)};
         if (r.ok && v->declared_type != nullptr)
         {
@@ -26459,9 +26875,9 @@ private:
     {
         for (int guard {0};
              n != nullptr && guard < 16 && n->kind == enk_operation && n->compiler_generated &&
-             n->variant.operation.kind == eok_cast && is_fn_pointer(n->type) &&
+             n->variant.operation.kind == eok_cast && il_fn_depth(n->type) >= 0 &&
              n->variant.operation.operands != nullptr && n->variant.operation.operands->next == nullptr &&
-             is_fn_pointer(n->variant.operation.operands->type);
+             il_fn_depth(n->variant.operation.operands->type) == il_fn_depth(n->type);
              ++guard)
         {
             n = n->variant.operation.operands;
@@ -26499,10 +26915,10 @@ private:
         }
         a_constant_ptr c {n->variant.constant.ptr};
         // record 0076 item 2: a `const` local is read as a `const int` one is, so a folded use of it is the variable's own node
-        if ((c->expr != nullptr || c->local_expr_ref) && c->type != nullptr && is_fn_pointer(c->type))
+        if ((c->expr != nullptr || c->local_expr_ref) && c->type != nullptr && il_fn_depth(c->type) >= 0)
         {
             an_expr_node_ptr v {expr_node_from_constant(c)};
-            if (v != nullptr && v->kind == enk_variable && is_fn_pointer(v->type))
+            if (v != nullptr && v->kind == enk_variable && il_fn_depth(v->type) >= 0)
             {
                 s.kind = FnSource::Kind::variable;
                 s.use = v;
@@ -26550,8 +26966,8 @@ private:
         an_expr_node_ptr c {n->variant.operation.operands};
         an_expr_node_ptr a {c != nullptr ? c->next : nullptr};
         an_expr_node_ptr d {a != nullptr ? a->next : nullptr};
-        return is_fn_pointer(n->type) || (a != nullptr && is_fn_pointer(a->type)) ||
-               (d != nullptr && is_fn_pointer(d->type));
+        return il_fn_depth(n->type) >= 0 || (a != nullptr && il_fn_depth(a->type) >= 0) ||
+               (d != nullptr && il_fn_depth(d->type) >= 0);
     }
     // Whether `n` has no function type of its own: a designator or a null constant, or a `?:` of such.  Its type comes from where it stands.
     static bool is_fn_untyped(an_expr_node_ptr n, int depth = 0)
@@ -26579,24 +26995,70 @@ private:
                "of `?:` or an operand of `==` or `!=` beside a function pointer, record 0076 item 4: M8)";
     }
 
-    // The value of `n` where a pointer to `k` is expected.
-    const Expr* fn_expr(vir::FnType* k, an_expr_node_ptr n)
+    // The value of `n` where a value of the type `want`, a function pointer or a pointer that leads to one, is expected: every function type in it is `want`'s,
+    // compared here at every depth (record 0076 items 3 and 9: the front end says nothing when a `K1 **` stands where a `K2 **` is expected).
+    const Expr* value_as(const vir::Type& want, an_expr_node_ptr n)
     {
-        vir::FnType* const saved {cx_.fn_expected};
-        cx_.fn_expected = k;
+        const vir::Type* const saved {cx_.fn_expected};
+        cx_.fn_expected = &want;
         const Expr* x {expr(n)};
         cx_.fn_expected = saved;
-        if (x != nullptr && (!is_fn_type(x->type) || x->type.int_type->fn != k))
+        if (x != nullptr && x->type != want)
         {
-            const std::string what {is_fn_type(x->type)
-                                        ? "a pointer to `" + x->type.int_type->fn->c_name + "` where a pointer to `" +
-                                              k->c_name + "` is expected"
-                                        : "a value that is no pointer to `" + k->c_name + "` where one is expected"};
             reject(Diag::unsupported_expression, n->position,
-                   what + " (a conversion between function types is not supported: M8, record 0076)");
+                   reach_mismatch_text(x->type, want) +
+                       " (a conversion between function types is not supported: M8, record 0076)");
             return nullptr;
         }
         return x;
+    }
+    static std::string reach_text(const vir::Type& t)
+    {
+        const vir::Type* x {&t};
+        std::string what;
+        for (int d {0}; x != nullptr && d < 64 && !is_fn_type(*x) && x->is_ptr(); ++d)
+        {
+            what += "a pointer to ";
+            x = x->pointee;
+        }
+        return x != nullptr && is_fn_type(*x) ? what + "a pointer to `" + x->int_type->fn->c_name + "`" : "";
+    }
+    static std::string reach_mismatch_text(const vir::Type& got, const vir::Type& want)
+    {
+        const std::string g {reach_text(got)};
+        return !g.empty() ? g + " where " + reach_text(want) + " is expected"
+                          : "a value that is not " + reach_text(want) + " where one is expected";
+    }
+    // The value of `n` where a pointer to `k` is expected.
+    const Expr* fn_expr(vir::FnType* k, an_expr_node_ptr n)
+    {
+        return value_as(vir::Type::integer(k->value_type), n);
+    }
+    // Whether `n` is a null pointer constant of a pointer type that leads to a function pointer (`NULL` beside a `K **`), in every spelling.
+    static bool is_null_pointer_node(an_expr_node_ptr n)
+    {
+        for (int guard {0}; n != nullptr && guard < 16 && n->kind == enk_operation &&
+                            n->variant.operation.kind == eok_cast && is_pointer_type(n->type) &&
+                            n->variant.operation.operands != nullptr && n->variant.operation.operands->next == nullptr;
+             ++guard)
+        {
+            n = n->variant.operation.operands;
+        }
+        return fn_source(n).kind == FnSource::Kind::null;
+    }
+    // The type of the value `x` where it is or leads to a function pointer, or a refusal at `p`.
+    std::optional<vir::Type> reach_type_of(const Expr* x, const a_source_position& p)
+    {
+        if (x == nullptr)
+        {
+            return std::nullopt;
+        }
+        if (vir_fn_depth(x->type) < 0)
+        {
+            reject(Diag::unsupported_expression, p, "a value that is no function pointer this version reads (M8)");
+            return std::nullopt;
+        }
+        return x->type;
     }
 
     // The type `k` of the value `x`, or a refusal at `p`: null when it is no function pointer.
@@ -26614,8 +27076,8 @@ private:
         return fn_type_entry(x->type.int_type->fn);
     }
 
-    // `c ? a : d` of function pointers: the arms take the expected type, or one that is typed gives it to the other.
-    const Expr* fn_conditional(an_expr_node_ptr e, vir::FnType* k)
+    // `c ? a : d` of function pointers, or of pointers that lead to one: the arms take the expected type, or one that is typed gives it to the other.
+    const Expr* fn_conditional(an_expr_node_ptr e, const vir::Type* want)
     {
         auto ops {operands_of(e)};
         if (!operand_count(e, 3U, ops))
@@ -26630,7 +27092,7 @@ private:
         const Expr* c {as_bool(expr(ops[0U]), ops[0U]->position)};
         const Expr* a {nullptr};
         const Expr* d {nullptr};
-        if (k == nullptr)
+        if (want == nullptr)
         {
             const bool ua {is_fn_untyped(ops[1U])};
             const bool ud {is_fn_untyped(ops[2U])};
@@ -26639,23 +27101,17 @@ private:
                 reject(Diag::unsupported_expression, e->position, fn_no_type_text());
                 return nullptr;
             }
-            if (ua)
-            {
-                d = expr(ops[2U]);
-                k = fn_type_of_value(d, ops[2U]->position);
-                a = k != nullptr ? fn_expr(k, ops[1U]) : nullptr;
-            }
-            else
-            {
-                a = expr(ops[1U]);
-                k = fn_type_of_value(a, ops[1U]->position);
-                d = k != nullptr ? fn_expr(k, ops[2U]) : nullptr;
-            }
+            const int typed {ua ? 2 : 1};
+            const Expr* first {expr(ops[static_cast<size_t>(typed)])};
+            const std::optional<vir::Type> t {reach_type_of(first, ops[static_cast<size_t>(typed)]->position)};
+            const Expr* second {t ? value_as(*t, ops[static_cast<size_t>(3 - typed)]) : nullptr};
+            a = ua ? second : first;
+            d = ua ? first : second;
         }
         else
         {
-            a = fn_expr(k, ops[1U]);
-            d = fn_expr(k, ops[2U]);
+            a = value_as(*want, ops[1U]);
+            d = value_as(*want, ops[2U]);
         }
         if (c == nullptr || a == nullptr || d == nullptr)
         {
@@ -26674,24 +27130,16 @@ private:
             reject(Diag::unsupported_expression, e->position, fn_no_type_text());
             return nullptr;
         }
-        const Expr* a {nullptr};
-        const Expr* c {nullptr};
-        if (u0)
-        {
-            c = expr(ops[1U]);
-            vir::FnType* k {fn_type_of_value(c, ops[1U]->position)};
-            a = k != nullptr ? fn_expr(k, ops[0U]) : nullptr;
-        }
-        else
-        {
-            a = expr(ops[0U]);
-            vir::FnType* k {fn_type_of_value(a, ops[0U]->position)};
-            c = k != nullptr ? fn_expr(k, ops[1U]) : nullptr;
-        }
-        if (a == nullptr || c == nullptr)
+        const size_t typed {u0 ? 1U : 0U};
+        const Expr* first {expr(ops[typed])};
+        const std::optional<vir::Type> t {reach_type_of(first, ops[typed]->position)};
+        const Expr* second {t ? value_as(*t, ops[1U - typed]) : nullptr};
+        if (first == nullptr || second == nullptr)
         {
             return nullptr;
         }
+        const Expr* a {u0 ? second : first};
+        const Expr* c {u0 ? first : second};
         return logical_result(e, b_.binary(op, a, c, loc_of(e->position)));
     }
 
@@ -26796,10 +27244,21 @@ private:
         return v;
     }
 
-    // Where a node stands for a pointer to `k`: a designator or a null constant (true: `*out` is its value or null after a report).
-    bool fn_read_source(an_expr_node_ptr e, vir::FnType* k, const Expr** out)
+    // Where a node stands for a value of the type `want`: a designator or a null constant (true: `*out` is its value or null after a report).  A pointer that leads to a
+    // function pointer takes the null constant only.
+    bool fn_read_source(an_expr_node_ptr e, const vir::Type& want, const Expr** out)
     {
         const FnSource s {fn_source(e)};
+        if (!is_fn_type(want))
+        {
+            if (!is_null_pointer_node(e))
+            {
+                return false;
+            }
+            *out = b_.null_const(want, loc_of(e->position));
+            return true;
+        }
+        vir::FnType* k {fn_type_entry(want.int_type->fn)};
         switch (s.kind)
         {
             case FnSource::Kind::none:
@@ -26828,6 +27287,11 @@ private:
         if (k->call != nullptr)
         {
             return k->call;
+        }
+        if (auto it {pending_type_contracts_.find(k)}; it != pending_type_contracts_.end())
+        {
+            contract_type = it->second;
+            pending_type_contracts_.erase(it);
         }
         const SrcLoc l {k->loc};
         // the type's text is the name messages use for both; the lowering names the methods `fnptr_call_<k>` and `fnptr_ext_<k>`
@@ -26954,16 +27418,79 @@ private:
         return out;
     }
 
+    // Record 0076 item 8: the function types a value of the type `t` leads to, added to `ids`: through pointees, array elements and structure members, and with
+    // `onward` through the signature of each function type met.  Whoever holds a pointer to `k` may call it with arguments of its own making and is handed its
+    // result, so what `k`'s parameters and result lead to it reaches too.  `structs` and `ids` end the walk of a structure or a type that leads to itself.
+    void reached_fn_types(const vir::Type& t, bool onward, std::set<const vir::StructType*>& structs,
+                          std::set<int>& ids)
+    {
+        if (t.is_ptr() && t.pointee != nullptr)
+        {
+            reached_fn_types(*t.pointee, onward, structs, ids);
+            return;
+        }
+        if (t.is_array() && t.element != nullptr)
+        {
+            reached_fn_types(*t.element, onward, structs, ids);
+            return;
+        }
+        if (t.is_struct() && t.struct_type != nullptr)
+        {
+            if (structs.insert(t.struct_type).second)
+            {
+                for (const vir::StructMember& m : t.struct_type->members)
+                {
+                    reached_fn_types(m.type, onward, structs, ids);
+                }
+            }
+            return;
+        }
+        if (!is_fn_type(t) || !ids.insert(t.int_type->fn->id).second || !onward)
+        {
+            return;
+        }
+        const vir::FnType& k {prog_.fn_types()[static_cast<size_t>(t.int_type->fn->id - 1)]};
+        for (const vir::Param& p : k.params)
+        {
+            reached_fn_types(p.type, true, structs, ids);
+        }
+        reached_fn_types(k.ret, true, structs, ids);
+    }
+
+    // The function types a function without a body with the parameters `params` and the result `ret` may call through: what it is given it may call, and what
+    // that hands back (`onward`); what it returns it only hands to its caller.
+    std::set<int> signature_fn_types(const std::vector<vir::Param>& params, const vir::Type& ret)
+    {
+        std::set<const vir::StructType*> structs;
+        std::set<int> ids;
+        for (const vir::Param& p : params)
+        {
+            reached_fn_types(p.type, true, structs, ids);
+        }
+        reached_fn_types(ret, false, structs, ids);
+        return ids;
+    }
+
     // The completion point (record 0076 item 7): after the last body is read, before any reader of the call graph.  The dispatchers' bodies are written, each caller
     // through `k` gets a marked edge to every implementer of `k` that has a body, and a cycle that holds a marked edge is refused.  For the implicit atoms of
     // `static` locals alone (item 8), every `fnptr_ext_<k>`, its dispatcher, every caller through a pointer and every function used only through its contract
     // count as calling every escaped function.
     void complete_fn_types()
     {
+        // the contracts not read yet, in the order of the types' numbers; by index, since reading one may add a type (the deque keeps the entries in place)
+        for (size_t i {0U}; i < prog_.fn_types().size(); ++i)
+        {
+            if (pending_type_contracts_.count(&prog_.fn_types()[i]) != 0U)
+            {
+                fn_dispatcher(&prog_.fn_types()[i]);
+            }
+        }
         const std::set<a_routine_ptr> escaped {escaped_functions()};
-        // item 8: a call of a function without a body whose signature mentions a pointer to `k` counts as a call through `k` by the caller: that function may call
-        // the pointer it is given, or hands one back.  Here `atom_edges_` holds those direct calls alone.  (A pointee or a member that holds a function pointer is
-        // refused until Part C.)  An implementer of a type takes and returns no function pointer, so no function without a body in a branch of a dispatcher does.
+        // item 8: a call of a function without a body whose signature leads to a pointer to `k` (`signature_fn_types`) counts as a call through `k` by the caller:
+        // that function may call the pointer it is given, or hands one back.  Here `atom_edges_` holds those direct calls alone.  An implementer of a type takes and
+        // returns no function pointer by value, so no function without a body in a branch of a dispatcher does.
+        // The calls written through a pointer, before the callees add theirs.
+        const std::map<a_routine_ptr, std::set<int>> indirect {fn_callers_};
         std::map<std::pair<a_routine_ptr, int>, a_routine_ptr> through; // the first such callee, for the message
         for (const auto& [caller, callees] : atom_edges_)
         {
@@ -26974,25 +27501,32 @@ private:
                 {
                     continue;
                 }
-                auto mentions = [&](const vir::Type& t)
+                for (const int id : signature_fn_types(f->params, f->ret))
                 {
-                    if (!is_fn_type(t))
-                    {
-                        return;
-                    }
-                    const int id {t.int_type->fn->id};
                     fn_callers_[caller].insert(id);
                     auto [at, added] = through.emplace(std::make_pair(caller, id), d);
                     if (!added && before_pos(d->source_corresp.decl_position, at->second->source_corresp.decl_position))
                     {
                         at->second = d;
                     }
-                };
-                for (const vir::Param& p : f->params)
-                {
-                    mentions(p.type);
                 }
-                mentions(f->ret);
+            }
+        }
+        // item 8: `k`'s own trusted method is a function without a body with `k`'s signature, so a call through `k` counts as a call through every type that
+        // signature leads to.  `by_signature` holds the type called, for the message of an edge that nothing else gives.
+        std::map<std::pair<a_routine_ptr, int>, int> by_signature;
+        for (const auto& [caller, types] : indirect)
+        {
+            for (const int called : types)
+            {
+                const vir::FnType& k {prog_.fn_types()[static_cast<size_t>(called - 1)]};
+                for (const int id : signature_fn_types(k.params, k.ret))
+                {
+                    if (fn_callers_[caller].insert(id).second)
+                    {
+                        by_signature.emplace(std::make_pair(caller, id), called);
+                    }
+                }
             }
         }
         // item 8: a function used only through its contract may call whatever this unit gave away, by a pointer or by name, in a unit with a function type or
@@ -27040,7 +27574,8 @@ private:
             a_routine_ptr to {nullptr};
             std::string type;
             a_routine_ptr through {
-                nullptr}; // the function without a body the call is of, null for a call through a pointer
+                nullptr};       // the function without a body the call is of, null for a call through a pointer
+            std::string called; // the type the pointer called has, where it is only its signature that leads to `type`
         };
         std::vector<Marked> marked;
         for (const auto& [caller, types] : fn_callers_)
@@ -27055,8 +27590,12 @@ private:
                     {
                         edges_[caller].insert(to);
                         auto via {through.find({caller, id})};
-                        marked.push_back(Marked {fn_sites_.at({id, to}), caller, to, k.c_name,
-                                                 via == through.end() ? nullptr : via->second});
+                        auto signature {by_signature.find({caller, id})};
+                        marked.push_back(Marked {
+                            fn_sites_.at({id, to}), caller, to, k.c_name, via == through.end() ? nullptr : via->second,
+                            signature == by_signature.end()
+                                ? std::string()
+                                : prog_.fn_types()[static_cast<size_t>(signature->second - 1)].c_name});
                     }
                 }
             }
@@ -27094,11 +27633,14 @@ private:
             }
             cx_ = Ctx();
             cx_.routine = m.from;
-            const std::string how {m.through != nullptr
-                                       ? "` calls `" + rname(m.through) +
-                                             "`, which has no body here and takes or returns a pointer to `" + m.type +
-                                             "`, and `"
-                                       : "` calls through a pointer to `" + m.type + "`, and `"};
+            const std::string how {
+                m.through != nullptr
+                    ? "` calls `" + rname(m.through) + "`, which has no body here and takes or returns a pointer to `" +
+                          m.type + "`, and `"
+                : !m.called.empty()
+                    ? "` calls through a pointer to `" + m.called +
+                          "`, a function whose parameters or result lead to a pointer to `" + m.type + "`, and `"
+                    : "` calls through a pointer to `" + m.type + "`, and `"};
             reject(Diag::function_pointer_recursion, m.pos,
                    "`" + rname(m.from) + how + rname(m.to) + "`, converted to that type here, reaches `" +
                        rname(m.from) +
@@ -27209,6 +27751,11 @@ private:
                 return false;
             default:
                 break;
+        }
+        // `s.cb`, `p->cb` (record 0076 item 9): the member operand names a field of function-pointer type; the access is read as every member access is
+        if ((k == eok_dot_field || k == eok_points_to_field) && !ops.empty() && !is_fn_pointer(ops[0U]->type))
+        {
+            return false;
         }
         // and so is the second operand of `x.f` with `f` a static member function: a name, not a value
         if (names_static_member_function(k, ops))
@@ -27573,9 +28120,9 @@ private:
                 }
             }
             // decision 0044 item 5: a struct argument passes its leaves
-            const Expr* a {pty.is_struct()   ? struct_value(ops[i], pty)
-                           : is_fn_type(pty) ? fn_expr(fn_type_entry(pty.int_type->fn), ops[i])
-                                             : expr(ops[i])};
+            const Expr* a {pty.is_struct()          ? struct_value(ops[i], pty)
+                           : vir_fn_depth(pty) >= 0 ? value_as(pty, ops[i])
+                                                    : expr(ops[i])};
             cx_.row_arg = nullptr;
             cx_.row_arg_const = nullptr;
             if (a == nullptr)
@@ -27588,6 +28135,15 @@ private:
             if (from_default[i])
             {
                 a = b_.report_at(a, loc_of(e->position));
+            }
+            if (vir_fn_depth(a->type) >= 0 && a->type != pty)
+            {
+                // no parameter takes a function pointer, or a pointer to one, as anything else (record 0076 item 3)
+                reject(Diag::unsupported_expression, ops[i]->position,
+                       reach_mismatch_text(a->type, pty) +
+                           " (a conversion between function types is not supported: M8, record 0076)");
+                ok = false;
+                continue;
             }
             if (through != nullptr && a->type != pty)
             {
@@ -27640,7 +28196,7 @@ private:
                                         : b_.call(f, std::move(args), loc_of(e->position), std::move(str_args))};
         VType nt {bshape != nullptr && bshape->void_result ? byte_vtype(e->type, 0U) : signature_vtype(e->type)};
         // record 0076 item 3: a function pointer's type is the one the callee's declarations spell, never the IL expression's (which can lose a typedef)
-        const bool fn_result {is_fn_type(f->ret) && is_fn_pointer(e->type)};
+        const bool fn_result {vir_fn_depth(f->ret) >= 0 && vir_fn_depth(f->ret) == il_fn_depth(e->type)};
         if (!fn_result && (!nt.ok || nt.t != f->ret))
         {
             reject(Diag::unsupported_expression, e->position, "a call whose type is not the declared result type");
@@ -29942,13 +30498,6 @@ private:
         {
             reject(Diag::unsupported_expression, e->position,
                    "taking the address of a variable that is not a local of this function");
-            return nullptr;
-        }
-        if (is_fn_type(it->second->type))
-        {
-            reject(Diag::unsupported_expression, e->position,
-                   "the address of the function pointer `" + it->second->name + "`, `&" + it->second->name +
-                       "` (M4.7, not built yet)");
             return nullptr;
         }
         if (cx_.declaring == v || cx_.pending.count(v) != 0U)
@@ -33455,9 +34004,10 @@ private:
             addr = b_.elem_addr(addr, ix, l);
         }
         const Expr* value {b_.deref(addr, l)};
-        const Expr* zero {leaf.is_bool()  ? b_.bool_const(false, l)
-                          : leaf.is_ptr() ? b_.null_const(leaf, l)
-                                          : b_.int_const(leaf, "0", l)};
+        const Expr* zero {leaf.is_bool()     ? b_.bool_const(false, l)
+                          : leaf.is_ptr()    ? b_.null_const(leaf, l)
+                          : is_fn_type(leaf) ? b_.fn_null(leaf.int_type->fn, l)
+                                             : b_.int_const(leaf, "0", l)};
         return b_.binary(vir::BinaryOp::Eq, value, zero, l);
     }
 
@@ -34113,7 +34663,17 @@ private:
             return nullptr;
         }
         VType to;
-        if (!value_type(cast->type, cast->position, &to, true))
+        if (il_fn_depth(cast->type) > 0)
+        {
+            // record 0076 item 9: one cell of a function pointer, its type the one the cast writes; the destination compares it
+            to = fn_type_of(cast->type, false, cast->position);
+            if (!to.ok)
+            {
+                reject_type(to, cast->position);
+                return nullptr;
+            }
+        }
+        else if (!value_type(cast->type, cast->position, &to, true))
         {
             return nullptr;
         }
@@ -34330,7 +34890,9 @@ private:
             return nullptr;
         }
         VType from;
-        if (!value_type(operand->type, operand->position, &from, true))
+        // record 0076 item 9: the block of a function-pointer cell takes its type from the pointer's value
+        const int fn_depth {il_fn_depth(operand->type)};
+        if (fn_depth < 0 && !value_type(operand->type, operand->position, &from, true))
         {
             return nullptr;
         }
@@ -34344,6 +34906,10 @@ private:
         {
             reject_release(name, a, e->position); // p6
             return nullptr;
+        }
+        if (fn_depth > 0 && vir_fn_depth(a->type) == fn_depth)
+        {
+            from.t = a->type;
         }
         if (a->type != from.t || !from.t.is_ptr() || from.t.pointee == nullptr)
         {
@@ -35273,6 +35839,35 @@ private:
     }
 
     // The value of a ghost initializer or assigned value (the expression `e`, or the constant `c`) as an annotation expression of the type `want`; null after a report.
+    // Whether the built value `x` reads or names a function pointer anywhere (record 0076, "Not built": ghost code holds and passes none).
+    static bool reads_fn_value(const Expr* x, int depth = 0)
+    {
+        if (x == nullptr || depth > 256)
+        {
+            return x != nullptr;
+        }
+        if (is_fn_type(x->type) || reads_fn_value(x->a, depth + 1) || reads_fn_value(x->b, depth + 1) ||
+            reads_fn_value(x->c, depth + 1))
+        {
+            return true;
+        }
+        return std::any_of(x->args.begin(), x->args.end(),
+                           [depth](const Expr* y)
+                           {
+                               return reads_fn_value(y, depth + 1);
+                           });
+    }
+    // True after the report of such a value in ghost code.
+    bool refuse_ghost_fn_value(const Expr* x, const a_source_position& at)
+    {
+        if (!reads_fn_value(x))
+        {
+            return false;
+        }
+        reject(Diag::ghost, at, "a function pointer's value in ghost code (M8, record 0076)");
+        return true;
+    }
+
     const Expr* ghost_value(an_expr_node_ptr e, a_constant_ptr c, const a_source_position& at, const vir::Type& want)
     {
         const bool saved_annotation {cx_.annotation};
@@ -35285,6 +35880,10 @@ private:
         if (x == nullptr)
         {
             drop_clause(at, "a ghost initializer or assigned value"); // reported, or the end of the run fails closed
+            return nullptr;
+        }
+        if (refuse_ghost_fn_value(x, at))
+        {
             return nullptr;
         }
         if (x->type != want)
@@ -35726,6 +36325,10 @@ private:
         if (x == nullptr)
         {
             drop_clause(at, "a value in a lemma"); // reported, or the end of the run fails closed
+            return nullptr;
+        }
+        if (refuse_ghost_fn_value(x, at))
+        {
             return nullptr;
         }
         if (want != nullptr && x->type != *want)
@@ -37055,8 +37658,8 @@ private:
             }
             // record 0075 item 11 (a), Part C2: a local `const` array of integers or characters is an ordinary local array (const_array_gate); any other `const` array is S15
             const ConstGate const_gate {array_local ? const_array_gate(v, ConstSite::Local) : ConstGate()};
-            // record 0076: a function-pointer local of an ordinary function (a lemma's is refused as every other pointer it cannot hold)
-            const bool fn_local {!vla && !array_local && !cx_.fn->lemma && is_fn_pointer(v->type)};
+            // record 0076: a local of an ordinary function that is a function pointer or leads to one (a lemma's is refused as every other pointer it cannot hold)
+            const bool fn_local {!vla && !array_local && !cx_.fn->lemma && il_fn_depth(v->type) >= 0};
             VType vt {array_local ? (const_gate.is_const && !const_gate.ok
                                          ? const_gate.fail
                                          : array_vtype(v->type, true, true, DepthSite::Local, const_gate.is_const))
@@ -37197,11 +37800,13 @@ private:
                 cx_.rejected_vars.insert(v);
                 continue;
             }
-            if (is_fn_type(vt.t) && v->address_taken)
+            if (is_fn_type(vt.t) && v->address_taken && is_const_object(v))
             {
+                // record 0076 item 9: a cell of a `const` object is read-only storage
                 vt.ok = false;
                 vt.diag = Diag::unsupported_type;
-                vt.name += " (a function pointer whose address is taken, `&p`: M4.7, not built yet)";
+                vt.name +=
+                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
                 reject_type(vt, at);
                 cx_.rejected_vars.insert(v);
                 continue;
@@ -37269,9 +37874,9 @@ private:
         }
     }
 
-    // The constant initializer of a function-pointer local (record 0076 item 4): a null pointer, or a function's address held directly (a constant with a source tree is
-    // read by that tree, as anywhere else).
-    const Expr* fn_initial_constant(vir::FnType* k, a_constant_ptr c, const a_source_position& at)
+    // The constant initializer of a variable or a member of the type `want`, a function pointer or a pointer that leads to one (record 0076 items 4 and 9): a null
+    // pointer, a function's address held directly (a constant with a source tree is read by that tree, as anywhere else) or, for a pointer, the address of an object.
+    const Expr* fn_initial_constant(const vir::Type& want, a_constant_ptr c, const a_source_position& at)
     {
         an_expr_node probe {};
         probe.kind = enk_constant;
@@ -37279,6 +37884,23 @@ private:
         probe.variant.constant.ptr = c;
         probe.position = at;
         FnSource src {fn_source(&probe)};
+        if (!is_fn_type(want))
+        {
+            // the type of the address is its variable's, which the caller compares (value_as)
+            if (src.kind == FnSource::Kind::null)
+            {
+                return b_.null_const(want, loc_of(at));
+            }
+            if (c->kind == ck_address && c->variant.address.kind == abk_variable)
+            {
+                return address_constant(c, at);
+            }
+            reject(
+                Diag::unsupported_expression, at,
+                "an initializer of a pointer to a function pointer that is not null or the address of one (M8, record 0076 item 9)");
+            return nullptr;
+        }
+        vir::FnType* k {fn_type_entry(want.int_type->fn)};
         if (src.kind == FnSource::Kind::refused && c->expr == nullptr && !c->local_expr_ref &&
             c->variant.address.offset == 0 && c->variant.address.subobject_path == nullptr)
         {
@@ -37288,7 +37910,7 @@ private:
         switch (src.kind)
         {
             case FnSource::Kind::variable:
-                return fn_expr(k, src.use);
+                return value_as(want, src.use);
             case FnSource::Kind::designator:
                 return fn_designator(k, src, &probe);
             case FnSource::Kind::null:
@@ -37369,11 +37991,11 @@ private:
             {
                 allow_owner_result(init_expr); // decision 0058 item 3, p4
             }
-            x = is_fn_type(var->type) ? fn_expr(fn_type_entry(var->type.int_type->fn), init_expr) : expr(init_expr);
+            x = vir_fn_depth(var->type) >= 0 ? value_as(var->type, init_expr) : expr(init_expr);
         }
-        else if (init_constant != nullptr && is_fn_type(var->type))
+        else if (init_constant != nullptr && vir_fn_depth(var->type) >= 0)
         {
-            x = fn_initial_constant(fn_type_entry(var->type.int_type->fn), init_constant, at);
+            x = fn_initial_constant(var->type, init_constant, at);
         }
         else if (init_constant != nullptr)
         {
@@ -37494,6 +38116,10 @@ private:
         if (t.is_ptr())
         {
             return b_.null_const(t, l);
+        }
+        if (is_fn_type(t))
+        {
+            return b_.fn_null(t.int_type->fn, l); // record 0076 item 9: zero is null in every zero fill
         }
         if (is_enum_type(t) && !vir::dec::in_range("0", vir::dec::range_of(*t.int_type)))
         {
@@ -38874,7 +39500,16 @@ private:
         // the leaf's type; an element of an array member is the array's element type, or the cell of an element that is a structure (decision 0063 item 6, 0064 item 9)
         const vir::Type lt {init_leaf_type(st, el)};
         const Expr* x {nullptr};
-        if (el.e != nullptr)
+        if (el.e == nullptr && el.c != nullptr && vir_fn_depth(lt) >= 0)
+        {
+            x = fn_initial_constant(lt, el.c, el.at); // record 0076 item 9: a function's name or null
+        }
+        else if (el.e != nullptr && vir_fn_depth(lt) >= 0)
+        {
+            allow_enum_conversion(el.e);
+            x = value_as(lt, el.e);
+        }
+        else if (el.e != nullptr)
         {
             allow_enum_conversion(el.e); // decision 0018 item 6 (iii)
             if (owning_leaf_at(st, el.path))
@@ -39656,8 +40291,7 @@ private:
             {
                 allow_owner_result(ops[1U]); // decision 0058 item 3, p4
             }
-            p->x = target_ok && is_fn_type(p->target) ? fn_expr(fn_type_entry(p->target.int_type->fn), ops[1U])
-                                                      : expr(ops[1U]);
+            p->x = target_ok && vir_fn_depth(p->target) >= 0 ? value_as(p->target, ops[1U]) : expr(ops[1U]);
             if (!target_ok || p->x == nullptr)
             {
                 return AssignRes::rejected;
@@ -41092,7 +41726,8 @@ private:
         cx_.standalone_calls.insert(peel_place(s->expr)); // record 0069 item 4: a returned value
         cx_.item11_calls.insert(peel_place(
             s->expr)); // record 0073 item 11: its arguments `v->m` become locals declared before the `return`
-        const Expr* x {expr(s->expr)};
+        // record 0076 item 9: the function types of a returned pointer to a function pointer are the result's, compared here
+        const Expr* x {vir_fn_depth(f->ret) >= 0 ? value_as(f->ret, s->expr) : expr(s->expr)};
         if (x == nullptr)
         {
             cx_.pending_decls.clear();
@@ -42695,12 +43330,13 @@ private:
             // Decision 0037 item 4: a parameter whose address is taken is a cell (copied into a one-slot block at entry), a pointer parameter
             // included (decision 0040 item 2).
             // (a lemma's class-typed parameter whose every reference is a binding of the header's members is no cell: lemma_class_variable_excused)
-            if (p->address_taken && is_fn_type(f->params[static_cast<size_t>(k)].type))
+            if (p->address_taken && is_fn_type(f->params[static_cast<size_t>(k)].type) && is_const_object(p))
             {
                 VType vt;
                 vt.diag = Diag::unsupported_type;
-                vt.name = f->params[static_cast<size_t>(k)].c_type_name +
-                          " (a function pointer parameter whose address is taken, `&p`: M4.7, not built yet)";
+                vt.name =
+                    f->params[static_cast<size_t>(k)].c_type_name +
+                    " (a `const` function pointer whose address is taken, a `const` object as a cell: S15, record 0076 item 9)";
                 reject_type(vt, p->source_corresp.decl_position);
                 cx_.rejected_vars.insert(p);
             }
@@ -45370,6 +46006,24 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     // record 0073 items 1 and 3: whether `t` is a node, by the front end's field lists
     const bool node_t {edg_node(t)};
     std::vector<int> list_links;
+    // record 0076 item 9 (question 743): cerastes writes a predicate over a node, which holds no function pointer yet: refused once, at the first member that holds one, before
+    // the links are read (their shape reports would name that member again)
+    bool node_cell_refused {false};
+    for (a_field_ptr f {node_t ? cs.field_list : nullptr}; f != nullptr && !node_cell_refused; f = f->next)
+    {
+        if (il_holds_cell(f->type))
+        {
+            node_cell_refused = true;
+            const a_source_position at {f->source_corresp.decl_position.seq != 0U ? f->source_corresp.decl_position
+                                                                                  : p};
+            reject(
+                Diag::unsupported_declaration, at,
+                "the member `" + std::string(f->source_corresp.name != nullptr ? f->source_corresp.name : "?") +
+                    "` of " + spelled + " holds a function pointer, and " + spelled +
+                    " is a node of a list or a tree, whose predicate cerastes writes (a predicate over a function pointer: M8, record 0076 item 9)");
+            ok = false;
+        }
+    }
     // record 0073 item 2 (Part P): the indices in `st` of the node's payloads (owning members that are not links), in declaration order
     std::vector<int> list_payloads;
     for (a_field_ptr f {cs.field_list}; f != nullptr; f = f->next)
@@ -45681,13 +46335,8 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 }
                 a_type_ptr pointee {u->variant.pointer.type};
                 a_type_ptr pu {pointee != nullptr ? skip_typerefs(pointee) : nullptr};
-                if (pu != nullptr && pu->kind == tk_routine)
-                {
-                    refuse(fp, "a pointer-to-function member (" + who +
-                                   "; function pointers come with M4.7, decision 0043 item 2)");
-                    continue;
-                }
-                mt = vtype(f->type, true);
+                // record 0076 item 9: a member that is a function pointer or leads to one is read by the reader of function types
+                mt = il_fn_depth(f->type) >= 0 ? fn_type_of(f->type, false, fp) : vtype(f->type, true);
                 if (!mt.ok)
                 {
                     if (!mt.silent)
@@ -45747,6 +46396,11 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 std::string why;
                 const char* home {"M8"};
                 const bool link {edg_node(pu)};
+                if (node_cell_refused && link)
+                {
+                    ok = false; // reported at the member that holds a function pointer
+                    continue;
+                }
                 if (!link && owning_reaches(pu, t, f, seen))
                 {
                     cycle_refusal();
@@ -45761,7 +46415,14 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                         ok = false;
                         continue;
                     }
-                    if (edg_payload_struct(pu))
+                    if (il_holds_cell(pu))
+                    {
+                        home = "M8";
+                        why =
+                            "an owned payload of the node `" + spelled +
+                            "` whose structure holds a function pointer (the node's predicate, which cerastes writes, holds none)";
+                    }
+                    else if (edg_payload_struct(pu))
                     {
                         // record 0073 item 1: a structure that is not a node and has no owning or marked member
                         payload = true;
@@ -46584,6 +47245,7 @@ void Encoder::run(const IlEntities& ents)
         }
     }
     cx_ = Ctx();
+    resolve_fn_global_inits(il_header.source_language == sl_C); // record 0076 item 9: before the first body
     for (a_routine_ptr r : to_verify_)
     {
         encode_body(r);

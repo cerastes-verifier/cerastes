@@ -1784,6 +1784,68 @@ structure without a tag that has the same members): it is rejected at its declar
 not know that it gets the same object twice, and can prove something false: a known gap
 (xref:verifying.adoc#one-static-two-files[The single-unit assumption]).
 
+[#function-pointers]
+== Function pointers
+
+A function pointer may be kept in a parameter or a local, in a member of a structure (a local, a
+global or an allocated one), in a global or a `static` local, and behind a pointer (`+step_fn **pp+`). What a call through it
+may assume and what it needs is the contract of its type
+(xref:annotations.adoc#function-types[Contracts on function types]). A structure that keeps a callback:
+
+[source,c]
+----
+include::example$memory/function_pointer.c[tag=type]
+----
+
+`c->step` is a value in memory: reading it needs the object (`cerastes_owns(*c)` or `cerastes_reads(*c)`) and an initialized
+member, as reading `c->value` does. The contract says that it is not null, and nothing else is written about it. Two function
+pointers of one type can be compared (`c->step == cerastes_old(c->step)`), and so can a function pointer and a function's name:
+
+[source,c]
+----
+include::example$memory/function_pointer.c[tag=use]
+----
+
+A global that starts with a function (`static step_fn *current = add_one;`), and a structure's initializer that names one, are
+places where a function becomes a pointer: cerastes proves there that the function meets the type. A `static` global without an
+initializer, a member that an initializer does not name and the members of a structure from `calloc` start as null pointers.
+A global that other files can name (`step_fn *hook;`) may start with a value from another file, so `main` tests it first.
+
+A call of a callback that may be null is reported as xref:error-messages.adoc#_null_dereference[`null-dereference`]:
+
+[source,c]
+----
+include::example$memory/function_pointer_error.c[tag=source]
+----
+
+[source,console]
+----
+function_pointer_error.c:22: error: null-dereference: calls `c->step`, which may be null
+function_pointer_error.c:22: note: a call through a function pointer needs it to be non-null
+----
+
+The rules:
+
+* A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
+  accepted where an `+int (**)(int)+` is expected.
+* A contract type that owns the structure it is a member of cannot be written: `cerastes_owns(*self)` needs the complete structure, and the
+  structure needs the type. Put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
+  in the outer one (`w->on_click(&w->state)`).
+* Where a file declares one typedef of a function _pointer_ twice (`typedef int (*handler)(int);`, then `typedef step_fn *handler;`), the
+  compilers and cerastes read the first: a contract that only the second names is not checked. Declare it once.
+* A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
+  ops table = { add_one };`): it tests the callback before the call. A function that other files can call tests a second `static` callback again after it called
+  the first (<<static-locals-callbacks,Calls that may come back>>).
+* An operation that calls a sibling through its object (`o->status(d)`, where `d` leads to a table that holds the operation itself) is refused as a
+  possible recursion (`cerastes-function_pointer_recursion`) even where the sibling's contract does not let it read the table.
+* Not supported yet: arrays of function pointers, and of structures that hold one (`table[0].cb` through a pointer too); a function with a
+  body that returns a function pointer; a `const` function-pointer object, except a local or a parameter whose address is not taken; copying the
+  bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
+  a node of a list or tree that holds one, and a predicate over a structure that does; a function type that takes or returns such a structure by
+  value; a callback in ghost code or in a measure.
+* A file in which many `static` locals (more than three or four) live beside callbacks or functions defined in other files may take minutes, or run out of
+  memory: a call that may come back speaks of each of them (<<static-locals-callbacks,Calls that may come back>>). Move them to file scope.
+
 [[string-literals]]
 == String literals
 

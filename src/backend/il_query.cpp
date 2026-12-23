@@ -248,6 +248,8 @@ void collect_entry(char* entry, an_il_entry_kind kind)
                     sd->decl_position);
                 g_collect_out->variable_secondary_attrs[reinterpret_cast<a_variable_ptr>(sd->entity.ptr)].push_back(
                     sd->attributes);
+                g_collect_out->variable_secondary_types[reinterpret_cast<a_variable_ptr>(sd->entity.ptr)].push_back(
+                    sd->declared_type);
             }
             break;
         }

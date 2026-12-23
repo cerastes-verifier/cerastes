@@ -53,6 +53,10 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   static-atom-bodiless       a method without a body (a function used only through its contract, `fnptr_ext_<k>`) keeps less or states more of a `static` local (record 0076 item 8): the atom's
                              `requires` or its `ensures` dropped, or a value of the local conjoined to its `ensures` (a method that returns not: its `ensures` alone, a dropped `requires` there changes no verdict)
 
+  The classes of record 0076 item 9 (M4.7 Part C, a cell of a function pointer; the rows of the methods of the requested scope, with `contracts` also the `invariant` and `assert` lines):
+  fn-cell-fact           a fact about the value of the line's first cell conjoined to the line: a lower or an upper bound, a range under the cell's flag, `!= -1`
+  fn-cell-literal        a known value of a cell (`== N`, `:= N`) made `-1`
+
   Part B's string classes (record 0075 items 3, 5 and 18; they mutate the rows of a string atom, the clauses of a method with a ghost formal `sl_<stem>: Int`, in every method of the requested scope: run them with
   --scope contracts, and --scope trusted for the rows a bodyless method assumes):
   string-bound-dropped   the prologue row `requires (0 <= SL) && ((SL + 1) <= MAX)` dropped
@@ -242,6 +246,7 @@ CLASSES = ("ensures-false", "row-dropped", "row-doubled", "count-restated", "cla
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            "fnptr-ext-ensures-changed", "fnptr-ext-tag-dropped", "function-type-moved", "fnptr-branch-dropped", "fn-range-added", "fnptr-contract-stronger", "fnptr-contract-differs", "fnptr-type-clause", "fnptr-result-replaced", "static-atom-bodiless",
+           "fn-cell-fact", "fn-cell-literal",
            "offset-dropped-hi", "offset-dropped-lo", "offsets-differing", "offset-count-dropped", "shape-line-dropped", "shape-bound-lt", "shape-k-swapped",
            "partner-offset-changed", "partner-count-changed", "partner-amount-changed", "row-offset-moved",
            "call-row-offset-dropped-lo", "call-row-offset-dropped-hi", "call-row-count-dropped", "call-row-bounds-differing", "call-row-zero-form",
@@ -359,7 +364,8 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
-FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("offset-dropped-hi")])
+FNPTR_CLASSES = frozenset(CLASSES[CLASSES.index("fnptr-ext-ensures-changed"):CLASSES.index("fn-cell-fact")])
+CELL_CLASSES = frozenset(CLASSES[CLASSES.index("fn-cell-fact"):CLASSES.index("offset-dropped-hi")])
 CONTROLS = frozenset({"clause-regrouped-equiv", "arg-live-comment"})
 DROPPED = "  // dropped by lint_mutate"
 # the families of trusted methods the audits reported by (a method's kind is its name's longest matching prefix)
@@ -2443,6 +2449,51 @@ def fnptr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     return out
 
 
+_CELL_FIELD_RE = re.compile(r"\.v_fn_[0-9]+_[A-Za-z0-9_]+")
+_CELL_LINE_RE = re.compile(r"^(?P<head>\s*(?P<kw>requires|ensures|invariant|assert) )(?P<body>.*?)(?P<tail>\s*//.*)?$")
+
+
+def first_cell_read(text: str) -> str | None:
+    """The first read `R.v_fn_..` of a line, `R` a name or a call."""
+    m = _CELL_FIELD_RE.search(text)
+    if m is None:
+        return None
+    at = m.start()
+    if at and text[at - 1] == ")":
+        depth = 0
+        while at:
+            at -= 1
+            depth += {")": 1, "(": -1}.get(text[at], 0)
+            if depth == 0:
+                break
+    while at and (text[at - 1].isalnum() or text[at - 1] in "_$'"):
+        at -= 1
+    return text[at:m.end()]
+
+
+def cell_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """`fn-cell-fact` and `fn-cell-literal`: the rows of the bodiless methods, and with `contracts` every clause, invariant and assertion, that read a cell of a function pointer."""
+    out: list[Mutant] = []
+    trusted = {n: meth.name for meth in meths if not meth.has_body for n in meth.rows}
+    for n, line in enumerate(lines, start=1):
+        if scope != "contracts" and n not in trusted:
+            continue
+        m = _CELL_LINE_RE.match(line)
+        if m is None or (read := first_cell_read(m.group("body"))) is None:
+            continue
+        head, body, tail = m.group("head"), m.group("body"), m.group("tail") or ""
+        where = trusted.get(n, m.group("kw"))
+        if "fn-cell-fact" in classes:
+            for what, fact in (("a lower bound", f"0 <= {read}"), ("an upper bound", f"{read} <= 2147483647"),
+                               ("a range under its flag", f"{read.replace('.v_fn_', '.d_fn_')} ==> ((0 <= {read}) && ({read} <= 1))"), ("`!= -1`", f"{read} != -1")):
+                out.append(Mutant("fn-cell-fact", n, f"{where}: {what} of a cell's value", {n: f"{head}({body}) && ({fact}){tail}"}))
+        if "fn-cell-literal" in classes:
+            for found in re.finditer(r"(?P<pre>\.v_fn_[0-9]+_[A-Za-z0-9_]+\)* (?:==|:=) )[0-9]+(?![0-9])", body):
+                new = body[:found.start()] + found.group("pre") + "-1" + body[found.end():]
+                out.append(Mutant("fn-cell-literal", n, f"{where}: a known value of a cell made -1", {n: head + new + tail}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -2451,6 +2502,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     in_scope = [m for m in meths if scope == "contracts" or not m.has_body]
     if classes & FNPTR_CLASSES:
         out += fnptr_mutants(lines, meths, classes, map_text)
+    if classes & CELL_CLASSES:
+        out += cell_mutants(lines, meths, classes, scope)
     if classes & OFFSET_CLASSES:
         for meth in in_scope:
             out += offset_mutants(lines, meth, classes)
