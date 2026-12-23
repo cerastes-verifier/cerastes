@@ -22,7 +22,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 ## 2. Owner steps
 
 1. **Bring M4.7 into `main`, in one of these ways** (each a fast-forward while `main` stays at `a2c6abbe`; do not merge `m4.7` by itself unless you want it without question 1020's fix):
-   - **`s12` alone** (planned, not joined at this writing, 2026-12-23, 22:05Z): it takes `m4.7`, `q1020-m47` and S12's own work, and one full check on the box covers all three (S12's session: you agreed to this). Merge it when its handoff says that check is green: `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only s12`.
+   - **`s12` alone** (planned, not joined at this writing, 2026-12-23, 22:05Z): it takes `m4.7`, `q1020-m47` and S12's own work, and one full check on the box covers all three (S12's session: you agreed to this). S12's session reports that you allowed it to merge `s12` into `main` and to push once that check passes, so this step may be done when you read this (`git log main`); if not, and its handoff says that the check is green: `git -C /home/matt/Documents/cerastes/cerastes merge --ff-only s12`.
    - **`q1020-m47` first** (`876c57f6`: `m4.7`'s checked code and M5b's fixes of questions 1020 and 1021), when its own check is green, and `s12` after it.
    - **Before you push `main`, push the EDG fork:** both branches pin `c8a18a5c47`, which is only in the local clone: `git -C ~/Documents/compiler push cerastes-verifier cerastes`. Then `git -C /home/matt/Documents/cerastes/cerastes push origin main`.
 2. **No question is open** (§8). Look at 802 when you like, in `internal/questions.md`, "M4.7 session 5" (settled with the advisor).
