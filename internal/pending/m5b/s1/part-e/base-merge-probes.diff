@@ -1,0 +1,187 @@
+--- base/fd__b4.cpp.txt
++++ merge/fd__b4.cpp.txt
+@@ -4,10 +4,2 @@
+ ---stderr---
+-"b4.cpp", line 10: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+-"b4.cpp", line 19: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+ "b4.cpp", line 5: error #cerastes-unsupported_expression: an expression of kind enk_builtin_operation is not supported by "cerastes verify" (decision 0012)
+--- base/fd__b5.cpp.txt
++++ merge/fd__b5.cpp.txt
+@@ -4,6 +4,2 @@
+ ---stderr---
+-"b5.cpp", line 10: warning #111-D: statement is unreachable
+-      return 0;
+-      ^
+-
+ "b5.cpp", line 6: error #cerastes-unsupported_statement: a constexpr or consteval if statement is not supported by "cerastes verify" (decision 0012)
+--- base/fd__c2.cpp.txt
++++ merge/fd__c2.cpp.txt
+@@ -12,3 +12,3 @@
+ 
+-"c2.cpp", line 4: error #cerastes-unsupported_type: type "int [2] (an array type in sizeof, _Alignof or __datasizeof: the front end computes its size alone; an array type of scalars is accepted as the type operand of `sizeof` and `_Alignof` (decision 0063 item 14), `sizeof(a)` of a local array is accepted (decision 0059 item 11); `_Alignof(a)` and `__datasizeof` of an array, a pointer to an array, a `_BitInt` and a vector are rejected)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
++"c2.cpp", line 4: error #cerastes-unsupported_type: type "int [1] (an array type in sizeof, _Alignof or __datasizeof: the front end computes its size alone; an array type of scalars is accepted as the type operand of `sizeof` and `_Alignof` (decision 0063 item 14), `sizeof(a)` of a local array is accepted (decision 0059 item 11); `_Alignof(a)` and `__datasizeof` of an array, a pointer to an array, a `_BitInt` and a vector are rejected)" is not supported by "cerastes verify": only integer types, bool, the enumerations and the structs of the verified files, and pointers to them, are (decisions 0012, 0018 and 0043)
+   int f() { int a[1 + __is_same(decltype((S{1, {2, 3}}.a[1])), int &)]; a[0] = 0; return (int) sizeof(a); }
+--- base/tt__extent_evaluated.cpp.txt
++++ merge/tt__extent_evaluated.cpp.txt
+@@ -4,19 +4,7 @@
+ ---stderr---
+-"extent_evaluated.cpp", line 5: error #254: type name is not allowed
++"extent_evaluated.cpp", line 5: error #cerastes-unsupported_declaration: a variable length array is not supported by "cerastes verify" (decision 0012)
+       __remove_extent(int[n++]) x = 0;
+-                      ^
++                         ^
+ 
+-"extent_evaluated.cpp", line 5: error #20: identifier "__remove_extent" is undefined
+-      __remove_extent(int[n++]) x = 0;
+-      ^
++1 error detected in the compilation of "extent_evaluated.cpp".
+ 
+-"extent_evaluated.cpp", line 5: error #65: expected a ";"
+-      __remove_extent(int[n++]) x = 0;
+-                                ^
+-
+-"extent_evaluated.cpp", line 7: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-4 errors detected in the compilation of "extent_evaluated.cpp".
+-
+--- base/tt__extent_not_evaluated.cpp.txt
++++ merge/tt__extent_not_evaluated.cpp.txt
+@@ -4,19 +4,7 @@
+ ---stderr---
+-"extent_not_evaluated.cpp", line 5: error #254: type name is not allowed
++"extent_not_evaluated.cpp", line 5: error #cerastes-unsupported_declaration: a variable length array is not supported by "cerastes verify" (decision 0012)
+       __remove_extent(int[n++]) x = 0;
+-                      ^
++                         ^
+ 
+-"extent_not_evaluated.cpp", line 5: error #20: identifier "__remove_extent" is undefined
+-      __remove_extent(int[n++]) x = 0;
+-      ^
++1 error detected in the compilation of "extent_not_evaluated.cpp".
+ 
+-"extent_not_evaluated.cpp", line 5: error #65: expected a ";"
+-      __remove_extent(int[n++]) x = 0;
+-                                ^
+-
+-"extent_not_evaluated.cpp", line 7: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-4 errors detected in the compilation of "extent_not_evaluated.cpp".
+-
+--- base/tt__first_param.cpp.txt
++++ merge/tt__first_param.cpp.txt
+@@ -1,26 +1,6 @@
+ # verify first_param.cpp --std=c++20
+-# exit 2
++# exit 0
++first_param.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"first_param.cpp", line 2: error #254: type name is not allowed
+-  int f(__remove_pointer(int*) x)
+-                         ^
+ 
+-"first_param.cpp", line 2: error #29: expected an expression
+-  int f(__remove_pointer(int*) x)
+-                             ^
+-
+-"first_param.cpp", line 2: error #20: identifier "__remove_pointer" is undefined
+-  int f(__remove_pointer(int*) x)
+-        ^
+-
+-"first_param.cpp", line 2: error #18: expected a ")"
+-  int f(__remove_pointer(int*) x)
+-                               ^
+-
+-"first_param.cpp", line 3: error #65: expected a ";"
+-  {
+-  ^
+-
+-5 errors detected in the compilation of "first_param.cpp".
+-
+--- base/tt__functional_cast.cpp.txt
++++ merge/tt__functional_cast.cpp.txt
+@@ -1,18 +1,6 @@
+ # verify functional_cast.cpp --std=c++20
+-# exit 2
++# exit 0
++functional_cast.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"functional_cast.cpp", line 4: error #254: type name is not allowed
+-      return __remove_pointer(int*)(0);
+-                              ^
+ 
+-"functional_cast.cpp", line 4: error #29: expected an expression
+-      return __remove_pointer(int*)(0);
+-                                  ^
+-
+-"functional_cast.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      return __remove_pointer(int*)(0);
+-             ^
+-
+-3 errors detected in the compilation of "functional_cast.cpp".
+-
+--- base/tt__sizeof.cpp.txt
++++ merge/tt__sizeof.cpp.txt
+@@ -1,18 +1,6 @@
+ # verify sizeof.cpp --std=c++20
+-# exit 2
++# exit 0
++sizeof.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"sizeof.cpp", line 4: error #254: type name is not allowed
+-      return sizeof(__remove_pointer(int*));
+-                                     ^
+ 
+-"sizeof.cpp", line 4: error #29: expected an expression
+-      return sizeof(__remove_pointer(int*));
+-                                         ^
+-
+-"sizeof.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      return sizeof(__remove_pointer(int*));
+-                    ^
+-
+-3 errors detected in the compilation of "sizeof.cpp".
+-
+--- base/tt__stmt.cpp.txt
++++ merge/tt__stmt.cpp.txt
+@@ -1,26 +1,6 @@
+ # verify stmt.cpp --std=c++20
+-# exit 2
++# exit 0
++stmt.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+ 
+ ---stderr---
+-"stmt.cpp", line 4: error #254: type name is not allowed
+-      __remove_pointer(int*) x = 0;
+-                       ^
+ 
+-"stmt.cpp", line 4: error #29: expected an expression
+-      __remove_pointer(int*) x = 0;
+-                           ^
+-
+-"stmt.cpp", line 4: error #20: identifier "__remove_pointer" is undefined
+-      __remove_pointer(int*) x = 0;
+-      ^
+-
+-"stmt.cpp", line 4: error #65: expected a ";"
+-      __remove_pointer(int*) x = 0;
+-                             ^
+-
+-"stmt.cpp", line 5: error #20: identifier "x" is undefined
+-      return x;
+-             ^
+-
+-5 errors detected in the compilation of "stmt.cpp".
+-

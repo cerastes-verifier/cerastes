@@ -1,0 +1,8 @@
+program | base | merge | tip | probe
+gh_case12.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 1846
+gh_case19.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 1846
+z20_pure.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code
+z21_pure.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code
+z22_pure.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code
+z23_pure.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code
+z24_pure.cpp | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code | 2 c-pure_returns_void,c-spec_call_in_code

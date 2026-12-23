@@ -4,10 +4,15 @@ For M5b's sessions (`.claude/plans/m5b-edg-fork.md`) and for the planning of the
 M5b are `internal/notes/m5.md` lines 87 to 157 and 216 to 251 and `internal/notes/side-sessions.md` lines 59 to
 122; M5b's sessions do not edit those files (the unmerged branch `m4.7` changed `m5.md`): what they learn goes here.
 
-**Sections.** "The planning's facts" (below, written 2026-12-22). The sessions fill the rest: "What upstream
-changed for cerastes" (table T-U), "What the pin move changes" (Part E's lists), "Owed by the pin move", "What the
-fork's events carry" (Part P: the chain of invocations, or the outermost one alone), "Open audit findings, with
-homes".
+**Sections.** "The planning's facts" (2026-12-22); from session 1: "What upstream changed for cerastes" (table T-U),
+"What the pin move changes" (Part E), "Owed by the pin move", "Open audit findings, with homes", "Owed by M5". Session 2 adds
+"What the fork's events carry" (Part P: the chain of invocations, or the outermost one alone); each session brings Part E up to
+its tip.
+
+**The fork's commits of session 1** (local `cerastes`, tip `7ca74c058a`): the merge `81af5f444b`; `dec7d447a6` (every declarator gets
+the leading attributes); `3c275f1747`, `e6cd4ebb63`, `e23578b8cc`, `f348840674`, `97e44fa38a`, `0e88768d37`, `e00957e2e3` (commit Q and its
+follow-ups); `294ac59c69` (R1); `ecc39582bd`, `1596299dd7`, `acffe48fb3`, `c893f76fb6`, `e5e358c3a9` (R2); `c915b633c1`, `7ca74c058a`
+(recordings). The lanes' own names, which the reports use, are mapped in `internal/pending/m5b/s1/reports/edg-fork-m-report-2.md`.
 
 ## The planning's facts (2026-12-22/23; read only: nothing was built or run)
 
@@ -110,7 +115,7 @@ the 12-06 merge, 50 in this session's merge; `*` marks those 50). 79 are A or I 
 this session, [I] = inferred. Probes: `build/m5b/s1/ila/probes/`. Runs so far: the fork's stock `cpfe` at
 `c7c4769bca` ("tip": lane R's build, which R relinked at 02:34Z with its own substitution work, so
 `p06` wants a re-run on the merged build) and lane R's `pre-e88` build ("old"). "old" is NOT the pin (it holds most upstream
-changes before `e88c89dc43`), so the pin's behaviour is from source unless said. No cerastes build exists yet: every
+changes before `e88c89dc43`), so the pin's behaviour is from source unless said. No cerastes build existed when it was written (Part E's came later the same night): every
 "cerastes today" claim is from the code.
 
 Second run (il-analyst-2, 2026-12-22): the same probes and the 59 test files the merge adds or changes, on stock builds of
@@ -175,7 +180,7 @@ a number [R grep].
 | `5e001111a4` (I, A) | `#pragma GCC unroll/ivdep/novector` before a loop; IL `pk_gcc_next_statement` | nothing reads it: F-A | argument of `unroll`: fork checks fire |
 | `d2a3c083a1` (A) | `#pragma GCC diagnostic push/ignored` no longer #1675 [R `p13`] | refused today only by #1675 | near: yes, no effect on EDG's diagnostics. `reject_pragma_gcc_diagnostic.c` (L8, L13) and `il/m3/p3d_diag_pragmas.cpp` L17 flip; `verifying.adoc` 1857, record 0017 item 2 |
 | `b342742109` (A) | C: `q = pp;` adding qualifiers below level 1 warns | F-B | no |
-| `286277e217`* (A) | C++: `char **` to `const char **` is an error, not a warning; MSVC/clang < 14 variants | already errors for #144/#167; the assignment form (#513) is not in verify's C++ list: whether the encoder refuses it at the pin was not checked; closed by the merge. `p07b`: warnings #144/#167/#513 at pin and base, errors at new [R] | no |
+| `286277e217`* (A) | C++: `char **` to `const char **` is an error, not a warning; MSVC/clang < 14 variants | already errors for #144/#167; the assignment form (#513) and a `return` are not in verify's C++ list: the encoder refuses both at the pin (`unsupported_expression`, run on 2026-12-23), the merge's EDG too (#513, #120). `p07b`: warnings #144/#167/#513 at pin and base, errors at new [R] | no |
 | `e88c89dc43`, `4614596dd5` (A, I) | expansion statements; new `stmk_expansion_statement`, `iek_expansion_stmt_info`, `a_variable`/`a_scope` bits; diagnostics of structured bindings unified | F-C; C++20 unaffected except shared code (scope_stk, lexical, statements, decl_inits): walker goldens show it | C++26 only: F-C |
 | `78f95ecec8`, `fb582edd20`, `0efcf62eb7`, `be1a2e38ab`, `dba3b930f3`* (A, I) | `make().m` and `make().a[i]` are xvalues in clang mode (the pin excluded clang mode, `cmd_line.c`); GNU vector fixes; value-initialized members count as initialized | reads by node kind (`value_member`, `place_address`); base and new IL of `p05` (values only) are the same [R]; `dba3b930f3` changes which overload an element picks and what a trait folds to: F-D | contract may read a member of a call: compare verdicts (`p05`); a trait or `sizeof` in a contract or check: F-D |
 | `cec8742746`* (I) | `f({})`, class with constexpr ctor and destructor: a temporary, no longer a constant | pin and base: a static constant temporary (`initk_static`), no destructor anywhere in `f`; new: an automatic temporary with `destructor:` and an `olk_expr_temporary` lifetime (`p10`, stock IL, after lowering) [R]. `collect_class_features` refuses a class with a user constructor or destructor, so fail closed at both ends [I, code] | no |
@@ -219,7 +224,35 @@ C++-generating back ends (`970f36bb2b`, `2cf6ec6e25`, `a038fb0bd0`, `300f579ce4`
 (`d3ac608a9a`, `f5c5ce59ee`, `b99e5427e6`, `5ab4e3931f`, `c84b538e19`); multiple translation units (`17ff22e4f7`);
 reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix).
 
+## What the pin move changes (Part E, session 1: cerastes `6444c041` built at the pin `f6ef17b29e` and against the fork's tip, on the box, 2026-12-23)
+
+The tip builds without a patch; `--dump_configuration` differs in no value that shapes the front end or the IL. Compared: 12,904 `.vpr` and `.map` pairs
+(**none differs**), 5,063 rejection runs, 128 more rejected and front-end tests, the walker listing and diagnostics of 9,969 files, the golden and
+front-end tests (607 files: 1,447 passed, the six below failed), the walker oracle (136 goldens, none changes). Lists: `internal/pending/m5b/s1/part-e/`.
+**No must-fail test verifies, and every difference has a named cause.**
+
+| Test, page or text | What changes | Cause | `expect:` line changes? |
+|---|---|---|---|
+| `tests/scalar/negative/reject_pragma_gcc_diagnostic.c` | accepted, verifies (its only refusal was #1675) | `d2a3c083a1` | yes (L8, L13) |
+| `tests/il/m3/p3d_diag_pragmas.cpp` | the warning at L17 is gone | `d2a3c083a1` | yes |
+| `tests/memory/negative/reject_qualified_pointer_init.c`, `_arg.c` (C23) | EDG's error (#144, #167) for `cerastes-unsupported_expression` | `b342742109` | yes (L13; L18) |
+| `tests/memory/negative/reject_const_laundering_{arg,init}.cpp` | the same errors, now errors of EDG's own | `286277e217` | no |
+| `tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp` | one of its four errors is gone (`expansion_contains_no_packs` at L12); still refused | `182106dd22` ("Spurious error for pack expansions in nested generic lambdas"; by its subject and code, not bisected) | yes |
+| `tests/annotations/negative/forall_function_template_decltype{,_plain_param,_unused}.cpp`, the page example `annotations/errors/forall_decltype_parameter.cpp` | EDG's #1867 `bad_attribute_template_substitution` at the same line, for cerastes's `annotation_substitution_error` | commit R | yes (the owner's rule of M5b's row) |
+| 38 raw texts of `ghost_*` and `lemma_*` tests; `annotations.adoc` | error numbers +22 (3617 to 3629 become 3639 to 3651) | the merge of 2026-12-06 | no; the page's numbers do |
+| `__remove_pointer(int*) x = 0;` as a statement, the first parameter, a functional cast, under `sizeof` (no test) | accepted and verified; EDG refused them before | `06d634f299` | - |
+| `lead-hole2/h1.c`, `h1.cpp` (no test) | refused; verified before (question 1010) | the fork's leading-contract fix | - |
+
+**Commit Q's flips: none.** With `RAF_FIRST_DECLARATION` on `predicate` and `pure` (an uncommitted patch, `part-e/probe-first-decl.diff`) no Viper file, rejection, text, listing or
+golden differs from the tip's. So every test of the flag has to be written by the pin move. EDG's stock build in clang mode accepts a mark between a template's definition and its first
+instantiation; cerastes's configuration refuses it (`#1846`, run on the two texts of `GH-first-decl-clang-body-ok` with `cerastes::pure`).
+
 ## Owed by the pin move (each item with what would go wrong without it)
+
+**The fork's tip is eligible for the pin only with item 1** (the advisor, 2026-12-23; judged on cerastes `6444c041`; session 3's rehearsal repeats it on the tree
+the pin moves from): every finding of session 1 through which a wrong program could verify is fixed in the fork, or is refused by name in cerastes (run at the pin
+and at the tip). **No session pins `7ca74c058a` or later before M5b's pin move.** For its planning: record 0017's net (#161, #1675) loosens whenever upstream teaches
+EDG a pragma, twice in this range; a list of *accepted* pragma names, read from the text, would fail closed at later merges.
 
 1. **`#pragma GCC ivdep` is refused by name** (T-U, F-A; **unsound without it**). At today's pin EDG does not know the
    pragma (#1675, which `verify` makes an error); the merged front end accepts it silently, and g++ honours it, so
@@ -237,20 +270,27 @@ reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix
 6. **`RAF_FIRST_DECLARATION` on `predicate` and `pure`** (commit Q): the flag's registration, its must-fail tests, the
    page. Q's flips are measured in cerastes's mode (Part E): EDG's stock
    build defers the scan of a template's body in clang mode and accepts a mark between the definition and the first
-   instantiation; cerastes's configuration has no deferral, by reading, and refuses it. Both are sound (Audit Q's
-   re-read); the two cases of `GH-first-decl-clang-body-ok` are run through `cerastes-fe.sh`.
-7. **The leading contract that later declarators lost** (fork commit `19d5ffbaba` on `m5b-q`; **unsound on `main` until
+   instantiation; cerastes's configuration has no deferral and refuses it (run in Part E). Both are sound (Audit Q's re-read).
+7. **The leading contract that later declarators lost** (fork commit `dec7d447a6`; **unsound on `main` until
    the pin moves**): the must-fail test in C23 and C++20 (`internal/pending/m5b/record-drafts.md` 1).
 
 8. **Type-transforming builtins in new places** (`06d634f299`; Audit M2 item 3): without any template the merged front end
    newly accepts `__remove_pointer(int*) x = 0;` as a statement, as the first parameter, as a functional cast and under
-   `sizeof`. Part E gives cerastes's verdict on each; a must-fail test for `__remove_extent(int[n++]) x` (evaluated by
-   EDG and g++, not by clang; a variable length array to cerastes).
+   `sizeof`. Part E: cerastes verifies the four forms at the tip (`int`, as clang reads them); the pin move adds a must-verify and a
+   must-fail pair, or refuses the builtins by name. `__remove_extent(int[n++]) x` (evaluated by EDG and g++, not by clang) is refused
+   (a variable length array): a must-fail test.
 9. **A must-fail test for a gap of commit P that the merge closes** (`6def11fe3b`; Audit M2 item 9): a temporary whose
    destructor forbids constant evaluation, made before the constexpr stack grows, was evaluated.
 
-10. **A pin for a structured binding** (upstream changed them twice, `e88c89dc43`, `3071f65c42`; no cerastes test has one):
+10. **Audit B's missing tests** (`internal/notes/m5.md` line 11 and its neighbours; the plan's §5).
+11. **A pin for a structured binding** (upstream changed them twice, `e88c89dc43`, `3071f65c42`; no cerastes test has one):
     `auto [a, b] = s;` is refused today (`unsupported_expression`, run on 2026-12-23).
+
+### F-E, a wrong constant at today's pin that the merge fixes (`b85cc47537`)
+
+The pin's evaluator gives 9 for a `constexpr` function whose `switch` enters a `for` loop through a `case` label; the merge, and C++, give 5 (T-U's probe `p15`).
+Not reachable: cerastes refuses a `constexpr` function and any call evaluated at compile time (run at the pin and the tip, 2026-12-23). T-U's other probes run through
+both builds: `p05` (Viper and walk identical; 3 lines of `--il_display`), `p10` (refused at both; the destructor the pin dropped is in the IL now), `p12` (refused at both, IL identical).
 
 ## Open audit findings, with homes
 
@@ -285,6 +325,14 @@ reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix
   (reproduce on unmodified upstream, then `internal/edg_bugs/`) and M5's list.
 - **An internal error** for a contract behind old-style parameter declarations, `int f(x) int x; [[...]] { ... }`
   (Audit M2 item 4; fail closed; older than the merge). Home: the upstream draft's to-do.
+- **The C++ generator leaves a `[[...]]` group open** that ends in a registered attribute (`cp_gen_be.c` 7809, since
+  `ae98d79a22`; run T): only code written by `cpfe-cp` is broken; cerastes does not build it. `GH-first-decl-ok` and
+  `GH-first-decl-clang-ok` case 4 are recorded as failures for it. Home: **a fork commit in session 2**, which removes the two
+  lines of `edg_x86_64_cp/changes.log` and the four `edg_x86_64_cp.4.*` files; its test covers a registered attribute last in a
+  mixed group, and a `using` prefix with only registered attributes on a first declaration and on a redeclaration.
+- **Upstream's new configuration `edg_variants_cp`** (never run by us) inherits `edg_x86_64_cp`'s recordings but keeps the old
+  macros, so `GH-generic-lambda-substitution` 1, 2, 4, 6 and 8 probably fail there without a recording (the read of the
+  fix-ups, not run). Home: session 3's measure of upstream's new configurations.
 - **For probes on a stock `cpfe` in clang or GNU mode:** an uninstantiated function template is not scanned there; use
   `--no_defer_parse_function_templates --instantiate=used`, else "no diagnostic" proves nothing (Audit M2 item 1).
 - **A contract of a template that depends on a parameter is not converted to `bool`** in the instance (lane R; older
@@ -300,6 +348,12 @@ reproducible builds (`78685b6e44`); `dc73b29aaa` (the pin has the fork's own fix
   pin move adds the forms as tests.** Home of the wrong fold: session 2's Part U.
 - **Microsoft mode only:** `enum E9;` in a lambda of a contract of a template is accepted and `sizeof` of it stays dependent in
   the instance (Audit R's second read). In cerastes's mode the form is an error. Home: the upstream draft's known limitations.
+- **Smaller notes, each with its home.** M5's users meet them, all fail closed: a contract's lambda with `-> T` or `sizeof...` is refused in a template; an error that
+  only the instance has is printed twice (Audit R 8, its re-read 5); the type `T (*)[N]` with N = 0 in such a lambda is accepted since R1, as clang and g++ do (Audit R 7: M5's list). M8's list of
+  EDG differences: `__attribute__((alias("lem")))` names a lemma in a string (a native build fails to link); the pragmas EDG knows and says nothing about (`STDC FP_CONTRACT`, `FENV_ACCESS`,
+  `GCC target`, `push_options`, `pack`, `weak`, `redefine_extname`), the same at the pin (Audit M2 6). Session 2, to read: the function-template twin of `decl_routine` for a mismatch that only warns
+  (Audit Q's re-read 7; lane Q read it and found none), an assertion that EDG never matches a registered name itself (note 4); `declarator.h` 216 to 226, a macro between another and its comment (Audit M1 7).
+  A user's own `__builtin_abs` with another type (Audit Q F1): the fork refuses the flag there; cerastes refuses the call of the builtin, not run without one.
 - **EDG keeps two templates** for `constexpr int f(auto)` and `template<class T> constexpr int f(T)` (Audit Q F3): a mark
   on the second is accepted after an evaluation of the first; every later call is ambiguous. Home: M8's list.
 

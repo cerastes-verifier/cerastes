@@ -1,0 +1,4 @@
+[[maybe_unused]] void a();
+void z();
+void b();
+[[maybe_unused]] void c();

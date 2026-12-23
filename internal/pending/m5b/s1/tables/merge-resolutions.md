@@ -57,10 +57,33 @@ CREATE_LEXICAL_TYPEREFS = DEFAULT_RECORD_FORM_OF_NAME_REFERENCE; cerastes's conf
 and sets neither macro (cmake/EdgFrontEnd.cmake), so it should be FALSE there [I: not built].
 
 ## 3. Fix-ups after the merge commit
-None so far (run M decides).
 
-## 4. Checks at the merge commit
+### 3.1 c915b633c1 (on m5b-asm, after the lanes' 14 commits): five _cp recordings of GH-generic-lambda-substitution
+- Run M (81af5f444b): cases 1, 2, 4, 6, 8 in edg_x86_64_cp, recorded FAIL, were PASS--OUTPUT MISMATCH (observed
+  output empty).
+- Cause: upstream cb9b7b6ac5 (GH #348; in the merge) adds ALL_TEMPLATE_INFO_IN_IL=1 and PARENS_IN_IL=1 to
+  cmake/macro-conf/default/cpfe-cp.cmakedef. Found by bisecting 7d987c9fcd..5f9fcbce53 on upstream alone
+  (cpfe-cp writes case 1's lambda with its body), then all five cases checked at c7ca1803e3 (empty bodies) and at
+  cb9b7b6ac5 (written in full).
+- Change: the five FAIL lines out of tests/expectations/edg_x86_64_cp/changes.log; the five
+  .rto/edg_x86_64_cp.{1,2,4,6,8}.1.txt removed, so default.N.1.txt (header line only: no output) holds; observed
+  output of run M: 0 bytes in each. Cases 3, 5, 7, 9 and every other file untouched. No source file.
+- The old recordings held a back-end defect (generated C++ that did not compile), no fork rule or front-end
+  diagnostic. The cerastes build does not read that .cmakedef file (it sets ALL_TEMPLATE_INFO_IN_IL=1 itself, not PARENS_IN_IL), so its configuration is unchanged.
+
+## 5. Checks at the merge commit (written before 3.1 and 3.2)
 - Native stock build (clang-21) of 81af5f444b's tree: builds, 0 warnings in the log. ($S/m/stock)
 - Every changes/GH-* test (139 files, 1976 runs: cpfe and cpfe-cp, every option set and case, --no_wrap_diagnostics
   --no_code_gen): output and exit status identical between c7c4769bca ($S/m/base) and the merge ($S/m/cmp-gh.py,
   $S/m/cmp-gh.txt).
+
+### 3.2 7ca74c058a (on m5b-asm, the tip): two _cp cases recorded as FAIL, and over-long lines wrapped
+- Run T (e5e358c3a9): GH-first-decl-ok and GH-first-decl-clang-ok case 4 FAIL--OUTPUT MISMATCH in edg_x86_64_cp.
+- Cause, a fork defect older than this session (since ae98d79a22): gen_attributes_full (cp_gen_be.c) skips an
+  ak_registered attribute before the group end is written, so a [[...]] group that ends in one stays open.
+  c7c4769bca writes the same; unmodified upstream does not. Reproducer: $S/m/bug-cpgen-group/. Not fixed (the
+  orchestrator: a session-2 fork commit with a test that turns the two FAIL lines into passes).
+- Change: two FAIL lines in edg_x86_64_cp/changes.log and the two tests' .rto/edg_x86_64_cp.4.{1,matches}.txt, made
+  by edgy -W on the box (the log's re-sorting by edgy not taken).
+- Also: the 10 lines of this session's commits over 79 columns wrapped (attribute.h, decls.h, exprutil.h, il.c
+  comments and one prototype's indentation; ext_intf.rst paragraphs reflowed). No token or word changed.

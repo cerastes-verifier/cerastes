@@ -8,16 +8,17 @@ changes; nothing here is in force before that. "Fork" is the organization's EDG 
 A registered attribute in front of a declaration with several declarators belongs to each of them. Before fork commit
 "every declarator gets ..." (session 1), an attribute with `RAF_MUST_MATCH` was removed from the list the declarators
 share when the first of them already had it, and the later ones lost it without a diagnostic. **This was unsound in
-cerastes** (every version since the entity-attached attributes, record 0006): in
+cerastes** (every version since the entity-attached attributes, record 0006): with
 
-    void aa(void) CERASTES_REQUIRES(g > 0);
-    CERASTES_REQUIRES(g > 0) void aa(void), bb(void) CERASTES_ENSURES(1);
+    void aa(void) CERASTES_REQUIRES(cerastes_owns(g) && g > 0) CERASTES_ENSURES(cerastes_owns(g));
+    CERASTES_REQUIRES(cerastes_owns(g) && g > 0) CERASTES_ENSURES(cerastes_owns(g)) void aa(void), bb(void) CERASTES_ENSURES(1);
 
-`bb` kept only its `ensures`, and a call of it was not checked against `g > 0` (seen in the Viper on 2026-12-23;
-Silicon not run). It needed all of: the leading position, two declarators, the first already declared with the same
-contract, and another clause on the second (without one the call is refused, `call_without_contract`; a leading
-contract that is not lost is refused, `contract_not_after_parameters`). After the pin move `bb` has the attribute and
-cerastes refuses it for its position. The pin move adds the must-fail test (C23 and C++20).
+`bb` kept only `ensures(1)`, and a caller that sets `g = 0` and calls `bb` **verified** (2026-12-23, Silicon, today's pin, C23
+and C++20: `internal/pending/m5b/s1/probes/lead-hole2/h1.c`, `h1.cpp`; the twin with the contract behind `bb` is a
+`precondition` error). It needed all of: the leading position, two declarators, the first already declared with the same
+contract, and another clause on the second (without one the call is refused, `call_without_contract`; a leading contract
+that is not lost is refused, `contract_not_after_parameters`). After the pin move `bb` has the attribute and cerastes
+refuses it for its position. The pin move adds the two programs as must-fail tests.
 
 ## 2. `RAF_FIRST_DECLARATION` (record 0006, where `predicate` and `pure` forbid constant evaluation; record 0007, "P")
 
@@ -33,7 +34,7 @@ in several namespaces count as one function, and so does a second entry that the
 warning about a clash (a `__builtin_*` declared with another type in C). EDG's stock
 build scans a template's body at its instantiation in clang mode, so a mark between the definition and the
 instantiation is accepted there, and nothing can have been evaluated before it; cerastes's configuration scans the body
-at the definition (by reading; Part E runs it), and a use in it is then a first declaration's use as any other. The pin move sets the flag on `predicate` and `pure`.
+at the definition and refuses such a mark (run in session 1's rehearsal). The pin move sets the flag on `predicate` and `pure`.
 
 ## 3. An error in a lambda of a contract is never silent (record 0007, "J" and the `decltype` limit; commit R)
 

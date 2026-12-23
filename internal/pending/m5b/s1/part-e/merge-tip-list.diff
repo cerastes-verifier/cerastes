@@ -1,0 +1,451 @@
+--- merge/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp
++++ tip/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp
+@@ -1,99 +1,2 @@
+ # exit 2
+-routine all_pos prototype body @ L8:6
+-  returns bool
+-  param 1 data: T *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L8:16
+-  attr [[maybe_unused]] on param 2 @ L8:42
+-  attr [[cerastes::requires]] on routine @ L9:3
+-    arg 1 @ L9:21
+-      op eok_bool_cast type_kind=tk_template_param type=bool @ L9:21
+-        op eok_call type_kind=tk_unknown type=<tptk_unknown> @ L9:37
+-          tconst tpck_unknown_function cerastes::forall type=<tptk_unknown> @ L9:21
+-          lambda <lambda@L9:38> @ L9:38
+-            body return
+-              op eok_lor type_kind=tk_integer type=<tptk_unknown> @ L9:101
+-                op eok_not type_kind=tk_integer type=bool @ L9:82
+-                  op eok_land type_kind=tk_integer type=bool @ L9:91
+-                    op eok_le type_kind=tk_integer type=bool @ L9:86
+-                      const 0 type=int @ L9:84
+-                      var i: int decl=L9:45 @ L9:89
+-                    op eok_lt type_kind=tk_integer type=bool @ L9:96
+-                      var i: int decl=L9:45 @ L9:94
+-                      var m: int decl=L9:70 @ L9:98
+-                op eok_gt type_kind=tk_template_param type=<tptk_unknown> @ L9:109
+-                  op eok_subscript type_kind=tk_pointer type=<tptk_unknown> @ L9:105
+-                    var a: T * decl=L9:63 @ L9:104
+-                    var i: int decl=L9:45 @ L9:106
+-                  const 0 type=int @ L9:111
+-          param 1 data: T * lvalue @ L9:117
+-          param 2 n: int lvalue @ L9:123
+-routine all_pos instance body @ L8:6
+-  returns bool
+-  param 1 data: int *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L8:16
+-  attr [[maybe_unused]] on param 2 @ L8:42
+-  template all_pos args <T=int>
+-  attr [[cerastes::requires]] on routine @ L9:3
+-    arg 1 @ L9:21
+-      op eok_call type_kind=tk_unknown type=bool @ L9:37
+-        routine cerastes::forall args <F=<lambda@L9:38>, Free=pack{int *, int}>: bool (*)(<lambda@L9:38>, int *const &, const int &) noexcept @ L9:21
+-        lambda <lambda@L9:38> @ L9:38
+-          body return
+-            node enk_error type=<error-type> @ L9:82 (children not printed)
+-        op eok_reference_to type_kind=tk_pointer type=int *const & @ L9:117
+-          op eok_lvalue_adjust type_kind=tk_pointer type=int *const lvalue @ L9:117
+-            param 1 data: int * lvalue @ L9:117
+-        op eok_reference_to type_kind=tk_pointer type=const int & @ L9:123
+-          op eok_lvalue_adjust type_kind=tk_integer type=const int lvalue @ L9:123
+-            param 2 n: int lvalue @ L9:123
+-routine <lambda@L9:38>::<unnamed> plain implicit nobody @ L9:3
+-  returns void
+-  param 1 _: <lambda@L9:38> &&
+-routine <lambda@L9:38>::<unnamed> plain implicit nobody @ L9:3
+-  returns void
+-  param 1 _: const <lambda@L9:38> &
+-routine <lambda@L9:38>::_FUN plain implicit nobody @ L9:3
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L9:38>::operator bool (*)(int, int *, int) plain implicit body @ L9:3
+-  returns bool (*)(int, int *, int)
+-routine <lambda@L9:38>::operator() plain body @ L9:3
+-  returns <error-type>
+-  param 1 i: int
+-  param 2 a: <error-type>
+-  param 3 m: int
+-routine <lambda@L9:38>::operator() plain body @ L9:3
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L9:38>::operator= plain implicit nobody @ L9:3
+-  returns <lambda@L9:38> &
+-  param 1 _: const <lambda@L9:38> &
+-routine <lambda@L9:38>::operator= plain implicit nobody @ L9:3
+-  returns <lambda@L9:38> &
+-  param 1 _: const <lambda@L9:38> &
+-routine <lambda@L9:38>::operator() prototype body @ L9:3
+-  returns auto
+-  param 1 i: int
+-  param 2 a: T *
+-  param 3 m: int
+-  op eok_lor type_kind=tk_integer type=<tptk_unknown> @ L9:3
+-  op eok_not type_kind=tk_integer type=bool @ L9:3
+-  op eok_land type_kind=tk_integer type=bool @ L9:3
+-  op eok_le type_kind=tk_integer type=bool @ L9:3
+-  op eok_lt type_kind=tk_integer type=bool @ L9:3
+-  op eok_gt type_kind=tk_template_param type=<tptk_unknown> @ L9:3
+-  op eok_subscript type_kind=tk_pointer type=<tptk_unknown> @ L9:3
+-routine <lambda@L9:38>::operator= prototype implicit nobody @ L9:3
+-  returns <lambda@L9:38> &
+-  param 1 _: const <lambda@L9:38> &
+-routine use plain body @ L14:6
+-  returns bool
+-  param 1 p: int *
+-end walk: 13 routines reported, 0 routines with bodies in non-system files outside the primary file
+ 
+@@ -101,16 +4,9 @@
+ "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp",
+-          line 9: error: an annotation argument is erroneous after template
+-          substitution (error expression)
++          line 9: error: bad attribute argument substitution
+     CERASTES_REQUIRES(cerastes::forall([](int i, decltype(data) a, int m) { return !(0 <= i && i < m) || a[i] > 0; }, data, n)) // <- error
+-                                                                                   ^
+-          detected during instantiation of "all_pos<int>"
++                      ^
++          detected during instantiation of "all_pos" based on template argument
++                    <int> at line 16
+ 
+-"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp",
+-          line 9: error: this version cannot check this part of an annotation:
+-          an expression of kind enk_error
+-    CERASTES_REQUIRES(cerastes::forall([](int i, decltype(data) a, int m) { return !(0 <= i && i < m) || a[i] > 0; }, data, n)) // <- error
+-                                                                                   ^
+-          detected during instantiation of "all_pos<int>"
++1 error detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
+ 
+-2 errors detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
+-
+--- merge/tests__annotations__negative__forall_function_template_decltype.cpp
++++ tip/tests__annotations__negative__forall_function_template_decltype.cpp
+@@ -1,99 +1,2 @@
+ # exit 2
+-routine all_pos prototype body @ L10:6
+-  returns bool
+-  param 1 data: T *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L10:16
+-  attr [[maybe_unused]] on param 2 @ L10:42
+-  attr [[cerastes::requires]] on routine @ L10:64
+-    arg 1 @ L10:82
+-      op eok_bool_cast type_kind=tk_template_param type=bool @ L10:82
+-        op eok_call type_kind=tk_unknown type=<tptk_unknown> @ L10:98
+-          tconst tpck_unknown_function cerastes::forall type=<tptk_unknown> @ L10:82
+-          lambda <lambda@L10:99> @ L10:99
+-            body return
+-              op eok_lor type_kind=tk_integer type=<tptk_unknown> @ L10:162
+-                op eok_not type_kind=tk_integer type=bool @ L10:143
+-                  op eok_land type_kind=tk_integer type=bool @ L10:152
+-                    op eok_le type_kind=tk_integer type=bool @ L10:147
+-                      const 0 type=int @ L10:145
+-                      var i: int decl=L10:106 @ L10:150
+-                    op eok_lt type_kind=tk_integer type=bool @ L10:157
+-                      var i: int decl=L10:106 @ L10:155
+-                      var m: int decl=L10:131 @ L10:159
+-                op eok_gt type_kind=tk_template_param type=<tptk_unknown> @ L10:170
+-                  op eok_subscript type_kind=tk_pointer type=<tptk_unknown> @ L10:166
+-                    var a: T * decl=L10:124 @ L10:165
+-                    var i: int decl=L10:106 @ L10:167
+-                  const 0 type=int @ L10:172
+-          param 1 data: T * lvalue @ L10:178
+-          param 2 n: int lvalue @ L10:184
+-routine all_pos instance body @ L10:6
+-  returns bool
+-  param 1 data: int *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L10:16
+-  attr [[maybe_unused]] on param 2 @ L10:42
+-  template all_pos args <T=int>
+-  attr [[cerastes::requires]] on routine @ L10:64
+-    arg 1 @ L10:82
+-      op eok_call type_kind=tk_unknown type=bool @ L10:98
+-        routine cerastes::forall args <F=<lambda@L10:99>, Free=pack{int *, int}>: bool (*)(<lambda@L10:99>, int *const &, const int &) noexcept @ L10:82
+-        lambda <lambda@L10:99> @ L10:99
+-          body return
+-            node enk_error type=<error-type> @ L10:143 (children not printed)
+-        op eok_reference_to type_kind=tk_pointer type=int *const & @ L10:178
+-          op eok_lvalue_adjust type_kind=tk_pointer type=int *const lvalue @ L10:178
+-            param 1 data: int * lvalue @ L10:178
+-        op eok_reference_to type_kind=tk_pointer type=const int & @ L10:184
+-          op eok_lvalue_adjust type_kind=tk_integer type=const int lvalue @ L10:184
+-            param 2 n: int lvalue @ L10:184
+-routine <lambda@L10:99>::<unnamed> plain implicit nobody @ L10:64
+-  returns void
+-  param 1 _: <lambda@L10:99> &&
+-routine <lambda@L10:99>::<unnamed> plain implicit nobody @ L10:64
+-  returns void
+-  param 1 _: const <lambda@L10:99> &
+-routine <lambda@L10:99>::_FUN plain implicit nobody @ L10:64
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L10:99>::operator bool (*)(int, int *, int) plain implicit body @ L10:64
+-  returns bool (*)(int, int *, int)
+-routine <lambda@L10:99>::operator() plain body @ L10:64
+-  returns <error-type>
+-  param 1 i: int
+-  param 2 a: <error-type>
+-  param 3 m: int
+-routine <lambda@L10:99>::operator() plain body @ L10:64
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L10:99>::operator= plain implicit nobody @ L10:64
+-  returns <lambda@L10:99> &
+-  param 1 _: const <lambda@L10:99> &
+-routine <lambda@L10:99>::operator= plain implicit nobody @ L10:64
+-  returns <lambda@L10:99> &
+-  param 1 _: const <lambda@L10:99> &
+-routine <lambda@L10:99>::operator() prototype body @ L10:64
+-  returns auto
+-  param 1 i: int
+-  param 2 a: T *
+-  param 3 m: int
+-  op eok_lor type_kind=tk_integer type=<tptk_unknown> @ L10:64
+-  op eok_not type_kind=tk_integer type=bool @ L10:64
+-  op eok_land type_kind=tk_integer type=bool @ L10:64
+-  op eok_le type_kind=tk_integer type=bool @ L10:64
+-  op eok_lt type_kind=tk_integer type=bool @ L10:64
+-  op eok_gt type_kind=tk_template_param type=<tptk_unknown> @ L10:64
+-  op eok_subscript type_kind=tk_pointer type=<tptk_unknown> @ L10:64
+-routine <lambda@L10:99>::operator= prototype implicit nobody @ L10:64
+-  returns <lambda@L10:99> &
+-  param 1 _: const <lambda@L10:99> &
+-routine use plain body @ L15:6
+-  returns bool
+-  param 1 p: int *
+-end walk: 13 routines reported, 0 routines with bodies in non-system files outside the primary file
+ 
+@@ -101,16 +4,9 @@
+ "tests/annotations/negative/forall_function_template_decltype.cpp", line 10:
+-          error: an annotation argument is erroneous after template
+-          substitution (error expression)
++          error: bad attribute argument substitution
+   bool all_pos([[maybe_unused]] T* data, [[maybe_unused]] int n) CERASTES_REQUIRES(cerastes::forall([](int i, decltype(data) a, int m) { return !(0 <= i && i < m) || a[i] > 0; }, data, n))
+-                                                                                                                                                ^
+-          detected during instantiation of "all_pos<int>"
++                                                                                   ^
++          detected during instantiation of "all_pos" based on template argument
++                    <int> at line 17
+ 
+-"tests/annotations/negative/forall_function_template_decltype.cpp", line 10:
+-          error: this version cannot check this part of an annotation: an
+-          expression of kind enk_error
+-  bool all_pos([[maybe_unused]] T* data, [[maybe_unused]] int n) CERASTES_REQUIRES(cerastes::forall([](int i, decltype(data) a, int m) { return !(0 <= i && i < m) || a[i] > 0; }, data, n))
+-                                                                                                                                                ^
+-          detected during instantiation of "all_pos<int>"
++1 error detected in the compilation of "tests/annotations/negative/forall_function_template_decltype.cpp".
+ 
+-2 errors detected in the compilation of "tests/annotations/negative/forall_function_template_decltype.cpp".
+-
+--- merge/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp
++++ tip/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp
+@@ -1,76 +1,2 @@
+ # exit 2
+-routine all_pos prototype body @ L9:6
+-  returns bool
+-  param 1 data: T *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L9:16
+-  attr [[maybe_unused]] on param 2 @ L9:42
+-  attr [[cerastes::requires]] on routine @ L9:64
+-    arg 1 @ L9:82
+-      op eok_bool_cast type_kind=tk_template_param type=bool @ L9:82
+-        op eok_call type_kind=tk_unknown type=<tptk_unknown> @ L9:98
+-          tconst tpck_unknown_function cerastes::forall type=<tptk_unknown> @ L9:82
+-          lambda <lambda@L9:99> @ L9:99
+-            body return
+-              op eok_ge type_kind=tk_integer type=bool @ L9:135
+-                var i: int decl=L9:106 @ L9:133
+-                const 0 type=int @ L9:138
+-          param 2 n: int lvalue @ L9:144
+-routine all_pos instance body @ L9:6
+-  returns bool
+-  param 1 data: int *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L9:16
+-  attr [[maybe_unused]] on param 2 @ L9:42
+-  template all_pos args <T=int>
+-  attr [[cerastes::requires]] on routine @ L9:64
+-    arg 1 @ L9:82
+-      op eok_call type_kind=tk_unknown type=bool @ L9:98
+-        routine cerastes::forall args <F=<lambda@L9:99>, Free=pack{int}>: bool (*)(<lambda@L9:99>, const int &) noexcept @ L9:82
+-        lambda <lambda@L9:99> @ L9:99
+-          body return
+-            op eok_ge type_kind=tk_integer type=bool @ L9:135
+-              var i: int decl=L9:106 @ L9:133
+-              const 0 type=int @ L9:138
+-        op eok_reference_to type_kind=tk_pointer type=const int & @ L9:144
+-          op eok_lvalue_adjust type_kind=tk_integer type=const int lvalue @ L9:144
+-            param 2 n: int lvalue @ L9:144
+-routine <lambda@L9:99>::<unnamed> plain implicit nobody @ L9:64
+-  returns void
+-  param 1 _: <lambda@L9:99> &&
+-routine <lambda@L9:99>::<unnamed> plain implicit nobody @ L9:64
+-  returns void
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::_FUN plain implicit nobody @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 m: int
+-routine <lambda@L9:99>::operator bool (*)(int, int) plain implicit body @ L9:64
+-  returns bool (*)(int, int)
+-routine <lambda@L9:99>::operator() plain body @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 m: <error-type>
+-routine <lambda@L9:99>::operator() plain body @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 m: int
+-routine <lambda@L9:99>::operator= plain implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::operator= plain implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::operator() prototype body @ L9:64
+-  returns auto
+-  param 1 i: int
+-  param 2 m: int
+-  op eok_ge type_kind=tk_integer type=bool @ L9:64
+-routine <lambda@L9:99>::operator= prototype implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine use plain body @ L14:6
+-  returns bool
+-  param 1 p: int *
+-end walk: 13 routines reported, 0 routines with bodies in non-system files outside the primary file
+ 
+@@ -78,7 +4,7 @@
+ "tests/annotations/negative/forall_function_template_decltype_plain_param.cpp",
+-          line 9: error: an annotation argument is erroneous after template
+-          substitution (error type)
++          line 9: error: bad attribute argument substitution
+   bool all_pos([[maybe_unused]] T* data, [[maybe_unused]] int n) CERASTES_REQUIRES(cerastes::forall([](int i, decltype(n) m) { return i >= 0; }, n))
+-                                                                                                    ^
+-          detected during instantiation of "all_pos<int>"
++                                                                                   ^
++          detected during instantiation of "all_pos" based on template argument
++                    <int> at line 16
+ 
+--- merge/tests__annotations__negative__forall_function_template_decltype_unused.cpp
++++ tip/tests__annotations__negative__forall_function_template_decltype_unused.cpp
+@@ -1,97 +1,2 @@
+ # exit 2
+-routine all_pos prototype body @ L9:6
+-  returns bool
+-  param 1 data: T *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L9:16
+-  attr [[maybe_unused]] on param 2 @ L9:42
+-  attr [[cerastes::requires]] on routine @ L9:64
+-    arg 1 @ L9:82
+-      op eok_bool_cast type_kind=tk_template_param type=bool @ L9:82
+-        op eok_call type_kind=tk_unknown type=<tptk_unknown> @ L9:98
+-          tconst tpck_unknown_function cerastes::forall type=<tptk_unknown> @ L9:82
+-          lambda <lambda@L9:99> @ L9:99
+-            body return
+-              op eok_not type_kind=tk_integer type=bool @ L9:143
+-                op eok_land type_kind=tk_integer type=bool @ L9:152
+-                  op eok_le type_kind=tk_integer type=bool @ L9:147
+-                    const 0 type=int @ L9:145
+-                    var i: int decl=L9:106 @ L9:150
+-                  op eok_lt type_kind=tk_integer type=bool @ L9:157
+-                    var i: int decl=L9:106 @ L9:155
+-                    var m: int decl=L9:131 @ L9:159
+-          param 1 data: T * lvalue @ L9:166
+-          param 2 n: int lvalue @ L9:172
+-routine all_pos instance body @ L9:6
+-  returns bool
+-  param 1 data: int *
+-  param 2 n: int
+-  attr [[maybe_unused]] on param 1 @ L9:16
+-  attr [[maybe_unused]] on param 2 @ L9:42
+-  template all_pos args <T=int>
+-  attr [[cerastes::requires]] on routine @ L9:64
+-    arg 1 @ L9:82
+-      op eok_call type_kind=tk_unknown type=bool @ L9:98
+-        routine cerastes::forall args <F=<lambda@L9:99>, Free=pack{int *, int}>: bool (*)(<lambda@L9:99>, int *const &, const int &) noexcept @ L9:82
+-        lambda <lambda@L9:99> @ L9:99
+-          body return
+-            op eok_not type_kind=tk_integer type=bool @ L9:143
+-              op eok_land type_kind=tk_integer type=bool @ L9:152
+-                op eok_le type_kind=tk_integer type=bool @ L9:147
+-                  const 0 type=int @ L9:145
+-                  var i: int decl=L9:106 @ L9:150
+-                op eok_lt type_kind=tk_integer type=bool @ L9:157
+-                  var i: int decl=L9:106 @ L9:155
+-                  var m: int decl=L9:131 @ L9:159
+-        op eok_reference_to type_kind=tk_pointer type=int *const & @ L9:166
+-          op eok_lvalue_adjust type_kind=tk_pointer type=int *const lvalue @ L9:166
+-            param 1 data: int * lvalue @ L9:166
+-        op eok_reference_to type_kind=tk_pointer type=const int & @ L9:172
+-          op eok_lvalue_adjust type_kind=tk_integer type=const int lvalue @ L9:172
+-            param 2 n: int lvalue @ L9:172
+-routine <lambda@L9:99>::<unnamed> plain implicit nobody @ L9:64
+-  returns void
+-  param 1 _: <lambda@L9:99> &&
+-routine <lambda@L9:99>::<unnamed> plain implicit nobody @ L9:64
+-  returns void
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::_FUN plain implicit nobody @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L9:99>::operator bool (*)(int, int *, int) plain implicit body @ L9:64
+-  returns bool (*)(int, int *, int)
+-routine <lambda@L9:99>::operator() plain body @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 a: <error-type>
+-  param 3 m: int
+-routine <lambda@L9:99>::operator() plain body @ L9:64
+-  returns bool
+-  param 1 i: int
+-  param 2 a: int *
+-  param 3 m: int
+-routine <lambda@L9:99>::operator= plain implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::operator= plain implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine <lambda@L9:99>::operator() prototype body @ L9:64
+-  returns auto
+-  param 1 i: int
+-  param 2 a: T *
+-  param 3 m: int
+-  op eok_not type_kind=tk_integer type=bool @ L9:64
+-  op eok_land type_kind=tk_integer type=bool @ L9:64
+-  op eok_le type_kind=tk_integer type=bool @ L9:64
+-  op eok_lt type_kind=tk_integer type=bool @ L9:64
+-routine <lambda@L9:99>::operator= prototype implicit nobody @ L9:64
+-  returns <lambda@L9:99> &
+-  param 1 _: const <lambda@L9:99> &
+-routine use plain body @ L14:6
+-  returns bool
+-  param 1 p: int *
+-end walk: 13 routines reported, 0 routines with bodies in non-system files outside the primary file
+ 
+@@ -99,7 +4,7 @@
+ "tests/annotations/negative/forall_function_template_decltype_unused.cpp", line
+-          9: error: an annotation argument is erroneous after template
+-          substitution (error type)
++          9: error: bad attribute argument substitution
+   bool all_pos([[maybe_unused]] T* data, [[maybe_unused]] int n) CERASTES_REQUIRES(cerastes::forall([](int i, decltype(data) a, int m) { return !(0 <= i && i < m); }, data, n))
+-                                                                                                    ^
+-          detected during instantiation of "all_pos<int>"
++                                                                                   ^
++          detected during instantiation of "all_pos" based on template argument
++                    <int> at line 16
+ 

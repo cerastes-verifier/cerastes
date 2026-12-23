@@ -1,0 +1,13 @@
+--- merge/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp.c++20.txt
++++ tip/doc__modules__ROOT__examples__annotations__errors__forall_decltype_parameter.cpp.c++20.txt
+@@ -3,7 +3,5 @@
+ ---stderr---
+-"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 82): error #cerastes-annotation_substitution_error: an annotation argument is erroneous after template substitution (error expression)
+-          detected during instantiation of "all_pos<int>"
+-"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 82): error #cerastes-unsupported_annotation_expression: this version cannot check this part of an annotation: an expression of kind enk_error
+-          detected during instantiation of "all_pos<int>"
+-2 errors detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
++"doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp", line 9 (col. 21): error #1867: bad attribute argument substitution
++          detected during instantiation of "all_pos" based on template argument <int> at line 16
++1 error detected in the compilation of "doc/modules/ROOT/examples/annotations/errors/forall_decltype_parameter.cpp".
+ 

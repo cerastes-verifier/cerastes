@@ -1,0 +1,114 @@
+--- base/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp
++++ merge/tests__annotations__negative__forall_function_template_decltype_plain_param.cpp
+@@ -64,3 +64,3 @@
+ routine <lambda@L9:99>::operator() prototype body @ L9:64
+-  returns bool
++  returns auto
+   param 1 i: int
+--- base/tests__annotations__negative__forall_function_template_decltype_unused.cpp
++++ merge/tests__annotations__negative__forall_function_template_decltype_unused.cpp
+@@ -81,3 +81,3 @@
+ routine <lambda@L9:99>::operator() prototype body @ L9:64
+-  returns bool
++  returns auto
+   param 1 i: int
+--- base/tests__annotations__negative__generic_lambda_pack_in_template_contract.cpp
++++ merge/tests__annotations__negative__generic_lambda_pack_in_template_contract.cpp
+@@ -8,9 +8,2 @@
+                                           ^
+-          detected during instantiation of "inc" based on template argument
+-                    <int> at line 19
+-
+-"tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp", line
+-          12: error: pack expansion does not make use of any argument packs
+-  T inc(T v) CERASTES_REQUIRES([](auto a, auto... b) -> bool { return a > 0; }(v)) CERASTES_ENSURES(r, r > v)
+-                                              ^
+           detected during instantiation of "inc" based on template argument
+@@ -40,3 +33,3 @@
+ 
+-4 errors detected in the compilation of "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp".
++3 errors detected in the compilation of "tests/annotations/negative/generic_lambda_pack_in_template_contract.cpp".
+ 
+--- base/tests__il__m3__p3d_diag_pragmas.cpp
++++ merge/tests__il__m3__p3d_diag_pragmas.cpp
+@@ -33,6 +33,2 @@
+ 
+-"tests/il/m3/p3d_diag_pragmas.cpp", line 17: warning: unrecognized GCC pragma
+-  #pragma GCC diagnostic ignored "-Woverflow"
+-              ^
+-
+ "tests/il/m3/p3d_diag_pragmas.cpp", line 18: warning: integer operation result
+--- base/tests__memory__negative__reject_const_laundering_arg.cpp
++++ merge/tests__memory__negative__reject_const_laundering_arg.cpp
+@@ -1,11 +1,5 @@
+-# exit 0
+-routine take plain body @ L8:5
+-  returns int
+-  param 1 q: const int **
+-routine laundering_arg plain body @ L13:5
+-  returns int
+-end walk: 2 routines reported, 0 routines with bodies in non-system files outside the primary file
++# exit 2
+ 
+ ---stderr---
+-"tests/memory/negative/reject_const_laundering_arg.cpp", line 18: warning:
++"tests/memory/negative/reject_const_laundering_arg.cpp", line 18: error:
+           argument of type "int **" is incompatible with parameter of type
+@@ -15,2 +9,3 @@
+ 
++1 error detected in the compilation of "tests/memory/negative/reject_const_laundering_arg.cpp".
+ 
+--- base/tests__memory__negative__reject_const_laundering_init.cpp
++++ merge/tests__memory__negative__reject_const_laundering_init.cpp
+@@ -1,8 +1,5 @@
+-# exit 0
+-routine laundering_init plain body @ L8:5
+-  returns int
+-end walk: 1 routines reported, 0 routines with bodies in non-system files outside the primary file
++# exit 2
+ 
+ ---stderr---
+-"tests/memory/negative/reject_const_laundering_init.cpp", line 13: warning: a
++"tests/memory/negative/reject_const_laundering_init.cpp", line 13: error: a
+           value of type "int **" cannot be used to initialize an entity of type
+@@ -12,2 +9,3 @@
+ 
++1 error detected in the compilation of "tests/memory/negative/reject_const_laundering_init.cpp".
+ 
+--- base/tests__memory__negative__reject_qualified_pointer_arg.c
++++ merge/tests__memory__negative__reject_qualified_pointer_arg.c
+@@ -9,2 +9,8 @@
+ ---stderr---
++"tests/memory/negative/reject_qualified_pointer_arg.c", line 18: warning:
++          argument of type "int **" is incompatible with parameter of type
++          "const int *const *"
++    return take(pp);
++                ^
+ 
++
+--- base/tests__memory__negative__reject_qualified_pointer_init.c
++++ merge/tests__memory__negative__reject_qualified_pointer_init.c
+@@ -6,2 +6,8 @@
+ ---stderr---
++"tests/memory/negative/reject_qualified_pointer_init.c", line 13: warning: a
++          value of type "int **" cannot be used to initialize an entity of type
++          "const int *const *"
++    const int *const *cq = pp;
++                           ^
+ 
++
+--- base/tests__scalar__negative__reject_pragma_gcc_diagnostic.c
++++ merge/tests__scalar__negative__reject_pragma_gcc_diagnostic.c
+@@ -6,12 +6,2 @@
+ ---stderr---
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 8: warning:
+-          unrecognized GCC pragma
+-  #pragma GCC diagnostic push
+-              ^
+ 
+-"tests/scalar/negative/reject_pragma_gcc_diagnostic.c", line 13: warning:
+-          unrecognized GCC pragma
+-  #pragma GCC diagnostic pop
+-              ^
+-
+-
