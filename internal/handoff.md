@@ -32,6 +32,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 
 `plan.md`'s order: **M4.7's sessions 6 and 7** (their planning first: question 738, unsound, before the rest; best after S12 is merged, whose changes to loops they build on), M5b's pin move, S10 Security evaluation, S12 (running), S13, S14, S15 at any time before M4.8, M4.8. Whichever session reads this first:
 - **`main` may hold question 1020's fix by then** (branch `q1020-main`, §5): merge it before any proof.
+- **Merging S12 with this row** needs one name added to S12's lint rule for landings (`internal/notes/m4.7.md`, "For sessions 6 and 7").
 - **CI** after the push, macOS included (`git show a2c6abbe:internal/handoff.md`, §1 and §2 step 5).
 - **A full check on a loaded box** can still lose a test to `cerastes verify`'s own 300 s for Silicon (a `.vpr` self-test case has 1800 s since `accbd32e`): run such a test alone before you look further.
 - **A user meets two limits of this row at once** (fail closed; `internal/notes/m8.md`, "From M4.7 session 5"): `push(&head, -1)` (a negative literal is no constant beside a list) and no list built by `push(&head, i)` in a loop. Both go to sessions 6 and 7 (question 803).
@@ -63,7 +64,7 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
   concurrent verifier runs across all sessions and agents together, or 10 `strcmp`-heavy ones**. **The count does not bound the memory:** one Silicon JVM may
   take 14.7 GB (a quarter of the RAM), and four of M4.7's at 12 to 14 GB each got this machine an out-of-memory kill on 2026-12-23 at 03:25Z, which took that session
   down: run a batch of large programs inside a memory-limited slice (`internal/pending/m4.7/s5/tools/memrun`: 34 GB for a session, 12 GB a run, no swap; give each session its own slice name). *The old computer*
-  (`mborland@192.168.1.167`; 16 threads, 31 GB): **down: M5b's session reports that it died under load on 2026-12-23 at 19:51Z, and it did not answer at 20:03Z (ssh, ping); do not plan on it until it is looked at.** Before that (owner, 2026-12-23: reinstalled, passed a one-hour load test, bootstrapped in
+  (`mborland@192.168.1.167`; 16 threads, 31 GB): **up again since 2026-12-23, 20:40Z, with overclocking off (S12's session, whose full check runs there at the owner's request); it had died under M5b's load at about 19:51Z. Whether it now holds under load is what S12's check shows: ask that session or read its status entry first.** Before that (owner, 2026-12-23: reinstalled, passed a one-hour load test, bootstrapped in
   `~/cerastes-lanes/base`), at most 12 concurrent verifier runs, or 5 heavy, over all workers together. **Workers synchronize among themselves by
   checking its load, as on the box**: `uptime`, `free -g`, `pgrep -c java`, `docker ps` before a run and again a minute into it (the later one backs
   off), a memory limit on every run, a lane of one's own (`~/cerastes-lanes/<session>`). The cause of its resets was not found: compare
