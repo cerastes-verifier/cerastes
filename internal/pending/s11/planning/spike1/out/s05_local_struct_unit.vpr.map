@@ -1,0 +1,119 @@
+31	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+31	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+32	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+33	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+34	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+39	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	5	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	6	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	5	5	internal check: well-formedness of the contract of `f`
+41	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	5	5	internal check: Silicon's own check of the postcondition of `f`
+42	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	7	5	internal check: well-formedness of the contract of `f`
+42	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+66	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	9	15	internal check: Silicon's own check of the allocation of `t`
+68	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	10	7	writes `t.a` without owning it: the object it points to may have ended
+72	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	11	7	writes `t.b` without owning it: the object it points to may have ended
+107	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	this loop begins without the permission to `*r`
+108	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	this loop begins without the permission to `*r`
+112	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: automatic range invariant of `i`
+112	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: automatic range invariant of `i`
+113	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	14	3	this loop invariant may not hold on entry
+130	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	14	3	this loop invariant may not be preserved by an iteration
+131	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	15	24	signed `int` subtraction may overflow
+131	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	15	24	signed `int` subtraction may overflow
+132	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+134	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	17	8	dereferences `r`, which may be null
+135	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	17	8	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+138	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	18	6	signed `int` addition may overflow
+141	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the permission to `*r` that it began with
+142	assert.failed[insufficient.permission]	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the permission to `*r` that it began with
+144	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the permission to `t.a` that it began with
+145	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the permission to `t.b` that it began with
+147	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the permission to `*r` that it began with
+150	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	19	3	an iteration of this loop ends without the allocation `*r` that it began with
+153	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	11	reads `t.b` without owning it: the object it points to may have ended
+154	assert.failed	uninitialized	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	11	`t.b` may be read here before it is given a value
+156	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	3	the address of `t.a` may still be in use when its lifetime ends
+157	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	3	the address of `t.b` may still be in use when its lifetime ends
+158	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	3	the address of `t` may still be in use when its lifetime ends
+160	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	20	3	the postcondition of `f` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c:7:this is the postcondition
+162	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	21	1	the address of `t.a` may still be in use when its lifetime ends
+163	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	21	1	the address of `t.b` may still be in use when its lifetime ends
+164	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	21	1	the address of `t` may still be in use when its lifetime ends
+166	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	21	1	control may reach the end of `f` without returning a value
+168	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	21	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+173	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	23	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+174	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	24	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+175	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	23	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+175	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	23	5	internal check: Silicon's own check of the postcondition of `cerastes_s11_unit_int`
+176	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	25	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int`
+176	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	25	5	internal check: Silicon's own check of the postcondition of `cerastes_s11_unit_int`
+186	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	26	the value may not fit in `unsigned long` (a conversion must be exact)
+187	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	28	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+188	assert.failed	conversion	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	26	the value may not fit in `unsigned long` (a conversion must be exact)
+189	assert.failed	precondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	25	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+190	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	25	internal check: Silicon's own check of the precondition of `malloc`
+191	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	27	25	uses the pointer after the object it points to may have ended
+193	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p`, which may not point to an allocation
+194	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+195	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p`, which may not be the start of an allocation
+196	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	the liveness cell of a block is at slot -2
+197	assert.failed	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p` while a pointer to it may still be in use elsewhere
+202	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p` without owning all of it: `*p` is not owned here
+208	assert.failed[insufficient.permission]	invalid-free	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	frees `p` without owning all of it: `*p` is not owned here
+213	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	the range of the value under its flag
+214	call.precondition	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	28	7	internal check: Silicon's own check of the precondition of `free`
+216	assert.failed	postcondition	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	29	3	the postcondition of `cerastes_s11_unit_int` may not hold	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c:25:this is the postcondition
+218	assert.failed	missing-return	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	30	1	control may reach the end of `cerastes_s11_unit_int` without returning a value
+220	assert.failed	leak	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	30	1	`cerastes_s11_unit_int` may return while it still owns an allocation that its `ensures` does not hand back
+226	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+227	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+228	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+228	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+229	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+229	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+235	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+236	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+241	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+242	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	5	5	internal check: well-formedness of the contract of `f (well-formedness)`
+250	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	23	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int (well-formedness)`
+251	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct_unit.c	23	5	internal check: well-formedness of the contract of `cerastes_s11_unit_int (well-formedness)`
+259	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+260	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+268	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/m4.6/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

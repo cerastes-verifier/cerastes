@@ -281,8 +281,13 @@ class ExpectedDiag:
     tag: str  # an EDG diagnostic tag, or `cerastes-<tag>`
     line: int
     file: str | None = None  # a repository-relative header (rejected tests); None: the test file
+    # `rejected <tag> @ none`: the error is printed with no position (a macro of the command line, decision 0011 item 4);
+    # it matches only a diagnostic that has no file, and `line` is 0
+    positionless: bool = False
 
     def __str__(self) -> str:
+        if self.positionless:
+            return f"{self.tag} @ none"
         where = f"{self.file}:" if self.file else ""
         return f"{self.tag} @ {where}L{self.line}"
 
@@ -367,6 +372,9 @@ _ERROR_RE = re.compile(
 # checked against the tables by validate_diag_tags (it needs the build).
 _DIAG_TAG = r"(?:cerastes-[a-z0-9_]+(?:-[a-z0-9_]+)*|[A-Za-z0-9_]+)"
 _REJECTED_RE = re.compile(r"^rejected\s+(?P<tag>" + _DIAG_TAG + r")" + _AT)
+# `rejected <tag> @ none`: one error the driver prints with no position (no file, no line): a macro defined on the command
+# line has none.  The only form that names such an error; without it a position-less error is an unexpected one.
+_REJECTED_NONE_RE = re.compile(r"^rejected\s+(?P<tag>" + _DIAG_TAG + r")\s+@\s+none$")
 _DIAG_RE = re.compile(r"^frontend-(?P<severity>error|warning)\s+(?P<tag>" + _DIAG_TAG
                       + r")\s+@\s+L(?P<line>[1-9][0-9]*)$")
 CERASTES_TAG_PREFIX = "cerastes-"
@@ -586,6 +594,9 @@ def parse_header(text: str, suffix: str) -> Expectation:
             kinds.add("rejected")
             diags.append(ExpectedDiag("error", m.group("tag"), int(m.group("line")),
                                       header_file(m.group("file"), lineno, suffix)))
+        elif m := _REJECTED_NONE_RE.match(body):
+            kinds.add("rejected")
+            diags.append(ExpectedDiag("error", m.group("tag"), 0, None, True))
         else:
             raise HeaderError(f"L{lineno}: cannot parse `expect: {body}`")
     if kinds - {"frontend-diag"} in ({"rejected"}, {"verified"}, {"error"}) \
@@ -1706,6 +1717,8 @@ def compare_diags(expected: list[ExpectedDiag], diags: list[FeDiag], registry: T
     for severity in ("error", "warning"):
         remaining = [d for d in diags if d.severity == severity]
         for d in list(remaining):
+            if d.file is None and any(e.positionless and e.severity == severity for e in expected):
+                continue  # judged below: a `@ none` line may name it, and what it does not name is unexpected
             if not any(same_file(d.file, f) for f in allowed):
                 problems.append(f"unexpected {severity} (in {d.file or 'no file'}): "
                                 f"{_describe(d, registry, d.file)}")
@@ -1713,13 +1726,17 @@ def compare_diags(expected: list[ExpectedDiag], diags: list[FeDiag], registry: T
         unmatched = []
         for e in (x for x in expected if x.severity == severity):
             hit = next((d for d in remaining
-                        if d.tag(registry) == e.tag and d.line == e.line
-                        and same_file(d.file, e.file or filename)), None)
+                        if d.tag(registry) == e.tag
+                        and ((d.file is None and d.line is None) if e.positionless
+                             else (d.line == e.line and same_file(d.file, e.file or filename)))), None)
             if hit is None:
                 unmatched.append(e)
             else:
                 remaining.remove(hit)
         for e in unmatched:
+            if e.positionless:
+                problems.append(f"missing {severity}: expected {e} (an error with no position)")
+                continue
             in_file = [d for d in remaining if same_file(d.file, e.file or filename)]
             same_tag = next((d for d in in_file if d.tag(registry) == e.tag), None)
             same_line = next((d for d in in_file if d.line == e.line), None)

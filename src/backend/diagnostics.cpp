@@ -138,6 +138,8 @@ std::string source_line(const std::string& path, unsigned long line, bool& ok)
             {
                 s.pop_back();
             }
+            // a null character (`ambiguous_source_text` refuses it) would end the excerpt and its line: shown as a blank
+            std::replace(s.begin(), s.end(), '\0', ' ');
             ok = true;
             return s;
         }

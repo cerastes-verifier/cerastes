@@ -1,0 +1,8 @@
+M4.6 session 11: four of the new tests move to tests/annotations (mutate.py reads tests/scalar)
+
+The full check's lint stage (scripts/mutate.py --validate) lexes every must-verify test of tests/scalar and takes neither raw
+string literals nor names outside ASCII: source_macro_for_name_outside_ascii.c, source_names_outside_ascii.c,
+source_raw_string_after_string.cpp and source_raw_string_holding_splice.cpp move, unchanged, beside the older tests of such
+texts; the twin lines of 16 must-fail tests follow. source_percent_operator.c keeps its digraphs in two macros, so that its
+function has a body the mutator finds. No expect line changes. The check's lint and self-test stages pass on this tree, and
+the 21 tests: 51 runs passed, 0 failed.

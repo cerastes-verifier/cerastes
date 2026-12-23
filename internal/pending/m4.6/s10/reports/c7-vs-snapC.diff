@@ -1,0 +1,165 @@
+diff --git a/src/backend/annotation_checks.cpp b/src/backend/annotation_checks.cpp
+index 6e08bfad..082133b4 100644
+--- a/src/backend/annotation_checks.cpp
++++ b/src/backend/annotation_checks.cpp
+@@ -2049,7 +2049,10 @@ struct PpMacro
+         empty_middle; // the first parameter between two pastes that the rule refuses (`## p ##`; round 7), or empty
+     std::string unterminated;  // the first unterminated character or string literal of the list (round 7), or empty
+     bool command_line {false}; // defined on the command line (`-D`)
+-    bool paste {false};        // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
++    std::string unreadable; // why the reader could not read the replacement-list text exactly (Audit A3's B1), or empty
++    DiagPos
++        where; // the `#define`'s place (known for a macro with a position, not for the command line or the compiler's)
++    bool paste {false}; // the replacement-list text holds `##` or `%:%:` in its raw bytes (pp_raw_scan)
+     std::vector<std::string>
+         raw_body; // every raw run of identifier characters of the replacement-list text (parameters included)
+ };
+@@ -2134,9 +2137,13 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
+             std::vector<PpIdentifier> unchecked;
+             PpHazards hazards;
+             std::string why;
+-            // the "( " keeps a leading `#` of the body from reading as a directive
+-            (void)pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
+-                                 &params);
++            // the "( " keeps a leading `#` of the body from reading as a directive.  A text the reader cannot read exactly is not read up to the failure
++            // (Audit A3's B1): `unreadable` makes the callers refuse the program
++            if (!pp_identifiers("( " + text.substr(from), cplusplus, ids, why, &nums, &unchecked, variadic, &hazards,
++                                &params))
++            {
++                d.unreadable = why.empty() ? "the replacement list cannot be read exactly" : why;
++            }
+             if (!unchecked.empty())
+             {
+                 d.unchecked_paste = unchecked.front().name;
+@@ -2170,11 +2177,45 @@ std::vector<PpMacro> pp_macro_definitions(bool cplusplus)
+         const a_source_file_ptr f {directive_file(m)};
+         d.own = f != nullptr && own_source_file(f);
+         d.command_line = m->is_command_line_definition != 0;
++        if (f != nullptr && !d.unreadable.empty())
++        {
++            a_const_char* file_name {nullptr};
++            a_const_char* full_name {nullptr};
++            a_line_number line {0U};
++            a_boolean at_end {FALSE};
++            if (conv_seq_to_file_and_line(m->source_corresp.decl_position.seq, &file_name, &full_name, &line,
++                                          &at_end) != nullptr)
++            {
++                d.where.known = true;
++                d.where.file = file_name != nullptr ? file_name : (full_name != nullptr ? full_name : "");
++                d.where.full_name = full_name != nullptr ? full_name : "";
++                d.where.line = line;
++                d.where.col = 0U;
++            }
++        }
+         out.push_back(std::move(d));
+     }
+     return out;
+ }
+ 
++// A macro whose replacement-list text the reader cannot read exactly (a quote after a number that holds `$`, a high byte or a universal character
++// name, where gcc and clang disagree; an unterminated raw string) is refused, with no position for a macro of the command line or the compiler
++// and at its `#define` for one of a file (Audit A3's B1: reading it up to the failure let `-DX='DROP(0$'"'"'"'"') __OPTIMIZE__'` through).
++void report_unreadable_macros(const std::vector<PpMacro>& defs)
++{
++    for (const PpMacro& d : defs)
++    {
++        if (d.unreadable.empty())
++        {
++            continue;
++        }
++        const std::string what {"the replacement list of the macro \"" + d.name + "\"" +
++                                (d.command_line ? ", defined on the command line," : "") +
++                                " cannot be read exactly: " + d.unreadable};
++        report_at(Diag::preprocessor_scan_incomplete, d.where, {what});
++    }
++}
++
+ // The macros whose expansion reaches one of `targets` (`_Pragma` and `__COUNTER__`, record 0074 item 18; the configuration macros, decision 0011
+ // item 4): a closure over the names (every definition of a name counts).  `refused_at_definition`: the names all of whose reaching
+ // definitions are in own files, which the scan refuses there.  `reaches`, when given, maps each tainted name to the first target it was found
+@@ -2400,6 +2441,7 @@ void check_preprocessor_operators()
+     }
+     collect_own_files(primary->first_child_file, 0, records);
+     const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
++    report_unreadable_macros(defs);
+     std::set<std::string> tainted;
+     std::set<std::string> refused_at_definition;
+     const std::set<std::string> pp_targets {std::begin(kPpTargets), std::end(kPpTargets)};
+@@ -2735,6 +2777,7 @@ std::vector<ConfigRead> scan_config_macro_text()
+     }
+     collect_own_files(primary->first_child_file, 0, files);
+     const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
++    report_unreadable_macros(defs);
+     // The tainted names: the closure over the definitions outside the verified files (a macro of a verified file has its listed token
+     // refused where it is written)
+     std::set<std::string> targets;
+diff --git a/src/backend/pp_scan.cpp b/src/backend/pp_scan.cpp
+index 68ddb5cb..aec943dd 100644
+--- a/src/backend/pp_scan.cpp
++++ b/src/backend/pp_scan.cpp
+@@ -1025,6 +1025,26 @@ PpRawScan pp_raw_scan(const std::string& text)
+             ++e;
+         }
+         r.runs.push_back({s.substr(i, e - i), sp.line[i], sp.col[i]});
++        // A byte from 0x80 is an identifier character here but the front end, gcc and clang split a character that is no identifier character
++        // (U+00D7, `x` in `×__CONCAT`) from the name after it (Audit A3's B2): the pieces between high bytes are runs too (the unsplit run stays)
++        for (size_t k {i}; k < e;)
++        {
++            if (static_cast<unsigned char>(s[k]) >= 0x80U)
++            {
++                ++k;
++                continue;
++            }
++            size_t m {k};
++            while (m < e && static_cast<unsigned char>(s[m]) < 0x80U)
++            {
++                ++m;
++            }
++            if (k != i || m != e)
++            {
++                r.runs.push_back({s.substr(k, m - k), sp.line[k], sp.col[k]});
++            }
++            k = m;
++        }
+         i = e;
+     }
+     return r;
+diff --git a/src/driver/selftest.cpp b/src/driver/selftest.cpp
+index a38f09f0..ac685de9 100644
+--- a/src/driver/selftest.cpp
++++ b/src/driver/selftest.cpp
+@@ -1548,9 +1548,33 @@ void test_config_macros(Checks& c)
+         {
+             got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
+         }
+-        c.eq(got, std::string {"int@1:1 ab_1@1:5 0x1F$@1:12 \xC3\xA9t\xC3\xA9@2:4 u@2:10 q@3:3 "},
++        c.eq(got, std::string {"int@1:1 ab_1@1:5 0x1F$@1:12 \xC3\xA9t\xC3\xA9@2:4 t@2:6 u@2:10 q@3:3 "},
+              "every raw run of identifier characters, `$` and high bytes included, with its place");
+     }
++    {
++        // Audit A3's B2: a byte from 0x80 splits a run for the gate too (the front end, gcc and clang split U+00D7 from the name after it)
++        const PpRawScan r {pp_raw_scan("\xC3\x97__CONCAT(a) b\xC3\x97 \xC3\x97\xC3\x97")};
++        std::string got;
++        for (const PpIdentifier& i : r.runs)
++        {
++            got += i.name + "@" + std::to_string(i.line) + ":" + std::to_string(i.col) + " ";
++        }
++        c.eq(got, std::string {"\xC3\x97__CONCAT@1:1 __CONCAT@1:3 a@1:12 b\xC3\x97@1:15 b@1:15 \xC3\x97\xC3\x97@1:19 "},
++             "a raw run is also looked up split at the bytes from 0x80, the unsplit run kept");
++    }
++    // Audit A3's B1: a macro's replacement-list text (macro_params given) that the reader cannot read exactly returns false, so the callers refuse the
++    // macro instead of reading it up to the failure
++    {
++        std::vector<PpIdentifier> ids;
++        std::string why;
++        const std::set<std::string> params {"x"};
++        const bool ok {pp_identifiers("( DROP(0$'\"') __OPTIMIZE__", false, ids, why, nullptr, nullptr, std::string(),
++                                      nullptr, &params)};
++        c.expect(!ok && !why.empty(), "a macro text that holds `0$'` is unreadable, with the reason");
++        const bool ok2 {pp_identifiers("( DROP(0 $ '\"') __OPTIMIZE__", false, ids, why, nullptr, nullptr,
++                                       std::string(), nullptr, &params)};
++        c.expect(ok2, "the same text with blanks is read");
++    }
+     // The digit separator (decision 0074 item 18, Audit A2's B2; the front end's lexer: lexical.c `skip_digit_separator`): a `'` continues a pp-number
+     // only before an ASCII letter, a digit or `_`; before `$`, a byte from 0x80 or a UCN the old reading continued, and both are read
+     auto idents = [](const std::string& text, bool& ok)

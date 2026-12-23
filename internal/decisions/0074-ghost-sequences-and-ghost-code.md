@@ -617,7 +617,115 @@ natively and in today's EDG while a lemma written as an ordinary function fails 
     its name is in the pool or a concatenation of two or more pool tokens, a reachable macro adding its replacement
     lists' tokens (parameter names left out), until nothing changes; `__COUNTER__`, `_Pragma` and a tainted name
     formable by concatenation are refused once each, at the earliest own-file place that supplies a piece. (c) An
-    unterminated literal is read both ways (and, from round 7, refused). The pinned headers hold no `__COUNTER__`, no
+    unterminated literal is read both ways (and, from round 7, refused). **Amended in M4.6 session 10 (question 676, the owner's answer (a);
+    Audit A2's B2, `internal/pending/m4.6/s10/`):** the reader took a `'` inside a pp-number for a digit separator
+    before any identifier character, `$` and bytes from 0x80 included, where gcc and clang do not; after `0'$'` it paired
+    the quotes one off and read the live tokens that follow as a string literal, so `int a = DROP(0'$' '"') __COUNTER__
+    DROP('"' '9'9);` reached Viper (older than session 10, at the tip it began from). The reader now continues a
+    pp-number with `'` where EDG's lexer does in live text (EDG's `skip_digit_separator`: before an ASCII letter,
+    digit or `_`), and where the next character is `$`, a byte from 0x80 or a universal character name it takes both
+    readings; a `'` right after a number that holds one of those, a shape where gcc and clang disagree (`0$'x'`), is
+    refused (`preprocessor_scan_incomplete`), and so is a macro's replacement text of any origin (the command line, a
+    verified file, a system file) that the reader cannot read, which before was read up to the failure (Audit A3's B1). The same reader serves
+    record 0011 item 4's configuration-macro scan. **Shapes read otherwise than the compilers read them (Audit A3; stated open in session 10 by the owner's
+    answer (a) to question 677; refused in session 11, the next paragraph).** The scan's reader and the front end read
+    three shapes differently, and there a hidden `__COUNTER__` (and, under record 0011 item 4, a hidden configuration
+    macro) reached Viper: a header name followed by a comment opener (`#include <a//b> /*` in a skipped group, where the
+    front end and clang read a line comment; `#include "a\"b" /*` with a file named `a\`, where the front end and gcc
+    read the header name `"a\"`) (B3), a non-identifier UTF-8 character glued to a name or to a piece of one inside a
+    computed `#include` (B2), and `#warning ... /*`, which clang alone reads without a comment (B4). The front end
+    itself reads two shapes differently from gcc and clang: in a skipped group it reads the quote of `1'0 /*` as the
+    start of a character literal where they read a comment (X1; `lexical.c`, `skip_digit_separator` with
+    `currently_in_pp_if_skip`), and a lone carriage return does not end a line for it (X2); a wrong program verified
+    through either with no macro at all (Audit A3's `q07v_value.c`, `cr2_nomacro.c`; the stock build of the fork's
+    source reproduces both, gcc 16 does not). The `__COUNTER__` forms of B2, B3, X1 and X2 are older than session 10.
+    **The rule for them (M4.6 session 11, question 679, the owner's answer (a); as built).** Most misread lines change the program after them through one thing, where the
+    next lines start: a block comment, or in C++ a raw string literal, that one reader opens and another does not. So the
+    scan compares readings there, and lists the shapes in which the readings share an assumption that a compiler does
+    not. Every verified file is refused (new tag `ambiguous_source_text`, at the line named) when
+    (1) **a line's end is read in two ways.** After line splices are removed, the text is read five times, once for each
+    way in which the front end, gcc 16 or clang 21 reads a line (each probed, session 11):
+
+    | reading | `'` after a pp-number, before a letter, digit or `_` | header names on a `#include`, `#include_next`, `#import` or `#embed` line | a `#warning`, `#error` or `#pragma mark` line |
+    |---|---|---|---|
+    | the front end, live text | a digit separator | the first token after the directive's name: `<...>`, or `"..."` without escapes | tokens |
+    | the front end, a skipped group | opens a character literal | none | tokens |
+    | gcc, live or skipped | a digit separator | every `<...>` of the line up to a macro it expands there; every string and character literal of the line without escapes (`#include <stddef.h> '\'' /*`) | tokens |
+    | clang, live text | a digit separator | the first token: `<...>`; `"..."` is a string with escapes | the rest of the line is raw text: no comment, no literal |
+    | clang, a skipped group | a digit separator | none | tokens |
+
+    (a `<` with no `>` on its line is an ordinary token in every reading; a character or string literal that is not
+    closed takes the rest of its line). At each newline character, and at the end of the text, a reading is in code, in a
+    block comment or in a raw string literal (with its closing delimiter); the file is refused at the first newline where the five states are not
+    all equal, at that physical line. All five readings are applied to every line, whether or not it is live (the scan
+    does not know): since they agree on every earlier line's end, the comparison is exact line by line. A line comment
+    and a comment that closes on its line are read alike and accepted; `1'000 /*` with the comment running on past the
+    line is refused even in live text (fail closed: the comment goes on a line of its own);
+    (2) **a line on which the three lexers have modes of their own** (`#include`, `#include_next`, `#import`, `#embed`, `#warning`,
+    `#error`, `#pragma mark`; live or skipped) holds a block comment that does not close on the line, or, on the first four, a
+    backslash after the directive's name. This floor is the owner's answer in its own words and does not rest on the table
+    (the advisor's condition); it reads the characters of the line, those in a `//` comment and a line inside a block comment or
+    a raw string included (a listed limit, fail closed). On the first four, a `<` that is not the first token after the directive's name is
+    refused too: after a macro that expands to nothing, or in a macro's argument, clang still reads one header name there and
+    expands nothing in it (`#include EMPTY <qqqq.h>`, Audit A's B3, verified). A backslash is an escape for clang in `<...>` and `"..."` and for nobody else in a header name:
+    `#include "a\"b"` and `#include <a\>b>` name two different files with no comment at all (both reached Viper);
+    (3) **a carriage return is not followed by a newline** (a CR LF line end is read alike by all and accepted), or **a
+    null character** occurs: the front end, gcc and clang skip a null character with a warning, the scan did not, and
+    `<NUL>#embed "f"` passed record 0075 item 10 (h)'s refusal (session 11's probe; older than session 10);
+    (4) **where a token starts is read in two ways** (the generated comparison's and the implementer's finds, before the
+    code was done: all five readings share one view of these characters, so they agree and are all wrong). (a) Outside
+    comments, literals and header names, a universal character name in any spelling (`\u`, `\U`, `\u{`, `\N{`), a
+    character outside ASCII that the front end, gcc 16 and clang 21 do not all take for a character of a name (a table of
+    ranges, `pp_scan.cpp`, letters only, chosen from what a sweep of every code point in both languages found all three to join to a
+    name and to take as its first character: Latin, Greek, Cyrillic, Armenian, Hebrew, Arabic, Devanagari, Georgian, kana, CJK
+    ideographs, Hangul; combining marks, other scripts and digits are refused, fail closed), and invalid UTF-8. The compilers take U+00D7 or U+00A0 apart from what follows: in
+    `×1'0 /* '` they read a number and the start of a comment, `#include×<a//b> /*` is an `#include` line for gcc, and with
+    `#define qqqq 7` clang alone makes `×7` of `\u00d7qqqq` (a computed `#include` then names two files; verified on the
+    tip: a wrong program). A name such as `größe` is one name for all three and stays accepted; (b) in C++, a raw string's
+    prefix (`R"`, `LR"`, `uR"`, `UR"`, `u8R"`) right after the closing quote of a literal (`'a'R"(`: clang reads a raw
+    string in a skipped group, the front end and gcc a literal's suffix) or right after a number (`1p+R"(`, `1$e+R"(`: the
+    three end the number in different places); (c) in C++, a raw string's prefix whose quote no
+    delimiter of at most 16 basic characters and no `(` follow, with no line splice before the `(` (`R""(`: a string for the reader;
+    the front end refuses it, clang does not in a skipped group or on a `#warning` line; and the front end alone takes a byte from
+    0x80, a control character or a splice in a delimiter in a skipped group: Audit A's B2, verified), and a raw string literal whose
+    end is read in two ways: the front end takes `)delimiter`, line splices and the quote for the end, gcc and clang undo the splice
+    (Audit A's B1, verified in live and in skipped text); a raw string that merely holds a backslash and a newline is accepted (one with a splice inside its closing `)delimiter` is refused
+    too, though the three agree there); (d) in a number, a `+` or `-` after an `e`, `E`, `p` or `P` that comes right after a
+    digit separator (`1'e+'x'`: the front end goes on with the number, gcc and clang end it).
+    (5) **a `#` that only the front end takes for a directive** (the advisor's find): a `#` or `%:` that is the first token of its
+    line after the end of a block comment or a raw string literal that began on an earlier line with a token before it (`x /*`, then
+    `*/ #else`): the front end asks whether a token came from this source line, gcc and clang whether the logical line began.
+    A comment that itself begins a line (`/* ... */ #define`) is read alike and accepted;
+    (6) **a directive that one of them does not have**: in C++20, `#elifdef` and `#elifndef` (g++ 16 passes over them in a
+    skipped group without a word, the front end and clang take the branch; the three agree in C23); and a gcc
+    assertion (`#if #cpu(x86_64)` is true for gcc and false for the front end, clang refuses it): a `#` token on a `#if` or
+    `#elif` line after the directive's name, and a `#` token in the replacement list of
+    an object-like macro of a verified file or the command line, through which an `#if` line can reach one, and, since a paste can
+    make a `%:` (`#define H % ## :`, or `CAT(%, :)` on the `#if` line), a `%` with no operand after it: followed by `,`, `)` or a
+    paste operator, or last on a `#define`, `#if` or `#elif` line. A `%` whose operand vanishes on expansion can
+    still reach a `:` (`#if H(% E) cpu(x86_64)` with an empty `E`, session 11's second comparison), so the names of gcc's
+    predefined assertions, `cpu`, `machine` and `system`, are refused on an `#if` or `#elif` line and in the replacement list of a
+    macro that the names on it reach (built with question 683's commit). Stated: a line that forms both the `%:` and the name
+    itself by pasting is not seen.
+    A macro's replacement text is read by (4) and (6) too, and by (3) for a carriage return: a verified file's in the file's
+    text, a system file's as the IL spells it (a letter as `\u00e9`: decoded, then judged by the table), and refused at its
+    `#define`. A macro of the command line (refused with no position: it is in no file) may hold no byte from 0x80 and no
+    universal character name outside its literals: there the front end reads the bytes of a `-D` value one by one, not as UTF-8, so `-DX=ê` names another variable than for gcc and
+    clang (verified on the tip: a wrong program; the implementer's find).
+    With (4) (a), B2 and Audit A4's N1 are refused as a whole: a non-identifier character glued to a name, to a piece of
+    one or to a directive's name is refused where it stands, whatever the name is.
+    Both modes (`cerastes verify` and `cerastes-fe`) report it, beside the scan's other refusals; a macro of the command line only
+    `cerastes verify` does, at its last gate and only when nothing else was reported, so that a program refused for another
+    reason keeps its errors. **Still a scan of the
+    text** (M8's preprocessor work replaces it by the front end's token stream): these are the
+    differences known at this commit, from the lexers' sources, probes and a generated comparison of the three
+    preprocessors (session 11, `internal/pending/m4.6/s11/`, its seeds and counts there), not a proof that there is no
+    other; the comparison found ten shapes in its first hour and the audit three more by reading the lexers, so another one is
+    likelier than not (clang also reads a
+    header name on a live `#pragma GCC dependency` or `#pragma clang dependency` line, which verify refuses as an
+    unrecognized pragma, the front end's errors #1675 and #161). The rule is made for the
+    two languages of `cerastes verify` (`--std=c23`, `--std=c++20`); other compilers, gcc's GNU C modes (raw strings in
+    C), `-trigraphs` and the older standards that only `cerastes-fe` takes are outside it. The pinned headers hold no `__COUNTER__`, no
     diagnostic pragma, no paste onto a variadic argument and no unterminated literal; no existing test changed outcome
     in session 3 (10,403 regenerated, every front-end-only test unchanged). Not identifier-forming: stringizing,
     `defined`, `__has_include`; comments do not re-split (probed); an ordinary string literal is one token for the
@@ -841,3 +949,6 @@ fixtures as `tests/viper-smoke/memory/s60_*.vpr`.
 - Code verified with ghost locals and lemmas compiles unchanged with any other compiler: the attribute and its
   macros are nothing to it, and the EDG fork makes any use of a ghost name from real code an error.
 - What is not built (§1 of the plan, "Not built") is refused at its C line, each with a pin and its home.
+
+*2026-12-21, amended in M4.6 session 10 (question 676): item 18 — the scan's reader continues a pp-number with `'` as EDG's lexer does, and next to `$`, a byte from 0x80 or a universal character name it takes both readings or refuses (Audit A2's B2).*
+*2026-12-22, amended in M4.6 session 11 (question 679): item 18 — the shapes the reader or the front end reads otherwise than gcc and clang are refused (`ambiguous_source_text`: a line's end or a token's start read in two ways, a backslash in a quoted header name, a lone carriage return, a null character, a character that is not part of a name for all three, a `#` after a comment's end, a directive that one lacks).*

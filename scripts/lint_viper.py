@@ -5458,10 +5458,21 @@ def has_offset_zero(conjuncts: list[str], pointer: str) -> bool:
 # each over a pointer variable `P` (an identifier), so that a carried shape that is not one of them is refused:
 #   temp      `T && t == loc(block_of(U), -1)` with `T` and `U` the loop's temporaries `t__<n>`;
 #   kt        `P != null && kt_<...> > none && t == loc(block_of(P), -1)` (one kt snapshot compare), with alias guards: `block_of(P) != block_of(X)`,
-#             `!ad_<...>`, `!((P != null && X != null) && block_of(P) == block_of(X))`;
+#             `(O != null) ==> (block_of(P) != block_of(O))` (record 0065 item 19b: the null test on the other root; one `O` in both places, not `P`),
+#             `!ad_<...>`, `!((P != null && X != null) && block_of(P) == block_of(X))`;  a `kt` term is also bound to the loop's token invariant
+#             (`carried_binding_problem`);
 #   replaced  `P != null && t == loc(block_of(P), -1)` (a replaced or written loop's owner), with the nullness guards `!(P == null)` or
 #             `!(((P == null) ? n : n) != n)` of a block site read through a loop.
 CARRY_ID = r"[A-Za-z_$][\w$']*"
+
+
+def null_tested_alias(leaf: str, pointer: str) -> bool:
+    """Whether the leaf (no spaces) is exactly `(O!=null)==>(block_of(<pointer>)!=block_of(O))`, `O` a variable other than the pointer and not `null`
+    (record 0065 item 19b): a null other root is no block, so it takes nothing away from the pointer's token.  Admitting this leaf is sound only together with the binding
+    (`carried_binding_problem`), so neither goes without the other: the family's reader splits `&&` beside a top-level `==>` (`A && (O != null) ==> (...)` reads as a conjunction of leaves), Viper
+    reads that text as an implication, and only the binding's comparison of the whole text refuses it."""
+    m = re.fullmatch(rf"\((?P<o>{CARRY_ID})!=null\)==>\(block_of\({re.escape(pointer)}\)!=block_of\((?P=o)\)\)", leaf)
+    return m is not None and m.group("o") not in (pointer, "null")
 
 
 def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | None:
@@ -5483,6 +5494,7 @@ def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | Non
         e = re.escape(p)
         if all(re.fullmatch(rf"block_of\({e}\)!=block_of\({CARRY_ID}\)|!ad_[\w$']*|"
                             rf"!\(\(\({e}!=null\)&&\({CARRY_ID}!=null\)\)&&\(block_of\({e}\)==block_of\({CARRY_ID}\)\)\)", x)
+               or null_tested_alias(x, p)
                for x in rest):
             return "kt"
         return None
@@ -5520,6 +5532,54 @@ def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None
                 return ("`t` appears in a `forperm` exemption outside the comparison `t == loc(block_of(<pointer>), -1)`: a guard "
                         "that tests the token itself would exempt more than a carried block (decision 0054 item 8)")
     return None
+
+
+# The token invariant of a loop place (no spaces): `G==>acc(loc(block_of(P),(-1)).tok,kt)`, `G` in its own parentheses.
+CARRIED_INVARIANT_RE = re.compile(rf"^(?P<g>\(.*\))==>acc\(loc\(block_of\((?P<p>{CARRY_ID})\),\(-1\)\)\.tok,(?P<kt>kt_[\w$']*)\)$")
+
+
+def carried_binding_problem(body: str, invariants: list[str] | None) -> str | None:
+    """Record 0065 item 19b: a loop-carried `kt` term of a back-edge row exempts no more than its loop carries.  The whole term is exactly
+    `(G && (kt > none)) && (t == loc(block_of(P), -1))`, `G` the guard of the one token invariant of this `kt` and this `P` among `invariants`, those
+    of the loop in whose own block the row stands (None when the row stands in none).  Terms of the other families and terms that hold
+    `offset_of(P) == 0` are `forperm_exemption_problem`'s alone."""
+    body = _strip_wrap(body.strip())
+    if body == "false":
+        return None
+    for disjunct in _flatten_or(body):
+        conjuncts = _and_leaves(disjunct)
+        terms = [c for c in conjuncts if (m := re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", c, re.S)) and TOKEN_SLOT_RE.search(m.group("loc"))
+                 and _group_end(m.group("loc"), 3) == len(m.group("loc")) - 1]
+        if len(terms) != 1:
+            continue
+        pointer = token_term_pointer(re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", terms[0], re.S).group("loc"))
+        if pointer is None or has_offset_zero(conjuncts, pointer) or carried_term_family(conjuncts, terms[0], pointer) != "kt":
+            continue
+        kt = next(k for k in map(_nospace, conjuncts) if re.fullmatch(r"kt_[\w$']*>none", k)).removesuffix(">none")
+        guards = [m.group("g") for m in (CARRIED_INVARIANT_RE.match(_nospace(i)) for i in invariants or [])
+                  if m is not None and m.group("kt") == kt and m.group("p") == _nospace(pointer) and _strip_wrap(m.group("g")) != m.group("g")]
+        if len(guards) != 1 or _nospace(disjunct) != f"({guards[0]}&&({kt}>none))&&({_nospace(terms[0])})":
+            return (f"the loop-carried exemption term of `{_nospace(pointer)}` under `{kt}` is not `(G && ({kt} > none)) && (t == loc(block_of({_nospace(pointer)}), (-1)))` "
+                    f"with `G` the guard of the one invariant `G ==> acc(loc(block_of({_nospace(pointer)}), (-1)).tok, {kt})` of the loop in whose own block the "
+                    "row stands: it may exempt a token the loop does not carry (record 0065 item 19b)")
+    return None
+
+
+def lint_carried_exemptions(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int]) -> None:
+    """`carried_binding_problem` over every back-edge `forperm` row of a method, against the loop in whose own block it stands."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        rows = [(n, m.group("body")) for n in sorted(loop_rows) if d.body_line < n <= d.end_line and (m := FORPERM_LINE_RE.match(src.code[n - 1]))]
+        if not rows:
+            continue
+        blocks = method_blocks(src, d)
+        loops = viper_loops(src, d, blank_ok=True)
+        for n, body in rows:
+            own = next((lp for lp in loops if lp.open == blocks.get(n)), None)
+            why = carried_binding_problem(body, None if own is None else [rest for _line, rest in own.invariants])
+            if why is not None:
+                add(n, why)
 
 
 # The map message of the leak row at a loop's back edge (lower.cpp: "an iteration of this loop may end while it still owns an allocation that the
@@ -15102,7 +15162,8 @@ def bound_row_guard_problem(src: Source, d: Decl, local: str, lineno: int) -> st
 #   the amounts `kav_<tag>`, `kad_<tag>` (`Perm`): `K := perm(loc(block_of(B), 0).v_T)` (and `.d_T`), the permission the function holds on the FIRST slot.
 # The loop's four conjunct kinds (ASSUMED at every iteration's start: a G rule) are, over `forall k: Int :: { loc(block_of(B), k) } 0 <= k && k < len(block_of(B)) ==>`
 # and under the guard `GT && tk [&& D...] ==>`, with GT the very guard of the token invariant `GT ==> acc(loc(block_of(B), (-1)).tok, ...)` of the same loop and
-# each D a disjointness term over `B` (`block_of(X) != block_of(B)`, `!(block_of(X) == block_of(B))`; only strengthening the guard):
+# each D a disjointness term over `B` (`block_of(X) != block_of(B)`, `!(block_of(X) == block_of(B))`, and beside a range atom under a guard G over the formal X,
+# `!(G && block_of(X) == block_of(B))`; only strengthening the guard):
 #   `acc(loc(block_of(B), k).v_T, kav)` and `acc(loc(block_of(B), k).d_T, kad)` (permission at the entry amount, never `write`);
 #   `kad > none && old[L](cell.d_T) ==> cell.d_T` (the flags kept); `kav > none && kad > none && cell.d_T ==> the range of T` (the range under the flag);
 #   `kav > none && kav < write ==> cell.v_T == old[L](cell.v_T)` (the values kept where no write reaches);
@@ -15116,6 +15177,8 @@ LOOP_DISJOINT_RE = re.compile(rf"^(?:block_of\((?P<a>{IDENT})\)!=block_of\((?P<b
 # `(O != null) ==> block_of(X) != block_of(B)`, O the other root (not the place's own variable B), one of the pair
 LOOP_DISJOINT_NULLSAFE_RE = re.compile(rf"^\((?P<o>{IDENT})!=null\)==>\((?P<body>block_of\({IDENT}\)!=block_of\({IDENT}\))\)$")
 LOOP_TOKEN_INVARIANT_RE = re.compile(r"^acc\(loc\(block_of\((?P<b>" + IDENT + r")\),-1\)\.tok,[\w$']+\)$")
+# the test inside a GUARDED disjointness term, `!(G && block_of(X) == block_of(B))`: the whole-block place beside a range place whose atom has a guard (lower.cpp `heap_arr_range_hit`)
+LOOP_BLOCK_EQUALITY_RE = re.compile(rf"^block_of\((?P<x>{IDENT})\)==block_of\((?P<b>{IDENT})\)$")
 
 
 @dataclasses.dataclass
@@ -15206,9 +15269,70 @@ def loop_part_bounds(src: Source, d: Decl) -> dict[str, list[tuple[int, str | No
     return out
 
 
+def range_atom_guards(src: Source, d: Decl) -> dict[str, set[str]]:
+    """{X: the guards G} for each `Ref` formal X of the method `d` over whose block a `requires` states a range atom, `requires [G ==>] (forall ... ==> acc(...))`: the row of a range
+    over scalars (`loc(block_of(X), k)`), over a structure's leaf (`parse_leaf_row`) or over an array leaf, a bound variable per index step (`parse_index_row`).  G as `_sq`
+    writes it; "" for an atom with no guard."""
+    refs = {m.group("x") for f in method_formals(src, d) if (m := re.match(rf"^\s*(?P<x>{IDENT})\s*:\s*Ref\s*$", f))}
+    out: dict[str, set[str]] = {}
+    for kw, _ln, text in clause_texts(src, d):
+        if kw != "requires":
+            continue
+        guard, body = split_guard(text)
+        if body is None:
+            continue
+        q = parse_range_quantifier_full(body) or parse_leaf_row(body)
+        x = None
+        if q is not None:
+            bm = BLOCK_BASE_RE.match(_squash(q[1]))
+            if bm is not None and not q[2] and _row_acc(q) is not None:
+                x = bm.group(1)
+        elif (ir := parse_index_row(body)) is not None and not ir.extras and index_acc(ir) is not None:
+            x = ir.x
+        if x in refs:
+            out.setdefault(x, set()).add("" if guard is None else _sq(guard))
+    return out
+
+
+def guarded_disjointness_problem(e: str, b: str, atoms: Callable[[], dict[str, set[str]]]) -> tuple[bool, str | None]:
+    """(whether this rule judges the conjunct `e`, why it is not an admitted term of a loop place over the block of `b`).  It judges the shape `!(G && block_of(X) == block_of(Y))`,
+    and the bare `!(block_of(X) == block_of(b))` over a formal X whose every range atom has a guard (the lowering writes G there: the bare term is refused; every other bare term is
+    left to the older disjointness rule).
+    Record 0065 item 19: the lowering switches the whole-block place off where the range atom over X is on and X's block is B's (`h.guard && !(rp.guard && block_of(rp.base) ==
+    block_of(B))`, `heap_arr_range_hit`), so the term stands where the atom has a guard G.  It is a conjunct in the ANTECEDENT of the place's invariants, so it only strengthens the
+    place's guard (the place is on in fewer states; the entry and back-edge rows stand under the same text, and Silicon proves the invariant before it assumes it).  A G rule (part
+    of `loop_place_conjunct_problem`).  Admitted: X a `Ref` formal, Y the place's own variable (not X), and G exactly a guard under which the method's `requires` states a range atom
+    over X (`range_atom_guards`)."""
+    if not e.startswith("!(") or _group_end(e, 1) != len(e) - 1:
+        return False, None
+    parts = _split_top(e[2:-1], "&&")
+    if len(parts) == 1 and (bm := LOOP_BLOCK_EQUALITY_RE.match(_sq(parts[0]))) is not None and bm.group("b") == b:
+        guards = atoms().get(bm.group("x"))
+        if guards and "" not in guards:
+            return True, (f"the guard conjunct `{e}` drops the guard of the range atom over `{bm.group('x')}`: the method's `requires` states it only under `{'`, `'.join(sorted(guards))}`, "
+                          "and the term is `!(G && block_of(X) == block_of(B))` (record 0065 item 19)")
+        return False, None
+    if len(parts) != 2 or (m := LOOP_BLOCK_EQUALITY_RE.match(_sq(parts[1]))) is None:
+        return False, None
+    raw, x = parts[0].strip(), m.group("x")
+    if not (raw.startswith("(") and _group_end(raw, 0) == len(raw) - 1) and (_top_level_has(raw, "?") or len(_split_top(raw, "||")) > 1 or len(_split_top(raw, "==>")) > 1):
+        return True, f"the guard conjunct `{e}` mixes `&&` with `||`, `==>` or `?:` without parentheses: its guard is not one parenthesized term"
+    if m.group("b") != b or x == b:
+        return True, f"the guard conjunct `{e}` is a guarded disjointness term that does not compare the block of another pointer X with `block_of({b})` as `block_of(X) == block_of({b})`"
+    guards = atoms().get(x, set()) - {""}
+    if not guards:
+        return True, (f"the guard conjunct `{e}` is a guarded disjointness term over `{x}`, which is not a `Ref` formal of the method with a guarded range atom in its `requires` "
+                      "(record 0065 item 19)")
+    if _sq(raw) not in guards:
+        return True, (f"the guard conjunct `{e}` guards the disjointness term over `{x}` by `{_sq(raw)}`, which is not a guard under which the method's `requires` states a range atom "
+                      f"over `{x}` (those are `{'`, `'.join(sorted(guards))}`)")
+    return True, None
+
+
 def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[ViperLoop], ghosts: dict[str, tuple[str, str, str | None, int]],
-                             bounds: dict[str, list[tuple[int, str | None]]] | None = None) -> str | None:
-    """Why the guard of a loop place's invariant over the block of the variable `b` is not `GT && tk [&& D...]` (see the section's text), else None."""
+                             bounds: dict[str, list[tuple[int, str | None]]] | None = None, atoms: Callable[[], dict[str, set[str]]] | None = None) -> str | None:
+    """Why the guard of a loop place's invariant over the block of the variable `b` is not `GT && tk [&& D...]` (see the section's text), else None.  A D may also be the guarded term
+    `!(G && block_of(X) == block_of(b))` of a range atom under a guard (`guarded_disjointness_problem`; `atoms` gives `range_atom_guards` of the method)."""
     gt: list[str] | None = None
     for _n, rest in loop.invariants:
         parts = _split_top(rest.strip(), "==>")
@@ -15235,6 +15359,11 @@ def loop_place_guard_problem(guard: str, b: str, loop: ViperLoop, loops: list[Vi
         return (f"`{tk}` is not a token ghost of `{b}`: a `Bool` local assigned exactly once, `{tk} := perm(loc(block_of({b}), (-1)).tok) > none`, "
                 "whether the function holds the block's token at the loop's entry")
     for e in have[len(gt) + 1:]:
+        guarded, why = guarded_disjointness_problem(e, b, atoms or dict)
+        if guarded:
+            if why:
+                return why
+            continue
         nm = LOOP_DISJOINT_NULLSAFE_RE.match(e)
         dm = LOOP_DISJOINT_RE.match(nm.group("body") if nm is not None else e)
         if dm is not None and nm is not None and nm.group("o") != b and nm.group("o") not in (dm.group("a"), dm.group("b")):
@@ -15291,7 +15420,7 @@ def loop_place_conjunct_problem(src: Source, d: Decl, guard: str | None, q, line
     if guard is None:
         return (f"a loop place's invariant over the whole block of `{b}` stands under the guard `({b} != null) && tk_...` (the function may hold no token of the block)"), []
     ghosts = loop_place_ghosts(src, d)
-    why = loop_place_guard_problem(guard, b, loop, loops, ghosts, loop_part_bounds(src, d))
+    why = loop_place_guard_problem(guard, b, loop, loops, ghosts, loop_part_bounds(src, d), lambda: range_atom_guards(src, d))
     if why:
         return why, []
     k, _blk, extra, cons = q[:4]
@@ -15398,6 +15527,291 @@ def loop_place_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, 
                 return None
     return (f"no invariant of the loop that this row enters or ends has the guard `{conds[-1]}` over `{b}` with `acc(..., {field}, {amt})`: the rows of a loop place stand "
             "under exactly the guard of its invariants")
+
+
+# ---------------------------------------------------------------------------
+# Record 0065 item 19a (S11 Part A): a user row's read chain over the cell place of a pointer local of an array-allocated type
+# ---------------------------------------------------------------------------
+# Such a pointer `B` takes, beside its range place, the one-cell place of record 0047 item 10, on only where the function does not hold the block's token: `tk := perm(loc(block_of(B), (-1)).tok) >
+# none` is the range place's token ghost `tk_<tag>`, and the cell place's amounts are `kv_<tag>` and `kd_<tag>`.  A user invariant or measure that reads through a pointer reads the heap by a chain of
+# conditionals over the loop's places, ending in a DUMMY constant (0, false, null), beside an `assert` that the read is framed: the disjunction of the same places' conditions (the same disjunction
+# stands in the prior of a later clause's `invariant` line).  The cell place's
+# condition is `(!tk_<tag> && ...) && ((q == B) && (kv_<tag> > none))`, the same expression in the value arm `(C) ? q.v_T : ...` and in the framing disjunct, and with `kd_<tag>` in the flag arm
+# `(C) ? q.d_T : ...`.
+#
+# A TRUST-POINT (G) rule under record 0067: a value arm that is off while its framing disjunct is on turns the user's clause into a statement about the dummy 0, which Silicon cannot see (the framing
+# `assert` passes, nothing reads the heap, and a false `*r == 0` proves of a cell that holds 1; S11 lint-owner report 3).  The loop invariant is ASSUMED at every iteration's start and after the
+# loop, so this is a fact in an assumed position that no row re-checks.
+#
+# Positive identification: a CONDITION is the `&&` chain around an atom `(kv_<tag> > none)` or `(kd_<tag> > none)` of a tag that has a token ghost, up to the first that names a ghost, and that chain holds an equality `q == X`
+# with a variable X on the right (the place's own rows hold the atom beside no equality).  Each condition names exactly one token ghost literal, `!tk_<tag>` (the amount's own), and its X is the
+# pointer the ghost was taken of; it stands as a value arm (`kv`, `? q.v_T :`), a flag arm (`kd`, `? q.d_T :`) or a framing disjunct (`kv`, an operand of `||` or the consequent of the framing `==>`,
+# in an `assert` or an `invariant`); and per method every value arm's condition is a disjunct of a framing `assert`, every framing disjunct of a read that has a chain has its value arm, and each flag arm's condition is a value arm's.  A negated token ghost beside a range place's amount (`kav_`, `kad_`) is refused too.
+# Each chain OCCURRENCE is judged too (Audit LA, B1: the lowering writes a clause's chain twice, on its `invariant` line and in the prior of a later clause's line, so a comparison of sets of texts per
+# method lets one copy vouch for the other).  A chain is the nest `(C1) ? q.v_T : ((C2) ? q.v_T : (... : dummy))` with some C over a place's amount.  It belongs to the loop of its line: the loop of
+# a line of its header (`invariant`, `decreases`), else the next loop that starts in the innermost loop body holding the line (the entry rows), else that body's own loop (the back-edge rows).  Its
+# cell-place arms, those whose condition names a token ghost or a `kv_`/`kd_` amount of a tag that has one, are EXACTLY the cell-place framing disjuncts of that loop for the same `q`: each once,
+# with the disjunct's whole text (a flag chain's `kd_` read as `kv_`).  A chain that no loop holds (the line of a `while` included) is refused when it has a cell-place arm.  Without one it is
+# another place's chain and is not judged: the lowering writes such chains in correct text (the rows after a loop with a written site, a call's read of an owning field after the last loop;
+# Audit LA-r2, B1).
+#
+# WHAT IS JUDGED, and nothing else: the CELL-place disjuncts of each chain occurrence that is there, in a method with a token ghost.  The occurrences are read on every line of the method's body and
+# of its loop headers, whatever the line says (`invariant`, `assert`, `decreases`, `if`, an assignment), with any condition that compares `> none`, `perm(X) > none` included.  NOT judged: the
+# RANGE place's arm (an occurrence that lost it passes), and a clause whose chain is gone (an occurrence turned into its dummy is no chain and is not seen).  Both are left to the other copies of
+# the clause and to Silicon, neither of which sees every such text (Audit LA-r, B1; internal/notes/m4.8.md, "From S11").
+# A condition of a tag without a token ghost that names no negated ghost is the cell place of a unit without the array and is not judged: no older text has a ghost beside a `kv_`/`kd_` amount (the
+# range places' amounts are `kav_`/`kad_`).
+CHAIN_AMOUNT_RE = re.compile(r"\((?P<amt>k[vd]_[\w$']+) > none\)")
+CHAIN_RANGE_AMOUNT_RE = re.compile(r"\((?P<amt>ka[vd]_[\w$']+) > none\)")
+CHAIN_TOKEN_LITERAL_RE = re.compile(r"^!?\(?tk_[\w$']+\)?$")
+
+
+def _enclosing_and(line: str, start: int, end: int) -> tuple[int, int] | None:
+    """The span of the group around `line[start:end]` when that group is an `&&` chain with `line[start:end]` as one conjunct, else None."""
+    depth, p = 0, -1
+    for i in range(start - 1, -1, -1):
+        if line[i] == ")":
+            depth += 1
+        elif line[i] == "(":
+            if depth == 0:
+                p = i
+                break
+            depth -= 1
+    q = _group_end(line, p) if p >= 0 else -1
+    if q < 0:
+        return None
+    parts = _split_top(line[p + 1:q], "&&")
+    if len(parts) < 2 or line[start:end].strip() not in (x.strip() for x in parts):
+        return None
+    return p, q + 1
+
+
+def _conjuncts_of(text: str) -> list[str]:
+    try:
+        return [_strip_wrap(c) for c in _flatten_and(text)]
+    except ValueError:
+        return [_strip_wrap(text)]
+
+
+def _cell_condition(line: str, start: int, end: int) -> tuple[int, int]:
+    """The span of the condition around the amount atom `line[start:end]`: the first `&&` chain around it, outwards, that names a token ghost (never a longer one: a framing condition of one disjunct stands
+    in a prior beside other conjuncts); when none does, the chain next to the atom (`(q == B) && (kv > none)`)."""
+    first: tuple[int, int] | None = None
+    while (span := _enclosing_and(line, start, end)) is not None:
+        start, end = span
+        first = first or span
+        if any(CHAIN_TOKEN_LITERAL_RE.match(_squash(c)) for c in _conjuncts_of(line[start:end])):
+            return span
+    return first or (start, end)
+
+
+def _then_branch(text: str) -> str | None:
+    """The first branch of the conditional whose `?` stands right before `text`: the text up to the `:` of the same depth."""
+    depth = 0
+    for i, c in enumerate(text):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif c == ":" and depth == 0 and not text.startswith("::", i):
+            return text[:i]
+    return None
+
+
+def _chain_reads(line: str) -> set[str]:
+    """The reads `q.v_T` of the line that a condition with a place's amount selects (`(... > none ...) ? q.v_T : ...`): the reads whose value is a chain over places that ends in a dummy.  A read that no such
+    conditional selects (an element of a local array, read at its place under a bounds test) has no chain, though its framing condition names every place of the field."""
+    out: set[str] = set()
+    for m in re.finditer(r"\?", line):
+        end = len(line[:m.start()].rstrip())
+        if not line[:end].endswith(")"):
+            continue
+        depth, p = 0, -1
+        for i in range(end - 1, -1, -1):
+            if line[i] == ")":
+                depth += 1
+            elif line[i] == "(":
+                depth -= 1
+                if depth == 0:
+                    p = i
+                    break
+        then = _then_branch(line[m.end():]) if p >= 0 and "> none)" in line[p:end] else None
+        if then is not None and (read := re.fullmatch(r"(?P<q>.+)\.v_[\w$']+", norm_viper(then))) is not None:
+            out.add(read.group("q"))
+    return out
+
+
+CHAIN_THEN_RE = re.compile(r"^(?P<q>.+)\.(?P<f>[vd])_(?P<t>[\w$']+)$")
+
+
+def _chain_occurrences(line: str) -> list[tuple[str, str, list[str]]]:
+    """(q, `v` or `d`, the arms' conditions) of every read chain of the line: the nest `(C1) ? q.f_T : ((C2) ? q.f_T : (... : dummy))`, from its outermost arm, when a condition of it is over
+    a place's amount (`> none`)."""
+    arms: dict[int, tuple[tuple[str, str], str, int | None]] = {}  # position of a `?`: (the read, its condition, the position of the next arm's `?`)
+    for m in re.finditer(r"\?", line):
+        end = len(line[:m.start()].rstrip())
+        if not line[:end].endswith(")"):
+            continue
+        depth, p = 0, -1
+        for i in range(end - 1, -1, -1):
+            if line[i] == ")":
+                depth += 1
+            elif line[i] == "(":
+                depth -= 1
+                if depth == 0:
+                    p = i
+                    break
+        then = _then_branch(line[m.end():]) if p >= 0 else None
+        read = CHAIN_THEN_RE.match(norm_viper(then)) if then is not None else None
+        if read is None:
+            continue
+        nxt = None
+        rest = m.end() + len(then) + 1
+        while rest < len(line) and line[rest] == " ":
+            rest += 1
+        if rest < len(line) and line[rest] == "(" and (close := _group_end(line, rest)) >= 0:
+            depth = 0
+            for i in range(rest + 1, close):
+                if line[i] == "(":
+                    depth += 1
+                elif line[i] == ")":
+                    depth -= 1
+                elif line[i] == "?" and depth == 0:
+                    nxt = i
+                    break
+        arms[m.start()] = ((read.group("q"), read.group("f")), line[p:end], nxt)
+    inner = {nxt for read, _c, nxt in arms.values() if nxt in arms and arms[nxt][0] == read}
+    out: list[tuple[str, str, list[str]]] = []
+    for at, (read, _c, _n) in arms.items():
+        if at in inner:
+            continue
+        conds: list[str] = []
+        cur: int | None = at
+        while cur is not None and cur in arms and arms[cur][0] == read:
+            conds.append(arms[cur][1])
+            cur = arms[cur][2]
+        if any("> none)" in c for c in conds):
+            out.append((read[0], read[1], conds))
+    return out
+
+
+def _loop_of_line(loops: list[ViperLoop], n: int) -> ViperLoop | None:
+    """The loop whose rows line `n` holds: the loop of a line of its header (`invariant`, `decreases`); else the next loop that starts inside the innermost loop body holding the line (the rows
+    before a `while`); else that body's loop (the rows of its back edge).  None for the line of a `while` itself, which the lowering gives no chain."""
+    own = next((lp for lp in loops if lp.head <= n < lp.open), None)
+    if own is not None:
+        return own if own.head < n else None
+    holding = [lp for lp in loops if lp.open < n < lp.close]
+    body = max(holding, key=lambda lp: lp.open) if holding else None
+    following = [lp for lp in loops if lp.head > n and (body is None or lp.head < body.close)]
+    return min(following, key=lambda lp: lp.head) if following else body
+
+
+def lint_cell_place_chains(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0065 item 19a, a G rule (see the section's text): the conditions under which a user row's read chain reads, and frames, the one cell of a pointer local that also has a token ghost.
+    Per occurrence it judges the cell-place disjuncts alone: not a range place's arm, not a clause whose chain is gone."""
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        tokens = {name.removeprefix("tk_"): info[1] for name, info in loop_place_ghosts(src, d).items() if info[0] == "tk"}
+        found: dict[str, dict[str, int]] = {"value arm": {}, "framing disjunct": {}, "framing assert": {}, "flag arm": {}}
+        judged = True
+        chained: set[str] = set()  # the pointers some chain of the method reads
+        pointer_of: dict[str, str] = {}  # a framing disjunct's condition: the `q` of its equality
+        loops = viper_loops(src, d, blank_ok=True) if tokens else []
+        framing_of: dict[tuple[int | None, str], set[str]] = collections.defaultdict(set)  # (the loop's `while` line, q): the conditions of its cell-place framing disjuncts
+        for n in range(d.body_line, d.end_line + 1):
+            line = src.code[n - 1].strip()
+            chained |= _chain_reads(line)
+            for m in CHAIN_RANGE_AMOUNT_RE.finditer(line):
+                start, end = m.start(), m.end()
+                while (span := _enclosing_and(line, start, end)) is not None:
+                    start, end = span
+                if re.search(r"!\(?tk_", line[start:end]):
+                    add(n, f"the condition with the range place's amount `{m.group('amt')}` names a negated token ghost: `!tk_...` guards only the cell place of that ghost's own pointer (record 0065 item 19a)")
+                    judged = False
+            seen: set[tuple[int, int]] = set()
+            for m in CHAIN_AMOUNT_RE.finditer(line):
+                amt = m.group("amt")
+                kind, tag = amt[:2], amt[3:]
+                start, end = _cell_condition(line, m.start(), m.end())
+                if (start, end) in seen:
+                    continue
+                conjuncts = _conjuncts_of(line[start:end])
+                equalities = [(s[0].strip(), s[1].strip()) for c in conjuncts if len(_split_top(c, "==>")) == 1 and len(s := _split_top(c, "==")) == 2 and re.fullmatch(IDENT, s[1].strip())]
+                literals = [_squash(c).replace("(", "").replace(")", "") for c in conjuncts if CHAIN_TOKEN_LITERAL_RE.match(_squash(c))]
+                if not equalities or (tag not in tokens and not any(x.startswith("!") for x in literals)):
+                    continue  # a row of a place (no equality), or the cell place of a unit without the array (no token ghost)
+                seen.add((start, end))
+                cond = norm_viper(line[start:end])
+                who = f"the read chain's condition with `{amt} > none`"
+                if tag not in tokens:
+                    add(n, f"{who} names `{' && '.join(literals)}`, but `{amt}` has no token ghost `tk_{tag}` assigned once: the ghost of a cell place's condition is its own pointer's (record 0065 item 19a)")
+                    judged = False
+                    continue
+                if literals != [f"!tk_{tag}"]:
+                    add(n, f"{who} names {'`' + ' && '.join(literals) + '`' if literals else 'no token ghost'}: the condition of the cell place of `{tokens[tag]}` names exactly `!tk_{tag}`, the negated token ghost "
+                           "of its own place (record 0065 item 19a)")
+                    judged = False
+                    continue
+                reads = [a for a, b in equalities if b == tokens[tag]]
+                if not reads:
+                    add(n, f"{who} compares with `{equalities[0][1]}`, but `tk_{tag}` is the token ghost of `{tokens[tag]}`: a cell place's condition is `q == {tokens[tag]}` (record 0065 item 19a)")
+                    judged = False
+                    continue
+                rest, before = line[end:].lstrip(), line[:start].rstrip()
+                if rest.startswith("?"):
+                    field = "v" if kind == "kv" else "d"
+                    then = _then_branch(rest[1:])
+                    if then is None or not re.fullmatch(re.escape(norm_viper(reads[0])) + rf"\.{field}_[\w$']+", norm_viper(then)):
+                        add(n, f"{who} selects a branch that is not the read `q.{field}_T` of its own equality's `q`: `kv` guards the value arm, `kd` the flag arm (record 0065 item 19a)")
+                        judged = False
+                        continue
+                    found["value arm" if kind == "kv" else "flag arm"].setdefault(cond, n)
+                elif kind == "kv" and line.startswith(("assert ", "invariant ")) and (rest.startswith("||") or before.endswith(("||", "==>"))):
+                    found["framing disjunct"].setdefault(cond, n)
+                    pointer_of[cond] = norm_viper(reads[0])
+                    lp = _loop_of_line(loops, n)
+                    framing_of[(lp.head if lp is not None else None, pointer_of[cond])].add(cond)
+                    if line.startswith("assert "):
+                        found["framing assert"].setdefault(cond, n)
+                else:
+                    add(n, f"{who} is neither a value or flag arm (`(C) ? q.v_T : ...`) nor a disjunct of a framing condition (record 0065 item 19a)")
+                    judged = False
+        if not judged:
+            continue  # the conditions above are reported; comparing what is left would only repeat them
+        arms, disjuncts, framed, flags = found["value arm"], found["framing disjunct"], found["framing assert"], found["flag arm"]
+        for cond, n in disjuncts.items():
+            if cond not in arms and pointer_of[cond] in chained:
+                add(n, "a framing disjunct names a token ghost and no value arm of the method has the identical condition: the framing would pass where the chain yields its dummy (record 0065 item 19a)")
+        for cond, n in arms.items():
+            if cond not in framed:
+                add(n, "a value arm names a token ghost and no framing `assert` of the method has the identical condition as a disjunct (record 0065 item 19a)")
+        for cond, n in flags.items():
+            if re.sub(r"(?<![\w$'.])kd_(?=[\w$']+>none)", "kv_", cond) not in arms:
+                add(n, "a flag arm names a token ghost and no value arm of the method has the identical condition (with `kv_` for `kd_`) (record 0065 item 19a)")
+        if not tokens:
+            continue
+        for n in range(d.body_line, d.end_line + 1):
+            for q, field, conds in _chain_occurrences(src.code[n - 1].strip()):
+                arms_here: collections.Counter[str] = collections.Counter()
+                for c in conds:
+                    if re.search(r"!\(*tk_", c) or any(m.group("amt")[3:] in tokens for m in CHAIN_AMOUNT_RE.finditer(c)):
+                        text = norm_viper(c)
+                        arms_here[re.sub(r"(?<![\w$'.])kd_(?=[\w$']+>none)", "kv_", text) if field == "d" else text] += 1
+                lp = _loop_of_line(loops, n)
+                what = f"the {'value' if field == 'v' else 'flag'} chain over `{q}`"
+                if lp is None:
+                    if arms_here:
+                        add(n, f"{what} has a cell-place arm and stands in no loop: no framing can be bound to it (record 0065 item 19a)")
+                    continue
+                framed_here = framing_of.get((lp.head, q), set())
+                for cond in sorted(framed_here):
+                    if arms_here[cond] != 1:
+                        add(n, f"{what} holds the arm of the framing disjunct `{cond}` {arms_here[cond]} times, not once: each chain of the loop holds every cell-place arm its framing names, "
+                               "or it yields its dummy where the framing passes (record 0065 item 19a)")
+                for cond in sorted(set(arms_here) - framed_here):
+                    add(n, f"{what} holds the cell-place arm `{cond}`, which no framing of its loop names for `{q}`: another pointer's arm, or a changed condition (record 0065 item 19a)")
 
 
 def _block_equality(conjunct: str) -> bool:
@@ -22006,6 +22420,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_range_length_facts(src, decls, add)
     lint_offset_calls(src, decls, add)
     lint_offset_loops(src, decls, add)
+    lint_cell_place_chains(src, decls, add)
     lint_block_length_facts(src, decls, add)
     lint_index_length_facts(src, decls, add)
     lint_contract_length_counts(src, decls, add)
@@ -22034,6 +22449,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_predicate_loops(src, decls, entries_for_predicates, add)
     lint_list_snapshots(src, decls, add)
     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
+    lint_carried_exemptions(src, decls, add, loop_rows)
     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
     lint_leak_row_presence(src, decls, entries_for_predicates, add)
     lint_loop_row_presence(src, decls, entries_for_predicates, add)

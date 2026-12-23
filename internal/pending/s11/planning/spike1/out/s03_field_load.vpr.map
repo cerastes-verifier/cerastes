@@ -1,0 +1,83 @@
+32	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f`
+36	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	6	5	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	7	5	internal check: well-formedness of the contract of `f`
+37	postcondition.violated	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+64	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: two places the contract of `f` owns are different
+65	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	9	13	dereferences `b`, which may be null
+66	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	9	13	reads `b->p` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+67	assert.failed	uninitialized	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	9	13	`b->p` may be read here before it is given a value
+71	assert.failed	lifetime	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	9	13	uses `b->p` after the object it points to may have ended
+106	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: automatic range invariant of `i`
+106	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: automatic range invariant of `i`
+107	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	invariant-entry	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	11	3	this loop invariant may not hold on entry
+121	invariant.not.preserved	invariant-preserved	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	11	3	this loop invariant may not be preserved by an iteration
+122	invariant.not.established	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	12	24	signed `int` subtraction may overflow
+122	invariant.not.preserved	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	12	24	signed `int` subtraction may overflow
+123	termination.failed	termination	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	12	3	the measure of this loop may not decrease, or may not be bounded below by zero
+125	assert.failed	null-dereference	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	14	8	dereferences `r`, which may be null
+126	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	14	8	writes `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+129	assert.failed	overflow	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	15	6	signed `int` addition may overflow
+131	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	16	3	an iteration of this loop ends without the permission to `b->p` that it began with
+132	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	16	3	an iteration of this loop ends without the permission to `b->p` that it began with
+133	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	16	3	an iteration of this loop ends without the permission to `b->k` that it began with
+134	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	16	3	an iteration of this loop ends without the permission to `*b->p` that it began with
+135	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	16	3	an iteration of this loop ends without the permission to `*b->p` that it began with
+137	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+138	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns `*b` and `*b->p` as owned places, but they may be the same object	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+139	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+140	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	internal check: WF of a pointer parameter
+141	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	internal check: a pointer parameter points into its block
+142	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+143	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+144	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+145	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+146	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+147	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+148	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+149	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+150	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+151	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+152	assert.failed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	internal check: WF of a pointer parameter
+153	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+154	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+155	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+156	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+157	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+158	assert.failed	permission	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	17	1	returns without owning `*b->p`, which its contract promises	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c:7:this is the postcondition
+164	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+165	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+166	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+167	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+168	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+169	not.wellformed	internal	/tmp/claude-1000/s/822702078268/scratchpad/spike1/s03_field_load.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -7,17 +7,18 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is M4.7's session 3 (2026-12-22:
-its row, three sessions used, the parts of four done); before it, M4.7's planning and its session 1 (2026-12-21: its row at nine sessions, likely
-eleven; questions 700 to 722; the "Questions" line of "Running a session"); before it, M4.6 session 9 (2026-12-21: its rows name questions 663 and 668; M4.6's close, 2026-12-20,
-marked them done); before it, the planning of M4.6
-(2026-12-15: its row at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions'
-scope rows moved to `internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows
-and lists that left this file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the
-planning of M4.6), `git show 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md`
-(before the re-plan of 2026-12-01), `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The
-milestones were renumbered on 2026-10-20 (the rest of C became M4; generic templates M5, concepts M6, C++ memory M7,
-inventory M8, evaluation M9).
+planning sessions and the orchestrator read it and agents do not. The last change is Merge M of the branch `m4.7`
+(2026-12-23, session 4: M4.6's and S11's rows as `main` has them); before it, the merge of M4.6's sessions 10 and 11 into
+`main` (2026-12-22: the row closed after eleven sessions), M4.7's session 3 (2026-12-22: its row, three sessions used, the
+parts of four done), the planning of S16 and S11's close (both 2026-12-22: S11's row done, its scope row moved to
+`internal/notes/done.md`), M4.7's planning and its session 1 (2026-12-21: its row at nine sessions, likely eleven;
+questions 700 to 722; the "Questions" line of "Running a session"); before them, the planning of M4.6 (2026-12-15: its row
+at eight sessions, likely nine, the new row S15, questions 580 to 594; the finished sessions' scope rows moved to
+`internal/notes/done.md`); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
+2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
+`git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
+(the rest of C became M4; generic templates M5, concepts M6, C++ memory M7, inventory M8, evaluation M9).
 
 ## 0. Architecture
 
@@ -166,7 +167,8 @@ The finished milestones in short; the full table with each result is `internal/n
 | M4.5f4 Recursive owning fields (three sessions) | 2026-12-07/08 | 0071 |
 | M4.5f5 Owning trees and mutual cycles (four sessions) | 2026-12-08/10 | 0073 |
 | M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
-| M4.6 Chars and strings (nine sessions) | 2026-12-15/21 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067 amended) |
+| M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 (0011, 0016, 0028, 0037, 0038, 0041, 0046, 0047, 0048, 0059, 0060, 0061, 0063, 0064, 0065, 0067, 0074 amended) |
+| S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended (0047 item 10 pointed) |
 
 ## M4 — The rest of C
 
@@ -193,35 +195,36 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); question 667 designed, its build the owner's call (question 672) |
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-20; the full check of `1e4a48da` green): 8 sessions of the planned 8 (likely 9; ten accepted, question 627), against the 1 (2) of its row; record 0075 accepted; Commits R and 1 to 10 (`.claude/plans/m4-6-chars-and-strings.md`; each session's result in `internal/status.md`); session 9 (2026-12-20/21): question 663's rule P (`d73ea998`, decision 0037 item 12) and question 668's lend (`3ed5d389`); session 10 (2026-12-21/22): question 667, no configuration macro read in a verified file (`0d353fb0`, decision 0011 item 4; the source scan's reader, question 676); **session 11, the final** (2026-12-22): questions 679 and 683, text that the front end, gcc and clang read or evaluate differently is refused (`3a69b4aa`, `2e0ad030`; decisions 0074 item 18, 0011 item 4); the row is closed |
 | 2 | **M4.7 Function pointers** | done sessions only | **9 (11)**, planned 2026-12-21 (`.claude/plans/m4-7-function-pointers.md`): the row's 1 became 5 (6) for the core, 2 for the owner's answer 700 (every position), 1 (2) for 701 (the by-reference form), 1 for 715 and 716; **3 used** (session 1, 2026-12-21: record 0076, Step 0, the fork series; session 2, 2026-12-22: Commit 1, Part A `bd865404`, and Commit 2, Part X `c17d04a6`, which closes question 717; session 3, 2026-12-22: Commit 3, the EDG pin `8d1a8f55`, Commit 3b `b939e061`, which closes question 736, and Commit 4, Part B, contract types, `3bf88bf8`, the plan's session 4) |
 | 3 | **S10 Security evaluation** | rows 1 and 2 | 1 |
-| 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only (any time before row 9) | 1 (short) |
+| 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22; the full check of `b9c66632` red only on seven Silicon timeouts under load, which passed when run alone): 1 session of the planned 2, against the 1 (short) of its row; record 0065 item 19 amended (19a to 19c); Commits R, R2, 1, 2 and 2m (`.claude/plans/s11-loop-places.md`); question 763: row 10 |
 | 5 | **S12 A `return` inside a loop** | done sessions only (any time before row 9) | 1 (2), sized at its planning |
 | 6 | **S13 Deeper automatic folds** | done sessions only (any time before row 9) | sized at its planning |
 | 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9; strings do not use wands: the owner, 2026-12-14) | 2 (3), sized at its planning |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | sized at its planning |
-| 9 | **M4.8 C parity close-out** | rows 1 to 8, M4.5e1f | 1 (2) |
+| 9 | **M4.8 C parity close-out** | rows 1 to 8 and 10, M4.5e1f | 1 (2) |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only (before row 9; no row waits for it) | 1 (2); planned 2026-12-22 (`.claude/plans/s16-leak-receiver-lend.md`) |
 
-Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc `<stdlib.h>`
-shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on vlibc's `main` `c0b172f`, 2026-12-16), the EDG
-box session and the claims audit (`internal/notes/side-sessions.md`). **Moved to M8** by decision 2 of the re-plan
-of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3** (quantifiers over structure members) and
-**M4.5e4** (array shapes), with the question whether new shapes are built on `vir::LeafPath` (question 421; H1 as
-narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list: `internal/notes/s9.md`); its first
-step, the token-level check on Silicon's parser, was built by M4.5f1 (record 0067 item 17); the row freeze stays
-parked (`internal/notes/s9.md`).
+Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
+`<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
+vlibc's `main` `c0b172f`, 2026-12-16), the EDG box session and the claims audit (`internal/notes/side-sessions.md`).
+**Moved to M8** by decision 2 of the re-plan of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3**
+(quantifiers over structure members) and **M4.5e4** (array shapes), with the question whether new shapes are built on
+`vir::LeafPath` (question 421; H1 as narrowed adds no array shape). **S9** is re-scoped by record 0067 (its list:
+`internal/notes/s9.md`); its first step, the token-level check on Silicon's parser, was built by M4.5f1 (record 0067
+item 17); the row freeze stays parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
 | **M4.6 Chars and strings** (record 0075, filed by its first session; plan `.claude/plans/m4-6-chars-and-strings.md`) | **done (2026-12-20, eight sessions of the planned eight, likely nine; record 0075 accepted)**: character storage pinned; the string atoms `cerastes_string` and `cerastes_owns_string` over a range whose length the encoder supplies (the owner, 2026-12-14: no wand); string literals and `const` arrays as read-only static storage; vlibc's `<string.h>` (six contracts and their verified `vlibc_` bodies, the byte-range shape for `void *`, `restrict` on trusted library declarations, the rule for vlibc's own sources); heap `char` buffers; `main(argc, argv)` as the entry with its pointer array; the ports `strlen.c`, `memcpy.c`, `memcmp.c`; the tutorial chapter "Strings". Not built, with homes (M8, S15): its plan's §1 |
 | **M4.7 Function pointers** (record 0076, filed by its first session; plan `.claude/plans/m4-7-function-pointers.md`) | a contract on a function type, written on its typedef (a fork series, a pin move); function pointers in every position (parameters, locals, results, structure members, globals, arrays, `const` tables); calls through pointers checked against the type's contract; the conversion of a function as the proof that it satisfies the type (a verified dispatcher; one trusted method per function type for what the unit did not convert); declared-only functions that take or return function pointers; a predicate instance over a place (`nodes(*n)`, with `&v->m` and `&x` as its argument); the ports `byref.c` (whole) and `functions.c` (without its predicate families); the tutorial chapter "Function pointers". Not built, with homes (M8, M6, S15): its record's list |
 | **M4.5e1f Range call rows** | the minimum read amount over a range at a call (question 238, a false alarm, fail closed) and `owns_range`'s row order D (question 242) |
-| **S11 The loop place of a pointer into a heap structure's member** | the owner's answer to Q1 of M4.5e2 session 5 ("Fix this before M4.8"): in a unit that allocates `int` arrays, a pointer local into a heap structure's `int` member whose block's token the function does not hold loses its loop place (a false alarm, fail closed; `tests/memory/negative/heap_array_loop_struct_member_ptr_unit.c`); a second place kind for such pointers (today's one-cell place under the negated token guard): new semantics, one audit round (`internal/notes/m8.md`, "Added by M4.5e2 session 5") |
 | **S12 A `return` inside a loop** | the owner's answer to the handoff's Q-4 of M4.5f4 session 3 (2026-12-08: "A new flat row before M4.8"): a `return` inside a loop reports `permission` when the loop does not carry what the function's `ensures` hands back (a `requires` block site kept in the frame, a list; a false alarm, fail closed, not particular to lists: a site over `int *q` behaves alike); carrying the `ensures` sites through ordinary loops changes the Viper of every program with a loop, so its planning sizes the regeneration and its audit (`internal/notes/s12.md`) |
 | **S13 Deeper automatic folds** | the owner's row of 2026-12-08 ("a row of its own"): the fold on demand made recursive after Klose and Müller's fold rule, so that fewer written `CERASTES_FOLD`s are needed; an annotation-burden change, sized and costed at its planning (`internal/notes/s13.md`) |
 | **S14 Walks that keep their structure (magic wands)** | the owner's row of 2026-12-10 (question 571): a loop that walks a list or tree and keeps it, encoded with Viper's magic wands by an encoder rule (spiked at M4.5f3's planning: lists, trees, a leak row per wand); the port `push_all.c`, whose count must ride on the wand; the pinned `leak` of a kept walk (`internal/notes/s14.md`) |
 | **S15 `const` objects** | the owner's row of 2026-12-15 (question 580): what question 78 named and M4.6 does not build, on M4.6's read-only storage: `const` structure objects and members, `const` array members and compound literals, `&K` of a `const` global, `static const` scalars, `owns`/`owning` of a `const` place, pointer conversions that change qualifiers and a result that points into an argument (`strchr`); sized at its planning (`internal/notes/s15.md`) |
+| **S16 Three older holes** | the owner's answers of 2026-12-22 to three questions about defects older than the rows that found them, built in three lanes of one side session: **727** (unsound: a leak is not reported when a function without a body hands back a block beside an `owning` parameter of the same type; the dropped clause is kept in such a contract and proved at the returns of a function with a body: record 0055 item 3), **763** (a false `permission` in a loop beside a structure pointer that may be null: S11's null test at the receiver disjointness, record 0065 item 19d), **671** (wrong programs outside the suite that end in the internal check instead of `permission` after question 668's lend: record 0075 item 9) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; its findings are fixed in M4.8 or a session of their own. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 | **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<`; S10's fixes |
 

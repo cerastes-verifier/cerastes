@@ -1,0 +1,105 @@
+31	not.wellformed	internal	measure_bad.c	6	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	measure_bad.c	6	14	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	measure_bad.c	6	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	measure_bad.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	measure_bad.c	7	16	internal check: Silicon's own check of the precondition of `cell`
+52	assert.failed	lifetime	measure_bad.c	7	16	uses the pointer after the object it points to may have ended
+76	assert.failed[insufficient.permission]	permission	measure_bad.c	11	3	this loop begins without the permission to `*r`
+77	assert.failed[insufficient.permission]	permission	measure_bad.c	11	3	this loop begins without the permission to `*r`
+79	assert.failed	permission	measure_bad.c	10	37	this loop measure reads `*r`, which this loop does not hold
+82	invariant.not.established	internal	measure_bad.c	11	3	internal check: automatic range invariant of `i`
+82	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: automatic range invariant of `i`
+83	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	measure_bad.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	invariant-entry	measure_bad.c	9	3	this loop invariant may not hold on entry
+95	invariant.not.preserved	invariant-preserved	measure_bad.c	9	3	this loop invariant may not be preserved by an iteration
+96	invariant.not.established	overflow	measure_bad.c	10	25	signed `int` subtraction may overflow
+96	invariant.not.preserved	overflow	measure_bad.c	10	25	signed `int` subtraction may overflow
+97	invariant.not.established	uninitialized	measure_bad.c	10	37	this loop measure reads `*r` before it is given a value
+97	invariant.not.preserved	uninitialized	measure_bad.c	10	37	this loop measure reads `*r` before it is given a value
+98	invariant.not.established	overflow	measure_bad.c	10	35	signed `int` subtraction may overflow
+98	invariant.not.preserved	overflow	measure_bad.c	10	35	signed `int` subtraction may overflow
+99	invariant.not.established	overflow	measure_bad.c	10	30	signed `int` multiplication may overflow
+99	invariant.not.preserved	overflow	measure_bad.c	10	30	signed `int` multiplication may overflow
+100	termination.failed	termination	measure_bad.c	10	3	the measure of this loop may not decrease, or may not be bounded below by zero
+102	assert.failed	overflow	measure_bad.c	11	20	signed `int` addition may overflow
+105	assert.failed[insufficient.permission]	permission	measure_bad.c	11	24	an iteration of this loop ends without the permission to `*r` that it began with
+106	assert.failed[insufficient.permission]	permission	measure_bad.c	11	24	an iteration of this loop ends without the permission to `*r` that it began with
+109	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends without the permission to `*r` that it began with
+112	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends without the permission to `*r` that it began with
+115	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends without the allocation `*r` that it began with
+117	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends with `*r` holding something other than what it began with
+118	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends with `*r` holding something other than what it began with
+119	assert.failed	permission	measure_bad.c	11	24	an iteration of this loop ends with `*r` holding something other than what it began with
+120	assert.failed	permission	measure_bad.c	10	37	this loop measure reads `*r`, which this loop does not hold
+124	assert.failed	missing-return	measure_bad.c	13	1	control may reach the end of `f` without returning a value
+126	assert.failed	leak	measure_bad.c	13	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+131	not.wellformed	internal	measure_bad.c	14	5	internal check: well-formedness of the contract of `g`
+132	not.wellformed	internal	measure_bad.c	14	14	internal check: well-formedness of the contract of `g`
+133	not.wellformed	internal	measure_bad.c	14	5	internal check: well-formedness of the contract of `g`
+133	postcondition.violated	internal	measure_bad.c	14	5	internal check: Silicon's own check of the postcondition of `g`
+134	not.wellformed	internal	measure_bad.c	14	52	internal check: well-formedness of the contract of `g`
+134	postcondition.violated	internal	measure_bad.c	14	52	internal check: Silicon's own check of the postcondition of `g`
+144	assert.failed	conversion	measure_bad.c	14	105	the value may not fit in `unsigned long` (a conversion must be exact)
+145	assert.failed	overflow	measure_bad.c	14	107	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+146	assert.failed	conversion	measure_bad.c	14	105	the value may not fit in `unsigned long` (a conversion must be exact)
+147	assert.failed	precondition	measure_bad.c	14	104	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+148	call.precondition	internal	measure_bad.c	14	104	internal check: Silicon's own check of the precondition of `malloc`
+149	assert.failed	lifetime	measure_bad.c	14	104	uses the pointer after the object it points to may have ended
+151	assert.failed	internal	measure_bad.c	14	127	frees `p`, which may not point to an allocation
+152	assert.failed	invalid-free	measure_bad.c	14	127	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+153	assert.failed	invalid-free	measure_bad.c	14	127	frees `p`, which may not be the start of an allocation
+154	assert.failed	internal	measure_bad.c	14	127	the liveness cell of a block is at slot -2
+155	assert.failed	invalid-free	measure_bad.c	14	127	frees `p` while a pointer to it may still be in use elsewhere
+160	assert.failed[insufficient.permission]	invalid-free	measure_bad.c	14	127	frees `p` without owning all of it: `*p` is not owned here
+166	assert.failed[insufficient.permission]	invalid-free	measure_bad.c	14	127	frees `p` without owning all of it: `*p` is not owned here
+171	assert.failed	internal	measure_bad.c	14	127	the range of the value under its flag
+172	call.precondition	internal	measure_bad.c	14	127	internal check: Silicon's own check of the precondition of `free`
+174	assert.failed	postcondition	measure_bad.c	14	132	the postcondition of `g` may not hold	measure_bad.c:14:this is the postcondition
+176	assert.failed	missing-return	measure_bad.c	14	142	control may reach the end of `g` without returning a value
+178	assert.failed	leak	measure_bad.c	14	142	`g` may return while it still owns an allocation that its `ensures` does not hand back
+184	not.wellformed	internal	measure_bad.c	5	6	internal check: well-formedness of the contract of `cell`
+184	postcondition.violated	internal	measure_bad.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+185	not.wellformed	internal	measure_bad.c	5	6	internal check: well-formedness of the contract of `cell`
+185	postcondition.violated	internal	measure_bad.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+186	not.wellformed	internal	measure_bad.c	5	17	internal check: well-formedness of the contract of `cell`
+186	postcondition.violated	internal	measure_bad.c	5	17	internal check: Silicon's own check of the postcondition of `cell`
+192	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+193	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+194	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+194	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+195	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+195	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+201	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+202	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+207	not.wellformed	internal	measure_bad.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+208	not.wellformed	internal	measure_bad.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+216	not.wellformed	internal	measure_bad.c	14	5	internal check: well-formedness of the contract of `g (well-formedness)`
+217	not.wellformed	internal	measure_bad.c	14	5	internal check: well-formedness of the contract of `g (well-formedness)`
+225	not.wellformed	internal	measure_bad.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+226	not.wellformed	internal	measure_bad.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+234	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+235	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+243	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

@@ -1,0 +1,24 @@
+M4.6 session 10: question 667, no configuration macro read in a verified file (config_macro_read; questions 672 to 676)
+
+A verified file's own text may not read a macro that cerastes's front end defines, or leaves undefined, differently
+from an ordinary native build (decision 0011 item 4, new sub-item; the owner's answer (a) to question 672). The list
+is closed and exact, 213 names in six groups: the front end's own (A), what build flags and compiler defaults set
+(B), the C++ library's identity (C), the compiler's identity (D), its capability tests (E), and public names the
+build's own headers define differently (H, question 675). Routes: a direct read (operands of #define/#undef exempt;
+skipped groups and unused macro bodies included), a reached name (a macro outside the verified files whose
+replacement list reaches a listed name), a formed name (the paste pool of decision 0074 item 18, gated on raw paste
+bytes), an expansion record of a listed macro rooted in a verified file, and a command-line body naming a listed or
+tainted name. Reported last, one error per line, verify mode only.
+
+The scan's shared reader now continues a pp-number with ' as EDG's lexer does (question 676; decision 0074 item 18
+amended): an older hole that hid a __COUNTER__ read is closed. tests/memory/lit_has_paste_not_a_file_query.c and its
+twin are re-expected as rejections (question 673). The harness gains `rejected <tag> @ none`. Record 0075 item 14's
+residual S2 is closed for the listed names. Pages: verifying.adoc "Macros your build defines differently" (with the
+full list), error-messages.adoc.
+
+A macro text the reader cannot read is refused (preprocessor_scan_incomplete). The remaining reader disagreements
+Audit A3 found are stated open in records 0011 and 0074 (question 677). 83 new files (80 tests, a header, two
+doc examples; the five pins of c7's fixes among the tests). Audits A, A2, A3 and A4 (the last: pass with should-fix).
+The differential against 6e27aaf7: every existing .vpr and map byte-identical, rejections changed for no existing
+test but the re-expected pair, the VIR self-test identical, the new Viper lint clean; the item's 91 new and changed
+tests pass on the final build (249 checks).

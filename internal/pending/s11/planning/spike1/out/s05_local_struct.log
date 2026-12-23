@@ -1,0 +1,2 @@
+/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct.c:20: error: postcondition: the postcondition of `f` may not hold
+/tmp/claude-1000/s/822702078268/scratchpad/spike1/s05_local_struct.c:7: note: this is the postcondition

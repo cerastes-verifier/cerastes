@@ -1,0 +1,30 @@
+M4.6 session 11: question 679, text that the front end, GCC and Clang read differently is refused (ambiguous_source_text)
+
+cerastes verifies the program its front end reads; the user runs the one gcc or clang reads. Where a text is read in two
+ways a wrong program verified, some with no macro at all (x /* on one line, */ #else on the next: the front end takes the
+directive, the compilers do not). Decision 0074 item 18, "The rule for them", refuses a verified file at the line when
+
+- a line's end is read in two ways: five readings of the text (the front end live and in a skipped group, gcc, clang live
+  and in a skipped group) are compared at every newline;
+- an #include, #include_next, #import, #embed, #warning, #error or #pragma mark line holds a comment that does not close on
+  it (on the first four also a backslash, or a < that is not the first token): the owner's own wording, a floor that rests on
+  no table;
+- a carriage return stands without a newline, or a null character;
+- a token's start is read in two ways: characters outside ASCII that are no letters, universal character names, raw string
+  prefixes, delimiters and ends, a sign after a digit separator's e;
+- a # follows the end of a longer comment; #elifdef in C++20 (g++ ignores it); gcc assertions (#if #cpu(x86_64)).
+
+A -D value may hold no character outside ASCII outside its literals (the front end reads its bytes one by one), reported
+last so that no existing test changes. An error's source excerpt shows a null character as a blank. Record 0011 item 4's
+configuration-macro rule rests on the same reader and gains the same closure. internal/edg_bugs/0024: the digit separator
+in a skipped group, confirmed on upstream main.
+
+Proofs: Audit A (one full round) blocked on three shapes, each verified by the tip; fixed and re-read. Build c2: every .vpr
+and .map of 12,709 runs identical to the tip's; builds c2b and c2d: the 4,867 rejection runs identical in tag, line and
+text. 61 new tests (158 runs passed), each must-fail with a must-verify neighbour for its part of the rule; self-test 800.
+A generated comparison of the three compilers (24,014 files, 6,793 accepted by the front end and a compiler, 283 read
+differently) got none of them past build c1, to whose scan the later builds only add refusals; one contrived hole that its
+hand-made matrices found, a gcc assertion pasted together, is closed by question 683's commit. Not a proof that no other
+shape exists: the record says so.
+
+The rule's form and the shapes beyond the owner's list were settled with the advisor; both are for the owner's review.

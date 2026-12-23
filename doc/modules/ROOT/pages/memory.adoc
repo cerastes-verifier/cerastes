@@ -631,7 +631,11 @@ allocates another), a read of that block is reported as `uninitialized` until
 it is written again; a loop over the elements of a structure
 that a called function gave back with `+cerastes_owns(*r)+` reports
 `permission`, and so does a loop invariant that reads an element of an
-allocated structure (`+p->data[0]+` in the invariant).
+allocated structure (`+p->data[0]+` in the invariant); a loop that writes
+through a pointer (`+*x+`) and through a pointer to a structure with a member of the
+same type (`+p->a+`), where `p` was declared before `x` and may be null when the loop
+starts, reports the write of `+*x+` as `permission` (declare `p` after `x`, or start the
+loop only where `p` is not null).
 
 None of this paragraph's forms is supported yet for a structure whose array
 member holds structures (`struct path` above) or arrays (`int m[2][3]`): allocating it, an `owning` or
@@ -2188,12 +2192,7 @@ lent for a call whose contract takes a range (`cerastes_owns_range(q, n)`,
 <<ranges>>), as the recursive helpers of a merge sort do; they have no value
 until the program writes them, so write them before they are lent (a contract
 cannot read through a pointer marked `cerastes::ref_to_uninit`, <<initialization>>).
-One limit is known: in a translation unit that allocates arrays of `int`, a loop over
-a pointer to an `int` that is not the start of an allocation the function holds
-(`int *r = &s->count;`, `s` a structure on the heap) does not keep the object `r`
-points to unless the loop also names the pointer to its structure (`s`): its accesses
-are reported as `permission`. `realloc`, owners of
-arrays (`owning(n)`) and `cerastes_owns_block(p, n)` are planned.
+`realloc`, owners of arrays (`owning(n)`) and `cerastes_owns_block(p, n)` are planned.
 
 [#heap-char-buffers]
 *Character buffers.* For a pointer to `char`, `signed char` or `unsigned char`, `malloc(n)`,

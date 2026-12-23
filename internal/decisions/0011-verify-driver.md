@@ -130,6 +130,136 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      `restrict` from a library declaration, a library contract's identity, vlibc's source path, `<cerastes.h>`'s
      recognition) rests on it. Not covered, as before: a file that changes on disk during the run; `#line`,
      linemarkers and `#pragma GCC system_header` (above); a user header named like a system one (decided by path).
+   - **No configuration macro read in a verified file** (M4.6 session 10, questions 667 and 672; the design
+     `internal/pending/m4.6/s9/667/design-667.md`, its evidence regenerated in `internal/pending/m4.6/s10/667/`). What
+     cerastes verifies must be the program that is built. A **configuration macro** is a macro that cerastes's front
+     end defines, or leaves undefined, differently from an ordinary build for the same platform, in a way that can
+     change what a program means, and that no `-D` of the user's makes agree without the user naming it: the front
+     end's own (`__EDG__`, `__EDG_VERSION__`, ...; `linux` and `unix`, which it defines in the strict modes where gcc
+     and clang do not; group A); what the build's optimization, hardening, sanitizer, exception, code-generation and
+     floating-point flags and its distribution's defaults set (`__OPTIMIZE__`, `__NO_INLINE__`, `_FORTIFY_SOURCE`, GCC
+     defining 3 at `-O1` and up on Ubuntu, glibc's derived `__USE_FORTIFY_LEVEL`, `__SSP_STRONG__`, `__PIC__`,
+     `__FAST_MATH__`, `__cpp_exceptions`, ...; group B); the C++ library's identity (`_LIBCPP_VERSION`, `__GLIBCXX__`:
+     cerastes reads libc++, a native g++ libstdc++; group C); the compiler's identity and version (`__clang__`,
+     `__GNUC__`, 4 under cerastes and 16 under gcc 16, `__VERSION__`, ...; group D); and its capability probes, which
+     the front end answers for itself (`__has_builtin`, `__has_feature`, `__has_attribute`, ...; group E); and the
+     public names that the build's own headers define and cerastes's do not, or the other way (cerastes reads clang's
+     `<float.h>` and `<tgmath.h>` and, in C++, libc++; a gcc build reads gcc's own and libstdc++: `<float.h>`'s C23
+     `FLT_SNAN`, `DBL_SNAN`, `*_IS_IEC_60559` and the decimal-float `DEC32_*` to `DEC128_*`, `DEC_EVAL_METHOD`, 46 C23
+     `<tgmath.h>` macros `acospi` to `ufromfpx`, and in C++ glibc's `isascii`, `toascii`, the `is*_l` family, `timeradd`,
+     `ITIMER_*` and the others one C++ library suppresses; group H, Audit A's B3, question 675). The names are
+     a **closed list of exact names** (`src/backend/config_macros.cpp`, each with its group; the evidence for each in
+     the design's §1 and the session's regenerated comparison); no pattern or prefix is used, so that every member is
+     evidenced and a name is added deliberately: **213 names** (A 20, B 46, C 4, D 25, E 11, H 107; the design's table held
+     86, and the session's regenerated comparison added 20 that differ at the default flags or under an ordinary flag:
+     `__FLT_EVAL_METHOD__` and its kin, `__GCC_IEC_559`, the `<stdc-predef.h>` names `__STDC_IEC_559__` and its kin and
+     `__STDC_ISO_10646__`, which gcc predefines before any include and some flags remove, `__STDC_HOSTED__`, which
+     `-ffreestanding` makes 0, `__STDC_UTF_16__`/`__STDC_UTF_32__` (absent under cerastes in C++), `__LITTLE_ENDIAN__`,
+     `__BITINT_MAXWIDTH__` (8388608 under cerastes and clang, 65535 under gcc 16) and five more compiler-identity names;
+     and Audit A added group H, 107 names whose presence differs at the default flags; the driver's self-test asserts
+     the counts). The list is the same on every platform, so a direct read (below) is refused on every
+     platform; routes (a) and (c) depend on what each platform's headers define, which is measured on Linux only (no
+     macOS value is measured: the CI's macOS job records no predefined-macro dump), so a test that reaches a listed
+     name through a system macro is `platform: linux`.
+     **Rule.** A **verified file** (the main file and every file that is not a system file: a user header, a library
+     file (0030 item 4) and one of vlibc's own source files (0075 item 15) included; `<cerastes.h>` is a system file)
+     is refused (`config_macro_read`, at the token) when its own text **reads** a listed name, that is, holds the name
+     as an identifier anywhere but as the macro name of a `#define` or `#undef` (writing a macro is not reading it):
+     in `#if`, `#elif`, `#ifdef`, `#ifndef`, `#elifdef`, `#elifndef`, `defined`, in code or an annotation, in a macro's
+     replacement list whether or not the macro is used, and in a group the preprocessor skips (the strict reading, as
+     `__COUNTER__`'s rule of 0074 item 18, the owner's answer to question 672 (iii)). The text is read as the
+     preprocessor reads it (line splices joined: a name split by a backslash and a newline is the name), by the reader
+     of 0074 item 18, which refuses the program where a text is read in two ways (`ambiguous_source_text`, its amendment
+     of session 11: a header name, a digit separator, a `#warning` line or a raw string after which a comment opens for
+     one compiler only, a lone carriage return, a null character, a character outside ASCII that is part of no name), so that
+     no hidden read is known to pass at that amendment (session 10 had stated five such shapes as open). Three more
+     routes are refused, each by positive identification: (a) **a reached name**: a macro defined outside the
+     verified files (in a system header, by the front end's predefinitions, or on the command line) is **tainted**
+     when one of its definitions' replacement lists holds a listed name or a tainted macro's name (a fixpoint over the
+     IL's whole macro list, as 0074 item 18 (a)); a verified file's text that reads a tainted name is refused at that
+     token, so `__GNUC_PREREQ(4, 0)` from glibc's `<features.h>` (and `#ifdef __GNUC_PREREQ`, which makes no
+     expansion record), `FLT_EVAL_METHOD` from `<float.h>` and `BITINT_MAXWIDTH` from `<limits.h>` are refused where
+     the program writes them (route (c) also sees every use that expands a defined listed macro; route (a) is the
+     insurance for a use that expands none, such as a system macro naming a listed macro cerastes leaves undefined, of
+     which the session's evidence found no instance on Linux; macOS is not measured); (b) **a formed name**: a listed or tainted name that the preprocessor can form by pasting pieces of
+     the program's text and of the macros it reaches (0074 item 18 (b), with these names as a second set of targets)
+     is refused once, at the earliest place in a verified file that supplies a piece (every macro of the command
+     line is a root of the pool, whether or not the program names it, Audit A's B1: a name formed only from its pieces
+     is refused at the program's line that names the macro, or with no position when none does), **when a paste can happen at
+     all**: the two characters `##` or the four `%:%:` occur in the raw text, line splices joined, of a verified file
+     (comments, literals and skipped groups included) or of a macro of the command line, or a raw run of identifier
+     characters (letters, digits, `_`, `$`, bytes from 0x80; each run looked up whole and also split at every byte
+     from 0x80, Audit A3's B2) there names a macro whose replacement text reaches such a paste (a closure over the
+     macros' texts by their raw runs); this gate reads bytes, not the reader's tokens, so
+     a quote the reader pairs differently from the front end cannot close it (Audit A2's B1), while the pieces, the
+     targets they form and the line reported rest on the reader's identifiers, as the direct reads do In C
+     and C++ a new identifier arises only from a paste, or from the re-lexing of a paste's joined text (0074 item
+     18 (b)(ii), which needs a paste too); stringizing makes string literals, and `##` outside a replacement list is
+     no operator; so with no paste anywhere nothing is formed (the pool, an over-approximation, would otherwise count
+     any concatenation of the program's identifiers: five tests with `u`, `n`, `i`, `x` formed `unix`, and the words of
+     group H, `fadd` from `f` and `add`, would form the same way). The `__COUNTER__` channel's pool is unchanged; (c) **an expansion record**:
+     from the front end's macro invocation records (`MACRO_INVOCATION_TREE_IN_IL`, as the item above), a record of a
+     listed macro whose outermost invocation lies in a verified file is refused at that outermost invocation's line
+     (once per line and name; `-DX=__EDG_VERSION__` with `#if X`, `CAT(__EDG, __)`), a check that does not rest on
+     reading the text. A macro of the command line whose replacement list holds a listed or a tainted name is refused
+     with no position, used or not (`-DX=__EDG__`, `-DX=FLT_EVAL_METHOD`): a system header's own `#if X` could read it
+     where neither route (a) nor route (c) looks (its record is rooted in the system file); the driver's own `-D__CERASTES__=1` and, on macOS, `-D_FORTIFY_SOURCE=0`
+     have bodies `1` and `0`, and the driver's define writes `_FORTIFY_SOURCE`, it does not read it (an SDK header's
+     own `#ifndef _FORTIFY_SOURCE` and `#if _FORTIFY_SOURCE > 0` are a system file's reads, rooted there). **Exempt:**
+     a system file's own text and every expansion record rooted there (a system file is trusted for what it says, item
+     5; glibc, libc++ and `<cerastes.h>` read many of these names in their own `#if` lines); `__has_include`,
+     `__has_include_next` and `__has_embed`, which keep their own refusal (0075 item 10); `__COUNTER__`, `__DATE__`,
+     `__TIME__`, `__TIMESTAMP__` and `_Pragma`, which keep theirs. **Not on the list, on purpose:** the standard's
+     and the platform's macros that every build of the platform defines alike at the CI profile's flags
+     (`__STDC_VERSION__`, `__cplusplus`, `__linux__`, `__x86_64__`, `__LP64__`, `__SIZEOF_INT__` and the other sizes
+     of the standard types, `__BYTE_ORDER__`, `__GLIBC__`, the integer limits, whose spellings differ and whose values
+     agree); `static_assert` and `thread_local`, which cerastes's headers define as macros for the C23 keywords of the
+     same names and gcc's do not (listing them would refuse every program that uses the keywords; a program that
+     tests them with `#ifdef` is a stated residual);
+     the program's own feature macros, which a program defines in its own text, where both builds read the same
+     definition (`_GNU_SOURCE`, `_POSIX_C_SOURCE`, `_DEFAULT_SOURCE`, `_LIBCPP_HARDENING_MODE`: reserved identifiers,
+     so item 2 refuses them as `-D`), and `NDEBUG`, which the user gives with the same `-D` to both (`verifying.adoc`
+     says so); and
+     `__CERASTES__`, which differs on purpose (decision 0008), and with it the macros of cerastes's own headers that a
+     native build does not read: `CERASTES_ATTRIBUTES_` (`<cerastes.h>`) and vlibc's include guards `VLIBC_STRING_H` and
+     `VLIBC_STDLIB_H` (its shim headers are verified files and read their own guards, so the guards cannot be listed;
+     a program that tests one makes the two builds differ on purpose, as with `__CERASTES__`). **One error per line:** a line of a verified file is
+     reported once, by the first route that reaches it in the order direct read, reached name, formed name, expansion
+     record (its message names what that route found), and a macro of the command line once, with no position; so
+     `-DX=__EDG_VERSION__` with `#if X` is two errors (the command line's and the `#if` line's), and so is a `#define M
+     __EDG__` that is used (the definition's line and the use's, by its record). **Reported last**, as the item above: after the encoder,
+     after the item above's check, and only when nothing else was reported, so that a program refused for another
+     reason keeps that error alone. Verify mode only (`cerastes-fe` never reports it). **Open, and unsound in
+     principle (stated residuals):** a name the list does not hold is read as cerastes defines it, so a program that
+     tests one can verify a branch the native build does not compile: the feature-test macros (`__cpp_*`,
+     `__cpp_lib_*`, `__STDCPP_*`: group F) and the instruction-set macros (`__SSE4_2__`, `__AVX2__`, ...: group G), both
+     left to M8 by the owner (question 672 (ii)); a name a new compiler release or a new flag adds; and, measured by the
+     session's evidence (`internal/pending/m4.6/s10/667/`, the comparison's report §2.3): **indirect macros**, which a
+     system header defines from a configuration macro in its own `#if` lines, so that cerastes's definition names no
+     listed macro (`CHAR_MIN` and `CHAR_MAX` under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`,
+     `__WCHAR_MAX__` and its kin under `-fshort-wchar`, `FP_FAST_FMA` under `-march`, glibc's fortification helpers
+     under `-O1` and up; glibc's `__USE_FORTIFY_LEVEL` and `__USE_EXTERN_INLINES` are listed for that reason, the class
+     is not closed); the 87 names glibc derives from `_REENTRANT` under `-pthread` and `-fopenmp` (`PTHREAD_*`,
+     `CLOCK_*`, ...); **the C++ library's configuration** (about 364 `_LIBCPP_*` names that cerastes defines and a
+     libstdc++ build does not, about 440 `_GLIBCXX_*` the other way, `_LIBCPP_STD_VER` among them: only the version and
+     ABI names are listed); and the long tail of reserved implementation names (beginning with an underscore) that
+     differ in value or presence (format, type and width families, header guards, attribute spellings), which a
+     program reads only against the standard's reservation (the public names whose presence differs at the default
+     flags are group H, but `static_assert`, `thread_local` and cerastes's own headers' macros, above); and a system
+     macro's paste fed by a program macro's expansion inside a system header's own `#if` line, which no route sees
+     (Audit A2 searched glibc, clang's headers, libc++, `<cerastes.h>` and vlibc, 10,501 `#if` lines, and found none). A program built with a flag that changes the language itself (`-funsigned-char`,
+     `-fshort-wchar`, `-fwrapv`, `-ffast-math`) is another program than the one cerastes verifies, whatever it reads. A native build in a GNU mode (`-std=gnu23`) differs from the verifier's strict
+     modes (`__STRICT_ANSI__`, `linux`, `unix`): the verifier verifies `--std=c23` and `--std=c++20` only (item 2). A
+     native build given a `-D` that the verifier refuses (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`, `-D__OPTIMIZE__`)
+     reads another configuration than the verifier: the user's build configuration, stated, not detected.
+     **Fail closed (listed limits):** a program that reaches a paste (its own `CAT` macro, `INT64_C` and the like) and
+     whose identifiers concatenate to a listed or tainted name (`u`, `n`, `i`, `x` to `unix`; `f`, `add` to `fadd`) is
+     refused though nothing forms it (the pool does not follow which tokens a paste can join); a program that defines a listed name itself and then reads it is refused,
+     though both builds would read its definition; a listed name as a run of identifier characters inside a raw
+     string, a character literal or a pp-number, and as a macro's parameter name (`#define F(__EDG__)`), is read as a
+     read (the scan's reader reports those runs, 0074 item 18 (b)(ii)); an expansion record of a listed macro whose
+     outermost invocation has no position is refused with no position; a file that changes on disk between the front end's read and the
+     scan, as the item above.
    - **No program file read as a system file** (M4.6 session 4, question 628; the design
      `internal/pending/m4.6/s4/part-sys-encoder.md`; Audit SYS `internal/pending/m4.6/s4/auditor-sys-report.md`). The
      front end marks a file it found through a system include directory, and every file such a file includes, as a
@@ -167,6 +297,65 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      include the file with quotes, or through a `-I` directory that is not a system directory. A header in
      `/usr/local/include` was therefore refused (question 629) until the driver gave that directory to the front end as
      an ordinary one (question 633, above): now only such a header reached through a system file is.
+   - **No text that the front end's preprocessor evaluates otherwise than the compilers** (M4.6 session 11, question 683, not
+     answered by the owner: built in a form that changes no existing expectation, for his review). Beside the texts that are READ in two ways
+     (0074 item 18's `ambiguous_source_text`), session 11's comparison with gcc 16 and clang 21 (`-std=c23`, `-std=c++20`)
+     found several that all three read alike and evaluate differently; each reached Viper with a wrong postcondition. They are
+     refused with the same tag, at the line, in a verified file and in a macro of the command line (then with no position):
+     (a) a use of a macro with the GNU comma form `, ## __VA_ARGS__` (or a named variadic parameter) whose variadic argument can
+     be empty: the front end always deletes the comma then, the strict modes keep it when the argument is present but empty
+     (`COUNT()` of `#define COUNT(...) G(0, ##__VA_ARGS__)` is 1 here and 2 there). A use is accepted only when the call is written in the
+     program's text (its record's name and closing parenthesis lie inside the outermost invocation there: a direct call, or one in
+     another macro's argument, `assert(F(0) == 1)`) and its variadic argument is omitted with every named parameter given (`F(0)`) or
+     holds a token as written (`F(0, x)`): there the three agree; any other use, a call written in a replacement list or on an `#if`
+     line included, is refused at the line of the outermost invocation, and so is one on a line that is not valid UTF-8 (the record's
+     column and the file's bytes disagree there); an unused definition is accepted. `__VA_OPT__(,)` is
+     the replacement;
+     (b) `__LINE__`, written as a token (not the name of a `#define` or `#undef`): in a macro call that spans lines, and after a
+     line splice, the three count differently. `assert`'s own use, in a system file, only passes the number to a function that
+     does not return and is not refused; a `__LINE__` formed by pasting is not seen (stated);
+     (c) a `u`, `U` or `u8` character constant, and (d) an integer constant above 2^64 - 1, or one from 2^63 that is decimal
+     without a `u` suffix or has a suffix other than `u` and `l` (`#if -1 < 9223372036854775808` is true here and false there: Audit A's
+     N1), on an `#if` or `#elif` line and in every replacement list of a macro of a verified file or the command line, reached from a
+     condition or not: a macro's name can be formed there (`UINT64_C(A_)` is `A_UL`) and a system header's condition can read a macro of
+     the program (`_POSIX_C_SOURCE`; Audit B's H1 and H2, both verified) (`#if u'a' - 98 > 0` is false here and true there); reported at
+     the macro's `#define`, a system macro's constant at the condition that reaches it;
+     (e) `#pragma push_macro` and `#pragma pop_macro` whose argument is not one plain string literal in parentheses;
+     (f) a paste (`##`) reached from an `#if` or `#elif` line, but for three forms: a function-like macro of a system file whose argument on
+     the line is one plain number (ASCII letters and digits after a digit: `UINT64_C(5)`), when nothing it reaches pastes written text
+     onto the LEFT of a parameter (`u ## c`); an object-like system macro whose replacement list stands in parentheses (`SIZE_MAX`,
+     `UINT64_MAX`: nothing after it can become an argument), both only when they reach system macros alone and none that pastes two
+     parameters; and the operand of a `defined` when only `defined`s and their
+     operands precede it on the line. The constants of (c) and (d), a gcc assertion (0074 item 18 (6)) and a macro's name can be
+     formed by any other (`#if CAT(u, 'a') - 98 > 0`). A macro of the program that a system file's own condition expands (the
+     invocation records say which) must pass the same rules, (a), (c), (d), (f) without its `NAME(number)` form, and the assertion
+     names, and is refused at its `#define` otherwise;
+     (g) a computed `#include` whose operand is not one object-like macro that is, through further ones at most, exactly one plain
+     string literal: the three build the name from other tokens in different ways (`#define HDR <a.h >` is `a.h` here and `a.h ` for
+     clang, Audit A's B4; `#include XSTR(a E.h)` with an empty `E` names three files, Audit B's H4, verified). `#define HDR
+     "a.h"` with `#include HDR` is accepted; a predefined macro is not;
+     (h) a `defined` that a condition reads inside a macro's argument (`#if CHECK(defined(API))` with `#define API extern`: the front
+     end does not expand the operand, gcc and clang expand the argument first; Audit C's N1, verified): a `defined` on the line, in a
+     list the line reaches or in a program macro that a system condition expands is accepted only where every parenthesis open around
+     it groups, that is, none was opened right after another name or a `)` (in C++ the operator words such as `not` count as operators),
+     where every list that the line reaches has balanced parentheses, and, in a program macro that a system condition expands, nowhere. `(defined(A) || defined(B)) && X > 3` and a macro
+     `HAS_X` that stands for `(defined(X) && X > 3)` are accepted. Refused beyond the need, fail closed: a parenthesis after a number, a
+     literal, `]` or `}`, a `defined` that neither a name nor `(name)` follows, and in C the words of `<iso646.h>` before a parenthesis;
+     (i) a macro (or a macro's parameter) of a verified file whose name holds a character outside ASCII: for the front end `defined(HASé)` is
+     false where `HASé` is defined (`#ifdef` is right), and its macro list spells the name `HAS\u00e9`, so that the lookups of (c) to (h)
+     miss it (Audit D's B2, verified). Other names, `#define N größe` included, stay accepted;
+     (j) a string literal in a condition: on the line, in a list of the program that it reaches, or in a program macro that a system condition
+     expands (it can only stand there for a macro to drop it), and a raw string in a system macro's list: a quote read two ways
+     would hide a `defined` from (h) (`#if SECOND(R"(")", E(defined FOO))`, Audit D's B1, verified). As in (f), the operand of a
+     `defined` counts as not expanded only when nothing but `defined`s and their operands precede it on the line, so `A &&
+     defined(LOG_PREFIX)` with a string macro `LOG_PREFIX` is refused (fail closed, a listed limit: Audit E's S1; home M8; the way out is
+     to write the `defined` tests first).
+     **Reported last**, at the last gate, after the configuration macros and the command line's ambiguous texts, one cause a line, and only
+     when nothing else was, so that no program refused for another reason changes its errors (`cerastes-fe` never reports them).
+     A GNU mode (`-std=gnu23`) deletes the comma as the front end does: the rule is about the two modes cerastes verifies. Stated,
+     not refused: two identical copies of a header with `#pragma once` and the same modification time are one file for gcc and
+     two for the front end and clang.
+
 5. **Calls.** A call is verified modularly against the callee's contract (0012). The callee needs a body in a
    verified file, or a contract (at least one `requires` or `ensures`) on a visible declaration; otherwise the
    call is rejected (`call_without_contract`, 0006 item 6). A function in a system file is used only through its
@@ -333,3 +522,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
 *2026-11-24, amended by 0062 (M4.5e1d): item 4 — a read `pure` function's body is verified (0062 item 2); item 7 — a call of a `pure` function in an annotation is an application, not `call_in_annotation`; item 9 — a read `pure` function counts as one function verified (owner, question 281), and the driver accepts Silicon's axiomatisation warning for a `pf_` function before the verdict (owner, question 275; 0062 item 11); item 10 — `precondition`, `postcondition`, `termination`, `permission` and `overflow` gain the forms a `pure` function gives them, and the tag `pure_function` (0062 items 7, 9-11).; item 11 — Silicon is also given `--numberOfParallelVerifiers` min(hardware threads, 16), in the driver and in the harness (owner, question 286: its default of one prover per thread cost every run on the 172-thread x86-64 box about 33 s of startup; on a 16-thread Mac nothing changes).*
 
 *2026-12-16, amended in M4.6 session 3 (question 624): item 4 — no program macro inside a trusted file (`program_macro_in_system_file`); item 5's trust of a function in a system file rests on it.*
+
+*2026-12-21, amended in M4.6 session 10 (questions 667 and 672): item 4 — no configuration macro read in a verified file (`config_macro_read`); closes 0075 item 14's residual S2 for the listed names.*
+*2026-12-22, amended in M4.6 session 11 (question 679): item 4 — the shapes in which a hidden read passed the configuration-macro rule are refused by 0074 item 18's `ambiguous_source_text`.*
+*2026-12-22, amended in M4.6 session 11 (question 683): item 4 — five texts that the front end's preprocessor evaluates otherwise than gcc and clang are refused (`, ## __VA_ARGS__`, `__LINE__`, two kinds of `#if` constants, `push_macro` with another argument than a string).*

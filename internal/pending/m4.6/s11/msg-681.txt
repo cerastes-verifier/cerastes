@@ -1,0 +1,9 @@
+M4.6 session 11: heldgroup_lend_strcpy_into_range_param_wrong.c to tests/long, its check made stable (question 681)
+
+The owner's answer (a) to question 681: the test moves to tests/long/memory/negative/ with timeout 900 (it had passed 300 s
+in session 10's full check and fails the C++20 mode in both CI runs of the last push). The move alone did not help: under
+load the C++20 mode did not finish in 900 s here either. The cause is the prover's search on the failing check, not the
+Viper (byte-identical at both paths): 9 to 14 s with free CPUs, no end within 200 s held to 3. So the check now reads the byte
+into a local first (const char c = m[2]; check c == 'd'): 21 of 21 runs in 9 to 19 s, 12 of the C++20 ones on 3 CPUs. The
+expect line (one check error at line 16), the strcpy call and the contract are unchanged; the changed check is for the
+owner's review.

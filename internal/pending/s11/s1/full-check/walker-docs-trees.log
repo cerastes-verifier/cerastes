@@ -1,0 +1,15 @@
+Tue Dec 22 10:35:28 AM UTC 2026
+== walker oracle
+walker_oracle: 136 goldens, 1924 facts checked, 0 failed; unverifiable by il_display: attribute-entry-not-dumped=6, constant-entry-not-dumped (kind of tconst)=8, constant-entry-not-dumped (kind, value, operand)=1, dependent-type-kind (<tptk_*>)=246, listing-warning-line=2, statement-attribute-name-and-arg-lines=66, statement-attribute-tokens=57, unnamed-type-attribute-owner (the type has no position in il_display)=4; 14.9s
+exit 0
+== docs
+==> antora doc/local-playbook.yml
+exit 0
+check_doc_examples --html: OK: 31 html files, 578 code blocks in a cerastes language, 0 problems
+exit 0
+== trees
+EDG tree: fork third_party/edg @ f6ef17b2 (gitlink, clean)
+exit 0
+vlibc tree: third_party/vlibc @ 3e4d20f8 (gitlink, clean)
+exit 0
+Tue Dec 22 10:35:50 AM UTC 2026

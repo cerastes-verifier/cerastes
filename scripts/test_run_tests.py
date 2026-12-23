@@ -10340,6 +10340,42 @@ class SameFileTests(unittest.TestCase):
                 self.assertTrue(rt.same_file(str(root / "real" / "h.h"), "link/h.h"))
                 self.assertFalse(rt.same_file(str(root / "real" / "g.h"), "link/h.h"))
 
+    def test_a_position_less_error_needs_the_none_form(self):
+        # `rejected <tag> @ none` (session 10): it matches exactly one error with no file; without it such an error is unexpected
+        with tempfile.TemporaryDirectory() as tmp:
+            write_gen(tmp)
+            reg = rt.TagRegistry.load(tmp)
+        tag = "cerastes-config_macro_read"
+        bare = rt.FeDiag("error", tag, None, None, None, "-DX holds __EDG__")
+        at7 = rt.FeDiag("error", tag, "t.c", 7, 1, "read")
+        none = rt.ExpectedDiag("error", tag, 0, None, True)
+        line7 = rt.ExpectedDiag("error", tag, 7)
+        # the form matches a position-less error, beside a positioned one
+        self.assertEqual(rt.compare_diags([none, line7], [bare, at7], reg, "t.c"), [])
+        self.assertEqual(rt.compare_diags([line7, none], [at7, bare], reg, "t.c"), [])
+        # a position-less error without the form is unexpected, as before
+        problems = rt.compare_diags([line7], [bare, at7], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("unexpected error (in no file)", problems[0])
+        # the form without such an error is missing
+        problems = rt.compare_diags([none, line7], [at7], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("missing error: expected cerastes-config_macro_read @ none", problems[0])
+        # the form does not match a positioned error (and the positioned one is then unexpected)
+        problems = rt.compare_diags([none], [at7], reg, "t.c")
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("missing error: expected cerastes-config_macro_read @ none" in p for p in problems), problems)
+        self.assertTrue(any("unexpected error" in p for p in problems), problems)
+        # one `none` line names one error: a second position-less error is unexpected, a second line is missing
+        problems = rt.compare_diags([none], [bare, bare], reg, "t.c")
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("unexpected error", problems[0])
+        self.assertEqual(len(rt.compare_diags([none, none], [bare], reg, "t.c")), 1)
+        # the tag still has to match
+        other = rt.FeDiag("error", "cerastes-unsupported_type", None, None, None, "m")
+        problems = rt.compare_diags([none], [other], reg, "t.c")
+        self.assertEqual(len(problems), 2, problems)
+
     def test_compare_diags_takes_the_absolute_header_for_the_relative_expectation(self):
         with tempfile.TemporaryDirectory() as tmp:
             write_gen(tmp)
@@ -13737,6 +13773,30 @@ class VerifyHeaderTests(unittest.TestCase):
         self.assertTrue(rt.expects_failure(exp))
         self.assertEqual(exp.modes, ["c++20"])
 
+    def test_rejected_none_grammar(self):
+        # `rejected <tag> @ none` (question 667's build, session 10): one error the driver prints with no position
+        exp = self.parse("// expect: rejected cerastes-config_macro_read @ none\n"
+                         "// expect: rejected cerastes-config_macro_read @ L7\n", ".c")
+        self.assertEqual(exp.kind, "rejected")
+        self.assertEqual(exp.diags, [
+            rt.ExpectedDiag("error", "cerastes-config_macro_read", 0, None, True),
+            rt.ExpectedDiag("error", "cerastes-config_macro_read", 7)])
+        self.assertEqual(str(exp.diags[0]), "cerastes-config_macro_read @ none")
+        self.assertTrue(exp.diags[0].positionless and not exp.diags[1].positionless)
+        self.assertTrue(rt.expects_failure(exp))
+        # no other outcome kind has the form, and it has no spelling but `@ none`
+        for text in ("// expect: error check @ none\n",
+                     "// expect: frontend-error undefined_identifier @ none\n",
+                     "// expect: frontend-warning undefined_identifier @ none\n",
+                     "// expect: verified\n// expect: rejected cerastes-config_macro_read @ none\n",
+                     "// expect: rejected cerastes-config_macro_read @ None\n",
+                     "// expect: rejected cerastes-config_macro_read @ none extra\n",
+                     "// expect: rejected cerastes-config_macro_read @ L0\n",
+                     "// expect: rejected cerastes-config_macro_read none\n",
+                     "// expect: rejected @ none\n"):
+            with self.subTest(text), self.assertRaises(rt.HeaderError):
+                self.parse(text)
+
     def test_the_old_rejected_grammar_is_gone(self):
         # `rejected <tag>` without a line named no line to check: now a header error.
         for text in ("// expect: rejected unsupported-union\n",
@@ -14411,6 +14471,21 @@ class EvaluateVerifyTests(unittest.TestCase):
         text = (f'"{VF}", line 3 (col. 5): error #cerastes-unsupported_type: no pointers\n'
                 f'1 error detected in the compilation of "{VF}".\n')
         self.assertEqual(self.evaluate(["rejected cerastes-unsupported_type @ L3"], 2, "", text), [])
+
+    def test_rejected_none_form_in_a_verify_run(self):
+        # a macro of the command line has no position: `rejected <tag> @ none` names it, beside the `#if` line that reads it
+        bare = "error #cerastes-config_macro_read: the macro \"X\" is defined on the command line\n"
+        at4 = f'"{VF}", line 4 (col. 5): error #cerastes-config_macro_read: the macro "X" is read here\n'
+        both = bare + at4 + f'2 errors detected in the compilation of "{VF}".\n'
+        expects = ["rejected cerastes-config_macro_read @ none", "rejected cerastes-config_macro_read @ L4"]
+        self.assertEqual(self.evaluate(expects, 2, "", both), [])
+        # without the form the position-less error fails the test
+        self.assertFails(self.evaluate(expects[1:], 2, "", both), "unexpected error (in no file)")
+        # the form without such an error fails it
+        only4 = at4 + f'1 error detected in the compilation of "{VF}".\n'
+        self.assertFails(self.evaluate(expects, 2, "", only4), "missing error: expected cerastes-config_macro_read @ none")
+        # the form does not name the positioned error
+        self.assertFails(self.evaluate(expects[:1], 2, "", only4), "unexpected error")
 
     def test_rejected_wrong_line_tag_missing_unexpected(self):
         self.assertFails(self.evaluate(["rejected undefined_identifier @ L5"], 2, "", REJECTION),
@@ -19341,7 +19416,8 @@ SELFTEST_ONLY_TAGS = {
 # Tags with no reproducer of any kind (neither a source test nor the self-test hook).
 # Empty today; an entry needs its reason, and goes when a test names the tag.
 NO_REPRODUCER_TAGS: dict[str, str] = {}
-# Tags reached by an input that a test file cannot express (a path on disk).
+# Tags reached by an input that a test file cannot express (a path on disk).  `preprocessor_scan_incomplete` left this list in session 10:
+# tests/scalar/negative/config_read_hidden_direct_dollar_number.c names it (PreprocessorScanIncompleteTests still runs the stdin and 257-level cases).
 STDIN_ONLY_TAGS = {
     "spec_marker_in_system_file": "reached by a marker physically in a system header, which a test file cannot "
                                   "write (a frontend-error expectation names lines of the test file only); "
@@ -19349,11 +19425,6 @@ STDIN_ONLY_TAGS = {
     "source_scan_incomplete": "reached when the primary source is read from standard input "
                               "(`cerastes-fe.sh -`), which a test file cannot be; "
                               "SourceFromStdinTests runs it and its twin",
-    "preprocessor_scan_incomplete": "reached when the primary source is read from standard input "
-                                    "(`cerastes-fe.sh -`) or by an include tree deeper than 256 levels "
-                                    "(257 header files, which a test directory does not hold; EDG's own "
-                                    "errors come first for an unterminated raw string and a self-including "
-                                    "header); PreprocessorScanIncompleteTests runs both and their twins",
 }
 # Tags reached only through a hook of `cerastes verify` (`--cerastes_verify_selftest=<hook>`), never by a program.
 VERIFY_HOOK_ONLY_TAGS = {
@@ -19799,6 +19870,219 @@ class PreprocessorScanIncompleteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             run = self.run_fe(str(self.chain(Path(tmp), 200)))
         self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+
+@e2e_gate(_real_front_end_available() and _real_tables_available(),
+          "CERASTES_FE, scripts/cerastes-fe.sh or the generated headers missing; "
+          "run scripts/bootstrap.sh")
+class AmbiguousSourceTextTests(unittest.TestCase):
+    """`ambiguous_source_text` (record 0074 item 18, question 679) for the inputs that a test file cannot be: two headers
+    whose names hold a backslash (a checkout on Windows cannot hold them) and a byte that is not UTF-8 (the harness reads
+    a test's header as UTF-8).  Each has a neighbour that is clean, so the refusal is not blanket."""
+
+    def run_fe(self, mode, files, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            for file_name, data in files.items():
+                (Path(tmp) / file_name).write_bytes(data)
+            return subprocess.run([*rt.FE_COMMAND, mode, *rt.DIAG_OPTIONS, name], capture_output=True, text=True,
+                                  errors="replace", env=rt.load_env(), cwd=tmp, timeout=rt.FRONTEND_TIMEOUT_S)
+
+    def errors(self, run):
+        registry = rt.load_registry(rt.load_env())
+        parsed = rt.parse_fe_diagnostics(run.stderr)
+        self.assertEqual(parsed.problems, [], run.stderr)
+        return [(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"]
+
+    def two_headers(self, include):
+        # the front end and gcc end the name of `"a\"b"` at the second quote and read the file `a\`; clang reads an escape
+        # and reads the file `a\"b`
+        return {"a\\": b"int from_the_shorter_name;\n", 'a\\"b': b"int from_the_longer_name;\n",
+                "ab": b"int from_an_ordinary_name;\n",
+                "main.c": b"#include <cerastes.h>\n" + include + b"\n"}
+
+    def test_a_backslash_in_a_live_quoted_header_name_is_an_error_at_the_include_line(self):
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, self.two_headers(b'#include "a\\"b"'), "main.c")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                self.assertEqual(self.errors(run), [("cerastes-ambiguous_source_text", 2)], run.stderr)
+
+    def test_an_ordinary_quoted_header_name_beside_them_is_clean(self):
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, self.two_headers(b'#include "ab"'), "main.c")
+                self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+    def test_a_byte_that_is_not_utf_8_in_a_skipped_group_is_an_error_at_its_line(self):
+        source = b"#include <cerastes.h>\n#if 0\n\xd7\n#endif\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                self.assertEqual(self.errors(run), [("cerastes-ambiguous_source_text", 3)], run.stderr)
+
+    def test_a_letter_outside_ascii_in_the_same_place_is_clean(self):
+        source = b"#include <cerastes.h>\n#if 0\n\xc3\xa9\n#endif\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual((run.returncode, run.stdout, run.stderr), (0, "", ""), run)
+
+    def test_a_comment_that_closes_on_a_live_warning_line_is_no_error(self):
+        # a live `#warning` cannot stand in a verified test (its warning may not be expected there), so it is here
+        source = b"#include <cerastes.h>\n#warning hello /* closed */\nint x;\n"
+        for mode in ("--c23", "--c++20"):
+            with self.subTest(mode):
+                run = self.run_fe(mode, {"main.c": source}, "main.c")
+                self.assertEqual(run.returncode, 0, run)
+                self.assertEqual(self.errors(run), [], run.stderr)
+                self.assertIn("#warning directive: hello", run.stderr)
+
+
+class CommandLineCommaPasteTests(unittest.TestCase):
+    """`ambiguous_source_text` (decision 0011 item 4 (a), question 683) for the GNU comma form in a macro of the command
+    line: the error is at the use's line.  A test file cannot hold it: `verify-options:` takes no `...` in a parameter
+    list.  The neighbour, a use that holds a token, is verified, so the refusal is not blanket.  Both run `cerastes
+    verify`: the rule about each use is verify mode's (it was first written against `cerastes-fe`, which does not have
+    it; the expected tag and line did not change)."""
+
+    DEFINE = "-DF(a,...)=G(a,##__VA_ARGS__)"
+    SOURCE = ("#include <cerastes.h>\n"
+              "#define SECOND(a, b, c, ...) c\n"
+              "#define G(...) SECOND(__VA_ARGS__, 2, 1, 0)\n"
+              "int f(void)\n"
+              "{{\n"
+              "  return {use};\n"
+              "}}\n")
+
+    def run_verify(self, mode, use):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "main.c").write_text(self.SOURCE.format(use=use), encoding="utf-8")
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode, self.DEFINE], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_use_with_an_empty_argument_is_an_error_at_the_use(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, "F(0, )")
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                registry = rt.load_registry(rt.load_env())
+                parsed = rt.parse_fe_diagnostics(run.stderr)
+                self.assertEqual(parsed.problems, [], run.stderr)
+                self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                 [("cerastes-ambiguous_source_text", 6)], run.stderr)
+
+    def test_a_use_that_holds_a_token_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, "F(0, 7)")
+                self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+                parsed = rt.parse_verify_output(run.stdout, run.stderr)
+                self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+
+class EvaluatedOtherwiseLiveTests(unittest.TestCase):
+    """Decision 0011 item 4, question 683, for two programs that a test file cannot be: a use of the GNU comma form on a
+    line that holds a byte that is not UTF-8 (the harness reads a test as UTF-8), refused (a), with a neighbour that holds
+    a letter there; and a live `#if` of a macro that stands for a `defined`, accepted (h), which gcc and clang reject
+    under -Wextra -Werror (`-Wexpansion-to-defined`), so that no `native-ok` test can hold it."""
+
+    COMMA = (b"#include <cerastes.h>\n"
+             b"#define SECOND(a, b, c, ...) c\n"
+             b"#define G(...) SECOND(__VA_ARGS__, 2, 1, 0)\n"
+             b"#define F(a, ...) G(a, ## __VA_ARGS__)\n"
+             b"int f(void)\n"
+             b"{\n"
+             b"  /* COMMENT */ return F(0, 7);\n"
+             b"}\n")
+    DEFINED = (b"#include <cerastes.h>\n"
+               b"#define X 5\n"
+               b"#define HAS_X (defined(X) && X > 3)\n"
+               b"#if HAS_X\n"
+               b"#define SEEN 1\n"
+               b"#else\n"
+               b"#define SEEN 0\n"
+               b"#endif\n"
+               b"int f(void)\n"
+               b"    CERASTES_ENSURES(r, r == 1)\n"
+               b"{\n"
+               b"  return SEEN;\n"
+               b"}\n")
+
+    def run_verify(self, mode, source):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "main.c").write_bytes(source)
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def assert_verified(self, mode, source):
+        run = self.run_verify(mode, source)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+        parsed = rt.parse_verify_output(run.stdout, run.stderr)
+        self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+    def test_a_comma_use_on_a_line_that_is_not_utf_8_is_an_error_at_the_use(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                run = self.run_verify(mode, self.COMMA.replace(b"COMMENT", b"\x80"))
+                self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                registry = rt.load_registry(rt.load_env())
+                parsed = rt.parse_fe_diagnostics(run.stderr)
+                self.assertEqual(parsed.problems, [], run.stderr)
+                self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                 [("cerastes-ambiguous_source_text", 7)], run.stderr)
+
+    def test_the_same_use_beside_a_letter_outside_ascii_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                self.assert_verified(mode, self.COMMA.replace(b"COMMENT", "é".encode("utf-8")))
+
+    def test_a_live_condition_of_a_macro_that_stands_for_a_defined_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            with self.subTest(mode):
+                self.assert_verified(mode, self.DEFINED)
+
+
+def lone_carriage_returns(data):
+    """The number of carriage returns in `data` that no newline follows."""
+    return data.count(b"\r") - data.count(b"\r\n")
+
+
+class SourceBytesOfTestFilesTests(unittest.TestCase):
+    """The tests of record 0074 item 18's part (3) pin bytes that an editor or a checkout can change without a visible
+    difference (`.gitattributes` says `eol=lf`): a test that lost its bytes would still pass or fail for another reason,
+    so the bytes are checked here."""
+
+    SCALAR = REAL_ROOT / "tests" / "scalar"
+
+    def test_the_cr_lf_neighbour_ends_every_code_line_in_cr_lf(self):
+        data = (self.SCALAR / "source_crlf_line_ends.c").read_bytes()
+        code = data[data.index(b"#include"):]
+        self.assertGreater(code.count(b"\r\n"), 10)
+        self.assertEqual(code.count(b"\r\n"), code.count(b"\n"))
+        self.assertEqual(lone_carriage_returns(data), 0)
+        self.assertIn(b"\\\r\n", code)    # the line splice
+
+    def test_the_lone_carriage_return_is_there(self):
+        data = (self.SCALAR / "negative" / "source_lone_carriage_return.c").read_bytes()
+        self.assertEqual(lone_carriage_returns(data), 1)
+        self.assertEqual(data.count(b"\r\n"), 0)
+
+    def test_the_null_characters_are_there(self):
+        for name, before in (("source_null_before_embed.c", b"\n\x00#embed "),
+                             ("source_null_in_comment.c", b"// a null character: \x00 in a comment\n")):
+            with self.subTest(name):
+                data = (self.SCALAR / "negative" / name).read_bytes()
+                self.assertEqual(data.count(b"\x00"), 1)
+                self.assertIn(before, data)
+
+    def test_the_count_of_lone_carriage_returns_is_not_fooled_by_cr_lf(self):
+        self.assertEqual(lone_carriage_returns(b"a\r\nb\rc\r"), 2)
+        self.assertEqual(lone_carriage_returns(b"a\r\n"), 0)
 
 
 @e2e_gate(_real_front_end_available() and _real_tables_available(),

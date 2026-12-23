@@ -66,6 +66,141 @@ function types), "Verifying a program", "Memory and ownership", "Error messages"
 **Machines.** Workstation: no container; three side worktrees, seven refs, 4 GB of scratch removed, no process left; zombies: 1 at the close, the desktop's speech service (not counted at the start); disk used 293 GB at the close (275 GB at the last close; two other sessions work here). Box: containers `m4.7-s3-edg` and `m4.7-s3-check` removed, none kept; 17 GB of suites, clones and outputs deleted; the lane kept (6.4 GB, as before); zombies 0 and 0.
 **Time:** 15:07Z to 22:10Z, the last three hours the check and Part C's preparation; no compaction.
 
+## M4.6, session 11 (2026-12-22), the last: text that the front end, GCC and Clang read or evaluate differently is refused (questions 679, 683); two CI fixes (681, 682); the full check green
+
+**Outcome.** Five commits on the branch `m4.6` (nothing pushed). cerastes verifies the program EDG reads; the user runs the one gcc or clang reads. Where the two differ, a wrong
+program could be reported as verified, some with no macro trick at all (`x /*` on one line, `*/ #else` on the next).
+- `3a69b4aa` (question 679): a verified file whose text is read in two ways is refused at the line, with the new diagnostic `cerastes-ambiguous_source_text` (decision 0074 item 18, "The
+  rule for them"): five readings of every line's end compared; the owner's list kept as a floor on `#include`, `#warning`, `#error` and `#pragma mark` lines; lone carriage returns and null characters;
+  characters outside ASCII that are no letters; raw string prefixes and ends; a `#` after a longer comment's end; `#elifdef` in C++20; gcc assertions; a `-D` value outside ASCII.
+- `2e0ad030` (question 683): constructs that all read alike and evaluate differently are refused with the same diagnostic, after every other check (decision 0011 item 4, last sub-item): the GNU comma
+  at a use whose variadic argument can be empty, `__LINE__`, `u'a'` and very large constants, pastes and `defined` inside a macro's argument in a condition, `push_macro` with anything but one string, computed includes other than a plain name.
+- `2647c807` (question 681): the `strcpy` twin that timed out moved to `tests/long`, its check made stable. `e11f7819` (question 682): the merge sort tests no longer clash with a name of macOS's `<stdlib.h>`; the insertion sort twin to `tests/long`.
+- `72ca8497`: four of the new tests moved to `tests/annotations` (the program mutator reads every must-verify test of `tests/scalar` and takes no raw string).
+- `internal/edg_bugs/0024` (a digit separator in a skipped group), confirmed on unmodified upstream main, for the owner to file.
+
+**Proofs.** No existing test changed its verdict or its errors. Every `.vpr` and `.map` of 12,709 runs is byte-identical to the tip's on the last build that could change one (c3c), and the 4,867 rejection runs have the same tags, lines and texts on the final one
+(c3e). 141 new tests; the driver self-test 961. A generated comparison (24,014 files, 283 read differently) got nothing past question 679's first build. **The full check:** green at `72ca8497` (the box, 64 jobs, 16:35Z to 19:01Z): 31,519 passed, 0 failed, 12 skipped; native runs clang 6,058, GCC 6,058; the VIR self-test's 4,802 cases passed; the long tier ran; "check.sh: all green". Three earlier starts
+on this workstation were stopped: in the lint stage (fixed in `72ca8497`), near an out-of-memory kill at 10 jobs (no FAIL), and at the owner's word when he moved the check to the box (14,438 passes, no FAIL).
+
+**What this does not show.** That no other difference between the three compilers exists: about forty shapes were found in one night, by a generated comparison, by reading the lexers and by four audit reads, each older than the session. The records say so;
+the lasting fix is a scan of the front end's own tokens (M8). Nothing of sessions 10 and 11 has run on macOS.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): merge `m4.6` into `main` (which already holds S11; six documents conflict, no code) and push; review what was settled without him. No question is open.
+
+**How it went.** The rule was tested as a model against a generated comparison before its code existed, which found four holes in the first draft. Audit A blocked 679 on three more (fixed, re-read: pass). Question 683's first builds listed bad shapes and
+failed Audit B; rewritten as what is accepted, Audits C and D closed those and found three more dresses, and Audit E passed the result with one over-refusal, pinned. Nine builds.
+
+**Settled by the owner:** 683, (a): keep all the refusals (answered at 16:34Z, after they were built). **Settled without the owner:** 682 (asked, no answer in 15 minutes, the recommended option built); 684 asked and withdrawn; with the advisor, the form of 679's rule and the shapes beyond the owner's list.
+**Deviations, cuts, corrections and what was not checked:** `internal/pending/m4.6/s11/status-details.md`.
+
+**CI read** (05:39Z; `main`'s later runs not): the run 50912549242 of `main` has every macOS job green and one failure, the timeout `2647c807` repairs; the nightly 50848546754 has three failures this session did not touch (handoff §1).
+
+**Cleanup.** The box: container `m4.6-s11-check` (made with `--init`), the bundle, the logs and `refs/tmp/m4.6-s11` removed; kept: the lane `~/cerastes-e1e2/base` at `72ca8497`; zombies 6 before (another project's), 0 after; free disk 455 GB before, 413 GB after (this session's output there is under 1 GB of
+it; the box is shared, and what used the rest was not looked at). The workstation: the stopped checks' processes killed (101 in the last one), two worktrees (an audit's, the baseline's), six `refs/tmp` refs, the frozen builds, differentials and `build/m4.6/s11/` removed; zombies: one before and after, the desktop's speech service; free disk 123 GB at 08:34Z, 139 GB at the close.
+
+**After the close,** at the owner's word (22:18Z): merged with `main` (S11, the planning of S16) and pushed; the merged tree's checks are in `internal/handoff.md` §1. No full check ran on it.
+
+**Next.** M4.6 is closed (eleven sessions). M4.7 session 4 (its Merge M) and S16, which is running.
+
+## The planning of S16 (2026-12-22): three older holes in one side session (questions 727, 763, 671), three lanes at once; one cold read, no spike; questions 780 to 785
+
+**Outcome.** The plan `.claude/plans/s16-leak-receiver-lend.md` (approved by the owner; one session, likely two), on
+`main` with this entry; the branch `s16` and the worktree `.claude/worktrees/s16` made from the planning's commit.
+Nothing in `src/`, `tests/` or `scripts/`; nothing built or run; nothing pushed.
+- **Lane A, question 727 (unsound today, found by M4.7 session 2):** a caller that drops the block a function
+  without a body hands back, beside an `owning` parameter of the same type, verifies. The dropped clause is kept
+  under the negation of the cover on both sides (record 0055 item 3; the owner's answer 781).
+- **Lane B, question 763 (fail closed, S11's pin):** the null test on the other root at the receiver disjointness of
+  a loop's value places (record 0065 item 19d); about 122 programs change their Viper.
+- **Lane C, question 671 (fail closed):** the owner's (b), both halves (answer 780): in a file with a predicate the
+  lend's text per kind of callee site; the provable-alias half designed with the advisor, built or parked.
+
+**What the planning found.** `main`'s handoff §8 listed 671 and 672 as open, though M4.6 session 10 had settled both
+on its unmerged branch (672 built as `0d353fb0`): S11 had branched before that session closed. Asked, the owner
+kept (b) for 671; 672 is dropped. The cold read (a read-only agent; `internal/pending/s16/planning/cold-read.md`)
+found that question 727's fix as worded, the clause kept only for a function without a body, would be unsound
+across two files (no body ever proves the clause): the owner chose both sides. It also corrected the plan's site
+lists, its landing step and one table. The three lanes touch disjoint functions of `src/vir/lower.cpp`.
+
+**The orchestrator's start-up reading** (81 KB measured): the plan (42 KB), `internal/handoff.md` (17 KB), record
+0065 item 19 from "Amended by S11" (lines 1035 to 1170; 13 KB), record 0055 item 3's "Covered atoms" (181 to 190),
+record 0075 item 9's "Amended in session 9" (261 to 308; 5 KB), Audit Q's S1
+(`internal/pending/m4.6/s9/audits/auditor-report-q-1.md` 63 to 70). Everything else goes to the briefings.
+
+**Deviations.** The plan is 42 KB against the budget of about 40 (three lanes). `plan.md`'s long "done" cells of
+rows 1 and 4 were left as they are: the branches `m4.6` and `m4.7` edit those rows, and a second edit here would
+only make their merges conflict. The planning's shell was moved into the M4.7 worktree by one `cd` (read-only
+commands; nothing of that worktree was changed): `git -C` and absolute paths from then on.
+
+**What the owner needs to do** (`internal/handoff.md` §2): start S16; tell M4.7's session to number its questions
+from 800 once it passes 749; review questions 782 to 785.
+
+**First step of the next session:** `S16, session 1, from Step 0 (.claude/plans/s16-leak-receiver-lend.md)` in
+`.claude/worktrees/s16`.
+
+## S11, session 1 (2026-12-21/22): the row S11 is done: a pointer to one cell keeps its object in a loop in a unit that allocates arrays, and a null pointer no longer costs another pointer its place; 1 of 2 planned sessions used
+
+**Outcome.** The owner's "Fix this before M4.8" is built, and the three guard residuals of answer 751 with it. On the branch
+`s11`, nothing pushed: `ddfca580` and `cd75cad7` (record 0065 item 19 amended before the code); `053f1695` **Commit 1** (19a:
+in a unit that allocates arrays of T, a pointer local of type `T *` also takes the one-cell place where the function does not
+hold the block's token); `b9c66632` **Commit 2** (19b: a loop place is apart from another pointer's block only where that
+pointer is not null, at four sites, one more than `m8.md` named); `f9c57b8c` **Commit 2m** (four twins). Residual 3 is closed
+by an argument for the shapes tried and a pair of tests (one shape, a range over an array part of a global structure, not
+run: the base crashes on it). The Memory page loses the old limit and names a new one (question 763).
+**The full check is not green in one run** (`CERASTES_LONG=1 scripts/check.sh`, box, 24 jobs, at `b9c66632`, 4 h 51 min). The
+suite: 31,157 passed, 0 failed, 12 skipped (macOS only); its Viper lint clean. The VIR self-test: 4,831 passed, **7 "Silicon
+timed out after 600s"**; there `check.sh` stops. Others' CI held the box at a load of 1,450 to 4,300 on 172 threads during that
+whole stage (`sar`; under 100 before it). The seven files are the base's byte for byte. On this workstation the seven passed (six
+and a half minutes, three at a time), and so did each stage not reached: the lint of the 4,838 cases, the token table, the walker
+oracle, the docs. Logs: `internal/pending/s11/s1/full-check/`.
+**The sweep** (Part U, on Commit 1, before Commit 2): an unrelated function that allocates arrays, appended to the suite's 680
+heap programs with a loop, changes **no verdict** (276 verify, 404 fail). The plan expected every `expect:` line kept: **15
+must-fail programs report another list of errors**, 14 the same way before S11; none was fixed or reduced one by one
+(`internal/pending/s11/unit-switch.md`, `internal/notes/m4.8.md`).
+
+**Proofs.** Commit 1's Viper changes exactly the 38 programs and 30 self-test cases of the list cut before the code, Commit 2's
+exactly the 52 programs and 15 cases of its list; every changed line accounted for by a script, no rejection changed, every
+changed program at its `expect:` lines, no program over the time rule (106 and 111 pairs). Audits A (145 runs) and B (88
+runs): no wrong program verified. 67 new test files and F1, 36 self-test cases.
+
+**An incident on the shared box.** The sweep's first run (48 jobs, no memory limit) used up its memory at about 03:30 UTC (249 of
+251 GB, swap full) while others' CI containers ran. The agent killed its container and memory recovered. Whether another
+user's process was killed is not known: `matt` may not read the kernel log. Every later run there had a hard limit.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): fast-forward `main` to `s11` and push; answer question 763;
+review questions 758 to 772 (`internal/questions.md`); look at the box's kernel log for the incident. **A false alarm to know**
+(older than S11, pinned, M8): after a callee keeps a share of an array's first element, a loop may not write the others.
+
+**Settled without the owner:** 758 to 762 and 764 to 772, and the orchestrator's own, listed there.
+
+**Expectation corrections.** F1, pre-approved (`heap_array_loop_struct_member_ptr_unit.c` verifies). The self-test pin of
+`h1c_free_in_the_loop` counts 4 mapped rows, was 3 (the new place's own row; the same two errors). No `expect:` line of an older
+test changed. New files corrected before their commit: `internal/pending/s11/s1/prereg-*.md`.
+
+**Deviations.** (1) The sweep's tool keeps each copy's `native-ok` line and its function returns early after each `malloc`. (2) 23
+runs of new programs without the array, outside the budget. (3) Two test runners overlapped for 23 s. (4) Part B's 52
+programs ran here, not on the box (occupied; settled with the advisor). (5) Part B was built in session 1 by the fast path;
+its list grew by 5 programs, three outside the planning's count, by table T-B. (6) Commit R2 was filed without an advisor
+read (read later: agrees). (7) The lint got a rule and two admissions; its first audit blocked, the fix was read twice more;
+four new tests were reshaped around older lint limits. (8) A frozen binary directory was overwritten while a proof read it:
+the lost files were rerun. (9) Commit 2m landed after the full check began: its four tests ran on their own. (10) The mutation
+lane ran 327 of 394 mutants; the 67 of its slowest test were judged by shape and four runs; of the 38 new shapes 11 are killed and
+the rest reasoned, some without a run ("the row cannot fail", accepted by the orchestrator). (11) No second full check after the red one: nothing was there to fix, and M4.7's check had taken the box.
+
+**Surprises.** A mutant of the new read-chain arms let a wrong program verify with the lint clean: the lint judged no read chain
+before (the emitted text was right). Two older gaps of that kind stay open, and the probes found a crash and an exit 3 of the
+base, both fail closed: `internal/notes/m4.8.md`, "From S11". `format.sh --check` does not see an untracked file.
+
+**Sessions:** 1 of the 2 planned. **Start-up reading:** about 95 KB. **Times:** Commit R at 0.5 h, Commit 1 at 5.5 h, Commit 2 at
+6.8 h, the check's end at 12.2 h.
+
+**Cleanup.** The box: container `s11-check` and the lane `~/cerastes-s11` (12 GB) removed; no process left; zombies 0 before and after;
+free 390 GB before, 495 after. This workstation: the base worktree, seven `refs/tmp/s11-s1-*` and `build/s11` (8.9 GB) removed;
+no process or container; one zombie, the desktop's speech service's. Kept: the worktree `.claude/worktrees/s11` until the merge.
+
+**The next session's first step:** none of S11's own; if the fast-forward refuses, `S11, Merge M` (handoff §2 step 0).
+
 ## M4.7, session 2 (2026-12-22): Parts A and X committed (function pointers as parameters, arguments and locals; what a function defined elsewhere can change); question 717's wrong verification closed; the full check green; 2 of 9 (likely 11) sessions used
 
 **Outcome.** On the branch `m4.7` (nothing pushed): `fa759b07` the owner's answers to 717, 718, 722 in record 0076; **`bd865404`
@@ -121,6 +256,62 @@ process left; zombies 1 before, 1 after (the desktop's speech service); disk use
 container `m4.7-s2-check` removed, none kept; bundle, logs, generated Viper deleted, the lane kept; no zombie of ours before
 or after (one at 08:33Z and one at 09:15Z were others'), none at the end; 483 GB free before, 495 GB after. **Time:** 00:58Z to 14:20Z, the work until 08:33Z, then the wait for S11's
 check and ours; one compaction, after Commit 2: nothing was started after it but the check and the close.
+
+## M4.6, session 10 (2026-12-21/22): question 667 committed (no configuration macro read in a verified file, `config_macro_read`); one older hole of the source scan closed (question 676), five reader shapes stated open; the full check red on one Silicon timeout (the test passes alone; the owner stopped its rerun); 10 of 10 sessions used
+
+**Outcome.** `0d353fb0` on the branch `m4.6` (nothing pushed) builds the owner's answer to question 672 (= 667): a
+verified file's own text may not read a **configuration macro**, a macro that cerastes's front end defines, or leaves
+undefined, differently from an ordinary native build (decision 0011 item 4, new sub-item). The list is closed and
+exact, **213 names**: the front end's own (`__EDG__`, `linux`, `unix`), what build flags and compiler defaults set
+(`__OPTIMIZE__`, `_FORTIFY_SOURCE`, `__STDC_HOSTED__`, `__FLT_EVAL_METHOD__`, ...), the C++ library's identity, the
+compiler's identity and capability tests (`__GNUC__`, `__clang__`, `__has_builtin`), and public names the build's own
+headers define differently (`DBL_SNAN`, `DEC32_*`, the C23 `<tgmath.h>` macros, C++ `isascii`). Routes: a direct read
+(`#define`/`#undef` operands exempt), a reached name (a system or command-line macro that reaches a listed one:
+`__GNUC_PREREQ`, `FLT_EVAL_METHOD`), a formed name (the paste pool, gated on raw paste bytes), an expansion record
+rooted in a verified file, a command-line body. Record 0075 item 14's residual S2 is closed for the listed names. The
+same session fixed an older hole in the source scan of decision 0074 item 18 (question 676): a quote trick (`0'$'`)
+hid a `__COUNTER__` read at the pushed tip. **The full check** (box, 24 jobs, `0d353fb0`): the tests 31,137 passed,
+**1 failed** (a Silicon timeout at 300 s under a shared box's load: `heldgroup_lend_strcpy_into_range_param_wrong.c`
+[c++20], a session 9 test; alone it passed both modes in 35 s here, and its rerun in the box's container passed), 12
+skipped; `check.sh` stopped there, and its later stages then ran on their own (its tail, verbatim): the VIR self-test
+(4,802 lowering and 1,418 rejection cases, 0 problems; its run 4,802 passed; its lint clean), the token table, the
+walker oracle and the docs green; the corpus lint read only the rerun's two files (the rerun had replaced
+`build/vpr`), so it rests on the differential (every existing `.vpr` byte-identical to the base's 12,696 clean files,
+the 17 new clean); the token table, run again here over c7's full regeneration (12,709 files) and its VIR cases,
+passed. Not "all green": a second full run (the plan's one more run), started at 03:42Z, was stopped by the owner at
+03:47Z to move to the next session; the timed-out test moves to `tests/long` in session 11 (question 681 (a)). CI not
+read: run 50879192364 (the owner's push of `6e27aaf7`) stayed queued from 19:20Z to the close; the push's Docs run
+passed.
+
+**What the owner needs to do** (`internal/handoff.md` §2, §8): drop the main checkout's uncommitted answers, merge and
+push (the owner answered 678 to 681 with their recommendations at the close).
+
+**How it went.** One design (session 9's) and four audit rounds. Audit A (full round, c3) blocked on a command-line
+body that forms a name by pasting, on the orchestrator's narrowing for `linux`/`unix` (refuted by two programs) and on
+107 public names missing from the list; Audit A2 (c5) found that the paste gate rested on the reader, whose digit-
+separator rule hid a paste and, older, a direct read and a `__COUNTER__`; Audit A3 (c6) found two items the session's
+fixes caused (a macro text the reader could not read was read up to the failure; the gate's raw runs did not split at
+a non-identifier UTF-8 character) and older or exotic reader disagreements, now stated as open (question 677); Audit
+A4 (c7, scoped) passed with should-fix (its pins and wording taken). Seven builds (c1 to c7). Every differential held
+its pre-registration but c3's (five tests with one-letter names formed `unix`: the paste gate's origin).
+
+**The owner's answers this session:** 671 (a), 672 (a), 673 (a), 674 (a), 675 (a), 676 (a), 677 (a). **Settled with
+the advisor** (`internal/questions.md` "M4.6 session 10"): route (a) (reached names); the 20 names the evidence added;
+the paste gate and its split from the pieces; Audit A2's B1 and B3 remainder; `CHAR_MIN`/`CHAR_MAX` left to §8.
+
+**Deviations, expectation corrections, cuts and surprises:** `internal/pending/m4.6/s10/status-details.md`.
+
+**Cleanup.** This workstation: no container created or removed (`cir-lib-ad`, `happy_goldstine` are not ours);
+processes: the watchdog (it killed nothing) and every agent's runs stopped, none left; zombies 1 before and 1 after
+(the desktop's speech dispatcher's, not ours); disk used/free 261/173 GB at the start, 301/133 GB before the cleanup,
+291/143 GB after (`build/m4.6/s10`, 10 GB, and the scratchpad deleted once the reports were in
+`internal/pending/m4.6/s10/`; five worktrees and five refs removed; M4.7 and S11 wrote to the same disk). The box:
+container `m4.6-s10-check` (`--init`) removed, none kept; no process of ours; zombies 0 before and 0 after; 391 GB
+free before and after (the second run's container `m4.6-s10-check2` (`--init`) removed too: zombies 0, 367 GB free);
+the lane `~/cerastes-e1e2/base` left at `0d353fb0`, its session-10 logs, ref and bundles deleted.
+
+**Next.** M4.6 session 11, the final (the owner, 2026-12-22): question 679 (a), the source scan's refusals
+(`internal/handoff.md` §3); the merge of the three sessions' branches (§2) before or after it.
 
 ## M4.7, session 1 (2026-12-21): record 0076 (Function pointers) filed, the spikes passed, the fork series and Commit R committed; nothing of the feature built (as planned); 1 of 9 (likely 11) sessions used
 
@@ -240,6 +431,39 @@ container, ref or scratch file. Created: the worktree `.claude/worktrees/m4.7` a
 --model opus --effort xhigh`, first message `M4.7, session 1, from Step 0
 (.claude/plans/m4-7-function-pointers.md)`: beside session 10 (at most 5 verifier runs, no watchdog, no touch of
 its worktree), Step 0, record 0076, Commit R, the fork series; Merge M when `main` holds session 10's close.
+
+## The planning of S11 (2026-12-21): the plan (two sessions), four spikes, one cold read; questions 750 to 757; nothing on `main`
+
+- **What it wrote.** `.claude/plans/s11-loop-places.md` (40.6 KB): the row's fix as a second place of a pointer
+  local of an array-allocated type (today's one-cell place under `B != null && !tk`, record 0065 item 19a), the
+  three guard residuals of `internal/notes/m8.md` by the owner's answer 751 (19b, 19c), a sweep that tests the
+  row's claim (Part U), the Flips F1, V-A and V-B with their proofs, four Step 0 tables. One commit on the branch
+  `s11` (worktree `.claude/worktrees/s11`, from `main` `6e27aaf7`); no file of `src/`, `tests/` or `scripts/`;
+  `plan.md` and `internal/handoff.md` untouched (M4.6 session 10 and M4.7 were live).
+- **What it found** (`internal/pending/s11/planning/spikes.md`): the limit's class is wider than the pin (a member
+  of a parameter's block, a nested member, an element of an array member, a `char` member, a callee's cell); the
+  place added by hand verifies seven shapes with their vacuity twins reported; no cost seen (one run a side);
+  residuals 1 and 2 shown by three correct programs that fail today and verify with the null test; no program for
+  residual 3. The base regeneration: 38 programs and 30 self-test cases change in Part A, at most 134 programs in
+  Part B.
+- **The cold read** (`cold-read.md`; a Plan agent on Opus, read-only): no way for the rule text to verify a wrong
+  program; five blocking items for the plan's execution, all taken (the kinds of Viper line Part A changes; rows
+  missing in tables T-L and T-B; Part U's claim and triage; the session tools of M4.6 session 9 name that
+  session's worktree) and nine should-fix items, all taken.
+- **Sessions:** planned 2 against the row's "1 (short)" (answer 751). The owner was told at the question.
+- **The orchestrator's start-up reading:** about 95 KB (the plan 40.6, the handoff 21.6, record 0065's excerpt
+  8.9, 0047 item 10 4.9, 0060 item 11 5.1, 0054 item 3 9.5, `spikes.md` 5).
+- **Deviations.** (1) The spikes ran in plan mode, on the owner's answer 750, with scratch files only in the
+  session scratchpad; they read M4.6 session 10's frozen base binary and base regeneration (nothing of that
+  session was written). (2) The question to the owner said residuals 1 and 2 change "hundreds of programs"; the
+  count is at most 134 (corrected in `questions.md`, 751). (3) The cold-read agent `cd`'d into M4.6 session 10's
+  build directory for some greps, against its brief (it wrote nothing there), and left a stray file
+  `/dev/shm/.none` (a list of paths), which the planning removed. (4) An early shell command of the planning
+  `cd`'d into the M4.6 worktree to read its build directory (read only; later commands used absolute paths).
+- **Cleanup (this workstation; the box was not used).** No process of the planning is left: the spikes ran one at
+  a time, and the merge sort's repeats were stopped by process group (no `java` or `z3` of the main checkout's
+  tools remains). The session scratchpad (3.9 MB) deleted after its copy to `internal/pending/s11/planning/`;
+  `/dev/shm/.none` removed. No worktree but `.claude/worktrees/s11`, which the row keeps; no `refs/tmp`.
 
 ## M4.6, session 9 (2026-12-20/21): questions 663 (rule P) and 668 (a lend beside a held group) committed; the full check green; 9 of 10 sessions used
 

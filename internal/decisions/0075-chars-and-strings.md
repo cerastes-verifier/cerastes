@@ -572,8 +572,11 @@ length the encoder supplies at each call, **string literals** and `const` arrays
     `_FORTIFY_SOURCE` (`#if _FORTIFY_SOURCE > 0`, `#ifdef _FORTIFY_SOURCE`) reads it as cerastes defines it (0 on
     macOS, undefined on Linux) and not as the native build does (on macOS undefined before any SDK header and 2 after
     one; on Linux 3 under GCC at `-O2`), so what is verified is not what is compiled; it is the class of every configuration macro the two builds define
-    differently (`__EDG__`, `__OPTIMIZE__`, GCC's own `_FORTIFY_SOURCE 3` on Linux), older than this row and not
-    refused today (the owner is asked whether to refuse it); (S3) the macro channel rule (record 0011 item 4) treats
+    differently (`__EDG__`, `__OPTIMIZE__`, GCC's own `_FORTIFY_SOURCE 3` on Linux), older than this row; **closed in
+    session 10 for the listed names** (questions 667 and 672): record 0011 item 4's rule "No configuration macro read
+    in a verified file" refuses a program's own text that reads `_FORTIFY_SOURCE` (`config_macro_read`, on both
+    platforms), and `__OPTIMIZE__`, `__EDG__`, `__GNUC__` and the rest of its closed list; a configuration macro the
+    list does not hold (the feature-test and instruction-set macros, left to M8) stays a residual of that item; (S3) the macro channel rule (record 0011 item 4) treats
     the driver's define as a command-line macro, not exempt as `__CERASTES__` is: if a system header expanded it
     outside an `#if` or `#elif` line the unit would be refused (`program_macro_in_system_file`), fail closed; the
     uses read are all `#if` lines. Every other name `<secure/_string.h>` and `<secure/_stdio.h>` fortify has no contract
@@ -998,7 +1001,8 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
   probes in `internal/pending/m4.6/s8/662/`; question 663 to the owner). **And one wrong verification this row's own amendment made reachable**, of a class older
   than the row: since item 14's macOS define, a program whose own text reads `_FORTIFY_SOURCE` (`#if _FORTIFY_SOURCE >
   0`) is verified for the value 0 while the native macOS build sees 2 (residual S2; the same class as `#ifdef
-  __EDG__`, which verifies a branch the native build never compiles, at the tip already): question 667 to the owner.
+  __EDG__`, which verifies a branch the native build never compiles, at the tip already): question 667 to the owner. (Closed in session 10 for the listed names: record 0011 item 4, "No configuration macro read in a verified file",
+  questions 667 and 672; the names off its list stay a residual of that item.)
   Reports:
   `internal/pending/m4.6/s1/` to `s8/`.
 - **Commits** (branch `m4.6`): `0b93ce06` (this record filed, Step 0), `d27523d1` Commit R (the homes in messages and
@@ -1039,8 +1043,8 @@ vacuous contract would make them verify); `nohint_fail` is moot after question 6
 - `main(int argc, char **argv)` is the entry with its pointer array readable; the argument strings are not modelled.
 - On macOS the verifier reads the unfortified `<string.h>` that the native build fortifies; the divergence is sound for
   the contracted calls and is a residual for a program's own text that reads `_FORTIFY_SOURCE` (with `__EDG__`,
-  `__OPTIMIZE__` and GCC's own `_FORTIFY_SOURCE` on Linux: a design is scheduled, the owner's default to question
-  5 of session 8).
+  `__OPTIMIZE__` and GCC's own `_FORTIFY_SOURCE` on Linux: refused since session 10 for a closed list of names
+  (record 0011 item 4, `config_macro_read`; the feature-test and instruction-set macros stay a residual).
 - Process: a VIR self-test case's description is its `.vpr`'s first line and the harness reads header keys there (the
   self-test now refuses such a description); a case's expectation is checked against every error Silicon reports, not
   the first only; the nightly in parts is the first check to run the VIR stage of every Linux profile.

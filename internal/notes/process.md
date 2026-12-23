@@ -290,6 +290,46 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
   build: it saved about two hours. (4) A cut that must carry only one item's part of a shared file (`selftest.cpp`,
   `memory.adoc`) is made with `cut2.sh`'s `path=file`. (5) After an API-limit stop, resume each agent with a message;
   it continues from its state file.
+- **From M4.6 session 10:** (1) a hand-written re-reader of the source meets a new disagreement with the compilers each
+  audit round (four rounds, a new shape each): prefer the front end's own tokens. (2) A mechanism written for one rare
+  name (the `__COUNTER__` pool) over-approximates harmlessly there and refuses ordinary programs when given common names
+  (`unix`, `fadd`): re-measure an inherited mechanism before giving it new targets. (3) A soundness argument the
+  orchestrator wrote and the advisor endorsed was refuted by the next audit with two programs: put such an argument
+  in front of the auditor before building on it. (4) A differential on a moving tree is a preview only: cut the
+  snapshot and hold every agent off `tests/` until it reports. (5) A replaced agent's last edit may change a rule
+  on its own (group H taken off a route): read its last report against the record before the fresh instance starts.
+  (6) `format.sh --check` sees only tracked files: `git add -N` a new source file at once. (7) Three sessions on
+  one workstation and one box: count the limits across sessions and read the others' lanes before starting a check.
+- **From M4.6 session 11:** (1) a model of the rule written from the record's text alone, run against a generated comparison before the code
+  exists, found four holes in the first draft in twenty minutes: do this for any rule about text. (2) Generators and readers of the lexers' sources
+  find different shapes: use both. (3) A list of bad shapes failed its audit; the same rule written as what is accepted closed all of it, and each later round found one
+  more dress of a cause until the inputs themselves were cut down (no strings in a condition, ASCII macro names): prefer refusing an ingredient
+  to reading it exactly. (4) An
+  existing `expect:` line changes on the owner's word only: a question's 15-minute default does not cover it; the test-mutator refused such an edit,
+  rightly, and both cases had a design that needed no change. (5) A frozen build is ready when its README is there, not when its
+  directory is: the orchestrator ordered a run on an unfinished one. (6) A new must-verify test in `tests/scalar` is read by
+  `scripts/mutate.py --validate` (the check's lint stage): run it before the commit; texts it cannot lex (raw strings, names outside ASCII) go to
+  `tests/annotations`. (7) During a long local check look at the box again every hour and time the run from its own `.vpr` count against the
+  "files expected" line: the box's load fell from 2,200 to 24 while a local run that needed ten hours went on, and the owner noticed first.
+
+## From S11 session 1 (2026-12-21/22)
+
+- `scripts/format.sh --check` reads tracked files only: `git add -N` a new `.inc` BEFORE the format proof, or the proof
+  passes without reading it (S11's Part A; found by the next agent).
+- A freeze directory is written once: a second freeze into `frozen/a1` overwrote binaries a proof was running (three files
+  of the regeneration were lost to it and to a test moved mid-run, and rerun); a fix gets a new directory.
+- A classifier over two trees must fail on a file that only one of them has, or the renamed test is never read (Audit A).
+- A twin written to detect a defect is run once against the defect: the first twin of the read chain's arms did not detect
+  it (the member's block is not known to differ from the structure's, so Silicon also walks the other branch).
+- A battery that lints every mutant of a whole regeneration has no useful end: bound it by (class, line kind, text shape)
+  first, and print progress.
+- **A batch on the box runs in a container with a hard memory limit** (`docker run --init --memory <n>g`): S11's sweep at 48
+  jobs without one took 249 of the machine's 251 GB while other people's CI containers ran. The full check's container too.
+- **At a box load of 1,450 to 4,300 the slowest VIR cases pass Silicon's 600 s and turn the full check red** (S11: six
+  `bit_xor_chain_eight_range_*` and `e1e2e_rrcall_t_distinct`; the seven take six and a half minutes together on this
+  workstation, three at a time). `check.sh` stops at the first red stage: compare the files with the base's, run the
+  cases alone, then the stages after it (`internal/pending/s11/s1/full-check/`), and say that no single run was green.
+- An appended function with several unchecked `malloc`s doubles Silicon's paths at each one: return early after each.
 
 ## From M4.7 session 2 (2026-12-22)
 

@@ -72,7 +72,7 @@ void merge(int *a, int n, int m)
   free(tmp);
 }
 
-void mergesort(int *a, int n)
+void merge_sort(int *a, int n)
     CERASTES_REQUIRES(cerastes_owns_range(a, n) && n >= 0)
     CERASTES_ENSURES(cerastes_owns_range(a, n) && cerastes_forall(sorted_at, a, n))
     CERASTES_DECREASES(n)
@@ -81,8 +81,8 @@ void mergesort(int *a, int n)
     return;
   }
   int m = n / 2;
-  mergesort(a, m);
+  merge_sort(a, m);
   int *r = a + m;
-  mergesort(r, n - m);
+  merge_sort(r, n - m);
   merge(a, n, m);
 }

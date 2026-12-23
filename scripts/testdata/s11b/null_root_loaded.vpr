@@ -1,0 +1,331 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_ptr_struct_0_acc: Ref
+field d_ptr_struct_0_acc: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// C/C++ function `bump`
+// cerastes:trusted-contract declared here, defined in another unit
+method f_bump__0(p_a__0: Ref) // cerastes:struct-types p_a__0=struct_0_acc
+  requires ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))) && (((p_a__0 != null) && (offset_of(p_a__0) < len(block_of(p_a__0)))) ==> ((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)))
+  requires (((((((((((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (offset_of(p_a__0) == 0)) && acc(loc(block_of(p_a__0), (-1)).tok)) && loc(block_of(p_a__0), (-1)).tok) && (lvloc(block_of(p_a__0)) == loc(block_of(p_a__0), (-2)))) && acc(lvloc(block_of(p_a__0)).lv)) && ((len(block_of(p_a__0)) == 1) && ((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)))) && acc(loc(member(p_a__0, 0), 0).v_int)) && acc(loc(member(p_a__0, 0), 0).d_int)) && (loc(member(p_a__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_a__0, 0), 0).v_int) && (loc(member(p_a__0, 0), 0).v_int <= 2147483647)))) && acc(loc(member(p_a__0, 1), 0).v_int)) && acc(loc(member(p_a__0, 1), 0).d_int)) && (loc(member(p_a__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(p_a__0, 1), 0).v_int) && (loc(member(p_a__0, 1), 0).v_int <= 2147483647)))) && loc(member(p_a__0, 0), 0).d_int) && loc(member(p_a__0, 1), 0).d_int
+  ensures (((((((((((((((p_a__0 != null) && ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0)))))) && (offset_of(p_a__0) == 0)) && acc(loc(block_of(p_a__0), (-1)).tok)) && loc(block_of(p_a__0), (-1)).tok) && (lvloc(block_of(p_a__0)) == loc(block_of(p_a__0), (-2)))) && acc(lvloc(block_of(p_a__0)).lv)) && ((len(block_of(p_a__0)) == 1) && ((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)))) && acc(loc(member(p_a__0, 0), 0).v_int)) && acc(loc(member(p_a__0, 0), 0).d_int)) && (loc(member(p_a__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_a__0, 0), 0).v_int) && (loc(member(p_a__0, 0), 0).v_int <= 2147483647)))) && acc(loc(member(p_a__0, 1), 0).v_int)) && acc(loc(member(p_a__0, 1), 0).d_int)) && (loc(member(p_a__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(p_a__0, 1), 0).v_int) && (loc(member(p_a__0, 1), 0).v_int <= 2147483647)))) && loc(member(p_a__0, 0), 0).d_int) && loc(member(p_a__0, 1), 0).d_int
+  decreases _
+
+// C/C++ function `f`
+method f_f__1(p_h__0: Ref, p_n__1: Int, amt_0: Perm) // cerastes:struct-types p_h__0=struct_1_two
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires (none < amt_0) && (amt_0 < write)
+  requires ((p_h__0 == null) || (((p_h__0 == loc(block_of(p_h__0), offset_of(p_h__0))) && (0 <= offset_of(p_h__0))) && (offset_of(p_h__0) <= len(block_of(p_h__0))))) && (((p_h__0 != null) && (offset_of(p_h__0) < len(block_of(p_h__0)))) ==> ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1)))
+  requires ((((((((((((((((p_h__0 != null) && (((p_h__0 == null) || (((p_h__0 == loc(block_of(p_h__0), offset_of(p_h__0))) && (0 <= offset_of(p_h__0))) && (offset_of(p_h__0) <= len(block_of(p_h__0))))) && (((p_h__0 != null) && (offset_of(p_h__0) < len(block_of(p_h__0)))) ==> ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1))))) && (offset_of(p_h__0) < len(block_of(p_h__0)))) && ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1))) && acc(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)) && acc(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc)) && loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1)) == 1))))) && acc(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)) && acc(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc)) && loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1)) == 1))))) && acc(lvloc(block_of(p_h__0)).lv, amt_0)) && ((!(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null)) ==> ((((((((((((((((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc != null) && ((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)))))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) == 0)) && acc(loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), (-1)).tok)) && loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), (-1)).tok) && (lvloc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)) == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), (-2)))) && acc(lvloc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)).lv)) && ((len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)) == 1) && ((len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1)) == 1)))) && acc(loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).v_int)) && acc(loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).d_int)) && (loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).v_int) && (loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).v_int <= 2147483647)))) && acc(loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).v_int)) && acc(loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).d_int)) && (loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).d_int ==> (((-2147483648) <= loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).v_int) && (loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).v_int <= 2147483647)))) && loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0), 0).d_int) && loc(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1), 0).d_int))) && ((((((((((((((((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc != null) && ((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)))))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) == 0)) && acc(loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), (-1)).tok)) && loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), (-1)).tok) && (lvloc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)) == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), (-2)))) && acc(lvloc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)).lv)) && ((len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)) == 1) && ((len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1)) == 1)))) && acc(loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).v_int)) && acc(loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).d_int)) && (loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).v_int) && (loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).v_int <= 2147483647)))) && acc(loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).v_int)) && acc(loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).d_int)) && (loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).d_int ==> (((-2147483648) <= loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).v_int) && (loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).v_int <= 2147483647)))) && loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0), 0).d_int) && loc(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1), 0).d_int)) && (((0 <= p_n__1) ? 1 : 0) != 0)) && (((p_n__1 <= 100) ? 1 : 0) != 0)
+  ensures ((((((((((((p_h__0 != null) && (((p_h__0 == null) || (((p_h__0 == loc(block_of(p_h__0), offset_of(p_h__0))) && (0 <= offset_of(p_h__0))) && (offset_of(p_h__0) <= len(block_of(p_h__0))))) && (((p_h__0 != null) && (offset_of(p_h__0) < len(block_of(p_h__0)))) ==> ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1))))) && (offset_of(p_h__0) < len(block_of(p_h__0)))) && ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1))) && acc(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)) && acc(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc)) && loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1)) == 1))))) && acc(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)) && acc(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc)) && loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1)) == 1))))) && acc(lvloc(block_of(p_h__0)).lv, amt_0)
+  decreases
+{
+  var v_h__0: Ref
+  var v_n__1: Int
+  var v_i__2: Int
+  var eb_2: Ref
+  var eb_3: Ref
+  var kl_p_h__0_m0__0: Perm
+  var kv_p_h__0_m0__0: Perm
+  var kd_p_h__0_m0__0: Perm
+  var vs_p_h__0_m0__0: Ref
+  var ds_p_h__0_m0__0: Bool
+  var kv_p_h__0_m1__0: Perm
+  var kd_p_h__0_m1__0: Perm
+  var vs_p_h__0_m1__0: Ref
+  var ds_p_h__0_m1__0: Bool
+  var kl_eb_2_m0__0: Perm
+  var kt_eb_2__0: Perm
+  var kv_eb_2_m0__0: Perm
+  var kd_eb_2_m0__0: Perm
+  var vs_eb_2_m0__0: Int
+  var ds_eb_2_m0__0: Bool
+  var kv_eb_2_m1__0: Perm
+  var kd_eb_2_m1__0: Perm
+  var vs_eb_2_m1__0: Int
+  var ds_eb_2_m1__0: Bool
+  var kl_eb_3_m0__0: Perm
+  var kt_eb_3__0: Perm
+  var kv_eb_3_m0__0: Perm
+  var kd_eb_3_m0__0: Perm
+  var vs_eb_3_m0__0: Int
+  var ds_eb_3_m0__0: Bool
+  var kv_eb_3_m1__0: Perm
+  var kd_eb_3_m1__0: Perm
+  var vs_eb_3_m1__0: Int
+  var ds_eb_3_m1__0: Bool
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  v_h__0 := p_h__0
+  v_n__1 := p_n__1
+  eb_2 := loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc
+  eb_3 := loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc
+  assert (!(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null)) ==> (lvloc(block_of(eb_2)) != lvloc(block_of(eb_3)))
+  assert (!(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null)) ==> (lvloc(block_of(eb_2)) != lvloc(block_of(p_h__0)))
+  assert lvloc(block_of(eb_3)) != lvloc(block_of(p_h__0))
+  v_i__2 := 0
+  if (lvloc(block_of(eb_2)) == lvloc(block_of(p_h__0))) { }
+  if (lvloc(block_of(eb_3)) == lvloc(block_of(p_h__0))) { }
+  if (lvloc(block_of(eb_3)) == lvloc(block_of(eb_2))) { }
+  kl_p_h__0_m0__0 := perm(lvloc(block_of(p_h__0)).lv)
+  kv_p_h__0_m0__0 := perm(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)
+  kd_p_h__0_m0__0 := perm(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc)
+  ds_p_h__0_m0__0 := false
+  if (kd_p_h__0_m0__0 > none) {
+    ds_p_h__0_m0__0 := loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc
+  }
+  if (kv_p_h__0_m0__0 > none) {
+    vs_p_h__0_m0__0 := loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc
+  }
+  kv_p_h__0_m1__0 := perm(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)
+  kd_p_h__0_m1__0 := perm(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc)
+  ds_p_h__0_m1__0 := false
+  if (kd_p_h__0_m1__0 > none) {
+    ds_p_h__0_m1__0 := loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc
+  }
+  if (kv_p_h__0_m1__0 > none) {
+    vs_p_h__0_m1__0 := loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc
+  }
+  kl_eb_2_m0__0 := perm(lvloc(block_of(eb_2)).lv)
+  kt_eb_2__0 := perm(loc(block_of(eb_2), (-1)).tok)
+  kv_eb_2_m0__0 := perm(loc(member(eb_2, 0), 0).v_int)
+  kd_eb_2_m0__0 := perm(loc(member(eb_2, 0), 0).d_int)
+  ds_eb_2_m0__0 := false
+  if (kd_eb_2_m0__0 > none) {
+    ds_eb_2_m0__0 := loc(member(eb_2, 0), 0).d_int
+  }
+  if (kv_eb_2_m0__0 > none) {
+    vs_eb_2_m0__0 := loc(member(eb_2, 0), 0).v_int
+  }
+  kv_eb_2_m1__0 := perm(loc(member(eb_2, 1), 0).v_int)
+  kd_eb_2_m1__0 := perm(loc(member(eb_2, 1), 0).d_int)
+  ds_eb_2_m1__0 := false
+  if (kd_eb_2_m1__0 > none) {
+    ds_eb_2_m1__0 := loc(member(eb_2, 1), 0).d_int
+  }
+  if (kv_eb_2_m1__0 > none) {
+    vs_eb_2_m1__0 := loc(member(eb_2, 1), 0).v_int
+  }
+  kl_eb_3_m0__0 := perm(lvloc(block_of(eb_3)).lv)
+  kt_eb_3__0 := perm(loc(block_of(eb_3), (-1)).tok)
+  kv_eb_3_m0__0 := perm(loc(member(eb_3, 0), 0).v_int)
+  kd_eb_3_m0__0 := perm(loc(member(eb_3, 0), 0).d_int)
+  ds_eb_3_m0__0 := false
+  if (kd_eb_3_m0__0 > none) {
+    ds_eb_3_m0__0 := loc(member(eb_3, 0), 0).d_int
+  }
+  if (kv_eb_3_m0__0 > none) {
+    vs_eb_3_m0__0 := loc(member(eb_3, 0), 0).v_int
+  }
+  kv_eb_3_m1__0 := perm(loc(member(eb_3, 1), 0).v_int)
+  kd_eb_3_m1__0 := perm(loc(member(eb_3, 1), 0).d_int)
+  ds_eb_3_m1__0 := false
+  if (kd_eb_3_m1__0 > none) {
+    ds_eb_3_m1__0 := loc(member(eb_3, 1), 0).d_int
+  }
+  if (kv_eb_3_m1__0 > none) {
+    vs_eb_3_m1__0 := loc(member(eb_3, 1), 0).v_int
+  }
+  while (((v_i__2 < v_n__1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_i__2) && (v_i__2 <= 2147483647)
+    invariant (p_h__0 != null) ==> (acc(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, kv_p_h__0_m0__0) && acc(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc, kd_p_h__0_m0__0))
+    invariant (p_h__0 != null) ==> acc(lvloc(block_of(p_h__0)).lv, kl_p_h__0_m0__0)
+    invariant (p_h__0 != null) ==> (acc(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, kv_p_h__0_m1__0) && acc(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc, kd_p_h__0_m1__0))
+    invariant (eb_2 != null) ==> (acc(loc(member(eb_2, 0), 0).v_int, kv_eb_2_m0__0) && acc(loc(member(eb_2, 0), 0).d_int, kd_eb_2_m0__0))
+    invariant ((eb_2 != null) && ((p_h__0 != null) ==> (lvloc(block_of(eb_2)) != lvloc(block_of(p_h__0))))) ==> acc(lvloc(block_of(eb_2)).lv, kl_eb_2_m0__0)
+    invariant (eb_2 != null) ==> acc(loc(block_of(eb_2), (-1)).tok, kt_eb_2__0)
+    invariant ((eb_2 != null) && (kt_eb_2__0 > none)) ==> loc(block_of(eb_2), (-1)).tok
+    invariant (eb_2 != null) ==> (acc(loc(member(eb_2, 1), 0).v_int, kv_eb_2_m1__0) && acc(loc(member(eb_2, 1), 0).d_int, kd_eb_2_m1__0))
+    invariant (((eb_3 != null) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 1), 0))) ==> (acc(loc(member(eb_3, 0), 0).v_int, kv_eb_3_m0__0) && acc(loc(member(eb_3, 0), 0).d_int, kd_eb_3_m0__0))
+    invariant (((eb_3 != null) && ((p_h__0 != null) ==> (lvloc(block_of(eb_3)) != lvloc(block_of(p_h__0))))) && ((eb_2 != null) ==> (lvloc(block_of(eb_3)) != lvloc(block_of(eb_2))))) ==> acc(lvloc(block_of(eb_3)).lv, kl_eb_3_m0__0)
+    invariant ((eb_3 != null) && ((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2)))) ==> acc(loc(block_of(eb_3), (-1)).tok, kt_eb_3__0)
+    invariant (((eb_3 != null) && ((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2)))) && (kt_eb_3__0 > none)) ==> loc(block_of(eb_3), (-1)).tok
+    invariant (((eb_3 != null) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 1), 0))) ==> (acc(loc(member(eb_3, 1), 0).v_int, kv_eb_3_m1__0) && acc(loc(member(eb_3, 1), 0).d_int, kd_eb_3_m1__0))
+    invariant ((p_h__0 != null) && (kv_p_h__0_m0__0 > none)) ==> (loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == vs_p_h__0_m0__0)
+    invariant ((p_h__0 != null) && (((kv_p_h__0_m0__0 > none) && (kd_p_h__0_m0__0 > none)) && loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc)) ==> (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1)) == 1))))
+    invariant ((p_h__0 != null) && ((kd_p_h__0_m0__0 > none) && ds_p_h__0_m0__0)) ==> loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc
+    invariant ((p_h__0 != null) && (kv_p_h__0_m1__0 > none)) ==> (loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == vs_p_h__0_m1__0)
+    invariant ((p_h__0 != null) && (((kv_p_h__0_m1__0 > none) && (kd_p_h__0_m1__0 > none)) && loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc)) ==> (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1)) == 1))))
+    invariant ((p_h__0 != null) && ((kd_p_h__0_m1__0 > none) && ds_p_h__0_m1__0)) ==> loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc
+    invariant ((eb_2 != null) && ((none < kv_eb_2_m0__0) && (kv_eb_2_m0__0 < write))) ==> (loc(member(eb_2, 0), 0).v_int == vs_eb_2_m0__0)
+    invariant ((eb_2 != null) && (((kv_eb_2_m0__0 > none) && (kd_eb_2_m0__0 > none)) && loc(member(eb_2, 0), 0).d_int)) ==> (((-2147483648) <= loc(member(eb_2, 0), 0).v_int) && (loc(member(eb_2, 0), 0).v_int <= 2147483647))
+    invariant ((eb_2 != null) && ((kd_eb_2_m0__0 > none) && ds_eb_2_m0__0)) ==> loc(member(eb_2, 0), 0).d_int
+    invariant ((eb_2 != null) && ((none < kv_eb_2_m1__0) && (kv_eb_2_m1__0 < write))) ==> (loc(member(eb_2, 1), 0).v_int == vs_eb_2_m1__0)
+    invariant ((eb_2 != null) && (((kv_eb_2_m1__0 > none) && (kd_eb_2_m1__0 > none)) && loc(member(eb_2, 1), 0).d_int)) ==> (((-2147483648) <= loc(member(eb_2, 1), 0).v_int) && (loc(member(eb_2, 1), 0).v_int <= 2147483647))
+    invariant ((eb_2 != null) && ((kd_eb_2_m1__0 > none) && ds_eb_2_m1__0)) ==> loc(member(eb_2, 1), 0).d_int
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 1), 0))) && ((none < kv_eb_3_m0__0) && (kv_eb_3_m0__0 < write))) ==> (loc(member(eb_3, 0), 0).v_int == vs_eb_3_m0__0)
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 1), 0))) && (((kv_eb_3_m0__0 > none) && (kd_eb_3_m0__0 > none)) && loc(member(eb_3, 0), 0).d_int)) ==> (((-2147483648) <= loc(member(eb_3, 0), 0).v_int) && (loc(member(eb_3, 0), 0).v_int <= 2147483647))
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 1), 0))) && ((kd_eb_3_m0__0 > none) && ds_eb_3_m0__0)) ==> loc(member(eb_3, 0), 0).d_int
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 1), 0))) && ((none < kv_eb_3_m1__0) && (kv_eb_3_m1__0 < write))) ==> (loc(member(eb_3, 1), 0).v_int == vs_eb_3_m1__0)
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 1), 0))) && (((kv_eb_3_m1__0 > none) && (kd_eb_3_m1__0 > none)) && loc(member(eb_3, 1), 0).d_int)) ==> (((-2147483648) <= loc(member(eb_3, 1), 0).v_int) && (loc(member(eb_3, 1), 0).v_int <= 2147483647))
+    invariant ((((eb_3 != null) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 1), 0))) && ((kd_eb_3_m1__0 > none) && ds_eb_3_m1__0)) ==> loc(member(eb_3, 1), 0).d_int
+    invariant (((((0 <= v_i__2) ? 1 : 0) != 0) && (((v_i__2 <= v_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__2) ? 1 : 0) != 0) && (((v_i__2 <= v_n__1) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((v_n__1 - v_i__2) < (-2147483648)) || (2147483647 < (v_n__1 - v_i__2))))
+    decreases v_n__1 - v_i__2
+  {
+    assert v_h__0 != null
+    assert perm(loc(member(v_h__0, 1), 0).v_ptr_struct_0_acc) > none
+    assert loc(member(v_h__0, 1), 0).d_ptr_struct_0_acc
+    t__0 := loc(member(v_h__0, 1), 0).v_ptr_struct_0_acc
+    assert ((t__0 == null) || (((t__0 == loc(block_of(t__0), offset_of(t__0))) && (0 <= offset_of(t__0))) && (offset_of(t__0) <= len(block_of(t__0))))) && (((t__0 != null) && (offset_of(t__0) < len(block_of(t__0)))) ==> ((len(member(t__0, 0)) == 1) && (len(member(t__0, 1)) == 1)))
+    assert t__0 != null
+    assert (t__0 == null) || (((t__0 == loc(block_of(t__0), offset_of(t__0))) && (0 <= offset_of(t__0))) && (offset_of(t__0) <= len(block_of(t__0))))
+    assert !((perm(loc(block_of(t__0), (-1)).tok) != write) || (!loc(block_of(t__0), (-1)).tok))
+    assert offset_of(t__0) == 0
+    assert lvloc(block_of(t__0)) == loc(block_of(t__0), (-2))
+    assert perm(lvloc(block_of(t__0)).lv) == write
+    assert (len(block_of(t__0)) == 1) && ((len(member(t__0, 0)) == 1) && (len(member(t__0, 1)) == 1))
+    assert !((perm(loc(member(t__0, 0), 0).v_int) != write) || (perm(loc(member(t__0, 0), 0).d_int) != write))
+    assert loc(member(t__0, 0), 0).d_int
+    assert loc(member(t__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(t__0, 0), 0).v_int) && (loc(member(t__0, 0), 0).v_int <= 2147483647))
+    assert !((perm(loc(member(t__0, 1), 0).v_int) != write) || (perm(loc(member(t__0, 1), 0).d_int) != write))
+    assert loc(member(t__0, 1), 0).d_int
+    assert loc(member(t__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(t__0, 1), 0).v_int) && (loc(member(t__0, 1), 0).v_int <= 2147483647))
+    assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+    f_bump__0(t__0)
+    assert v_h__0 != null
+    assert perm(loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc) > none
+    assert loc(member(v_h__0, 0), 0).d_ptr_struct_0_acc
+    t__1 := loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc
+    assert (t__1 != null) ==> (perm(lvloc(block_of(t__1)).lv) > none)
+    if (((t__1 != null) ? 1 : 0) != 0) {
+      assert v_h__0 != null
+      assert perm(loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc) > none
+      assert loc(member(v_h__0, 0), 0).d_ptr_struct_0_acc
+      t__2 := loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc
+      assert t__2 != null
+      t__3 := loc(member(t__2, 0), 0)
+      assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+      t__3.v_int := v_i__2
+      t__3.d_int := true
+    }
+    assert !(((v_i__2 + 1) < (-2147483648)) || (2147483647 < (v_i__2 + 1)))
+    v_i__2 := v_i__2 + 1
+    assert (p_h__0 != null) ==> (!((perm(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) < kv_p_h__0_m0__0) || (perm(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc) < kd_p_h__0_m0__0)))
+    assert (p_h__0 != null) ==> (!(perm(lvloc(block_of(p_h__0)).lv) < kl_p_h__0_m0__0))
+    assert (p_h__0 != null) ==> (!((perm(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) < kv_p_h__0_m1__0) || (perm(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc) < kd_p_h__0_m1__0)))
+    assert (eb_2 != null) ==> (!((perm(loc(member(eb_2, 0), 0).v_int) < kv_eb_2_m0__0) || (perm(loc(member(eb_2, 0), 0).d_int) < kd_eb_2_m0__0)))
+    assert ((eb_2 != null) && ((p_h__0 != null) ==> (lvloc(block_of(eb_2)) != lvloc(block_of(p_h__0))))) ==> (!(perm(lvloc(block_of(eb_2)).lv) < kl_eb_2_m0__0))
+    if (!((eb_2 != null) ==> (!(perm(loc(block_of(eb_2), (-1)).tok) < kt_eb_2__0)))) {
+      assert false
+    }
+    assert (eb_2 != null) ==> (!((perm(loc(member(eb_2, 1), 0).v_int) < kv_eb_2_m1__0) || (perm(loc(member(eb_2, 1), 0).d_int) < kd_eb_2_m1__0)))
+    assert (((eb_3 != null) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 0), 0) != loc(member(eb_2, 1), 0))) ==> (!((perm(loc(member(eb_3, 0), 0).v_int) < kv_eb_3_m0__0) || (perm(loc(member(eb_3, 0), 0).d_int) < kd_eb_3_m0__0)))
+    assert (((eb_3 != null) && ((p_h__0 != null) ==> (lvloc(block_of(eb_3)) != lvloc(block_of(p_h__0))))) && ((eb_2 != null) ==> (lvloc(block_of(eb_3)) != lvloc(block_of(eb_2))))) ==> (!(perm(lvloc(block_of(eb_3)).lv) < kl_eb_3_m0__0))
+    if (!(((eb_3 != null) && ((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2)))) ==> (!(perm(loc(block_of(eb_3), (-1)).tok) < kt_eb_3__0)))) {
+      assert false
+    }
+    assert (((eb_3 != null) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 0), 0))) && (loc(member(eb_3, 1), 0) != loc(member(eb_2, 1), 0))) ==> (!((perm(loc(member(eb_3, 1), 0).v_int) < kv_eb_3_m1__0) || (perm(loc(member(eb_3, 1), 0).d_int) < kd_eb_3_m1__0)))
+    assert forperm t: Ref [t.tok] :: (((eb_2 != null) && (kt_eb_2__0 > none)) && (t == loc(block_of(eb_2), (-1)))) || ((((eb_3 != null) && ((eb_2 != null) ==> (block_of(eb_3) != block_of(eb_2)))) && (kt_eb_3__0 > none)) && (t == loc(block_of(eb_3), (-1))))
+  }
+  assert v_h__0 != null
+  assert perm(loc(member(v_h__0, 1), 0).v_ptr_struct_0_acc) > none
+  assert loc(member(v_h__0, 1), 0).d_ptr_struct_0_acc
+  t__4 := loc(member(v_h__0, 1), 0).v_ptr_struct_0_acc
+  assert ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4))))) && (((t__4 != null) && (offset_of(t__4) < len(block_of(t__4)))) ==> ((len(member(t__4, 0)) == 1) && (len(member(t__4, 1)) == 1)))
+  assert (!(t__4 == null)) ==> ((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4)))))
+  assert (!(t__4 == null)) ==> (!((perm(loc(block_of(t__4), (-1)).tok) != write) || (!loc(block_of(t__4), (-1)).tok)))
+  assert (!(t__4 == null)) ==> (offset_of(t__4) == 0)
+  assert (!(t__4 == null)) ==> (lvloc(block_of(t__4)) == loc(block_of(t__4), (-2)))
+  assert (!(t__4 == null)) ==> (perm(lvloc(block_of(t__4)).lv) == write)
+  assert (!(t__4 == null)) ==> ((len(block_of(t__4)) == 1) && ((len(member(t__4, 0)) == 1) && (len(member(t__4, 1)) == 1)))
+  assert (!(t__4 == null)) ==> (!((perm(loc(member(t__4, 0), 0).v_int) != write) || (perm(loc(member(t__4, 0), 0).d_int) != write)))
+  assert (!(t__4 == null)) ==> (loc(member(t__4, 0), 0).d_int ==> (((-2147483648) <= loc(member(t__4, 0), 0).v_int) && (loc(member(t__4, 0), 0).v_int <= 2147483647)))
+  assert (!(t__4 == null)) ==> (!((perm(loc(member(t__4, 1), 0).v_int) != write) || (perm(loc(member(t__4, 1), 0).d_int) != write)))
+  assert (!(t__4 == null)) ==> (loc(member(t__4, 1), 0).d_int ==> (((-2147483648) <= loc(member(t__4, 1), 0).v_int) && (loc(member(t__4, 1), 0).v_int <= 2147483647)))
+  f_free__2(t__4)
+  assert v_h__0 != null
+  assert perm(loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc) > none
+  assert loc(member(v_h__0, 0), 0).d_ptr_struct_0_acc
+  t__5 := loc(member(v_h__0, 0), 0).v_ptr_struct_0_acc
+  assert ((t__5 == null) || (((t__5 == loc(block_of(t__5), offset_of(t__5))) && (0 <= offset_of(t__5))) && (offset_of(t__5) <= len(block_of(t__5))))) && (((t__5 != null) && (offset_of(t__5) < len(block_of(t__5)))) ==> ((len(member(t__5, 0)) == 1) && (len(member(t__5, 1)) == 1)))
+  assert (!(t__5 == null)) ==> ((t__5 == null) || (((t__5 == loc(block_of(t__5), offset_of(t__5))) && (0 <= offset_of(t__5))) && (offset_of(t__5) <= len(block_of(t__5)))))
+  assert (!(t__5 == null)) ==> (!((perm(loc(block_of(t__5), (-1)).tok) != write) || (!loc(block_of(t__5), (-1)).tok)))
+  assert (!(t__5 == null)) ==> (offset_of(t__5) == 0)
+  assert (!(t__5 == null)) ==> (lvloc(block_of(t__5)) == loc(block_of(t__5), (-2)))
+  assert (!(t__5 == null)) ==> (perm(lvloc(block_of(t__5)).lv) == write)
+  assert (!(t__5 == null)) ==> ((len(block_of(t__5)) == 1) && ((len(member(t__5, 0)) == 1) && (len(member(t__5, 1)) == 1)))
+  assert (!(t__5 == null)) ==> (!((perm(loc(member(t__5, 0), 0).v_int) != write) || (perm(loc(member(t__5, 0), 0).d_int) != write)))
+  assert (!(t__5 == null)) ==> (loc(member(t__5, 0), 0).d_int ==> (((-2147483648) <= loc(member(t__5, 0), 0).v_int) && (loc(member(t__5, 0), 0).v_int <= 2147483647)))
+  assert (!(t__5 == null)) ==> (!((perm(loc(member(t__5, 1), 0).v_int) != write) || (perm(loc(member(t__5, 1), 0).d_int) != write)))
+  assert (!(t__5 == null)) ==> (loc(member(t__5, 1), 0).d_int ==> (((-2147483648) <= loc(member(t__5, 1), 0).v_int) && (loc(member(t__5, 1), 0).v_int <= 2147483647)))
+  f_free__2(t__5)
+  assert p_h__0 != null
+  assert ((p_h__0 == null) || (((p_h__0 == loc(block_of(p_h__0), offset_of(p_h__0))) && (0 <= offset_of(p_h__0))) && (offset_of(p_h__0) <= len(block_of(p_h__0))))) && (((p_h__0 != null) && (offset_of(p_h__0) < len(block_of(p_h__0)))) ==> ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1)))
+  assert offset_of(p_h__0) < len(block_of(p_h__0))
+  assert perm(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) == write
+  assert perm(loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc) == write
+  assert loc(member(p_h__0, 0), 0).d_ptr_struct_0_acc
+  assert ((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 0), 0).v_ptr_struct_0_acc, 1)) == 1)))
+  assert perm(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) == write
+  assert perm(loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc) == write
+  assert loc(member(p_h__0, 1), 0).d_ptr_struct_0_acc
+  assert ((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == null) || (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc == loc(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc), offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (0 <= offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) <= len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc))))) && (((loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc != null) && (offset_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc) < len(block_of(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc)))) ==> ((len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 0)) == 1) && (len(member(loc(member(p_h__0, 1), 0).v_ptr_struct_0_acc, 1)) == 1)))
+  assert perm(lvloc(block_of(p_h__0)).lv) >= amt_0
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one struct acc (8 bytes), decision 0047
+method f_free__2(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_acc
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  requires (!(p_ptr__0 == null)) ==> ((((((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && ((len(block_of(p_ptr__0)) == 1) && ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))) && acc(loc(member(p_ptr__0, 0), 0).v_int)) && acc(loc(member(p_ptr__0, 0), 0).d_int)) && (loc(member(p_ptr__0, 0), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 0), 0).v_int) && (loc(member(p_ptr__0, 0), 0).v_int <= 2147483647)))) && acc(loc(member(p_ptr__0, 1), 0).v_int)) && acc(loc(member(p_ptr__0, 1), 0).d_int)) && (loc(member(p_ptr__0, 1), 0).d_int ==> (((-2147483648) <= loc(member(p_ptr__0, 1), 0).v_int) && (loc(member(p_ptr__0, 1), 0).v_int <= 2147483647))))
+  decreases _
+
+// well-formedness of the contract of C/C++ function `bump`
+method f_bump__0__wf(p_a__0: Ref) // cerastes:struct-types p_a__0=struct_0_acc
+  requires ((p_a__0 == null) || (((p_a__0 == loc(block_of(p_a__0), offset_of(p_a__0))) && (0 <= offset_of(p_a__0))) && (offset_of(p_a__0) <= len(block_of(p_a__0))))) && (((p_a__0 != null) && (offset_of(p_a__0) < len(block_of(p_a__0)))) ==> ((len(member(p_a__0, 0)) == 1) && (len(member(p_a__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `f`
+method f_f__1__wf(p_h__0: Ref, p_n__1: Int, amt_0: Perm, hv_0_m0_pre: Ref, hv_0_m1_pre: Ref) // cerastes:struct-types p_h__0=struct_1_two
+  requires (none < amt_0) && (amt_0 < write)
+  requires ((p_h__0 == null) || (((p_h__0 == loc(block_of(p_h__0), offset_of(p_h__0))) && (0 <= offset_of(p_h__0))) && (offset_of(p_h__0) <= len(block_of(p_h__0))))) && (((p_h__0 != null) && (offset_of(p_h__0) < len(block_of(p_h__0)))) ==> ((len(member(p_h__0, 0)) == 1) && (len(member(p_h__0, 1)) == 1)))
+  requires ((-2147483648) <= p_n__1) && (p_n__1 <= 2147483647)
+  requires ((hv_0_m0_pre == null) || (((hv_0_m0_pre == loc(block_of(hv_0_m0_pre), offset_of(hv_0_m0_pre))) && (0 <= offset_of(hv_0_m0_pre))) && (offset_of(hv_0_m0_pre) <= len(block_of(hv_0_m0_pre))))) && (((hv_0_m0_pre != null) && (offset_of(hv_0_m0_pre) < len(block_of(hv_0_m0_pre)))) ==> ((len(member(hv_0_m0_pre, 0)) == 1) && (len(member(hv_0_m0_pre, 1)) == 1)))
+  requires ((hv_0_m1_pre == null) || (((hv_0_m1_pre == loc(block_of(hv_0_m1_pre), offset_of(hv_0_m1_pre))) && (0 <= offset_of(hv_0_m1_pre))) && (offset_of(hv_0_m1_pre) <= len(block_of(hv_0_m1_pre))))) && (((hv_0_m1_pre != null) && (offset_of(hv_0_m1_pre) < len(block_of(hv_0_m1_pre)))) ==> ((len(member(hv_0_m1_pre, 0)) == 1) && (len(member(hv_0_m1_pre, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__2__wf(p_ptr__0: Ref) // cerastes:struct-types p_ptr__0=struct_0_acc
+  requires ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))) && (((p_ptr__0 != null) && (offset_of(p_ptr__0) < len(block_of(p_ptr__0)))) ==> ((len(member(p_ptr__0, 0)) == 1) && (len(member(p_ptr__0, 1)) == 1)))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}

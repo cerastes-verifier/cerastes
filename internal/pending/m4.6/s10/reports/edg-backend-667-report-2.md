@@ -1,0 +1,27 @@
+# edg-backend-667 report 2 (phase 2: built, frozen as c1)
+
+**Outcome:** the rule is built and frozen in `$S/frozen/c1/` (S = .../worktrees/m4.6/build/m4.6/s10; cerastes, cerastes-fe, cerastes-vir-selftest, SHA256SUMS verified, README last).
+`scripts/format.sh --check`: 139 files conform [R]. `build/cerastes --selftest`: 449 checks passed (the new `test_config_macros`: 86 names sorted/identifiers/found/read back, 30 absent and 11 present names, the operand cases, splices, a UCN, the two-reading intersection) [R]. Built with `flock .../build.lock cmake --build build/cmake -j 8`, no warnings.
+Nothing committed or staged by me. Processes: none left. Verifier runs: at most 2 at a time, all through the hook (`--cerastes_verify_selftest=silicon_timeout`), no Silicon.
+
+## Files changed (all assigned)
+New: `src/backend/config_macros.h`, `config_macros.cpp` (86 names, one per line, groups A to E, `find_config_macro`, `config_group_clause`).
+Edited: `src/backend/pp_scan.h/.cpp` (`PpHazards::macro_operands`: the identifier immediately after `define`/`undef`; flags `after_define`/`after_undef`; the two readings intersected; `define_stage` untouched, so every existing output is as before), `annotation_checks.h/.cpp` (`pp_tainted_macros` takes a `targets` set and an optional `reaches` map, the one old call passes `kPpTargets`; `PpMacro::command_line`; `scan_config_macro_text` exported as `config_macro_text_reads`: direct, reached, formed (a second `PpPool`, triggers = listed + tainted), command-line bodies; `ConfigRoute`, `ConfigRead` in the header), `macro_channel.h/.cpp` (`report_config_macro_reads`: text routes, then the expansion records with `root_of` and `seq_in_verified_file`, one error per (file, line) by route order, internal-inconsistency exit 3 as item 4's), `encode.cpp` (one call after the item-4 check), `diagnostics.def` (`config_macro_read`), `src/backend/CMakeLists.txt` (config_macros.cpp), `src/driver/selftest.cpp`, `internal/encoding.md` (a section "No configuration macro read in a verified file", after the macro-channel section; and question 668's paragraph beside 657's, text only, from record 0075 item 9's amendment).
+`check_preprocessor_operators` is unchanged but for the `pp_tainted_macros` call [R: git diff].
+
+## Plan answers [R] (as in report 1; the record's amended text read before building)
+One error per line, 86 names, the two-errors cases, fail-closed raw-string/char/pp-number/parameter reads, no-position root refused with no position, `!seq_is_protected` gone: all as go-667.md says.
+
+## Probes on c1 (hook, no Silicon; `$S/edg-backend-667/pr/`)
+Rejected, one error at the expected line each: `#if _FORTIFY_SOURCE > 0` (line 3), `#ifdef __OPTIMIZE__`, `#if defined(__EDG__)`, `int n = __EDG_VERSION__;`, unused `#define M __EDG__` (line 1), `#if CAT(__OPTIM, IZE__)` (formed, at the `CAT(` line 2: "__OPTIM", "IZE__"), `#if CAT(__EDG, __) > 0` (formed), `#include <stdlib.h>` + `#if __GNUC_PREREQ(4, 0)` (one error: reached `__GNUC_PREREQ` -> `__GNUC__`, the records on the line not repeated), `#ifdef __GNUC__`, `#if __has_builtin(..)`, `_LIBCPP_VERSION` (C++20), `#elif __clang__` after `#if 0`, a read in a skipped group, a spliced `#if __ED\<nl>G__` (line 1), `defined(__EDG__) && defined(__GNUC__) && _FORTIFY_SOURCE` on one line (one error), `-DX=__EDG_VERSION__` with `#if X` (two errors: the command line with no position, and the `#if` line), `-DY=__EDG__` unused (one, no position), a used `#define M __EDG__` (two: line 1 and line 2 "the macro M written here expands to the macro __EDG__"), a user header `#ifdef __GNUC__` (reported at hdr.h:3), `#define F(__EDG__) 1` (the parameter), `#define __OPTIMIZE__ __EDG__` (the body only).
+Pass the gate (ending in the hook's "Silicon did not finish within 0 seconds"): comments and string literals naming listed names plus `<string.h> <stdlib.h> <assert.h> <limits.h> <stdint.h>`; `#undef __OPTIMIZE__`/`#define __OPTIMIZE__ 1`/`#undef _FORTIFY_SOURCE`/`#define _FORTIFY_SOURCE 0` (operands only); `#ifdef MY_CONFIG`.
+Message example: `the macro "__GNUC_PREREQ" is read here, and its replacement list reaches the macro "__GNUC__" (cerastes defines it as Clang 21 does, and your build may be gcc, another Clang or Apple clang): cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). ...`
+
+## A small own differential (base vs c1, `$S/edg-backend-667/diff/`, 89 tests: macro_channel_*, pp_*, assert_cassert.cpp, libcxx tests, array_shim, lit_has_*)
+Output text and kept `.vpr` identical for 87; different for exactly the two pre-registered tests, `tests/memory/lit_has_paste_not_a_file_query.c` and `tests/memory/negative/lit_has_paste_not_a_file_query_wrong.c`: each now two `config_macro_read` errors (line 8: `__has_c_attribute` formed from "__has_", "c_attribute"; line 14: `HAS_ATTR` expands to `__has_c_attribute`). The full differential is the orchestrator's (edg-backend-base).
+
+## Notes
+* No firing of the "no positioned root" rule was seen on any test I ran.
+* The cost of the second pool was not measured on a header-heavy C++ unit beyond the libc++ tests above (no visible delay).
+* Message wording of group D: "cerastes defines it as Clang 21 does, and your build may be gcc, another Clang or Apple clang".
+* No name was added to the table (no message from the orchestrator before the freeze); additions are one line each in `config_macros.cpp` and a re-freeze (c2).

@@ -1,0 +1,4 @@
+tests/annotations/negative/pp_has_attr_pragma.cpp:17	__has_cpp_attribute	listed:E
+tests/annotations/negative/pp_has_attr_pragma.cpp:20	__has_cpp_attribute	listed:E
+tests/memory/negative/lit_reject_macro_version_arg.c:23	__VERSION__	listed:D
+tests/memory/negative/char_reject_macro_version.c:10	__VERSION__	listed:D

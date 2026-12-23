@@ -1,0 +1,157 @@
+31	not.wellformed	internal	guard_ok.c	6	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	guard_ok.c	6	14	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	guard_ok.c	6	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	guard_ok.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+60	call.precondition	internal	guard_ok.c	7	16	internal check: Silicon's own check of the precondition of `cell`
+61	assert.failed	lifetime	guard_ok.c	7	16	uses the pointer after the object it points to may have ended
+85	assert.failed[insufficient.permission]	permission	guard_ok.c	11	3	this loop begins without the permission to `*r`
+86	assert.failed[insufficient.permission]	permission	guard_ok.c	11	3	this loop begins without the permission to `*r`
+88	assert.failed	permission	guard_ok.c	9	32	this loop invariant reads `*r`, which this loop does not hold
+89	assert.failed	permission	guard_ok.c	10	22	this loop measure reads `*r`, which this loop does not hold
+92	invariant.not.established	internal	guard_ok.c	11	3	internal check: automatic range invariant of `i`
+92	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: automatic range invariant of `i`
+93	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	guard_ok.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	uninitialized	guard_ok.c	9	32	this loop invariant reads `*r` before it is given a value
+105	invariant.not.preserved	uninitialized	guard_ok.c	9	32	this loop invariant reads `*r` before it is given a value
+106	invariant.not.established	invariant-entry	guard_ok.c	9	3	this loop invariant may not hold on entry
+106	invariant.not.preserved	invariant-preserved	guard_ok.c	9	3	this loop invariant may not be preserved by an iteration
+107	invariant.not.established	uninitialized	guard_ok.c	10	22	this loop measure reads `*r` before it is given a value
+107	invariant.not.preserved	uninitialized	guard_ok.c	10	22	this loop measure reads `*r` before it is given a value
+108	invariant.not.established	overflow	guard_ok.c	10	25	signed `int` subtraction may overflow
+108	invariant.not.preserved	overflow	guard_ok.c	10	25	signed `int` subtraction may overflow
+109	termination.failed	termination	guard_ok.c	10	3	the measure of this loop may not decrease, or may not be bounded below by zero
+111	assert.failed	null-dereference	guard_ok.c	11	14	dereferences `r`, which may be null
+112	assert.failed	permission	guard_ok.c	11	14	reads `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+113	assert.failed	uninitialized	guard_ok.c	11	14	`*r` may be read here before it is given a value
+117	assert.failed	overflow	guard_ok.c	11	21	signed `int` addition may overflow
+120	assert.failed[insufficient.permission]	permission	guard_ok.c	11	25	an iteration of this loop ends without the permission to `*r` that it began with
+121	assert.failed[insufficient.permission]	permission	guard_ok.c	11	25	an iteration of this loop ends without the permission to `*r` that it began with
+124	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends without the permission to `*r` that it began with
+127	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends without the permission to `*r` that it began with
+130	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends without the allocation `*r` that it began with
+132	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends with `*r` holding something other than what it began with
+133	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends with `*r` holding something other than what it began with
+134	assert.failed	permission	guard_ok.c	11	25	an iteration of this loop ends with `*r` holding something other than what it began with
+135	assert.failed	permission	guard_ok.c	9	32	this loop invariant reads `*r`, which this loop does not hold
+136	assert.failed	permission	guard_ok.c	10	22	this loop measure reads `*r`, which this loop does not hold
+160	assert.failed[insufficient.permission]	permission	guard_ok.c	14	3	this loop begins without the permission to `*r`
+161	assert.failed[insufficient.permission]	permission	guard_ok.c	14	3	this loop begins without the permission to `*r`
+163	assert.failed	permission	guard_ok.c	12	44	this loop invariant reads `*r`, which this loop does not hold
+166	invariant.not.established	internal	guard_ok.c	14	3	internal check: automatic range invariant of `i`
+166	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: automatic range invariant of `i`
+167	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	guard_ok.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	uninitialized	guard_ok.c	12	44	this loop invariant reads `*r` before it is given a value
+179	invariant.not.preserved	uninitialized	guard_ok.c	12	44	this loop invariant reads `*r` before it is given a value
+180	invariant.not.established	invariant-entry	guard_ok.c	12	3	this loop invariant may not hold on entry
+180	invariant.not.preserved	invariant-preserved	guard_ok.c	12	3	this loop invariant may not be preserved by an iteration
+181	invariant.not.established	overflow	guard_ok.c	13	26	signed `int` subtraction may overflow
+181	invariant.not.preserved	overflow	guard_ok.c	13	26	signed `int` subtraction may overflow
+182	termination.failed	termination	guard_ok.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+184	assert.failed	overflow	guard_ok.c	14	9	signed `int` addition may overflow
+186	assert.failed	null-dereference	guard_ok.c	14	32	dereferences `r`, which may be null
+187	assert.failed	permission	guard_ok.c	14	32	reads `*r` without owning it: the object it points to may have ended, or `r` may be one past the end of its object
+188	assert.failed	uninitialized	guard_ok.c	14	32	`*r` may be read here before it is given a value
+193	assert.failed[insufficient.permission]	permission	guard_ok.c	14	13	an iteration of this loop ends without the permission to `*r` that it began with
+194	assert.failed[insufficient.permission]	permission	guard_ok.c	14	13	an iteration of this loop ends without the permission to `*r` that it began with
+197	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends without the permission to `*r` that it began with
+200	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends without the permission to `*r` that it began with
+203	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends without the allocation `*r` that it began with
+205	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends with `*r` holding something other than what it began with
+206	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends with `*r` holding something other than what it began with
+207	assert.failed	permission	guard_ok.c	14	13	an iteration of this loop ends with `*r` holding something other than what it began with
+208	assert.failed	permission	guard_ok.c	12	44	this loop invariant reads `*r`, which this loop does not hold
+213	assert.failed	missing-return	guard_ok.c	16	1	control may reach the end of `f` without returning a value
+215	assert.failed	leak	guard_ok.c	16	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+220	not.wellformed	internal	guard_ok.c	17	5	internal check: well-formedness of the contract of `g`
+221	not.wellformed	internal	guard_ok.c	17	14	internal check: well-formedness of the contract of `g`
+222	not.wellformed	internal	guard_ok.c	17	5	internal check: well-formedness of the contract of `g`
+222	postcondition.violated	internal	guard_ok.c	17	5	internal check: Silicon's own check of the postcondition of `g`
+223	not.wellformed	internal	guard_ok.c	17	52	internal check: well-formedness of the contract of `g`
+223	postcondition.violated	internal	guard_ok.c	17	52	internal check: Silicon's own check of the postcondition of `g`
+233	assert.failed	conversion	guard_ok.c	17	105	the value may not fit in `unsigned long` (a conversion must be exact)
+234	assert.failed	overflow	guard_ok.c	17	107	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+235	assert.failed	conversion	guard_ok.c	17	105	the value may not fit in `unsigned long` (a conversion must be exact)
+236	assert.failed	precondition	guard_ok.c	17	104	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+237	call.precondition	internal	guard_ok.c	17	104	internal check: Silicon's own check of the precondition of `malloc`
+238	assert.failed	lifetime	guard_ok.c	17	104	uses the pointer after the object it points to may have ended
+240	assert.failed	internal	guard_ok.c	17	127	frees `p`, which may not point to an allocation
+241	assert.failed	invalid-free	guard_ok.c	17	127	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+242	assert.failed	invalid-free	guard_ok.c	17	127	frees `p`, which may not be the start of an allocation
+243	assert.failed	internal	guard_ok.c	17	127	the liveness cell of a block is at slot -2
+244	assert.failed	invalid-free	guard_ok.c	17	127	frees `p` while a pointer to it may still be in use elsewhere
+249	assert.failed[insufficient.permission]	invalid-free	guard_ok.c	17	127	frees `p` without owning all of it: `*p` is not owned here
+255	assert.failed[insufficient.permission]	invalid-free	guard_ok.c	17	127	frees `p` without owning all of it: `*p` is not owned here
+260	assert.failed	internal	guard_ok.c	17	127	the range of the value under its flag
+261	call.precondition	internal	guard_ok.c	17	127	internal check: Silicon's own check of the precondition of `free`
+263	assert.failed	postcondition	guard_ok.c	17	132	the postcondition of `g` may not hold	guard_ok.c:17:this is the postcondition
+265	assert.failed	missing-return	guard_ok.c	17	142	control may reach the end of `g` without returning a value
+267	assert.failed	leak	guard_ok.c	17	142	`g` may return while it still owns an allocation that its `ensures` does not hand back
+273	not.wellformed	internal	guard_ok.c	5	6	internal check: well-formedness of the contract of `cell`
+273	postcondition.violated	internal	guard_ok.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+274	not.wellformed	internal	guard_ok.c	5	6	internal check: well-formedness of the contract of `cell`
+274	postcondition.violated	internal	guard_ok.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+275	not.wellformed	internal	guard_ok.c	5	17	internal check: well-formedness of the contract of `cell`
+275	postcondition.violated	internal	guard_ok.c	5	17	internal check: Silicon's own check of the postcondition of `cell`
+281	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+282	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+283	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+283	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+284	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+284	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+290	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+291	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+296	not.wellformed	internal	guard_ok.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+297	not.wellformed	internal	guard_ok.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+305	not.wellformed	internal	guard_ok.c	17	5	internal check: well-formedness of the contract of `g (well-formedness)`
+306	not.wellformed	internal	guard_ok.c	17	5	internal check: well-formedness of the contract of `g (well-formedness)`
+314	not.wellformed	internal	guard_ok.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+315	not.wellformed	internal	guard_ok.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+323	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+324	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+332	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

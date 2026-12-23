@@ -6,9 +6,9 @@ questions). Everything else is in `internal/notes/` (`internal/notes/README.md` 
 `internal/questions.md` (every settled question) and in git. A session adds nothing here but its own state, steps and
 open questions.
 
-**This file is the branch `m4.7`'s.** **M4.6** closed on its branch while this session ended (`m4.6`, `f399732b`, its full check green) and is not in `main` yet;
-**S16** is live (branch `s16`: questions 727, 763, 671). `main` is `47dbeef2` (S11 and the planning of S16). **Merge M** (§3) is due as soon as `main`
-holds M4.6's close.
+**This file is the branch `m4.7`'s.** `main` (`ff30f999`: M4.6 closed with its sessions 10 and 11, S11, the planning of S16) is merged into this branch since session 4's
+first commit (Merge M). **S16** (branch `s16`) is not in `main` yet: it closes two unsound forms that `main` and this branch still have (questions 727 and 792); what its
+merge needs here is in `git show s16:internal/notes/m4.7.md`, "From S16, for Merge M".
 
 **M4.7 makes C function pointers verifiable**: a function type carries a contract, written on its typedef; a call
 through a pointer is checked against it; the place where a function becomes a pointer is where cerastes proves that the
@@ -162,7 +162,13 @@ plan's sessions 1 to 4 are done.
 
 ## 5. Known gaps carried
 
-M4.6's are in `main`'s handoff §5 and `internal/notes/m8.md`, `m4.8.md`, `s15.md` (Merge M folds them in). This row's
+`internal/notes/m8.md` (its last blocks are the newest), `m4.8.md`, `s9.md`, `s12.md` to `s15.md`, `m5.md`, `m4.5f3.md`; M4.6's "Not built" list with its homes is record 0075's. From `main`'s handoff (Merge M):
+- **Unsound, S16's** (not in `main` yet): 727 (a dropped block beside an `owning` parameter of a function without a body) and 792; fail closed, S16's too: 763, 671.
+- **The two readings of a program** (decisions 0074 item 18 and 0011 item 4; unsound in principle, no known case): the refusals rest on a table of how EDG, gcc and clang read a text; the lasting fix is a scan of the front end's tokens (M8). Stated, not
+  refused: a `__LINE__` formed by pasting, two identical headers with `#pragma once` and one modification time, a build in a GNU mode or with `-trigraphs`; the feature-test, instruction-set and C++ library configuration macros.
+- **Over-refusals a user can meet** (fail closed, on the page): `git show ff30f999:internal/handoff.md` §5 (every `__LINE__`, a comment that runs on after `#include <x.h>`, ...). Rule P's homes, question 668's limits, S11's false alarms, the lint's open items: the same place.
+
+This row's
 (details and probes: `internal/notes/m4.7.md` "Session 2" and "Session 3"):
 - **Unsound in principle, older than this row:** a handed-out `static` local seen from two files (question 726: stated on the page "Verifying a
   program", fixed by M6's contract manifest); a function of another file that returns this file's `static` as another type through a

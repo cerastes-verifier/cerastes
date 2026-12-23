@@ -6,3 +6,10 @@
 # run, and the goldens and doc examples are compared byte for byte.  Git detects binary files itself and leaves them
 # alone.
 * text=auto eol=lf
+#
+# Tests of the bytes a source file holds (decision 0074 item 18, question 679): a carriage return without a newline, a
+# null character, CR LF line ends.  Checked out exactly as committed; scripts/test_run_tests.py checks the bytes.
+tests/scalar/source_crlf_line_ends.c -text
+tests/scalar/negative/source_lone_carriage_return.c -text
+tests/scalar/negative/source_null_before_embed.c -text
+tests/scalar/negative/source_null_in_comment.c -text

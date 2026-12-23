@@ -1,0 +1,159 @@
+31	not.wellformed	internal	nested_outer_only.c	6	5	internal check: well-formedness of the contract of `f`
+32	not.wellformed	internal	nested_outer_only.c	6	14	internal check: well-formedness of the contract of `f`
+33	not.wellformed	internal	nested_outer_only.c	6	5	internal check: well-formedness of the contract of `f`
+33	postcondition.violated	internal	nested_outer_only.c	6	5	internal check: Silicon's own check of the postcondition of `f`
+62	call.precondition	internal	nested_outer_only.c	7	16	internal check: Silicon's own check of the precondition of `cell`
+63	assert.failed	lifetime	nested_outer_only.c	7	16	uses the pointer after the object it points to may have ended
+87	assert.failed[insufficient.permission]	permission	nested_outer_only.c	12	3	this loop begins without the permission to `*r`
+88	assert.failed[insufficient.permission]	permission	nested_outer_only.c	12	3	this loop begins without the permission to `*r`
+90	assert.failed	permission	nested_outer_only.c	10	22	this loop invariant reads `*r`, which this loop does not hold
+93	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: automatic range invariant of `i`
+93	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: automatic range invariant of `i`
+94	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	nested_outer_only.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	invariant-entry	nested_outer_only.c	9	3	this loop invariant may not hold on entry
+106	invariant.not.preserved	invariant-preserved	nested_outer_only.c	9	3	this loop invariant may not be preserved by an iteration
+107	invariant.not.established	uninitialized	nested_outer_only.c	10	22	this loop invariant reads `*r` before it is given a value
+107	invariant.not.preserved	uninitialized	nested_outer_only.c	10	22	this loop invariant reads `*r` before it is given a value
+108	invariant.not.established	invariant-entry	nested_outer_only.c	10	3	this loop invariant may not hold on entry
+108	invariant.not.preserved	invariant-preserved	nested_outer_only.c	10	3	this loop invariant may not be preserved by an iteration
+109	invariant.not.established	overflow	nested_outer_only.c	11	24	signed `int` subtraction may overflow
+109	invariant.not.preserved	overflow	nested_outer_only.c	11	24	signed `int` subtraction may overflow
+110	termination.failed	termination	nested_outer_only.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+114	invariant.not.established	internal	nested_outer_only.c	16	5	internal check: automatic range invariant of `j`
+114	invariant.not.preserved	internal	nested_outer_only.c	16	5	internal check: automatic range invariant of `j`
+115	invariant.not.established	invariant-entry	nested_outer_only.c	14	5	this loop invariant may not hold on entry
+115	invariant.not.preserved	invariant-preserved	nested_outer_only.c	14	5	this loop invariant may not be preserved by an iteration
+116	invariant.not.established	overflow	nested_outer_only.c	15	26	signed `int` subtraction may overflow
+116	invariant.not.preserved	overflow	nested_outer_only.c	15	26	signed `int` subtraction may overflow
+117	termination.failed	termination	nested_outer_only.c	15	5	the measure of this loop may not decrease, or may not be bounded below by zero
+119	assert.failed	overflow	nested_outer_only.c	16	22	signed `int` addition may overflow
+144	assert.failed[insufficient.permission]	permission	nested_outer_only.c	21	5	this loop begins without the permission to `*r`
+145	assert.failed[insufficient.permission]	permission	nested_outer_only.c	21	5	this loop begins without the permission to `*r`
+147	assert.failed	permission	nested_outer_only.c	19	24	this loop invariant reads `*r`, which this loop does not hold
+150	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: automatic range invariant of `k`
+150	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: automatic range invariant of `k`
+151	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	nested_outer_only.c	21	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	invariant-entry	nested_outer_only.c	18	5	this loop invariant may not hold on entry
+163	invariant.not.preserved	invariant-preserved	nested_outer_only.c	18	5	this loop invariant may not be preserved by an iteration
+164	invariant.not.established	uninitialized	nested_outer_only.c	19	24	this loop invariant reads `*r` before it is given a value
+164	invariant.not.preserved	uninitialized	nested_outer_only.c	19	24	this loop invariant reads `*r` before it is given a value
+165	invariant.not.established	invariant-entry	nested_outer_only.c	19	5	this loop invariant may not hold on entry
+165	invariant.not.preserved	invariant-preserved	nested_outer_only.c	19	5	this loop invariant may not be preserved by an iteration
+166	invariant.not.established	overflow	nested_outer_only.c	20	26	signed `int` subtraction may overflow
+166	invariant.not.preserved	overflow	nested_outer_only.c	20	26	signed `int` subtraction may overflow
+167	termination.failed	termination	nested_outer_only.c	20	5	the measure of this loop may not decrease, or may not be bounded below by zero
+169	assert.failed	overflow	nested_outer_only.c	21	22	signed `int` addition may overflow
+172	assert.failed[insufficient.permission]	permission	nested_outer_only.c	21	26	an iteration of this loop ends without the permission to `*r` that it began with
+173	assert.failed[insufficient.permission]	permission	nested_outer_only.c	21	26	an iteration of this loop ends without the permission to `*r` that it began with
+176	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends without the permission to `*r` that it began with
+179	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends without the permission to `*r` that it began with
+182	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends without the allocation `*r` that it began with
+184	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends with `*r` holding something other than what it began with
+185	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends with `*r` holding something other than what it began with
+186	assert.failed	permission	nested_outer_only.c	21	26	an iteration of this loop ends with `*r` holding something other than what it began with
+187	assert.failed	permission	nested_outer_only.c	19	24	this loop invariant reads `*r`, which this loop does not hold
+189	assert.failed	overflow	nested_outer_only.c	22	6	signed `int` addition may overflow
+192	assert.failed[insufficient.permission]	permission	nested_outer_only.c	23	3	an iteration of this loop ends without the permission to `*r` that it began with
+193	assert.failed[insufficient.permission]	permission	nested_outer_only.c	23	3	an iteration of this loop ends without the permission to `*r` that it began with
+196	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends without the permission to `*r` that it began with
+199	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends without the permission to `*r` that it began with
+202	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends without the allocation `*r` that it began with
+204	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends with `*r` holding something other than what it began with
+205	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends with `*r` holding something other than what it began with
+206	assert.failed	permission	nested_outer_only.c	23	3	an iteration of this loop ends with `*r` holding something other than what it began with
+207	assert.failed	permission	nested_outer_only.c	10	22	this loop invariant reads `*r`, which this loop does not hold
+211	assert.failed	missing-return	nested_outer_only.c	25	1	control may reach the end of `f` without returning a value
+213	assert.failed	leak	nested_outer_only.c	25	1	`f` may return while it still owns an allocation that its `ensures` does not hand back
+218	not.wellformed	internal	nested_outer_only.c	26	5	internal check: well-formedness of the contract of `g`
+219	not.wellformed	internal	nested_outer_only.c	26	14	internal check: well-formedness of the contract of `g`
+220	not.wellformed	internal	nested_outer_only.c	26	5	internal check: well-formedness of the contract of `g`
+220	postcondition.violated	internal	nested_outer_only.c	26	5	internal check: Silicon's own check of the postcondition of `g`
+221	not.wellformed	internal	nested_outer_only.c	26	52	internal check: well-formedness of the contract of `g`
+221	postcondition.violated	internal	nested_outer_only.c	26	52	internal check: Silicon's own check of the postcondition of `g`
+231	assert.failed	conversion	nested_outer_only.c	26	105	the value may not fit in `unsigned long` (a conversion must be exact)
+232	assert.failed	overflow	nested_outer_only.c	26	107	unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+233	assert.failed	conversion	nested_outer_only.c	26	105	the value may not fit in `unsigned long` (a conversion must be exact)
+234	assert.failed	precondition	nested_outer_only.c	26	104	the precondition of `malloc` may not hold	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h:45:this is the requirement of `malloc`
+235	call.precondition	internal	nested_outer_only.c	26	104	internal check: Silicon's own check of the precondition of `malloc`
+236	assert.failed	lifetime	nested_outer_only.c	26	104	uses the pointer after the object it points to may have ended
+238	assert.failed	internal	nested_outer_only.c	26	127	frees `p`, which may not point to an allocation
+239	assert.failed	invalid-free	nested_outer_only.c	26	127	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+240	assert.failed	invalid-free	nested_outer_only.c	26	127	frees `p`, which may not be the start of an allocation
+241	assert.failed	internal	nested_outer_only.c	26	127	the liveness cell of a block is at slot -2
+242	assert.failed	invalid-free	nested_outer_only.c	26	127	frees `p` while a pointer to it may still be in use elsewhere
+247	assert.failed[insufficient.permission]	invalid-free	nested_outer_only.c	26	127	frees `p` without owning all of it: `*p` is not owned here
+253	assert.failed[insufficient.permission]	invalid-free	nested_outer_only.c	26	127	frees `p` without owning all of it: `*p` is not owned here
+258	assert.failed	internal	nested_outer_only.c	26	127	the range of the value under its flag
+259	call.precondition	internal	nested_outer_only.c	26	127	internal check: Silicon's own check of the precondition of `free`
+261	assert.failed	postcondition	nested_outer_only.c	26	132	the postcondition of `g` may not hold	nested_outer_only.c:26:this is the postcondition
+263	assert.failed	missing-return	nested_outer_only.c	26	142	control may reach the end of `g` without returning a value
+265	assert.failed	leak	nested_outer_only.c	26	142	`g` may return while it still owns an allocation that its `ensures` does not hand back
+271	not.wellformed	internal	nested_outer_only.c	5	6	internal check: well-formedness of the contract of `cell`
+271	postcondition.violated	internal	nested_outer_only.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+272	not.wellformed	internal	nested_outer_only.c	5	6	internal check: well-formedness of the contract of `cell`
+272	postcondition.violated	internal	nested_outer_only.c	5	6	internal check: Silicon's own check of the postcondition of `cell`
+273	not.wellformed	internal	nested_outer_only.c	5	17	internal check: well-formedness of the contract of `cell`
+273	postcondition.violated	internal	nested_outer_only.c	5	17	internal check: Silicon's own check of the postcondition of `cell`
+279	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+280	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+281	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+281	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+282	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc`
+282	postcondition.violated	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: Silicon's own check of the postcondition of `malloc`
+288	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+289	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free`
+294	not.wellformed	internal	nested_outer_only.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+295	not.wellformed	internal	nested_outer_only.c	6	5	internal check: well-formedness of the contract of `f (well-formedness)`
+303	not.wellformed	internal	nested_outer_only.c	26	5	internal check: well-formedness of the contract of `g (well-formedness)`
+304	not.wellformed	internal	nested_outer_only.c	26	5	internal check: well-formedness of the contract of `g (well-formedness)`
+312	not.wellformed	internal	nested_outer_only.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+313	not.wellformed	internal	nested_outer_only.c	5	6	internal check: well-formedness of the contract of `cell (well-formedness)`
+321	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+322	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	45	7	internal check: well-formedness of the contract of `malloc (well-formedness)`
+330	not.wellformed	internal	/home/mborland/Documents/cerastes/cerastes/.claude/worktrees/s11/third_party/vlibc/include/vlibc/stdlib.h	51	6	internal check: well-formedness of the contract of `free (well-formedness)`

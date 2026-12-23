@@ -3105,6 +3105,304 @@ The owner answered session 8's §8 questions in the main checkout's `internal/ha
     older lint gap); Audit QL2's D1, D2 and N1 carried (lint layer only) instead of a third lint round; Audit Q's S1 to
     S3 taken as listed limits (fail closed), S1's narrowing left to question 671.
 
+## M4.6 session 10 (2026-12-21): session 9's open questions (answered by the owner), and questions from 673
+
+The owner answered session 9's §8 questions in the main checkout's `internal/handoff.md` (uncommitted there) and in the
+session's first message: "M4.6 Session 10 using a as the answer to questions 671 and 672".
+
+- **671. Some wrong programs outside the suite end in the internal check instead of `permission`** (question 668's
+  fix; Audit Q's S1). Fail closed. **Answer (a):** accepted as the listed limit it is (record 0075 item 9); nothing is
+  built. Not taken: (b) a later session restores the old text in those shapes.
+- **672. Question 667's build** (the design `internal/pending/m4.6/s9/667/design-667.md`). Unsound in principle before.
+  **Answer (a):** in M4.6 session 10, with the design's three defaults: (i) groups D (compiler identity) and E
+  (capability probes) in the first build; (ii) groups F (`__cpp_*`, `__cpp_lib_*`) and G (instruction-set macros)
+  later, as stated residuals; (iii) a listed name in a skipped group or an unused macro body refused too. Not taken:
+  (b) a side session; (c) after M4.7. Built as decision 0011 item 4's sub-item "No configuration macro read in a
+  verified file" (`config_macro_read`).
+- **Settled by the orchestrator with the advisor, for the owner's review (all fail closed; within answer 672):**
+  - *Reached names (route (a)).* The design's expansion records see every use of a system macro that expands a
+    defined listed macro, but not one that expands a listed macro cerastes leaves undefined (no record exists).
+    **Settled:** the taint closure of decision 0074 item 18 (a) over the listed names, for macros defined outside the
+    verified files; a verified file's read of a tainted name is refused (also `#ifdef __GNUC_PREREQ`, which makes no
+    record). Fail-closed insurance: the session's evidence found no system macro on Linux that names an undefined
+    listed macro (macOS is not measured). Wider than the design the owner answered; the suite holds no read of a
+    tainted name that is not refused earlier.
+  - *What the record states besides the design:* one error per line (a fixed order of the routes); the reads the
+    scan counts though they are not reads (a listed run in a raw string, a character literal, a pp-number, a macro
+    parameter's name), as fail-closed limits; a record with no positioned root refused with no position; the residual
+    of a native build given a `-D` the verifier refuses (the reserved feature macros are written in the program's own
+    text, not given as `-D`, item 2); routes (a) and (c) measured on Linux only.
+- **673. Two existing tests flip under question 667's rule** (asked in text after a push notification at about 19:37Z;
+  the owner's "A" at about 19:40Z). Fail closed (both become rejections). `tests/memory/lit_has_paste_not_a_file_query.c`
+  (`verified`, question 647's neighbour: a pasted `__has_*` that is not a file query) pastes `__has_c_attribute` /
+  `__has_cpp_attribute` and evaluates it in `#if`: a group E capability probe, refused by the new rule; its twin
+  `negative/lit_has_paste_not_a_file_query_wrong.c` (`error postcondition`) is refused before Silicon. **Answer (a):**
+  both re-expected as `rejected cerastes-config_macro_read`; every `__has_*` the front end knows is now a file query
+  (647) or a capability probe (667). Not taken: (b) rewrite both to a paste no rule refuses; (c) delete both.
+- **674. Two standard macros refused through the list's additions** (asked in text after a push notification at about
+  19:53Z; the owner's "Follow recommendation" at about 19:53Z). Fail closed. The regenerated evidence added 20 names to
+  the list under the design's own membership rule (a difference at the default flags or under an ordinary flag:
+  `__FLT_EVAL_METHOD__` and its kin, `__GCC_IEC_559`, the `<stdc-predef.h>` names, `__STDC_HOSTED__`, `__STDC_UTF_16__`,
+  `__STDC_UTF_32__`, `__LITTLE_ENDIAN__`, `__BITINT_MAXWIDTH__`, five compiler-identity names), and two standard macros
+  expand to them: `FLT_EVAL_METHOD` (`<float.h>`) and `BITINT_MAXWIDTH` (`<limits.h>`, 8388608 under cerastes and clang,
+  65535 under gcc 16); no test, example or vlibc file reads either. **Answer (a):** keep both names; a program that
+  reads either macro is refused. Not taken: (b) leave the two names off, a stated residual.
+- **Settled by the orchestrator with the advisor (fail closed):** the 20 additions themselves (the design's §1.3 rule
+  applied to the regenerated evidence; the suite holds no read of any); `CHAR_MIN`, `CHAR_MAX` and `math_errhandling`
+  (indirect macros a flag changes) left off and stated as a residual, an open question for the owner at the close.
+- **675. 107 public macros that gcc and cerastes define differently** (Audit A's B3; asked in text after a push
+  notification at 20:56Z; the owner's "A" at about 20:57Z). Unsound in principle while unlisted. cerastes reads clang's
+  `<float.h>` and `<tgmath.h>` and glibc, a gcc build reads gcc's own: in C 79 names only gcc defines (`<float.h>`'s
+  C23 `FLT_SNAN`, `DBL_SNAN`, `LDBL_SNAN`, `*_IS_IEC_60559`, `DEC_EVAL_METHOD`, `DEC32/64/128_*`, `DEC_INFINITY`,
+  `DEC_NAN`, and 46 C23 `<tgmath.h>` macros `acospi` to `ufromfpx`); in C++ 28 glibc macros that one C++ library
+  suppresses (`timeradd`, `ITIMER_*`, `isascii`, `toascii`, `NL_SETD`, the `is*_l` family). No test reads any; no new
+  taint. **Answer (a):** listed now, a sixth group (H, "the build's own headers"); `static_assert` and `thread_local`
+  (defined as macros by cerastes's headers for the keywords) stay off, which would refuse ordinary code. Not taken:
+  (b) stated as a residual for a later session.
+- **676. An older unsound hole in the source scan of record 0074 item 18** (Audit A2's B2; asked in text after a push
+  notification at about 21:33Z; the owner's "A" at about 21:35Z). Unsound, at the pushed tip: the scan's reader took a
+  `'` in a number for a digit separator before `$` or a byte from 0x80, paired the quotes one off and read live
+  tokens as a string, so a hidden `__COUNTER__` (and, in session 10's rule, a hidden `#if __OPTIMIZE__` or `##`)
+  reached Viper. **Answer (a):** fix the shared reader in session 10, fail closed (record 0074 item 18 amended): a `'`
+  continues a number exactly where EDG's lexer says; next to `$`, a high byte or a UCN both readings or a refusal; the
+  audit's shapes pinned; generated shapes checked against gcc and clang; every existing verdict unchanged. Not taken:
+  (b) state it and fix it later.
+- **Settled by the orchestrator with the advisor (Audit A2's B1 and B3 remainder; fail closed):** the paste gate
+  reads raw bytes (`##`, `%:%:` anywhere in a verified file's spliced text, a command-line body or a reached macro's
+  text), the reach rooted also in raw identifier runs; `CERASTES_ATTRIBUTES_`, `VLIBC_STRING_H`, `VLIBC_STDLIB_H`
+  stated beside `__CERASTES__` (vlibc's verified shim headers read their own guards, so they cannot be listed).
+  - *The gate and the pieces split* (the test-mutator's prediction: raw comment runs as pieces would flip
+    `tests/annotations/pp_paste_ident_outer_harmless.c`): the gate reads raw bytes and raw identifier runs, comments
+    and literals included; the pieces, the targets they form and the reported line rest on the reader's identifiers,
+    as the direct reads do. No existing test changes.
+- **677. The third audit re-read blocks: commit with the remaining holes stated, or hold** (Audit A3; asked in text
+  after a push notification at about 22:28Z; the owner's "A" at about 22:38Z). Unsound residuals either way (holding
+  leaves the tip without the rule). Audit A3 found two items this session caused (a macro text the reader cannot read
+  was read only up to the failure, a regression of the `__COUNTER__` channel against the tip; the paste gate's raw
+  runs did not split at a non-identifier UTF-8 character) and older or exotic reader disagreements (a non-identifier
+  UTF-8 character glued to a name in a computed `#include`; header names followed by a comment opener; `#warning ...
+  /*`, where clang alone differs; a digit separator in a skipped group; a lone carriage return). **Answer (a):** c7
+  fixes the two, a scoped re-read, the commit and the full check tonight; the rest stated as unsound residuals in
+  records 0011 and 0074, for a later session that scans the front end's own tokens. If the scoped re-read finds
+  another item this session caused, nothing commits. Not taken: (b) hold for an eleventh session; (c) commit c6 as it is.
+- **Settled by the orchestrator alone under answer 677, for review:** Audit A4's N1 (a non-identifier UTF-8 character
+  glued to a piece of a formed name, `i5_piece_glued.c`, verified on c7; its `__COUNTER__` twin reaches Viper at the
+  base) is the stated B2 residual, its wording widened in records 0011 and 0074, not a new item the session caused.
+- **The full check's second run** (the owner, about 03:46Z on 2026-12-22, asked why it ran: "Stop, cleanup and make
+  your last commit so we can move to the next session"). The first full check was red on one Silicon timeout under the
+  box's load (the test passes alone; question 681); the plan's one more run was started at 03:42Z and stopped at 03:47Z
+  by the owner's word; the session closed on the first run, its later stages run on their own, and the solo rerun.
+
+## M4.6 session 10's close (2026-12-22): questions 678 to 681 (the owner: "Follow recommendation for all 4", about 03:52Z)
+
+- **678. Standard macros that a language-changing flag redefines through a system header** (`CHAR_MIN`, `CHAR_MAX`
+  under `-funsigned-char`, `math_errhandling`, `__WCHAR_MAX__`, `FP_FAST_FMA`). Unsound in principle, older than M4.6.
+  **Answer (a):** keep the stated residual (decision 0011 item 4); such a flag makes another program, which the page
+  says. Not taken: (b) list three of them.
+- **679. The source scan's open shapes** (decision 0074 item 18; Audit A3). Unsound. **Answer (a):** a short session
+  soon (a side session, or the first part of the next row): refusals for a lone carriage return in a verified file, for
+  `/*` after a header name or on a `#warning`/`#error` line, for a digit separator in a skipped group; the upstream EDG
+  check of X1 and X2. The token-stream scan goes with M8's preprocessor work. Not taken: (b) the token scan now; (c) M8.
+- **680. The paste limit's cost** (decision 0011 item 4, the formed-name route). Fail closed. **Answer (a):** accept the
+  listed limit; the precision (which tokens a paste can join) with M8's preprocessor work. Not taken: (c) the driver's
+  `-Ulinux -Uunix`.
+- **681. A Silicon timeout in the full check** (`heldgroup_lend_strcpy_into_range_param_wrong.c`, C++20, 300 s on a
+  loaded box; 35 s alone). Fail closed. **Answer (a):** move it to `tests/long/memory/negative/` with `timeout: 900`; the
+  owner added the move to M4.6 session 11 ("Just add it to the next session"). Not taken: (b) leave it.
+- **An eleventh M4.6 session** (the owner, 2026-12-22, after the close: "Actually lets just do one more session since it
+  seems it ... which will be the final"): M4.6 session 11 builds question 679 (a)'s refusals, the last of M4.6.
+
+
+## M4.6 session 11 (2026-12-22): questions from 682 (asked in text after a push notification, each with a 15-minute default)
+
+- **682. Two older failures of the nightly CI** (asked at 04:09Z). Fail closed (failing tests, no wrong proof). macOS's
+  `<stdlib.h>` appears to declare another `mergesort`, so the three merge sort tests of `tests/long` were refused there in
+  C23 (the static part red in the last three nightlies); `insertion_sort_array_wrong.c` ran past the 300 s limit on two Ubuntu
+  jobs and once before. **Answer (a), the default:** the function renamed `merge_sort`; the insertion sort twin to
+  `tests/long/` with `timeout: 900` (`e11f7819`). Not taken: (b) only the rename; (c) neither.
+- **683. Five texts that the front end's preprocessor evaluates otherwise than gcc and clang** (asked at 04:37Z; found by
+  session 11's comparison of the three preprocessors; built after 15 minutes; **answered by the owner at 16:34Z the same day: (a), keep all the refusals as built**). **Unsound**, older than the session: `, ##__VA_ARGS__`
+  with an empty argument (ordinary code), `__LINE__` in a call over several lines, a `u'a'` constant and a constant above
+  2^64 - 1 on an `#if` line, `push_macro` with another argument than one string. The recommended (a) was to refuse all five,
+  and it would have turned two existing expectations (`tests/annotations/pp_gnu_comma_paste.c`, `verified`, and its twin) into
+  rejections. **Built instead, without any changed expectation:** all five refused (decision 0011 item 4, "No text that the front
+  end's preprocessor evaluates otherwise than the compilers"), the comma only at a use whose variadic argument can be empty, so
+  that both tests stay as they are. An `expect:` line changes on the owner's word only (invariant 1); his 15-minute rule was not
+  taken to cover it. Not taken: (b) only the comma; (c) state all five for M8. The audits added to the same sub-item computed
+  includes, pastes, strings and a `defined` inside a macro's argument in conditions, and macro names outside ASCII (each verified a
+  wrong program); `2e0ad030`. The owner's choice, with the over-refusals of `2e0ad030` in front of him: **(a) keep them all**. Not taken then: (b) let `__LINE__` through in ordinary text on
+  one line (its own change, audit and full check; a missed case unsound); (c) remove some and state them open. M8's token-based scan can give most over-refusals back.
+- **684. One existing test refused for another reason** (asked at 05:05Z; not answered; **withdrawn**: no longer needed). Question
+  679's first builds refused a character outside ASCII in a `-D` value (the front end reads the value's bytes one by one:
+  `-DX=ê` verified a wrong program) before the configuration-macro rule ran, so
+  `tests/scalar/negative/config_read_command_line_paste_gate_utf8.c` changed its tag. The refusal is now reported last and the test
+  keeps its error.
+- **Settled by the advisor** (`internal/pending/m4.6/s11/audits/advisor-report-1.md`; each fail closed): the form of question 679's
+  rule: five readings of a line compared, with the owner's own wording kept as a floor on `#include`, `#warning`, `#error` and
+  `#pragma mark` lines that rests on no table (**for the owner's review:** the floor refuses `#include <stddef.h> /* a comment
+  over two lines */`; the comparison accepts a digit separator in a skipped group, or a comment closed on a `#warning` line,
+  which the answer's words refuse); the shapes outside his list refused in the same rule (a null character, a backslash in a
+  header name, characters outside ASCII that are no letters, raw-string prefixes, a `#` after a comment's end, `#elifdef` in
+  C++20, gcc assertions); the new tag `ambiguous_source_text`.
+- **Settled by the orchestrator** (each fail closed): the byte in `heldgroup_lend_strcpy_into_range_param_wrong.c` is read into a local
+  before the failing check (question 681's move alone did not stop the C++20 timeout; same `expect:` line); Audit C's N1, outside
+  question 683's list, taken as blocking; Audit E's over-refusal (`#if LEVEL > 0 && !defined(LOG_FILE)` with a string macro
+  `LOG_FILE`) pinned with home M8 after more than three rounds on the item.
+
+## The planning of S11 (2026-12-21): questions 750 to 757
+
+**Answered by the owner in the planning's dialog (2026-12-21):**
+
+- **750. Spikes at planning.** Plan mode forbids writing files; the planning wanted three small spikes (the frozen
+  base binary on scratch programs; emitted Viper edited by hand; the same edit timed on the merge sort), scratch
+  files only in the session scratchpad, one verifier run at a time. **Answer: "Run them now"** (as at M4.5f3's
+  planning). Run: four spikes (the fourth, on the residuals, after answer 751);
+  `internal/pending/s11/planning/spikes.md`. Not taken: no spikes, each unknown a Step 0 table.
+- **751. The three guard residuals of the same loop place** (`internal/notes/m8.md`, "Added by M4.5e2 session 5";
+  all fail closed). **Answer: "Take all three"** (the widest of three options): S11 is two sessions against its row's
+  "1 (short)". Not taken: leave them in M8 (the planner's recommendation); take residual 3 only if shown. *A
+  correction of the question's text:* it said residuals 1 and 2 change "hundreds of programs"; the base
+  regeneration gives at most 134. Spike 4 then showed residuals 1 and 2 with three correct programs that fail
+  today, and no program for residual 3.
+
+**Settled by the planner, for the owner's review (each fail closed):**
+
+- **752. Where the cell place is emitted.** Every pointer local of an array-allocated type gets it, under `B != null
+  && !tk`; not only those whose assignments show they may need it. Spike 3 saw no cost; the plan's §5 fixes the
+  time rule before the session's numbers, with the narrowing by assignments as its pre-approved fallback.
+- **753. The types.** Every array-allocated element type: the eight integer types and the three character types
+  (M4.6 made character buffers array allocations, and spike 1 shows the limit for a `char` member). Tests pin
+  `int` and `char`.
+- **754. An explicit apart conjunct** between the cell place and another root's range place, although the token
+  ghost implies it: a reader of the Viper (and the lint) sees a conjunct, and the audit checks the implication
+  instead of resting on it.
+- **755. Part U, the unit-switch sweep.** A proof of the row's claim on the corpus: to each of the 681 heap programs
+  with a loop an unrelated function that allocates arrays of every element type is appended in a scratch checkout,
+  and every program must keep its `expect:` lines. What it finds in a loop's places is fixed in the row; what it
+  finds through record 0065 item 17's rows outside a loop (the per-type `free` rows, the `len == 1` user rows) is
+  listed in `internal/notes/m4.8.md` and told to the owner at the close; a must-fail program that verifies stops
+  the session unless its pin says it is a false alarm on a correct program.
+- **756. Residual 3 and a fourth sibling.** Residual 3 is closed by an argument and a pair of tests if the session
+  finds no program for it (table T-C); its fix is built only if a program shows it and the audit agrees with the
+  premise. The cold read found one more guard of the family that `m8.md` does not name (a cell place against an
+  array part whose root may be null, `lower.cpp` 28268): it is given the null test only if a program shows it in 30
+  minutes (table T-B), else it is a line in `m8.md`.
+- **757. Nothing of the planning on `main`.** M4.6 session 10 is live on `main`'s handoff and M4.7 on its own
+  branch; the planning's one commit is on the branch `s11`, and `plan.md`'s rows and the status entry are folded in
+  at S11's close (`plan-md-rows.md`, `status-entry.md`).
+
+## S11 session 1 (2026-12-21/22): settled without the owner, for review (questions 758 to 772)
+
+None lets a wrong program verify; an item has no soundness content unless it says it is fail closed. Reports:
+`internal/pending/s11/s1/` (`advisor-report-1.md`, `advisor-report-2.md`, the audits).
+
+**With the advisor:**
+- **758. The owner's flag clause in a unit with an array** (`flag_follows`, fail closed): its early return for an
+  array-allocated pointee is removed. Not taken: keep it (the sweep would then report `owning_loop_handoff_read.c`).
+- **759. A fifth kind of changed Viper line** (the separation rows of a written `owns_block` site against the new cell place)
+  is one the plan's table T-A may list, not a stop. No program of the suite shows it.
+- **760. The new place's conjunct `!tk` also guards the arms of a user invariant's read chains** (fail closed).
+- **761. The split of two pointers of different types stays** where it stood, by a condition that keeps the old case.
+- **762. Two defects of the base found by the probes are not fixed in S11** (both fail closed: a crash, an exit 3 on a correct
+  program): `internal/notes/m4.8.md`, "From S11", with reproducers.
+- **764. The self-test's pin of `h1c_free_in_the_loop`** (the number of mapped rows at one position, 3 to 4: the cell place's
+  own back-edge row) follows from the pre-approved V-A and is no `expect:` line: corrected.
+- **765. The null test's fourth site** (a value place against a heap array part) was taken by table T-B's third row, since two
+  correct programs fail for it; three of its programs lie outside the planning's count of 134.
+- **766. A place beside an array part of its own root** keeps the conjunct without the null test (equivalent there).
+- **767. Part B's 52 programs ran through Silicon on this workstation**, one run at a time, not on the box as the plan says for
+  batches over 40 runs: the box held M4.6 session 10's full check.
+- **768. The Memory page names the receiver limit** (question 763) with a workaround that a committed test shows.
+- **769. A gap of the lint older than S11** (a user clause whose read chain lost a range arm, or is gone, on one line lints
+  clean; not a gap of the verifier) is not closed in S11: `internal/notes/m4.8.md`, "From S11", with the mutants and two
+  rules to weigh. The auditor had marked it blocking by the letter of its briefing.
+- **770. The plan's gate "Part B in session 1 only if Commit 1 has landed by hour 5.5"**: the advisor allowed 04:30Z for
+  Commit 1 (and 06:00Z for Commit 2) in case the lint's re-reads passed it; Commit 1 landed at 03:46Z, two minutes inside the
+  plan's own gate, so the allowance was not used.
+
+**At the close, with the advisor** (`advisor-report-3.md`):
+- **771. The sweep's 15 differences are not fixed** (fail closed; no verdict changes): "As built" corrects the record's claim
+  to verdicts; `internal/notes/m4.8.md` and `m8.md` have the lines.
+- **772. The row closes with session 1**, with one shape of residual 3 not run (the base crashes on it).
+
+**By the orchestrator:** the sweep's tool keeps each copy's `native-ok` line (the harness refuses a positive without it), and its
+appended function returns early after each failed `malloc` (without that it did not verify in 200 s); a mutation battery of the
+lint bounded by class and line kind; the new lint rule for the read chains' arms (table T-L's third row left no choice: a mutant
+verified a must-fail program); the lint's exact admission of a guarded range atom's test (a correct new test was refused); four
+new tests reshaped around older limits of the lint, the originals kept (`lint-limits/`); a gap of the lint found by Audit LB
+(the `offset_of == 0` terms) sent to `internal/notes/m4.8.md` by analogy with 769; "the row cannot fail" accepted as the reason
+for five surviving mutant groups (the same condition is the loop's proved invariant); a false alarm of another cause pinned with
+home M8 (`heap_array_loop_share_given_false_alarm.c`: after a callee keeps a share of an array's first element, a loop may not
+write the other elements).
+
+**Open, for the owner:** question 763 (`internal/handoff.md` §8).
+
+## The planning of S16 (2026-12-22): questions 780 to 785, and the owner's answers to 671, 672, 727 and 763
+
+S16 numbers its questions from 780 (clear of M4.6's on the branch `m4.6`, M4.7's to 732 on the branch `m4.7`, and
+S11's 750 to 772); its sessions go on from 786. **M4.7 goes on from 800 once it passes 749** (the owner tells that
+session: it reads nothing of `main` before its Merge M).
+
+**The owner's answers of 2026-12-22, written in `main`'s handoff §8 after S11's close** (`git show
+119d3d93:internal/handoff.md`) **and in the M4.7 worktree's handoff:**
+- **763** (S11: a loop beside a structure pointer that may be null reports a false `permission`; fail closed).
+  **Answer (a):** a short session of its own before M4.8 (the rule, its proofs, an audit). It is S16's lane B. Not
+  taken: (b) M4.8; (c) M8, as pinned.
+- **727** (M4.7 session 2: a leak that is not reported beside an `owning` parameter of a function without a body;
+  unsound today). **Answer:** "Side session that can be combined with the side session that S11 asked for. I will
+  handle this." It is S16's lane A; its form is answer 781.
+- **671 and 672** were M4.6 session 9's questions. M4.6 session 10 had settled both on its branch on 2026-12-21
+  (the owner's first message: "M4.6 Session 10 using a as the answer to questions 671 and 672": 671 (a), nothing
+  built; 672 (a), question 667 built as `0d353fb0`); `main`'s handoff still listed them because S11 branched before
+  session 10 closed. On 2026-12-22 the owner wrote under them in `main`'s handoff: 671 "b"; 672 "b, can be done in
+  the same side session as the questions above and below". **672 is moot** (built on the branch `m4.6`; no work in
+  S16). **671:** question 780.
+
+**Answered by the owner in the planning's dialog (2026-12-22):**
+- **780. Which answer to question 671 stands.** Fail closed either way (no wrong program verifies): outside the
+  suite, some wrong programs whose callee keeps a lent read cell end in the internal check (exit 3) instead of
+  `permission` (Audit Q's S1). The question gave what (b) would be: (i) in a file that declares a predicate the lend
+  gets its text of before question 668 back (the lowering can know the file has a predicate; probe `p3` returns to
+  exit 1, probe `p4` returns from one error to two); (ii) for a call whose alias the caller can prove (`if (p == q)
+  keepr(p);`) no static test is known. **Answer: "(b) Build both halves"**: a third lane; the predicate half built,
+  the provable-alias half designed with the advisor and built only if a sound static test is found, else parked with
+  its probe. It replaces (a) of 2026-12-21. Not taken: (a) keep it listed (the planner's recommendation); (b) the
+  predicate half only.
+- **781. The form of lane A's fix (question 727).** **Unsound as first worded.** The plan's cold read found, by
+  reading (nothing was run), that keeping the dropped clause only for a function without a body would let a second
+  file free a block that the defining file never proved: today cerastes drops `owns_block(*r)` on both sides when the
+  result could be the `owning` parameter's object (`src/vir/lower.cpp` 9517, 24002 to 24007, 24385 to 24390), and a
+  body is reported only if it still holds a block at its return. M4.7 closed the same mechanism for `static` locals
+  with a refusal (record 0076 item 8 (B)). **Answer: "Both sides"**: the clause is kept for a function without a
+  body, and a function with a body proves it at each return where the result is not the covered object; the Viper
+  of the functions that hand out a `static` structure with an owning field changes too (counted in Step 0; no
+  verdict expected to change; the time rule applies); if the time rule fails or an `expect:` line would change, the
+  session stops and asks, with the refusal as the fallback. Not taken: the refusal at the declaration (sound, the
+  smallest change; a correct program of the shape rejected until M6 or M8); the clause for a declaration only, with
+  the two-file gap stated beside question 726's (not recommended: it opens a hole where the tool fails closed today).
+
+**Settled by the planner, for the owner's review:**
+- **782. Lane B's null test is uniform at the receiver sites** (fail closed either way; sound by the same argument:
+  where the other root is null every value place of it is off). It changes the Viper of the about 122 programs that
+  question 763 named to the owner, 9 of them in the form where an outcome could change; the 113 are text only by
+  the axioms `member_inv` and `loc_nonnull` (inferred by S11's edg-backend, not run). Not taken: the test only where
+  the other place is a member of its root (about 9 programs): a rule with a case split that leaves the forms the
+  count could not see to the axioms.
+- **783. Three lanes at once** (no soundness content): the three fixes touch disjoint functions of `lower.cpp`, so
+  each lane has a worktree, an il-analyst and a test-mutator of its own, with one edg-backend and one lint-owner
+  (the owner: "you may use additional agents beyond our normal 3-4 but using the existing agents definitions");
+  one build at a time on the machine; lane A lands first; lane C's code only behind a gate at hour 4.5.
+- **784. The base is `main`** (no soundness content): nothing waits for M4.6's or M4.7's merge; S16 merges `main`
+  before its full check if it moved, and its close writes what M4.7's Merge M must know (lane A's `closure_cover`
+  and M4.7's `may_cover` and `cov_of` are one mechanism; lane A's tests are the tripwire).
+- **785. Lane C's alias half has one candidate** (fail closed): a call dominated by a test that equates the lent
+  parameter with a pointer rooted in a held group keeps the text of before 668. A mapped row at the return for the
+  aliased model, which would also close the listed keeping-callee limit of record 0075 item 9, is not built without
+  the owner (it changes the Viper of every function that holds a group and returns a parameter's atom): counted by
+  a scan, a question at S16's close.
+- **The planning ran no spike** (nothing was built or run): each unknown is a Step 0 table of the plan. One cold
+  read (a read-only agent): `internal/pending/s16/planning/cold-read.md`.
+
 ## The planning of M4.7 (2026-12-21): questions 700 to 716
 
 The plan: `.claude/plans/m4-7-function-pointers.md`. Every option of 700 to 703, 715 and 716 was fail closed (a form

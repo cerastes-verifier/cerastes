@@ -1,0 +1,2 @@
+merge_sort_array.base.vpr                run 1: 295.91 wall 340.27 user 5.04 sys | Silicon finished verification successfully in 04m:55s.
+merge_sort_array.new.vpr                 run 1: 178.60 wall 221.67 user 4.03 sys | Silicon finished verification successfully in 02m:57s.
