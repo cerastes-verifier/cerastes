@@ -3466,3 +3466,72 @@ session: it reads nothing of `main` before its Merge M).
   for it refused a legal contract.
 - **The full check at 64 jobs past 05:00 UTC** (the 24-job rule): the owner, for this one run: "the 64-job check is fine. It's a holiday week so there should be extra
   bandwidth".
+
+## The planning of M5b (2026-12-22/23): questions 1000 to 1009
+
+M5b numbers its questions from 1000 (clear of S16's 780 to 799 and of M4.7's, which go on from 800); its sessions
+go on from 1010, to 1049.
+
+**Answered by the owner in the planning's dialog (2026-12-22):**
+- **1000. What M5b builds beyond its row** (the row: the upstream merge, the three `GH-postfunc-subst-error`
+  mismatches, fork commits Q and R, the suites). The notes assign more fork work to M5b. By the owner's earlier
+  answers: (i) EDG reports each `__COUNTER__` expansion and `_Pragma` execution to the back end (Q-s3-8; today's
+  token scan is an approximation: **unsound in principle, no known case**); (ii) the precise fork rule for a lemma's
+  prefix (Q-s4-3; closed today by the header anchor). Noted without an answer: (iii) attribute-declarations the IL
+  does not keep (`[[omp::directive(threadprivate(g))]];` verifies; no wrong verdict built); (iv) the `#if` wrap
+  diagnostic (the owner's request of 2026-10-23; fail closed, also needs a driver change); (v) the mixed overload
+  set of spec-only and real routines, and the C order rule (both closed in cerastes today by record 0074 item 16).
+  **Answer: "Everything owed"**: the fork sessions build (i) to (v); about one fork session more (three in all
+  before the pin move), and (v) is a design of its own. Not taken: the row now and (i) to (iii) next, with (iv) to
+  M8 and (v) to the session that first allows lemma templates or overloads (the planner's recommendation); only the
+  row, with (i) to (v) left in the notes.
+- **1001. When cerastes's EDG pin moves to the merged fork.** `plan.md` said M5b is best just before M5g; the
+  owner's row said only after M4.7 merges. The facts given: the upstream merge (200 commits since the pin's base)
+  changes the IL (expansion statements, `auto` casts, array subscripts of rvalues, statement positions) and what EDG
+  accepts (`#pragma GCC diagnostic` accepted, unsafe multilevel pointer qualification conversions refused); M5a to
+  M5f read prototype IL and pin goldens on it; M4.8's mutation run and S10's security evaluation judge whichever
+  front end is pinned when they run. **Answer: "Right after M4.7 merges"**: the pin move is the first session after
+  M4.7 is in `main`, before M4.8, S10, M5.0 and M5a; upstream is merged once more before M5g only if it then has
+  something G2 needs. Not taken: just before M5g (the move would change the IL under finished M5 code, and the
+  fork half's rehearsal would go stale).
+- **1002. The three mismatches** (`GH-postfunc-subst-error` cases 10, 11 and 14 print one error more for an
+  ill-formed contract since upstream's expansion-statements commit; **fail closed either way**: accepted programs
+  are unaffected). The session first tries a fork fix that restores the recorded single error (the same code as
+  commit R). **Answer: "Fix first, else re-record"**: if no small fix exists and the advisor agrees that the extra
+  line is upstream's behaviour for the same lambda outside an attribute and is true of the program, the three
+  recordings are re-made and logged for review; any cerastes `expect:` line that would gain an error is listed for
+  the owner before the pin move and changes only on his word. Not taken: fix or stop (never re-record without
+  asking).
+- **1003. The 32-bit configurations.** The fork's `GH-*` tests have no expectations for EDG's two 32-bit
+  configurations (15 mismatches in `edg_x86_32`, 71 in `edg_x86_32_cp` on 2026-12-06). cerastes never runs 32-bit;
+  it matters when the series is proposed upstream. **Answer: "Measure only"**: one `changes/GH` run in the 32-bit
+  posture at the final tip, the counts into the upstream draft's to-do list, no override files. Not taken: record
+  them now (one to two hours and a read of about ninety outputs); skip.
+
+**Settled by the planner, for the owner's review** (none has soundness content: no cerastes code, test or pin
+changes in M5b's three fork sessions):
+- **1004. The work runs on a branch `m5b`** in `.claude/worktrees/m5b`; sessions 1 to 3 commit documents only there
+  (nothing under `src/`, `tests/`, `scripts/` or `doc/`), and the owner merges them into `main` after each session.
+  Not taken: commits on `main` beside two live branches.
+- **1005. No new decision record number is taken by sessions 1 to 3** (M4.7 is live and has 0076; a second branch
+  taking 0077 would collide): each fork rule's amendment is drafted in `internal/pending/m5b/record-drafts.md` and
+  filed by the pin move, which is when cerastes's behaviour changes; the upstream draft's new sections go to
+  `internal/pending/m5b/upstream-sections.md`. For the same reason the sessions do not edit
+  `internal/upstream/attribute-registration.md`, records 0001 and 0007 or `internal/notes/m5.md` (the unmerged
+  `m4.7` changed them): what they learn goes to `internal/notes/m5b.md`.
+- **1006. Questions 1010 to 1049 are M5b's sessions'.**
+- **1007. The series lands on the fork's `cerastes` by fast-forward** from a branch `cerastes-m5b` of the clone (the
+  merge commit, its fix-ups, then small commits with tests): never a rebase or a force; the owner pushes.
+- **1008. The pin move is planned in a short planning session of its own** when M4.7 is in `main`, from
+  `internal/notes/m5b.md`: its flips (tests, goldens and pages that change with the new front end, the
+  first-declaration rule on `predicate` and `pure`) need the owner and cannot be listed before the rehearsal has
+  run. Not taken: planning it now on a guess.
+- **1009. Session 3 merges upstream again only if that merge has no conflict under `src/`**; otherwise the next
+  upstream merge is the one answer 1001 names (before M5g, if G2 needs it).
+- **Part O's rule is wider than the note that asked for it** (fail closed): the cold read found that a set of a
+  spec-only and a real routine named as an argument (`apply(h)`) changes an overload resolution in which the
+  spec-only routine is no candidate; the plan makes such a name, used other than as the callee of a call, the name
+  error. Reasoned from the language rules, not run; table T-O decides the places. Record 0074 item 16 refuses the
+  mixed set in cerastes today, so nothing is open before that refusal is lifted.
+- **The planning ran no spike and built nothing.** One cold read (a read-only agent):
+  `internal/pending/m5b/planning/cold-read.md`, with what the plan did with each finding.

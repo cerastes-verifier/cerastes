@@ -75,6 +75,61 @@ kept for session 2 (`internal/handoff.md` §1); disk 299 GB to 288 GB. *The box:
 
 **First step of the next session:** `S16, session 2, from the handoff's §3`, in `.claude/worktrees/s16`.
 
+## The planning of M5b (2026-12-22/23): the EDG fork half in three sessions (likely four), beside S16 and M4.7; the pin moves after M4.7; one cold read, no spike; questions 1000 to 1009
+
+**Outcome.** The plan `.claude/plans/m5b-edg-fork.md` (approved by the owner), on `main` with this entry; the branch
+`m5b` and the worktree `.claude/worktrees/m5b` made from the planning's commit. Nothing in `src/`, `tests/`,
+`scripts/` or `doc/`; nothing built or run; nothing made on the box; the fork untouched; nothing pushed.
+- **Session 1 (the owner's row):** upstream's `main` merged into the fork's `cerastes`; the three
+  `GH-postfunc-subst-error` mismatches settled (a fix first; answer 1002); fork commit R (a lambda in a registered
+  attribute's argument whose rescan fails is always the substitution error) and fork commit Q
+  (`RAF_FIRST_DECLARATION`, for `predicate` and `pure`); EDG's six suites on the box at unmodified upstream, at the
+  merge and at the assembled tip; the four earlier merges of the fork audited as merges.
+- **Session 2:** preprocessing events (`__COUNTER__`, the pragma operators), the attribute-declaration rules, a
+  diagnostic for `#if` arithmetic that wraps, two EDG bug drafts.
+- **Session 3:** spec-only routines in overload resolution, the C order rule, the 32-bit measure, the close.
+- **Every session, Part E:** cerastes built against the fork's tip on the box and compared with the pin's build
+  (Viper, rejections and their texts, walker listings, golden tests); the differences are the pin move's flips.
+- **The pin move** is not planned here: it needs M4.7 in `main` and the rehearsal's lists (question 1008).
+
+**What the planning found.** Upstream moved again: 50 commits since the merge of 2026-12-06, in 20 source files the
+fork also changed, and in the test tools (`edgy`, the presets, new configurations), so the box tools are checked
+against a run of unmodified upstream first. The notes assigned five more fork items to M5b than its row named; asked,
+the owner took all of them (answer 1000), which makes the row three sessions. He moved the pin from "just before
+M5g" to right after M4.7 (answer 1001), so that M4.8, S10 and M5a run on the front end users will have. Four merges
+in the fork (the upstream merge of 12-06 and the series' three) were never read as merges; the pin move adopts them.
+The cold read (a read-only agent; `internal/pending/m5b/planning/cold-read.md`) found two holes in the rules: an
+event that gives only the outermost macro invocation cannot show that `__COUNTER__` stands in an annotation's
+argument, and a set of a spec-only and a real function named as an argument escapes the overload rule as the notes
+worded it. It also found two contradictions, nine smaller points and one wrong site of the planner's (the `#if`
+evaluation). All are in the plan.
+
+**The orchestrator's start-up reading** (98 KB measured): the plan (42 KB), `internal/handoff.md` (25 KB),
+`internal/notes/m5b.md` (9 KB), `internal/notes/m5.md` lines 87 to 157 and 216 to 251 (11 KB),
+`internal/notes/side-sessions.md` lines 59 to 122 (7 KB), the upstream draft's §5.12 and §5.14
+(`internal/upstream/attribute-registration.md` 431 to 455 and 471 to 500; 5 KB). Sessions 2 and 3 add record 0074's
+items the plan's §0 names. Everything else goes to the briefings.
+
+**Deviations.** The plan is 42 KB against the budget of about 40 (three sessions in one plan). `plan.md`'s row 11
+(the pin move) is a paragraph under M4's table, not a table row, and the file's "The last change is" paragraph is
+not updated: the branch `m4.7` edits row 2 and that paragraph, `s16` edits row 10, and a change beside theirs would
+make their merges conflict. The plan says "at least 15" source files changed by both sides; the fork's own diff
+gives 20 (`internal/notes/m5b.md`, F1). The repository copy of the plan differs from the approved text in one line:
+§0's reading list names `internal/notes/m5b.md` and the measured size. The handoff gained the branches' bullet on
+the machines, with the old computer marked not used. The planner cited two line ranges from memory that were wrong
+(`macro.c`, `preproc.c`); both were read and corrected before approval.
+
+**Sessions against the plan.** `plan.md`'s row was one session; the plan is three fork sessions (likely four) and
+the pin move (one, likely two). The plan's time rule asks the owner at eight used.
+
+**What the owner needs to do** (`internal/handoff.md` §2): start M5b session 1; after each session push the fork
+when asked and merge `m5b` (documents); review questions 1004 to 1009.
+
+**Cleanup.** One scratch file of the planning (GitHub's comparison of the two upstream tips) deleted; no process,
+container or worktree of the planning is left on this workstation, and none was made on the box.
+
+**First step of the next session:** `M5b, session 1 (.claude/plans/m5b-edg-fork.md)` in `.claude/worktrees/m5b`.
+
 ## M4.6, session 11 (2026-12-22), the last: text that the front end, GCC and Clang read or evaluate differently is refused (questions 679, 683); two CI fixes (681, 682); the full check green
 
 **Outcome.** Five commits on the branch `m4.6` (nothing pushed). cerastes verifies the program EDG reads; the user runs the one gcc or clang reads. Where the two differ, a wrong

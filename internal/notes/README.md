@@ -22,6 +22,7 @@ to the handoff.
 | `s12.md` | S12 A `return` inside a loop (the owner's row of 2026-12-08) |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
+| `m5b.md` | M5b The EDG fork and the pin move (written at its planning, 2026-12-22: the facts behind its plan; its sessions add what upstream changed for cerastes and what the pin move changes) |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds (the owner, 2026-12-08: a row of its own, after M4.5f3) |
 | `s14.md` | S14 Walks that keep their structure (magic wands; the owner, 2026-12-10: a row of its own, after M4.5f3), with what the planning of M4.5f3 ran |
